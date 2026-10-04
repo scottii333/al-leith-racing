@@ -60,7 +60,9 @@ export async function Header() {
               comingSoon: t("common.comingSoon"),
             }}
           />
-          <LanguageSwitcher locale={locale} label={t("language.label")} />
+          <div className="hidden lg:block">
+            <LanguageSwitcher locale={locale} label={t("language.label")} />
+          </div>
           <ThemeToggle
             labels={{
               toggle: t("theme.toggle"),
@@ -74,6 +76,9 @@ export async function Header() {
               menu: t("header.menu"),
               closeMenu: t("header.closeMenu"),
             }}
+            languageSwitcher={
+              <LanguageSwitcher locale={locale} label={t("language.label")} />
+            }
           />
         </div>
       </div>
