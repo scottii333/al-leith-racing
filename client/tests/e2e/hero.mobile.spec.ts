@@ -1,0 +1,37 @@
+import { expect, test } from "@playwright/test";
+
+test("loads the portrait image on phones", async ({ page }) => {
+  await page.goto("/en");
+  const img = page.getByRole("group", { name: "1 of 3" }).locator("img");
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .toContain("racingMobile");
+});
+
+test("every slide uses its portrait source on phones", async ({ page }) => {
+  await page.goto("/en");
+  const slides = [
+    ["Racing", "racingMobile"],
+    ["Training", "trainerMobile"],
+    ["Champions", "champMobile"],
+  ] as const;
+  for (const [n, [label, file]] of slides.entries()) {
+    await page.getByRole("button", { name: `Show slide: ${label}` }).click();
+    const img = page.getByRole("group", { name: `${n + 1} of 3` }).locator("img");
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
+        timeout: 20_000,
+      })
+      .toContain(file);
+  }
+});
+
+test("hero copy and CTAs fit the phone screen", async ({ page }) => {
+  await page.goto("/en");
+  const viewportWidth = page.viewportSize()!.width;
+  for (const name of ["View race calendar", "Our story"]) {
+    const box = await page.getByRole("link", { name }).boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewportWidth);
+  }
+});
