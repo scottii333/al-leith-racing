@@ -1,0 +1,46 @@
+const ITEM_COUNT = 50;
+const SECONDS_PER_ITEM = 4;
+
+export function Marquee({ label, items }: { label: string; items: string[] }) {
+  const sequence = Array.from(
+    { length: ITEM_COUNT },
+    (_, i) => items[i % items.length],
+  );
+
+  return (
+    <section aria-label={label} className="bg-background py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:py-8">
+          <div
+            style={{ animationDuration: `${ITEM_COUNT * SECONDS_PER_ITEM}s` }}
+            className="flex w-max motion-safe:animate-[marquee_linear_infinite] rtl:[--marquee-direction:1]"
+          >
+            {[0, 1].map((copy) => (
+              <ul
+                key={copy}
+                aria-hidden={copy === 1 ? true : undefined}
+                className="flex shrink-0 items-center gap-10 pe-10 sm:gap-14 sm:pe-14"
+              >
+                {sequence.map((item, i) => (
+                  <li
+                    key={i}
+                    aria-hidden={copy === 0 && i >= items.length ? true : undefined}
+                    className="flex items-center gap-10 sm:gap-14"
+                  >
+                    <span className="font-serif text-3xl whitespace-nowrap text-navy-800 italic sm:text-4xl lg:text-5xl dark:text-beige-100">
+                      {item}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rotate-45 bg-primary/50 sm:size-2"
+                    />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
