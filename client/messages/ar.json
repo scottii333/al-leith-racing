@@ -4,11 +4,28 @@
     "description": "Al Leith Racing — إسطبلات سباق الخيل الأصيلة، النتائج والأخبار."
   },
   "header": {
-    "homeLabel": "Al Leith Racing — الصفحة الرئيسية"
+    "homeLabel": "Al Leith Racing — الصفحة الرئيسية",
+    "mainNav": "الرئيسي",
+    "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة"
+  },
+  "nav": {
+    "about": "من نحن",
+    "team": "الفريق",
+    "achievements": "الإنجازات",
+    "calendar": "التقويم",
+    "news": "الأخبار",
+    "contact": "اتصل بنا"
   },
   "footer": {
     "tagline": "إسطبلات سباق الخيل الأصيلة، النتائج والأخبار.",
     "rights": "جميع الحقوق محفوظة."
+  },
+  "search": {
+    "label": "بحث"
+  },
+  "common": {
+    "comingSoon": "نعمل على هذا القسم حاليًا — تابعونا قريبًا."
   },
   "theme": {
     "toggle": "تبديل المظهر",
