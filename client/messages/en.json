@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "title": "Al Leith Racing | Thoroughbred Racing Stables",
+    "description": "Al Leith Racing — thoroughbred racing stables, results, and news."
+  },
+  "header": {
+    "homeLabel": "Al Leith Racing — home"
+  },
+  "footer": {
+    "tagline": "Thoroughbred racing stables, results, and news.",
+    "rights": "All rights reserved."
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": {
+    "label": "Language"
+  }
+}
