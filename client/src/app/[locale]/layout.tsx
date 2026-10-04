@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Toaster } from "@/components/providers/Toaster";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
 import "../globals.css";
 
@@ -106,6 +107,7 @@ export default async function LocaleLayout({
             <Header />
             {children}
             <Footer />
+            <Toaster />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
