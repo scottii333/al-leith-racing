@@ -1,26 +1,194 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Al Leith Racing brand palette — "old money" aesthetic: navy-led,
+  with olive and deep burgundy-red as supporting accents.
+  Scales run 50 (lightest) -> 900 (darkest); semantic tokens below
+  map to these so components never reference raw hex values.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy-50: #eef2f7;
+  --navy-100: #d6e0ec;
+  --navy-200: #adc2d9;
+  --navy-300: #84a3c5;
+  --navy-400: #5b84b2;
+  --navy-500: #395f8c;
+  --navy-600: #294870;
+  --navy-700: #1d3456;
+  --navy-800: #142642;
+  --navy-900: #0b1830;
+  --navy-950: #060d1c;
+
+  --olive-50: #f3f3ea;
+  --olive-100: #e3e4cc;
+  --olive-200: #c8cb9c;
+  --olive-300: #adb16e;
+  --olive-400: #8f9450;
+  --olive-500: #717539;
+  --olive-600: #5b5e2e;
+  --olive-700: #474924;
+  --olive-800: #34361a;
+  --olive-900: #202111;
+
+  --red-50: #faebea;
+  --red-100: #f0c6c4;
+  --red-200: #de938f;
+  --red-300: #c8605c;
+  --red-400: #ac3732;
+  --red-500: #8e211d;
+  --red-600: #751a17;
+  --red-700: #5c1412;
+  --red-800: #440e0d;
+  --red-900: #2c0908;
+
+  --beige-50: #fdfbf6;
+  --beige-100: #f8f2e6;
+  --beige-200: #f0e6d2;
+  --beige-300: #e3d3b0;
+  --beige-400: #cbb187;
+
+  --radius: 0.375rem;
+
+  /* Semantic tokens — light mode */
+  --background: var(--beige-200);
+  --foreground: var(--navy-900);
+
+  --primary: var(--navy-700);
+  --primary-foreground: #ffffff;
+
+  --secondary: var(--olive-500);
+  --secondary-foreground: #ffffff;
+
+  --accent: var(--red-600);
+  --accent-foreground: #ffffff;
+
+  --destructive: var(--red-600);
+  --destructive-foreground: #ffffff;
+
+  --muted: var(--beige-100);
+  --muted-foreground: var(--navy-600);
+
+  --card: var(--beige-50);
+  --card-foreground: var(--navy-900);
+
+  --popover: var(--beige-50);
+  --popover-foreground: var(--navy-900);
+
+  --border: var(--beige-400);
+  --input: var(--beige-400);
+  --ring: var(--navy-500);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-navy-50: var(--navy-50);
+  --color-navy-100: var(--navy-100);
+  --color-navy-200: var(--navy-200);
+  --color-navy-300: var(--navy-300);
+  --color-navy-400: var(--navy-400);
+  --color-navy-500: var(--navy-500);
+  --color-navy-600: var(--navy-600);
+  --color-navy-700: var(--navy-700);
+  --color-navy-800: var(--navy-800);
+  --color-navy-900: var(--navy-900);
+  --color-navy-950: var(--navy-950);
+
+  --color-olive-50: var(--olive-50);
+  --color-olive-100: var(--olive-100);
+  --color-olive-200: var(--olive-200);
+  --color-olive-300: var(--olive-300);
+  --color-olive-400: var(--olive-400);
+  --color-olive-500: var(--olive-500);
+  --color-olive-600: var(--olive-600);
+  --color-olive-700: var(--olive-700);
+  --color-olive-800: var(--olive-800);
+  --color-olive-900: var(--olive-900);
+
+  --color-red-50: var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-200: var(--red-200);
+  --color-red-300: var(--red-300);
+  --color-red-400: var(--red-400);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
+  --color-red-800: var(--red-800);
+  --color-red-900: var(--red-900);
+
+  --color-beige-50: var(--beige-50);
+  --color-beige-100: var(--beige-100);
+  --color-beige-200: var(--beige-200);
+  --color-beige-300: var(--beige-300);
+  --color-beige-400: var(--beige-400);
+
+  --radius-sm: calc(var(--radius) - 0.125rem);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+  Dark mode is opt-in via a `.dark` class (e.g. toggled by a future
+  theme switcher) rather than automatic `prefers-color-scheme` —
+  the ivory-sand light theme is the default everywhere until then.
+*/
+:root.dark {
+  --background: var(--navy-950);
+  --foreground: var(--beige-100);
+
+  --primary: var(--navy-400);
+  --primary-foreground: var(--navy-950);
+
+  --secondary: var(--olive-400);
+  --secondary-foreground: var(--navy-950);
+
+  --accent: var(--red-400);
+  --accent-foreground: #ffffff;
+
+  --destructive: var(--red-400);
+  --destructive-foreground: var(--navy-950);
+
+  --muted: var(--navy-900);
+  --muted-foreground: var(--navy-200);
+
+  --card: var(--navy-900);
+  --card-foreground: var(--beige-100);
+
+  --popover: var(--navy-900);
+  --popover-foreground: var(--beige-100);
+
+  --border: var(--navy-800);
+  --input: var(--navy-800);
+  --ring: var(--navy-400);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
