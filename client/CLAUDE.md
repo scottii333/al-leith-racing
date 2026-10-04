@@ -91,3 +91,19 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - No hardcoded user-facing strings in components — all copy sourced from `messages/{locale}.json` via `getTranslations`/`useTranslations`, including alt text, aria-labels, and form error messages. The brand name "Al Leith Racing" itself stays untranslated (literal proper noun) across both locales.
 - Dates, numbers, and currency formatted via `Intl` APIs per-locale, not manually string-built.
 - Locale switch (`LanguageSwitcher` component, in the header) preserves the current route/content (same race page in any language), not a redirect to a localized homepage.
+
+## 11. Testing — Playwright (required)
+
+- Every UI change is verified with Playwright end-to-end tests before it's called done — passing `npm run build` and `npm run lint` is not enough. Run `npm run test:e2e` (headless) or `npm run test:e2e:ui` (interactive); config is `playwright.config.ts`, specs live in `tests/e2e/`.
+- New features ship with specs in the same change: a new section, component, or interaction gets tests for its behavior (what the user can see and do), not its implementation. Changed behavior updates the existing spec.
+- The suite builds the production app and serves it on port 3100 (`webServer` in the config), so it never collides with `next dev` on 3000.
+- Two projects: `desktop` (1440×900) runs every spec except `*.mobile.spec.ts`; `mobile` (Pixel 7) runs only `*.mobile.spec.ts`. Mobile-only behavior (hamburger sheet, hidden desktop nav, no horizontal overflow) goes in a `.mobile.spec.ts` file.
+- Cover both locales where behavior differs (RTL direction, translated copy), and cover `reducedMotion: "reduce"` for anything animated.
+- Select by role and accessible name (`getByRole("button", { name: "…" })`), scoped to a landmark when a name repeats (e.g. the logo link exists in both `banner` and `contentinfo`) — if an element can't be found by role, that's usually an accessibility bug to fix in the component, not a reason to fall back to CSS selectors.
+
+## 12. Lighthouse (required)
+
+- Every UI change also passes `npm run test:lighthouse` (Lighthouse CI, config in `lighthouserc.cjs`) before it's called done, alongside Playwright — it catches real-world performance, accessibility, and SEO issues the e2e suite doesn't (load speed, contrast, missing labels, crawlability).
+- It builds the production app and serves it on port 3200, audited 3× per URL against `/en`, `/ar`, and `/en/about`; add a new URL to `collect.url` when a page's content/layout differs meaningfully from those three.
+- Accessibility and Best Practices must score ≥0.95. SEO is asserted per-audit (not the bundled score) — see the comment in `lighthouserc.cjs` for why `canonical` is excluded: Lighthouse misflags a correct self-referencing canonical next to hreflang alternates, which is the pattern Google's own docs recommend, so faking that score would mean breaking real SEO to chase a number.
+- Performance is 0.85, not the usual 0.90+: the hero is an interactive client-rendered slideshow, so Lighthouse's throttled mobile run spends real time on hydration before paint (LCP render delay, not TBT/CLS — those are typically perfect). If a change regresses performance further, fix the regression; don't just lower the number again.
