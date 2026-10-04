@@ -17,6 +17,54 @@
     "news": "News",
     "contact": "Contact Us"
   },
+  "hero": {
+    "brandLine": "Al Leith Racing · Thoroughbred Stables",
+    "slides": {
+      "racing": {
+        "label": "Racing",
+        "eyebrow": "On the track",
+        "title": "Bred to race. Built to win.",
+        "description": "Thoroughbreds conditioned for speed, stamina, and the big days that define a season.",
+        "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+      },
+      "trainer": {
+        "label": "Training",
+        "eyebrow": "In the stables",
+        "title": "Patience, craft, and care.",
+        "description": "Every runner begins with the hands that prepare them — daily, quietly, without shortcuts.",
+        "alt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
+      },
+      "champion": {
+        "label": "Champions",
+        "eyebrow": "In the winner's circle",
+        "title": "Where the work pays off.",
+        "description": "Moments earned in navy silks, shared with the team behind every stride.",
+        "alt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+      }
+    },
+    "cta": {
+      "primary": "View race calendar",
+      "secondary": "Our story"
+    },
+    "controls": {
+      "region": "Featured",
+      "slideLabel": "{current} of {total}",
+      "goTo": "Show slide: {name}"
+    }
+  },
+  "marquee": {
+    "label": "What we stand for",
+    "items": [
+      "Heritage",
+      "Discipline",
+      "Speed",
+      "Stamina",
+      "Patience",
+      "Horsemanship",
+      "Excellence",
+      "Tradition"
+    ]
+  },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
     "rights": "All rights reserved."
