@@ -1,7 +1,7 @@
 "use client";
 
 import { MenuIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   Sheet,
@@ -11,13 +11,16 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 export function MobileNav({
   links,
   labels,
+  languageSwitcher,
 }: {
   links: { href: string; label: string }[];
   labels: { menu: string; closeMenu: string };
+  languageSwitcher?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -45,11 +48,12 @@ export function MobileNav({
                       href={link.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => setOpen(false)}
-                      className={
+                      className={cn(
+                        "block py-3 text-sm font-medium transition-[color,transform] duration-300 ease-out ltr:origin-left rtl:origin-right",
                         isActive
-                          ? "block py-3 text-sm font-medium text-primary"
-                          : "block py-3 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-                      }
+                          ? "text-primary"
+                          : "text-foreground/80 hover:text-navy-800 motion-safe:hover:scale-[1.03] dark:hover:text-navy-200",
+                      )}
                     >
                       {link.label}
                     </Link>
@@ -58,6 +62,11 @@ export function MobileNav({
               })}
             </ul>
           </nav>
+          {languageSwitcher && (
+            <div className="mt-auto border-t border-border pt-4">
+              {languageSwitcher}
+            </div>
+          )}
         </SheetContent>
       </Sheet>
     </div>
