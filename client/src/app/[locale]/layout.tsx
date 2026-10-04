@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/providers/Toaster";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
+import { localeAlternates, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -18,13 +19,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  axes: ["opsz", "SOFT", "WONK"],
 });
 
 const siteName = "Al Leith Racing";
@@ -41,20 +42,15 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
 
-  const languages = Object.fromEntries(
-    routing.locales.map((l) => [l, `/${l}`]),
-  );
-
   return {
+    metadataBase: SITE_URL,
     title: {
       default: t("title"),
       template: `%s | ${siteName}`,
     },
     description: t("description"),
     applicationName: siteName,
-    alternates: {
-      languages,
-    },
+    alternates: localeAlternates(locale),
     openGraph: {
       type: "website",
       siteName,
