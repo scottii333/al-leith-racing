@@ -22,7 +22,7 @@ export function SiteHeaderShell({ children }: { children: ReactNode }) {
       <div
         data-scrolled={isScrolled}
         className={cn(
-          "mx-auto text-foreground transition-all duration-300 ease-out",
+          "relative mx-auto text-foreground transition-all duration-300 ease-out",
           isScrolled
             ? "mt-2 h-14 w-[92%] rounded-none border border-primary bg-background/75 shadow-xl shadow-foreground/10 backdrop-blur-xl backdrop-saturate-150 lg:mt-3 lg:h-16 lg:w-[min(72rem,94%)]"
             : "h-full w-full border border-transparent bg-transparent",
