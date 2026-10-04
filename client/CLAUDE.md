@@ -45,11 +45,12 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 
 ## 5. UI/UX — intentional, not generic
 
-- Brand palette ("old money", navy-led) — defined as tokens in `src/app/globals.css`, never as raw hex in components: page `background` = ivory-sand beige (`beige-200`), `primary` = deep navy (`navy-700`, dominant color — chrome, headers, primary actions), `secondary` = olive (`olive-500`, supporting accent), `accent`/`destructive` = deep burgundy-red (`red-600`, sparing use — CTAs, highlights, alerts), `card`/`popover` surfaces sit one step lighter (`beige-50`) than the page background so they still read as surfaces, body text = `navy-900` (near-black ink, not pure black). Full 50–900/400 scales exist for navy/olive/red/beige for when a tint/shade is needed — reach for the semantic token (`bg-primary`, `text-muted-foreground`) first, the raw scale (`bg-navy-200`) only when no semantic token fits. Dark mode re-maps the same semantics (navy page, beige ink) rather than just inverting values.
+- Brand palette ("old money", navy-led) — defined as tokens in `src/app/globals.css`, never as raw hex in components: page `background` = warm off-white (`beige-50`, "old money white" — not stark `#ffffff`), `primary` = deep navy (`navy-700`, dominant color — chrome, headers, primary actions), `secondary` = olive (`olive-500`, supporting accent), `accent`/`destructive` = deep burgundy-red (`red-600`, sparing use — CTAs, highlights, alerts), `card`/`popover` surfaces are true white so panels still read as surfaces against the off-white page, body text = `navy-900` (near-black ink, not pure black). Full 50–900/400 scales exist for navy/olive/red/beige for when a tint/shade is needed — reach for the semantic token (`bg-primary`, `text-muted-foreground`) first, the raw scale (`bg-navy-200`) only when no semantic token fits. Dark mode re-maps the same semantics (navy page, beige ink) rather than just inverting values.
+- Typography — modern "old money": display/headings (`h1`–`h6`) default to `font-serif` (Fraunces, a warm high-contrast editorial serif — set globally in `globals.css`, no per-component class needed), body/UI text stays on `font-sans` (Geist Sans, already wired — clean and highly legible at small sizes, not overused like Inter), and `font-mono` (Geist Mono) is reserved for race-specific data where alignment matters (times, odds, distances, dates). Avoid Playfair Display / generic "luxury template" serifs — Fraunces reads distinctive rather than templated. Body copy uses a generous `line-height` (set to 1.65 on `body`) for long-form readability (race reports, bios); large display type uses tight tracking (`-0.015em`, set on headings) instead. Prefer Fraunces italic over bold for refined emphasis (pull-quotes, eyebrow labels) — reads considered, not shouty.
 - No default shadcn look-and-feel shipped as-is: every primitive is themed to Al Leith's brand (racing-specific palette, type, motion) before it ships.
 - No stock "SaaS landing page" layout patterns copy-pasted — design decisions should read as made for a racing/equestrian brand, not a generic template.
 - Motion is purposeful (reinforces hierarchy, guides attention on scroll — race results, countdowns, hero imagery) — never decorative animation for its own sake.
-- Dark/light theme both designed intentionally, not just inverted colors.
+- Dark/light theme both designed intentionally, not just inverted colors. Switching is user-controlled via `next-themes` (`ThemeProvider` in `src/components/providers`, toggled by `ThemeToggle` in the header) — `attribute="class"` driving the `.dark` selector in `globals.css`, `enableSystem={false}` so the ivory-sand light theme stays the default for first-time visitors rather than following OS preference, persisted thereafter via `localStorage`.
 
 ## 6. Security
 
@@ -79,11 +80,12 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - Generated components live in `src/components/ui` and are customized via the project's Tailwind theme/tokens, not by editing upstream logic unless necessary — and documented when they are.
 - Forms use shadcn's form components + a schema validator (e.g. Zod) for shared client/server validation.
 
-## 10. Multilingual (UK English, French, Arabic, English)
+## 10. Multilingual (English, Arabic)
 
-- Locales: `en-GB` (default — UK English), `fr` (France), `ar` (Arabic), `en` (international English) — routed via Next.js App Router i18n (`[locale]` segment) with `next-intl` (or equivalent) for message catalogs.
-- Arabic is RTL: `dir="rtl"` set on `<html>` per-locale, layouts/components built with logical CSS properties (`margin-inline-start`, not `margin-left`) so mirroring is automatic, not special-cased per component.
-- Every route has `alternates.languages` hreflang entries across all four locales for SEO.
-- No hardcoded user-facing strings in components — all copy sourced from locale message catalogs, including alt text, aria-labels, and form error messages.
+- Locales: `en` (default) and `ar` (Arabic) — implemented via `next-intl` with a `[locale]` App Router segment (`src/app/[locale]/`), config in `src/i18n/routing.ts`, message catalogs in `messages/{locale}.json`, locale negotiation/redirect via `src/proxy.ts` (Next.js 16's `proxy.ts` convention, formerly `middleware.ts`). `/` redirects to `/en`.
+- Use `@/i18n/navigation`'s `Link`/`useRouter`/`usePathname` (locale-aware) instead of `next/link`/`next/navigation` directly, so hrefs stay correctly prefixed.
+- Arabic is RTL: `dir="rtl"` set on `<html>` per-locale (computed from `rtlLocales` in `routing.ts`), layouts/components built with logical CSS properties (`margin-inline-start`, not `margin-left`) so mirroring is automatic, not special-cased per component.
+- Every route gets `alternates.languages` hreflang entries across both locales via `generateMetadata` in `[locale]/layout.tsx` — already wired, extend per-page metadata the same way.
+- No hardcoded user-facing strings in components — all copy sourced from `messages/{locale}.json` via `getTranslations`/`useTranslations`, including alt text, aria-labels, and form error messages. The brand name "Al Leith Racing" itself stays untranslated (literal proper noun) across both locales.
 - Dates, numbers, and currency formatted via `Intl` APIs per-locale, not manually string-built.
-- Locale switch preserves the current route/content (same race page in any language), not a redirect to a localized homepage.
+- Locale switch (`LanguageSwitcher` component, in the header) preserves the current route/content (same race page in any language), not a redirect to a localized homepage.
