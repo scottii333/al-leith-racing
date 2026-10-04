@@ -1,0 +1,35 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+const SCROLL_THRESHOLD = 24;
+
+/** Sticky header: transparent at the top, a floating glass pill after scrolling. */
+export function SiteHeaderShell({ children }: { children: ReactNode }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setIsScrolled(window.scrollY > SCROLL_THRESHOLD);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-40 -mb-16 h-16 lg:-mb-20 lg:h-20">
+      <div
+        data-scrolled={isScrolled}
+        className={cn(
+          "mx-auto text-foreground transition-all duration-300 ease-out",
+          isScrolled
+            ? "mt-2 h-14 w-[92%] rounded-none border-2 border-primary/40 bg-background/75 shadow-xl shadow-foreground/10 backdrop-blur-xl backdrop-saturate-150 lg:mt-3 lg:h-16 lg:w-[min(72rem,94%)]"
+            : "h-full w-full border-2 border-transparent bg-transparent",
+        )}
+      >
+        {children}
+      </div>
+    </header>
+  );
+}
