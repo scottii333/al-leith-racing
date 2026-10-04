@@ -4,11 +4,28 @@
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news."
   },
   "header": {
-    "homeLabel": "Al Leith Racing — home"
+    "homeLabel": "Al Leith Racing — home",
+    "mainNav": "Main",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
+  },
+  "nav": {
+    "about": "About",
+    "team": "Team",
+    "achievements": "Achievements",
+    "calendar": "Calendar",
+    "news": "News",
+    "contact": "Contact Us"
   },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
     "rights": "All rights reserved."
+  },
+  "search": {
+    "label": "Search"
+  },
+  "common": {
+    "comingSoon": "We're building this — check back soon."
   },
   "theme": {
     "toggle": "Toggle theme",
