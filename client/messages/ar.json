@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "title": "Al Leith Racing | إسطبلات سباق الخيل الأصيلة",
+    "description": "Al Leith Racing — إسطبلات سباق الخيل الأصيلة، النتائج والأخبار."
+  },
+  "header": {
+    "homeLabel": "Al Leith Racing — الصفحة الرئيسية"
+  },
+  "footer": {
+    "tagline": "إسطبلات سباق الخيل الأصيلة، النتائج والأخبار.",
+    "rights": "جميع الحقوق محفوظة."
+  },
+  "theme": {
+    "toggle": "تبديل المظهر",
+    "light": "فاتح",
+    "dark": "داكن"
+  },
+  "language": {
+    "label": "اللغة"
+  }
+}
