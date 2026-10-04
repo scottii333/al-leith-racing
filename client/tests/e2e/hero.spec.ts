@@ -1,0 +1,83 @@
+import { expect, test } from "@playwright/test";
+
+const slide = (page: import("@playwright/test").Page, n: number) =>
+  page.getByRole("group", { name: `${n} of 3` });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/en");
+});
+
+test("has a single stable h1 and the first slide active", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Al Leith Racing · Thoroughbred Stables",
+  );
+  await expect(slide(page, 1)).toHaveAttribute("aria-hidden", "false");
+  await expect(page.getByText("Bred to race. Built to win.")).toBeVisible();
+});
+
+test("loads the landscape image on wide screens", async ({ page }) => {
+  const img = slide(page, 1).locator("img");
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .toMatch(/racing\.[^/]*\.jpg/);
+  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).not.toContain(
+    "Mobile",
+  );
+});
+
+test("serves hero images as AVIF", async ({ page }) => {
+  const response = page.waitForResponse(
+    (res) =>
+      res.url().includes("/_next/image") && res.url().includes("racing"),
+  );
+  await page.reload();
+  expect((await response).headers()["content-type"]).toBe("image/avif");
+});
+
+test("defers hidden slide images until they are next up", async ({ page }) => {
+  const champion = slide(page, 3).locator("img");
+  await expect(slide(page, 1).locator("img")).toHaveCount(1);
+  await expect(slide(page, 2).locator("img")).toHaveCount(1);
+  await expect(champion).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await expect(champion).toHaveCount(1);
+  await expect
+    .poll(
+      () =>
+        champion.evaluate(
+          (el: HTMLImageElement) => el.complete && el.naturalWidth,
+        ),
+      { timeout: 20_000 },
+    )
+    .toBeGreaterThan(0);
+});
+
+test("auto-advances through the slides", async ({ page }) => {
+  await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "false", {
+    timeout: 7_000,
+  });
+  await expect(page.getByText("Patience, craft, and care.")).toBeVisible();
+});
+
+test("indicators jump to a specific slide", async ({ page }) => {
+  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
+  await expect(page.getByText("Where the work pays off.")).toBeVisible();
+});
+
+test("calls to action link to real pages", async ({ page }) => {
+  await page.getByRole("link", { name: "View race calendar" }).click();
+  await expect(page).toHaveURL(/\/en\/calendar$/);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("does not auto-advance", async ({ page }) => {
+    await page.goto("/en");
+    await page.waitForTimeout(5_500);
+    await expect(slide(page, 1)).toHaveAttribute("aria-hidden", "false");
+  });
+});
