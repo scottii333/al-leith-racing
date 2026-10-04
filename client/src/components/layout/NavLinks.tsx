@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 export function NavLinks({
   links,
@@ -20,11 +21,12 @@ export function NavLinks({
             <Link
               href={link.href}
               aria-current={isActive ? "page" : undefined}
-              className={
+              className={cn(
+                "inline-block text-sm font-medium transition-[color,transform] duration-300 ease-out",
                 isActive
-                  ? "text-sm font-medium text-primary"
-                  : "text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-              }
+                  ? "text-primary"
+                  : "text-foreground/80 hover:text-navy-800 motion-safe:hover:scale-105 dark:hover:text-navy-200",
+              )}
             >
               {link.label}
             </Link>
