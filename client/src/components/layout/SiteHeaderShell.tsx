@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const SCROLL_THRESHOLD = 24;
 
-/** Sticky header: transparent at the top, a floating glass pill after scrolling. */
+/** Sticky header: transparent at the top, a floating bar after scrolling. */
 export function SiteHeaderShell({ children }: { children: ReactNode }) {
   const [isScrolled, setIsScrolled] = useState(false);
 
