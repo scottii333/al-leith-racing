@@ -15,15 +15,17 @@ Current test files and what they check:
 
 | File | What it checks |
 |---|---|
-| `header.spec.ts` | Menu links, language switch, dark mode toggle, search button, scroll behavior |
+| `header.spec.ts` | Menu links (coming-soon message for unfinished pages), language switch, dark mode toggle, the search dialog (filtering, Enter, Arabic), the header logo's light backing in dark mode, scroll behavior |
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
 | `marquee.spec.ts` | The scrolling text strip |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
 | `about-section.spec.ts` | The About section — story, trainer photos, the four numbers (counting up from 0), Arabic, fade-in on scroll (and none with reduced motion) |
 | `whatsapp.spec.ts` / `whatsapp.mobile.spec.ts` | The floating WhatsApp button — on every page, opens the themed dialog (never a browser alert), right number, Cancel/Escape close it, Arabic, fits phones |
+| `logo-scroll.spec.ts` | Clicking the logo (header or footer) on the homepage scrolls back to the top, in English and Arabic; on other pages it still goes home |
 | `scroll-position.spec.ts` | Opening a page always starts at the top instantly (no sliding up from the bottom) |
 | `sponsors.spec.ts` | The partners strip — sits between About and Team, scrolls the right way in each language, stands still with reduced motion |
 | `calendar-section.spec.ts` | The upcoming-races calendar — date strip in order, month list and grid with working month arrows, only the header button opens the external calendar; race cards and date chips show a coming-soon toast; grid days highlight their list row; Arabic |
+| `news-section.spec.ts` / `news-section.mobile.spec.ts` | The news section — featured story plus three smaller ones, dates, the View all news button, coming-soon pop-up on click (no redirect), Arabic, fade-in (and none with reduced motion), fits phones |
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |

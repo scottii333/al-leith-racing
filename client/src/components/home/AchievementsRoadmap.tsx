@@ -4,7 +4,7 @@ import { ChessKnightIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
@@ -178,12 +178,12 @@ export function AchievementsRoadmap({
           </h2>
           <p className="mt-3 max-w-xl text-base text-muted-foreground">{intro}</p>
         </div>
-        <Link
+        <SiteLink
           href="/achievements"
           className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {viewAllLabel}
-        </Link>
+        </SiteLink>
       </div>
 
       <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[30rem_1fr] lg:items-start lg:gap-16">

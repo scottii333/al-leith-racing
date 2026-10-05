@@ -1,6 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
+import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
 import { Reveal } from "@/components/shared/Reveal";
 
 export type TeamMember = {
@@ -26,6 +27,7 @@ export function Team({
   intro,
   cta,
   photoSoon,
+  comingSoon,
   members,
 }: {
   eyebrow: string;
@@ -33,6 +35,7 @@ export function Team({
   intro: string;
   cta: string;
   photoSoon: string;
+  comingSoon: string;
   members: TeamMember[];
 }) {
   return (
@@ -48,19 +51,19 @@ export function Team({
               {intro}
             </p>
           </div>
-          <Link
+          <SiteLink
             href="/team"
             className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {cta}
-          </Link>
+          </SiteLink>
         </Reveal>
 
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {members.map((member, i) => (
             <li key={member.key}>
               <Reveal delay={i * 120} className="h-full">
-                <article className="group h-full border border-accent/40 bg-beige-100/50 p-2 transition-colors duration-500 hover:border-accent dark:bg-navy-900/40">
+                <article className="group relative h-full border border-accent/40 bg-beige-100/50 p-2 transition-colors duration-500 focus-within:border-accent hover:border-accent dark:bg-navy-900/40">
                   <div className="relative aspect-4/5 overflow-hidden bg-navy-800">
                     {member.image ? (
                       <Image
@@ -90,7 +93,12 @@ export function Team({
                       {member.role}
                     </p>
                     <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-foreground">
-                      {member.name}
+                      <ComingSoonButton
+                        comingSoon={comingSoon}
+                        className="cursor-pointer text-start after:absolute after:inset-0 after:content-['']"
+                      >
+                        {member.name}
+                      </ComingSoonButton>
                     </h3>
                     <p className="mt-3 text-sm text-pretty text-foreground/80">
                       {member.bio}

@@ -22,7 +22,8 @@ test("shows quick links to every page", async ({ page }) => {
   }
 
   await nav.getByRole("link", { name: "Calendar" }).click();
-  await expect(page).toHaveURL(/\/en\/calendar$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("logo links home", async ({ page }) => {
@@ -71,7 +72,8 @@ test("shows legal links to the policy pages", async ({ page }) => {
   );
 
   await nav.getByRole("link", { name: "Privacy Policy" }).click();
-  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("links out to the real Instagram profile in a new tab", async ({ page }) => {

@@ -7,6 +7,7 @@ import { RaceCalendar } from "@/components/home/RaceCalendar";
 import type { RunKind, VenueKey } from "@/components/home/race-calendar-shared";
 import { RACE_CALENDAR_URL } from "@/lib/external-links";
 import { Sponsors } from "@/components/home/Sponsors";
+import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
@@ -16,6 +17,13 @@ import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 import cintra from "../../../public/images/antonio-cintra.jpg";
 import olascoaga from "../../../public/images/julio-olascoaga.jpg";
+
+const NEWS_STORIES = [
+  { key: "yechance", isoDate: "2026-10-04", image: champion },
+  { key: "vercors", isoDate: "2026-03-06", image: racing },
+  { key: "thunder", isoDate: "2026-03-15", image: trainer },
+  { key: "cintra", isoDate: "2026-02-20", image: cintra },
+] as const;
 
 const TEAM_KEYS = ["cintra", "olascoaga", "almheiri", "burke"] as const;
 const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
@@ -65,6 +73,7 @@ export default async function Home({
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
+  const tNews = await getTranslations({ locale, namespace: "news" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
   const format = await getFormatter({ locale });
   const tTeam = await getTranslations({ locale, namespace: "team" });
@@ -73,6 +82,24 @@ export default async function Home({
     locale,
     namespace: "achievements",
   });
+
+  const stories: NewsStory[] = NEWS_STORIES.map(({ key, isoDate, image }) => ({
+    key,
+    isoDate,
+    image,
+    date: (["day", "month", "year"] as const)
+      .map((part) =>
+        format.dateTime(new Date(isoDate), {
+          timeZone: "UTC",
+          [part]: part === "month" ? "long" : "numeric",
+        }),
+      )
+      .join(" "),
+    category: tNews(`stories.${key}.category`),
+    title: tNews(`stories.${key}.title`),
+    excerpt: key === "yechance" ? tNews(`stories.${key}.excerpt`) : "",
+    alt: tNews(`stories.${key}.alt`),
+  }));
 
   const countries = COUNTRY_CODES.map((code) => ({
     code,
@@ -189,6 +216,7 @@ export default async function Home({
         intro={tTeam("intro")}
         cta={tTeam("cta")}
         photoSoon={tTeam("photoSoon")}
+        comingSoon={tCommon("comingSoon")}
         members={members}
       />
       <RaceCalendar
@@ -197,7 +225,6 @@ export default async function Home({
         intro={tCalendar("intro")}
         cta={tCalendar("cta")}
         ctaUrl={RACE_CALENDAR_URL}
-        sampleNote={tCalendar("sampleNote")}
         venues={venues}
         entries={calendarEntries}
         chips={calendarChips}
@@ -215,6 +242,14 @@ export default async function Home({
           legendRace: tCalendar("labels.legendRace"),
           legendTrial: tCalendar("labels.legendTrial"),
         }}
+      />
+      <News
+        eyebrow={tNews("eyebrow")}
+        heading={tNews("heading")}
+        intro={tNews("intro")}
+        cta={tNews("cta")}
+        comingSoon={tCommon("comingSoon")}
+        stories={stories}
       />
     </main>
   );

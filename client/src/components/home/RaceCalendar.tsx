@@ -9,7 +9,7 @@ import {
   type CalendarLabels,
   type VenueKey,
 } from "./race-calendar-shared";
-import { CalendarChipButton } from "./CalendarChipButton";
+import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
 import { cn } from "@/lib/utils";
 
 export type ChipEntry = CalendarEntry & {
@@ -24,7 +24,6 @@ export function RaceCalendar({
   intro,
   cta,
   ctaUrl,
-  sampleNote,
   venues,
   entries,
   chips,
@@ -35,7 +34,6 @@ export function RaceCalendar({
   intro: string;
   cta: string;
   ctaUrl: string;
-  sampleNote: string;
   venues: Record<VenueKey, string>;
   entries: CalendarEntry[];
   chips: ChipEntry[];
@@ -70,7 +68,7 @@ export function RaceCalendar({
           <ul className="relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
             {chips.map((chip) => (
               <li key={chip.key} className="shrink-0 snap-start">
-                <CalendarChipButton
+                <ComingSoonButton
                   comingSoon={labels.comingSoon}
                   className={cn(
                     "block w-44 border border-accent/30 border-s-4 bg-beige-100/50 px-4 py-3 transition-colors hover:border-accent hover:bg-beige-100 dark:bg-navy-900/40 dark:hover:bg-navy-900/70",
@@ -80,7 +78,10 @@ export function RaceCalendar({
                   <span className="flex items-center gap-2 font-mono text-[11px] tracking-[0.15em] text-muted-foreground uppercase">
                     <span
                       aria-hidden="true"
-                      className={cn("size-2 rounded-full", VENUE_STYLES[chip.venue].dot)}
+                      className={cn(
+                        "size-2 rounded-full",
+                        VENUE_STYLES[chip.venue].dot,
+                      )}
                     />
                     {venues[chip.venue]}
                   </span>
@@ -91,19 +92,19 @@ export function RaceCalendar({
                     {chip.kind === "race" ? labels.race : labels.trial}
                   </span>
                   <span className="sr-only"> — {chip.title}</span>
-                </CalendarChipButton>
+                </ComingSoonButton>
               </li>
             ))}
           </ul>
         </Reveal>
 
         <Reveal delay={200} className="mt-8">
-          <RaceCalendarBoard entries={entries} venues={venues} labels={labels} />
+          <RaceCalendarBoard
+            entries={entries}
+            venues={venues}
+            labels={labels}
+          />
         </Reveal>
-
-        <p className="mt-10 font-mono text-xs tracking-wide text-muted-foreground">
-          {sampleNote}
-        </p>
       </div>
     </section>
   );

@@ -49,7 +49,8 @@ test("real content underneath is interactive immediately, gate or not", async ({
     .getByRole("region", { name: "Featured" })
     .getByRole("link", { name: "View race calendar" })
     .click();
-  await expect(page).toHaveURL(/\/en\/calendar$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("slides open and disappears after its hold", async ({ page }) => {

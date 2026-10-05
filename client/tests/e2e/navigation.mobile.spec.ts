@@ -21,7 +21,8 @@ test("hamburger opens the menu sheet with links and the language switcher", asyn
   await expect(sheet.getByRole("combobox", { name: "Language" })).toBeVisible();
 
   await sheet.getByRole("link", { name: "Calendar" }).click();
-  await expect(page).toHaveURL(/\/en\/calendar$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
   await expect(sheet).toBeHidden();
 });
 

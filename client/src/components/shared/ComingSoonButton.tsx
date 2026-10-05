@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 
-export function CalendarChipButton({
+export function ComingSoonButton({
   comingSoon,
   className,
   children,

@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
+import { SiteLink } from "@/components/shared/SiteLink";
 import { HomeLink } from "@/components/layout/HomeLink";
-import { Link } from "@/i18n/navigation";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 
@@ -92,12 +92,12 @@ export async function Footer() {
             <ul className="mt-4 flex flex-col items-start gap-2">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <SiteLink
                     href={link.href}
                     className="text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
                   >
                     {link.label}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
@@ -110,12 +110,12 @@ export async function Footer() {
             <ul className="mt-4 flex flex-col items-start gap-2">
               {legalLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <SiteLink
                     href={link.href}
                     className="text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
                   >
                     {link.label}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>

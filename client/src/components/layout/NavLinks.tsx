@@ -1,6 +1,7 @@
 "use client";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 export function NavLinks({
@@ -18,7 +19,7 @@ export function NavLinks({
         const isActive = pathname === link.href;
         return (
           <li key={link.href}>
-            <Link
+            <SiteLink
               href={link.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
@@ -29,7 +30,7 @@ export function NavLinks({
               )}
             >
               {link.label}
-            </Link>
+            </SiteLink>
           </li>
         );
       })}

@@ -35,7 +35,7 @@ test("each card shows the horse, race, venue, category, and date", async ({
     wins(page).getByText("Emaar Velocity Handicap · Meydan"),
   ).toBeVisible();
   await expect(wins(page).getByText("Handicap · UAE")).toBeVisible();
-  await expect(page.locator("time", { hasText: "6 March 2026" })).toHaveAttribute(
+  await expect(wins(page).locator("time", { hasText: "6 March 2026" })).toHaveAttribute(
     "datetime",
     "2026-03-06",
   );
@@ -46,13 +46,14 @@ test("each card shows the horse, race, venue, category, and date", async ({
   ).toBeVisible();
   await expect(wins(page).getByText("Group 1 · France")).toBeVisible();
   await expect(
-    page.locator("time", { hasText: "4 October 2026" }),
+    wins(page).locator("time", { hasText: "4 October 2026" }),
   ).toHaveAttribute("datetime", "2026-10-04");
 });
 
-test("links to the achievements page", async ({ page }) => {
+test("the View all achievements button shows the coming-soon message", async ({ page }) => {
   await page.getByRole("link", { name: "View all achievements" }).click();
-  await expect(page).toHaveURL(/\/en\/achievements$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -63,7 +64,8 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(wins(page).getByText("Al Leith Thunder")).toBeVisible();
   await expect(wins(page).getByText("كأس المبتدئين · الإمارات")).toBeVisible();
   await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
-  await expect(page).toHaveURL(/\/ar\/achievements$/);
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible();
 });
 
 test("the heading sits above both columns while the big image stays pinned", async ({

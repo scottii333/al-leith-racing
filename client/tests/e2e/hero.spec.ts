@@ -99,12 +99,13 @@ test("the country badge (with flags) stays fixed while the per-slide text change
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
 
-test("calls to action link to real pages", async ({ page }) => {
+test("calls to action show the coming-soon message until their pages exist", async ({ page }) => {
   await page
     .getByRole("region", { name: "Featured" })
     .getByRole("link", { name: "View race calendar" })
     .click();
-  await expect(page).toHaveURL(/\/en\/calendar$/);
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test.describe("with reduced motion", () => {

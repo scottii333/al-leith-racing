@@ -37,7 +37,9 @@ export function RaceCalendarBoard({
   const byDay = new Map(inMonth.map((entry) => [dayNumber(entry.iso), entry]));
 
   const utc = (options: Intl.DateTimeFormatOptions, date: Date) =>
-    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(date);
+    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(
+      date,
+    );
   const monthTitle = utc(
     { month: "long", year: "numeric" },
     new Date(Date.UTC(year, monthNumber - 1, 1)),
@@ -45,7 +47,9 @@ export function RaceCalendarBoard({
   const weekdayInitials = Array.from({ length: 7 }, (_, i) =>
     utc({ weekday: "narrow" }, new Date(Date.UTC(2023, 0, 1 + i))),
   );
-  const leadingBlanks = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
+  const leadingBlanks = new Date(
+    Date.UTC(year, monthNumber - 1, 1),
+  ).getUTCDay();
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const numberFormat = new Intl.NumberFormat(locale);
 
@@ -59,7 +63,9 @@ export function RaceCalendarBoard({
           </span>
         </div>
         {inMonth.length === 0 ? (
-          <p className="px-6 py-10 text-sm text-muted-foreground">{labels.noRuns}</p>
+          <p className="px-6 py-10 text-sm text-muted-foreground">
+            {labels.noRuns}
+          </p>
         ) : (
           <ol>
             {inMonth.map((entry) => {
@@ -70,7 +76,10 @@ export function RaceCalendarBoard({
                   data-selected={selected === entry.key}
                   className="border-t border-accent/25 transition-colors first:border-t-0 data-[selected=true]:bg-accent/10"
                 >
-                  <article id={`calendar-run-${entry.key}`} className="flex items-center gap-4 px-4 py-5 transition-colors hover:bg-beige-100 sm:gap-6 sm:px-6 dark:hover:bg-navy-900/70">
+                  <article
+                    id={`calendar-run-${entry.key}`}
+                    className="flex items-center gap-4 px-4 py-5 transition-colors hover:bg-beige-100 sm:gap-6 sm:px-6 dark:hover:bg-navy-900/70"
+                  >
                     <time
                       dateTime={entry.iso}
                       className="flex w-16 shrink-0 flex-col items-center border border-accent/40 py-2 text-center"
@@ -86,12 +95,16 @@ export function RaceCalendarBoard({
                       <h3 className="flex items-center gap-2 font-serif text-xl font-semibold tracking-tight text-foreground">
                         <span
                           aria-hidden="true"
-                          className={cn("size-2.5 shrink-0 rounded-full", VENUE_STYLES[entry.venue].dot)}
+                          className={cn(
+                            "size-2.5 shrink-0 rounded-full",
+                            VENUE_STYLES[entry.venue].dot,
+                          )}
                         />
                         {venues[entry.venue]}
                       </h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {entry.kind === "race" ? labels.race : labels.trial} · {entry.title} · {entry.horse}
+                        {entry.kind === "race" ? labels.race : labels.trial} ·{" "}
+                        {entry.title} · {entry.horse}
                       </p>
                     </div>
                     <button
@@ -129,7 +142,10 @@ export function RaceCalendarBoard({
           >
             <ChevronLeftIcon className="size-5" aria-hidden="true" />
           </button>
-          <p className="font-serif text-lg font-semibold text-foreground" aria-live="polite">
+          <p
+            className="font-serif text-lg font-semibold text-foreground"
+            aria-live="polite"
+          >
             {monthTitle}
           </p>
           <button
@@ -165,7 +181,10 @@ export function RaceCalendarBoard({
             const label = numberFormat.format(day);
             if (!entry) {
               return (
-                <span key={day} className="flex h-10 items-center justify-center text-sm text-foreground/70 tabular-nums">
+                <span
+                  key={day}
+                  className="flex h-10 items-center justify-center text-sm text-foreground/70 tabular-nums"
+                >
                   {label}
                 </span>
               );
@@ -191,7 +210,8 @@ export function RaceCalendarBoard({
               >
                 {label}
                 <span className="sr-only">
-                  {" "}— {venues[entry.venue]}, {entry.title}
+                  {" "}
+                  — {venues[entry.venue]}, {entry.title}
                 </span>
               </button>
             );
@@ -201,16 +221,25 @@ export function RaceCalendarBoard({
         <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-accent/25 pt-5 text-sm text-foreground/80">
           {(Object.keys(venues) as VenueKey[]).map((venue) => (
             <li key={venue} className="flex items-center gap-2">
-              <span aria-hidden="true" className={cn("size-3 rounded-full", VENUE_STYLES[venue].dot)} />
+              <span
+                aria-hidden="true"
+                className={cn("size-3 rounded-full", VENUE_STYLES[venue].dot)}
+              />
               {venues[venue]}
             </li>
           ))}
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-3 rounded-full bg-foreground" />
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-full bg-foreground"
+            />
             {labels.legendRace}
           </li>
           <li className="flex items-center gap-2">
-            <span aria-hidden="true" className="size-3 rounded-full ring-2 ring-foreground ring-inset" />
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-full ring-2 ring-foreground ring-inset"
+            />
             {labels.legendTrial}
           </li>
         </ul>

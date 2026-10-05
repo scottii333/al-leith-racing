@@ -173,7 +173,6 @@
     "heading": "Upcoming races",
     "intro": "Pick a day to see where our horses run next across the UAE.",
     "cta": "View race calendar",
-    "sampleNote": "Sample fixtures — real dates coming soon.",
     "venues": {
       "meydan": "Meydan",
       "jebelali": "Jebel Ali",
@@ -252,7 +251,13 @@
     "cookies": "Cookies Policy"
   },
   "search": {
-    "label": "Search"
+    "label": "Search",
+    "title": "Search the site",
+    "description": "Type to find a page. Pages still being built will say so.",
+    "placeholder": "Search pages…",
+    "pages": "Pages",
+    "noResults": "No pages match your search.",
+    "close": "Close"
   },
   "common": {
     "comingSoon": "We're building this — check back soon."
@@ -264,5 +269,34 @@
   },
   "language": {
     "label": "Language"
+  },
+  "news": {
+    "eyebrow": "From the stable",
+    "heading": "Latest news",
+    "intro": "Race reports, stable updates and what's next for our horses.",
+    "cta": "View all news",
+    "stories": {
+      "yechance": {
+        "category": "Race report",
+        "title": "Miss Yechance wins the Prix de l'Abbaye at ParisLongchamp",
+        "excerpt": "A Group 1 victory in France puts the stable on the international map, with a jockey in navy silks and the whole team trackside.",
+        "alt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+      },
+      "vercors": {
+        "category": "Race report",
+        "title": "Vercors takes the Emaar Velocity Handicap at Meydan",
+        "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+      },
+      "thunder": {
+        "category": "Stable update",
+        "title": "Al Leith Thunder settles in after a Jebel Ali win",
+        "alt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
+      },
+      "cintra": {
+        "category": "Interview",
+        "title": "Antonio Cintra on preparing a horse for the winter season",
+        "alt": "Portrait of trainer Antonio Cintra"
+      }
+    }
   }
 }

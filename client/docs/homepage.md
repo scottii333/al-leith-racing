@@ -101,4 +101,18 @@ The last section before the footer, answering "where do the horses run next?" It
 
 Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
 
-**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples, flagged on the page with "Sample fixtures — real dates coming soon." Replace them in `src/app/[locale]/page.tsx` (dates, racecourse, race/trial) and the translation files (names, horses, under `calendar`), then delete the sample note.
+**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/app/[locale]/page.tsx` (dates, racecourse, race/trial) and the translation files (names, horses, under `calendar`).
+
+## 8. The news section (sample stories)
+
+**Files:** `src/components/home/News.tsx`, `src/components/shared/ComingSoonButton.tsx` (the click behaviour), copy under `news` in `messages/en.json` and `ar.json`, story list at the top of `src/app/[locale]/page.tsx`
+
+The last section on the homepage, headed "Latest news". It has a header with a "View all news" button (goes to the News page) and then four stories:
+
+- **Left — the featured story:** one big framed card with a wide photo, a category tag (e.g. "Race report"), the date, a headline and a short summary.
+- **Right — three smaller stories:** compact framed cards stacked on top of each other, each with a small photo, category, date and headline.
+- **On a phone:** everything stacks in one column — the featured story first, then the three small ones.
+
+Cards use the same look as the rest of the site (thin burgundy border that darkens on hover, soft tinted background, no white), fade in one after another as they scroll into view, and simply appear with reduce-motion on. Clicking a story shows the "We're building this — check back soon." pop-up message and stays on the page, because the full articles don't exist yet.
+
+**What's placeholder:** all four stories are made-up samples built from the real wins already on the site (the photos are the existing horse and trainer pictures) (the page itself shows no "sample" label). Replace them in the translation files (under `news.stories`) and the `NEWS_STORIES` list in `page.tsx`.

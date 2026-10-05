@@ -39,3 +39,27 @@ Contains one helper function (`cn`) used throughout almost every component on th
 **Files:** `src/components/layout/WhatsAppButton.tsx`, `src/components/ui/alert-dialog.tsx`, `src/lib/contact.ts` (the phone number)
 
 A round green WhatsApp button floats in the bottom corner of every page (bottom-right in English, bottom-left in Arabic). It gently pulses — soft rings swell out and fade like a heartbeat — to draw the eye; with reduce-motion on, the rings are removed. Tapping it doesn't jump straight out of the site and it never uses the browser's plain grey pop-up box: it opens the site's own confirmation dialog — a cream card with the same thin burgundy double border as the win cards, saying "Chat on WhatsApp?" and showing the number (+971 55 734 7459). There are two buttons: a navy "Open WhatsApp" that opens the chat in a new tab with a friendly pre-filled message, and a "Cancel" button in a soft see-through red that closes the dialog (Escape works too). To change the number, edit `src/lib/contact.ts`.
+
+## ComingSoonButton
+
+**File:** `src/components/shared/ComingSoonButton.tsx`
+
+A plain button that shows the site's "We're building this — check back soon." pop-up message when clicked. It's used wherever something looks clickable but has no real destination yet — the calendar's date cards and Race card buttons, and the news stories. When a real page exists, swap the button for a link.
+
+## HomeLink
+
+**File:** `src/components/layout/HomeLink.tsx`
+
+The link used for the logo in the header and the footer. On any other page it takes you to the homepage as normal. When you're *already* on the homepage, a normal link click does nothing — so this one scrolls you back to the top instead (smoothly, or instantly if the visitor has reduce-motion turned on).
+
+## SiteLink
+
+**File:** `src/components/shared/SiteLink.tsx` (the list of finished pages is `src/lib/live-routes.ts`)
+
+The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once.
+
+## Search dialog
+
+**Files:** `src/components/layout/SearchTrigger.tsx`, `src/components/ui/dialog.tsx`
+
+The magnifying-glass button in the header opens a pop-up themed like the WhatsApp one. Typing filters the site's pages as you type; picking one (or pressing Enter for the first match) closes the pop-up and goes to that page — or shows the coming-soon message if it isn't built yet. Escape or the Close button dismisses it.

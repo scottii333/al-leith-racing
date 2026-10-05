@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { CountUp } from "@/components/shared/CountUp";
 import { Reveal } from "@/components/shared/Reveal";
 
@@ -38,12 +38,12 @@ export function About({
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <Link
+            <SiteLink
               href="/about"
               className="mt-8 inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               {cta}
-            </Link>
+            </SiteLink>
 
             <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-accent/30 pt-6 sm:grid-cols-4">
               {stats.map((stat) => (
@@ -91,7 +91,6 @@ export function About({
             </div>
           </Reveal>
         </div>
-
       </div>
     </section>
   );

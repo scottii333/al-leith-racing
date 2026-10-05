@@ -17,7 +17,7 @@ test("shows a strip of upcoming dates, soonest first", async ({ page }) => {
   await expect(chips.first()).toContainText("Trial race");
   await expect(chips.nth(1)).toContainText("Sat 24 Oct");
   await expect(chips.nth(1)).toContainText("Major race");
-  await expect(section(page).getByText("Sample fixtures")).toBeVisible();
+  await expect(section(page).getByText("Sample fixtures")).toHaveCount(0);
 });
 
 test("lists the month's meetings and a season grid, and the arrows change month", async ({

@@ -3,7 +3,7 @@
 import { getImageProps, type StaticImageData } from "next/image";
 import { useState, useSyncExternalStore } from "react";
 
-import { Link } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 import { CountryFlag, type CountryCode } from "./Flags";
@@ -193,10 +193,7 @@ export function Hero({
           ))}
         </div>
 
-        <div
-          aria-live={autoplay ? "off" : "polite"}
-          className="grid max-w-2xl"
-        >
+        <div aria-live={autoplay ? "off" : "polite"} className="grid max-w-2xl">
           {slides.map((slide, i) => {
             const active = i === index;
             return (
@@ -225,18 +222,18 @@ export function Hero({
         </div>
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <Link
+          <SiteLink
             href="/calendar"
             className="inline-flex h-12 items-center justify-center bg-beige-50 px-7 text-sm font-semibold text-navy-900 transition-colors hover:bg-white"
           >
             {ctas.primary}
-          </Link>
-          <Link
+          </SiteLink>
+          <SiteLink
             href="/about"
             className="inline-flex h-12 items-center justify-center border border-beige-50/60 px-7 text-sm font-semibold text-beige-50 transition-colors hover:border-beige-50 hover:bg-beige-50/10"
           >
             {ctas.secondary}
-          </Link>
+          </SiteLink>
         </div>
       </div>
 

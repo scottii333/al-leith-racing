@@ -1,14 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => {
-  await page.goto("/en");
-});
+// Only the logo (to the homepage) is a live link for now, so each test starts on
+// another page and navigates home with it.
+const goHome = async (page: import("@playwright/test").Page) => {
+  await page.goto("/en/team");
+  await page.getByRole("banner").getByRole("link", { name: "Al Leith Racing — home" }).click();
+  await page.waitForURL(/\/en$/);
+};
 
 test("navigating to a new page runs a fade/rise entrance animation", async ({
   page,
 }) => {
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Team" }).click();
-  await page.waitForURL(/\/en\/team$/);
+  await goHome(page);
 
   const animationName = await page
     .locator(".page-transition")
@@ -22,8 +25,7 @@ test("navigating to a new page runs a fade/rise entrance animation", async ({
 test("the header and footer do not replay the transition on navigation", async ({
   page,
 }) => {
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "News" }).click();
-  await page.waitForURL(/\/en\/news$/);
+  await goHome(page);
 
   const headerAnimated = await page
     .getByRole("banner")
@@ -40,9 +42,7 @@ test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("skips the entrance animation entirely", async ({ page }) => {
-    await page.goto("/en");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Calendar" }).click();
-    await page.waitForURL(/\/en\/calendar$/);
+    await goHome(page);
 
     const animationCount = await page
       .locator(".page-transition")

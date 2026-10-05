@@ -10,7 +10,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 export function MobileNav({
@@ -44,7 +45,7 @@ export function MobileNav({
                 const isActive = pathname === link.href;
                 return (
                   <li key={link.href}>
-                    <Link
+                    <SiteLink
                       href={link.href}
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => setOpen(false)}
@@ -56,7 +57,7 @@ export function MobileNav({
                       )}
                     >
                       {link.label}
-                    </Link>
+                    </SiteLink>
                   </li>
                 );
               })}

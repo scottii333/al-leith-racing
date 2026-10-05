@@ -8,7 +8,6 @@ import { SearchTrigger } from "@/components/layout/SearchTrigger";
 import { SiteHeaderShell } from "@/components/layout/SiteHeaderShell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { HomeLink } from "@/components/layout/HomeLink";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 
@@ -28,14 +27,16 @@ export async function Header() {
           className="flex shrink-0 items-center gap-3 rounded-sm outline-offset-4"
           aria-label={t("header.homeLabel")}
         >
-          <Image
-            src="/leith-logo.png"
-            alt="Al Leith Racing stables crest — horse head emblem in the Libyan flag colours"
-            width={44}
-            height={44}
-            priority
-            className="h-9 w-9 object-contain lg:h-11 lg:w-11"
-          />
+          <span className="flex size-9 items-center justify-center transition-colors lg:size-11 dark:bg-beige-50 dark:p-1">
+            <Image
+              src="/leith-logo.png"
+              alt="Al Leith Racing stables crest — horse head emblem in the Libyan flag colours"
+              width={44}
+              height={44}
+              priority
+              className="h-full w-full object-contain"
+            />
+          </span>
           <span className="font-serif text-lg font-semibold tracking-tight text-foreground">
             Al Leith Racing
           </span>
@@ -47,9 +48,15 @@ export async function Header() {
 
         <div className="flex items-center gap-1">
           <SearchTrigger
+            items={links}
             labels={{
               label: t("search.label"),
-              comingSoon: t("common.comingSoon"),
+              title: t("search.title"),
+              description: t("search.description"),
+              placeholder: t("search.placeholder"),
+              pages: t("search.pages"),
+              noResults: t("search.noResults"),
+              close: t("search.close"),
             }}
           />
           <div className="hidden lg:block">
