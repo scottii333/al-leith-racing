@@ -5,7 +5,7 @@
 **File:** `src/app/[locale]/page.tsx`
 **Web address:** `/en` or `/ar`
 
-The homepage is currently the only page on the site with real content. It's made of six pieces, stacked top to bottom:
+The homepage is currently the only page on the site with real content. It's made of seven pieces, stacked top to bottom:
 
 ## 1. The hero slideshow
 
@@ -85,3 +85,20 @@ A "Meet the team" row of four cards, one per trainer named in the featured wins:
 A second scrolling strip, sitting between the About section and the Team section. It works like the racecourse marquee above — it glides sideways in a seamless loop (left in English, right in Arabic, still when someone has reduce-motion on) — but is styled as a row of partner "wordmarks": names in spaced-out capital serif letters separated by small red diamonds, framed by thin red lines above and below, with an italic "Our partners" label.
 
 **What's placeholder:** the eight names (Meydan Feeds, Gulf Equine Health, Longchamp Saddlery, Desert Gate Logistics, Crescent Veterinary, Northern Stud Supplies, Falcon Transport, Regal Farrier Co.) are made-up samples. Replace them in the translation files (`messages/en.json` and `ar.json`, under `sponsors`) when the real sponsors are known; if sponsors send logo files, the names can be swapped for images.
+
+## 7. The upcoming races calendar (sample fixtures)
+
+**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours/labels), `src/lib/external-links.ts` (where the header button goes)
+
+The last section before the footer, answering "where do the horses run next?" It's laid out like a modern racing calendar:
+
+- **Header:** an italic "On the calendar" label, the "Upcoming races" heading, a short line, and a "View race calendar" button.
+- **Date strip:** a row of small date cards (swipeable on phones), one per upcoming run — racecourse with its colour dot, weekday + date (e.g. "Sat 24 Oct"), and a small "Major race" or "Trial race" tag. Each card has a thin coloured edge in its racecourse's colour.
+- **Left — the month's meetings:** a navy bar reading "OCTOBER 2026 · 2 MEETINGS", then one row per meeting: a boxed date, the racecourse with its colour dot, "Race · name · horse", and a navy "Race card" button.
+- **Right — season calendar:** a month grid with arrows to move between months. Days with a run are circled in the racecourse's colour — filled for a race day, an outline for a trial — and there's a colour legend underneath.
+
+**What happens on click:** the "View race calendar" button is the only thing that leaves the site — it opens the external racing calendar in a new tab (set in one place, `src/lib/external-links.ts`, currently the Emirates Racing Authority site as a stand-in). Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
+
+Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
+
+**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples, flagged on the page with "Sample fixtures — real dates coming soon." Replace them in `src/app/[locale]/page.tsx` (dates, racecourse, race/trial) and the translation files (names, horses, under `calendar`), then delete the sample note.

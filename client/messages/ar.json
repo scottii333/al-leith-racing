@@ -168,6 +168,67 @@
       }
     }
   },
+  "calendar": {
+    "eyebrow": "على الأجندة",
+    "heading": "السباقات القادمة",
+    "intro": "اختر يومًا لترى أين تركض خيولنا لاحقًا في الإمارات.",
+    "cta": "عرض تقويم السباقات",
+    "sampleNote": "مواعيد تجريبية — المواعيد الحقيقية قريبًا.",
+    "venues": {
+      "meydan": "ميدان",
+      "jebelali": "جبل علي",
+      "abudhabi": "أبوظبي",
+      "alain": "العين",
+      "sharjah": "الشارقة"
+    },
+    "labels": {
+      "openInNewTab": "(يفتح في علامة تبويب جديدة)",
+      "raceCard": "بطاقة السباق",
+      "race": "سباق رئيسي",
+      "trial": "سباق تجريبي",
+      "seasonCalendar": "تقويم الموسم",
+      "previousMonth": "الشهر السابق",
+      "nextMonth": "الشهر التالي",
+      "meetings": "اجتماعات",
+      "noRuns": "لا مشاركات هذا الشهر.",
+      "legendRace": "سباق رئيسي",
+      "legendTrial": "سباق تجريبي"
+    },
+    "races": {
+      "yechance": {
+        "title": "Autumn Sprint Stakes",
+        "horse": "Miss Yechance"
+      },
+      "vercors": {
+        "title": "Dubai Winter Handicap",
+        "horse": "Vercors"
+      },
+      "thunder": {
+        "title": "Jebel Ali Maiden Trophy",
+        "horse": "Al Leith Thunder"
+      },
+      "mile": {
+        "title": "Abu Dhabi Mile Cup",
+        "horse": "Vercors"
+      },
+      "sprint": {
+        "title": "كأس الشارقة للسرعة",
+        "horse": "Miss Yechance"
+      },
+      "trial1": {
+        "title": "تجربة صباحية",
+        "horse": "Vercors"
+      },
+      "trial2": {
+        "title": "تجربة صباحية",
+        "horse": "Al Leith Thunder"
+      },
+      "trial3": {
+        "title": "تجربة صباحية",
+        "horse": "Miss Yechance"
+      }
+    }
+  },
   "whatsapp": {
     "label": "تواصل معنا عبر واتساب",
     "title": "المحادثة عبر واتساب؟",

@@ -100,7 +100,10 @@ test("the country badge (with flags) stays fixed while the per-slide text change
 });
 
 test("calls to action link to real pages", async ({ page }) => {
-  await page.getByRole("link", { name: "View race calendar" }).click();
+  await page
+    .getByRole("region", { name: "Featured" })
+    .getByRole("link", { name: "View race calendar" })
+    .click();
   await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 

@@ -23,6 +23,7 @@ Current test files and what they check:
 | `whatsapp.spec.ts` / `whatsapp.mobile.spec.ts` | The floating WhatsApp button — on every page, opens the themed dialog (never a browser alert), right number, Cancel/Escape close it, Arabic, fits phones |
 | `scroll-position.spec.ts` | Opening a page always starts at the top instantly (no sliding up from the bottom) |
 | `sponsors.spec.ts` | The partners strip — sits between About and Team, scrolls the right way in each language, stands still with reduced motion |
+| `calendar-section.spec.ts` | The upcoming-races calendar — date strip in order, month list and grid with working month arrows, only the header button opens the external calendar; race cards and date chips show a coming-soon toast; grid days highlight their list row; Arabic |
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |

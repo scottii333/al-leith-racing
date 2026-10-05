@@ -168,6 +168,67 @@
       }
     }
   },
+  "calendar": {
+    "eyebrow": "On the calendar",
+    "heading": "Upcoming races",
+    "intro": "Pick a day to see where our horses run next across the UAE.",
+    "cta": "View race calendar",
+    "sampleNote": "Sample fixtures — real dates coming soon.",
+    "venues": {
+      "meydan": "Meydan",
+      "jebelali": "Jebel Ali",
+      "abudhabi": "Abu Dhabi",
+      "alain": "Al Ain",
+      "sharjah": "Sharjah"
+    },
+    "labels": {
+      "openInNewTab": "(opens in a new tab)",
+      "raceCard": "Race card",
+      "race": "Major race",
+      "trial": "Trial race",
+      "seasonCalendar": "Season calendar",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "meetings": "meetings",
+      "noRuns": "No runners this month.",
+      "legendRace": "Major race",
+      "legendTrial": "Trial race"
+    },
+    "races": {
+      "yechance": {
+        "title": "Autumn Sprint Stakes",
+        "horse": "Miss Yechance"
+      },
+      "vercors": {
+        "title": "Dubai Winter Handicap",
+        "horse": "Vercors"
+      },
+      "thunder": {
+        "title": "Jebel Ali Maiden Trophy",
+        "horse": "Al Leith Thunder"
+      },
+      "mile": {
+        "title": "Abu Dhabi Mile Cup",
+        "horse": "Vercors"
+      },
+      "sprint": {
+        "title": "Sharjah Sprint Cup",
+        "horse": "Miss Yechance"
+      },
+      "trial1": {
+        "title": "Morning trial",
+        "horse": "Vercors"
+      },
+      "trial2": {
+        "title": "Morning trial",
+        "horse": "Al Leith Thunder"
+      },
+      "trial3": {
+        "title": "Morning trial",
+        "horse": "Miss Yechance"
+      }
+    }
+  },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
     "title": "Chat on WhatsApp?",

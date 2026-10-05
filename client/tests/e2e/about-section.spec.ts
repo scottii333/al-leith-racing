@@ -21,7 +21,7 @@ test("shows the story, both horse photos, and the four stats", async ({
     about.getByRole("img", { name: /winning horse/ }),
   ).toBeVisible();
 
-  const stats = page.getByRole("term");
+  const stats = about.getByRole("term");
   await expect(stats).toHaveText([
     "Countries",
     "Trainers",
@@ -47,7 +47,13 @@ test("shows translated content in Arabic", async ({ page }) => {
       name: "إسطبل بُني على الصبر والإتقان والأيام الكبرى.",
     }),
   ).toBeVisible();
-  await expect(page.getByRole("term").first()).toHaveText("دول");
+  await expect(
+    page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { level: 2, name: /إسطبل بُني/ }) })
+      .getByRole("term")
+      .first(),
+  ).toHaveText("دول");
 });
 
 const opacityOf = (page: import("@playwright/test").Page) =>

@@ -1,8 +1,11 @@
 import type { StaticImageData } from "next/image";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 
 import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
+import { RaceCalendar } from "@/components/home/RaceCalendar";
+import type { RunKind, VenueKey } from "@/components/home/race-calendar-shared";
+import { RACE_CALENDAR_URL } from "@/lib/external-links";
 import { Sponsors } from "@/components/home/Sponsors";
 import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
@@ -19,6 +22,23 @@ const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> 
   cintra,
   olascoaga,
 };
+
+// Sample fixtures, soonest first — replace with the real calendar.
+const CALENDAR_ENTRIES = [
+  { key: "trial1", iso: "2026-10-14T05:30:00Z", venue: "meydan", kind: "trial" },
+  { key: "yechance", iso: "2026-10-24T14:35:00Z", venue: "alain", kind: "race" },
+  { key: "trial2", iso: "2026-11-04T05:30:00Z", venue: "jebelali", kind: "trial" },
+  { key: "vercors", iso: "2026-11-20T15:00:00Z", venue: "meydan", kind: "race" },
+  { key: "thunder", iso: "2026-12-05T14:30:00Z", venue: "jebelali", kind: "race" },
+  { key: "trial3", iso: "2026-12-17T05:30:00Z", venue: "abudhabi", kind: "trial" },
+  { key: "mile", iso: "2027-01-16T15:10:00Z", venue: "abudhabi", kind: "race" },
+  { key: "sprint", iso: "2027-01-28T14:45:00Z", venue: "sharjah", kind: "race" },
+] as const satisfies readonly {
+  key: string;
+  iso: string;
+  venue: VenueKey;
+  kind: RunKind;
+}[];
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
@@ -44,6 +64,9 @@ export default async function Home({
   const t = await getTranslations({ locale, namespace: "hero" });
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  const tCalendar = await getTranslations({ locale, namespace: "calendar" });
+  const format = await getFormatter({ locale });
   const tTeam = await getTranslations({ locale, namespace: "team" });
   const tAbout = await getTranslations({ locale, namespace: "about" });
   const tAchievements = await getTranslations({
@@ -85,6 +108,30 @@ export default async function Home({
     venue: tAchievements(`items.${key}.venue`),
     detail: tAchievements(`items.${key}.detail`),
     date: tAchievements(`items.${key}.date`),
+  }));
+
+  const venues = {
+    meydan: tCalendar("venues.meydan"),
+    jebelali: tCalendar("venues.jebelali"),
+    abudhabi: tCalendar("venues.abudhabi"),
+    alain: tCalendar("venues.alain"),
+    sharjah: tCalendar("venues.sharjah"),
+  } satisfies Record<VenueKey, string>;
+
+  const calendarEntries = CALENDAR_ENTRIES.map((entry) => ({
+    ...entry,
+    title: tCalendar(`races.${entry.key}.title`),
+    horse: tCalendar(`races.${entry.key}.horse`),
+  }));
+  const chipDate = (
+    iso: string,
+    options: Pick<Intl.DateTimeFormatOptions, "day" | "month" | "weekday">,
+  ) => format.dateTime(new Date(iso), { timeZone: "UTC", ...options });
+  const calendarChips = calendarEntries.map((entry) => ({
+    ...entry,
+    weekday: chipDate(entry.iso, { weekday: "short" }),
+    day: chipDate(entry.iso, { day: "numeric" }),
+    month: chipDate(entry.iso, { month: "short" }),
   }));
 
   const members = TEAM_KEYS.map((key) => ({
@@ -143,6 +190,31 @@ export default async function Home({
         cta={tTeam("cta")}
         photoSoon={tTeam("photoSoon")}
         members={members}
+      />
+      <RaceCalendar
+        eyebrow={tCalendar("eyebrow")}
+        heading={tCalendar("heading")}
+        intro={tCalendar("intro")}
+        cta={tCalendar("cta")}
+        ctaUrl={RACE_CALENDAR_URL}
+        sampleNote={tCalendar("sampleNote")}
+        venues={venues}
+        entries={calendarEntries}
+        chips={calendarChips}
+        labels={{
+          openInNewTab: tCalendar("labels.openInNewTab"),
+          comingSoon: tCommon("comingSoon"),
+          raceCard: tCalendar("labels.raceCard"),
+          race: tCalendar("labels.race"),
+          trial: tCalendar("labels.trial"),
+          seasonCalendar: tCalendar("labels.seasonCalendar"),
+          previousMonth: tCalendar("labels.previousMonth"),
+          nextMonth: tCalendar("labels.nextMonth"),
+          meetings: tCalendar("labels.meetings"),
+          noRuns: tCalendar("labels.noRuns"),
+          legendRace: tCalendar("labels.legendRace"),
+          legendTrial: tCalendar("labels.legendTrial"),
+        }}
       />
     </main>
   );
