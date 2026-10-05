@@ -14,6 +14,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 | Number count-up (`src/components/shared/CountUp.tsx`) | The About section's four numbers ([homepage.md](./homepage.md)) | Counts from 0 up to the final number when it scrolls into view |
 | `whatsapp-pulse` | The floating WhatsApp button ([shared-pieces.md](./shared-pieces.md)) | Two soft green rings swell out from the button and fade, one after the other, like a heartbeat — a gentle "tap me" nudge |
 | Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap ([homepage.md](./homepage.md)) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list |
+| Confetti burst (`src/lib/animations/celebrate.ts`, the `canvas-confetti` library) | The contact form ([contact-page.md](./contact-page.md)) | A quick shower of navy, olive, burgundy and sand confetti from both sides of the screen right after a message is accepted |
 
 ## Respecting visitors who prefer less motion
 
@@ -25,6 +26,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The achievements knight marker stops travelling along the path and sits still at the start of it, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - The About section appears immediately instead of fading in, and its numbers show their final values with no counting
 - The WhatsApp button's pulsing rings are removed (the button itself stays)
+- No confetti after sending the contact form — the thank-you note still appears
 - Smooth scrolling (when clicking a link that jumps down the page) is turned off
 
 Smooth scrolling only applies to jumps *within* a page. When moving to a different page, the new page opens at the top instantly — it never glides up from wherever you were on the previous page (the `data-scroll-behavior` setting on the page frame tells Next.js to do this).

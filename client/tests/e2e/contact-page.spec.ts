@@ -123,6 +123,7 @@ test("a valid message is accepted and a thank-you replaces the form", async ({ p
   await f.getByLabel("Message").fill("We would like to talk about sponsoring a race day.");
   await f.getByRole("button", { name: "Send your message" }).click();
   await expect(f.getByText("Thank you — message received")).toBeVisible();
+  await expect(page.locator("body > canvas")).toHaveCount(1); // confetti
 
   await f.getByRole("button", { name: "Send another message" }).click();
   await expect(f.getByLabel("Full name")).toHaveValue("");
@@ -151,6 +152,21 @@ test.describe("with reduced motion", () => {
   test("the page is shown right away", async ({ page }) => {
     await page.goto("/en/contact");
     await expect(page.locator("[data-reveal]")).toHaveCount(0);
+  });
+
+  test("a successful send shows the thank-you without confetti", async ({ page }) => {
+    await page.goto("/en/contact");
+    const f = form(page);
+    await f.getByLabel("Full name").fill("Sara Al Mansoori");
+    await f.getByLabel("Email address").fill("sara@example.com");
+    await f.getByLabel("Mobile number").fill("55 123 4567");
+    await f.getByRole("combobox", { name: /Concern/ }).click();
+    await page.getByRole("option", { name: "Visiting the stables" }).click();
+    await f.getByLabel("Message").fill("We would like to visit the stables.");
+    await f.getByRole("button", { name: "Send your message" }).click();
+    await expect(f.getByText("Thank you — message received")).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.locator("body > canvas")).toHaveCount(0);
   });
 });
 

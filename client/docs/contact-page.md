@@ -20,7 +20,7 @@ The form asks for:
 | Concern | What the message is about: buying or investing in a horse, training and horse care, visiting the stables, partnership or sponsorship, media and press, or something else |
 | Message | 10–1000 characters, with a live counter ("12 / 1000") |
 
-If something is missing or wrong, a red message appears under that field and the first problem is highlighted. After a successful send the form is replaced by a thank-you note with a "Send another message" button.
+If something is missing or wrong, a red message appears under that field and the first problem is highlighted. After a successful send, a short burst of confetti in the brand colours (navy, olive, burgundy, sand) shoots in from both sides and the form is replaced by a thank-you note with a "Send another message" button. People who turn off animations on their device see the thank-you without confetti. The confetti code (`src/lib/animations/celebrate.ts`, using the small `canvas-confetti` library) only downloads at that moment, so it never slows the page down.
 
 ## Sending (not connected yet)
 

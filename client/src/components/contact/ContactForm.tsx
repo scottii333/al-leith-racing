@@ -16,6 +16,7 @@ import { useLocale } from "next-intl";
 import { useId, useState } from "react";
 
 import { CountryCodePicker } from "@/components/contact/CountryCodePicker";
+import { celebrate } from "@/lib/animations/celebrate";
 import {
   Select,
   SelectContent,
@@ -151,6 +152,7 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
       return;
     }
     setStatus("sent");
+    void celebrate();
   }
 
   if (status === "sent") {
