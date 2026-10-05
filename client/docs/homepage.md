@@ -70,11 +70,15 @@ A first-draft layout for the "About us" part of the homepage, built so the team 
 
 Each block (text and numbers, photos) fades in softly the first time it scrolls into view; with reduce-motion turned on they simply appear, and the numbers show their final values straight away.
 
-## 5. The team section (placeholder)
+## 5. The team section
 
-**File:** `src/components/home/Team.tsx`
+**Files:** `src/components/home/Team.tsx` (the cards), `src/components/home/TeamRail.tsx` (the sideways row, arrows and progress line)
 
-A "Meet the team" row of four cards, one per trainer named in the featured wins: Antonio Cintra and Julio Olascoaga (UAE), Musabbeh Al Mheiri (UAE), and Karl Burke (England). Each card has the same framed look as the win cards (soft tinted background, thin burgundy border that turns solid on hover), a portrait photo, the person's role, name, and a one-line note about the win they trained — those notes come from the real win details already on the site. Cintra and Olascoaga use the two new photos; the other two show their initials on a navy panel marked "Photo coming soon" until photos arrive. The cards fade in one after another as they scroll into view. A "View the team" button links to the Team page.
+A "Meet the team" section that is **one sideways-scrolling row** — the cards never wrap onto a second line, so the team can grow to as many people as needed. Right now it holds the four trainers named in the featured wins: Antonio Cintra and Julio Olascoaga (UAE), Musabbeh Al Mheiri (UAE), and Karl Burke (England). Each card is numbered (01, 02, …) and has the same framed look as the win cards (soft tinted background, thin burgundy border, a burgundy line that draws across the bottom on hover), a portrait photo, the person's role, name, and a one-line note about the win they trained. Cintra and Olascoaga use the two new photos; the other two show their initials on a navy panel marked "Photo coming soon" until photos arrive.
+
+Above the row sits a thin progress line (it fills in as you scroll) with two arrow buttons: the left one is greyed out at the start and the right one at the end. On a phone you simply swipe — the next card always peeks in from the edge so it's clear there is more. The cards snap neatly into place. The row can also be scrolled with the keyboard (click it or tab to it, then use the arrow keys), and in Arabic everything is mirrored (it starts on the right and the arrows still move forward). With "reduce motion" on, the arrows jump instead of gliding. A "View the team" button links to the Team page.
+
+**To add a person:** add their key to the team list in `src/app/[locale]/page.tsx` and their name, role and note to both message files (`messages/en.json`, `messages/ar.json`). The number and the card appear automatically. The scrolling itself lives in `src/components/home/TeamRail.tsx`.
 
 **What's placeholder:** the roles are simply "Trainer" plus country, and the two missing photos.
 

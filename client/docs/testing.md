@@ -17,6 +17,7 @@ Current test files and what they check:
 |---|---|
 | `header.spec.ts` | Menu links (coming-soon message for unfinished pages), language switch, dark mode toggle, the search dialog (filtering, Enter, Arabic), the header logo's light backing in dark mode, scroll behavior |
 | `dark-mode.spec.ts` / `dark-mode.mobile.spec.ts` | Dark mode changes only the page background (same navy as the footer); cards, buttons, form fields, dialogs and the mobile menu stay light; buttons keep their hover colours; every piece of text on the homepage, Contact page and Arabic page has readable contrast |
+| `team-section.spec.ts` / `team-section.mobile.spec.ts` | The Team row — numbered cards in one line that never wraps, the arrows and where they switch off, keyboard scrolling, coming-soon clicks, Arabic (mirrored), reduced motion, swipe on a phone with the next card peeking |
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
 | `marquee.spec.ts` | The scrolling text strip |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |

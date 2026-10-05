@@ -162,8 +162,9 @@ export default async function Home({
     month: chipDate(entry.iso, { month: "short" }),
   }));
 
-  const members = TEAM_KEYS.map((key) => ({
+  const members = TEAM_KEYS.map((key, i) => ({
     key,
+    number: format.number(i + 1, { minimumIntegerDigits: 2 }),
     name: tTeam(`members.${key}.name`),
     role: tTeam(`members.${key}.role`),
     bio: tTeam(`members.${key}.bio`),
@@ -218,6 +219,11 @@ export default async function Home({
         cta={tTeam("cta")}
         photoSoon={tTeam("photoSoon")}
         comingSoon={tCommon("comingSoon")}
+        rail={{
+          region: tTeam("rail.region"),
+          previous: tTeam("rail.previous"),
+          next: tTeam("rail.next"),
+        }}
         members={members}
       />
       <RaceCalendar

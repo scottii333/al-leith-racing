@@ -1,0 +1,107 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const rail = (page: Page, name = "Team members — scroll sideways") =>
+  page.getByRole("region", { name });
+
+const scrollLeft = (page: Page, name?: string) =>
+  rail(page, name).evaluate((el) => Math.abs(el.scrollLeft));
+
+/** Waits until the sideways glide has stopped. */
+const settled = (page: Page) =>
+  rail(page).evaluate(
+    (el) =>
+      new Promise<void>((resolve) => {
+        let last = -1;
+        const tick = () => {
+          if (el.scrollLeft === last) return resolve();
+          last = el.scrollLeft;
+          setTimeout(tick, 150);
+        };
+        tick();
+      }),
+  );
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/en");
+  await rail(page).scrollIntoViewIfNeeded();
+});
+
+test("shows every member as a numbered card in one sideways row", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 2, name: "Meet the team" })).toBeVisible();
+  const cards = rail(page).getByRole("listitem");
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText("01");
+  await expect(cards.nth(0)).toContainText("Antonio Cintra");
+  await expect(cards.nth(3)).toContainText("04");
+  await expect(cards.nth(3)).toContainText("Karl Burke");
+});
+
+test("never wraps: cards sit on one line and the row scrolls sideways", async ({ page }) => {
+  const tops = await rail(page)
+    .getByRole("listitem")
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  const overflows = await rail(page).evaluate((el) => el.scrollWidth > el.clientWidth);
+  expect(overflows).toBe(true);
+});
+
+test("the arrows scroll the row; the previous arrow is off at the start", async ({ page }) => {
+  const previous = page.getByRole("button", { name: "Previous team members" });
+  const next = page.getByRole("button", { name: "More team members" });
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+
+  await next.click();
+  await expect.poll(() => scrollLeft(page)).toBeGreaterThan(100);
+  await expect(previous).toBeEnabled();
+
+  // Keep going until the end: the next arrow switches off there.
+  for (let i = 0; i < 6; i++) {
+    await settled(page);
+    if (await next.isDisabled()) break;
+    await next.click();
+  }
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expect(next).toBeEnabled();
+});
+
+test("can be scrolled with the keyboard once focused", async ({ page }) => {
+  await rail(page).focus();
+  await expect(rail(page)).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => scrollLeft(page)).toBeGreaterThan(0);
+});
+
+test("clicking a member shows the coming-soon message", async ({ page }) => {
+  await rail(page).getByRole("button", { name: "Antonio Cintra" }).click();
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
+});
+
+test("the View the team button shows coming soon until the page exists", async ({ page }) => {
+  await page.getByRole("link", { name: "View the team" }).click();
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
+});
+
+test("works mirrored in Arabic: starts at the right and the arrows still go forward", async ({ page }) => {
+  await page.goto("/ar");
+  const name = "أعضاء الفريق — مرّر جانبًا";
+  await rail(page, name).scrollIntoViewIfNeeded();
+  await expect(rail(page, name).getByRole("listitem").first()).toContainText("أنطونيو سينترا");
+  const next = page.getByRole("button", { name: "المزيد من الأعضاء" });
+  await expect(page.getByRole("button", { name: "الأعضاء السابقون" })).toBeDisabled();
+  await next.click();
+  await expect.poll(() => scrollLeft(page, name)).toBeGreaterThan(100);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the arrows still work, jumping instead of gliding", async ({ page }) => {
+    await page.goto("/en");
+    await rail(page).scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "More team members" }).click();
+    await expect.poll(() => scrollLeft(page)).toBeGreaterThan(100);
+  });
+});

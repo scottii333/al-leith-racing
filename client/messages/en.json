@@ -166,6 +166,11 @@
         "role": "Trainer · England",
         "bio": "Trained Miss Yechance to a Group 1 win at ParisLongchamp."
       }
+    },
+    "rail": {
+      "region": "Team members — scroll sideways",
+      "previous": "Previous team members",
+      "next": "More team members"
     }
   },
   "calendar": {
