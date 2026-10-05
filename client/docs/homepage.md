@@ -116,3 +116,18 @@ The last section on the homepage, headed "Latest news". It has a header with a "
 Cards use the same look as the rest of the site (thin burgundy border that darkens on hover, soft tinted background, no white), fade in one after another as they scroll into view, and simply appear with reduce-motion on. Clicking a story shows the "We're building this — check back soon." pop-up message and stays on the page, because the full articles don't exist yet.
 
 **What's placeholder:** all four stories are made-up samples built from the real wins already on the site (the photos are the existing horse and trainer pictures) (the page itself shows no "sample" label). Replace them in the translation files (under `news.stories`) and the `NEWS_STORIES` list in `page.tsx`.
+
+## 9. The contact section
+
+**Files:** `src/components/home/Contact.tsx`, `src/components/layout/WhatsAppButton.tsx` (the shared WhatsApp pop-up), `src/lib/contact.ts` (the phone number and Instagram address), copy under `contact` in `messages/en.json` and `ar.json`
+
+The last section of the homepage, headed "Talk to the stable". Two halves:
+
+- **Left — ways to reach us:** two framed cards. **WhatsApp** shows the number (+971 55 734 7459) and opens the same themed "Chat on WhatsApp?" pop-up as the floating green button (never a browser alert) — "Open WhatsApp" then opens the chat in a new tab. **Instagram** (@alleithracing) opens the stable's Instagram in a new tab. Under them, a small line says the stable usually replies within a day.
+- **Right — "Visit the stables":** a framed photo of the stables with a short invitation and a "Contact page" button that opens the real [Contact page](./contact-page.md).
+
+The message form lives on the Contact page, not here — see [contact-page.md](./contact-page.md).
+
+On a phone the two halves stack (cards first, photo below). The section fades in as it scrolls into view (instantly with reduce-motion), and mirrors for Arabic.
+
+**What's placeholder:** the "usually reply within a day" line and the visit invitation text are drafts — change them in the translation files (`contact`) if the stable wants different wording.

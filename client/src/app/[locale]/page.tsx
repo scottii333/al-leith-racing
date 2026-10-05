@@ -7,6 +7,7 @@ import { RaceCalendar } from "@/components/home/RaceCalendar";
 import type { RunKind, VenueKey } from "@/components/home/race-calendar-shared";
 import { RACE_CALENDAR_URL } from "@/lib/external-links";
 import { Sponsors } from "@/components/home/Sponsors";
+import { Contact } from "@/components/home/Contact";
 import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
@@ -73,6 +74,7 @@ export default async function Home({
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
+  const tContact = await getTranslations({ locale, namespace: "contact" });
   const tNews = await getTranslations({ locale, namespace: "news" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
   const format = await getFormatter({ locale });
@@ -250,6 +252,28 @@ export default async function Home({
         cta={tNews("cta")}
         comingSoon={tCommon("comingSoon")}
         stories={stories}
+      />
+      <Contact
+        eyebrow={tContact("eyebrow")}
+        heading={tContact("heading")}
+        intro={tContact("intro")}
+        whatsapp={{
+          label: tContact("whatsapp.label"),
+          hint: tContact("whatsapp.hint"),
+        }}
+        instagram={{
+          label: tContact("instagram.label"),
+          hint: tContact("instagram.hint"),
+        }}
+        openInNewTab={tCalendar("labels.openInNewTab")}
+        reply={tContact("reply")}
+        visit={{
+          title: tContact("visit.title"),
+          text: tContact("visit.text"),
+          cta: tContact("visit.cta"),
+          image: trainer,
+          alt: tContact("visit.alt"),
+        }}
       />
     </main>
   );

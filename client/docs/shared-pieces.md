@@ -63,3 +63,15 @@ The link used for every menu item, footer link and homepage button that points t
 **Files:** `src/components/layout/SearchTrigger.tsx`, `src/components/ui/dialog.tsx`
 
 The magnifying-glass button in the header opens a pop-up themed like the WhatsApp one. Typing filters the site's pages as you type; picking one (or pressing Enter for the first match) closes the pop-up and goes to that page — or shows the coming-soon message if it isn't built yet. Escape or the Close button dismisses it.
+
+## WhatsAppDialog
+
+**File:** `src/components/layout/WhatsAppButton.tsx`
+
+The "Chat on WhatsApp?" confirmation pop-up, now shared: the floating green button and the Contact section's WhatsApp card both open the same one, so the wording, number and Cancel/Open buttons can never drift apart.
+
+## ContactChannels
+
+**File:** `src/components/contact/ContactChannels.tsx`
+
+The WhatsApp and Instagram cards, used both in the homepage Contact section and on the Contact page so they always match.

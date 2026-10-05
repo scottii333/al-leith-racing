@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
+import { INSTAGRAM_URL } from "@/lib/contact";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { HomeLink } from "@/components/layout/HomeLink";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 
-const INSTAGRAM_URL = "https://www.instagram.com/alleithracing/";
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (

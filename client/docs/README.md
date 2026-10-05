@@ -21,6 +21,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | Anything that moves or animates on the site | Animations | [animations.md](./animations.md) |
 | Small reusable building blocks (dropdowns, slide-out panels) | Shared pieces | [shared-pieces.md](./shared-pieces.md) |
 | How the site shows up correctly in Google search results | SEO & metadata | [seo-and-metadata.md](./seo-and-metadata.md) |
+| The Contact page and its form | Contact page | [contact-page.md](./contact-page.md) |
 | How we check the site still works before shipping changes | Testing | [testing.md](./testing.md) |
 | Settings files that aren't really "features" but keep the project running | Config files | [config-files.md](./config-files.md) |
 
@@ -53,5 +54,6 @@ So this map stays honest about what exists today, not just what's planned:
 - [translations.md](./translations.md) — English/Arabic text, and how switching language works
 - [shared-pieces.md](./shared-pieces.md) — small reusable parts used in several places
 - [seo-and-metadata.md](./seo-and-metadata.md) — how the site describes itself to Google
+- [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
 - [config-files.md](./config-files.md) — behind-the-scenes settings files

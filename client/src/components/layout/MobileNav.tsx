@@ -40,7 +40,7 @@ export function MobileNav({
             <SheetTitle>{labels.menu}</SheetTitle>
           </SheetHeader>
           <nav aria-label={labels.menu}>
-            <ul className="flex flex-col divide-y divide-border">
+            <ul className="flex flex-col divide-y divide-accent/30">
               {links.map((link) => {
                 const isActive = pathname === link.href;
                 return (
@@ -64,7 +64,7 @@ export function MobileNav({
             </ul>
           </nav>
           {languageSwitcher && (
-            <div className="mt-auto border-t border-border pt-4">
+            <div className="mt-auto border-t border-accent/30 pt-4">
               {languageSwitcher}
             </div>
           )}
