@@ -12,9 +12,10 @@ The header is the bar across the top of the site with the logo, the menu, and a 
 | The logo + "Al Leith Racing" name (links back home) | Inside `Header.tsx` itself | Clicking it always takes you to the homepage |
 | The sticky/floating behavior as you scroll | `src/components/layout/SiteHeaderShell.tsx` | Watches how far you've scrolled down the page. Near the top, the header is see-through. After scrolling a bit, it turns into a solid floating bar so it's always readable |
 | The row of menu links (About, Team, Achievements, etc.) — desktop only | `src/components/layout/NavLinks.tsx` | Shows which page you're currently on by highlighting that link |
-| The hamburger (☰) menu — mobile/phone only | `src/components/layout/MobileNav.tsx` | Opens a panel that slides in from the right with the same menu links, plus the language switcher |
+| The hamburger (☰) menu — mobile/phone only | `src/components/layout/MobileNav.tsx` | Opens a panel that slides in from the right with the same menu links, plus a language switcher |
 | The magnifying-glass search button | `src/components/layout/SearchTrigger.tsx` | Opens a wide search window that filters the site's pages as you type |
-| The language button (shows the *other* language: "العربية" on English pages, "English" on Arabic pages, with a translate icon) | `src/components/layout/LanguageSwitcher.tsx` | One click switches the whole site's language without losing your place — if you're on the Calendar page, you stay on the Calendar page, just translated. The starting-gate screen plays again as the new language loads |
+| The language button (desktop header — shows the *other* language: "العربية" on English pages, "English" on Arabic pages, with a translate icon) | `src/components/layout/LanguageSwitcher.tsx` | One click switches the whole site's language without losing your place — if you're on the Calendar page, you stay on the Calendar page, just translated. The starting-gate screen plays again as the new language loads |
+| The language switch inside the mobile menu — two pills, both languages shown side by side, the current one filled navy | `src/components/layout/LanguageSwitcherMobile.tsx` | Same behaviour as the desktop button (keeps your page, replays the starting gate), just a different shape: tapping the *other* pill switches to it |
 | The sun/moon button | `src/components/layout/ThemeToggle.tsx` | Switches between light and dark color themes (see [design-system.md](./design-system.md)) |
 
 ## How it adapts to screen size

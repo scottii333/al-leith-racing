@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { LanguageSwitcherMobile } from "@/components/layout/LanguageSwitcherMobile";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { NavLinks } from "@/components/layout/NavLinks";
 import { SearchTrigger } from "@/components/layout/SearchTrigger";
@@ -76,7 +77,7 @@ export async function Header() {
               closeMenu: t("header.closeMenu"),
             }}
             languageSwitcher={
-              <LanguageSwitcher locale={locale} label={t("language.label")} />
+              <LanguageSwitcherMobile locale={locale} label={t("language.label")} />
             }
           />
         </div>
