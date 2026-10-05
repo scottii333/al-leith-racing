@@ -52,7 +52,7 @@ export function SearchTrigger({
       >
         <SearchIcon className="size-4.5" aria-hidden="true" />
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-w-3xl">
         <DialogTitle>{labels.title}</DialogTitle>
         <DialogDescription>{labels.description}</DialogDescription>
 
