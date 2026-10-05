@@ -7,8 +7,10 @@ test("the first visit doesn't fade the page in (the starting gate already covers
   page,
 }) => {
   await page.goto("/en");
-  await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.locator(".page-transition")).toHaveCount(0);
+  const opacity = await page
+    .getByRole("main")
+    .evaluate((el) => getComputedStyle(el.parentElement!).opacity);
+  expect(opacity).toBe("1");
 });
 
 test("the hero's first photo — the biggest thing on screen — is fetched first and eagerly", async ({

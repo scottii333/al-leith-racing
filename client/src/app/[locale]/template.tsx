@@ -1,19 +1,17 @@
-"use client";
+import { ViewTransition } from "react";
 
-import { useEffect, useState } from "react";
-
-// Set after the first page has appeared. The very first load is already
-// covered by the starting-gate curtain, so fading the page in then only
-// delays the hero photo (the LCP) without anyone seeing it. Later page
-// changes in the same visit get the fade.
-let hasNavigated = false;
-
+/**
+ * Re-created on every page change, so each navigation hands the old page
+ * (exit) and the new page (enter) to the browser's View Transitions API: the
+ * old content fades out while the new content rises in (CSS in globals.css,
+ * `page-out` / `page-in`). Nothing animates on the very first load, where the
+ * starting gate covers the screen. Browsers without View Transitions simply
+ * swap pages instantly.
+ */
 export default function Template({ children }: { children: React.ReactNode }) {
-  const [animate] = useState(() => hasNavigated);
-
-  useEffect(() => {
-    hasNavigated = true;
-  }, []);
-
-  return <div className={animate ? "page-transition" : undefined}>{children}</div>;
+  return (
+    <ViewTransition enter="page-in" exit="page-out" default="none">
+      <div>{children}</div>
+    </ViewTransition>
+  );
 }

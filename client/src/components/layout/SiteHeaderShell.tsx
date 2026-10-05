@@ -18,7 +18,11 @@ export function SiteHeaderShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 -mb-16 h-16 lg:-mb-20 lg:h-20">
+    <header
+      // Anchored during page changes: only the page content animates.
+      style={{ viewTransitionName: "site-header" }}
+      className="sticky top-0 z-40 -mb-16 h-16 lg:-mb-20 lg:h-20"
+    >
       <div
         data-scrolled={isScrolled}
         className={cn(
