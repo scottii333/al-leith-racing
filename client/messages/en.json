@@ -124,6 +124,58 @@
       "group1": "Group 1 win"
     }
   },
+  "sponsors": {
+    "label": "Our partners",
+    "items": [
+      "Meydan Feeds",
+      "Gulf Equine Health",
+      "Longchamp Saddlery",
+      "Desert Gate Logistics",
+      "Crescent Veterinary",
+      "Northern Stud Supplies",
+      "Falcon Transport",
+      "Regal Farrier Co."
+    ]
+  },
+  "team": {
+    "eyebrow": "The people behind the horses",
+    "heading": "Meet the team",
+    "intro": "Trainers across the UAE and England who bring each horse along, one step at a time.",
+    "cta": "View the team",
+    "photoSoon": "Photo coming soon",
+    "members": {
+      "cintra": {
+        "name": "Antonio Cintra",
+        "role": "Trainer · UAE",
+        "bio": "Co-trained Vercors to the Emaar Velocity Handicap win at Meydan.",
+        "alt": "Antonio Cintra in a navy polo and cap, holding a bay thoroughbred in front of a grandstand"
+      },
+      "olascoaga": {
+        "name": "Julio Olascoaga",
+        "role": "Trainer · UAE",
+        "bio": "Co-trained Vercors to the Emaar Velocity Handicap win at Meydan.",
+        "alt": "Julio Olascoaga in a green polo and cap, steadying a dark bay thoroughbred in a stable yard"
+      },
+      "almheiri": {
+        "name": "Musabbeh Al Mheiri",
+        "role": "Trainer · UAE",
+        "bio": "Trained Al Leith Thunder to win the ESS Maiden Cup at Jebel Ali."
+      },
+      "burke": {
+        "name": "Karl Burke",
+        "role": "Trainer · England",
+        "bio": "Trained Miss Yechance to a Group 1 win at ParisLongchamp."
+      }
+    }
+  },
+  "whatsapp": {
+    "label": "Chat with us on WhatsApp",
+    "title": "Chat on WhatsApp?",
+    "description": "You're about to leave this page and open WhatsApp to message Al Leith Racing on",
+    "confirm": "Open WhatsApp",
+    "cancel": "Cancel",
+    "message": "Hello Al Leith Racing, I'd like to know more."
+  },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
     "rights": "All rights reserved.",

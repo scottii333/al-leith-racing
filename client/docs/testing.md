@@ -20,7 +20,9 @@ Current test files and what they check:
 | `marquee.spec.ts` | The scrolling text strip |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
 | `about-section.spec.ts` | The About section — story, trainer photos, the four numbers (counting up from 0), Arabic, fade-in on scroll (and none with reduced motion) |
+| `whatsapp.spec.ts` / `whatsapp.mobile.spec.ts` | The floating WhatsApp button — on every page, opens the themed dialog (never a browser alert), right number, Cancel/Escape close it, Arabic, fits phones |
 | `scroll-position.spec.ts` | Opening a page always starts at the top instantly (no sliding up from the bottom) |
+| `sponsors.spec.ts` | The partners strip — sits between About and Team, scrolls the right way in each language, stands still with reduced motion |
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |

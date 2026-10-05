@@ -5,7 +5,7 @@
 **File:** `src/app/[locale]/page.tsx`
 **Web address:** `/en` or `/ar`
 
-The homepage is currently the only page on the site with real content. It's made of four pieces, stacked top to bottom:
+The homepage is currently the only page on the site with real content. It's made of six pieces, stacked top to bottom:
 
 ## 1. The hero slideshow
 
@@ -69,3 +69,19 @@ A first-draft layout for the "About us" part of the homepage, built so the team 
 **What's placeholder:** the two paragraphs are marked "[Placeholder]" and need real wording. The headline and the "Trained with patience" photo caption are also draft wording.
 
 Each block (text and numbers, photos) fades in softly the first time it scrolls into view; with reduce-motion turned on they simply appear, and the numbers show their final values straight away.
+
+## 5. The team section (placeholder)
+
+**File:** `src/components/home/Team.tsx`
+
+A "Meet the team" row of four cards, one per trainer named in the featured wins: Antonio Cintra and Julio Olascoaga (UAE), Musabbeh Al Mheiri (UAE), and Karl Burke (England). Each card has the same framed look as the win cards (soft tinted background, thin burgundy border that turns solid on hover), a portrait photo, the person's role, name, and a one-line note about the win they trained — those notes come from the real win details already on the site. Cintra and Olascoaga use the two new photos; the other two show their initials on a navy panel marked "Photo coming soon" until photos arrive. The cards fade in one after another as they scroll into view. A "View the team" button links to the Team page.
+
+**What's placeholder:** the roles are simply "Trainer" plus country, and the two missing photos.
+
+## 6. The partners strip (sample sponsors)
+
+**File:** `src/components/home/Sponsors.tsx`
+
+A second scrolling strip, sitting between the About section and the Team section. It works like the racecourse marquee above — it glides sideways in a seamless loop (left in English, right in Arabic, still when someone has reduce-motion on) — but is styled as a row of partner "wordmarks": names in spaced-out capital serif letters separated by small red diamonds, framed by thin red lines above and below, with an italic "Our partners" label.
+
+**What's placeholder:** the eight names (Meydan Feeds, Gulf Equine Health, Longchamp Saddlery, Desert Gate Logistics, Crescent Veterinary, Northern Stud Supplies, Falcon Transport, Regal Farrier Co.) are made-up samples. Replace them in the translation files (`messages/en.json` and `ar.json`, under `sponsors`) when the real sponsors are known; if sponsors send logo files, the names can be swapped for images.

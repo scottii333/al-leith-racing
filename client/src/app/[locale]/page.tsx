@@ -3,12 +3,22 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
+import { Sponsors } from "@/components/home/Sponsors";
+import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
 import type { CountryCode } from "@/components/home/Flags";
 import champion from "../../../public/images/champ.jpg";
 import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
+import cintra from "../../../public/images/antonio-cintra.jpg";
+import olascoaga from "../../../public/images/julio-olascoaga.jpg";
+
+const TEAM_KEYS = ["cintra", "olascoaga", "almheiri", "burke"] as const;
+const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
+  cintra,
+  olascoaga,
+};
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
@@ -33,6 +43,8 @@ export default async function Home({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "hero" });
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
+  const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
+  const tTeam = await getTranslations({ locale, namespace: "team" });
   const tAbout = await getTranslations({ locale, namespace: "about" });
   const tAchievements = await getTranslations({
     locale,
@@ -75,6 +87,15 @@ export default async function Home({
     date: tAchievements(`items.${key}.date`),
   }));
 
+  const members = TEAM_KEYS.map((key) => ({
+    key,
+    name: tTeam(`members.${key}.name`),
+    role: tTeam(`members.${key}.role`),
+    bio: tTeam(`members.${key}.bio`),
+    image: TEAM_PHOTOS[key],
+    alt: TEAM_PHOTOS[key] ? tTeam(`members.${key}.alt`) : undefined,
+  }));
+
   return (
     <main className="flex flex-1 flex-col bg-background">
       <Hero
@@ -110,6 +131,18 @@ export default async function Home({
           { value: 12, label: tAbout("stats.wins") },
           { value: 1, label: tAbout("stats.group1") },
         ]}
+      />
+      <Sponsors
+        label={tSponsors("label")}
+        items={tSponsors.raw("items") as string[]}
+      />
+      <Team
+        eyebrow={tTeam("eyebrow")}
+        heading={tTeam("heading")}
+        intro={tTeam("intro")}
+        cta={tTeam("cta")}
+        photoSoon={tTeam("photoSoon")}
+        members={members}
       />
     </main>
   );

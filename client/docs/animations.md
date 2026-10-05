@@ -6,7 +6,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 
 | Animation | Used by | What it does |
 |---|---|---|
-| `marquee` | The scrolling text strip on the homepage ([homepage.md](./homepage.md)) | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
+| `marquee` | The scrolling text strip on the homepage and the partners strip ([homepage.md](./homepage.md)) | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
 | `hero-progress` | The hero slideshow ([homepage.md](./homepage.md)) | Fills a thin progress bar left-to-right, timed to match how long each slide stays on screen |
 | `gate-fade`, `gate-root-end`, `gate-logo`, `gate-panel-left`, `gate-panel-right` | The starting-gate loading screen ([loading-screen.md](./loading-screen.md)) | The logo fading in/out and the two panels sliding apart |
 | Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |
@@ -19,7 +19,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 Some people turn on a device/browser setting called "reduce motion" — usually for motion sensitivity or to avoid distraction. The site checks for this setting and responds everywhere animation happens:
 
 - The hero slideshow stops auto-advancing (but still shows a photo)
-- The scrolling marquee stops scrolling and sits still
+- The scrolling marquee (and the partners strip) stops scrolling and sits still
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
 - The achievements knight marker stops travelling along the path and sits still at the start of it, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - The About section appears immediately instead of fading in, and its numbers show their final values with no counting

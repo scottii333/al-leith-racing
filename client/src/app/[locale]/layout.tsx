@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { StartingGateReveal } from "@/components/layout/StartingGateReveal";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/providers/Toaster";
@@ -106,6 +107,7 @@ export default async function LocaleLayout({
             <Header />
             {children}
             <Footer />
+            <WhatsAppButton />
             <Toaster />
           </ThemeProvider>
         </NextIntlClientProvider>

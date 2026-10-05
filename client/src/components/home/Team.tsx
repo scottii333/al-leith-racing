@@ -1,0 +1,107 @@
+import Image, { type StaticImageData } from "next/image";
+
+import { Link } from "@/i18n/navigation";
+import { Reveal } from "@/components/shared/Reveal";
+
+export type TeamMember = {
+  key: string;
+  name: string;
+  role: string;
+  bio: string;
+  image?: StaticImageData;
+  alt?: string;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join(" ");
+}
+
+export function Team({
+  eyebrow,
+  heading,
+  intro,
+  cta,
+  photoSoon,
+  members,
+}: {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  cta: string;
+  photoSoon: string;
+  members: TeamMember[];
+}) {
+  return (
+    <section className="bg-background py-16 sm:py-20 lg:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-serif text-lg text-accent italic">{eyebrow}</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              {heading}
+            </h2>
+            <p className="mt-3 max-w-xl text-base text-muted-foreground">
+              {intro}
+            </p>
+          </div>
+          <Link
+            href="/team"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            {cta}
+          </Link>
+        </Reveal>
+
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+          {members.map((member, i) => (
+            <li key={member.key}>
+              <Reveal delay={i * 120} className="h-full">
+                <article className="group h-full border border-accent/40 bg-beige-100/50 p-2 transition-colors duration-500 hover:border-accent dark:bg-navy-900/40">
+                  <div className="relative aspect-4/5 overflow-hidden bg-navy-800">
+                    {member.image ? (
+                      <Image
+                        src={member.image}
+                        alt={member.alt ?? ""}
+                        fill
+                        sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 90vw"
+                        placeholder="blur"
+                        className="object-cover object-[68%_center] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+                      />
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex size-full flex-col items-center justify-center gap-3 text-beige-100"
+                      >
+                        <span className="font-serif text-6xl italic">
+                          {initials(member.name)}
+                        </span>
+                        <span className="font-mono text-[11px] tracking-[0.15em] text-beige-100/60 uppercase">
+                          {photoSoon}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="px-3 pt-5 pb-4">
+                    <p className="font-sans text-xs font-semibold tracking-[0.15em] text-accent uppercase">
+                      {member.role}
+                    </p>
+                    <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-foreground">
+                      {member.name}
+                    </h3>
+                    <p className="mt-3 text-sm text-pretty text-foreground/80">
+                      {member.bio}
+                    </p>
+                  </div>
+                </article>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -187,7 +187,8 @@ export function AchievementsRoadmap({
       </div>
 
       <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[30rem_1fr] lg:items-start lg:gap-16">
-        <div className="relative hidden aspect-4/5 max-h-[calc(100svh-9rem)] w-full overflow-hidden bg-navy-900/10 lg:sticky lg:top-28 lg:block">
+        <div className="hidden lg:sticky lg:top-28 lg:block">
+        <div className="relative aspect-4/5 max-h-[calc(100svh-9rem)] w-full overflow-hidden bg-navy-900/10">
           {items.map((item, i) => (
             <Image
               key={item.key}
@@ -203,6 +204,7 @@ export function AchievementsRoadmap({
               )}
             />
           ))}
+        </div>
         </div>
 
       <ol ref={trackRef} className="relative">

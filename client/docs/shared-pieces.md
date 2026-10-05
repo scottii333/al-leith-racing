@@ -33,3 +33,9 @@ A simple "nothing here yet" block used by all six pages that don't have real con
 **File:** `src/lib/utils.ts`
 
 Contains one helper function (`cn`) used throughout almost every component on the site. In plain terms: it lets a component combine several style choices together and automatically resolves conflicts (for example, if two different style rules both try to set the same spacing, this makes sure the more specific one wins instead of both applying messily). This is a very common, standard tool in modern web projects — not something specific to this site.
+
+## The WhatsApp chat button and its confirmation dialog
+
+**Files:** `src/components/layout/WhatsAppButton.tsx`, `src/components/ui/alert-dialog.tsx`, `src/lib/contact.ts` (the phone number)
+
+A round green WhatsApp button floats in the bottom corner of every page (bottom-right in English, bottom-left in Arabic). Tapping it doesn't jump straight out of the site and it never uses the browser's plain grey pop-up box: it opens the site's own confirmation dialog — a cream card with the same thin burgundy double border as the win cards, saying "Chat on WhatsApp?" and showing the number (+971 55 734 7459). There are two buttons: a navy "Open WhatsApp" that opens the chat in a new tab with a friendly pre-filled message, and a "Cancel" button in a soft see-through red that closes the dialog (Escape works too). To change the number, edit `src/lib/contact.ts`.

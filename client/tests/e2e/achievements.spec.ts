@@ -1,5 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
+const wins = (page: Page) =>
+  page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: /Featured Wins|أبرز الانتصارات/ }),
+  });
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
@@ -11,10 +16,10 @@ test("shows the heading, intro, and three win cards in date order", async ({
     page.getByRole("heading", { level: 2, name: "Featured Wins" }),
   ).toBeVisible();
   await expect(
-    page.getByText("A season of wins across three countries"),
+    wins(page).getByText("A season of wins across three countries"),
   ).toBeVisible();
 
-  const list = page.getByRole("list").filter({ hasText: "Vercors" });
+  const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("Vercors");
@@ -25,21 +30,21 @@ test("shows the heading, intro, and three win cards in date order", async ({
 test("each card shows the horse, race, venue, category, and date", async ({
   page,
 }) => {
-  await expect(page.getByText("Vercors")).toBeVisible();
+  await expect(wins(page).getByText("Vercors")).toBeVisible();
   await expect(
-    page.getByText("Emaar Velocity Handicap · Meydan"),
+    wins(page).getByText("Emaar Velocity Handicap · Meydan"),
   ).toBeVisible();
-  await expect(page.getByText("Handicap · UAE")).toBeVisible();
+  await expect(wins(page).getByText("Handicap · UAE")).toBeVisible();
   await expect(page.locator("time", { hasText: "6 March 2026" })).toHaveAttribute(
     "datetime",
     "2026-03-06",
   );
 
-  await expect(page.getByText("Miss Yechance")).toBeVisible();
+  await expect(wins(page).getByText("Miss Yechance")).toBeVisible();
   await expect(
-    page.getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp"),
+    wins(page).getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp"),
   ).toBeVisible();
-  await expect(page.getByText("Group 1 · France")).toBeVisible();
+  await expect(wins(page).getByText("Group 1 · France")).toBeVisible();
   await expect(
     page.locator("time", { hasText: "4 October 2026" }),
   ).toHaveAttribute("datetime", "2026-10-04");
@@ -55,8 +60,8 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "أبرز الانتصارات" }),
   ).toBeVisible();
-  await expect(page.getByText("Al Leith Thunder")).toBeVisible();
-  await expect(page.getByText("كأس المبتدئين · الإمارات")).toBeVisible();
+  await expect(wins(page).getByText("Al Leith Thunder")).toBeVisible();
+  await expect(wins(page).getByText("كأس المبتدئين · الإمارات")).toBeVisible();
   await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
   await expect(page).toHaveURL(/\/ar\/achievements$/);
 });
@@ -119,7 +124,7 @@ test("the path between wins winds side to side instead of running straight", asy
 });
 
 const cardOpacity = (page: Page, name: string) =>
-  page
+  wins(page)
     .getByRole("listitem")
     .filter({ hasText: name })
     .evaluate((el) => Number(getComputedStyle(el).opacity));
@@ -131,7 +136,7 @@ test("wins fade in as they scroll into view instead of all showing at once", asy
     .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
     .toBe(0);
 
-  await page.getByText("Miss Yechance").scrollIntoViewIfNeeded();
+  await wins(page).getByText("Miss Yechance").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 600);
   await expect
     .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
