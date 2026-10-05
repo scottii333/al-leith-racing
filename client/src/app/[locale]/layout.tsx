@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { StartingGateReveal } from "@/components/layout/StartingGateReveal";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/providers/Toaster";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
@@ -93,6 +94,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <StartingGateReveal />
         <NextIntlClientProvider>
           <ThemeProvider
             attribute="class"

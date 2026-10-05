@@ -258,3 +258,89 @@
     transform: scaleX(1);
   }
 }
+
+/* Starting Gate Reveal — brand splash on first visit per session (see
+   StartingGateReveal.tsx). Reduced motion gets a plain cross-fade; full
+   motion gets the gate panels sliding open around the logo. */
+.starting-gate {
+  animation: gate-fade 1.3s linear forwards;
+}
+
+@keyframes gate-fade {
+  0%,
+  46% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .starting-gate {
+    animation: gate-root-end 1.3s linear forwards;
+  }
+
+  .starting-gate__logo {
+    animation: gate-logo 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .starting-gate__panel--left {
+    animation: gate-panel-left 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .starting-gate__panel--right {
+    animation: gate-panel-right 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  @keyframes gate-root-end {
+    0%,
+    99.9% {
+      opacity: 1;
+      visibility: visible;
+    }
+    100% {
+      opacity: 1;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes gate-logo {
+    0% {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    12%,
+    46% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    58%,
+    100% {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+
+  @keyframes gate-panel-left {
+    0%,
+    46% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes gate-panel-right {
+    0%,
+    46% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
