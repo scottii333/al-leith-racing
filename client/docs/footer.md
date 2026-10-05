@@ -7,7 +7,7 @@
 
 The footer is the dark bar at the very bottom of every page. It's organized into three parts side by side on a wide screen (and stacked, one under another, on a phone):
 
-1. **Brand block** — the logo, the "Al Leith Racing" name (links home), a short tagline, and an Instagram icon
+1. **Brand block** — the logo, the "Al Leith Racing" name (links home), a short tagline, and an Instagram link (icon + the word "Instagram")
 2. **Quick Links** — the same six menu items from the header (About, Team, Achievements, Calendar, News, Contact), so visitors can jump to any page from the bottom of the site too
 3. **Legal** — links to the Terms & Conditions, Privacy Policy, and Cookies Policy pages
 
@@ -23,7 +23,7 @@ The footer background is dark navy, but the logo itself is the same full-color c
 
 ## The Instagram link
 
-Links out to the stable's real Instagram profile (`instagram.com/alleithracing`), opening in a new tab. The icon is drawn to match Instagram's actual brand colors (the yellow-to-pink-to-purple gradient), not a plain single-color icon — it's built directly in code (a small SVG), not an image file, so it stays sharp at any size.
+Links out to the stable's real Instagram profile (`instagram.com/alleithracing`), opening in a new tab. Shows both the icon and the word "Instagram" next to it, styled the same way as the Quick Links and Legal links so it reads as part of the same list rather than a mystery icon on its own. The icon is drawn to match Instagram's actual brand colors (the yellow-to-pink-to-purple gradient), not a plain single-color icon — it's built directly in code (a small SVG), not an image file, so it stays sharp at any size.
 
 ## The Legal pages
 

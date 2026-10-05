@@ -78,10 +78,10 @@ export async function Footer() {
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("footer.social.instagram")}
-              className="outline-offset-4 transition-opacity hover:opacity-80"
+              className="flex items-center gap-2 text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
             >
-              <InstagramIcon className="h-6 w-6" />
+              <InstagramIcon className="h-6 w-6 shrink-0" />
+              {t("footer.social.instagram")}
             </a>
           </div>
 
