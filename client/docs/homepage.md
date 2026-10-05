@@ -17,7 +17,7 @@ This is the big, full-width image area at the top of the homepage with a headlin
 2. **Trainer** — training/care
 3. **Champion** — a winning moment
 
-Each photo has its own small label ("On the track", "In the stables", "In the winner's circle"), its own headline, and its own short description — these change as the photo rotates. One thing stays fixed no matter which photo is showing: a small line reading **"UAE • United Kingdom • France"**, just above the headline — the three countries the stable actually competes in (verified against real race results — see [the entry below](#a-note-on-the-country-badge) for sourcing).
+Each photo has its own small label ("On the track", "In the stables", "In the winner's circle"), its own headline, and its own short description — these change as the photo rotates. One thing stays fixed no matter which photo is showing: a row of small flags reading **UAE · United Kingdom · France**, just above the headline — the three countries the stable actually competes in (verified against real race results — see [the entry below](#a-note-on-the-country-badge) for sourcing). The three flags are drawn directly in code (`src/components/home/Flags.tsx`), not image files, so they stay crisp at any size.
 
 Underneath the photo, there's a thin progress bar that fills up and a row of numbered dots — visitors can click any dot to jump straight to that slide instead of waiting for it to auto-advance.
 
@@ -28,7 +28,7 @@ A few thoughtful details worth knowing about:
 
 ### A note on the country badge
 
-The "UAE • United Kingdom • France" line isn't guesswork — it's based on real, verifiable race results: a Group 1 win at ParisLongchamp (France), horses trained in North Yorkshire, England (UK), and a return to Dubai (UAE) mentioned by the trainer. Sourced from Thoroughbred Daily News, Racing TV, and Racing Post coverage (2026-10-05 research). If the stable's footprint ever changes, this line (and the matching marquee list below) is the one place to update it.
+The UAE / United Kingdom / France flags aren't guesswork — they're based on real, verifiable race results: a Group 1 win at ParisLongchamp (France), horses trained in North Yorkshire, England (UK), and a return to Dubai (UAE) mentioned by the trainer. Sourced from Thoroughbred Daily News, Racing TV, and Racing Post coverage (2026-10-05 research). If the stable's footprint ever changes, this is the one place to update it (plus the matching marquee list below).
 
 ## 2. The marquee (scrolling text)
 

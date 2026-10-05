@@ -13,9 +13,12 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
     "Al Leith Racing · Thoroughbred Stables",
   );
   await expect(slide(page, 1)).toHaveAttribute("aria-hidden", "false");
-  await expect(page.getByText("UAE • United Kingdom • France")).toBeVisible();
+  const hero = page.getByRole("region", { name: "Featured" });
+  await expect(hero.getByText("UAE", { exact: true })).toBeVisible();
+  await expect(hero.getByText("United Kingdom")).toBeVisible();
+  await expect(hero.getByText("France", { exact: true })).toBeVisible();
   await expect(
-    page.getByText("Driven by speed. Conditioned for victory."),
+    page.getByText("Bred to race. Built to win."),
   ).toBeVisible();
   await expect(
     page.getByText(
@@ -75,23 +78,24 @@ test("indicators jump to a specific slide", async ({ page }) => {
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
 
-test("the country badge stays fixed while the per-slide text changes", async ({
+test("the country badge (with flags) stays fixed while the per-slide text changes", async ({
   page,
 }) => {
-  const countries = page.getByText("UAE • United Kingdom • France");
-  await expect(countries).toBeVisible();
-  await expect(
-    page.getByText("Driven by speed. Conditioned for victory."),
-  ).toBeVisible();
+  const hero = page.getByRole("region", { name: "Featured" });
+  const uae = hero.getByText("UAE", { exact: true });
+  await expect(uae).toBeVisible();
+  await expect(hero.getByText("United Kingdom")).toBeVisible();
+  await expect(hero.getByText("France", { exact: true })).toBeVisible();
+  await expect(page.getByText("Bred to race. Built to win.")).toBeVisible();
 
   await page.getByRole("button", { name: "Show slide: Training" }).click();
   await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "false");
-  await expect(countries).toBeVisible();
+  await expect(uae).toBeVisible();
   await expect(page.getByText("Patience, craft, and care.")).toBeVisible();
 
   await page.getByRole("button", { name: "Show slide: Champions" }).click();
   await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
-  await expect(countries).toBeVisible();
+  await expect(uae).toBeVisible();
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
 

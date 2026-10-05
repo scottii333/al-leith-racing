@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { CountryFlag, type CountryCode } from "./Flags";
 import champion from "../../../public/images/champ.jpg";
 import championPortrait from "../../../public/images/champMobile.jpg";
 import racing from "../../../public/images/racing.jpg";
@@ -14,6 +15,11 @@ import trainer from "../../../public/images/trainer.jpg";
 import trainerPortrait from "../../../public/images/trainerMobile.jpg";
 
 export type HeroSlideKey = "racing" | "trainer" | "champion";
+
+export type HeroCountry = {
+  code: CountryCode;
+  label: string;
+};
 
 export type HeroSlide = {
   key: HeroSlideKey;
@@ -90,7 +96,7 @@ export function Hero({
   labels,
 }: {
   brandLine: string;
-  countries: string;
+  countries: HeroCountry[];
   slides: HeroSlide[];
   ctas: { primary: string; secondary: string };
   labels: { region: string };
@@ -167,9 +173,25 @@ export function Hero({
           {brandLine}
         </h1>
 
-        <p className="mb-4 font-sans text-xs font-medium tracking-[0.2em] text-beige-100/80 uppercase">
-          {countries}
-        </p>
+        <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          {countries.map((country, i) => (
+            <span key={country.code} className="flex items-center gap-x-2.5">
+              {i > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="size-1 rotate-45 bg-beige-100/50"
+                />
+              )}
+              <span className="inline-flex items-center gap-1.5 font-sans text-xs font-medium tracking-[0.15em] text-beige-100/80 uppercase">
+                <CountryFlag
+                  code={country.code}
+                  className="h-3 w-4.5 shrink-0 ring-1 ring-beige-50/25"
+                />
+                {country.label}
+              </span>
+            </span>
+          ))}
+        </div>
 
         <div
           aria-live={autoplay ? "off" : "polite"}
