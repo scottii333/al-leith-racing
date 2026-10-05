@@ -67,7 +67,17 @@
   },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "quickLinks": "Quick Links",
+    "legalHeading": "Legal",
+    "social": {
+      "instagram": "Instagram"
+    }
+  },
+  "legal": {
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookies Policy"
   },
   "search": {
     "label": "Search"

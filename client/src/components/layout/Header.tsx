@@ -9,15 +9,7 @@ import { SiteHeaderShell } from "@/components/layout/SiteHeaderShell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-
-const NAV_ROUTES = [
-  "about",
-  "team",
-  "achievements",
-  "calendar",
-  "news",
-  "contact",
-] as const;
+import { NAV_ROUTES } from "@/lib/nav-routes";
 
 export async function Header() {
   const locale = (await getLocale()) as Locale;

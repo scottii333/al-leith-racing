@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test";
+
+const QUICK_LINKS = [
+  "About",
+  "Team",
+  "Achievements",
+  "Calendar",
+  "News",
+  "Contact Us",
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/en");
+});
+
+test("shows quick links to every page", async ({ page }) => {
+  const footer = page.getByRole("contentinfo");
+  const nav = footer.getByRole("navigation", { name: "Quick Links" });
+
+  for (const label of QUICK_LINKS) {
+    await expect(nav.getByRole("link", { name: label })).toBeVisible();
+  }
+
+  await nav.getByRole("link", { name: "Calendar" }).click();
+  await expect(page).toHaveURL(/\/en\/calendar$/);
+});
+
+test("logo links home", async ({ page }) => {
+  await page.goto("/en/news");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Al Leith Racing — home" })
+    .click();
+  await expect(page).toHaveURL(/\/en$/);
+});
+
+test("shows the tagline and an auto-updating copyright year", async ({
+  page,
+}) => {
+  const footer = page.getByRole("contentinfo");
+  await expect(
+    footer.getByText("Thoroughbred racing stables, results, and news."),
+  ).toBeVisible();
+  await expect(
+    footer.getByText(`© ${new Date().getFullYear()} Al Leith Racing.`),
+  ).toBeVisible();
+});
+
+test("shows translated quick links in Arabic", async ({ page }) => {
+  await page.goto("/ar");
+  const footer = page.getByRole("contentinfo");
+  const nav = footer.getByRole("navigation", { name: "روابط سريعة" });
+  await expect(nav.getByRole("link", { name: "من نحن" })).toBeVisible();
+});
+
+test("shows legal links to the policy pages", async ({ page }) => {
+  const footer = page.getByRole("contentinfo");
+  const nav = footer.getByRole("navigation", { name: "Legal" });
+
+  await expect(nav.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute(
+    "href",
+    "/en/terms",
+  );
+  await expect(nav.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+    "href",
+    "/en/privacy",
+  );
+  await expect(nav.getByRole("link", { name: "Cookies Policy" })).toHaveAttribute(
+    "href",
+    "/en/cookies",
+  );
+
+  await nav.getByRole("link", { name: "Privacy Policy" }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+});
+
+test("links out to the real Instagram profile in a new tab", async ({ page }) => {
+  const instagram = page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Instagram" });
+
+  await expect(instagram).toHaveAttribute(
+    "href",
+    "https://www.instagram.com/alleithracing/",
+  );
+  await expect(instagram).toHaveAttribute("target", "_blank");
+  await expect(instagram).toHaveAttribute("rel", /noopener/);
+});
