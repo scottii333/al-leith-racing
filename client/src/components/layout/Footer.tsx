@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
+import { HomeLink } from "@/components/layout/HomeLink";
 import { Link } from "@/i18n/navigation";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
@@ -55,8 +56,7 @@ export async function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start gap-10 sm:flex-row sm:justify-between">
           <div className="flex flex-col items-start gap-4">
-            <Link
-              href="/"
+            <HomeLink
               className="flex items-center gap-3 rounded-sm outline-offset-4"
               aria-label={t("header.homeLabel")}
             >
@@ -72,7 +72,7 @@ export async function Footer() {
               <span className="font-serif text-lg font-semibold tracking-tight text-beige-50">
                 Al Leith Racing
               </span>
-            </Link>
+            </HomeLink>
             <p className="max-w-xs text-sm text-navy-200">{t("footer.tagline")}</p>
             <a
               href={INSTAGRAM_URL}

@@ -7,6 +7,7 @@ import { NavLinks } from "@/components/layout/NavLinks";
 import { SearchTrigger } from "@/components/layout/SearchTrigger";
 import { SiteHeaderShell } from "@/components/layout/SiteHeaderShell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { HomeLink } from "@/components/layout/HomeLink";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { NAV_ROUTES } from "@/lib/nav-routes";
@@ -23,8 +24,7 @@ export async function Header() {
   return (
     <SiteHeaderShell>
       <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
+        <HomeLink
           className="flex shrink-0 items-center gap-3 rounded-sm outline-offset-4"
           aria-label={t("header.homeLabel")}
         >
@@ -39,7 +39,7 @@ export async function Header() {
           <span className="font-serif text-lg font-semibold tracking-tight text-foreground">
             Al Leith Racing
           </span>
-        </Link>
+        </HomeLink>
 
         <nav aria-label={t("header.mainNav")} className="hidden lg:block">
           <NavLinks links={links} className="flex items-center gap-7" />
