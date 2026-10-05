@@ -73,6 +73,32 @@ test("can be scrolled with the keyboard once focused", async ({ page }) => {
   await expect.poll(() => scrollLeft(page)).toBeGreaterThan(0);
 });
 
+test("can be dragged sideways with the mouse, and a drag doesn't count as a click", async ({
+  page,
+}) => {
+  const box = (await rail(page).boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.7, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.3, y, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(() => scrollLeft(page)).toBeGreaterThan(50);
+  await page.waitForTimeout(600);
+  await expect(page.getByText("We're building this")).toHaveCount(0);
+});
+
+test("scrolling past either end doesn't trigger the browser's back/forward swipe", async ({
+  page,
+}) => {
+  await expect(rail(page)).toHaveCSS("overscroll-behavior-x", "contain");
+});
+
+test("the progress line follows the scroll without lagging behind", async ({ page }) => {
+  const thumb = rail(page).locator("xpath=preceding-sibling::div[1]//span");
+  await expect(thumb).toHaveCSS("transition-duration", "0s");
+});
+
 test("clicking a member shows the coming-soon message", async ({ page }) => {
   await rail(page).getByRole("button", { name: "Antonio Cintra" }).click();
   await expect(page.getByText("We're building this").first()).toBeVisible();
