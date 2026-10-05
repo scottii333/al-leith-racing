@@ -13,6 +13,6 @@ The footer is the dark bar at the very bottom of every page. It always shows:
 
 The footer is intentionally dark-colored (navy background, light text) regardless of whether the visitor has light or dark mode turned on — it's a fixed design choice, not something that changes with the theme toggle.
 
-## Why the footer logo looks different from the header logo
+## Why the footer logo sits on a white square
 
-The header logo (`public/leith-logo.png`) is the full-color crest — red, black, and green. On the footer's dark navy background, that much color would look busy and clash with the quiet, "old money" feel the rest of the site goes for. So the footer instead uses a second version of the same logo, recolored to a single warm off-white tone (`public/leith-logo-white.png`, the same "old money white" used for text on dark backgrounds — see [design-system.md](./design-system.md)). It's the identical crest shape, just monochrome, so it reads as an elegant mark rather than a loud graphic.
+The footer background is dark navy, but the logo itself is the same full-color crest used everywhere else on the site (`public/leith-logo.png` — red, black, and green). Placed directly on dark navy, a busy multi-color crest can look a little harsh, so it sits on a small "old money white" plate (the same warm off-white used for the page background — see [design-system.md](./design-system.md)) — like a badge. The logo's own colors are untouched; only the small square behind it is white.

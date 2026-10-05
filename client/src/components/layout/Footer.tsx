@@ -15,13 +15,15 @@ export async function Footer() {
           className="flex items-center gap-3 rounded-sm outline-offset-4"
           aria-label={t("header.homeLabel")}
         >
-          <Image
-            src="/leith-logo-white.png"
-            alt="Al Leith Racing stables crest — horse head emblem"
-            width={40}
-            height={40}
-            className="h-10 w-10 object-contain"
-          />
+          <span className="flex h-11 w-11 items-center justify-center bg-beige-50 p-1.5">
+            <Image
+              src="/leith-logo.png"
+              alt="Al Leith Racing stables crest — horse head emblem in the Libyan flag colours"
+              width={40}
+              height={40}
+              className="h-full w-full object-contain"
+            />
+          </span>
           <span className="font-serif text-lg font-semibold tracking-tight text-beige-50">
             Al Leith Racing
           </span>
