@@ -344,3 +344,39 @@
     }
   }
 }
+
+/* Page transition — fades/rises new page content in on every navigation
+   (see src/app/[locale]/template.tsx). Reduced motion skips it entirely. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition {
+    animation: page-enter 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading skeleton shimmer (see src/app/[locale]/loading.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-glass {
+    animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}

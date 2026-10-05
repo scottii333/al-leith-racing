@@ -18,6 +18,8 @@ Every time someone visits any page, this file:
 - Shows the footer at the bottom (see [footer.md](./footer.md))
 - Shows little pop-up notifications ("toasts") when something needs to tell the visitor something, like "this feature is coming soon"
 
+Two more files sit alongside it and apply to every page the same way: a loading skeleton shown while a page is being prepared, and a fade-in animation that plays whenever someone navigates to a new page — see [page-loading-and-transitions.md](./page-loading-and-transitions.md).
+
 ## The traffic director
 
 **File:** `src/proxy.ts`
