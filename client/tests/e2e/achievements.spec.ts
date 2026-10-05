@@ -1,0 +1,177 @@
+import { expect, type Page, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/en");
+});
+
+test("shows the heading, intro, and three win cards in date order", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Featured Wins" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("A season of wins across three countries"),
+  ).toBeVisible();
+
+  const list = page.getByRole("list").filter({ hasText: "Vercors" });
+  const cards = list.getByRole("listitem");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("Vercors");
+  await expect(cards.nth(1)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(2)).toContainText("Miss Yechance");
+});
+
+test("each card shows the horse, race, venue, category, and date", async ({
+  page,
+}) => {
+  await expect(page.getByText("Vercors")).toBeVisible();
+  await expect(
+    page.getByText("Emaar Velocity Handicap · Meydan"),
+  ).toBeVisible();
+  await expect(page.getByText("Handicap · UAE")).toBeVisible();
+  await expect(page.locator("time", { hasText: "6 March 2026" })).toHaveAttribute(
+    "datetime",
+    "2026-03-06",
+  );
+
+  await expect(page.getByText("Miss Yechance")).toBeVisible();
+  await expect(
+    page.getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp"),
+  ).toBeVisible();
+  await expect(page.getByText("Group 1 · France")).toBeVisible();
+  await expect(
+    page.locator("time", { hasText: "4 October 2026" }),
+  ).toHaveAttribute("datetime", "2026-10-04");
+});
+
+test("links to the achievements page", async ({ page }) => {
+  await page.getByRole("link", { name: "View all achievements" }).click();
+  await expect(page).toHaveURL(/\/en\/achievements$/);
+});
+
+test("shows translated content in Arabic", async ({ page }) => {
+  await page.goto("/ar");
+  await expect(
+    page.getByRole("heading", { level: 2, name: "أبرز الانتصارات" }),
+  ).toBeVisible();
+  await expect(page.getByText("Al Leith Thunder")).toBeVisible();
+  await expect(page.getByText("كأس المبتدئين · الإمارات")).toBeVisible();
+  await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
+  await expect(page).toHaveURL(/\/ar\/achievements$/);
+});
+
+test("the heading sits above both columns while the big image stays pinned", async ({
+  page,
+}) => {
+  const heading = page.getByRole("heading", { level: 2, name: "Featured Wins" });
+  const wins = page.locator("section").filter({ has: heading });
+  const image = wins.locator("img").filter({ visible: true }).first();
+  const imageBox = await image.boundingBox();
+  const headingBox = await heading.boundingBox();
+  expect(headingBox!.y + headingBox!.height).toBeLessThanOrEqual(
+    (await wins.locator("ol").boundingBox())!.y,
+  );
+  expect(imageBox).not.toBeNull();
+
+  await heading.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 700);
+  await expect
+    .poll(async () => (await image.boundingBox())!.y, { timeout: 10_000 })
+    .toBeLessThan(200);
+  const before = (await image.boundingBox())!.y;
+
+  await page.mouse.wheel(0, 150);
+  await expect
+    .poll(async () => Math.abs((await image.boundingBox())!.y - before))
+    .toBeLessThan(2);
+});
+
+const section = (page: Page) =>
+  page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: "Featured Wins" }),
+  });
+
+test("the pinned image changes to match the win being read", async ({
+  page,
+}) => {
+  const galloping = /Thoroughbreds galloping/;
+  const winner = /jockey in navy silks stands/;
+  await page
+    .getByRole("heading", { level: 2, name: "Featured Wins" })
+    .scrollIntoViewIfNeeded();
+  await expect(section(page).getByRole("img", { name: galloping })).toBeVisible();
+  await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
+
+  await page.mouse.wheel(0, 1200);
+  await expect(section(page).getByRole("img", { name: winner })).toBeVisible();
+  await expect(section(page).getByRole("img", { name: galloping })).toHaveCount(0);
+});
+
+test("the path between wins winds side to side instead of running straight", async ({
+  page,
+}) => {
+  const d = await section(page).locator("svg path[stroke-dasharray]").getAttribute("d");
+  const xs = new Set(
+    [...d!.matchAll(/[ML]([\d.]+) /g)].map((m) => Math.round(Number(m[1]))),
+  );
+  expect(xs.size).toBeGreaterThan(10);
+});
+
+const cardOpacity = (page: Page, name: string) =>
+  page
+    .getByRole("listitem")
+    .filter({ hasText: name })
+    .evaluate((el) => Number(getComputedStyle(el).opacity));
+
+test("wins fade in as they scroll into view instead of all showing at once", async ({
+  page,
+}) => {
+  await expect
+    .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
+    .toBe(0);
+
+  await page.getByText("Miss Yechance").scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 600);
+  await expect
+    .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
+    .toBe(1);
+});
+
+const markerTranslateY = (page: Page) =>
+  page
+    .locator("[data-achievements-marker]")
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+
+test("the knight indicator moves down the roadmap as you scroll", async ({
+  page,
+}) => {
+  await page
+    .getByRole("heading", { level: 2, name: "Featured Wins" })
+    .scrollIntoViewIfNeeded();
+  const start = await markerTranslateY(page);
+
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => markerTranslateY(page)).toBeGreaterThan(start);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("wins are shown right away without fading", async ({ page }) => {
+    await page.goto("/en");
+    expect(await cardOpacity(page, "Miss Yechance")).toBe(1);
+  });
+
+  test("the knight indicator stays put", async ({ page }) => {
+    await page.goto("/en");
+    await page
+      .getByRole("heading", { level: 2, name: "Featured Wins" })
+      .scrollIntoViewIfNeeded();
+    const start = await markerTranslateY(page);
+
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(300);
+    expect(await markerTranslateY(page)).toBe(start);
+  });
+});

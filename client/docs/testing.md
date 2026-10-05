@@ -18,6 +18,7 @@ Current test files and what they check:
 | `header.spec.ts` | Menu links, language switch, dark mode toggle, search button, scroll behavior |
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
 | `marquee.spec.ts` | The scrolling text strip |
+| `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |

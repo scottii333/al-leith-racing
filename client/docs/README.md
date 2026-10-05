@@ -14,7 +14,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | How the site switches between English and Arabic | A language system that redirects visitors and flips the layout for Arabic (right-to-left) | [translations.md](./translations.md) |
 | The top bar with the logo, menu, and language switch | The header | [header.md](./header.md) |
 | The bottom section with quick links, legal links, Instagram, and the copyright line | The footer | [footer.md](./footer.md) |
-| The homepage's big image slideshow and scrolling text | The hero slideshow and the marquee | [homepage.md](./homepage.md) |
+| The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
 | The navy-glass placeholder shown while a page loads, and the fade-in when navigating | Loading skeleton & page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
 | The site's colors, fonts, and overall look | The design system | [design-system.md](./design-system.md) |
@@ -29,7 +29,7 @@ This is a plain-language map of how the website is built. You don't need to know
 1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — if it doesn't already say `/en` or `/ar`, it sends them to `/en` (English is the default).
 2. The site's outer frame loads (`src/app/[locale]/layout.tsx`). This is the part that's the same on *every* page: it loads the fonts, sets left-to-right or right-to-left text direction, and always shows the header, the footer, and (on a first visit) the starting-gate loading animation.
 3. Inside that frame, the actual page content gets slotted in — the homepage, the About page, the Contact page, etc.
-4. Right now, only the homepage has real content (a photo slideshow and a scrolling line of text). The six pages in the header menu (About, Team, Achievements, Calendar, News, Contact) and the three legal pages linked from the footer (Terms, Privacy, Cookies) all exist and are correctly linked, but they're empty placeholders waiting to be filled in — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
+4. Right now, only the homepage has real content (a photo slideshow, a scrolling line of text, and a roadmap of featured race wins). The six pages in the header menu (About, Team, Achievements, Calendar, News, Contact) and the three legal pages linked from the footer (Terms, Privacy, Cookies) all exist and are correctly linked, but they're empty placeholders waiting to be filled in — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
 
 ## Known gaps (things the site doesn't have yet)
 
@@ -45,7 +45,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [entry-point-and-routing.md](./entry-point-and-routing.md) — the outer frame, the page list, how web addresses work
 - [header.md](./header.md) — logo, menu, language switch, dark mode button, search button
 - [footer.md](./footer.md) — the bottom of every page
-- [homepage.md](./homepage.md) — the hero slideshow and the scrolling marquee
+- [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and the achievements roadmap
 - [loading-screen.md](./loading-screen.md) — the starting-gate brand animation on first visit
 - [page-loading-and-transitions.md](./page-loading-and-transitions.md) — the navy-glass loading skeleton and the page fade-in transition
 - [design-system.md](./design-system.md) — colors, fonts, spacing, dark mode

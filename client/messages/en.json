@@ -70,6 +70,40 @@
       "BEVERLEY (UK)"
     ]
   },
+  "achievements": {
+    "heading": "Featured Wins",
+    "intro": "A season of wins across three countries — Dubai to Paris.",
+    "viewAll": "View all achievements",
+    "items": {
+      "vercors": {
+        "category": "Handicap · UAE",
+        "horse": "Vercors",
+        "race": "Emaar Velocity Handicap",
+        "venue": "Meydan",
+        "detail": "First local win, trained by Cintra & Olascoaga and ridden by Silvestre De Sousa.",
+        "date": "6 March 2026",
+        "imageAlt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+      },
+      "thunder": {
+        "category": "Maiden Cup · UAE",
+        "horse": "Al Leith Thunder",
+        "race": "ESS Maiden Cup",
+        "venue": "Jebel Ali",
+        "detail": "Won by six and a half lengths in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen.",
+        "date": "15 March 2026",
+        "imageAlt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
+      },
+      "yechance": {
+        "category": "Group 1 · France",
+        "horse": "Miss Yechance",
+        "race": "Prix de l'Abbaye de Longchamp",
+        "venue": "ParisLongchamp",
+        "detail": "Group 1 victory over 5 furlongs in 55.08 on good-to-soft turf, trained by Karl Burke and ridden by Jack Nicholls.",
+        "date": "4 October 2026",
+        "imageAlt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+      }
+    }
+  },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
     "rights": "All rights reserved.",

@@ -2,13 +2,15 @@
 
 [← back to the guide](./README.md)
 
-All of the site's animations are defined in one place: `src/app/globals.css`. Here's what each one does and where it's used:
+Most of the site's animations are defined in one place, `src/app/globals.css`. One is different — the achievements knight marker — because it has to track the scroll position, not just play on a timer; that one uses GSAP's ScrollTrigger instead of a CSS keyframe. Here's what each one does and where it's used:
 
 | Animation | Used by | What it does |
 |---|---|---|
 | `marquee` | The scrolling text strip on the homepage ([homepage.md](./homepage.md)) | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
 | `hero-progress` | The hero slideshow ([homepage.md](./homepage.md)) | Fills a thin progress bar left-to-right, timed to match how long each slide stays on screen |
 | `gate-fade`, `gate-root-end`, `gate-logo`, `gate-panel-left`, `gate-panel-right` | The starting-gate loading screen ([loading-screen.md](./loading-screen.md)) | The logo fading in/out and the two panels sliding apart |
+| Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |
+| Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap ([homepage.md](./homepage.md)) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list |
 
 ## Respecting visitors who prefer less motion
 
@@ -17,6 +19,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The hero slideshow stops auto-advancing (but still shows a photo)
 - The scrolling marquee stops scrolling and sits still
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
+- The achievements knight marker stops travelling along the path and sits still at the start of it, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - Smooth scrolling (when clicking a link that jumps down the page) is turned off
 
 This isn't optional per-component — it's a site-wide rule: nothing with large or fast motion plays unless the visitor's device says motion is OK.
