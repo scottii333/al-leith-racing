@@ -47,7 +47,7 @@ export function News({
           </div>
           <SiteLink
             href="/news"
-            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {cta}
           </SiteLink>
@@ -55,7 +55,7 @@ export function News({
 
         <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-[7fr_5fr] lg:gap-8">
           <Reveal className="h-full">
-            <article className="group relative border border-accent/40 bg-beige-100/50 p-2 dark:bg-navy-900/40 transition-colors duration-500 hover:border-accent focus-within:border-accent flex h-full flex-col">
+            <article className="group relative border border-accent/40 bg-beige-100/50 p-2 keep-light dark:bg-beige-100 transition-colors duration-500 hover:border-accent focus-within:border-accent flex h-full flex-col">
               <div className="relative aspect-16/10 overflow-hidden bg-navy-800">
                 <Image
                   src={featured.image}
@@ -93,7 +93,7 @@ export function News({
             {rest.map((story, i) => (
               <li key={story.key} className="flex-1">
                 <Reveal delay={(i + 1) * 120} className="h-full">
-                  <article className="group relative border border-accent/40 bg-beige-100/50 p-2 dark:bg-navy-900/40 transition-colors duration-500 hover:border-accent focus-within:border-accent flex h-full items-stretch gap-4">
+                  <article className="group relative border border-accent/40 bg-beige-100/50 p-2 keep-light dark:bg-beige-100 transition-colors duration-500 hover:border-accent focus-within:border-accent flex h-full items-stretch gap-4">
                     <div className="relative aspect-square w-28 shrink-0 overflow-hidden bg-navy-800 sm:w-36">
                       <Image
                         src={story.image}

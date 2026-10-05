@@ -56,7 +56,7 @@ export function Contact({
           </Reveal>
 
           <Reveal delay={150} className="h-full">
-            <article className="relative flex h-full flex-col border border-accent/40 bg-beige-100/50 p-2 dark:bg-navy-900/40">
+            <article className="relative flex h-full flex-col border border-accent/40 bg-beige-100/50 p-2 keep-light dark:bg-beige-100">
               <div className="relative aspect-4/3 min-h-56 flex-1 overflow-hidden bg-navy-800">
                 <Image
                   src={visit.image}
@@ -76,7 +76,7 @@ export function Contact({
                 </p>
                 <SiteLink
                   href="/contact"
-                  className="mt-5 inline-flex h-11 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                  className="mt-5 inline-flex h-11 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                 >
                   {visit.cta}
                 </SiteLink>

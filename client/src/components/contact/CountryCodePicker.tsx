@@ -87,7 +87,7 @@ export function CountryCodePicker({
       <Combobox.Trigger
         aria-label={`${labels.trigger}: ${selected.name} ${selected.dial}`}
         className={cn(
-          "flex h-10 shrink-0 cursor-pointer items-center gap-2 border border-navy-700 bg-background px-3 text-sm text-foreground transition-colors outline-none hover:border-navy-950 focus-visible:border-navy-950 focus-visible:ring-[3px] focus-visible:ring-navy-900/20 data-[popup-open]:border-navy-950 dark:border-navy-300 dark:hover:border-beige-100 dark:focus-visible:border-beige-100 dark:data-[popup-open]:border-beige-100",
+          "flex h-10 shrink-0 cursor-pointer items-center gap-2 border border-navy-700 bg-background px-3 text-sm text-foreground transition-colors outline-none hover:border-navy-950 focus-visible:border-navy-950 focus-visible:ring-[3px] focus-visible:ring-navy-900/20 data-[popup-open]:border-navy-950",
           className,
         )}
       >
@@ -102,8 +102,8 @@ export function CountryCodePicker({
       </Combobox.Trigger>
       <Combobox.Portal>
         <Combobox.Positioner sideOffset={6} align="start" className="z-50">
-          <Combobox.Popup className="w-[min(22rem,calc(100vw-2rem))] border border-navy-200 bg-background shadow-xl dark:border-navy-700 transition-[opacity,scale] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            <div className="m-2 flex items-center gap-2 border border-navy-700 px-3 transition-colors focus-within:border-navy-950 dark:border-navy-300 dark:focus-within:border-beige-100">
+          <Combobox.Popup className="keep-light w-[min(22rem,calc(100vw-2rem))] border border-navy-200 bg-background shadow-xl transition-[opacity,scale] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <div className="m-2 flex items-center gap-2 border border-navy-700 px-3 transition-colors focus-within:border-navy-950">
               <SearchIcon
                 className="size-4 shrink-0 text-muted-foreground"
                 aria-hidden="true"
@@ -124,7 +124,7 @@ export function CountryCodePicker({
                   key={option.region}
                   value={option}
                   className={cn(
-                    "flex cursor-pointer items-center gap-3 border border-transparent px-3 py-2.5 text-sm text-foreground outline-none data-[highlighted]:bg-navy-50 data-[selected]:border-navy-200 data-[selected]:bg-navy-50 dark:data-[highlighted]:bg-navy-800 dark:data-[selected]:border-navy-700 dark:data-[selected]:bg-navy-800",
+                    "flex cursor-pointer items-center gap-3 border border-transparent px-3 py-2.5 text-sm text-foreground outline-none data-[highlighted]:bg-navy-50 data-[selected]:border-navy-200 data-[selected]:bg-navy-50",
                     index === 0 && "mb-1",
                   )}
                 >

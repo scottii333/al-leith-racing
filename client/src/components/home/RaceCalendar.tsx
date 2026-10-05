@@ -51,7 +51,7 @@ export function RaceCalendar({
           </div>
           <SiteLink
             href="/calendar"
-            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {cta}
           </SiteLink>
@@ -64,7 +64,7 @@ export function RaceCalendar({
                 <ComingSoonButton
                   comingSoon={labels.comingSoon}
                   className={cn(
-                    "block w-44 border border-accent/30 border-s-4 bg-beige-100/50 px-4 py-3 transition-colors hover:border-accent hover:bg-beige-100 dark:bg-navy-900/40 dark:hover:bg-navy-900/70",
+                    "block w-44 border border-accent/30 border-s-4 bg-beige-100/50 px-4 py-3 transition-colors hover:border-accent hover:bg-beige-100 keep-light dark:bg-beige-100 dark:hover:bg-beige-200",
                     VENUE_STYLES[chip.venue].border,
                   )}
                 >

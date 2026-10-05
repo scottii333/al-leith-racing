@@ -53,7 +53,7 @@ export function MobileNav({
                         "block py-3 text-sm font-medium transition-[color,transform] duration-300 ease-out ltr:origin-left rtl:origin-right",
                         isActive
                           ? "text-primary"
-                          : "text-foreground/80 hover:text-navy-800 motion-safe:hover:scale-[1.03] dark:hover:text-navy-200",
+                          : "text-foreground/80 hover:text-navy-800 motion-safe:hover:scale-[1.03]",
                       )}
                     >
                       {link.label}

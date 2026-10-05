@@ -73,7 +73,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            "max-h-(--available-height) min-w-[8rem] w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border border-navy-200 bg-popover text-popover-foreground shadow-lg dark:border-navy-700",
+            "keep-light max-h-(--available-height) min-w-[8rem] w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border border-navy-200 bg-popover text-popover-foreground shadow-lg",
             "transition-[transform,opacity] duration-150 ease-out",
             "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
             "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
@@ -115,8 +115,8 @@ function SelectItem({
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-pointer items-center gap-2 border border-transparent py-2.5 pr-9 pl-3 text-sm text-foreground outline-hidden select-none",
-        "data-[highlighted]:border-navy-200 data-[highlighted]:bg-navy-50 data-[highlighted]:text-navy-900 dark:data-[highlighted]:border-navy-700 dark:data-[highlighted]:bg-navy-800 dark:data-[highlighted]:text-beige-100",
-        "data-[selected]:bg-navy-50/60 dark:data-[selected]:bg-navy-800/60",
+        "data-[highlighted]:border-navy-200 data-[highlighted]:bg-navy-50 data-[highlighted]:text-navy-900",
+        "data-[selected]:bg-navy-50/60",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,

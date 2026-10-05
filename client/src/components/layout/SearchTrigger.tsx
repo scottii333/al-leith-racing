@@ -101,7 +101,7 @@ export function SearchTrigger({
         )}
 
         <div className="mt-6 flex justify-end">
-          <DialogClose className="inline-flex h-11 cursor-pointer items-center justify-center border border-accent/40 bg-accent/10 px-6 text-sm font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:text-red-400">
+          <DialogClose className="inline-flex h-11 cursor-pointer items-center justify-center border border-accent/40 bg-accent/10 px-6 text-sm font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             {labels.close}
           </DialogClose>
         </div>

@@ -180,7 +180,7 @@ export function AchievementsRoadmap({
         </div>
         <SiteLink
           href="/achievements"
-          className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {viewAllLabel}
         </SiteLink>
@@ -260,7 +260,7 @@ export function AchievementsRoadmap({
           >
             <div
               className={cn(
-                "relative border bg-beige-100/50 p-6 transition-[opacity,scale,border-color] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 dark:bg-navy-900/40",
+                "relative border bg-beige-100/50 p-6 transition-[opacity,scale,border-color] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 keep-light dark:bg-beige-100",
                 i === active ? "border-accent" : "border-accent/40",
               )}
             >

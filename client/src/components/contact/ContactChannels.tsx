@@ -31,7 +31,7 @@ function InstagramGlyph(props: React.SVGProps<SVGSVGElement>) {
 }
 
 const CHANNEL =
-  "group flex w-full cursor-pointer items-center gap-4 border border-accent/40 bg-beige-100/50 p-4 text-start transition-colors duration-500 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-navy-900/40";
+  "group flex w-full cursor-pointer items-center gap-4 border border-accent/40 bg-beige-100/50 p-4 text-start transition-colors duration-500 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent keep-light dark:bg-beige-100";
 
 /** The WhatsApp and Instagram cards, shared by the homepage and the Contact page. */
 export function ContactChannels({

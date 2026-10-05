@@ -77,7 +77,7 @@ export default async function ContactPage({
           <div className="lg:sticky lg:top-24">
             <section
               aria-labelledby="contact-form-title"
-              className="relative border border-accent/40 bg-beige-100/50 p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-6 dark:bg-navy-900/40"
+              className="relative border border-accent/40 bg-beige-100/50 p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-6 keep-light dark:bg-beige-100"
             >
               <h2
                 id="contact-form-title"
@@ -178,7 +178,7 @@ export default async function ContactPage({
                 </ol>
               </div>
 
-              <figure className="relative mt-10 border border-accent/40 bg-beige-100/50 p-2 dark:bg-navy-900/40">
+              <figure className="relative mt-10 border border-accent/40 bg-beige-100/50 p-2 keep-light dark:bg-beige-100">
                 <div className="relative aspect-video overflow-hidden bg-navy-800">
                   <Image
                     src={stables}

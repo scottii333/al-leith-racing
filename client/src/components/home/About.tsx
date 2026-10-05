@@ -40,7 +40,7 @@ export function About({
             </div>
             <SiteLink
               href="/about"
-              className="mt-8 inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="keep-light mt-8 inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               {cta}
             </SiteLink>

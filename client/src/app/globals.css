@@ -45,8 +45,16 @@
   --beige-400: #cbb187;
 
   --radius: 0rem;
+}
 
-  /* Semantic tokens — light mode */
+/*
+ * Semantic tokens — light mode. In dark mode only the page itself goes dark
+ * (see :root.dark below); anything marked `keep-light` (cards, panels, form
+ * fields, dialogs, buttons) re-applies these same light values, so it stays
+ * the old-money white/navy it is in light mode.
+ */
+:root,
+:root.dark .keep-light {
   --background: var(--beige-50);
   --foreground: var(--navy-900);
 
@@ -151,9 +159,18 @@
   --font-serif: var(--font-fraunces);
 }
 
+/* A keep-light block's own text is dark ink again. In the base layer so a
+   utility like text-primary-foreground on a button inside still wins. */
+@layer base {
+  :root.dark .keep-light {
+    color: var(--foreground);
+  }
+}
+
 /* Dark mode only via the `.dark` class set by ThemeToggle, never automatically from the OS. */
 :root.dark {
-  --background: var(--navy-950);
+  /* Same navy as the footer (bg-navy-900). */
+  --background: var(--navy-900);
   --foreground: var(--beige-100);
 
   --primary: var(--navy-400);
@@ -162,11 +179,12 @@
   --secondary: var(--olive-400);
   --secondary-foreground: var(--navy-950);
 
-  --accent: var(--red-400);
+  /* A lighter red than the scale's 300 so eyebrow/accent text on the dark page is readable (≥4.5:1). */
+  --accent: #d2736e;
   --error: #f87171;
   --accent-foreground: #ffffff;
 
-  --destructive: var(--red-400);
+  --destructive: #d2736e;
   --destructive-foreground: var(--navy-950);
 
   --muted: var(--navy-900);

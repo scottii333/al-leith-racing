@@ -27,11 +27,11 @@ export type CalendarLabels = {
 
 export const VENUE_STYLES: Record<
   VenueKey,
-  { dot: string; border: string; ring: string }
+  { dot: string; border: string; ring: string; onDot: string }
 > = {
-  meydan: { dot: "bg-navy-500", border: "border-navy-500", ring: "ring-navy-500" },
-  jebelali: { dot: "bg-olive-500", border: "border-olive-500", ring: "ring-olive-500" },
-  abudhabi: { dot: "bg-red-500", border: "border-red-500", ring: "ring-red-500" },
-  alain: { dot: "bg-navy-300", border: "border-navy-300", ring: "ring-navy-300" },
-  sharjah: { dot: "bg-red-300", border: "border-red-300", ring: "ring-red-300" },
+  meydan: { dot: "bg-navy-500", border: "border-navy-500", ring: "ring-navy-500", onDot: "text-white" },
+  jebelali: { dot: "bg-olive-500", border: "border-olive-500", ring: "ring-olive-500", onDot: "text-white" },
+  abudhabi: { dot: "bg-red-500", border: "border-red-500", ring: "ring-red-500", onDot: "text-white" },
+  alain: { dot: "bg-navy-300", border: "border-navy-300", ring: "ring-navy-300", onDot: "text-navy-950" },
+  sharjah: { dot: "bg-red-300", border: "border-red-300", ring: "ring-red-300", onDot: "text-navy-950" },
 };

@@ -29,7 +29,13 @@ The site uses zero rounding on corners (buttons, cards, panels — all sharp-edg
 
 ## Light mode & dark mode
 
-The site supports both a light theme and a dark theme (switched via the sun/moon button in the header — see [header.md](./header.md)). Dark mode isn't just "the same colors, inverted" — it's a separate, intentionally designed set of colors (e.g. the page background becomes deep navy instead of beige). Dark mode only turns on if the visitor clicks the toggle; it never switches automatically based on their device/OS setting.
+The site supports both a light theme and a dark theme (switched via the sun/moon button in the header — see [header.md](./header.md)). Dark mode only turns on if the visitor clicks the toggle; it never switches automatically based on their device/OS setting.
+
+**The rule for dark mode: only the page background changes.** The page itself, the header and the footer all use the same deep navy (the footer's colour), and the text sitting directly on it turns light (a lighter coral red for the small red headings so they stay readable). Everything that is a "thing" on the page — cards, panels, buttons, form fields, dialogs, the search window, the mobile menu, pop-up lists — **stays exactly as light as in light mode** (the old-money white/beige with navy text), so nothing becomes hard to read.
+
+How that is done (for whoever builds the next component): give the element the class `keep-light` and, where it has its own background, a light fill for dark mode (`dark:bg-beige-100` for cards, `dark:bg-beige-50` for outline buttons). `keep-light` puts the light-mode colours back for everything inside it. The colours themselves live in `src/app/globals.css`.
+
+Every piece of text is also checked automatically in dark mode (contrast of at least 4.5 to 1) — see [testing.md](./testing.md).
 
 ## Small reusable interface pieces
 

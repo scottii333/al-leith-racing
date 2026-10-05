@@ -157,7 +157,7 @@ export function Hero({
 
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 -z-10 h-36 bg-linear-to-b from-beige-50/85 via-beige-50/35 to-transparent dark:from-navy-950/85 dark:via-navy-950/35"
+        className="absolute inset-x-0 top-0 -z-10 h-36 bg-linear-to-b from-beige-50/85 via-beige-50/35 to-transparent dark:from-navy-900/85 dark:via-navy-900/35"
       />
       <div
         aria-hidden="true"

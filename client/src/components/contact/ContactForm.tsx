@@ -64,7 +64,7 @@ export type ContactFormLabels = {
 };
 
 const FIELD =
-  "w-full border border-navy-700 bg-background px-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground hover:border-navy-950 focus-visible:border-navy-950 focus-visible:ring-[3px] focus-visible:ring-navy-900/20 dark:border-navy-300 dark:hover:border-beige-100 dark:focus-visible:border-beige-100 dark:focus-visible:ring-beige-100/25";
+  "w-full border border-navy-700 bg-background px-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground hover:border-navy-950 focus-visible:border-navy-950 focus-visible:ring-[3px] focus-visible:ring-navy-900/20";
 
 const INITIAL = {
   fullName: "",
@@ -174,7 +174,7 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
             setErrors({});
             setStatus("idle");
           }}
-          className="mt-2 inline-flex h-11 cursor-pointer items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="mt-2 inline-flex h-11 cursor-pointer items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {labels.another}
         </button>
@@ -320,7 +320,7 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
               aria-checked={values.whatsapp}
               aria-labelledby={`${id}-whatsapp-label`}
               onClick={() => set("whatsapp", !values.whatsapp)}
-              className="relative h-7 w-12 shrink-0 cursor-pointer border border-navy-700 bg-background transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-navy-900/20 aria-checked:border-navy-800 aria-checked:bg-navy-800 dark:border-navy-300"
+              className="relative h-7 w-12 shrink-0 cursor-pointer border border-navy-700 bg-background transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-navy-900/20 aria-checked:border-navy-800 aria-checked:bg-navy-800"
             >
               <span
                 aria-hidden="true"

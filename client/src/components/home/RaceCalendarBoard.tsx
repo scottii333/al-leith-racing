@@ -55,7 +55,7 @@ export function RaceCalendarBoard({
 
   return (
     <div className="grid gap-8 lg:grid-cols-[7fr_5fr] lg:items-start">
-      <div className="border border-accent/40 bg-beige-100/50 dark:bg-navy-900/40">
+      <div className="border border-accent/40 bg-beige-100/50 keep-light dark:bg-beige-100">
         <div className="flex items-center justify-between bg-navy-900 px-6 py-4 font-mono text-xs tracking-[0.2em] text-beige-100 uppercase">
           <span>{monthTitle}</span>
           <span className="text-beige-100/70">
@@ -78,7 +78,7 @@ export function RaceCalendarBoard({
                 >
                   <article
                     id={`calendar-run-${entry.key}`}
-                    className="flex items-center gap-4 px-4 py-5 transition-colors hover:bg-beige-100 sm:gap-6 sm:px-6 dark:hover:bg-navy-900/70"
+                    className="flex items-center gap-4 px-4 py-5 transition-colors hover:bg-beige-100 sm:gap-6 sm:px-6 dark:hover:bg-beige-200"
                   >
                     <time
                       dateTime={entry.iso}
@@ -125,7 +125,7 @@ export function RaceCalendarBoard({
         )}
       </div>
 
-      <div className="border border-accent/40 bg-beige-100/50 p-6 dark:bg-navy-900/40">
+      <div className="border border-accent/40 bg-beige-100/50 p-6 keep-light dark:bg-beige-100">
         <h3 className="text-center font-serif text-xl font-semibold tracking-[0.12em] text-foreground uppercase">
           {labels.seasonCalendar}
         </h3>
@@ -204,7 +204,7 @@ export function RaceCalendarBoard({
                 className={cn(
                   "mx-auto flex size-10 cursor-pointer items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-transform hover:scale-110 aria-pressed:outline-[3px] aria-pressed:outline-offset-2 aria-pressed:outline-accent",
                   entry.kind === "race"
-                    ? cn(style.dot, "text-white")
+                    ? cn(style.dot, style.onDot)
                     : cn("text-foreground ring-2 ring-inset", style.ring),
                 )}
               >

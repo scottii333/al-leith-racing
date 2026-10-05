@@ -32,7 +32,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 border border-accent/50 bg-background p-8 shadow-2xl transition-[opacity,scale] duration-300 ease-out",
+          "keep-light fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 border border-accent/50 bg-background p-8 shadow-2xl transition-[opacity,scale] duration-300 ease-out",
           "before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20",
           "data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
           className,
@@ -111,7 +111,7 @@ function AlertDialogCancel({ className, ...props }: AlertDialogPrimitive.Close.P
       data-slot="alert-dialog-cancel"
       className={cn(
         BUTTON,
-        "border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 focus-visible:outline-accent dark:text-red-400",
+        "border border-accent/40 bg-accent/10 text-accent hover:bg-accent/20 focus-visible:outline-accent",
         className,
       )}
       {...props}

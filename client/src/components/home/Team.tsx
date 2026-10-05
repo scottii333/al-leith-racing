@@ -53,7 +53,7 @@ export function Team({
           </div>
           <SiteLink
             href="/team"
-            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {cta}
           </SiteLink>
@@ -63,7 +63,7 @@ export function Team({
           {members.map((member, i) => (
             <li key={member.key}>
               <Reveal delay={i * 120} className="h-full">
-                <article className="group relative h-full border border-accent/40 bg-beige-100/50 p-2 transition-colors duration-500 focus-within:border-accent hover:border-accent dark:bg-navy-900/40">
+                <article className="group relative h-full border border-accent/40 bg-beige-100/50 p-2 transition-colors duration-500 focus-within:border-accent hover:border-accent keep-light dark:bg-beige-100">
                   <div className="relative aspect-4/5 overflow-hidden bg-navy-800">
                     {member.image ? (
                       <Image
