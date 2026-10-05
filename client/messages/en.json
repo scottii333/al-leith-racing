@@ -104,6 +104,26 @@
       }
     }
   },
+  "about": {
+    "eyebrow": "About Al Leith Racing",
+    "heading": "A stable built on patience, craft, and the big days.",
+    "paragraphs": [
+      "[Placeholder] Al Leith Racing is a thoroughbred racing stable campaigning horses across Dubai, England, and France, with the patience to wait for the right race and the craft to be ready for it.",
+      "[Placeholder] Every horse is placed with a trainer who suits it, from the sand of Meydan to the turf of ParisLongchamp, and brought along one step at a time."
+    ],
+    "cta": "Our story",
+    "images": {
+      "main": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand",
+      "secondary": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy",
+      "mainCaption": "Trained with patience"
+    },
+    "stats": {
+      "countries": "Countries",
+      "trainers": "Trainers",
+      "wins": "Wins",
+      "group1": "Group 1 win"
+    }
+  },
   "footer": {
     "tagline": "Thoroughbred racing stables, results, and news.",
     "rights": "All rights reserved.",

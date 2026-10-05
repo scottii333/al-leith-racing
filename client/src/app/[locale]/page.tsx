@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
@@ -32,6 +33,7 @@ export default async function Home({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "hero" });
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
+  const tAbout = await getTranslations({ locale, namespace: "about" });
   const tAchievements = await getTranslations({
     locale,
     namespace: "achievements",
@@ -91,6 +93,23 @@ export default async function Home({
         intro={tAchievements("intro")}
         items={achievements}
         viewAllLabel={tAchievements("viewAll")}
+      />
+      <About
+        eyebrow={tAbout("eyebrow")}
+        heading={tAbout("heading")}
+        paragraphs={tAbout.raw("paragraphs") as string[]}
+        cta={tAbout("cta")}
+        images={{
+          main: tAbout("images.main"),
+          secondary: tAbout("images.secondary"),
+          mainCaption: tAbout("images.mainCaption"),
+        }}
+        stats={[
+          { value: COUNTRY_CODES.length, label: tAbout("stats.countries") },
+          { value: 12, label: tAbout("stats.trainers") },
+          { value: 12, label: tAbout("stats.wins") },
+          { value: 1, label: tAbout("stats.group1") },
+        ]}
       />
     </main>
   );

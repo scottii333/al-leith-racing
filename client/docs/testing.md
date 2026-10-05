@@ -19,6 +19,8 @@ Current test files and what they check:
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
 | `marquee.spec.ts` | The scrolling text strip |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
+| `about-section.spec.ts` | The About section — story, trainer photos, the four numbers (counting up from 0), Arabic, fade-in on scroll (and none with reduced motion) |
+| `scroll-position.spec.ts` | Opening a page always starts at the top instantly (no sliding up from the bottom) |
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |

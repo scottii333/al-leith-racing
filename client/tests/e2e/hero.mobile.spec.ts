@@ -30,7 +30,10 @@ test("hero copy and CTAs fit the phone screen", async ({ page }) => {
   await page.goto("/en");
   const viewportWidth = page.viewportSize()!.width;
   for (const name of ["View race calendar", "Our story"]) {
-    const box = await page.getByRole("link", { name }).boundingBox();
+    const box = await page
+      .getByRole("region", { name: "Featured" })
+      .getByRole("link", { name })
+      .boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(viewportWidth);
   }

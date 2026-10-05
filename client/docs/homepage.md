@@ -5,7 +5,7 @@
 **File:** `src/app/[locale]/page.tsx`
 **Web address:** `/en` or `/ar`
 
-The homepage is currently the only page on the site with real content. It's made of three pieces, stacked top to bottom:
+The homepage is currently the only page on the site with real content. It's made of four pieces, stacked top to bottom:
 
 ## 1. The hero slideshow
 
@@ -55,3 +55,17 @@ The three wins currently shown (real results, same sourcing as [the hero's count
 3. **Miss Yechance** — Group 1 win at ParisLongchamp, 4 October 2026
 
 If someone's device is set to reduce motion, the knight badge stops travelling along the path and just sits at the start of it instead, the photo swaps instantly instead of fading, and the wins appear immediately instead of fading in — the dotted path and the win cards are unaffected.
+
+## 4. The About section (placeholder)
+
+**Files:** `src/components/home/About.tsx` and `src/components/shared/Reveal.tsx` (a small helper that fades things in as they scroll into view) and `src/components/shared/CountUp.tsx` (the number that counts up from 0)
+
+A first-draft layout for the "About us" part of the homepage, built so the team can judge the look before real copy exists. It's a magazine-style spread:
+
+- **Left:** a small italic "About Al Leith Racing" label, a large headline ("A stable built on patience, craft, and the big days."), two short paragraphs, and an "Our story" button linking to the About page.
+- **Right:** one large portrait-style photo of horses galloping at sunrise, framed by a thin burgundy line offset behind it (the same red-framed look as the win cards), with a smaller second photo — a jockey with the winning horse — overlapping its corner (hidden on phones). Both are existing horse photos from the site (`racingMobile.jpg` and `champ.jpg`), not the trainer portraits.
+- **Under the "Our story" button:** a small row of four numbers under a thin red line — 3 countries, 12 trainers, 12 wins, 1 Group 1 win. When they scroll into view they count up from 0 to their final value (about a second and a half). The trainers, wins, and Group 1 numbers are the stable's own figures; the countries number matches the country badge.
+
+**What's placeholder:** the two paragraphs are marked "[Placeholder]" and need real wording. The headline and the "Trained with patience" photo caption are also draft wording.
+
+Each block (text and numbers, photos) fades in softly the first time it scrolls into view; with reduce-motion turned on they simply appear, and the numbers show their final values straight away.

@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+
+test("shows the story, both horse photos, and the four stats", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "A stable built on patience, craft, and the big days.",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("About Al Leith Racing")).toBeVisible();
+  const about = page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: /A stable built on/ }),
+  });
+  await expect(
+    about.getByRole("img", { name: /Thoroughbreds galloping/ }),
+  ).toBeVisible();
+  await expect(
+    about.getByRole("img", { name: /winning horse/ }),
+  ).toBeVisible();
+
+  const stats = page.getByRole("term");
+  await expect(stats).toHaveText([
+    "Countries",
+    "Trainers",
+    "Wins",
+    "Group 1 win",
+  ]);
+});
+
+test("the Our story button opens the About page", async ({ page }) => {
+  await page.goto("/en");
+  await page
+    .getByRole("link", { name: "Our story", exact: true })
+    .last()
+    .click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+});
+
+test("shows translated content in Arabic", async ({ page }) => {
+  await page.goto("/ar");
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "إسطبل بُني على الصبر والإتقان والأيام الكبرى.",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("term").first()).toHaveText("دول");
+});
+
+const opacityOf = (page: import("@playwright/test").Page) =>
+  page
+    .getByRole("heading", { level: 2, name: /A stable built on/ })
+    .evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity));
+
+test("fades in when scrolled into view", async ({ page }) => {
+  await page.goto("/en");
+  await expect.poll(() => opacityOf(page), { timeout: 10_000 }).toBe(0);
+  await page
+    .getByRole("heading", { level: 2, name: /A stable built on/ })
+    .scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => opacityOf(page), { timeout: 10_000 }).toBe(1);
+});
+
+test("the numbers count up from 0 when they scroll into view", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const trainers = page.getByRole("definition").filter({ hasText: /^\d+$/ }).nth(1);
+  await expect.poll(() => trainers.textContent(), { timeout: 10_000 }).toBe("0");
+  await trainers.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => trainers.textContent(), { timeout: 10_000 }).toBe("12");
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the numbers show their final values right away", async ({ page }) => {
+    await page.goto("/en");
+    await expect(
+      page.getByRole("definition").filter({ hasText: /^\d+$/ }),
+    ).toHaveText(["3", "12", "12", "1"]);
+  });
+
+  test("is shown right away", async ({ page }) => {
+    await page.goto("/en");
+    expect(await opacityOf(page)).toBe(1);
+  });
+});
