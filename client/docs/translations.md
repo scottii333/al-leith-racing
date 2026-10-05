@@ -22,7 +22,7 @@ Both files are organized into the same sections (header text, menu labels, homep
 
 ## Switching languages
 
-Clicking the language dropdown (see [header.md](./header.md)) swaps the whole site's text and direction — but keeps the visitor on the exact same page. If you're reading the Calendar page in English and switch to Arabic, you land on the Arabic Calendar page, not the Arabic homepage.
+Clicking the language button (see [header.md](./header.md)) swaps the whole site's text and direction — but keeps the visitor on the exact same page. If you're reading the Calendar page in English and switch to Arabic, you land on the Arabic Calendar page, not the Arabic homepage.
 
 ## Arabic reads right-to-left
 

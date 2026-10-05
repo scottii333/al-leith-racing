@@ -8,7 +8,7 @@ test("desktop nav and inline language switcher are hidden on mobile", async ({
   page,
 }) => {
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
-  await expect(page.getByRole("combobox", { name: "Language" })).toBeHidden();
+  await expect(page.getByRole("banner").getByRole("link", { name: "العربية" })).toBeHidden();
 });
 
 test("hamburger opens the menu sheet with links and the language switcher", async ({
@@ -18,7 +18,7 @@ test("hamburger opens the menu sheet with links and the language switcher", asyn
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Calendar" })).toBeVisible();
-  await expect(sheet.getByRole("combobox", { name: "Language" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "العربية" })).toBeVisible();
 
   await sheet.getByRole("link", { name: "Calendar" }).click();
   await expect(page.getByText("We're building this").first()).toBeVisible();

@@ -84,3 +84,14 @@ test.describe("with reduced motion", () => {
     await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden");
   });
 });
+
+test("plays again after switching language", async ({ page }) => {
+  await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
+    timeout: 2_000,
+  });
+  await page.getByRole("banner").getByRole("link", { name: "العربية" }).click();
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.locator(GATE)).not.toHaveCSS("display", "none");
+  await freezeGateAt(page, 300);
+  await expect(page.locator(GATE)).toHaveCSS("visibility", "visible");
+});

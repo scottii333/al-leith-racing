@@ -13,13 +13,13 @@ The header is the bar across the top of the site with the logo, the menu, and a 
 | The sticky/floating behavior as you scroll | `src/components/layout/SiteHeaderShell.tsx` | Watches how far you've scrolled down the page. Near the top, the header is see-through. After scrolling a bit, it turns into a solid floating bar so it's always readable |
 | The row of menu links (About, Team, Achievements, etc.) — desktop only | `src/components/layout/NavLinks.tsx` | Shows which page you're currently on by highlighting that link |
 | The hamburger (☰) menu — mobile/phone only | `src/components/layout/MobileNav.tsx` | Opens a panel that slides in from the right with the same menu links, plus the language switcher |
-| The magnifying-glass search button | `src/components/layout/SearchTrigger.tsx` | Search isn't built yet — clicking it just shows a small "coming soon" message |
-| The language dropdown (English / العربية) | `src/components/layout/LanguageSwitcher.tsx` | Switches the whole site's language without losing your place — if you're on the Calendar page and switch language, you stay on the Calendar page, just translated |
+| The magnifying-glass search button | `src/components/layout/SearchTrigger.tsx` | Opens a wide search window that filters the site's pages as you type |
+| The language button (shows the *other* language: "العربية" on English pages, "English" on Arabic pages, with a translate icon) | `src/components/layout/LanguageSwitcher.tsx` | One click switches the whole site's language without losing your place — if you're on the Calendar page, you stay on the Calendar page, just translated. The starting-gate screen plays again as the new language loads |
 | The sun/moon button | `src/components/layout/ThemeToggle.tsx` | Switches between light and dark color themes (see [design-system.md](./design-system.md)) |
 
 ## How it adapts to screen size
 
-On a wide screen (desktop/laptop), you see the full menu row and the language dropdown directly in the header. On a narrow screen (phone), those are hidden and replaced with a single hamburger button that opens a slide-out panel containing the same options — this keeps the header from getting cramped on small screens.
+On a wide screen (desktop/laptop), you see the full menu row and the language button directly in the header. On a narrow screen (phone), those are hidden and replaced with a single hamburger button that opens a slide-out panel containing the same options — this keeps the header from getting cramped on small screens.
 
 ## Where the menu links come from
 

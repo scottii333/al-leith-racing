@@ -18,12 +18,9 @@ for (const path of ["/en", "/ar", "/en/about"]) {
   });
 }
 
-test("language dropdown options show a pointer cursor", async ({ page }) => {
+test("the language button shows a pointer cursor", async ({ page }) => {
   await page.goto("/en");
-  await page.getByRole("combobox", { name: "Language" }).click();
-  const options = page.getByRole("option");
-  await expect(options).toHaveCount(2);
-  for (const option of await options.all()) {
-    await expect(option).toHaveCSS("cursor", "pointer");
-  }
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "العربية" }),
+  ).toHaveCSS("cursor", "pointer");
 });

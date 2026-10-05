@@ -37,10 +37,19 @@ test("language switcher swaps locale and keeps the current page", async ({
   page,
 }) => {
   await page.goto("/en/team");
-  await page.getByRole("combobox", { name: "Language" }).click();
-  await page.getByRole("option", { name: "العربية" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/ar\/team$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "English" }),
+  ).toBeVisible();
+});
+
+test("the language button is a single toggle, not a dropdown", async ({ page }) => {
+  const button = page.getByRole("banner").getByRole("link", { name: "العربية" });
+  await expect(button).toHaveAttribute("href", "/ar");
+  await expect(button).toHaveAttribute("lang", "ar");
+  await expect(page.getByRole("combobox", { name: "Language" })).toHaveCount(0);
 });
 
 test("theme toggle switches to dark and persists across reloads", async ({

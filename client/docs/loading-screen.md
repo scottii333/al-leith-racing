@@ -27,3 +27,7 @@ Some visitors turn on a device setting to reduce animations (often for motion se
 ## How it was built
 
 This doesn't use any animation library — it's done with plain CSS (the site's existing styling language), which keeps it fast and avoids adding extra code the visitor's browser has to download. The actual animation recipe lives in `src/app/globals.css` (see [animations.md](./animations.md) and [design-system.md](./design-system.md)).
+
+## It also plays when switching language
+
+Normally the gate only plays once per visit. Switching language with the header's language button is the exception: the button tells the gate to play again (`replayStartingGate` in `src/components/layout/StartingGateReveal.tsx`), so the new language opens behind the same branded curtain.

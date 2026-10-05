@@ -17,6 +17,13 @@ const SKIP_SCRIPT = `
 })();
 `;
 
+/** Lets the gate play again on the next page load (used by the language switch). */
+export function replayStartingGate() {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {}
+}
+
 export function StartingGateReveal() {
   return (
     <div
