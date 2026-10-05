@@ -36,15 +36,18 @@ test("lists the month's meetings and a season grid, and the arrows change month"
   await expect(races.getByText("November 2026").first()).toBeVisible();
 });
 
-test("only the header button leaves the site; race cards and dates never redirect", async ({
+test("nothing in the section leaves the site; the header button shows coming soon", async ({
   page,
 }) => {
   await page.goto("/en");
+  const url = page.url();
   const links = section(page).getByRole("link");
   await expect(links).toHaveCount(1);
-  await expect(links.first()).toHaveAttribute("href", /^https:\/\//);
-  await expect(links.first()).toHaveAttribute("target", "_blank");
-  await expect(links.first()).toHaveAttribute("rel", /noopener/);
+  await expect(links.first()).toHaveAttribute("href", "/en/calendar");
+  await expect(links.first()).not.toHaveAttribute("target", /.+/);
+  await links.first().click();
+  await expect(page.getByText("We're building this").first()).toBeVisible();
+  expect(page.url()).toBe(url);
 });
 
 test("clicking a race card or a date chip shows a coming-soon toast and stays on the page", async ({

@@ -88,7 +88,7 @@ A second scrolling strip, sitting between the About section and the Team section
 
 ## 7. The upcoming races calendar (sample fixtures)
 
-**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours/labels), `src/lib/external-links.ts` (where the header button goes)
+**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours/labels)
 
 The last section before the footer, answering "where do the horses run next?" It's laid out like a modern racing calendar:
 
@@ -97,7 +97,7 @@ The last section before the footer, answering "where do the horses run next?" It
 - **Left — the month's meetings:** a navy bar reading "OCTOBER 2026 · 2 MEETINGS", then one row per meeting: a boxed date, the racecourse with its colour dot, "Race · name · horse", and a navy "Race card" button.
 - **Right — season calendar:** a month grid with arrows to move between months. Days with a run are circled in the racecourse's colour — filled for a race day, an outline for a trial — and there's a colour legend underneath.
 
-**What happens on click:** the "View race calendar" button is the only thing that leaves the site — it opens the external racing calendar in a new tab (set in one place, `src/lib/external-links.ts`, currently the Emirates Racing Authority site as a stand-in). Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
+**What happens on click:** nothing in this section leaves the site. The "View race calendar" button points at the site's own Calendar page and shows the "We're building this — check back soon." message until that page exists. Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
 
 Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
 

@@ -1,5 +1,3 @@
-import { ExternalLinkIcon } from "lucide-react";
-
 import { Reveal } from "@/components/shared/Reveal";
 
 import { RaceCalendarBoard } from "./RaceCalendarBoard";
@@ -10,6 +8,7 @@ import {
   type VenueKey,
 } from "./race-calendar-shared";
 import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 export type ChipEntry = CalendarEntry & {
@@ -23,7 +22,6 @@ export function RaceCalendar({
   heading,
   intro,
   cta,
-  ctaUrl,
   venues,
   entries,
   chips,
@@ -33,7 +31,6 @@ export function RaceCalendar({
   heading: string;
   intro: string;
   cta: string;
-  ctaUrl: string;
   venues: Record<VenueKey, string>;
   entries: CalendarEntry[];
   chips: ChipEntry[];
@@ -52,16 +49,12 @@ export function RaceCalendar({
               {intro}
             </p>
           </div>
-          <a
-            href={ctaUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          <SiteLink
+            href="/calendar"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
           >
             {cta}
-            <ExternalLinkIcon className="size-4" aria-hidden="true" />
-            <span className="sr-only">{labels.openInNewTab}</span>
-          </a>
+          </SiteLink>
         </Reveal>
 
         <Reveal delay={100} className="mt-10 lg:mt-12">

@@ -5,7 +5,6 @@ import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
 import { RaceCalendar } from "@/components/home/RaceCalendar";
 import type { RunKind, VenueKey } from "@/components/home/race-calendar-shared";
-import { RACE_CALENDAR_URL } from "@/lib/external-links";
 import { Sponsors } from "@/components/home/Sponsors";
 import { Contact } from "@/components/home/Contact";
 import { News, type NewsStory } from "@/components/home/News";
@@ -226,7 +225,6 @@ export default async function Home({
         heading={tCalendar("heading")}
         intro={tCalendar("intro")}
         cta={tCalendar("cta")}
-        ctaUrl={RACE_CALENDAR_URL}
         venues={venues}
         entries={calendarEntries}
         chips={calendarChips}
