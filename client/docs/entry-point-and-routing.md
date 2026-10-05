@@ -1,0 +1,44 @@
+# The entry point & how pages are organized
+
+[← back to the guide](./README.md)
+
+## The outer frame
+
+**File:** `src/app/[locale]/layout.tsx`
+
+This is the one file that wraps around *every single page* on the site. Think of it like a picture frame that never changes — only the picture inside it changes depending on which page you're viewing.
+
+Every time someone visits any page, this file:
+- Loads the three fonts used across the site (a serif font for headings, a clean sans-serif for body text, and a monospace font for things like dates/numbers)
+- Checks the web address is a real page and not a typo
+- Sets the page to read left-to-right (English) or right-to-left (Arabic)
+- Shows the starting-gate loading animation (first visit only — see [loading-screen.md](./loading-screen.md))
+- Shows the header at the top (see [header.md](./header.md))
+- Shows whichever page content belongs on that URL
+- Shows the footer at the bottom (see [footer.md](./footer.md))
+- Shows little pop-up notifications ("toasts") when something needs to tell the visitor something, like "this feature is coming soon"
+
+## The traffic director
+
+**File:** `src/proxy.ts`
+
+Before a visitor even reaches a page, this file checks their web address. If someone types just `yoursite.com` with no language in the address, it automatically sends them to `yoursite.com/en`. Every real page on this site always has `/en` or `/ar` in the address — there's no page without a language in front of it.
+
+## The list of pages
+
+| Page | Web address | File | Status |
+|---|---|---|---|
+| Homepage | `/en` or `/ar` | `src/app/[locale]/page.tsx` | **Has real content** — see [homepage.md](./homepage.md) |
+| About | `/en/about` | `src/app/[locale]/about/page.tsx` | Empty placeholder |
+| Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Empty placeholder |
+| Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Empty placeholder |
+| Calendar | `/en/calendar` | `src/app/[locale]/calendar/page.tsx` | Empty placeholder |
+| News | `/en/news` | `src/app/[locale]/news/page.tsx` | Empty placeholder |
+| Contact | `/en/contact` | `src/app/[locale]/contact/page.tsx` | Empty placeholder |
+
+Every placeholder page already correctly tells Google what it's called and that it exists in both languages — they're just visually blank (showing nothing but empty space), waiting for real content to be designed and written in. The shared "empty space" piece they all use is explained in [shared-pieces.md](./shared-pieces.md).
+
+## Other files that live outside the "every page" folder
+
+- `src/app/manifest.ts` — tells phones/browsers how to treat this site if someone "installs" it like an app (the name, icon, and colors used)
+- `src/app/favicon.ico`, `icon.png`, `apple-icon.png` — the little icon shown in a browser tab or home screen; these don't need any code pointing to them, the browser finds them automatically by filename

@@ -1,0 +1,26 @@
+# The header
+
+[← back to the guide](./README.md)
+
+**Main file:** `src/components/layout/Header.tsx`
+**Shown on:** every page (it's loaded once, in the outer frame — see [entry-point-and-routing.md](./entry-point-and-routing.md))
+
+The header is the bar across the top of the site with the logo, the menu, and a few buttons. It's actually built from several smaller files working together:
+
+| What you see | File | What it does |
+|---|---|---|
+| The logo + "Al Leith Racing" name (links back home) | Inside `Header.tsx` itself | Clicking it always takes you to the homepage |
+| The sticky/floating behavior as you scroll | `src/components/layout/SiteHeaderShell.tsx` | Watches how far you've scrolled down the page. Near the top, the header is see-through. After scrolling a bit, it turns into a solid floating bar so it's always readable |
+| The row of menu links (About, Team, Achievements, etc.) — desktop only | `src/components/layout/NavLinks.tsx` | Shows which page you're currently on by highlighting that link |
+| The hamburger (☰) menu — mobile/phone only | `src/components/layout/MobileNav.tsx` | Opens a panel that slides in from the right with the same menu links, plus the language switcher |
+| The magnifying-glass search button | `src/components/layout/SearchTrigger.tsx` | Search isn't built yet — clicking it just shows a small "coming soon" message |
+| The language dropdown (English / العربية) | `src/components/layout/LanguageSwitcher.tsx` | Switches the whole site's language without losing your place — if you're on the Calendar page and switch language, you stay on the Calendar page, just translated |
+| The sun/moon button | `src/components/layout/ThemeToggle.tsx` | Switches between light and dark color themes (see [design-system.md](./design-system.md)) |
+
+## How it adapts to screen size
+
+On a wide screen (desktop/laptop), you see the full menu row and the language dropdown directly in the header. On a narrow screen (phone), those are hidden and replaced with a single hamburger button that opens a slide-out panel containing the same options — this keeps the header from getting cramped on small screens.
+
+## Where the menu links come from
+
+The six menu items (About, Team, Achievements, Calendar, News, Contact) are listed once inside `Header.tsx` and reused for both the desktop menu and the mobile slide-out panel, so there's only one place to add or rename a menu item.

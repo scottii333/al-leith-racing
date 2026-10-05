@@ -1,0 +1,42 @@
+# Testing — how we check nothing broke
+
+[← back to the guide](./README.md)
+
+Before any visible change to the site is considered finished, two automatic checks have to pass. Both are required — not optional.
+
+## 1. Playwright (behavior testing)
+
+**Settings file:** `playwright.config.ts`
+**Test files:** `tests/e2e/`
+
+This is an automated robot that opens the actual site in a real browser and clicks around it, the way a visitor would — checking that buttons work, menus open, links go to the right place, text shows up correctly in both languages, and that nothing visually breaks on a phone screen.
+
+Current test files and what they check:
+
+| File | What it checks |
+|---|---|
+| `header.spec.ts` | Menu links, language switch, dark mode toggle, search button, scroll behavior |
+| `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
+| `marquee.spec.ts` | The scrolling text strip |
+| `navigation.mobile.spec.ts` | The phone hamburger menu |
+| `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
+| `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |
+| `starting-gate-reveal.spec.ts` / `starting-gate-reveal.mobile.spec.ts` | The loading screen — it shows once, doesn't block clicks, respects reduced-motion |
+
+These run against three different browsers (Chrome, Safari, Firefox) and two screen sizes (desktop and a phone-sized screen, currently modeled after a Pixel 7).
+
+**To run it:** `npm run test:e2e`
+
+## 2. Lighthouse (quality scoring)
+
+**Settings file:** `lighthouserc.cjs`
+
+This is an automated tool (made by Google) that scores a page on performance (how fast it loads), accessibility (how usable it is for people with disabilities), and SEO (see [seo-and-metadata.md](./seo-and-metadata.md)) — each as a score out of 100. It checks three real pages: the homepage in English, the homepage in Arabic, and the About page.
+
+The site has to score at least 95/100 on accessibility and best-practices, and at least 85/100 on performance (slightly lower than typical, because the homepage's photo slideshow takes a bit of extra time to become interactive — a known, accepted tradeoff).
+
+**To run it:** `npm run test:lighthouse`
+
+## The rule
+
+Both checks must pass before a change is considered complete — not just "it looks right in the browser."
