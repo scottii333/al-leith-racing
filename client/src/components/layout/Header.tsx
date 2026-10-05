@@ -34,7 +34,7 @@ export async function Header() {
               alt="Al Leith Racing stables crest — horse head emblem in the Libyan flag colours"
               width={44}
               height={44}
-              priority
+              loading="eager"
               className="h-full w-full object-contain"
             />
           </span>

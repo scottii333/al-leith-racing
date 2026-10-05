@@ -38,9 +38,9 @@ export function StartingGateReveal() {
         <Image
           src="/leith-logo.png"
           alt=""
-          width={160}
-          height={160}
-          priority
+          width={96}
+          height={96}
+          loading="eager"
           className="h-20 w-20 object-contain lg:h-24 lg:w-24"
         />
       </div>

@@ -55,12 +55,17 @@ function HeroPicture({
   priority: boolean;
   className: string;
 }) {
+  // The first slide is the page's largest image (LCP). `priority`/`preload`
+  // are deprecated or wrong for a <picture> that swaps landscape/portrait, so
+  // it gets the browser's high-priority hint and eager loading instead.
   const common = {
     alt,
     fill: true,
     sizes: "100vw",
-    priority,
     placeholder: "blur" as const,
+    ...(priority
+      ? { fetchPriority: "high" as const, loading: "eager" as const }
+      : {}),
   };
   const {
     props: { srcSet: landscapeSrcSet },

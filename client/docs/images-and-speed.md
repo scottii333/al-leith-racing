@@ -1,0 +1,44 @@
+# Images & page speed
+
+[← back to the guide](./README.md)
+
+How the site keeps its photos fast, and what to do when adding new ones.
+
+## What happens to a photo
+
+The original photos live in `public/images/`. Visitors never download those files directly: Next.js (the framework the site is built on) makes a smaller copy at the exact width each screen needs and in a modern format (AVIF, or WebP for older browsers). A phone gets a phone-sized copy; a big desktop screen gets a bigger one. While a photo loads, a soft blurred preview stands in for it.
+
+## Keeping the originals light
+
+The originals were straight from the camera/generator at 2.3–3.6 MB each (24 MB in total). They have been re-saved at the same size (2752 px on the long side — enough for sharp screens) at high quality, which brought them to about 0.4–0.8 MB each (5.2 MB in total) with no visible difference. Smaller originals make the site build faster and make the very first resize of each photo quicker.
+
+**When adding a photo:** keep it around 2752 px on its long side and under ~1 MB. Any image editor's "export for web" at quality 80–85 does this.
+
+The site logo (`public/leith-logo.png`) is never shown wider than 96 px, so the file is 384 px wide (enough for very sharp phone screens) and about 20 KB instead of 177 KB.
+
+## Which photo loads first
+
+- The **first hero photo** is the biggest thing on screen when the homepage opens, so the browser is told to fetch it first ("high priority") and straight away.
+- The other two hero photos only load when they are about to slide in.
+- Everything further down the page (About, Team, News, Contact photos) waits until the visitor scrolls near it.
+
+## No fade on the very first load
+
+Normally each page fades in when you move to it. On the very first visit that fade is skipped: the starting-gate curtain already covers the screen, so the fade only delayed the hero photo appearing without anyone seeing it. Moving between pages afterwards still fades as before (see [page-loading-and-transitions.md](./page-loading-and-transitions.md)).
+
+## Browser tab and app icons
+
+The tab icon (`src/app/favicon.ico`, `src/app/icon.png`), the iPhone home-screen icon (`src/app/apple-icon.png`) and the app icons (`public/icon-192.png`, `public/icon-512.png`) all show the logo on a **white square**, so the black parts of the horse stay visible on dark browser tabs.
+
+## Speed scores
+
+Measured with Lighthouse (simulated mid-range phone), after these changes:
+
+| Page | Before | After |
+|---|---|---|
+| Homepage (English) | score 0.84, largest item shown at 4.6 s | score 0.91, 3.4 s |
+| Homepage (Arabic) | score 0.84, 4.5 s | score 0.90, 3.6 s |
+
+What's left is not the photos: on a real device the page is drawn about 1 second in. Lighthouse's slow-phone simulation counts the time the page's interactive code needs to start up, which is what still keeps the "largest item" figure above 3 seconds.
+
+All of the above is checked automatically — see `tests/e2e/performance.spec.ts` in [testing.md](./testing.md).

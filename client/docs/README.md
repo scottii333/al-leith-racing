@@ -48,6 +48,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [footer.md](./footer.md) — the bottom of every page
 - [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and the achievements roadmap
 - [loading-screen.md](./loading-screen.md) — the starting-gate brand animation on first visit
+- [images-and-speed.md](./images-and-speed.md) — how photos are kept fast, which load first, and the white-background browser icons
 - [page-loading-and-transitions.md](./page-loading-and-transitions.md) — the page fade-in transition (and why there's no loading skeleton)
 - [design-system.md](./design-system.md) — colors, fonts, spacing, dark mode
 - [animations.md](./animations.md) — everything that moves, and how we keep it comfortable for people sensitive to motion

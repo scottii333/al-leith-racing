@@ -8,7 +8,7 @@ There is **no loading skeleton** (placeholder boxes shown while a page loads). T
 
 **File:** `src/app/[locale]/template.tsx`
 
-Every time a visitor clicks to a new page, the new page's content gently fades and rises into place instead of snapping in instantly. The header and footer stay completely still — only the actual page content underneath them animates, so the site doesn't feel like it's "flashing" between pages.
+Every time a visitor clicks to a new page, the new page's content gently fades and rises into place (except on the very first load of a visit, where the starting-gate curtain already covers the screen — see [images-and-speed.md](./images-and-speed.md)) instead of snapping in instantly. The header and footer stay completely still — only the actual page content underneath them animates, so the site doesn't feel like it's "flashing" between pages.
 
 This is one file that automatically wraps every page's content — Next.js treats a file named `template.tsx` as something that re-runs itself fresh on every single navigation, which is exactly the hook needed to trigger a "just arrived" entrance animation each time.
 

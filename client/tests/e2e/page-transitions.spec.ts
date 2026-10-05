@@ -51,3 +51,10 @@ test.describe("with reduced motion", () => {
     expect(animationCount).toBe(0);
   });
 });
+
+test("the very first page load doesn't fade in (the starting gate covers it)", async ({
+  page,
+}) => {
+  await page.goto("/en/team");
+  await expect(page.locator(".page-transition")).toHaveCount(0);
+});
