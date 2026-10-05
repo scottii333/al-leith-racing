@@ -84,11 +84,13 @@ function subscribeToReducedMotion(onChange: () => void) {
 
 export function Hero({
   brandLine,
+  countries,
   slides,
   ctas,
   labels,
 }: {
   brandLine: string;
+  countries: string;
   slides: HeroSlide[];
   ctas: { primary: string; secondary: string };
   labels: { region: string };
@@ -164,6 +166,10 @@ export function Hero({
         <h1 className="mb-6 font-sans text-xs font-medium tracking-[0.3em] text-beige-100/90 uppercase">
           {brandLine}
         </h1>
+
+        <p className="mb-4 font-sans text-xs font-medium tracking-[0.2em] text-beige-100/80 uppercase">
+          {countries}
+        </p>
 
         <div
           aria-live={autoplay ? "off" : "polite"}

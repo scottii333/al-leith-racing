@@ -36,6 +36,7 @@ export default async function Home({
     <main className="flex flex-1 flex-col bg-background">
       <Hero
         brandLine={t("brandLine")}
+        countries={t("countries")}
         slides={slides}
         ctas={{ primary: t("cta.primary"), secondary: t("cta.secondary") }}
         labels={{ region: t("controls.region") }}

@@ -27,12 +27,12 @@ export function Marquee({ label, items }: { label: string; items: string[] }) {
                     aria-hidden={copy === 0 && i >= items.length ? true : undefined}
                     className="flex items-center gap-10 sm:gap-14"
                   >
-                    <span className="font-serif text-3xl whitespace-nowrap text-navy-800 italic sm:text-4xl lg:text-5xl dark:text-beige-100">
+                    <span className="font-serif text-lg whitespace-nowrap text-navy-800 italic sm:text-xl lg:text-2xl dark:text-beige-100">
                       {item}
                     </span>
                     <span
                       aria-hidden="true"
-                      className="size-1.5 rotate-45 bg-primary/50 sm:size-2"
+                      className="size-1 rotate-45 bg-primary/50 sm:size-1.5"
                     />
                   </li>
                 ))}

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 const translateX = (page: Page) =>
   page
-    .getByRole("region", { name: "What we stand for" })
+    .getByRole("region", { name: "Where we compete" })
     .locator('[class*="animate-[marquee"]')
     .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
 
@@ -16,7 +16,7 @@ test("marquee scrolls left in English", async ({ page }) => {
 test("marquee scrolls right in Arabic", async ({ page }) => {
   await page.goto("/ar");
   const track = page
-    .getByRole("region", { name: "ما نؤمن به" })
+    .getByRole("region", { name: "أين ننافس" })
     .locator('[class*="animate-[marquee"]');
   const read = () =>
     track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
@@ -29,7 +29,7 @@ test("screen readers get each value once, not the repeats", async ({
   page,
 }) => {
   await page.goto("/en");
-  const region = page.getByRole("region", { name: "What we stand for" });
+  const region = page.getByRole("region", { name: "Where we compete" });
   await expect(region.getByRole("listitem")).toHaveCount(8);
 });
 

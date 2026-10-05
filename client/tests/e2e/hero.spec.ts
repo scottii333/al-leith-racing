@@ -13,7 +13,15 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
     "Al Leith Racing · Thoroughbred Stables",
   );
   await expect(slide(page, 1)).toHaveAttribute("aria-hidden", "false");
-  await expect(page.getByText("Bred to race. Built to win.")).toBeVisible();
+  await expect(page.getByText("UAE • United Kingdom • France")).toBeVisible();
+  await expect(
+    page.getByText("Driven by speed. Conditioned for victory."),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      "Thoroughbreds conditioned for speed, stamina, and the big days that define a season.",
+    ),
+  ).toBeVisible();
 });
 
 test("loads the landscape image on wide screens", async ({ page }) => {
@@ -64,6 +72,26 @@ test("auto-advances through the slides", async ({ page }) => {
 test("indicators jump to a specific slide", async ({ page }) => {
   await page.getByRole("button", { name: "Show slide: Champions" }).click();
   await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
+  await expect(page.getByText("Where the work pays off.")).toBeVisible();
+});
+
+test("the country badge stays fixed while the per-slide text changes", async ({
+  page,
+}) => {
+  const countries = page.getByText("UAE • United Kingdom • France");
+  await expect(countries).toBeVisible();
+  await expect(
+    page.getByText("Driven by speed. Conditioned for victory."),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Show slide: Training" }).click();
+  await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "false");
+  await expect(countries).toBeVisible();
+  await expect(page.getByText("Patience, craft, and care.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
+  await expect(countries).toBeVisible();
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
 

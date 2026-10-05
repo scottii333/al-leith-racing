@@ -19,11 +19,12 @@
   },
   "hero": {
     "brandLine": "Al Leith Racing · Thoroughbred Stables",
+    "countries": "UAE • United Kingdom • France",
     "slides": {
       "racing": {
         "label": "Racing",
         "eyebrow": "On the track",
-        "title": "Bred to race. Built to win.",
+        "title": "Driven by speed. Conditioned for victory.",
         "description": "Thoroughbreds conditioned for speed, stamina, and the big days that define a season.",
         "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
       },
@@ -53,16 +54,16 @@
     }
   },
   "marquee": {
-    "label": "What we stand for",
+    "label": "Where we compete",
     "items": [
-      "Heritage",
-      "Discipline",
-      "Speed",
-      "Stamina",
-      "Patience",
-      "Horsemanship",
-      "Excellence",
-      "Tradition"
+      "MEYDAN (UAE)",
+      "JEBEL ALI (UAE)",
+      "ABU DHABI (UAE)",
+      "AL AIN (UAE)",
+      "PARISLONGCHAMP (FRANCE)",
+      "NEWBURY (UK)",
+      "HAYDOCK (UK)",
+      "BEVERLEY (UK)"
     ]
   },
   "footer": {
