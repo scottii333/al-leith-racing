@@ -33,6 +33,15 @@ export function WhatsAppButton() {
         aria-label={t("label")}
         className="fixed end-4 bottom-4 z-40 inline-flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-background transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:end-6 sm:bottom-6"
       >
+        {[0, 1].map((ring) => (
+          <span
+            key={ring}
+            aria-hidden="true"
+            data-whatsapp-pulse
+            style={{ animationDelay: `${ring * 1}s` }}
+            className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[#25D366] motion-safe:animate-[whatsapp-pulse_2s_ease-out_infinite] motion-reduce:hidden"
+          />
+        ))}
         <WhatsAppGlyph className="size-7" />
       </AlertDialogTrigger>
       <AlertDialogContent>

@@ -12,6 +12,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 | Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |
 | About-section fade-in (`src/components/shared/Reveal.tsx`) | The homepage About section ([homepage.md](./homepage.md)) | Each block fades and rises into place the first time it scrolls into view |
 | Number count-up (`src/components/shared/CountUp.tsx`) | The About section's four numbers ([homepage.md](./homepage.md)) | Counts from 0 up to the final number when it scrolls into view |
+| `whatsapp-pulse` | The floating WhatsApp button ([shared-pieces.md](./shared-pieces.md)) | Two soft green rings swell out from the button and fade, one after the other, like a heartbeat — a gentle "tap me" nudge |
 | Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap ([homepage.md](./homepage.md)) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list |
 
 ## Respecting visitors who prefer less motion
@@ -23,6 +24,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
 - The achievements knight marker stops travelling along the path and sits still at the start of it, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - The About section appears immediately instead of fading in, and its numbers show their final values with no counting
+- The WhatsApp button's pulsing rings are removed (the button itself stays)
 - Smooth scrolling (when clicking a link that jumps down the page) is turned off
 
 Smooth scrolling only applies to jumps *within* a page. When moving to a different page, the new page opens at the top instantly — it never glides up from wherever you were on the previous page (the `data-scroll-behavior` setting on the page frame tells Next.js to do this).

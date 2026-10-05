@@ -63,6 +63,31 @@ test("Cancel closes the dialog and styles itself in translucent red", async ({
   await expect(page.getByRole("alertdialog")).toBeHidden();
 });
 
+const pulseScale = (page: import("@playwright/test").Page) =>
+  page
+    .locator("[data-whatsapp-pulse]")
+    .first()
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+
+test("the button pulses to draw attention", async ({ page }) => {
+  await page.goto("/en");
+  const seen = new Set<number>();
+  for (let i = 0; i < 6; i++) {
+    seen.add(Math.round((await pulseScale(page)) * 10));
+    await page.waitForTimeout(250);
+  }
+  expect(seen.size).toBeGreaterThan(2);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the pulse is switched off", async ({ page }) => {
+    await page.goto("/en");
+    await expect(page.locator("[data-whatsapp-pulse]").first()).toBeHidden();
+  });
+});
+
 test("Escape also closes it", async ({ page }) => {
   await page.goto("/en");
   await page.getByRole("button", { name: "Chat with us on WhatsApp" }).click();
