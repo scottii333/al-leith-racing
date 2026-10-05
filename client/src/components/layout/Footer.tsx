@@ -16,8 +16,8 @@ export async function Footer() {
           aria-label={t("header.homeLabel")}
         >
           <Image
-            src="/leith-logo.png"
-            alt="Al Leith Racing stables crest — horse head emblem in the Libyan flag colours"
+            src="/leith-logo-white.png"
+            alt="Al Leith Racing stables crest — horse head emblem"
             width={40}
             height={40}
             className="h-10 w-10 object-contain"
