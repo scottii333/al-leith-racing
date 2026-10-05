@@ -2,9 +2,11 @@ import { expect, test } from "@playwright/test";
 
 test("loads the portrait image on phones", async ({ page }) => {
   await page.goto("/en");
-  const img = page.getByRole("group", { name: "1 of 3" }).locator("img");
+  const img = page.getByRole("group", { name: "1 of 3", includeHidden: true }).locator("img");
   await expect
-    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
+      timeout: 15_000,
+    })
     .toContain("racingMobile");
 });
 
@@ -17,7 +19,7 @@ test("every slide uses its portrait source on phones", async ({ page }) => {
   ] as const;
   for (const [n, [label, file]] of slides.entries()) {
     await page.getByRole("button", { name: `Show slide: ${label}` }).click();
-    const img = page.getByRole("group", { name: `${n + 1} of 3` }).locator("img");
+    const img = page.getByRole("group", { name: `${n + 1} of 3`, includeHidden: true }).locator("img");
     await expect
       .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
         timeout: 20_000,

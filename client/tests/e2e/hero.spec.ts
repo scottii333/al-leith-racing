@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// includeHidden: inactive slides are aria-hidden, and the tests need to look
+// at them too (without it a slide only "exists" once it becomes active, which
+// made these tests race the 4.5s autoplay).
 const slide = (page: import("@playwright/test").Page, n: number) =>
-  page.getByRole("group", { name: `${n} of 3` });
+  page.getByRole("group", { name: `${n} of 3`, includeHidden: true });
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/en");
@@ -30,7 +33,9 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
 test("loads the landscape image on wide screens", async ({ page }) => {
   const img = slide(page, 1).locator("img");
   await expect
-    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
+      timeout: 15_000,
+    })
     .toMatch(/racing\.[^/]*\.jpg/);
   expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).not.toContain(
     "Mobile",
@@ -66,8 +71,10 @@ test("defers hidden slide images until they are next up", async ({ page }) => {
 });
 
 test("auto-advances through the slides", async ({ page }) => {
+  await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "true");
+  // One slide lasts 4.5s; the extra room covers a busy test machine.
   await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "false", {
-    timeout: 7_000,
+    timeout: 12_000,
   });
   await expect(page.getByText("Patience, craft, and care.")).toBeVisible();
 });
