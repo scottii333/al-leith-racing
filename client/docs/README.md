@@ -16,7 +16,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The bottom section with quick links, legal links, Instagram, and the copyright line | The footer | [footer.md](./footer.md) |
 | The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
-| The navy-glass placeholder shown while a page loads, and the fade-in when navigating | Loading skeleton & page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
+| The fade-in when navigating between pages | Page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
 | The site's colors, fonts, and overall look | The design system | [design-system.md](./design-system.md) |
 | Anything that moves or animates on the site | Animations | [animations.md](./animations.md) |
 | Small reusable building blocks (dropdowns, slide-out panels) | Shared pieces | [shared-pieces.md](./shared-pieces.md) |
@@ -37,7 +37,7 @@ This is a plain-language map of how the website is built. You don't need to know
 So this map stays honest about what exists today, not just what's planned:
 
 - No `sitemap.xml` or `robots.txt` yet (these help Google crawl the site — see [seo-and-metadata.md](./seo-and-metadata.md))
-- There's a loading skeleton (see [page-loading-and-transitions.md](./page-loading-and-transitions.md)) but no "something went wrong" screen yet for a page that fails
+- No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - Every page except the homepage is an empty placeholder — including the Terms, Privacy, and Cookies pages, which still need real legal text written by whoever handles that side of the business
 - No contact form, search, or booking functionality yet — the search button and some other buttons currently just show a "coming soon" message
 
@@ -48,7 +48,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [footer.md](./footer.md) — the bottom of every page
 - [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and the achievements roadmap
 - [loading-screen.md](./loading-screen.md) — the starting-gate brand animation on first visit
-- [page-loading-and-transitions.md](./page-loading-and-transitions.md) — the navy-glass loading skeleton and the page fade-in transition
+- [page-loading-and-transitions.md](./page-loading-and-transitions.md) — the page fade-in transition (and why there's no loading skeleton)
 - [design-system.md](./design-system.md) — colors, fonts, spacing, dark mode
 - [animations.md](./animations.md) — everything that moves, and how we keep it comfortable for people sensitive to motion
 - [translations.md](./translations.md) — English/Arabic text, and how switching language works
