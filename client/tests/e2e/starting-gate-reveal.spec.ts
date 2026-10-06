@@ -38,6 +38,18 @@ test("covers the viewport with the brand logo on first visit", async ({
   await expect(gate.locator("img")).toBeVisible();
 });
 
+test("shows the brand name under the logo", async ({ page }) => {
+  await freezeGateAt(page, 700);
+  const name = page.locator(GATE).getByText("Al Leith Racing");
+  await expect(name).toBeVisible();
+  const logo = (await page.locator(`${GATE} img`).boundingBox())!;
+  const text = (await name.boundingBox())!;
+  expect(text.y).toBeGreaterThan(logo.y + logo.height - 1);
+  expect(
+    Math.abs(text.x + text.width / 2 - (logo.x + logo.width / 2)),
+  ).toBeLessThan(3);
+});
+
 test("is hidden from assistive tech and never intercepts clicks", async ({
   page,
 }) => {

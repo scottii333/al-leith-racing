@@ -34,15 +34,21 @@ export function StartingGateReveal() {
     >
       <div className="starting-gate__panel starting-gate__panel--left absolute inset-y-0 left-0 w-1/2 bg-navy-950" />
       <div className="starting-gate__panel starting-gate__panel--right absolute inset-y-0 right-0 w-1/2 bg-navy-950" />
-      <div className="starting-gate__logo absolute inset-0 flex items-center justify-center">
-        <Image
-          src="/leith-logo.png"
-          alt=""
-          width={96}
-          height={96}
-          loading="eager"
-          className="h-20 w-20 object-contain lg:h-24 lg:w-24"
-        />
+      <div className="starting-gate__logo absolute inset-0 flex flex-col items-center justify-center gap-4">
+        {/* Old-money white backing, like the logo in the header and footer. */}
+        <span className="flex items-center justify-center bg-beige-50 p-3 shadow-2xl shadow-black/40 lg:p-4">
+          <Image
+            src="/leith-logo.png"
+            alt=""
+            width={96}
+            height={96}
+            loading="eager"
+            className="h-16 w-16 object-contain lg:h-20 lg:w-20"
+          />
+        </span>
+        <span className="font-serif text-xl font-semibold tracking-[0.14em] text-beige-50 uppercase sm:text-2xl lg:text-3xl">
+          Al Leith Racing
+        </span>
       </div>
       <script dangerouslySetInnerHTML={{ __html: SKIP_SCRIPT }} />
     </div>

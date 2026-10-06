@@ -7,7 +7,7 @@
 
 This is the brief brand animation that plays the very first time a visitor loads the site. It's designed to feel like a horse-racing starting gate:
 
-1. Two dark navy panels fully cover the screen, meeting in the middle, with the Al Leith Racing logo centered on top
+1. Two dark navy panels fully cover the screen, meeting in the middle, with the Al Leith Racing logo centered on top — on an old-money white square, like the logo in the header — and the name "Al Leith Racing" in capital letters beneath it
 2. It holds like that for a little over half a second
 3. The two panels then slide apart — left panel to the left, right panel to the right — like starting-gate doors opening, revealing the actual page underneath
 4. The whole thing is done in about 1.3 seconds total, then disappears completely
