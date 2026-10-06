@@ -100,3 +100,69 @@ test("plays again after switching language", async ({ page }) => {
   await freezeGateAt(page, 300);
   await expect(page.locator(GATE)).toHaveCSS("visibility", "visible");
 });
+
+// The gate is "closed" (visible) for the first stretch of its 1.3 s, then hidden.
+const expectGateCloses = (page: Page) =>
+  expect(page.locator(GATE)).toHaveCSS("visibility", "visible");
+const expectGateDone = (page: Page) =>
+  expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
+    timeout: 3_000,
+  });
+
+test("plays again on every move to another page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expectGateDone(page);
+
+  // A menu link.
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "About" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expectGateCloses(page);
+  await expectGateDone(page);
+
+  // A footer link.
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Contact Us" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/contact$/);
+  await expectGateCloses(page);
+  await expectGateDone(page);
+
+  // The browser's back button.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expectGateCloses(page);
+});
+
+test("search results open their page behind the gate too", async ({ page }) => {
+  await expectGateDone(page);
+  await page.getByRole("button", { name: "Search" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("list", { name: "Latest race reports" })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/en\/news#report-yechance$/);
+  await expectGateCloses(page);
+});
+
+test("a jump to a spot on the same page does not replay it", async ({
+  page,
+}) => {
+  await expectGateDone(page);
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "News" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/news$/);
+  await expectGateDone(page);
+  await page.evaluate(() => {
+    window.location.hash = "report-vercors";
+  });
+  await page.waitForTimeout(400);
+  await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden");
+});
