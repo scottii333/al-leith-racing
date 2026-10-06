@@ -31,6 +31,6 @@ Defined once in the outer frame (`src/app/[locale]/layout.tsx` — see [entry-po
 
 ## What's missing (not built yet)
 
-- **No `sitemap.xml`** — a file that lists every page on the site for Google to crawl more efficiently. Not present yet.
-- **No `robots.txt`** — a file that tells search engines which parts of the site they're allowed to crawl. Not present yet.
+- **`sitemap.xml`** — lists every page in both languages for Google. See [sitemap-and-robots.md](./sitemap-and-robots.md).
+- **`robots.txt`** — tells search engines what they may crawl. See [sitemap-and-robots.md](./sitemap-and-robots.md).
 - **No structured data** — extra hidden markup that helps Google understand specific content (like race results or event dates) well enough to show rich info directly in search results. Not present yet, since there's no real race/event content built yet either.

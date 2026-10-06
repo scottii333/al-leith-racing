@@ -29,6 +29,8 @@ This is a plain-language map of how the website is built. You don't need to know
 | Anything that moves or animates on the site | Animations | [animations.md](./animations.md) |
 | Small reusable building blocks (dropdowns, slide-out panels) | Shared pieces | [shared-pieces.md](./shared-pieces.md) |
 | How the site shows up correctly in Google search results | SEO & metadata | [seo-and-metadata.md](./seo-and-metadata.md) |
+| The list of pages for Google, and what search engines may visit | Sitemap and robots | [sitemap-and-robots.md](./sitemap-and-robots.md) |
+| What visitors see on an address that isn't a page | The 404 page | [not-found-page.md](./not-found-page.md) |
 | The Contact page and its form | Contact page | [contact-page.md](./contact-page.md) |
 | How we check the site still works before shipping changes | Testing | [testing.md](./testing.md) |
 | Settings files that aren't really "features" but keep the project running | Config files | [config-files.md](./config-files.md) |
@@ -44,7 +46,7 @@ This is a plain-language map of how the website is built. You don't need to know
 
 So this map stays honest about what exists today, not just what's planned:
 
-- No `sitemap.xml` or `robots.txt` yet (these help Google crawl the site — see [seo-and-metadata.md](./seo-and-metadata.md))
+- The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - Every page except the homepage is an empty placeholder — including the Terms, Privacy, and Cookies pages, which still need real legal text written by whoever handles that side of the business
 - No booking functionality yet — a few buttons (like the race cards in the upcoming races) still just show a "coming soon" message
@@ -64,6 +66,8 @@ So this map stays honest about what exists today, not just what's planned:
 - [translations.md](./translations.md) — English/Arabic text, and how switching language works
 - [shared-pieces.md](./shared-pieces.md) — small reusable parts used in several places
 - [seo-and-metadata.md](./seo-and-metadata.md) — how the site describes itself to Google
+- [sitemap-and-robots.md](./sitemap-and-robots.md) — the page list for Google and what search engines may visit
+- [not-found-page.md](./not-found-page.md) — the custom 404 page
 - [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
 - [config-files.md](./config-files.md) — behind-the-scenes settings files
