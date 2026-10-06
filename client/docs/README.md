@@ -15,6 +15,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The top bar with the logo, menu, and language switch | The header | [header.md](./header.md) |
 | The bottom section with quick links, legal links, Instagram, and the copyright line | The footer | [footer.md](./footer.md) |
 | The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
+| The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
 | The fade-in when navigating between pages | Page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
 | The site's colors, fonts, and overall look | The design system | [design-system.md](./design-system.md) |
