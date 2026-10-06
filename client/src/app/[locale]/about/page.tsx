@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 
 import { AboutCountries } from "@/components/about/AboutCountries";
 import { AboutExplore } from "@/components/about/AboutExplore";
 import { AboutIntro } from "@/components/about/AboutIntro";
-import { SiteLink } from "@/components/shared/SiteLink";
+import { Reveal } from "@/components/shared/Reveal";
+import { ContactCta } from "@/components/shared/ContactCta";
 import { INSTAGRAM_URL } from "@/lib/contact";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
@@ -38,9 +43,15 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const tCta = await getTranslations({ locale, namespace: "contactCta" });
   const t = await getTranslations({ locale, namespace: "aboutPage" });
-  const tWins = await getTranslations({ locale, namespace: "achievements.items" });
+  const tWins = await getTranslations({
+    locale,
+    namespace: "achievements.items",
+  });
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
+  const tCount = await getTranslations({ locale, namespace: "teamPage" });
   const format = await getFormatter({ locale });
   const list = (items: string[]) => format.list(items, { type: "conjunction" });
 
@@ -49,13 +60,22 @@ export default async function AboutPage({
     return {
       country: code,
       name: t(`countries.names.${code}`),
-      horses: format.number(stats.horses),
-      stables: format.number(stats.stables.length),
-      wins: format.number(stats.wins.length),
+      horses: stats.horses,
+      stables: stats.stables.length,
+      wins: stats.wins.length,
       trainers: list(
-        stats.stables.flatMap((stable) => stable.trainers.map((key) => tTeam(`${key}.name`))),
+        stats.stables.flatMap((stable) =>
+          stable.trainers.map((key) => tTeam(`${key}.name`)),
+        ),
       ),
-      courses: list([...new Set(stats.wins.map((win) => tWins(`${win.key}.venue`)))]),
+      courses: list([
+        ...new Set(stats.wins.map((win) => tWins(`${win.key}.venue`))),
+      ]),
+      stableList: stats.stables.map((stable) => ({
+        key: stable.trainers.join("-"),
+        trainers: list(stable.trainers.map((key) => tTeam(`${key}.name`))),
+        count: tCount("count", { count: stable.horses.length }),
+      })),
     };
   });
 
@@ -85,15 +105,25 @@ export default async function AboutPage({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: t("breadcrumb.home"), item: homeUrl },
-          { "@type": "ListItem", position: 2, name: t("breadcrumb.about"), item: pageUrl },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Al Leith Racing",
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: tNav("about"),
+            item: pageUrl,
+          },
         ],
       },
     ],
   };
 
   return (
-    <main className="flex-1 bg-background pt-28 sm:pt-32 lg:pt-36">
+    <main className="flex-1 bg-background pt-28 pb-20 sm:pt-32 lg:pt-36 lg:pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -102,11 +132,6 @@ export default async function AboutPage({
       />
 
       <AboutIntro
-        breadcrumb={{
-          label: t("breadcrumb.label"),
-          home: t("breadcrumb.home"),
-          about: t("breadcrumb.about"),
-        }}
         heading={t("heading")}
         lead={t("lead", numbers)}
         quote={{
@@ -127,52 +152,36 @@ export default async function AboutPage({
           wins: t("countries.wins"),
           trainers: t("countries.trainers"),
           courses: t("countries.courses"),
+          stableList: t("countries.stableList"),
         }}
         columns={columns}
       />
 
-      <AboutExplore
-        heading={t("explore.heading")}
-        links={[
-          {
-            href: "/team",
-            title: t("explore.team.title"),
-            text: t("explore.team.text"),
-            cta: t("explore.team.cta"),
-          },
-          {
-            href: "/achievements",
-            title: t("explore.achievements.title"),
-            text: t("explore.achievements.text"),
-            cta: t("explore.achievements.cta"),
-          },
-        ]}
-      />
+      <Reveal>
+        <AboutExplore
+          heading={t("explore.heading")}
+          links={[
+            {
+              href: "/team",
+              title: t("explore.team.title"),
+              text: t("explore.team.text"),
+              cta: t("explore.team.cta"),
+            },
+            {
+              href: "/achievements",
+              title: t("explore.achievements.title"),
+              text: t("explore.achievements.text"),
+              cta: t("explore.achievements.cta"),
+            },
+          ]}
+        />
+      </Reveal>
 
-      <section
-        aria-labelledby="about-contact"
-        className="mx-auto mt-24 max-w-6xl px-4 pb-20 sm:px-6 lg:mt-32 lg:px-8 lg:pb-28"
-      >
-        <div className="flex flex-col items-start justify-between gap-6 border-t border-foreground/20 pt-10 sm:flex-row sm:items-end">
-          <div>
-            <h2
-              id="about-contact"
-              className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-            >
-              {t("closing.heading")}
-            </h2>
-            <p className="mt-3 max-w-[50ch] text-pretty text-muted-foreground">
-              {t("closing.text")}
-            </p>
-          </div>
-          <SiteLink
-            href="/contact"
-            className="keep-light inline-flex h-12 shrink-0 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            {t("closing.cta")}
-          </SiteLink>
-        </div>
-      </section>
+      <ContactCta
+        heading={tCta("heading")}
+        text={tCta("text")}
+        cta={tCta("cta")}
+      />
     </main>
   );
 }

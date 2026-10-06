@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 
-import { BigWins } from "@/components/achievements/BigWins";
-import { FormGuide } from "@/components/achievements/FormGuide";
+import { AchievementsRoadmap } from "@/components/home/AchievementsRoadmap";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { ContactCta } from "@/components/shared/ContactCta";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 
 const numbers = {
@@ -40,29 +44,26 @@ export default async function AchievementsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const tCta = await getTranslations({ locale, namespace: "contactCta" });
   const t = await getTranslations({ locale, namespace: "achievementsPage" });
   const tWins = await getTranslations({ locale, namespace: "achievements" });
   const format = await getFormatter({ locale });
 
-  // Newest first on this page.
+  // Newest first, like the homepage roadmap.
   const wins = [...ACHIEVEMENTS].reverse().map((win) => ({
-    ...win,
+    key: win.key,
+    horse: win.horse,
+    isoDate: win.isoDate,
+    country: win.country,
     date: formatLongDate(format, win.isoDate),
-    raceAt: t("formGuide.raceAt", {
-      race: tWins(`items.${win.key}.race`),
-      venue: tWins(`items.${win.key}.venue`),
-    }),
+    race: tWins(`items.${win.key}.race`),
+    venue: tWins(`items.${win.key}.venue`),
     category: tWins(`items.${win.key}.category`),
     detail: tWins(`items.${win.key}.detail`),
+    image: ACHIEVEMENT_PHOTOS[win.photo],
+    imageAlt: tWins(`photos.${win.photo}`),
   }));
-
-  const bigWins = wins
-    .filter((win) => win.bigAchievement)
-    .map((win) => ({
-      ...win,
-      image: ACHIEVEMENT_PHOTOS[win.photo],
-      imageAlt: tWins(`photos.${win.photo}`),
-    }));
 
   const pageUrl = new URL(`/${locale}/achievements`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
@@ -82,14 +83,17 @@ export default async function AchievementsPage({
             position: i + 1,
             item: {
               "@type": "SportsEvent",
-              name: tWins(`items.${win.key}.race`),
+              name: win.race,
               startDate: win.isoDate,
               sport: "Horse racing",
               description: `${win.horse}: ${win.detail}`,
               location: {
                 "@type": "Place",
-                name: tWins(`items.${win.key}.venue`),
-                address: { "@type": "PostalAddress", addressCountry: COUNTRY_NAMES[win.country] },
+                name: win.venue,
+                address: {
+                  "@type": "PostalAddress",
+                  addressCountry: COUNTRY_NAMES[win.country],
+                },
               },
             },
           })),
@@ -98,43 +102,47 @@ export default async function AchievementsPage({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: t("breadcrumb.home"), item: homeUrl },
-          { "@type": "ListItem", position: 2, name: t("breadcrumb.current"), item: pageUrl },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Al Leith Racing",
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: tNav("achievements"),
+            item: pageUrl,
+          },
         ],
       },
     ],
   };
 
   return (
-    <main className="flex-1 bg-background pt-28 sm:pt-32 lg:pt-36">
+    <main className="flex-1 bg-background pt-28 pb-20 sm:pt-32 lg:pt-36 lg:pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader
-        breadcrumb={{
-          label: t("breadcrumb.label"),
-          home: t("breadcrumb.home"),
-          current: t("breadcrumb.current"),
-        }}
-        heading={t("heading")}
-        lead={t("lead", numbers)}
-      />
-      <BigWins
-        heading={t("bigWins.heading")}
-        intro={t("bigWins.intro")}
-        wins={bigWins}
-      />
-      <div className="mt-24 lg:mt-32">
-        <FormGuide
-          heading={t("formGuide.heading")}
-          intro={t("formGuide.intro", numbers)}
-          positionLabel={t("formGuide.position")}
-          rows={wins}
+      <PageHeader heading={t("heading")} lead={t("lead", numbers)} />
+      <section
+        aria-label={t("roadmap.heading")}
+        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:mt-24 lg:px-8"
+      >
+        <AchievementsRoadmap
+          heading={t("roadmap.heading")}
+          intro={t("roadmap.intro", numbers)}
+          items={wins}
         />
-      </div>
+      </section>
+      <ContactCta
+        heading={tCta("heading")}
+        text={tCta("text")}
+        cta={tCta("cta")}
+      />
     </main>
   );
 }

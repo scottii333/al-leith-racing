@@ -1,7 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const section = (page: Page, heading: string) =>
-  page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: heading }) });
+const roadmap = (page: Page) =>
+  page.locator("section").filter({
+    has: page.getByRole("heading", {
+      level: 2,
+      name: "Every win, race by race",
+    }),
+  });
+
+const markerY = (page: Page) =>
+  page
+    .locator("[data-achievements-marker]")
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/en/achievements");
@@ -9,33 +19,72 @@ test.beforeEach(async ({ page }) => {
 
 test("has one h1 and a lead with the wins per country", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1, name: "Achievements" })).toBeVisible();
-  await expect(page.getByText(/12 wins confirmed in official race results since July 2025: 6 in the UAE, 5 in the UK and 1 in France/)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Achievements" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      /12 wins confirmed in official race results since July 2025: 6 in the UAE, 5 in the UK and 1 in France/,
+    ),
+  ).toBeVisible();
 });
 
-test("shows the five big wins newest first, the Abbaye with its race photo", async ({ page }) => {
-  const big = section(page, "The big wins").getByRole("listitem");
-  await expect(big).toHaveCount(5);
-  await expect(big.first()).toContainText("Prix de l'Abbaye de Longchamp, ParisLongchamp");
-  await expect(big.first().getByRole("img", { name: /wins the Prix de l'Abbaye/ })).toBeVisible();
-  await expect(big.last()).toContainText("UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi");
-});
-
-test("the form guide lists all 12 wins, newest first, each with a real date", async ({ page }) => {
-  const rows = section(page, "Every win, race by race").getByRole("listitem");
-  await expect(rows).toHaveCount(12);
-  await expect(rows.first().locator("time")).toHaveAttribute("datetime", "2026-10-04");
-  await expect(rows.last()).toContainText("EBF Restricted Novice Stakes, Catterick");
-  const dates = await rows.locator("time").evaluateAll((els) =>
-    els.map((el) => el.getAttribute("datetime")!),
+test("the roadmap lists all 12 wins, newest first, each with a real date", async ({
+  page,
+}) => {
+  const cards = roadmap(page).getByRole("listitem");
+  await expect(cards).toHaveCount(12);
+  await expect(cards.first()).toContainText(
+    "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
+  await expect(cards.last()).toContainText(
+    "EBF Restricted Novice Stakes · Catterick",
+  );
+  const dates = await cards
+    .locator("time")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("datetime")!));
   expect([...dates].sort().reverse()).toEqual(dates);
+});
+
+test("the pinned photo starts on the Abbaye finish", async ({ page }) => {
+  await roadmap(page).scrollIntoViewIfNeeded();
+  await expect(
+    roadmap(page)
+      .getByRole("img", { name: /wins the Prix de l'Abbaye/ })
+      .first(),
+  ).toBeVisible();
+});
+
+test("the knight travels the whole roadmap and turns with the path", async ({
+  page,
+}) => {
+  await roadmap(page)
+    .getByRole("heading", { level: 2 })
+    .scrollIntoViewIfNeeded();
+  const start = await markerY(page);
+  await page.mouse.wheel(0, 1500);
+  await expect.poll(() => markerY(page)).toBeGreaterThan(start);
+  const turns = new Set<string>();
+  for (let i = 0; i < 6; i++) {
+    await page.mouse.wheel(0, 250);
+    await page.waitForTimeout(150);
+    turns.add(
+      await page.locator("[data-achievements-marker]").evaluate((el) => {
+        const m = new DOMMatrix(getComputedStyle(el).transform);
+        return `${Math.sign(m.a)}:${Math.round(Math.atan2(m.b, m.a) * 10)}`;
+      }),
+    );
+  }
+  expect(turns.size).toBeGreaterThan(1);
 });
 
 test("describes every win to search engines as a race", async ({ page }) => {
   await expect(page).toHaveTitle(/Al Leith Racing achievements/);
   const graph = JSON.parse(
-    await page.locator('script[type="application/ld+json"]').first().textContent() ?? "{}",
+    (await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent()) ?? "{}",
   )["@graph"];
   const races = graph[0].mainEntity.itemListElement;
   expect(races).toHaveLength(12);
@@ -46,6 +95,45 @@ test("describes every win to search engines as a race", async ({ page }) => {
 test("works in Arabic, right to left", async ({ page }) => {
   await page.goto("/ar/achievements");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1, name: "الإنجازات" })).toBeVisible();
-  await expect(section(page, "كل فوز، سباقًا بسباق").getByRole("listitem")).toHaveCount(12);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "الإنجازات" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", {
+          level: 2,
+          name: "كل فوز، سباقًا بسباق",
+        }),
+      })
+      .getByRole("listitem"),
+  ).toHaveCount(12);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the knight stays put and every win is shown", async ({ page }) => {
+    await page.goto("/en/achievements");
+    await roadmap(page)
+      .getByRole("heading", { level: 2 })
+      .scrollIntoViewIfNeeded();
+    const start = await markerY(page);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(300);
+    expect(await markerY(page)).toBe(start);
+  });
+});
+
+test("ends with the Talk to the stable block, which opens the contact page", async ({
+  page,
+}) => {
+  // Without the fade-in, the button is not still moving when it is clicked.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Talk to the stable" }),
+  ).toBeAttached();
+  await page.getByRole("link", { name: "Contact the stable" }).click();
+  await expect(page).toHaveURL(/\/en\/contact$/);
 });

@@ -45,7 +45,8 @@ export function AchievementsRoadmap({
 }: {
   heading: string;
   intro: string;
-  viewAllLabel: string;
+  /** Link to the Achievements page; left out on that page itself. */
+  viewAllLabel?: string;
   items: Achievement[];
 }) {
   const trackRef = useRef<HTMLOListElement>(null);
@@ -121,12 +122,16 @@ export function AchievementsRoadmap({
     const amplitude = Math.max((layout.width - layout.marker) / 2, 0);
     const xAt = (y: number) =>
       centerX + amplitude * Math.sin((2 * Math.PI * (y - startY)) / WAVELENGTH);
+    // How far the path moves sideways per pixel down, so the knight can turn with it.
+    const slopeAt = (y: number) =>
+      ((2 * Math.PI * amplitude) / WAVELENGTH) *
+      Math.cos((2 * Math.PI * (y - startY)) / WAVELENGTH);
 
     const points: string[] = [];
     for (let y = startY; y <= layout.height; y += PATH_STEP) {
       points.push(`${points.length ? "L" : "M"}${xAt(y).toFixed(1)} ${y}`);
     }
-    return { startY, xAt, path: points.join(" ") };
+    return { startY, xAt, slopeAt, path: points.join(" ") };
   }, [layout]);
 
   const getPosition = useCallback(
@@ -135,7 +140,11 @@ export function AchievementsRoadmap({
       const half = layout.marker / 2;
       const endY = Math.max(layout.height - half, snake.startY);
       const y = snake.startY + progress * (endY - snake.startY);
-      return { x: snake.xAt(y) - half, y: y - half };
+      const slope = snake.slopeAt(y);
+      // The knight faces the way the path is heading and leans into each bend.
+      const facing = slope > 0 ? -1 : 1;
+      const lean = (Math.atan(slope) * 180) / Math.PI;
+      return { x: snake.xAt(y) - half, y: y - half, rotation: lean * 0.5, scaleX: facing };
     },
     [layout, snake],
   );
@@ -178,12 +187,14 @@ export function AchievementsRoadmap({
           </h2>
           <p className="mt-3 max-w-xl text-base text-muted-foreground">{intro}</p>
         </div>
-        <SiteLink
-          href="/achievements"
-          className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-        >
-          {viewAllLabel}
-        </SiteLink>
+        {viewAllLabel && (
+          <SiteLink
+            href="/achievements"
+            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          >
+            {viewAllLabel}
+          </SiteLink>
+        )}
       </div>
 
       <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[30rem_1fr] lg:items-start lg:gap-16">

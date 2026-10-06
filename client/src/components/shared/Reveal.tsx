@@ -10,10 +10,13 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  margin = "0px 0px -12% 0px",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  /** How far into the screen the block must come before it appears (IntersectionObserver rootMargin). */
+  margin?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,14 +33,14 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { rootMargin: "0px 0px -12% 0px" },
+      { rootMargin: margin },
     );
     observer.observe(el);
     return () => {
       observer.disconnect();
       delete el.dataset.reveal;
     };
-  }, []);
+  }, [margin]);
 
   return (
     <div

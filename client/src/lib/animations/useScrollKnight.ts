@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-export type KnightPosition = { x: number; y: number };
+/** Where the knight sits, which way it leans (degrees) and faces (1 = left, -1 = right). */
+export type KnightPosition = { x: number; y: number; rotation?: number; scaleX?: number };
 
 /**
  * Moves `markerRef` to `getPosition(progress)` as the visitor scrolls through
@@ -34,8 +35,8 @@ export function useScrollKnight(
     }
     const marker = markerRef.current;
     if (!marker) return;
-    const { x, y } = getPosition(0);
-    marker.style.transform = `translate(${x}px, ${y}px)`;
+    const { x, y, rotation = 0, scaleX = 1 } = getPosition(0);
+    marker.style.transform = `translate(${x}px, ${y}px) rotate(${rotation}deg) scaleX(${scaleX})`;
   }, [getPosition, markerRef]);
 
   useEffect(() => {
