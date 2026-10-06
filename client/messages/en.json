@@ -355,9 +355,20 @@
   "leithJumping": {
     "eyebrow": "Introducing",
     "heading": "Leith Jumping",
-    "text": "Discover Leith Jumping, from Al Leith Racing.",
+    "text": "Leith Jumping is a new name from Al Leith Racing. Its horses, riders and results will be shared here as they are confirmed.",
     "cta": "View Leith Jumping",
-    "imageAlt": "A chestnut racehorse and its jockey galloping on the turf in front of the grandstand"
+    "slides": [
+      {
+        "alt": "A chestnut racehorse and its jockey galloping on the turf in front of the grandstand"
+      },
+      {
+        "alt": "A grey racehorse and its jockey in blue silks racing along the rail"
+      },
+      {
+        "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+      }
+    ],
+    "progress": "Photo {current} of {total}"
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",

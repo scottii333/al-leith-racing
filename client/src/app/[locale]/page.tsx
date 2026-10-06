@@ -22,7 +22,9 @@ import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/home/Flags";
-import leithJumpingImage from "../../../public/images/hero2.jpg";
+import jumpingFirst from "../../../public/images/hero2.jpg";
+import jumpingSecond from "../../../public/images/hero3.jpeg";
+import jumpingThird from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
@@ -181,8 +183,13 @@ export default async function Home({
         text={tJumping("text")}
         cta={tJumping("cta")}
         comingSoon={tCommon("comingSoon")}
-        image={leithJumpingImage}
-        imageAlt={tJumping("imageAlt")}
+        slides={[jumpingFirst, jumpingSecond, jumpingThird].map((image, i) => ({
+          image,
+          alt: tJumping(`slides.${i}.alt`),
+        }))}
+        progressLabels={[1, 2, 3].map((current) =>
+          tJumping("progress", { current, total: 3 }),
+        )}
       />
       <RaceCalendar {...calendar} />
       <News
