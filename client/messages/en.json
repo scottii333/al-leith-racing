@@ -188,32 +188,44 @@
       "watrigant": {
         "name": "Damien de Watrigant",
         "role": "Trainer · France",
-        "bio": "Trains horses for Al Leith Racing in France.",
+        "bio": "Trains two Al Leith Racing horses in France.",
         "alt": "Damien de Watrigant in a brown fedora and navy suit in front of a Chantilly racecourse sign"
       },
       "monfort": {
         "name": "François Monfort",
         "role": "Trainer · France",
-        "bio": "Trains horses for Al Leith Racing in France.",
+        "bio": "Trains two Al Leith Racing horses in France.",
         "alt": "François Monfort in a blue striped shirt and red tie, photographed outdoors"
       },
       "reynier": {
         "name": "Jérôme Reynier",
         "role": "Trainer · France",
-        "bio": "Trains horses for Al Leith Racing in France.",
+        "bio": "Trains three Al Leith Racing horses in France.",
         "alt": "Jérôme Reynier in a navy branded jacket in front of a white picket fence"
       },
       "fourcy": {
         "name": "Thomas Fourcy",
         "role": "Trainer · France",
-        "bio": "Trains horses for Al Leith Racing in France.",
+        "bio": "Trains three Al Leith Racing horses in France.",
         "alt": "Thomas Fourcy in a dark suit and a pink patterned tie"
       },
       "demeaulte": {
         "name": "Xavier Thomas-Demeaulte",
         "role": "Trainer · France",
-        "bio": "Trains horses for Al Leith Racing in France.",
+        "bio": "Trains three Al Leith Racing horses in France.",
         "alt": "Xavier Thomas-Demeaulte in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
+      },
+      "bietolini": {
+        "name": "G. Bietolini",
+        "role": "Trainer · France",
+        "bio": "Trains three Al Leith Racing horses in France.",
+        "alt": "G. Bietolini in a black cap and navy gilet, smiling at the racecourse"
+      },
+      "bernard": {
+        "name": "Mme J.F. Bernard",
+        "role": "Trainer · France",
+        "bio": "Trains Mahdi du Breuil for Al Leith Racing in France.",
+        "alt": "Mme J.F. Bernard in a cream fedora and striped tie, smiling in the winner's enclosure"
       }
     },
     "rail": {
