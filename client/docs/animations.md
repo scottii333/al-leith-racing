@@ -6,7 +6,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 
 | Animation | Used by | What it does |
 |---|---|---|
-| `marquee` | The scrolling text strip on the homepage and the partners strip ([homepage.md](./homepage.md)) | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
+| `marquee` | The scrolling text strip on the homepage and the partners strip ([homepage.md](./homepage.md)), and the strips on the [About](./about-page.md), [Team](./team-page.md) and [Achievements](./achievements-page.md) pages | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
 | `hero-progress` | The hero slideshow ([homepage.md](./homepage.md)) | Fills a thin progress bar left-to-right, timed to match how long each slide stays on screen |
 | `gate-fade`, `gate-root-end`, `gate-logo`, `gate-panel-left`, `gate-panel-right` | The starting-gate loading screen ([loading-screen.md](./loading-screen.md)) | The logo fading in/out and the two panels sliding apart |
 | Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |

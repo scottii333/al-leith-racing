@@ -40,8 +40,3 @@ Every piece of text is also checked automatically in dark mode (contrast of at l
 ## Small reusable interface pieces
 
 A couple of generic, pre-built interface pieces (a dropdown menu and a slide-out panel) live in `src/components/ui/`. These are intentionally plain/generic — components elsewhere in the site dress them up with the brand's own colors and fonts rather than rebuilding dropdowns/panels from scratch each time. See [shared-pieces.md](./shared-pieces.md).
-
-## Panels that flip with the theme (`invert-theme`)
-
-Most cards and panels use `keep-light`: they stay old-money white in both themes. A panel marked `invert-theme` does the opposite of the page — it takes the dark (navy) colours in light mode and the light (old-money white) colours in dark mode — so it always stands out. Everything inside it (text, borders, badges, tables) switches with it automatically. The Team page's stable cards and its pinned side card use it. Defined in `src/app/globals.css` next to `keep-light`.
-

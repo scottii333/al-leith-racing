@@ -37,7 +37,7 @@ Al Laith's 3 January 2026 win falls between two dates when he is on record as Al
 
 ## How each win is written
 
-- **Photos:** each win names a photo (`photo`). The Prix de l'Abbaye uses the real photo of the finish (`miss-yechance-prix-de-labbaye.jpg`, "abbayeFinish"); the others use stand-ins (racing, stables, winner's circle) until real race photos arrive. The photo files are listed in `src/lib/achievement-photos.ts`.
+- **Photos:** each win names a photo (`photo`). The Prix de l'Abbaye uses the real photo from the winner's enclosure with the race banner (`miss-yechance-prix-de-labbaye-presentation.jpg`), and the Newbury World Trophy uses the owner's photo of Miss Yechance and Jack Nicholls returning to the winner's enclosure (`miss-yechance-prix-de-labbaye-return.jpg` — it was taken on Abbaye day at ParisLongchamp, so its description doesn't name a racecourse). The other wins use stand-ins (racing, stables, winner's circle) until real race photos arrive. The photo files are listed in `src/lib/achievement-photos.ts`.
 - **In the data file:** a short name (`key`), the horse, the date, the country, the Group level when it was a Group race (`grade`, used to count Group 1 wins in the About section), the trainers (using the Team section's short names, when they're on the team), the `bigAchievement` switch, which stand-in photo to use, and the source links. When only the month is known (the York win), the date is just year and month.
 - **In the translation files:** the category ("Group 1 · France"), the race, the venue and a one-line note, in English and Arabic. The photo descriptions are listed once per photo under `achievements.photos`.
 
