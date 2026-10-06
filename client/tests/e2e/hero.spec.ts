@@ -25,9 +25,7 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
   await expect(hero.getByText("UAE", { exact: true })).toBeVisible();
   await expect(hero.getByText("United Kingdom")).toBeVisible();
   await expect(hero.getByText("France", { exact: true })).toBeVisible();
-  await expect(
-    page.getByText("Bred to race. Built to win."),
-  ).toBeVisible();
+  await expect(page.getByText("Bred to race. Built to win.")).toBeVisible();
   await expect(
     page.getByText(
       "Thoroughbreds conditioned for speed, stamina, and the big days that define a season.",
@@ -42,15 +40,14 @@ test("loads the landscape image on wide screens", async ({ page }) => {
       timeout: 15_000,
     })
     .toMatch(/racing\.[^/]*\.jpg/);
-  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).not.toContain(
-    "Mobile",
-  );
+  expect(
+    await img.evaluate((el: HTMLImageElement) => el.currentSrc),
+  ).not.toContain("Mobile");
 });
 
 test("serves hero images as AVIF", async ({ page }) => {
   const response = page.waitForResponse(
-    (res) =>
-      res.url().includes("/_next/image") && res.url().includes("racing"),
+    (res) => res.url().includes("/_next/image") && res.url().includes("racing"),
   );
   await page.reload();
   expect((await response).headers()["content-type"]).toBe("image/avif");
@@ -116,13 +113,14 @@ test("the country badge (with flags) stays fixed while the per-slide text change
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
 
-test("calls to action show the coming-soon message until their pages exist", async ({ page }) => {
+test("the race calendar call to action opens the Calendar page", async ({
+  page,
+}) => {
   await page
     .getByRole("region", { name: "Featured" })
     .getByRole("link", { name: "View race calendar" })
     .click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 
 test.describe("with reduced motion", () => {

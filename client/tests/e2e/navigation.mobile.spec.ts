@@ -8,7 +8,9 @@ test("desktop nav and inline language switcher are hidden on mobile", async ({
   page,
 }) => {
   await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
-  await expect(page.getByRole("banner").getByRole("link", { name: "العربية" })).toBeHidden();
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "العربية" }),
+  ).toBeHidden();
 });
 
 test("hamburger opens the menu sheet with links and the language switcher", async ({
@@ -25,8 +27,7 @@ test("hamburger opens the menu sheet with links and the language switcher", asyn
   await expect(ar).toHaveAttribute("aria-checked", "false");
 
   await sheet.getByRole("link", { name: "Calendar" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/calendar$/);
   await expect(sheet).toBeHidden();
 });
 
@@ -42,7 +43,10 @@ test("picking the other language in the mobile menu navigates and keeps the page
 }) => {
   await page.goto("/en/team");
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("dialog").getByRole("radio", { name: "العربية" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("radio", { name: "العربية" })
+    .click();
   await page.waitForURL(/\/ar\/team$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });

@@ -7,6 +7,10 @@ for (const path of [
   "/ar/team",
   "/en/achievements",
   "/ar/achievements",
+  "/en/calendar",
+  "/ar/calendar",
+  "/en/news",
+  "/ar/news",
 ]) {
   test(`the page fits the phone screen (${path})`, async ({ page }) => {
     await page.goto(path);

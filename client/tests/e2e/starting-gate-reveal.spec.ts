@@ -22,7 +22,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("covers the viewport with the brand logo on first visit", async ({ page }) => {
+test("covers the viewport with the brand logo on first visit", async ({
+  page,
+}) => {
   await freezeGateAt(page, 300);
   const gate = page.locator(GATE);
   await expect(gate).toHaveCSS("position", "fixed");
@@ -36,7 +38,9 @@ test("covers the viewport with the brand logo on first visit", async ({ page }) 
   await expect(gate.locator("img")).toBeVisible();
 });
 
-test("is hidden from assistive tech and never intercepts clicks", async ({ page }) => {
+test("is hidden from assistive tech and never intercepts clicks", async ({
+  page,
+}) => {
   const gate = page.locator(GATE);
   await expect(gate).toHaveAttribute("aria-hidden", "true");
   await expect(gate).toHaveCSS("pointer-events", "none");
@@ -49,8 +53,7 @@ test("real content underneath is interactive immediately, gate or not", async ({
     .getByRole("region", { name: "Featured" })
     .getByRole("link", { name: "View race calendar" })
     .click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 
 test("slides open and disappears after its hold", async ({ page }) => {
@@ -59,7 +62,9 @@ test("slides open and disappears after its hold", async ({ page }) => {
   });
 });
 
-test("does not replay on a repeat visit in the same session", async ({ page }) => {
+test("does not replay on a repeat visit in the same session", async ({
+  page,
+}) => {
   await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
     timeout: 2_000,
   });

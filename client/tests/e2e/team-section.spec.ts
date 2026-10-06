@@ -26,8 +26,12 @@ test.beforeEach(async ({ page }) => {
   await rail(page).scrollIntoViewIfNeeded();
 });
 
-test("shows every member as a numbered card in one sideways row", async ({ page }) => {
-  await expect(page.getByRole("heading", { level: 2, name: "Meet the team" })).toBeVisible();
+test("shows every member as a numbered card in one sideways row", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Meet the team" }),
+  ).toBeVisible();
   const cards = rail(page).getByRole("listitem");
   await expect(cards).toHaveCount(15);
   await expect(cards.nth(0)).toContainText("01");
@@ -36,7 +40,9 @@ test("shows every member as a numbered card in one sideways row", async ({ page 
   await expect(cards.nth(14)).toContainText("Audrey de Clerck");
 });
 
-test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({ page }) => {
+test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({
+  page,
+}) => {
   const names = [
     "Antonio Cintra",
     "Julio Olascoaga",
@@ -54,14 +60,22 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
     await photo.scrollIntoViewIfNeeded();
     // The first request for each photo makes Next resize it, so allow extra time.
     await expect
-      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
-        timeout: 20_000,
-      })
+      .poll(
+        () =>
+          photo.evaluate(
+            (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+          ),
+        {
+          timeout: 20_000,
+        },
+      )
       .toBe(true);
   }
 });
 
-test("lists the last UAE trainer with no photo yet, showing initials and a coming-soon label", async ({ page }) => {
+test("lists the last UAE trainer with no photo yet, showing initials and a coming-soon label", async ({
+  page,
+}) => {
   const card = rail(page).getByRole("listitem").nth(6);
   await expect(card).toContainText("Ahmed Al Mehairbi");
   await expect(card).toContainText("Trainer · UAE");
@@ -69,7 +83,9 @@ test("lists the last UAE trainer with no photo yet, showing initials and a comin
   await expect(card).toContainText("Photo coming soon");
 });
 
-test("lists the France trainers at the end, each with a photo that loads", async ({ page }) => {
+test("lists the France trainers at the end, each with a photo that loads", async ({
+  page,
+}) => {
   const names = [
     "Damien de Watrigant",
     "François Monfort",
@@ -85,27 +101,43 @@ test("lists the France trainers at the end, each with a photo that loads", async
     const card = cards.nth(i + 7);
     await expect(card).toContainText(name);
     // Audrey de Clerck runs a breaking-in centre, so her role is "Equestrian".
-    await expect(card).toContainText(name === "Audrey de Clerck" ? "Equestrian · France" : "Trainer · France");
+    await expect(card).toContainText(
+      name === "Audrey de Clerck" ? "Equestrian · France" : "Trainer · France",
+    );
     const photo = card.getByRole("img");
     await photo.scrollIntoViewIfNeeded();
     await expect
-      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
-        timeout: 20_000,
-      })
+      .poll(
+        () =>
+          photo.evaluate(
+            (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+          ),
+        {
+          timeout: 20_000,
+        },
+      )
       .toBe(true);
   }
 });
 
-test("never wraps: cards sit on one line and the row scrolls sideways", async ({ page }) => {
+test("never wraps: cards sit on one line and the row scrolls sideways", async ({
+  page,
+}) => {
   const tops = await rail(page)
     .getByRole("listitem")
-    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    .evaluateAll((items) =>
+      items.map((item) => Math.round(item.getBoundingClientRect().top)),
+    );
   expect(new Set(tops).size).toBe(1);
-  const overflows = await rail(page).evaluate((el) => el.scrollWidth > el.clientWidth);
+  const overflows = await rail(page).evaluate(
+    (el) => el.scrollWidth > el.clientWidth,
+  );
   expect(overflows).toBe(true);
 });
 
-test("the arrows scroll the row; the previous arrow is off at the start", async ({ page }) => {
+test("the arrows scroll the row; the previous arrow is off at the start", async ({
+  page,
+}) => {
   const previous = page.getByRole("button", { name: "Previous team members" });
   const next = page.getByRole("button", { name: "More team members" });
   await expect(previous).toBeDisabled();
@@ -154,12 +186,16 @@ test("scrolling past either end doesn't trigger the browser's back/forward swipe
   await expect(rail(page)).toHaveCSS("overscroll-behavior-x", "contain");
 });
 
-test("the progress line follows the scroll without lagging behind", async ({ page }) => {
+test("the progress line follows the scroll without lagging behind", async ({
+  page,
+}) => {
   const thumb = rail(page).locator("xpath=preceding-sibling::div[1]//span");
   await expect(thumb).toHaveCSS("transition-duration", "0s");
 });
 
-test("clicking a member opens their entry on the Team page", async ({ page }) => {
+test("clicking a member opens their entry on the Team page", async ({
+  page,
+}) => {
   await rail(page).getByRole("link", { name: "Antonio Cintra" }).click();
   await expect(page).toHaveURL(/\/en\/team#cintra$/);
   await expect(page.locator("#cintra")).toBeInViewport();
@@ -168,24 +204,36 @@ test("clicking a member opens their entry on the Team page", async ({ page }) =>
 test("the View the team button opens the Team page", async ({ page }) => {
   await page.getByRole("link", { name: "View the team" }).click();
   await expect(page).toHaveURL(/\/en\/team$/);
-  await expect(page.getByRole("heading", { level: 1, name: "The team" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "The team" }),
+  ).toBeVisible();
 });
 
-test("works mirrored in Arabic: starts at the right and the arrows still go forward", async ({ page }) => {
+test("works mirrored in Arabic: starts at the right and the arrows still go forward", async ({
+  page,
+}) => {
   await page.goto("/ar");
   const name = "أعضاء الفريق — مرّر جانبًا";
   await rail(page, name).scrollIntoViewIfNeeded();
-  await expect(rail(page, name).getByRole("listitem").first()).toContainText("كارل بيرك");
-  await expect(rail(page, name).getByRole("listitem").nth(3)).toContainText("دوغ واتسون");
+  await expect(rail(page, name).getByRole("listitem").first()).toContainText(
+    "كارل بيرك",
+  );
+  await expect(rail(page, name).getByRole("listitem").nth(3)).toContainText(
+    "دوغ واتسون",
+  );
   const next = page.getByRole("button", { name: "المزيد من الأعضاء" });
-  await expect(page.getByRole("button", { name: "الأعضاء السابقون" })).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "الأعضاء السابقون" }),
+  ).toBeDisabled();
   await next.click();
   await expect.poll(() => scrollLeft(page, name)).toBeGreaterThan(100);
 });
 
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("the arrows still work, jumping instead of gliding", async ({ page }) => {
+  test("the arrows still work, jumping instead of gliding", async ({
+    page,
+  }) => {
     await page.goto("/en");
     await rail(page).scrollIntoViewIfNeeded();
     await page.getByRole("button", { name: "More team members" }).click();

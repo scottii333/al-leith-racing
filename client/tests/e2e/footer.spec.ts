@@ -22,8 +22,7 @@ test("shows quick links to every page", async ({ page }) => {
   }
 
   await nav.getByRole("link", { name: "Calendar" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 
 test("logo links home", async ({ page }) => {
@@ -58,25 +57,24 @@ test("shows legal links to the policy pages", async ({ page }) => {
   const footer = page.getByRole("contentinfo");
   const nav = footer.getByRole("navigation", { name: "Legal" });
 
-  await expect(nav.getByRole("link", { name: "Terms & Conditions" })).toHaveAttribute(
-    "href",
-    "/en/terms",
-  );
-  await expect(nav.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
-    "href",
-    "/en/privacy",
-  );
-  await expect(nav.getByRole("link", { name: "Cookies Policy" })).toHaveAttribute(
-    "href",
-    "/en/cookies",
-  );
+  await expect(
+    nav.getByRole("link", { name: "Terms & Conditions" }),
+  ).toHaveAttribute("href", "/en/terms");
+  await expect(
+    nav.getByRole("link", { name: "Privacy Policy" }),
+  ).toHaveAttribute("href", "/en/privacy");
+  await expect(
+    nav.getByRole("link", { name: "Cookies Policy" }),
+  ).toHaveAttribute("href", "/en/cookies");
 
   await nav.getByRole("link", { name: "Privacy Policy" }).click();
   await expect(page.getByText("We're building this").first()).toBeVisible();
   await expect(page).toHaveURL(/\/en$/);
 });
 
-test("links out to the real Instagram profile in a new tab", async ({ page }) => {
+test("links out to the real Instagram profile in a new tab", async ({
+  page,
+}) => {
   const instagram = page
     .getByRole("contentinfo")
     .getByRole("link", { name: "Instagram" });

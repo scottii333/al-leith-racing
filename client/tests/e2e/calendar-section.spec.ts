@@ -36,7 +36,7 @@ test("lists the month's meetings and a season grid, and the arrows change month"
   await expect(races.getByText("November 2026").first()).toBeVisible();
 });
 
-test("nothing in the section leaves the site; the header button shows coming soon", async ({
+test("nothing in the section leaves the site; the header button opens the Calendar page", async ({
   page,
 }) => {
   await page.goto("/en");
@@ -45,9 +45,9 @@ test("nothing in the section leaves the site; the header button shows coming soo
   await expect(links).toHaveCount(1);
   await expect(links.first()).toHaveAttribute("href", "/en/calendar");
   await expect(links.first()).not.toHaveAttribute("target", /.+/);
-  await links.first().click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
   expect(page.url()).toBe(url);
+  await links.first().click();
+  await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 
 test("clicking a race card or a date chip shows a coming-soon toast and stays on the page", async ({

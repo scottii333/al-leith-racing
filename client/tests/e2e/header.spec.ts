@@ -14,11 +14,10 @@ test("shows all main nav links and marks the current page", async ({
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
   }
 
-  // Calendar isn't built yet, so the link shows the coming-soon message instead.
+  // Every page in the menu is built, so each link opens its page.
   await nav.getByRole("link", { name: "Calendar" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
-  await expect(nav.getByRole("link", { name: "Calendar" })).not.toHaveAttribute(
+  await expect(page).toHaveURL(/\/en\/calendar$/);
+  await expect(nav.getByRole("link", { name: "Calendar" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -53,8 +52,12 @@ test("language switcher swaps locale and keeps the current page", async ({
   ).toBeVisible();
 });
 
-test("the language button is a single toggle, not a dropdown", async ({ page }) => {
-  const button = page.getByRole("banner").getByRole("link", { name: "العربية" });
+test("the language button is a single toggle, not a dropdown", async ({
+  page,
+}) => {
+  const button = page
+    .getByRole("banner")
+    .getByRole("link", { name: "العربية" });
   await expect(button).toHaveAttribute("href", "/ar");
   await expect(button).toHaveAttribute("lang", "ar");
   await expect(page.getByRole("combobox", { name: "Language" })).toHaveCount(0);
@@ -71,7 +74,9 @@ test("theme toggle switches to dark and persists across reloads", async ({
   await expect(html).toHaveClass(/\bdark\b/);
 });
 
-test("search button opens a themed dialog that filters the pages", async ({ page }) => {
+test("search button opens a themed dialog that filters the pages", async ({
+  page,
+}) => {
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog", { name: "Search the site" });
   await expect(dialog).toBeVisible();
@@ -89,14 +94,15 @@ test("search button opens a themed dialog that filters the pages", async ({ page
   await expect(dialog).toBeHidden();
 });
 
-test("picking a search result closes the dialog and shows the coming-soon message", async ({ page }) => {
+test("picking a search result closes the dialog and opens that page", async ({
+  page,
+}) => {
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog", { name: "Search the site" });
   await dialog.getByRole("searchbox").fill("news");
   await dialog.getByRole("searchbox").press("Enter");
   await expect(dialog).toBeHidden();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/news$/);
 });
 
 test("the search dialog works in Arabic", async ({ page }) => {
@@ -107,8 +113,14 @@ test("the search dialog works in Arabic", async ({ page }) => {
   await expect(dialog.getByRole("link")).toHaveCount(6);
 });
 
-test("the header logo gets a light backing in dark mode, like the footer", async ({ page }) => {
-  const box = page.getByRole("banner").getByRole("link", { name: "Al Leith Racing — home" }).locator("span").first();
+test("the header logo gets a light backing in dark mode, like the footer", async ({
+  page,
+}) => {
+  const box = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Al Leith Racing — home" })
+    .locator("span")
+    .first();
   await expect(box).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);

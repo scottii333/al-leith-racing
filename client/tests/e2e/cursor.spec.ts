@@ -9,6 +9,8 @@ for (const url of [
   "/en/about",
   "/en/team",
   "/en/achievements",
+  "/en/calendar",
+  "/en/news",
   "/en/contact",
 ]) {
   test(`every link and button shows the pointer cursor (${url})`, async ({

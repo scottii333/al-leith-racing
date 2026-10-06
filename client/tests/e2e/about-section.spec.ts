@@ -17,9 +17,7 @@ test("shows the story, both horse photos, and the four stats", async ({
   await expect(
     about.getByRole("img", { name: /Thoroughbreds galloping/ }),
   ).toBeVisible();
-  await expect(
-    about.getByRole("img", { name: /winning horse/ }),
-  ).toBeVisible();
+  await expect(about.getByRole("img", { name: /winning horse/ })).toBeVisible();
 
   const stats = about.getByRole("term");
   await expect(stats).toHaveText([
@@ -40,7 +38,9 @@ test("the Our story button opens the About page", async ({ page }) => {
     .last()
     .click();
   await expect(page).toHaveURL(/\/en\/about$/);
-  await expect(page.getByRole("heading", { level: 1, name: "About Al Leith Racing" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "About Al Leith Racing" }),
+  ).toBeVisible();
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -54,7 +54,9 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page
       .locator("section")
-      .filter({ has: page.getByRole("heading", { level: 2, name: /إسطبل ليبي/ }) })
+      .filter({
+        has: page.getByRole("heading", { level: 2, name: /إسطبل ليبي/ }),
+      })
       .getByRole("term")
       .first(),
   ).toHaveText("دول");
@@ -79,7 +81,10 @@ test("the numbers count up from 0 when they scroll into view", async ({
   page,
 }) => {
   await page.goto("/en");
-  const horses = page.getByRole("definition").filter({ hasText: /^\d+$/ }).nth(1);
+  const horses = page
+    .getByRole("definition")
+    .filter({ hasText: /^\d+$/ })
+    .nth(1);
   await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("0");
   await horses.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
@@ -102,7 +107,9 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the team cards link to each person on the Team page", async ({ page }) => {
+test("the team cards link to each person on the Team page", async ({
+  page,
+}) => {
   await page.goto("/en");
   const team = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "Meet the team" }),
