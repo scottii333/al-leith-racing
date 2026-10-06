@@ -51,13 +51,10 @@
  * Semantic tokens — light mode. In dark mode only the page itself goes dark
  * (see :root.dark below); anything marked `keep-light` (cards, panels, form
  * fields, dialogs, buttons) re-applies these same light values, so it stays
- * the old-money white/navy it is in light mode. `invert-theme` is the opposite
- * switch: it takes the dark values in light mode and these light values in dark
- * mode (used for panels that should stand out from the page in both themes).
+ * the old-money white/navy it is in light mode.
  */
 :root,
-:root.dark .keep-light,
-:root.dark .invert-theme {
+:root.dark .keep-light {
   --background: var(--beige-50);
   --foreground: var(--navy-900);
 
@@ -165,15 +162,13 @@
 /* A keep-light block's own text is dark ink again. In the base layer so a
    utility like text-primary-foreground on a button inside still wins. */
 @layer base {
-  :root.dark .keep-light,
-  .invert-theme {
+  :root.dark .keep-light {
     color: var(--foreground);
   }
 }
 
 /* Dark mode only via the `.dark` class set by ThemeToggle, never automatically from the OS. */
-:root.dark,
-:root:not(.dark) .invert-theme {
+:root.dark {
   /* Same navy as the footer (bg-navy-900). */
   --background: var(--navy-900);
   --foreground: var(--beige-100);

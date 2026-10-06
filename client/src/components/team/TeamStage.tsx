@@ -191,7 +191,7 @@ export function TeamStage({
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:grid lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-20 lg:px-8">
       {/* Pinned column: country navigation, then the small portrait of the stable being read. */}
       <div className="hidden lg:block">
-        <div className="invert-theme sticky top-28 border border-accent/40 bg-background p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/25">
+        <div className="keep-light sticky top-28 border border-accent/40 bg-beige-100/50 p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 dark:bg-beige-100">
           <CountryNav
             countries={countries}
             current={current.country}
@@ -274,23 +274,41 @@ export function TeamStage({
 
               {/* Like the homepage Featured Wins: the card waits until it is well into the screen, then rises and fades in, its frame settling from 96% and its text a beat later. */}
               <Reveal className="group/reveal mt-6" margin="0px 0px -35% 0px">
+                {/* The same card as the Achievements roadmap. */}
                 <article
                   data-stable
                   aria-labelledby={`stable-${stable.key}`}
                   className={cn(
-                    "invert-theme relative border bg-background p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/25 sm:p-8 lg:p-10 motion-safe:transition-[opacity,scale,border-color] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0",
+                    "keep-light relative border bg-beige-100/50 p-6 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 dark:bg-beige-100 motion-safe:transition-[opacity,scale,border-color] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0",
                     i === active ? "border-accent" : "border-accent/40",
                   )}
                 >
-                  <div className="transition-[opacity,translate] delay-300 duration-1000 ease-out group-data-[reveal=hidden]/reveal:translate-y-4 group-data-[reveal=hidden]/reveal:opacity-0 motion-reduce:transition-none">
+                  <div className="relative transition-[opacity,translate] delay-300 duration-1000 ease-out group-data-[reveal=hidden]/reveal:translate-y-4 group-data-[reveal=hidden]/reveal:opacity-0 motion-reduce:transition-none">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-2">
+                        <CountryFlag
+                          code={stable.country}
+                          className="h-3 w-4.5 shrink-0 ring-1 ring-foreground/10"
+                        />
+                        <span className="font-sans text-xs font-semibold tracking-[0.15em] text-accent uppercase">
+                          {stable.people[0].role}
+                        </span>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="font-serif text-lg text-accent/70 italic"
+                      >
+                        No. {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+
                     {stable.people.map((person, p) => (
                       <div
                         key={person.key}
                         id={person.key}
                         className={cn(
-                          "relative grid scroll-mt-40 grid-cols-[40%_minmax(0,1fr)] items-start gap-5 sm:gap-6 lg:block lg:scroll-mt-28",
-                          p > 0 &&
-                            "mt-8 border-t border-foreground/10 pt-8 lg:mt-10 lg:pt-10",
+                          "mt-5 grid scroll-mt-40 grid-cols-[40%_minmax(0,1fr)] items-start gap-5 sm:gap-6 lg:block lg:scroll-mt-28",
+                          p > 0 && "border-t border-accent/20 pt-6",
                         )}
                       >
                         {/* Phones: the portrait sits in the first column, beside the name. */}
@@ -302,36 +320,28 @@ export function TeamStage({
                           />
                         </div>
                         <div>
-                          <p className="inline-flex items-center border border-accent/40 bg-accent/5 px-2.5 py-1 text-xs font-semibold text-accent">
-                            {person.role}
-                          </p>
                           <h3
                             id={p === 0 ? `stable-${stable.key}` : undefined}
-                            className="mt-3 font-serif text-2xl leading-[1.05] font-semibold tracking-tight text-balance text-foreground sm:text-3xl lg:mt-4 lg:text-5xl"
+                            className="font-serif text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl"
                           >
                             {person.name}
                           </h3>
-                          <p className="mt-3 max-w-[52ch] leading-relaxed text-pretty text-foreground/80 lg:mt-4 lg:text-lg">
+                          <p className="mt-4 max-w-xl text-sm text-pretty text-foreground/80 sm:text-base">
                             {person.bio}
                           </p>
                         </div>
                       </div>
                     ))}
 
-                    <div className="relative mt-8 border border-foreground/10 lg:mt-10">
-                      <p className="flex items-baseline justify-between gap-4 bg-foreground/[0.04] px-4 py-3 text-sm">
-                        <span className="font-semibold text-foreground">
-                          {labels.horses}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {stable.count}
-                        </span>
+                    <div className="mt-6 border border-accent/20">
+                      <p className="bg-accent/5 px-4 py-2.5 text-sm font-semibold text-foreground">
+                        {labels.horses}
                       </p>
                       <table className="w-full">
                         <caption className="sr-only">
                           {labels.horses}, {stable.count}
                         </caption>
-                        <thead className="border-y border-foreground/10 text-xs text-muted-foreground">
+                        <thead className="border-y border-accent/20 text-xs text-muted-foreground">
                           <tr>
                             <th
                               scope="col"
@@ -357,7 +367,7 @@ export function TeamStage({
                           {stable.horses.map((horse, n) => (
                             <tr
                               key={horse.name}
-                              className="group/row border-b border-foreground/5 transition-colors duration-200 last:border-0 even:bg-foreground/[0.025] hover:bg-beige-50 dark:hover:bg-accent/10"
+                              className="group/row border-b border-foreground/5 transition-colors duration-200 last:border-0 hover:bg-beige-50 dark:hover:bg-accent/10"
                             >
                               <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground tabular-nums transition-colors group-hover/row:text-navy-600">
                                 {String(n + 1).padStart(2, "0")}
@@ -373,6 +383,15 @@ export function TeamStage({
                         </tbody>
                       </table>
                     </div>
+
+                    {/* Like the date line on the Achievements cards. */}
+                    <p className="mt-6 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
+                      <span
+                        aria-hidden="true"
+                        className="h-px flex-1 bg-accent/30"
+                      />
+                      <span>{stable.count}</span>
+                    </p>
                   </div>
                 </article>
               </Reveal>
