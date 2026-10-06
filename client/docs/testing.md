@@ -23,6 +23,7 @@ Current test files and what they check:
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly |
 | `marquee.spec.ts` | The scrolling text strip |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
+| `achievements-data.spec.ts` | The saved achievements list — every win has its English and Arabic words and a described photo, wins are in date order with a real date and a source, and any trainer named on a win is a real Team member |
 | `about-section.spec.ts` | The About section — story, trainer photos, the four numbers (counting up from 0), Arabic, fade-in on scroll (and none with reduced motion) |
 | `whatsapp.spec.ts` / `whatsapp.mobile.spec.ts` | The floating WhatsApp button — on every page, opens the themed dialog (never a browser alert), right number, Cancel/Escape close it, Arabic, fits phones |
 | `logo-scroll.spec.ts` | Clicking the logo (header or footer) on the homepage scrolls back to the top, in English and Arabic; on other pages it still goes home |

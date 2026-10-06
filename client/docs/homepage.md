@@ -45,14 +45,18 @@ If someone's device is set to reduce motion, the marquee stops moving and just s
 This is the "Featured Wins" section near the bottom of the homepage. At the very top sits its own header row — the "Featured Wins" heading, a short intro line, and a "View all achievements" button — separate from the two columns below it. Each win card stays hidden until the knight badge reaches that win's dot on the path (the "finish line" for that win) — at that exact moment the card fades in (its text a beat later) and the big photo on the left swaps to that win's picture, so the two always change together, instead of everything appearing at once. Below the header, on tablet/desktop screens, there are two columns:
 
 - **Left column:** one big photo. It's "sticky" — as a visitor scrolls down through the wins on the right, the photo stays pinned in place, the way a sticky note stays put on a page while you flip through it. The photo fades to a different picture to match whichever win is currently being read, so each win has its own image. For now the pictures are borrowed from the hero slideshow (racing, trainer, champion) until real photos of each win are available. On phones there's only room for one column, so each win shows its own photo at the top of its box instead.
-- **Right column:** the actual wins, listed oldest to newest (so the most recent win is the last one reached — like a season's story building toward "right now"). Each win sits in its own framed card — a soft tinted background (not white) with a deep burgundy-red border and a second, finer red line just inside it, like a printed race card; the border turns fully solid red while it's the win being read. It shows the country flag, category (e.g. "Group 1 · France"), the horse's name, the race and venue, a short write-up, and the date (with a small "No. 01" number in the corner).
+- **Right column:** the actual wins, listed newest first (so the most recent, biggest news is the first thing a visitor reads). Each win sits in its own framed card — a soft tinted background (not white) with a deep burgundy-red border and a second, finer red line just inside it, like a printed race card; the border turns fully solid red while it's the win being read. It shows the country flag, category (e.g. "Group 1 · France"), the horse's name, the race and venue, a short write-up, and the date (with a small "No. 01" number in the corner).
 
 The wins are connected by a dotted line that winds side to side like a snake (not a straight line) — like a trail on a map — with a dot marking each win; dots turn solid navy once the visitor has scrolled to them. A circular badge with a chess-knight icon (a nod to "horse" — the chess knight piece is shaped like a horse's head) travels along that winding path as the visitor scrolls, so it always shows roughly how far through the season's wins they've scrolled.
 
-The three wins currently shown (real results, same sourcing as [the hero's country badge](#a-note-on-the-country-badge)):
-1. **Vercors** — first local win at Meydan, 6 March 2026
-2. **Al Leith Thunder** — ESS Maiden Cup win at Jebel Ali, 15 March 2026
-3. **Miss Yechance** — Group 1 win at ParisLongchamp, 4 October 2026
+The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is five, all checked against official race records:
+1. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
+2. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
+3. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
+4. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
+5. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 18 December 2025
+
+The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 
 If someone's device is set to reduce motion, the knight badge stops travelling along the path and just sits at the start of it instead, the photo swaps instantly instead of fading, and the wins appear immediately instead of fading in — the dotted path and the win cards are unaffected.
 
