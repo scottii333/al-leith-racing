@@ -29,11 +29,11 @@ test.beforeEach(async ({ page }) => {
 test("shows every member as a numbered card in one sideways row", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Meet the team" })).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(14);
+  await expect(cards).toHaveCount(15);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
-  await expect(cards.nth(13)).toContainText("14");
-  await expect(cards.nth(13)).toContainText("Mme J.F. Bernard");
+  await expect(cards.nth(14)).toContainText("15");
+  await expect(cards.nth(14)).toContainText("Audrey de Clerck");
 });
 
 test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({ page }) => {
@@ -61,6 +61,15 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
   }
 });
 
+test("lists the last UAE trainer with no photo yet, showing initials and a coming-soon label", async ({ page }) => {
+  const cards = rail(page).getByRole("listitem");
+  const card = cards.nth(6);
+  await expect(card).toContainText("Ahmed Al Mehairbi");
+  await expect(card).toContainText("Trainer · UAE");
+  await expect(card.getByRole("img")).toHaveCount(0);
+  await expect(card).toContainText("Photo coming soon");
+});
+
 test("lists the France trainers at the end, each with a photo that loads", async ({ page }) => {
   const names = [
     "Damien de Watrigant",
@@ -68,8 +77,9 @@ test("lists the France trainers at the end, each with a photo that loads", async
     "Jérôme Reynier",
     "Thomas Fourcy",
     "Xavier Thomas-Demeaulte",
-    "G. Bietolini",
+    "Gianluca Bietolini",
     "Mme J.F. Bernard",
+    "Audrey de Clerck",
   ];
   const cards = rail(page).getByRole("listitem");
   for (const [i, name] of names.entries()) {
@@ -106,7 +116,7 @@ test("the arrows scroll the row; the previous arrow is off at the start", async 
   await expect(previous).toBeEnabled();
 
   // Keep going until the end: the next arrow switches off there.
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 15; i++) {
     await settled(page);
     if (await next.isDisabled()) break;
     await next.click();

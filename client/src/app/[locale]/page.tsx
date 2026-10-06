@@ -19,6 +19,7 @@ import cintra from "../../../public/images/antonio-cintra.jpg";
 import bernardPortrait from "../../../public/member/bernard.jpg";
 import bietoliniPortrait from "../../../public/member/bietolini.jpg";
 import cintraPortrait from "../../../public/member/antonio-cintra.jpg";
+import declerckPortrait from "../../../public/member/declerck.jpg";
 import watrigantPortrait from "../../../public/member/damien-de-watrigant.jpg";
 import demeaultePortrait from "../../../public/member/xavier-thomas-demeaulte.jpg";
 import fourcyPortrait from "../../../public/member/thomas-fourcy.jpg";
@@ -44,7 +45,7 @@ const TEAM_KEYS = [
   "watson",
   "harmash",
   "hadhrami",
-  "almheiri",
+  "mehairbi",
   "watrigant",
   "monfort",
   "reynier",
@@ -52,6 +53,7 @@ const TEAM_KEYS = [
   "demeaulte",
   "bietolini",
   "bernard",
+  "declerck",
 ] as const;
 const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
   burke: burkePortrait,
@@ -67,6 +69,7 @@ const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> 
   demeaulte: demeaultePortrait,
   bietolini: bietoliniPortrait,
   bernard: bernardPortrait,
+  declerck: declerckPortrait,
 };
 
 // Sample fixtures, soonest first — replace with the real calendar.

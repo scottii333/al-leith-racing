@@ -89,7 +89,7 @@
         "horse": "Al Leith Thunder",
         "race": "ESS Maiden Cup",
         "venue": "Jebel Ali",
-        "detail": "Won by six and a half lengths in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen.",
+        "detail": "Won by six and a half lengths in a 14-runner field, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
         "date": "15 March 2026",
         "imageAlt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
       },
@@ -180,10 +180,10 @@
         "bio": "Trains Al Mohandis for Al Leith Racing in the UAE.",
         "alt": "Ibrahim Al Hadhrami in a white dishdasha and patterned turban, arms folded on the racecourse at night"
       },
-      "almheiri": {
-        "name": "Musabbeh Al Mheiri",
+      "mehairbi": {
+        "name": "Ahmed Al Mehairbi",
         "role": "Trainer · UAE",
-        "bio": "Trained Al Leith Thunder to win the ESS Maiden Cup at Jebel Ali."
+        "bio": "Specialises in Purebred Arabian racing; Kerless Del Roc finished second in the 2022 G1 Dubai Kahayla Classic."
       },
       "watrigant": {
         "name": "Damien de Watrigant",
@@ -216,7 +216,7 @@
         "alt": "Xavier Thomas-Demeaulte in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
       },
       "bietolini": {
-        "name": "G. Bietolini",
+        "name": "Gianluca Bietolini",
         "role": "Trainer · France",
         "bio": "Trains three Al Leith Racing horses in France.",
         "alt": "G. Bietolini in a black cap and navy gilet, smiling at the racecourse"
@@ -226,6 +226,12 @@
         "role": "Trainer · France",
         "bio": "Trains Mahdi du Breuil for Al Leith Racing in France.",
         "alt": "Mme J.F. Bernard in a cream fedora and striped tie, smiling in the winner's enclosure"
+      },
+      "declerck": {
+        "name": "Audrey de Clerck",
+        "role": "Trainer · France",
+        "bio": "Co-founded Écurie de Grenoux in Mayenne, France, in 2013.",
+        "alt": "Audrey de Clerck smiling in a navy polo shirt inside a stable, horses in their stalls behind her"
       }
     },
     "rail": {
