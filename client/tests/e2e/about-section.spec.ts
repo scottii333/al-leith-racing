@@ -93,7 +93,7 @@ test.describe("with reduced motion", () => {
     await page.goto("/en");
     await expect(
       page.getByRole("definition").filter({ hasText: /^\d+$/ }),
-    ).toHaveText(["3", "55", "8", "1"]);
+    ).toHaveText(["3", "55", "12", "1"]);
   });
 
   test("is shown right away", async ({ page }) => {

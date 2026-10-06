@@ -75,11 +75,35 @@
     "intro": "A season of wins across three countries — Dubai to Paris.",
     "viewAll": "View all achievements",
     "items": {
+      "yechanceCatterick": {
+        "category": "Novice Stakes · UK",
+        "race": "EBF Restricted Novice Stakes",
+        "venue": "Catterick",
+        "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez."
+      },
+      "betterAndBetter": {
+        "category": "Nursery Handicap · UK",
+        "race": "Sky Bet Acca Freeze Nursery Handicap",
+        "venue": "Haydock",
+        "detail": "Won by 4 lengths at 7/2 over 6 furlongs, trained by Adrian Paul Keatley and ridden by Oisin McSweeney."
+      },
+      "antrimNewcastle": {
+        "category": "Handicap · UK",
+        "race": "All-weather handicap",
+        "venue": "Newcastle",
+        "detail": "Won over 2,000m on the all-weather on his first run for trainer Karl Burke, ridden by Pierre-Louis Jamin."
+      },
       "alLaith": {
         "category": "Purebred Arabian · UAE",
         "race": "UAE Breeders' Cup for Arabian Purebreds",
         "venue": "Abu Dhabi",
         "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen — one of 12 career wins from 25 starts, worth AED 1,637,400 in all."
+      },
+      "alLaithAlAin": {
+        "category": "Purebred Arabian · UAE",
+        "race": "Conditions race",
+        "venue": "Al Ain",
+        "detail": "Won over 1,000m on dirt, trained by Ahmed Al Mehairbi and ridden by Richard Mullen."
       },
       "yechanceDubai": {
         "category": "Handicap · UAE",
@@ -91,7 +115,7 @@
         "category": "Handicap · UAE",
         "race": "Azizi Milan Handicap",
         "venue": "Meydan",
-        "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke."
+        "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke and ridden by Sam James."
       },
       "vercors": {
         "category": "Handicap · UAE",
@@ -107,9 +131,9 @@
       },
       "yechanceYork": {
         "category": "Handicap · UK",
-        "race": "Sprint handicap, Ebor meeting",
+        "race": "Irish Thoroughbred Marketing Handicap",
         "venue": "York",
-        "detail": "Won a valuable 5-furlong handicap at 9/1, trained by Karl Burke and ridden by Jack Nicholls."
+        "detail": "Won the Class 2 heritage handicap by 1¼ lengths at 9/1 over 5 furlongs, trained by Karl Burke and ridden by Jack Nicholls."
       },
       "yechanceNewbury": {
         "category": "Group 3 · UK",

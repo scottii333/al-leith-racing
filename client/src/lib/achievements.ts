@@ -30,15 +30,65 @@ export type AchievementRecord = {
 
 export const ACHIEVEMENTS: readonly AchievementRecord[] = [
   {
+    key: "yechanceCatterick",
+    horse: "Miss Yechance",
+    isoDate: "2025-07-16",
+    country: "uk",
+    trainers: [],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://www.racingpost.com/results/10/catterick/2025-07-16/898105",
+      "https://www.sportinglife.com/racing/results/2025-07-16/catterick/868324/ebf-restricted-novice-stakes-gbb-race",
+    ],
+  },
+  {
+    key: "betterAndBetter",
+    horse: "Better And Better",
+    isoDate: "2025-08-10",
+    country: "uk",
+    trainers: [],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://www.racingpost.com/results/23/haydock/2025-08-10/899185",
+    ],
+  },
+  {
+    key: "antrimNewcastle",
+    horse: "Antrim",
+    isoDate: "2025-12-05",
+    country: "uk",
+    trainers: ["burke"],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://emiratesracing.com/horses/h-76332",
+      "https://www.racingpost.com/results/2025-12-05",
+    ],
+  },
+  {
     key: "alLaith",
     horse: "Al Laith",
-    isoDate: "2025-12-18",
+    isoDate: "2025-12-06",
     country: "uae",
     trainers: ["mehairbi"],
     bigAchievement: true,
     photo: "racing",
     sources: [
       "https://www.prnewswire.com/news-releases/under-the-patronage-of-his-highness-sheikh-mansour-bin-zayed-al-nahyan-his-excellency-sheikh-khalifa-bin-tahnoon-bin-mohammed-al-nahyan-attends-the-grand-finale-of-the-33rd-uae-president-cup-for-arabian-purebred-horses-at-abu-dha-302645619.html",
+      "https://emiratesracing.com/horses/2084930",
+    ],
+  },
+  {
+    key: "alLaithAlAin",
+    horse: "Al Laith",
+    isoDate: "2026-01-03",
+    country: "uae",
+    trainers: ["mehairbi"],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
       "https://emiratesracing.com/horses/2084930",
     ],
   },
@@ -97,12 +147,13 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
   {
     key: "yechanceYork",
     horse: "Miss Yechance",
-    isoDate: "2026-08",
+    isoDate: "2026-08-19",
     country: "uk",
     trainers: ["burke"],
     bigAchievement: false,
     photo: "racing",
     sources: [
+      "https://www.racingpost.com/results/107/york/2026-08-19/924988",
       "https://www.racingpost.com/bloodstock/bloodstock-news/sales-news/the-platform-can-provide-fantastic-opportunities-group-1-result-for-tattersalls-online-graduate-miss-yechance-aqWCd0e0cVnN/",
     ],
   },
