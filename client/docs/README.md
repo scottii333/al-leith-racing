@@ -20,6 +20,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The Team page (each country's trainers and the horses they train) | The Team page | [team-page.md](./team-page.md) |
 | The Achievements page (the big wins and every win, race by race) | The Achievements page | [achievements-page.md](./achievements-page.md) |
 | The Calendar page (previous events month by month, and upcoming races) | The Calendar page | [calendar-page.md](./calendar-page.md) |
+| Searching the site for a race report, a win, a trainer or a horse | The site search | [search.md](./search.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
 | The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
@@ -46,12 +47,13 @@ So this map stays honest about what exists today, not just what's planned:
 - No `sitemap.xml` or `robots.txt` yet (these help Google crawl the site — see [seo-and-metadata.md](./seo-and-metadata.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - Every page except the homepage is an empty placeholder — including the Terms, Privacy, and Cookies pages, which still need real legal text written by whoever handles that side of the business
-- No contact form, search, or booking functionality yet — the search button and some other buttons currently just show a "coming soon" message
+- No booking functionality yet — a few buttons (like the race cards in the upcoming races) still just show a "coming soon" message
 
 ## All docs in this folder
 
 - [entry-point-and-routing.md](./entry-point-and-routing.md) — the outer frame, the page list, how web addresses work
 - [header.md](./header.md) — logo, menu, language switch, dark mode button, search button
+- [search.md](./search.md) — the site search: pages, race reports, wins, team and horses
 - [footer.md](./footer.md) — the bottom of every page
 - [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and the achievements roadmap
 - [loading-screen.md](./loading-screen.md) — the starting-gate brand animation on first visit

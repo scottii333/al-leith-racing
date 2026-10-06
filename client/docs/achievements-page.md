@@ -14,6 +14,8 @@ Every win Al Leith Racing owned on the day, confirmed race by race in official r
 3. **Every win, race by race** — every win as its own card with its photo (the Prix de l'Abbaye and the Newbury World Trophy show the owner's real photos of Miss Yechance; the others use stand-ins until real race photos arrive). The cards **alternate sides** — left, right, left — on computers and on phones. A dotted path sways gently down beside each card, then sweeps across to the other side in the gap before the next one, like a snake. A round badge with a chess-knight icon starts at the top beside the first card (already showing with its photo) and follows the path as you scroll, facing the side it is heading to and leaning into each sweep. Behind it the path turns solid (navy in light mode, old-money white in dark mode), and each card's dot fills in as the knight passes it. When the knight has crossed over to the next card, that card rises and fades in, its photo settling into place and the text a beat later. With "reduce motion" on, the knight stays still, every card is shown straight away and the path stays dotted.
 4. **Talk to the stable** — the closing block every inner page ends with: one line and a button to the Contact page.
 
+Every win card has its own address (for example `/en/achievements#win-yechance`), which the [site search](./search.md) links to.
+
 The homepage's Featured Wins keeps its own layout (one pinned photo beside the cards) and shows only the wins marked `bigAchievement` in `src/lib/achievements.ts`; this page shows them all. Both paths use the same colours.
 
 ## For search engines and AI answers
