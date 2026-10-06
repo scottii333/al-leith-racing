@@ -15,7 +15,7 @@ Current test files and what they check:
 
 | File | What it checks |
 |---|---|
-| `header.spec.ts` | Menu links (coming-soon message for unfinished pages), language switch, dark mode toggle, the search dialog (lists the pages, filters them, says when nothing matches, Enter, Arabic), the header logo's light backing in dark mode, scroll behavior |
+| `header.spec.ts` | Menu links (coming-soon message for unfinished pages), language switch, dark mode toggle, the search dialog (opens on the latest race reports, finds pages as you type, says when nothing matches, Enter, Arabic), the header logo's light backing in dark mode, scroll behavior |
 | `search.spec.ts` / `search.mobile.spec.ts` | The site search — the list is fetched only when search is opened; horses, races, trainers and stable horses are found and each opens the right spot on the right page; highlighted words and the result count; accents optional; arrow keys and Enter; Arabic with Arabic or English names; fits phones |
 | `dark-mode.spec.ts` / `dark-mode.mobile.spec.ts` | Dark mode changes only the page background (same navy as the footer); cards, buttons, form fields, dialogs and the mobile menu stay light; buttons keep their hover colours; every piece of text on the homepage, Contact page and Arabic page has readable contrast |
 | `team-section.spec.ts` / `team-section.mobile.spec.ts` | The Team row — numbered cards in one line that never wraps, the arrows and where they switch off, keyboard scrolling, mouse dragging (which isn't mistaken for a click), no back-swipe at the ends, a progress line that keeps up, coming-soon clicks, Arabic (mirrored), reduced motion, swipe on a phone with the next card peeking |

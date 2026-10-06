@@ -6,7 +6,7 @@
 
 ## What it does
 
-The magnifying-glass button in the header opens a search window. Before you type, it lists the six pages in the menu. As you type, it searches the site's actual content and groups what it finds:
+The magnifying-glass button in the header opens a search window. Before you type, it shows the **five latest race reports**, newest first ("Latest race reports"), each opening that report on the News page. As you type, it searches the site's actual content and groups what it finds:
 
 | Group | What's in it | Where a result takes you |
 |---|---|---|
@@ -46,4 +46,4 @@ The list of things to search (about 20 KB) is not part of any page. It is fetche
 
 ## Tests
 
-`tests/e2e/search.spec.ts` checks that the list is only fetched once search is opened, that a horse's name finds its race reports and wins (with the words highlighted and the result count announced), that a win, a report, a trainer and a horse each open the right spot on the right page, that accents are optional, the arrow keys and Enter, and Arabic (Arabic or English names, letters with or without the hamza). `tests/e2e/header.spec.ts` checks the window opens with the six pages, filters them, and says when nothing matches. `tests/e2e/search.mobile.spec.ts` checks it fits a phone.
+`tests/e2e/search.spec.ts` checks that the list is only fetched once search is opened, that a horse's name finds its race reports and wins (with the words highlighted and the result count announced), that a win, a report, a trainer and a horse each open the right spot on the right page, that accents are optional, the arrow keys and Enter, and Arabic (Arabic or English names, letters with or without the hamza). `tests/e2e/header.spec.ts` checks the window opens on the five latest race reports (in English and Arabic), finds pages as you type, and says when nothing matches. `tests/e2e/search.spec.ts` also checks that a latest report opens on the News page. `tests/e2e/search.mobile.spec.ts` checks it fits a phone.
