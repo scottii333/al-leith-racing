@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/achievements` and `/ar/achievements`
-**Files:** `src/app/[locale]/achievements/page.tsx`, `src/components/home/AchievementsRoadmap.tsx` (the roadmap, shared with the homepage), words in the translation files under `achievementsPage` (page text) and `achievements.items` (each win)
+**Files:** `src/app/[locale]/achievements/page.tsx`, `src/components/achievements/AchievementsTrail.tsx` (the roadmap on this page), `src/lib/animations/trail.ts` (draws its path), words in the translation files under `achievementsPage` (page text) and `achievements.items` (each win)
 
 ## What it is
 
@@ -11,10 +11,10 @@ Every win Al Leith Racing owned on the day, confirmed race by race in official r
 
 1. **Introduction** — the title and one sentence with the totals: wins since July 2025, and how many in the UAE, the UK and France.
 2. **A marquee** of the name of every race won, each shown once, newest first. The names come from the same win list as the roadmap, so it updates by itself when a win is added. It stands still with "reduce motion" on.
-3. **Every win, race by race** — the same roadmap as the homepage's Featured Wins, but with **all** wins, newest first. Two columns: on the left a photo stays pinned and changes to match the win being read (the Prix de l'Abbaye and the Newbury World Trophy show the owner's real photos of Miss Yechance; the others use stand-ins until real race photos arrive); on the right, the win cards, joined by a winding dotted path. A round badge with a chess-knight icon travels down the whole path as you scroll, **turning to face the way the path is heading and leaning into each bend**. Each card fades in when the knight reaches its dot. With "reduce motion" on, the knight stays still and every card is shown straight away.
+3. **Every win, race by race** — every win as its own card with its photo (the Prix de l'Abbaye and the Newbury World Trophy show the owner's real photos of Miss Yechance; the others use stand-ins until real race photos arrive). The cards **alternate sides** — left, right, left — on computers and on phones. A dotted path sways gently down beside each card, then sweeps across to the other side in the gap before the next one, like a snake. A round badge with a chess-knight icon starts at the top beside the first card (already showing with its photo) and follows the path as you scroll, facing the side it is heading to and leaning into each sweep. Behind it the path turns solid (navy in light mode, old-money white in dark mode), and each card's dot fills in as the knight passes it. When the knight has crossed over to the next card, that card rises and fades in, its photo settling into place and the text a beat later. With "reduce motion" on, the knight stays still, every card is shown straight away and the path stays dotted.
 4. **Talk to the stable** — the closing block every inner page ends with: one line and a button to the Contact page.
 
-The homepage shows only the wins marked `bigAchievement` in `src/lib/achievements.ts`; this page shows them all.
+The homepage's Featured Wins keeps its own layout (one pinned photo beside the cards) and shows only the wins marked `bigAchievement` in `src/lib/achievements.ts`; this page shows them all. Both paths use the same colours.
 
 ## For search engines and AI answers
 
@@ -22,4 +22,4 @@ The page has its own title and description (with the live totals) and lists ever
 
 ## Tests
 
-`tests/e2e/achievements-page.spec.ts` checks the single main heading and the totals, that the marquee lists each of the 12 races once, that the roadmap has all 12 wins in date order with real dates, that the pinned photo starts on the Abbaye winner's enclosure, that the knight travels the path and turns, that it stays still with reduced motion, the closing contact block, the structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.
+`tests/e2e/achievements-page.spec.ts` checks the single main heading and the totals, that the marquee lists each of the 12 races once, that the roadmap has all 12 wins in date order with real dates, that the first win and its Abbaye photo show straight away while the rest wait, that every win has its own photo and the cards alternate sides, that the knight crosses to the next card (which then appears) with the path turning solid behind it, that the knight travels and turns, that it stays still and every card shows with reduced motion, the closing contact block, the structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen and that the path switches sides between cards there. `tests/e2e/dark-mode.spec.ts` checks the path behind the knight turns old-money white in dark mode.
