@@ -26,6 +26,7 @@ Current test files and what they check:
 | `page-transitions.spec.ts` | Moving between pages (Home ↔ Contact, both ways) cross-fades the old and new page content, the header stays still, the first load doesn't animate, and reduced motion swaps instantly |
 | `hero.spec.ts` / `hero.mobile.spec.ts` | The homepage slideshow — correct images load, auto-advancing works, buttons link correctly. Tests that check the first slide stop the page clock first, so a slow load can't race the 4.5-second auto-advance |
 | `marquee.spec.ts` | The scrolling text strip |
+| `achievements.mobile.spec.ts` | The homepage Featured Wins path on a phone — nothing solid before the knight sets off, and at every card the solid stretch ends exactly at the knight |
 | `achievements.spec.ts` | The featured-wins roadmap — cards show in date order, the heading sits above both columns, the big image stays pinned while scrolling, wins fade in on scroll, the pinned photo changes per win, the path winds instead of running straight, the knight marker tracks scroll progress (and stays still with reduced motion), links to the achievements page |
 | `achievements-data.spec.ts` | The saved achievements list — every win has its English and Arabic words and a described photo, wins are in date order with a real date and a source, and any trainer named on a win is a real Team member |
 | `about-section.spec.ts` | The About section — story, trainer photos, the four numbers (counting up from 0), Arabic, fade-in on scroll (and none with reduced motion) |
