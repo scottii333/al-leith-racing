@@ -151,7 +151,8 @@
     "photos": {
       "racing": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand",
       "stables": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on",
-      "winnersCircle": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+      "winnersCircle": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy",
+      "abbayeFinish": "A chestnut filly wearing number 9, ridden by Jack Nicholls in a red cap, wins the Prix de l'Abbaye de Longchamp"
     }
   },
   "about": {
@@ -507,6 +508,90 @@
         "title": "We take it from there",
         "text": "A call, a visit to the stables, or a seat at the next race day."
       }
+    }
+  },
+  "aboutPage": {
+    "metaTitle": "About Al Leith Racing",
+    "metaDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "about": "About"
+    },
+    "heading": "About Al Leith Racing",
+    "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} Thoroughbreds and Purebred Arabians at {stables} stables in the United Arab Emirates, the United Kingdom and France.",
+    "quote": {
+      "text": "Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry.",
+      "name": "Dr Ahmed Saleh Ali Al Ansari",
+      "context": "Racing manager, after Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp on 4 October 2026",
+      "imageAlt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+    },
+    "countries": {
+      "heading": "Racing in three countries",
+      "intro": "Where the horses are trained, and where they have won.",
+      "names": {
+        "uae": "United Arab Emirates",
+        "uk": "United Kingdom",
+        "france": "France"
+      },
+      "horses": "Horses",
+      "stables": "Stables",
+      "wins": "Wins",
+      "trainers": "Trainers",
+      "courses": "Won at"
+    },
+    "explore": {
+      "heading": "More about the stable",
+      "team": {
+        "title": "The team",
+        "text": "The trainers in each country, and the horses each of them trains.",
+        "cta": "Meet the team"
+      },
+      "achievements": {
+        "title": "Achievements",
+        "text": "Every win confirmed in official race results, race by race.",
+        "cta": "See every win"
+      }
+    },
+    "closing": {
+      "heading": "Talk to the stable",
+      "text": "Questions about the horses, racing or the stable go through the contact page.",
+      "cta": "Contact the stable"
+    }
+  },
+  "teamPage": {
+    "metaTitle": "The Al Leith Racing team",
+    "metaDescription": "The trainers behind Al Leith Racing's {horses} horses at {stables} stables in the UAE, the UK and France, and the horses each of them trains.",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "current": "Team"
+    },
+    "heading": "The team",
+    "lead": "{people} trainers and horse people at {stables} stables in the United Arab Emirates, the United Kingdom and France. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026).",
+    "count": "{count, plural, one {# horse} other {# horses}}",
+    "horsesHeading": "Horses",
+    "photoSoon": "Photo coming soon"
+  },
+  "achievementsPage": {
+    "metaTitle": "Al Leith Racing achievements",
+    "metaDescription": "{wins} wins confirmed in official race results since July 2025 — {uae} in the UAE, {uk} in the UK and {france} in France — including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Home",
+      "current": "Achievements"
+    },
+    "heading": "Achievements",
+    "lead": "{wins} wins confirmed in official race results since July 2025: {uae} in the UAE, {uk} in the UK and {france} in France. Each is a race Al Leith Racing owned the winner of on the day.",
+    "bigWins": {
+      "heading": "The big wins",
+      "intro": "The five wins featured on the homepage, newest first."
+    },
+    "formGuide": {
+      "heading": "Every win, race by race",
+      "intro": "All {wins} wins, newest first.",
+      "position": "Won",
+      "raceAt": "{race}, {venue}"
     }
   }
 }

@@ -145,7 +145,7 @@ test("can be dragged sideways with the mouse, and a drag doesn't count as a clic
   await page.mouse.up();
   await expect.poll(() => scrollLeft(page)).toBeGreaterThan(50);
   await page.waitForTimeout(600);
-  await expect(page.getByText("We're building this")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test("scrolling past either end doesn't trigger the browser's back/forward swipe", async ({
@@ -159,16 +159,16 @@ test("the progress line follows the scroll without lagging behind", async ({ pag
   await expect(thumb).toHaveCSS("transition-duration", "0s");
 });
 
-test("clicking a member shows the coming-soon message", async ({ page }) => {
-  await rail(page).getByRole("button", { name: "Antonio Cintra" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+test("clicking a member opens their entry on the Team page", async ({ page }) => {
+  await rail(page).getByRole("link", { name: "Antonio Cintra" }).click();
+  await expect(page).toHaveURL(/\/en\/team#cintra$/);
+  await expect(page.locator("#cintra")).toBeInViewport();
 });
 
-test("the View the team button shows coming soon until the page exists", async ({ page }) => {
+test("the View the team button opens the Team page", async ({ page }) => {
   await page.getByRole("link", { name: "View the team" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/team$/);
+  await expect(page.getByRole("heading", { level: 1, name: "The team" })).toBeVisible();
 });
 
 test("works mirrored in Arabic: starts at the right and the arrows still go forward", async ({ page }) => {

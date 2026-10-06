@@ -1,4 +1,3 @@
-import type { StaticImageData } from "next/image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 
 import { About } from "@/components/home/About";
@@ -11,27 +10,16 @@ import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
-import { ACHIEVEMENTS, type AchievementPhoto } from "@/lib/achievements";
-import { HORSES_EUROPE, HORSES_UAE } from "@/lib/horses";
+import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
+import { ACHIEVEMENTS } from "@/lib/achievements";
+import { formatLongDate } from "@/lib/dates";
+import { STABLE_STATS } from "@/lib/stable-stats";
+import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/home/Flags";
 import champion from "../../../public/images/champ.jpg";
 import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 import cintra from "../../../public/images/antonio-cintra.jpg";
-import bernardPortrait from "../../../public/member/mme-j-f-bernard.jpg";
-import bietoliniPortrait from "../../../public/member/gianluca-bietolini.jpg";
-import cintraPortrait from "../../../public/member/antonio-cintra.jpg";
-import declerckPortrait from "../../../public/member/audrey-de-clerck.jpg";
-import watrigantPortrait from "../../../public/member/damien-de-watrigant.jpg";
-import demeaultePortrait from "../../../public/member/xavier-thomas-demeaulte.jpg";
-import fourcyPortrait from "../../../public/member/thomas-fourcy.jpg";
-import harmashPortrait from "../../../public/member/ahmad-bin-harmash.jpg";
-import hadhramiPortrait from "../../../public/member/ibrahim-al-hadhrami.jpg";
-import burkePortrait from "../../../public/member/karl-burke.jpg";
-import monfortPortrait from "../../../public/member/francois-monfort.jpg";
-import olascoagaPortrait from "../../../public/member/julio-olascoaga.jpg";
-import reynierPortrait from "../../../public/member/jerome-reynier.jpg";
-import watsonPortrait from "../../../public/member/doug-watson.jpg";
 
 const NEWS_STORIES = [
   { key: "yechance", isoDate: "2026-10-04", image: champion },
@@ -40,39 +28,6 @@ const NEWS_STORIES = [
   { key: "cintra", isoDate: "2026-02-20", image: cintra },
 ] as const;
 
-const TEAM_KEYS = [
-  "burke",
-  "cintra",
-  "olascoaga",
-  "watson",
-  "harmash",
-  "hadhrami",
-  "mehairbi",
-  "watrigant",
-  "monfort",
-  "reynier",
-  "fourcy",
-  "demeaulte",
-  "bietolini",
-  "bernard",
-  "declerck",
-] as const;
-const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
-  burke: burkePortrait,
-  cintra: cintraPortrait,
-  olascoaga: olascoagaPortrait,
-  watson: watsonPortrait,
-  harmash: harmashPortrait,
-  hadhrami: hadhramiPortrait,
-  watrigant: watrigantPortrait,
-  monfort: monfortPortrait,
-  reynier: reynierPortrait,
-  fourcy: fourcyPortrait,
-  demeaulte: demeaultePortrait,
-  bietolini: bietoliniPortrait,
-  bernard: bernardPortrait,
-  declerck: declerckPortrait,
-};
 
 // Sample fixtures, soonest first — replace with the real calendar.
 const CALENDAR_ENTRIES = [
@@ -94,19 +49,6 @@ const CALENDAR_ENTRIES = [
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
 
-// The About numbers are counted from the saved lists, not typed in.
-const horseCount = [...HORSES_UAE, ...HORSES_EUROPE].reduce(
-  (sum, stable) => sum + stable.horses.length,
-  0,
-);
-const groupOneWins = ACHIEVEMENTS.filter((win) => win.grade === "G1").length;
-
-// Stand-in photos for each win until real race photos arrive.
-const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
-  racing,
-  stables: trainer,
-  winnersCircle: champion,
-};
 
 export default async function Home({
   params,
@@ -130,19 +72,7 @@ export default async function Home({
     namespace: "achievements",
   });
 
-  // "6 March 2026" in every locale's own words; "August 2026" when only the month is known.
-  const longDate = (isoDate: string) =>
-    (isoDate.length === 7
-      ? (["month", "year"] as const)
-      : (["day", "month", "year"] as const)
-    )
-      .map((part) =>
-        format.dateTime(new Date(isoDate), {
-          timeZone: "UTC",
-          [part]: part === "month" ? "long" : "numeric",
-        }),
-      )
-      .join(" ");
+  const longDate = (isoDate: string) => formatLongDate(format, isoDate);
 
   const stories: NewsStory[] = NEWS_STORIES.map(({ key, isoDate, image }) => ({
     key,
@@ -258,10 +188,10 @@ export default async function Home({
           mainCaption: tAbout("images.mainCaption"),
         }}
         stats={[
-          { value: COUNTRY_CODES.length, label: tAbout("stats.countries") },
-          { value: horseCount, label: tAbout("stats.horses") },
-          { value: ACHIEVEMENTS.length, label: tAbout("stats.wins") },
-          { value: groupOneWins, label: tAbout("stats.group1") },
+          { value: STABLE_STATS.countries, label: tAbout("stats.countries") },
+          { value: STABLE_STATS.horses, label: tAbout("stats.horses") },
+          { value: STABLE_STATS.wins, label: tAbout("stats.wins") },
+          { value: STABLE_STATS.groupOneWins, label: tAbout("stats.group1") },
         ]}
       />
       <Sponsors
@@ -274,7 +204,6 @@ export default async function Home({
         intro={tTeam("intro")}
         cta={tTeam("cta")}
         photoSoon={tTeam("photoSoon")}
-        comingSoon={tCommon("comingSoon")}
         rail={{
           region: tTeam("rail.region"),
           previous: tTeam("rail.previous"),

@@ -33,14 +33,14 @@ test("shows the story, both horse photos, and the four stats", async ({
   await expect(about.getByText(/\[Placeholder\]/)).toHaveCount(0);
 });
 
-test("the Our story button shows the coming-soon message", async ({ page }) => {
+test("the Our story button opens the About page", async ({ page }) => {
   await page.goto("/en");
   await page
     .getByRole("link", { name: "Our story", exact: true })
     .last()
     .click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(page.getByRole("heading", { level: 1, name: "About Al Leith Racing" })).toBeVisible();
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -102,12 +102,11 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the team cards are clickable and show the coming-soon message", async ({ page }) => {
+test("the team cards link to each person on the Team page", async ({ page }) => {
   await page.goto("/en");
   const team = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "Meet the team" }),
   });
-  await team.getByRole("button", { name: "Antonio Cintra" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await team.getByRole("link", { name: "Antonio Cintra" }).click();
+  await expect(page).toHaveURL(/\/en\/team#cintra$/);
 });

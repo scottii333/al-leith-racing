@@ -18,7 +18,8 @@ export function SiteLink({
   ...props
 }: Omit<ComponentProps<typeof Link>, "href"> & { href: string }) {
   const t = useTranslations("common");
-  const isLive = LIVE_ROUTES.includes(href);
+  // "/team#cintra" counts as live when "/team" is.
+  const isLive = LIVE_ROUTES.includes(href.split("#")[0]);
 
   return (
     <Link

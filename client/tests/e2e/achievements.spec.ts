@@ -51,10 +51,10 @@ test("each card shows the horse, race, venue, category, and date", async ({
   ).toHaveAttribute("datetime", "2026-10-04");
 });
 
-test("the View all achievements button shows the coming-soon message", async ({ page }) => {
+test("the View all achievements button opens the Achievements page", async ({ page }) => {
   await page.getByRole("link", { name: "View all achievements" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/achievements$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Achievements" })).toBeVisible();
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -65,8 +65,7 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(wins(page).getByText("Al Leith Thunder")).toBeVisible();
   await expect(wins(page).getByText("كأس المبتدئين · الإمارات")).toBeVisible();
   await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
-  await expect(page).toHaveURL(/\/ar$/);
-  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/ar\/achievements$/);
 });
 
 test("the heading sits above both columns while the big image stays pinned", async ({
@@ -104,7 +103,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const galloping = /Thoroughbreds galloping/;
-  const winner = /jockey in navy silks stands/;
+  const winner = /wins the Prix de l'Abbaye/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();

@@ -14,11 +14,19 @@ test("shows all main nav links and marks the current page", async ({
     await expect(nav.getByRole("link", { name: label })).toBeVisible();
   }
 
-  // About isn't built yet, so the link shows the coming-soon message instead.
-  await nav.getByRole("link", { name: "About" }).click();
+  // Calendar isn't built yet, so the link shows the coming-soon message instead.
+  await nav.getByRole("link", { name: "Calendar" }).click();
   await expect(page.getByText("We're building this").first()).toBeVisible();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(nav.getByRole("link", { name: "About" })).not.toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Calendar" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  // About is built, so its link opens the page and is marked as current.
+  await nav.getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute(
     "aria-current",
     "page",
   );

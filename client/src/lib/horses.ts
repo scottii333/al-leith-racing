@@ -1,3 +1,5 @@
+import type { RacingCountry } from "./countries";
+
 /**
  * Al Leith Racing's horses, grouped by the trainer who has them. Saved from the
  * owner's own lists (UAE, and Europe — the France Galop trainer & horses list)
@@ -16,12 +18,15 @@
 export type Horse = { name: string; origin?: string };
 
 export type TrainerHorses = {
+  /** Where this stable is based (Karl Burke's horses are in the UK; the rest of Europe is France). */
+  country: RacingCountry;
   trainers: readonly string[];
   horses: readonly Horse[];
 };
 
 export const HORSES_UAE: readonly TrainerHorses[] = [
   {
+    country: "uae",
     trainers: ["cintra", "olascoaga"],
     horses: [
       { name: "Lamar", origin: "USA" },
@@ -42,6 +47,7 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "uae",
     trainers: ["watson"],
     horses: [
       { name: "RB Blynd Date", origin: "USA" },
@@ -57,6 +63,7 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "uae",
     trainers: ["harmash"],
     horses: [
       { name: "Alpine Trail", origin: "FR" },
@@ -65,18 +72,25 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "uae",
     trainers: ["mehairbi"],
     horses: [{ name: "Al Laith", origin: "AE" }],
   },
   {
+    country: "uae",
     trainers: ["hadhrami"],
     horses: [{ name: "Al Mohandis", origin: "FR" }],
   },
 ];
 
 export const HORSES_EUROPE: readonly TrainerHorses[] = [
-  { trainers: ["bernard"], horses: [{ name: "Mahdi du Breuil" }] },
   {
+    country: "france",
+    trainers: ["bernard"],
+    horses: [{ name: "Mahdi du Breuil" }],
+  },
+  {
+    country: "france",
     trainers: ["fourcy"],
     horses: [
       { name: "Gazelle Pol" },
@@ -85,10 +99,12 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "france",
     trainers: ["monfort"],
     horses: [{ name: "Renad", origin: "GB" }, { name: "Saif Al Leith" }],
   },
   {
+    country: "france",
     trainers: ["reynier"],
     horses: [
       { name: "Al Rateel", origin: "USA" },
@@ -97,6 +113,7 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "france",
     trainers: ["demeaulte"],
     horses: [
       { name: "Nabucco Al Maury" },
@@ -105,10 +122,12 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "france",
     trainers: ["watrigant"],
     horses: [{ name: "Qashmir Pol" }, { name: "Sabbat Moon Pol" }],
   },
   {
+    country: "france",
     trainers: ["bietolini"],
     horses: [
       { name: "Ghood" },
@@ -117,6 +136,7 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "france",
     trainers: ["declerck"],
     horses: [
       { name: "Gelios" },
@@ -126,6 +146,7 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
     ],
   },
   {
+    country: "uk",
     trainers: ["burke"],
     horses: [
       { name: "Ezz Al Leith" },

@@ -1,3 +1,5 @@
+import type { RacingCountry } from "./countries";
+
 /**
  * Every Al Leith Racing win confirmed in public race records, oldest first.
  * This file holds the facts; the words for each win (race, venue, note, photo
@@ -6,10 +8,10 @@
  * `bigAchievement: true` puts a win in the homepage "Featured Wins". The full
  * list is for the Achievements page.
  */
-export type AchievementCountry = "uae" | "uk" | "france";
+export type AchievementCountry = RacingCountry;
 
-/** Which stand-in photo the win shows until real race photos arrive. */
-export type AchievementPhoto = "racing" | "stables" | "winnersCircle";
+/** Which photo the win shows: a real race photo where there is one, otherwise a stand-in. */
+export type AchievementPhoto = "racing" | "stables" | "winnersCircle" | "abbayeFinish";
 
 export type AchievementRecord = {
   key: string;
@@ -179,7 +181,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     grade: "G1",
     trainers: ["burke"],
     bigAchievement: true,
-    photo: "winnersCircle",
+    photo: "abbayeFinish",
     sources: [
       "https://www.france-galop.com/en/content/prix-de-labbaye-de-longchamp-longines-miss-yechance-winning-supplementary-entry",
       "https://www.bloodhorse.com/horse-racing/articles/294993/five-group-1s-bc-berths-featured-on-arc-undercard",

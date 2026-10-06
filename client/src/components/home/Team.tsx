@@ -1,7 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 
 import { SiteLink } from "@/components/shared/SiteLink";
-import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
 import { Reveal } from "@/components/shared/Reveal";
 import { TeamRail } from "@/components/home/TeamRail";
 
@@ -30,7 +29,6 @@ export function Team({
   intro,
   cta,
   photoSoon,
-  comingSoon,
   rail,
   members,
 }: {
@@ -39,7 +37,6 @@ export function Team({
   intro: string;
   cta: string;
   photoSoon: string;
-  comingSoon: string;
   rail: { region: string; previous: string; next: string };
   members: TeamMember[];
 }) {
@@ -103,12 +100,12 @@ export function Team({
                     {member.role}
                   </p>
                   <h3 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-foreground">
-                    <ComingSoonButton
-                      comingSoon={comingSoon}
-                      className="cursor-pointer text-start after:absolute after:inset-0 after:content-['']"
+                    <SiteLink
+                      href={`/team#${member.key}`}
+                      className="text-start after:absolute after:inset-0 after:content-['']"
                     >
                       {member.name}
-                    </ComingSoonButton>
+                    </SiteLink>
                   </h3>
                   <p className="mt-3 text-sm text-pretty text-foreground/80">
                     {member.bio}
