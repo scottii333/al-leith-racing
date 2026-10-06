@@ -44,7 +44,7 @@ Current test files and what they check:
 | `navigation.mobile.spec.ts` | The phone hamburger menu |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |
-| `starting-gate-reveal.spec.ts` / `starting-gate-reveal.mobile.spec.ts` | The loading screen — it plays on the first visit and again on every page change (menu, footer, search, back button) but not on a refresh or a jump within a page, doesn't block clicks, respects reduced-motion, replays on language switch |
+| `starting-gate-reveal.spec.ts` / `starting-gate-reveal.mobile.spec.ts` | The loading screen — the brand name under the logo, it plays on the first visit and again on every page change (menu, footer, search, back button) but not on a refresh or a jump within a page, doesn't block clicks, respects reduced-motion, replays on language switch |
 
 These run against three different browsers (Chrome, Safari, Firefox) and two screen sizes (desktop and a phone-sized screen, currently modeled after a Pixel 7).
 

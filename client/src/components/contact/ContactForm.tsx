@@ -13,7 +13,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js/min";
 import { useLocale } from "next-intl";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { CountryCodePicker } from "@/components/contact/CountryCodePicker";
 import { celebrate } from "@/lib/animations/celebrate";
@@ -124,6 +124,26 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   const [values, setValues] = useState(INITIAL);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+  const thanksRef = useRef<HTMLDivElement>(null);
+
+  // The thank-you is shorter than the form, so on a phone it can end up above
+  // or below the screen: bring it into view so the message and confetti are seen.
+  useEffect(() => {
+    const thanks = thanksRef.current;
+    if (status !== "sent" || !thanks) return;
+    const { top, bottom } = thanks.getBoundingClientRect();
+    const headerRoom = 96;
+    if (top < headerRoom || bottom > window.innerHeight) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({
+        top: window.scrollY + top - headerRoom - 24,
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
+    thanks.focus({ preventScroll: true });
+  }, [status]);
 
   const set = <K extends keyof typeof INITIAL>(
     key: K,
@@ -157,7 +177,12 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
 
   if (status === "sent") {
     return (
-      <div role="status" className="flex flex-col items-start gap-4 py-6">
+      <div
+        ref={thanksRef}
+        role="status"
+        tabIndex={-1}
+        className="flex flex-col items-start gap-4 py-6 outline-none"
+      >
         <span className="flex size-14 items-center justify-center rounded-full bg-olive-500 text-white">
           <CheckIcon className="size-7" aria-hidden="true" />
         </span>
