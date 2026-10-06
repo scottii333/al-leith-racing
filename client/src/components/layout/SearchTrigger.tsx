@@ -62,9 +62,9 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 }
 
 /**
- * The header's search: one window that finds the menu's pages and, as you
- * type, race reports, wins, team members and horses. Each result opens the
- * exact spot on its page.
+ * The header's search: one window that opens on the latest race reports
+ * and, as you type, finds pages, race reports, wins, team members and
+ * horses. Each result opens the exact spot on its page.
  */
 export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
   const t = useTranslations("search");
@@ -95,20 +95,20 @@ export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
     [pages, content],
   );
 
-  const results: SearchResults = query.trim()
+  const typed = query.trim() !== "";
+  // Before anything is typed: the latest race reports (the index is newest first).
+  const results: SearchResults = typed
     ? searchEntries(prepared, query)
     : [
         {
-          group: "pages" as const,
-          entries: pages.map((page) => ({
-            group: "pages" as const,
-            href: page.href,
-            title: page.label,
-          })),
+          group: "news" as const,
+          entries: (content ?? [])
+            .filter((entry) => entry.group === "news")
+            .slice(0, 5),
         },
-      ];
+      ].filter((result) => result.entries.length > 0);
   const count = results.reduce((sum, group) => sum + group.entries.length, 0);
-  const loading = query.trim() !== "" && content === null;
+  const loading = content === null;
 
   const focusResult = (from: Element | null, step: 1 | -1) => {
     const links = Array.from(
@@ -170,7 +170,7 @@ export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
         </div>
 
         <p id="site-search-status" role="status" className="sr-only">
-          {query.trim() && !loading ? t("results", { count }) : ""}
+          {typed && !loading ? t("results", { count }) : ""}
         </p>
 
         <div
@@ -191,7 +191,7 @@ export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
                 id={`search-group-${group}`}
                 className="mt-4 font-mono text-[11px] tracking-[0.15em] text-accent uppercase first:mt-2"
               >
-                {t(`groups.${group}`)}
+                {typed ? t(`groups.${group}`) : t("latest")}
               </h3>
               <ul
                 aria-labelledby={`search-group-${group}`}
@@ -221,7 +221,9 @@ export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
           ))}
 
           {loading && count === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">{t("loading")}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {typed ? t("loading") : t("loadingLatest")}
+            </p>
           ) : (
             count === 0 && (
               <p className="mt-3 text-sm text-muted-foreground">

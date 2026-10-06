@@ -25,6 +25,18 @@ test("the search index is only fetched once search is wanted", async ({
     .toEqual([expect.stringMatching(/\/api\/search\/en$/)]);
 });
 
+test("before typing, a latest race report opens it on the News page", async ({
+  page,
+}) => {
+  await page.goto("/en/team");
+  const dialog = await openSearch(page);
+  await dialog
+    .getByRole("list", { name: "Latest race reports" })
+    .getByRole("link", { name: /Miss Yechance wins at Newbury/ })
+    .click();
+  await expect(page).toHaveURL(/\/en\/news#report-yechanceNewbury$/);
+});
+
 test("a horse's name finds its race reports and its wins, with the words picked out", async ({
   page,
 }) => {

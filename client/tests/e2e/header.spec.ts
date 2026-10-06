@@ -74,14 +74,19 @@ test("theme toggle switches to dark and persists across reloads", async ({
   await expect(html).toHaveClass(/\bdark\b/);
 });
 
-test("search button opens a themed dialog that lists the pages, then filters them", async ({
+test("search button opens a themed dialog on the latest race reports, and typing finds pages", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog", { name: "Search the site" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("searchbox")).toBeFocused();
-  await expect(dialog.getByRole("link")).toHaveCount(6);
+  const latest = dialog.getByRole("list", { name: "Latest race reports" });
+  await expect(latest.getByRole("link")).toHaveCount(5);
+  await expect(latest.getByRole("link").first()).toContainText(
+    "Miss Yechance wins at ParisLongchamp",
+  );
+  await expect(dialog.getByRole("list", { name: "Pages" })).toHaveCount(0);
 
   await dialog.getByRole("searchbox").fill("tea");
   const pages = dialog.getByRole("list", { name: "Pages" });
@@ -111,7 +116,11 @@ test("the search dialog works in Arabic", async ({ page }) => {
   await page.getByRole("button", { name: "بحث" }).click();
   const dialog = page.getByRole("dialog", { name: "ابحث في الموقع" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link")).toHaveCount(6);
+  await expect(
+    dialog
+      .getByRole("list", { name: "أحدث تقارير السباقات" })
+      .getByRole("link"),
+  ).toHaveCount(5);
 });
 
 test("the header logo gets a light backing in dark mode, like the footer", async ({
