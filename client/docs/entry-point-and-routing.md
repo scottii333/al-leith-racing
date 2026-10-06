@@ -31,9 +31,9 @@ Before a visitor even reaches a page, this file checks their web address. If som
 | Page | Web address | File | Status |
 |---|---|---|---|
 | Homepage | `/en` or `/ar` | `src/app/[locale]/page.tsx` | **Has real content** — see [homepage.md](./homepage.md) |
-| About | `/en/about` | `src/app/[locale]/about/page.tsx` | Empty placeholder |
-| Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Empty placeholder |
-| Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Empty placeholder |
+| About | `/en/about` | `src/app/[locale]/about/page.tsx` | Built — see [about-page.md](./about-page.md) |
+| Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Built — see [team-page.md](./team-page.md) |
+| Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Built — see [achievements-page.md](./achievements-page.md) |
 | Calendar | `/en/calendar` | `src/app/[locale]/calendar/page.tsx` | Empty placeholder |
 | News | `/en/news` | `src/app/[locale]/news/page.tsx` | Empty placeholder |
 | Contact | `/en/contact` | `src/app/[locale]/contact/page.tsx` | Empty placeholder |

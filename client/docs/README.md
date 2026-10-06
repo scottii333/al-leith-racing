@@ -16,6 +16,9 @@ This is a plain-language map of how the website is built. You don't need to know
 | The bottom section with quick links, legal links, Instagram, and the copyright line | The footer | [footer.md](./footer.md) |
 | The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
 | Every confirmed Al Leith Racing win, and which ones the homepage features | A saved data file | [achievements-data.md](./achievements-data.md) |
+| The About page (the stable in short, its three countries) | The About page | [about-page.md](./about-page.md) |
+| The Team page (each country's trainers and the horses they train) | The Team page | [team-page.md](./team-page.md) |
+| The Achievements page (the big wins and every win, race by race) | The Achievements page | [achievements-page.md](./achievements-page.md) |
 | The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
 | The fade-in when navigating between pages | Page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
@@ -32,7 +35,7 @@ This is a plain-language map of how the website is built. You don't need to know
 1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — if it doesn't already say `/en` or `/ar`, it sends them to `/en` (English is the default).
 2. The site's outer frame loads (`src/app/[locale]/layout.tsx`). This is the part that's the same on *every* page: it loads the fonts, sets left-to-right or right-to-left text direction, and always shows the header, the footer, and (on a first visit) the starting-gate loading animation.
 3. Inside that frame, the actual page content gets slotted in — the homepage, the About page, the Contact page, etc.
-4. Right now, only the homepage has real content (a photo slideshow, a scrolling line of text, and a roadmap of featured race wins). The six pages in the header menu (About, Team, Achievements, Calendar, News, Contact) and the three legal pages linked from the footer (Terms, Privacy, Cookies) all exist and are correctly linked, but they're empty placeholders waiting to be filled in — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
+4. Right now, the homepage and the About, Team, Achievements and Contact pages have real content. The other pages in the header menu (Calendar, News) and the three legal pages linked from the footer (Terms, Privacy, Cookies) all exist and are correctly linked, but they're empty placeholders waiting to be filled in — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
 
 ## Known gaps (things the site doesn't have yet)
 

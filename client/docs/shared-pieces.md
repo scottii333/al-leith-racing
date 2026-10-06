@@ -26,7 +26,7 @@ Both are set up once, in the site's outer frame (see [entry-point-and-routing.md
 
 **File:** `src/components/shared/EmptySection.tsx`
 
-A simple "nothing here yet" block used by all six pages that don't have real content built yet (About, Team, Achievements, Calendar, News, Contact — see [entry-point-and-routing.md](./entry-point-and-routing.md)). When one of those pages gets real content designed, this placeholder gets swapped out for the real thing.
+A simple "nothing here yet" block used by the pages that don't have real content built yet (Calendar, News — see [entry-point-and-routing.md](./entry-point-and-routing.md)). When one of those pages gets real content designed, this placeholder gets swapped out for the real thing.
 
 ## A small code helper
 
@@ -56,7 +56,13 @@ The link used for the logo in the header and the footer. On any other page it ta
 
 **File:** `src/components/shared/SiteLink.tsx` (the list of finished pages is `src/lib/live-routes.ts`)
 
-The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once.
+The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once. A link to a spot on a page (like `/team#watson`) counts as live when the page itself is.
+
+## Breadcrumb and page header
+
+**Files:** `src/components/shared/Breadcrumb.tsx`, `src/components/shared/PageHeader.tsx`
+
+The small "Home / This page" trail at the top of the About, Team and Achievements pages, and the block under it with the page's one main heading and a short factual lead (Team and Achievements use the whole header; About has its own introduction with the quote).
 
 ## Search dialog
 

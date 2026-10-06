@@ -12,7 +12,7 @@ Right now it holds 30 horses in the UAE (Cintra & Olascoaga 15, Doug Watson 10, 
 
 ## How it's written
 
-Each entry has the trainer (using the same short names as the Team section — `cintra`, `burke`, …) and that trainer's horses. A horse can carry the country letters the owner wrote next to it (for example `FR`, `IRE`, `USA`); some had none. Horse names are not translated.
+Each entry has the country the stable is in (`uae`, `uk` or `france` — Karl Burke's horses are the UK ones), the trainer (using the same short names as the Team section — `cintra`, `burke`, …) and that trainer's horses. The About page and the homepage count their numbers from this list. A horse can carry the country letters the owner wrote next to it (for example `FR`, `IRE`, `USA`); some had none. Horse names are not translated.
 
 ## Things to confirm with the owner
 
