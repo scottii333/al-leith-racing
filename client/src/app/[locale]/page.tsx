@@ -1,4 +1,8 @@
-import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getFormatter,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 
 import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
@@ -13,32 +17,57 @@ import { Marquee } from "@/components/home/Marquee";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
+import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/home/Flags";
-import champion from "../../../public/images/champ.jpg";
-import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
-import cintra from "../../../public/images/antonio-cintra.jpg";
-
-const NEWS_STORIES = [
-  { key: "yechance", isoDate: "2026-10-04", image: champion },
-  { key: "vercors", isoDate: "2026-03-06", image: racing },
-  { key: "thunder", isoDate: "2026-03-15", image: trainer },
-  { key: "cintra", isoDate: "2026-02-20", image: cintra },
-] as const;
-
 
 // Sample fixtures, soonest first — replace with the real calendar.
 const CALENDAR_ENTRIES = [
-  { key: "trial1", iso: "2026-10-14T05:30:00Z", venue: "meydan", kind: "trial" },
-  { key: "yechance", iso: "2026-10-24T14:35:00Z", venue: "alain", kind: "race" },
-  { key: "trial2", iso: "2026-11-04T05:30:00Z", venue: "jebelali", kind: "trial" },
-  { key: "vercors", iso: "2026-11-20T15:00:00Z", venue: "meydan", kind: "race" },
-  { key: "thunder", iso: "2026-12-05T14:30:00Z", venue: "jebelali", kind: "race" },
-  { key: "trial3", iso: "2026-12-17T05:30:00Z", venue: "abudhabi", kind: "trial" },
+  {
+    key: "trial1",
+    iso: "2026-10-14T05:30:00Z",
+    venue: "meydan",
+    kind: "trial",
+  },
+  {
+    key: "yechance",
+    iso: "2026-10-24T14:35:00Z",
+    venue: "alain",
+    kind: "race",
+  },
+  {
+    key: "trial2",
+    iso: "2026-11-04T05:30:00Z",
+    venue: "jebelali",
+    kind: "trial",
+  },
+  {
+    key: "vercors",
+    iso: "2026-11-20T15:00:00Z",
+    venue: "meydan",
+    kind: "race",
+  },
+  {
+    key: "thunder",
+    iso: "2026-12-05T14:30:00Z",
+    venue: "jebelali",
+    kind: "race",
+  },
+  {
+    key: "trial3",
+    iso: "2026-12-17T05:30:00Z",
+    venue: "abudhabi",
+    kind: "trial",
+  },
   { key: "mile", iso: "2027-01-16T15:10:00Z", venue: "abudhabi", kind: "race" },
-  { key: "sprint", iso: "2027-01-28T14:45:00Z", venue: "sharjah", kind: "race" },
+  {
+    key: "sprint",
+    iso: "2027-01-28T14:45:00Z",
+    venue: "sharjah",
+    kind: "race",
+  },
 ] as const satisfies readonly {
   key: string;
   iso: string;
@@ -48,7 +77,6 @@ const CALENDAR_ENTRIES = [
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
-
 
 export default async function Home({
   params,
@@ -74,16 +102,23 @@ export default async function Home({
 
   const longDate = (isoDate: string) => formatLongDate(format, isoDate);
 
-  const stories: NewsStory[] = NEWS_STORIES.map(({ key, isoDate, image }) => ({
-    key,
-    isoDate,
-    image,
-    date: longDate(isoDate),
-    category: tNews(`stories.${key}.category`),
-    title: tNews(`stories.${key}.title`),
-    excerpt: key === "yechance" ? tNews(`stories.${key}.excerpt`) : "",
-    alt: tNews(`stories.${key}.alt`),
-  }));
+  // News is built from the confirmed wins, newest first.
+  const stories: NewsStory[] = buildRaceDays(
+    (path) => tAchievements(path),
+    format,
+  )
+    .slice(0, 4)
+    .map((day) => ({
+      key: day.key,
+      isoDate: day.isoDate,
+      image: day.image,
+      date: day.date,
+      category: tNews("category"),
+      title: tNews("headline", { horse: day.horse, venue: day.venue }),
+      excerpt: day.detail,
+      alt: day.imageAlt,
+      href: `/news#report-${day.key}`,
+    }));
 
   const countries = COUNTRY_CODES.map((code) => ({
     code,
@@ -108,8 +143,9 @@ export default async function Home({
   });
 
   // Only the big wins go on the homepage, newest first; the full list is for the Achievements page.
-  const achievements = [...ACHIEVEMENTS.filter((win) => win.bigAchievement)].reverse().map(
-    ({ key, horse, isoDate, country, photo }) => ({
+  const achievements = [...ACHIEVEMENTS.filter((win) => win.bigAchievement)]
+    .reverse()
+    .map(({ key, horse, isoDate, country, photo }) => ({
       key,
       horse,
       isoDate,
@@ -121,8 +157,7 @@ export default async function Home({
       venue: tAchievements(`items.${key}.venue`),
       detail: tAchievements(`items.${key}.detail`),
       date: longDate(isoDate),
-    }),
-  );
+    }));
 
   const venues = {
     meydan: tCalendar("venues.meydan"),
@@ -239,7 +274,6 @@ export default async function Home({
         heading={tNews("heading")}
         intro={tNews("intro")}
         cta={tNews("cta")}
-        comingSoon={tCommon("comingSoon")}
         stories={stories}
       />
       <Contact

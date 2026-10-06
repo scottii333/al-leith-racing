@@ -1,7 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 
 import { Reveal } from "@/components/shared/Reveal";
-import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
 import { SiteLink } from "@/components/shared/SiteLink";
 
 export type NewsStory = {
@@ -13,6 +12,8 @@ export type NewsStory = {
   isoDate: string;
   image: StaticImageData;
   alt: string;
+  /** The report on the News page. */
+  href: string;
 };
 
 export function News({
@@ -20,14 +21,12 @@ export function News({
   heading,
   intro,
   cta,
-  comingSoon,
   stories,
 }: {
   eyebrow: string;
   heading: string;
   intro: string;
   cta: string;
-  comingSoon: string;
   stories: NewsStory[];
 }) {
   const [featured, ...rest] = stories;
@@ -75,12 +74,12 @@ export function News({
                   <time dateTime={featured.isoDate}>{featured.date}</time>
                 </p>
                 <h3 className="mt-3 font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                  <ComingSoonButton
-                    comingSoon={comingSoon}
-                    className="cursor-pointer text-start after:absolute after:inset-0 after:content-['']"
+                  <SiteLink
+                    href={featured.href}
+                    className="after:absolute after:inset-0 after:content-['']"
                   >
                     {featured.title}
-                  </ComingSoonButton>
+                  </SiteLink>
                 </h3>
                 <p className="mt-3 max-w-xl text-sm text-pretty text-foreground/80 sm:text-base">
                   {featured.excerpt}
@@ -112,12 +111,12 @@ export function News({
                         <time dateTime={story.isoDate}>{story.date}</time>
                       </p>
                       <h3 className="mt-2 font-serif text-lg leading-snug font-semibold tracking-tight text-foreground sm:text-xl">
-                        <ComingSoonButton
-                          comingSoon={comingSoon}
-                          className="cursor-pointer text-start after:absolute after:inset-0 after:content-['']"
+                        <SiteLink
+                          href={story.href}
+                          className="after:absolute after:inset-0 after:content-['']"
                         >
                           {story.title}
-                        </ComingSoonButton>
+                        </SiteLink>
                       </h3>
                     </div>
                   </article>

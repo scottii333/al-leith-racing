@@ -397,31 +397,10 @@
   "news": {
     "eyebrow": "From the stable",
     "heading": "Latest news",
-    "intro": "Race reports, stable updates and what's next for our horses.",
+    "intro": "Race reports on Al Leith Racing wins, written from the official results.",
     "cta": "View all news",
-    "stories": {
-      "yechance": {
-        "category": "Race report",
-        "title": "Miss Yechance wins the Prix de l'Abbaye at ParisLongchamp",
-        "excerpt": "A Group 1 victory in France puts the stable on the international map, with a jockey in navy silks and the whole team trackside.",
-        "alt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
-      },
-      "vercors": {
-        "category": "Race report",
-        "title": "Vercors takes the Emaar Velocity Handicap at Meydan",
-        "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
-      },
-      "thunder": {
-        "category": "Stable update",
-        "title": "Al Leith Thunder settles in after a Jebel Ali win",
-        "alt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
-      },
-      "cintra": {
-        "category": "Interview",
-        "title": "Antonio Cintra on preparing a horse for the winter season",
-        "alt": "Portrait of trainer Antonio Cintra"
-      }
-    }
+    "category": "Race report",
+    "headline": "{horse} wins at {venue}"
   },
   "contact": {
     "eyebrow": "Get in touch",
@@ -578,6 +557,46 @@
     "roadmap": {
       "heading": "Every win, race by race",
       "intro": "All {wins} wins, newest first. Scroll to follow the knight along the season."
+    }
+  },
+  "calendarPage": {
+    "metaTitle": "Al Leith Racing race calendar",
+    "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK and France.",
+    "heading": "Race calendar",
+    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK and France. Upcoming runners are added once they are declared.",
+    "marquee": "Race days",
+    "strip": {
+      "heading": "The season at a glance",
+      "intro": "One column per month, from {first} to {last}. Each mark is a win.",
+      "month": "{month} {year}: {count, plural, =0 {no wins} one {# win} other {# wins}}",
+      "countries": {
+        "uae": "UAE",
+        "uk": "United Kingdom",
+        "france": "France"
+      }
+    },
+    "days": {
+      "heading": "Race days, month by month",
+      "wins": "{count, plural, one {# win} other {# wins}}",
+      "won": "Won",
+      "report": "Race report",
+      "reportLabel": "Race report on {horse} at {venue}"
+    },
+    "upcoming": {
+      "heading": "Upcoming runs",
+      "text": "Declared runners appear here once they are confirmed for a race."
+    }
+  },
+  "newsPage": {
+    "metaTitle": "Al Leith Racing news",
+    "metaDescription": "Race reports on all {wins} Al Leith Racing wins since July 2025, newest first, written from the official race results.",
+    "heading": "News",
+    "lead": "Race reports on every Al Leith Racing win, newest first. Each one is written from the official race result.",
+    "marquee": "Latest race reports",
+    "latest": "Latest report",
+    "index": {
+      "heading": "All race reports",
+      "intro": "{count} reports, newest first."
     }
   },
   "contactCta": {

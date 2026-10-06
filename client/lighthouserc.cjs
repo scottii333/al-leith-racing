@@ -11,6 +11,8 @@ module.exports = {
         `http://localhost:${PORT}/en/about`,
         `http://localhost:${PORT}/en/team`,
         `http://localhost:${PORT}/en/achievements`,
+        `http://localhost:${PORT}/en/calendar`,
+        `http://localhost:${PORT}/en/news`,
         `http://localhost:${PORT}/en/contact`,
       ],
       numberOfRuns: 3,
