@@ -241,3 +241,29 @@ test("on the Team page a table row turns a soft burgundy on hover in dark mode",
     await row.evaluate((el) => getComputedStyle(el).backgroundColor),
   ).not.toBe(before);
 });
+
+for (const [url, heading] of [
+  ["/en", "Featured Wins"],
+  ["/en/achievements", "Every win, race by race"],
+] as const) {
+  test(`the roadmap path behind the knight turns old-money white in dark mode (${url})`, async ({
+    page,
+  }) => {
+    await page.goto(url);
+    const section = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { level: 2, name: heading }) });
+    await section.getByRole("heading", { level: 2 }).scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 900);
+    const drawn = section.locator("svg path").nth(1);
+    await expect(drawn).toHaveCSS("opacity", "1");
+    const brightness = await drawn.evaluate((el) => {
+      const c = document.createElement("canvas").getContext("2d")!;
+      c.fillStyle = getComputedStyle(el).stroke;
+      c.fillRect(0, 0, 1, 1);
+      const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    });
+    expect(brightness).toBeGreaterThan(0.85);
+  });
+}

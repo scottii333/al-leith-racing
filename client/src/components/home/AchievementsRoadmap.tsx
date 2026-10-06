@@ -5,6 +5,7 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteLink } from "@/components/shared/SiteLink";
+import { lengthAtY } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
@@ -34,7 +35,7 @@ type Layout = {
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const WAVELENGTH = 300;
 const PATH_STEP = 4;
-const NODE_SIZE = 12;
+const NODE_SIZE = 16;
 const NODE_OFFSET = 14;
 
 export function AchievementsRoadmap({
@@ -52,6 +53,8 @@ export function AchievementsRoadmap({
   const trackRef = useRef<HTMLOListElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const drawnRef = useRef<SVGPathElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
   const [active, setActive] = useState(0);
 
@@ -81,7 +84,9 @@ export function AchievementsRoadmap({
     const track = trackRef.current;
     if (!track) return;
     if (!window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(":scope > li"));
+    const cards = Array.from(
+      track.querySelectorAll<HTMLElement>(":scope > li"),
+    );
 
     const update = () => {
       const line = window.innerHeight * 0.5;
@@ -107,7 +112,9 @@ export function AchievementsRoadmap({
     if (!track) return;
     if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
 
-    const cards = Array.from(track.querySelectorAll<HTMLElement>(":scope > li"));
+    const cards = Array.from(
+      track.querySelectorAll<HTMLElement>(":scope > li"),
+    );
     cards.forEach((card) => {
       card.dataset.reveal = "hidden";
       card.getBoundingClientRect();
@@ -144,7 +151,12 @@ export function AchievementsRoadmap({
       // The knight faces the way the path is heading and leans into each bend.
       const facing = slope > 0 ? -1 : 1;
       const lean = (Math.atan(slope) * 180) / Math.PI;
-      return { x: snake.xAt(y) - half, y: y - half, rotation: lean * 0.5, scaleX: facing };
+      return {
+        x: snake.xAt(y) - half,
+        y: y - half,
+        rotation: lean * 0.5,
+        scaleX: facing,
+      };
     },
     [layout, snake],
   );
@@ -162,6 +174,17 @@ export function AchievementsRoadmap({
     if (track.getBoundingClientRect().top > window.innerHeight * 0.8) return;
 
     const knightY = position(progress).y + current.marker / 2;
+
+    // The path behind the knight turns solid, as on the Achievements page.
+    const line = pathRef.current;
+    const drawn = drawnRef.current;
+    if (line && drawn) {
+      const total = line.getTotalLength();
+      const length = lengthAtY(line, total, knightY);
+      drawn.style.strokeDasharray = `${total}`;
+      drawn.style.strokeDashoffset = `${total - length}`;
+      drawn.style.opacity = "1";
+    }
     let reached = 0;
     current.nodes.forEach((y, i) => {
       if (knightY >= y - 1) reached = i;
@@ -185,7 +208,9 @@ export function AchievementsRoadmap({
           <h2 className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {heading}
           </h2>
-          <p className="mt-3 max-w-xl text-base text-muted-foreground">{intro}</p>
+          <p className="mt-3 max-w-xl text-base text-muted-foreground">
+            {intro}
+          </p>
         </div>
         {viewAllLabel && (
           <SiteLink
@@ -199,128 +224,154 @@ export function AchievementsRoadmap({
 
       <div className="mt-12 lg:mt-16 lg:grid lg:grid-cols-[30rem_1fr] lg:items-start lg:gap-16">
         <div className="hidden lg:sticky lg:top-28 lg:block">
-        <div className="relative aspect-4/5 max-h-[calc(100svh-9rem)] w-full overflow-hidden bg-navy-900/10">
-          {items.map((item, i) => (
-            <Image
-              key={item.key}
-              src={item.image}
-              alt={item.imageAlt}
-              fill
-              sizes="480px"
-              placeholder="blur"
-              aria-hidden={i !== active}
-              className={cn(
-                "object-cover motion-safe:transition-opacity motion-safe:duration-700",
-                i === active ? "opacity-100" : "opacity-0",
-              )}
-            />
-          ))}
-        </div>
-        </div>
-
-      <ol ref={trackRef} className="relative">
-        <div
-          ref={railRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 start-0 w-16 sm:w-24"
-        >
-          {snake && (
-            <svg className="absolute inset-0 size-full overflow-visible">
-              <path
-                d={snake.path}
-                fill="none"
-                strokeWidth={3}
-                strokeLinecap="round"
-                strokeDasharray="0 9"
-                className="stroke-olive-500/60"
-              />
-            </svg>
-          )}
-          {snake &&
-            layout?.nodes.map((y, i) => (
-              <span
-                key={i}
-                style={{
-                  left: snake.xAt(y) - NODE_SIZE / 2,
-                  top: y - NODE_SIZE / 2,
-                  width: NODE_SIZE,
-                  height: NODE_SIZE,
-                }}
+          <div className="relative aspect-4/5 max-h-[calc(100svh-9rem)] w-full overflow-hidden bg-navy-900/10">
+            {items.map((item, i) => (
+              <Image
+                key={item.key}
+                src={item.image}
+                alt={item.imageAlt}
+                fill
+                sizes="480px"
+                placeholder="blur"
+                aria-hidden={i !== active}
                 className={cn(
-                  "absolute rounded-full ring-4 ring-background transition-colors",
-                  i <= active ? "bg-primary" : "bg-olive-500/40",
+                  "object-cover motion-safe:transition-opacity motion-safe:duration-700",
+                  i === active ? "opacity-100" : "opacity-0",
                 )}
               />
             ))}
-          <span
-            ref={markerRef}
-            data-achievements-marker
-            className={cn(
-              "absolute top-0 left-0 z-10 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background sm:size-9",
-              layout ? "opacity-100" : "opacity-0",
-            )}
-          >
-            <ChessKnightIcon className="size-4 sm:size-5" strokeWidth={2.25} />
-          </span>
+          </div>
         </div>
 
-        {items.map((item, i) => (
-          <li
-            key={item.key}
-            className="group/reveal relative ps-20 pb-14 last:pb-0 sm:ps-32 sm:pb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0"
+        <ol ref={trackRef} className="relative">
+          <div
+            ref={railRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 start-0 w-16 sm:w-24"
           >
-            <div
+            {snake && (
+              <svg className="absolute inset-0 size-full overflow-visible">
+                <path
+                  ref={pathRef}
+                  d={snake.path}
+                  fill="none"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeDasharray="0 9"
+                  className="stroke-olive-500/60"
+                />
+                <path
+                  ref={drawnRef}
+                  d={snake.path}
+                  fill="none"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  style={{ opacity: 0 }}
+                  className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
+                />
+              </svg>
+            )}
+            {snake &&
+              layout?.nodes.map((y, i) => (
+                <span
+                  key={i}
+                  style={{
+                    left: snake.xAt(y) - NODE_SIZE / 2,
+                    top: y - NODE_SIZE / 2,
+                    width: NODE_SIZE,
+                    height: NODE_SIZE,
+                  }}
+                  data-roadmap-node={i <= active ? "passed" : "ahead"}
+                  className={cn(
+                    "absolute flex items-center justify-center rounded-full border-2 transition-[background-color,border-color,box-shadow] duration-500",
+                    i <= active
+                      ? "border-primary bg-primary shadow-[0_0_0_5px] shadow-primary/15 dark:border-beige-100 dark:bg-beige-100 dark:shadow-beige-100/15"
+                      : "border-olive-500/50 bg-background",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-1 rounded-full transition-colors duration-500",
+                      i <= active ? "bg-olive-200" : "bg-olive-500/50",
+                    )}
+                  />
+                </span>
+              ))}
+            <span
+              ref={markerRef}
+              data-achievements-marker
               className={cn(
-                "relative border bg-beige-100/50 p-6 transition-[opacity,scale,border-color] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 keep-light dark:bg-beige-100",
-                i === active ? "border-accent" : "border-accent/40",
+                "absolute top-0 left-0 z-10 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background sm:size-9",
+                layout ? "opacity-100" : "opacity-0",
               )}
             >
-              <div className="transition-[opacity,translate] delay-300 duration-1000 ease-out group-data-[reveal=hidden]/reveal:translate-y-4 group-data-[reveal=hidden]/reveal:opacity-0 motion-reduce:transition-none">
-              <div className="relative mb-6 aspect-video overflow-hidden bg-navy-900/10 lg:hidden">
-                <Image
-                  src={item.image}
-                  alt={item.imageAlt}
-                  fill
-                  sizes="(min-width: 640px) 60vw, 80vw"
-                  placeholder="blur"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-2">
-                  <CountryFlag
-                    code={item.country}
-                    className="h-3 w-4.5 shrink-0 ring-1 ring-foreground/10"
-                  />
-                  <span className="font-sans text-xs font-semibold tracking-[0.15em] text-accent uppercase">
-                    {item.category}
-                  </span>
+              <ChessKnightIcon
+                className="size-4 sm:size-5"
+                strokeWidth={2.25}
+              />
+            </span>
+          </div>
+
+          {items.map((item, i) => (
+            <li
+              key={item.key}
+              className="group/reveal relative ps-20 pb-14 last:pb-0 sm:ps-32 sm:pb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0"
+            >
+              <div
+                className={cn(
+                  "relative border bg-beige-100/50 p-6 transition-[opacity,scale,border-color] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 keep-light dark:bg-beige-100",
+                  i === active ? "border-accent" : "border-accent/40",
+                )}
+              >
+                <div className="transition-[opacity,translate] delay-300 duration-1000 ease-out group-data-[reveal=hidden]/reveal:translate-y-4 group-data-[reveal=hidden]/reveal:opacity-0 motion-reduce:transition-none">
+                  <div className="relative mb-6 aspect-video overflow-hidden bg-navy-900/10 lg:hidden">
+                    <Image
+                      src={item.image}
+                      alt={item.imageAlt}
+                      fill
+                      sizes="(min-width: 640px) 60vw, 80vw"
+                      placeholder="blur"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                      <CountryFlag
+                        code={item.country}
+                        className="h-3 w-4.5 shrink-0 ring-1 ring-foreground/10"
+                      />
+                      <span className="font-sans text-xs font-semibold tracking-[0.15em] text-accent uppercase">
+                        {item.category}
+                      </span>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="font-serif text-lg text-accent/70 italic"
+                    >
+                      No. {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                    {item.horse}
+                  </h3>
+                  <p className="mt-1.5 font-serif text-base text-muted-foreground italic">
+                    {item.race} · {item.venue}
+                  </p>
+                  <p className="mt-4 max-w-xl text-sm text-pretty text-foreground/80">
+                    {item.detail}
+                  </p>
+                  <p className="mt-6 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
+                    <span
+                      aria-hidden="true"
+                      className="h-px flex-1 bg-accent/30"
+                    />
+                    <time dateTime={item.isoDate}>{item.date}</time>
+                  </p>
                 </div>
-                <span
-                  aria-hidden="true"
-                  className="font-serif text-lg text-accent/70 italic"
-                >
-                  No. {String(i + 1).padStart(2, "0")}
-                </span>
               </div>
-              <h3 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                {item.horse}
-              </h3>
-              <p className="mt-1.5 font-serif text-base text-muted-foreground italic">
-                {item.race} · {item.venue}
-              </p>
-              <p className="mt-4 max-w-xl text-sm text-pretty text-foreground/80">
-                {item.detail}
-              </p>
-              <p className="mt-6 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
-                <span aria-hidden="true" className="h-px flex-1 bg-accent/30" />
-                <time dateTime={item.isoDate}>{item.date}</time>
-              </p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );
