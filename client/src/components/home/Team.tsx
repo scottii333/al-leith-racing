@@ -76,7 +76,7 @@ export function Team({
                       fill
                       sizes="(min-width: 640px) 288px, 256px"
                       placeholder="blur"
-                      className="object-cover object-[68%_center] motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+                      className="object-cover object-center motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
                     />
                   ) : (
                     <div

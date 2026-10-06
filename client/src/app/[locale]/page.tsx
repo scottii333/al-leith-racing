@@ -16,7 +16,11 @@ import champion from "../../../public/images/champ.jpg";
 import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 import cintra from "../../../public/images/antonio-cintra.jpg";
-import olascoaga from "../../../public/images/julio-olascoaga.jpg";
+import cintraPortrait from "../../../public/member/antonio-cintra.jpg";
+import harmashPortrait from "../../../public/member/ahmad-bin-harmash.jpg";
+import hadhramiPortrait from "../../../public/member/ibrahim-al-hadhrami.jpg";
+import olascoagaPortrait from "../../../public/member/julio-olascoaga.jpg";
+import watsonPortrait from "../../../public/member/doug-watson.jpg";
 
 const NEWS_STORIES = [
   { key: "yechance", isoDate: "2026-10-04", image: champion },
@@ -25,10 +29,21 @@ const NEWS_STORIES = [
   { key: "cintra", isoDate: "2026-02-20", image: cintra },
 ] as const;
 
-const TEAM_KEYS = ["cintra", "olascoaga", "almheiri", "burke"] as const;
+const TEAM_KEYS = [
+  "cintra",
+  "olascoaga",
+  "watson",
+  "harmash",
+  "hadhrami",
+  "almheiri",
+  "burke",
+] as const;
 const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
-  cintra,
-  olascoaga,
+  cintra: cintraPortrait,
+  olascoaga: olascoagaPortrait,
+  watson: watsonPortrait,
+  harmash: harmashPortrait,
+  hadhrami: hadhramiPortrait,
 };
 
 // Sample fixtures, soonest first — replace with the real calendar.

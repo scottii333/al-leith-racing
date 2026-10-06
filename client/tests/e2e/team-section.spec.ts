@@ -29,11 +29,35 @@ test.beforeEach(async ({ page }) => {
 test("shows every member as a numbered card in one sideways row", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Meet the team" })).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(7);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Antonio Cintra");
-  await expect(cards.nth(3)).toContainText("04");
-  await expect(cards.nth(3)).toContainText("Karl Burke");
+  await expect(cards.nth(6)).toContainText("07");
+  await expect(cards.nth(6)).toContainText("Karl Burke");
+});
+
+test("lists the UAE trainers in order, each with a photo that loads", async ({ page }) => {
+  const names = [
+    "Antonio Cintra",
+    "Julio Olascoaga",
+    "Doug Watson",
+    "Ahmad bin Harmash",
+    "Ibrahim Al Hadhrami",
+  ];
+  const cards = rail(page).getByRole("listitem");
+  for (const [i, name] of names.entries()) {
+    const card = cards.nth(i);
+    await expect(card).toContainText(name);
+    await expect(card).toContainText("Trainer · UAE");
+    const photo = card.getByRole("img");
+    await photo.scrollIntoViewIfNeeded();
+    // The first request for each photo makes Next resize it, so allow extra time.
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
+        timeout: 20_000,
+      })
+      .toBe(true);
+  }
 });
 
 test("never wraps: cards sit on one line and the row scrolls sideways", async ({ page }) => {
@@ -116,6 +140,7 @@ test("works mirrored in Arabic: starts at the right and the arrows still go forw
   const name = "أعضاء الفريق — مرّر جانبًا";
   await rail(page, name).scrollIntoViewIfNeeded();
   await expect(rail(page, name).getByRole("listitem").first()).toContainText("أنطونيو سينترا");
+  await expect(rail(page, name).getByRole("listitem").nth(2)).toContainText("دوغ واتسون");
   const next = page.getByRole("button", { name: "المزيد من الأعضاء" });
   await expect(page.getByRole("button", { name: "الأعضاء السابقون" })).toBeDisabled();
   await next.click();
