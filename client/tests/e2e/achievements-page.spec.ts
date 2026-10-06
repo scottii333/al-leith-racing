@@ -103,9 +103,8 @@ test("the knight crosses to the next card, which then appears, and the path turn
       .locator("ol > div > svg > path")
       .last()
       .evaluate(
-        (el) =>
-          parseFloat((el as SVGPathElement).style.strokeDasharray) -
-          parseFloat((el as SVGPathElement).style.strokeDashoffset),
+        // The solid path counts in fractions of the whole path (0 to 1).
+        (el) => 1 - parseFloat((el as SVGPathElement).style.strokeDashoffset),
       );
   const startX = await markerX();
   const second = roadmap(page).getByRole("listitem").nth(1);
@@ -114,10 +113,20 @@ test("the knight crosses to the next card, which then appears, and the path turn
   );
   await expect(second).toHaveAttribute("data-reveal", "shown");
   await expect.poll(markerX).not.toBeCloseTo(startX, 0);
-  await expect.poll(drawn).toBeGreaterThan(100);
+  await expect.poll(drawn).toBeGreaterThan(0.02);
+  expect(await drawn()).toBeLessThan(0.9);
   await expect(
     page.locator('[data-trail-node="passed"]').first(),
   ).toBeAttached();
+});
+
+test("the path is not solid anywhere before the knight has set off", async ({
+  page,
+}) => {
+  await expect(roadmap(page).locator("ol > div > svg > path")).toHaveCount(2);
+  const solid = roadmap(page).locator("ol > div > svg > path").last();
+  await expect(solid).toHaveCSS("opacity", "0");
+  await expect(solid).toHaveAttribute("pathLength", "1");
 });
 
 test("the knight travels the whole roadmap and turns with the path", async ({

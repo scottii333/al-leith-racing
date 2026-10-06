@@ -5,7 +5,12 @@ import { useEffect, useRef } from "react";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /** Where the knight sits, which way it leans (degrees) and faces (1 = left, -1 = right). */
-export type KnightPosition = { x: number; y: number; rotation?: number; scaleX?: number };
+export type KnightPosition = {
+  x: number;
+  y: number;
+  rotation?: number;
+  scaleX?: number;
+};
 
 /**
  * Moves `markerRef` to `getPosition(progress)` as the visitor scrolls through
@@ -46,6 +51,7 @@ export function useScrollKnight(
     if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
 
     let cancelled = false;
+    let stopFollowing = () => {};
     let scrollTrigger: InstanceType<
       typeof import("gsap/ScrollTrigger").ScrollTrigger
     > | null = null;
@@ -64,21 +70,41 @@ export function useScrollKnight(
         progressRef.current?.(progress);
       };
 
+      // The knight eases after the scroll instead of snapping to it, so it
+      // glides even on a phone where the scroll arrives in jumps. Cards and the
+      // solid path follow the knight, not the finger.
+      const eased = { progress: 0 };
+      stopFollowing = () => gsap.killTweensOf(eased);
+      const follow = (target: number) =>
+        gsap.to(eased, {
+          progress: target,
+          duration: 0.6,
+          ease: "power3.out",
+          overwrite: true,
+          onUpdate: () => place(eased.progress),
+        });
+
       scrollTrigger = ScrollTrigger.create({
         trigger: track,
         start: "top center",
         end: "bottom center",
-        onUpdate: (self) => place(self.progress),
-        onRefresh: (self) => place(self.progress),
+        onUpdate: (self) => follow(self.progress),
+        onRefresh: (self) => {
+          gsap.killTweensOf(eased);
+          eased.progress = self.progress;
+          place(eased.progress);
+        },
       });
 
       const trigger = scrollTrigger;
-      placeRef.current = () => place(trigger.progress);
-      place(trigger.progress);
+      placeRef.current = () => place(eased.progress);
+      eased.progress = trigger.progress;
+      place(eased.progress);
     })();
 
     return () => {
       cancelled = true;
+      stopFollowing();
       placeRef.current = null;
       scrollTrigger?.kill();
     };

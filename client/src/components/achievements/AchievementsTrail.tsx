@@ -8,7 +8,9 @@ import { type Achievement } from "@/components/home/AchievementsRoadmap";
 import { CountryFlag } from "@/components/home/Flags";
 import {
   buildTrailPath,
+  DRAWN_START,
   lengthAtY,
+  showDrawn,
   type TrailStop,
 } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
@@ -150,11 +152,7 @@ export function AchievementsTrail({
       const behind = line.getPointAtLength(Math.max(length - 3, 0));
 
       // The path behind the knight turns solid.
-      const drawn = drawnRef.current;
-      if (drawn) {
-        drawn.style.strokeDasharray = `${total}`;
-        drawn.style.strokeDashoffset = `${total - length}`;
-      }
+      showDrawn(drawnRef.current, length / total);
 
       // The knight faces the side it is heading to next and leans into each sweep.
       let at = 0;
@@ -232,9 +230,11 @@ export function AchievementsTrail({
               <path
                 ref={drawnRef}
                 d={path}
+                pathLength={1}
                 fill="none"
                 strokeWidth={3}
                 strokeLinecap="round"
+                style={DRAWN_START}
                 className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
               />
             </svg>

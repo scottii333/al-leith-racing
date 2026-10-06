@@ -56,3 +56,24 @@ export function lengthAtY(path: SVGPathElement, total: number, y: number) {
   }
   return high;
 }
+
+/**
+ * Shows the first `fraction` (0–1) of a path drawn with `pathLength={1}` as
+ * solid. Because it counts in fractions, it is right even in the frame where
+ * the path has just been redrawn at a new size, and it stays hidden until the
+ * knight has actually set off.
+ */
+export function showDrawn(path: SVGPathElement | null, fraction: number) {
+  if (!path) return;
+  const clamped = Math.min(Math.max(fraction, 0), 1);
+  path.style.strokeDasharray = "1";
+  path.style.strokeDashoffset = String(1 - clamped);
+  path.style.opacity = clamped > 0.0005 ? "1" : "0";
+}
+
+/** What a drawn path starts as: invisible, until the knight sets off. */
+export const DRAWN_START = {
+  strokeDasharray: 1,
+  strokeDashoffset: 1,
+  opacity: 0,
+} as const;

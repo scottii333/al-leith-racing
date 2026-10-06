@@ -56,3 +56,30 @@ test("on a phone the Achievements path switches sides between cards", async ({
   expect(edges[1].right).toBeLessThan(edges[0].right);
   expect(edges[2]).toEqual(edges[0]);
 });
+
+test("on a phone the Achievements path stays dotted until the knight passes it", async ({
+  page,
+}) => {
+  await page.goto("/en/achievements");
+  const solid = page.locator("ol > div > svg > path").last();
+  const covered = () =>
+    solid.evaluate((el) => {
+      const path = el as SVGPathElement;
+      return path.style.opacity === "0"
+        ? 0
+        : 1 - parseFloat(path.style.strokeDashoffset);
+    });
+  // Nothing is solid before the knight sets off.
+  await expect(solid).toHaveCSS("opacity", "0");
+  expect(await covered()).toBe(0);
+
+  // Part way down, only the stretch behind the knight is solid.
+  await page
+    .locator("[data-trail-card]")
+    .nth(2)
+    .evaluate((el) =>
+      window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300),
+    );
+  await expect.poll(covered).toBeGreaterThan(0.05);
+  expect(await covered()).toBeLessThan(0.7);
+});

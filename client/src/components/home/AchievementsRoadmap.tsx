@@ -5,7 +5,7 @@ import Image, { type StaticImageData } from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteLink } from "@/components/shared/SiteLink";
-import { lengthAtY } from "@/lib/animations/trail";
+import { DRAWN_START, lengthAtY, showDrawn } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
@@ -181,9 +181,7 @@ export function AchievementsRoadmap({
     if (line && drawn) {
       const total = line.getTotalLength();
       const length = lengthAtY(line, total, knightY);
-      drawn.style.strokeDasharray = `${total}`;
-      drawn.style.strokeDashoffset = `${total - length}`;
-      drawn.style.opacity = "1";
+      showDrawn(drawn, length / total);
     }
     let reached = 0;
     current.nodes.forEach((y, i) => {
@@ -263,10 +261,11 @@ export function AchievementsRoadmap({
                 <path
                   ref={drawnRef}
                   d={snake.path}
+                  pathLength={1}
                   fill="none"
                   strokeWidth={3}
                   strokeLinecap="round"
-                  style={{ opacity: 0 }}
+                  style={DRAWN_START}
                   className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
                 />
               </svg>
