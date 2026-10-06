@@ -31,12 +31,12 @@ test("shows every member as a numbered card in one sideways row", async ({ page 
   const cards = rail(page).getByRole("listitem");
   await expect(cards).toHaveCount(7);
   await expect(cards.nth(0)).toContainText("01");
-  await expect(cards.nth(0)).toContainText("Antonio Cintra");
+  await expect(cards.nth(0)).toContainText("Karl Burke");
   await expect(cards.nth(6)).toContainText("07");
-  await expect(cards.nth(6)).toContainText("Karl Burke");
+  await expect(cards.nth(6)).toContainText("Musabbeh Al Mheiri");
 });
 
-test("lists the UAE trainers in order, each with a photo that loads", async ({ page }) => {
+test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({ page }) => {
   const names = [
     "Antonio Cintra",
     "Julio Olascoaga",
@@ -45,8 +45,9 @@ test("lists the UAE trainers in order, each with a photo that loads", async ({ p
     "Ibrahim Al Hadhrami",
   ];
   const cards = rail(page).getByRole("listitem");
+  await expect(cards.first()).toContainText("Trainer · England");
   for (const [i, name] of names.entries()) {
-    const card = cards.nth(i);
+    const card = cards.nth(i + 1);
     await expect(card).toContainText(name);
     await expect(card).toContainText("Trainer · UAE");
     const photo = card.getByRole("img");
@@ -139,8 +140,8 @@ test("works mirrored in Arabic: starts at the right and the arrows still go forw
   await page.goto("/ar");
   const name = "أعضاء الفريق — مرّر جانبًا";
   await rail(page, name).scrollIntoViewIfNeeded();
-  await expect(rail(page, name).getByRole("listitem").first()).toContainText("أنطونيو سينترا");
-  await expect(rail(page, name).getByRole("listitem").nth(2)).toContainText("دوغ واتسون");
+  await expect(rail(page, name).getByRole("listitem").first()).toContainText("كارل بيرك");
+  await expect(rail(page, name).getByRole("listitem").nth(3)).toContainText("دوغ واتسون");
   const next = page.getByRole("button", { name: "المزيد من الأعضاء" });
   await expect(page.getByRole("button", { name: "الأعضاء السابقون" })).toBeDisabled();
   await next.click();

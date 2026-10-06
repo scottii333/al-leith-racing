@@ -30,13 +30,13 @@ const NEWS_STORIES = [
 ] as const;
 
 const TEAM_KEYS = [
+  "burke",
   "cintra",
   "olascoaga",
   "watson",
   "harmash",
   "hadhrami",
   "almheiri",
-  "burke",
 ] as const;
 const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
   cintra: cintraPortrait,
