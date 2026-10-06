@@ -8,10 +8,9 @@
  * owner's list (blank when the list gave none); "US" in the UAE list is
  * stored as "USA" to match the rest.
  *
- * Kept exactly as the lists spell them, including "Highh Country" and "Al Laith"
- * (possible typos for "High Country" / "Al Leith" — confirm with the owner).
- * Five of the Europe trainers carry an "(S)" in the owner's list; its meaning
- * is unknown, so it is not stored.
+ * Names are kept as the owner's list spells them. "Al Laith" is correct (it is
+ * how race results list that horse). "Highh Country" could not be found in
+ * public records, so its spelling is unconfirmed.
  */
 export type Horse = { name: string; origin?: string };
 

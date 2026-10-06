@@ -16,8 +16,7 @@ Each entry has the trainer (using the same short names as the Team section — `
 
 ## Things to confirm with the owner
 
-- "Highh Country" (Doug Watson) and "Al Laith" (Ahmed Al Mehairbi) are kept as written; they may be typos for "High Country" and "Al Leith".
-- Five Europe trainers have an "(S)" after their name in the list. Its meaning isn't known, so it isn't saved.
+- "Al Laith" (Ahmed Al Mehairbi) is spelled correctly — that is how race results list the horse. "Highh Country" (Doug Watson) is kept as written; it couldn't be found in public records, so the spelling is unconfirmed (it may be "High Country").
 - Audrey de Clerck (Team section) has no horses in either list, because she runs a breaking-in centre rather than training racehorses.
 
 **To change it:** edit `src/lib/horses.ts` — add or remove a horse in its trainer's group.
