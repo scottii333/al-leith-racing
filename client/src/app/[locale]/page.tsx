@@ -12,6 +12,7 @@ import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
 import { ACHIEVEMENTS, type AchievementPhoto } from "@/lib/achievements";
+import { HORSES_EUROPE, HORSES_UAE } from "@/lib/horses";
 import type { CountryCode } from "@/components/home/Flags";
 import champion from "../../../public/images/champ.jpg";
 import racing from "../../../public/images/racing.jpg";
@@ -92,6 +93,13 @@ const CALENDAR_ENTRIES = [
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
+
+// The About numbers are counted from the saved lists, not typed in.
+const horseCount = [...HORSES_UAE, ...HORSES_EUROPE].reduce(
+  (sum, stable) => sum + stable.horses.length,
+  0,
+);
+const groupOneWins = ACHIEVEMENTS.filter((win) => win.grade === "G1").length;
 
 // Stand-in photos for each win until real race photos arrive.
 const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
@@ -251,9 +259,9 @@ export default async function Home({
         }}
         stats={[
           { value: COUNTRY_CODES.length, label: tAbout("stats.countries") },
-          { value: 12, label: tAbout("stats.trainers") },
-          { value: 12, label: tAbout("stats.wins") },
-          { value: 1, label: tAbout("stats.group1") },
+          { value: horseCount, label: tAbout("stats.horses") },
+          { value: ACHIEVEMENTS.length, label: tAbout("stats.wins") },
+          { value: groupOneWins, label: tAbout("stats.group1") },
         ]}
       />
       <Sponsors

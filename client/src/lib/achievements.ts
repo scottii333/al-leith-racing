@@ -18,6 +18,8 @@ export type AchievementRecord = {
   /** "YYYY-MM-DD", or "YYYY-MM" when only the month is known. */
   isoDate: string;
   country: AchievementCountry;
+  /** Group race level, when the win was a Group race. */
+  grade?: "G1" | "G2" | "G3";
   /** Keys of `team.members`; empty when the trainer isn't in the Team section. */
   trainers: readonly string[];
   bigAchievement: boolean;
@@ -109,6 +111,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     horse: "Miss Yechance",
     isoDate: "2026-09-19",
     country: "uk",
+    grade: "G3",
     trainers: ["burke"],
     bigAchievement: true,
     photo: "winnersCircle",
@@ -122,6 +125,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     horse: "Miss Yechance",
     isoDate: "2026-10-04",
     country: "france",
+    grade: "G1",
     trainers: ["burke"],
     bigAchievement: true,
     photo: "winnersCircle",

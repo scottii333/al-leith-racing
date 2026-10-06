@@ -22,7 +22,7 @@ test("shows the partners strip between the About and Team sections", async ({
     const heading = (text: RegExp) =>
       [...document.querySelectorAll("h2")].find((h) => text.test(h.textContent!))!;
     return [
-      y(heading(/A stable built on/)),
+      y(heading(/A Libyan stable/)),
       y(document.querySelector('section[aria-label="Our partners"]')),
       y(heading(/Meet the team/)),
     ];

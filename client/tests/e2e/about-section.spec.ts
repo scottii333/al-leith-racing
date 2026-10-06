@@ -7,12 +7,12 @@ test("shows the story, both horse photos, and the four stats", async ({
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "A stable built on patience, craft, and the big days.",
+      name: "A Libyan stable racing in the UAE, the UK and France.",
     }),
   ).toBeVisible();
   await expect(page.getByText("About Al Leith Racing")).toBeVisible();
   const about = page.locator("section").filter({
-    has: page.getByRole("heading", { level: 2, name: /A stable built on/ }),
+    has: page.getByRole("heading", { level: 2, name: /A Libyan stable/ }),
   });
   await expect(
     about.getByRole("img", { name: /Thoroughbreds galloping/ }),
@@ -24,10 +24,13 @@ test("shows the story, both horse photos, and the four stats", async ({
   const stats = about.getByRole("term");
   await expect(stats).toHaveText([
     "Countries",
-    "Trainers",
+    "Horses",
     "Wins",
     "Group 1 win",
   ]);
+  await expect(about.getByText(/Libyan-owned racing stable/)).toBeVisible();
+  await expect(about.getByText(/Dr Ahmed Saleh Ali Al Ansari/)).toBeVisible();
+  await expect(about.getByText(/\[Placeholder\]/)).toHaveCount(0);
 });
 
 test("the Our story button shows the coming-soon message", async ({ page }) => {
@@ -45,13 +48,13 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "إسطبل بُني على الصبر والإتقان والأيام الكبرى.",
+      name: "إسطبل ليبي يتسابق في الإمارات والمملكة المتحدة وفرنسا.",
     }),
   ).toBeVisible();
   await expect(
     page
       .locator("section")
-      .filter({ has: page.getByRole("heading", { level: 2, name: /إسطبل بُني/ }) })
+      .filter({ has: page.getByRole("heading", { level: 2, name: /إسطبل ليبي/ }) })
       .getByRole("term")
       .first(),
   ).toHaveText("دول");
@@ -59,14 +62,14 @@ test("shows translated content in Arabic", async ({ page }) => {
 
 const opacityOf = (page: import("@playwright/test").Page) =>
   page
-    .getByRole("heading", { level: 2, name: /A stable built on/ })
+    .getByRole("heading", { level: 2, name: /A Libyan stable/ })
     .evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity));
 
 test("fades in when scrolled into view", async ({ page }) => {
   await page.goto("/en");
   await expect.poll(() => opacityOf(page), { timeout: 10_000 }).toBe(0);
   await page
-    .getByRole("heading", { level: 2, name: /A stable built on/ })
+    .getByRole("heading", { level: 2, name: /A Libyan stable/ })
     .scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 300);
   await expect.poll(() => opacityOf(page), { timeout: 10_000 }).toBe(1);
@@ -76,11 +79,11 @@ test("the numbers count up from 0 when they scroll into view", async ({
   page,
 }) => {
   await page.goto("/en");
-  const trainers = page.getByRole("definition").filter({ hasText: /^\d+$/ }).nth(1);
-  await expect.poll(() => trainers.textContent(), { timeout: 10_000 }).toBe("0");
-  await trainers.scrollIntoViewIfNeeded();
+  const horses = page.getByRole("definition").filter({ hasText: /^\d+$/ }).nth(1);
+  await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("0");
+  await horses.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect.poll(() => trainers.textContent(), { timeout: 10_000 }).toBe("12");
+  await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("55");
 });
 
 test.describe("with reduced motion", () => {
@@ -90,7 +93,7 @@ test.describe("with reduced motion", () => {
     await page.goto("/en");
     await expect(
       page.getByRole("definition").filter({ hasText: /^\d+$/ }),
-    ).toHaveText(["3", "12", "12", "1"]);
+    ).toHaveText(["3", "55", "8", "1"]);
   });
 
   test("is shown right away", async ({ page }) => {

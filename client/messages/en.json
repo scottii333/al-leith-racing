@@ -132,20 +132,20 @@
   },
   "about": {
     "eyebrow": "About Al Leith Racing",
-    "heading": "A stable built on patience, craft, and the big days.",
+    "heading": "A Libyan stable racing in the UAE, the UK and France.",
     "paragraphs": [
-      "[Placeholder] Al Leith Racing is a thoroughbred racing stable campaigning horses across Dubai, England, and France, with the patience to wait for the right race and the craft to be ready for it.",
-      "[Placeholder] Every horse is placed with a trainer who suits it, from the sand of Meydan to the turf of ParisLongchamp, and brought along one step at a time."
+      "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has 55 horses — Thoroughbreds and Purebred Arabians — at 14 stables in the United Arab Emirates, the United Kingdom and France, with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
+      "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the Purebred Arabian Al Laith had won 12 of his 25 races in the UAE, earning AED 1,637,400."
     ],
     "cta": "Our story",
     "images": {
       "main": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand",
       "secondary": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy",
-      "mainCaption": "Trained with patience"
+      "mainCaption": "From Meydan to ParisLongchamp"
     },
     "stats": {
       "countries": "Countries",
-      "trainers": "Trainers",
+      "horses": "Horses",
       "wins": "Wins",
       "group1": "Group 1 win"
     }
