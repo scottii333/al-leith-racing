@@ -1,0 +1,128 @@
+/**
+ * Al Leith Racing's horses, grouped by the trainer who has them. Saved from the
+ * owner's own lists (UAE and Europe) — nothing on the site reads this yet.
+ *
+ * `trainers` are keys of `team.members` in `messages/*.json` (a horse shared by
+ * two trainers lists both). Horse names are proper nouns, so they are not
+ * translated. `origin` is the country code written next to the horse in the
+ * owner's list (blank when the list gave none); "US" in the UAE list is
+ * stored as "USA" to match the rest.
+ *
+ * Kept exactly as the lists spell them, including "Highh Country" and "Al Laith"
+ * (possible typos for "High Country" / "Al Leith" — confirm with the owner).
+ * Five of the Europe trainers carry an "(S)" in the owner's list; its meaning
+ * is unknown, so it is not stored.
+ */
+export type Horse = { name: string; origin?: string };
+
+export type TrainerHorses = {
+  trainers: readonly string[];
+  horses: readonly Horse[];
+};
+
+export const HORSES_UAE: readonly TrainerHorses[] = [
+  {
+    trainers: ["cintra", "olascoaga"],
+    horses: [
+      { name: "Lamar", origin: "USA" },
+      { name: "Rakaan", origin: "USA" },
+      { name: "Vercors", origin: "IRE" },
+      { name: "Kanaille de Faust", origin: "FR" },
+      { name: "Roi de France", origin: "IRE" },
+      { name: "Jouncy", origin: "GB" },
+      { name: "Shoula Al Leith", origin: "GB" },
+      { name: "Foraat Al Leith", origin: "IRE" },
+      { name: "Haasim", origin: "IRE" },
+      { name: "Al Aseel", origin: "USA" },
+      { name: "Lattam Al Leith", origin: "USA" },
+      { name: "Amirat Al Leith", origin: "USA" },
+      { name: "Al Leith Shadow", origin: "USA" },
+      { name: "Majd Al Leith", origin: "USA" },
+      { name: "Al Leith Warrior", origin: "USA" },
+    ],
+  },
+  {
+    trainers: ["watson"],
+    horses: [
+      { name: "RB Blynd Date", origin: "USA" },
+      { name: "Leno", origin: "FR" },
+      { name: "Ranna", origin: "USA" },
+      { name: "Al Leith Tornado", origin: "USA" },
+      { name: "Al Leith Storm", origin: "USA" },
+      { name: "Al Leith Wonder", origin: "USA" },
+      { name: "Al Leith Spirit", origin: "USA" },
+      { name: "Al Leith Glory", origin: "USA" },
+      { name: "Capitan Danny", origin: "CHI" },
+      { name: "Highh Country" },
+    ],
+  },
+  {
+    trainers: ["harmash"],
+    horses: [
+      { name: "Alpine Trail", origin: "FR" },
+      { name: "Pacifica Pier", origin: "IRE" },
+      { name: "Antrim" },
+    ],
+  },
+  {
+    trainers: ["mehairbi"],
+    horses: [{ name: "Al Laith", origin: "AE" }],
+  },
+  {
+    trainers: ["hadhrami"],
+    horses: [{ name: "Al Mohandis", origin: "FR" }],
+  },
+];
+
+export const HORSES_EUROPE: readonly TrainerHorses[] = [
+  { trainers: ["bernard"], horses: [{ name: "Mahdi du Breuil" }] },
+  {
+    trainers: ["fourcy"],
+    horses: [
+      { name: "Gazelle Pol" },
+      { name: "Glossy Gwen Pol" },
+      { name: "Shareef Pol" },
+    ],
+  },
+  {
+    trainers: ["monfort"],
+    horses: [{ name: "Renad", origin: "GB" }, { name: "Saif Al Leith" }],
+  },
+  {
+    trainers: ["reynier"],
+    horses: [
+      { name: "Al Rateel", origin: "USA" },
+      { name: "Karama Al Leith", origin: "USA" },
+      { name: "Laith" },
+    ],
+  },
+  {
+    trainers: ["demeaulte"],
+    horses: [
+      { name: "Nabucco Al Maury" },
+      { name: "Ska de l'Aigle" },
+      { name: "Spareo" },
+    ],
+  },
+  {
+    trainers: ["watrigant"],
+    horses: [{ name: "Qashmir Pol" }, { name: "Sabbat Moon Pol" }],
+  },
+  {
+    trainers: ["bietolini"],
+    horses: [
+      { name: "Ghood" },
+      { name: "N. Au Dessus" },
+      { name: "N. Bambagia" },
+    ],
+  },
+  {
+    trainers: ["burke"],
+    horses: [
+      { name: "Ezz Al Leith" },
+      { name: "Shoumokh Al Leith" },
+      { name: "Zaeer Al Leith" },
+      { name: "Miss Yechance" },
+    ],
+  },
+];
