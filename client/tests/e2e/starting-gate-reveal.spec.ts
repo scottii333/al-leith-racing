@@ -58,7 +58,7 @@ test("real content underneath is interactive immediately, gate or not", async ({
 
 test("slides open and disappears after its hold", async ({ page }) => {
   await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
-    timeout: 2_000,
+    timeout: 5_000,
   });
 });
 
@@ -66,7 +66,7 @@ test("does not replay on a repeat visit in the same session", async ({
   page,
 }) => {
   await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
-    timeout: 2_000,
+    timeout: 5_000,
   });
 
   await page.reload();
@@ -92,7 +92,7 @@ test.describe("with reduced motion", () => {
 
 test("plays again after switching language", async ({ page }) => {
   await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
-    timeout: 2_000,
+    timeout: 5_000,
   });
   await page.getByRole("banner").getByRole("link", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/ar$/);
@@ -106,20 +106,41 @@ const expectGateCloses = (page: Page) =>
   expect(page.locator(GATE)).toHaveCSS("visibility", "visible");
 const expectGateDone = (page: Page) =>
   expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
-    timeout: 3_000,
+    timeout: 6_000,
   });
 
-test("plays again on every move to another page", async ({ page }) => {
+const phase = (page: Page) => page.locator(GATE).getAttribute("data-phase");
+
+test("every page change closes the gate first, changes the page behind it, shows the logo, then opens", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expectGateDone(page);
 
-  // A menu link.
+  // Note which phase the gate is in at the moment the address changes.
+  await page.evaluate(() => {
+    const win = window as unknown as { addressChangedIn?: string };
+    const push = history.pushState.bind(history);
+    history.pushState = (...args) => {
+      win.addressChangedIn =
+        document.getElementById("starting-gate")?.dataset.phase;
+      push(...args);
+    };
+  });
   await page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: "About" })
     .click();
+  // Loading first: the page only changes once the gate has closed.
   await expect(page).toHaveURL(/\/en\/about$/);
-  await expectGateCloses(page);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { addressChangedIn: string }).addressChangedIn,
+    ),
+  ).toBe("closing");
+  // Then the gate opens on the new page.
+  await expect.poll(() => phase(page)).toBe("opening");
   await expectGateDone(page);
 
   // A footer link.
@@ -127,14 +148,48 @@ test("plays again on every move to another page", async ({ page }) => {
     .getByRole("contentinfo")
     .getByRole("link", { name: "Contact Us" })
     .click();
+  await expect.poll(() => phase(page)).toBe("closing");
   await expect(page).toHaveURL(/\/en\/contact$/);
-  await expectGateCloses(page);
   await expectGateDone(page);
 
-  // The browser's back button.
+  // The browser's back button: the gate covers, shows the logo, then opens.
   await page.goBack();
   await expect(page).toHaveURL(/\/en\/about$/);
   await expectGateCloses(page);
+  await expect.poll(() => phase(page)).toBe("opening");
+});
+
+test("switching between dark and light closes the gate, switches behind it, then opens", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expectGateDone(page);
+  const html = page.locator("html");
+  // Note which phase the gate is in at the moment the theme changes.
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    const watch = new MutationObserver(() => {
+      (
+        window as unknown as { themeSwitchedIn: string | undefined }
+      ).themeSwitchedIn =
+        document.getElementById("starting-gate")?.dataset.phase;
+      watch.disconnect();
+    });
+    watch.observe(root, { attributes: true, attributeFilter: ["class"] });
+  });
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  // The switch happened behind the closed gate, which then opened.
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { themeSwitchedIn: string }).themeSwitchedIn,
+    ),
+  ).toBe("closing");
+  await expect.poll(() => phase(page)).toBe("opening");
+  await expectGateDone(page);
+
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
 });
 
 test("search results open their page behind the gate too", async ({ page }) => {

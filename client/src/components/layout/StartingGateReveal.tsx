@@ -28,7 +28,7 @@ export function StartingGateReveal() {
   return (
     <div
       id="starting-gate"
-      className="starting-gate pointer-events-none fixed inset-0 z-50"
+      className="starting-gate pointer-events-none fixed inset-0 z-[100]"
       aria-hidden="true"
       suppressHydrationWarning
     >

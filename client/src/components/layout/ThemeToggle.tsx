@@ -3,6 +3,8 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { closeGateThen, GATE_HOLD_MS } from "@/lib/starting-gate";
+
 export function ThemeToggle({
   labels,
 }: {
@@ -13,8 +15,12 @@ export function ThemeToggle({
   return (
     <button
       type="button"
+      // The gate closes, the theme switches behind it, then the gate opens.
       onClick={() =>
-        setTheme(resolvedTheme === "dark" ? "light" : "dark")
+        closeGateThen(
+          () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+          { openAfter: GATE_HOLD_MS },
+        )
       }
       aria-label={labels.toggle}
       className="inline-flex size-9 items-center justify-center rounded-md text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary"

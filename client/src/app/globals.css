@@ -297,6 +297,7 @@
    StartingGateReveal.tsx). Reduced motion gets a plain cross-fade; full
    motion gets the gate panels sliding open around the logo. */
 .starting-gate {
+  view-transition-name: starting-gate;
   animation: gate-fade 1.3s linear forwards;
 }
 
@@ -379,6 +380,162 @@
   }
 }
 
+/* The gate around a page change or theme switch (see lib/starting-gate.ts):
+   it closes first, the change happens behind it, then it opens. The first
+   load keeps its own one-piece animation above. Reduced motion fades instead
+   of sliding. */
+.starting-gate[data-phase="closing"] {
+  animation: gate-cover-fade 200ms ease-out forwards;
+}
+
+.starting-gate[data-phase="covered"] {
+  animation: none;
+  opacity: 1;
+  visibility: visible;
+}
+
+.starting-gate[data-phase="opening"] {
+  animation: gate-uncover-fade 400ms ease-in-out forwards;
+}
+
+.starting-gate[data-phase] .starting-gate__logo,
+.starting-gate[data-phase] .starting-gate__panel {
+  animation: none;
+}
+
+@keyframes gate-cover-fade {
+  from {
+    opacity: 0;
+    visibility: visible;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes gate-uncover-fade {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  99.9% {
+    opacity: 0;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .starting-gate[data-phase="closing"],
+  .starting-gate[data-phase="covered"] {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .starting-gate[data-phase="opening"] {
+    animation: gate-root-open 850ms linear forwards;
+  }
+
+  .starting-gate[data-phase="closing"] .starting-gate__logo {
+    animation: gate-logo-in 400ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  }
+
+  .starting-gate[data-phase="closing"] .starting-gate__panel--left {
+    animation: gate-close-left 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  .starting-gate[data-phase="closing"] .starting-gate__panel--right {
+    animation: gate-close-right 550ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  .starting-gate[data-phase="opening"] .starting-gate__logo {
+    animation: gate-logo-out 300ms ease-in forwards;
+  }
+
+  .starting-gate[data-phase="opening"] .starting-gate__panel--left {
+    animation: gate-open-left 700ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+  }
+
+  .starting-gate[data-phase="opening"] .starting-gate__panel--right {
+    animation: gate-open-right 700ms cubic-bezier(0.65, 0, 0.35, 1) 150ms both;
+  }
+
+  @keyframes gate-root-open {
+    0%,
+    99.9% {
+      opacity: 1;
+      visibility: visible;
+    }
+    100% {
+      opacity: 1;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes gate-close-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes gate-close-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes gate-open-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes gate-open-right {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes gate-logo-in {
+    from {
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes gate-logo-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+}
+
 /* Page transition — fades/rises new page content in on every navigation
    (see src/app/[locale]/template.tsx). Reduced motion skips it entirely. */
 /* Page changes (see src/app/[locale]/template.tsx): the old page drifts up and
@@ -394,6 +551,19 @@
 
 ::view-transition-new(.page-in) {
   animation: page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+/* The starting gate is its own layer: otherwise the page's snapshot covers it
+   during a page change and its opening can't be seen until the fade ends. */
+::view-transition-group(starting-gate) {
+  animation: none;
+  z-index: 200;
+}
+::view-transition-old(starting-gate) {
+  display: none;
+}
+::view-transition-new(starting-gate) {
+  animation: none;
 }
 
 ::view-transition-group(site-header) {
@@ -430,4 +600,3 @@
     animation-delay: 0s !important;
   }
 }
-
