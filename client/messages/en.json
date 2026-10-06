@@ -600,5 +600,12 @@
     "heading": "Talk to the stable",
     "text": "Questions about the horses, racing or the stable go through the contact page.",
     "cta": "Contact the stable"
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "heading": "This page has left the paddock.",
+    "text": "The page you're looking for doesn't exist or has moved. Head back home, or pick a page below.",
+    "home": "Back to the homepage",
+    "pages": "Pages"
   }
 }
