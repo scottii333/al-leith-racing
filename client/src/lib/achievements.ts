@@ -1,0 +1,133 @@
+/**
+ * Every Al Leith Racing win confirmed in public race records, oldest first.
+ * This file holds the facts; the words for each win (race, venue, note, photo
+ * description) live in `messages/*.json` under `achievements.items.<key>`.
+ *
+ * `bigAchievement: true` puts a win in the homepage "Featured Wins". The full
+ * list is for the Achievements page.
+ */
+export type AchievementCountry = "uae" | "uk" | "france";
+
+/** Which stand-in photo the win shows until real race photos arrive. */
+export type AchievementPhoto = "racing" | "stables" | "winnersCircle";
+
+export type AchievementRecord = {
+  key: string;
+  /** Horse names are proper nouns, so they are not translated. */
+  horse: string;
+  /** "YYYY-MM-DD", or "YYYY-MM" when only the month is known. */
+  isoDate: string;
+  country: AchievementCountry;
+  /** Keys of `team.members`; empty when the trainer isn't in the Team section. */
+  trainers: readonly string[];
+  bigAchievement: boolean;
+  photo: AchievementPhoto;
+  /** Where the facts were checked. */
+  sources: readonly string[];
+};
+
+export const ACHIEVEMENTS: readonly AchievementRecord[] = [
+  {
+    key: "alLaith",
+    horse: "Al Laith",
+    isoDate: "2025-12-18",
+    country: "uae",
+    trainers: ["mehairbi"],
+    bigAchievement: true,
+    photo: "racing",
+    sources: [
+      "https://www.prnewswire.com/news-releases/under-the-patronage-of-his-highness-sheikh-mansour-bin-zayed-al-nahyan-his-excellency-sheikh-khalifa-bin-tahnoon-bin-mohammed-al-nahyan-attends-the-grand-finale-of-the-33rd-uae-president-cup-for-arabian-purebred-horses-at-abu-dha-302645619.html",
+      "https://emiratesracing.com/horses/2084930",
+    ],
+  },
+  {
+    key: "yechanceDubai",
+    horse: "Miss Yechance",
+    isoDate: "2026-01-09",
+    country: "uae",
+    trainers: ["cintra", "olascoaga"],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://www.sportinglife.com/racing/results/2026-01-09/meydan/897916/race-8-dp-world-express-handicap-turf",
+      "https://www.khaleejtimes.com/sports/horse-racing/global-trainers-show-their-strength-in-dubai-racing-carnivals-explosive-start-to-the-new-year",
+    ],
+  },
+  {
+    key: "antrim",
+    horse: "Antrim",
+    isoDate: "2026-01-16",
+    country: "uae",
+    trainers: ["burke"],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://www.sportinglife.com/racing/results/2026-01-16/meydan/899033/azizi-milan-handicap-dirt",
+      "https://emiratesracing.com/horses/h-76332",
+    ],
+  },
+  {
+    key: "vercors",
+    horse: "Vercors",
+    isoDate: "2026-03-06",
+    country: "uae",
+    trainers: ["cintra", "olascoaga"],
+    bigAchievement: true,
+    photo: "racing",
+    sources: [
+      "https://www.skysports.com/racing/results/full-result/1355782/meydan/06-03-2026/race-8-emaar-velocity-handicap-turf",
+      "https://emiratesracing.com/horses/h-73758",
+    ],
+  },
+  {
+    key: "thunder",
+    horse: "Al Leith Thunder",
+    isoDate: "2026-03-15",
+    country: "uae",
+    trainers: [],
+    bigAchievement: true,
+    photo: "stables",
+    sources: [
+      "https://myracing.com/results/915722/2026-03-15/jebel-ali/race-3-ess-maiden-cup-dirt/",
+      "https://emiratesracing.com/horses/h-75914",
+    ],
+  },
+  {
+    key: "yechanceYork",
+    horse: "Miss Yechance",
+    isoDate: "2026-08",
+    country: "uk",
+    trainers: ["burke"],
+    bigAchievement: false,
+    photo: "racing",
+    sources: [
+      "https://www.racingpost.com/bloodstock/bloodstock-news/sales-news/the-platform-can-provide-fantastic-opportunities-group-1-result-for-tattersalls-online-graduate-miss-yechance-aqWCd0e0cVnN/",
+    ],
+  },
+  {
+    key: "yechanceNewbury",
+    horse: "Miss Yechance",
+    isoDate: "2026-09-19",
+    country: "uk",
+    trainers: ["burke"],
+    bigAchievement: true,
+    photo: "winnersCircle",
+    sources: [
+      "https://www.racingpost.com/results/36/newbury/2026-09-19/926801/",
+      "https://www.racingpost.com/news/reports/shes-done-nothing-but-improve-karl-burke-shines-with-another-sprinter-as-miss-yechance-backs-up-in-newbury-group-3-aUoxO6a0bViK/",
+    ],
+  },
+  {
+    key: "yechance",
+    horse: "Miss Yechance",
+    isoDate: "2026-10-04",
+    country: "france",
+    trainers: ["burke"],
+    bigAchievement: true,
+    photo: "winnersCircle",
+    sources: [
+      "https://www.france-galop.com/en/content/prix-de-labbaye-de-longchamp-longines-miss-yechance-winning-supplementary-entry",
+      "https://www.bloodhorse.com/horse-racing/articles/294993/five-group-1s-bc-berths-featured-on-arc-undercard",
+    ],
+  },
+];
