@@ -30,10 +30,27 @@ for (const url of [
         .filter((el) => {
           const box = el.getBoundingClientRect();
           if (box.top < 0 || box.bottom > window.innerHeight) return false;
-          const top = document.elementFromPoint(
-            box.left + box.width / 2,
-            box.top + box.height / 2,
-          );
+          const x = box.left + box.width / 2;
+          const y = box.top + box.height / 2;
+          // A card cut off by a sideways-scrolling row can't be clicked there,
+          // so whatever shows through at that point isn't covering it.
+          for (let a = el.parentElement; a; a = a.parentElement) {
+            const style = getComputedStyle(a);
+            if (
+              /auto|scroll|hidden|clip/.test(style.overflowX + style.overflowY)
+            ) {
+              const clip = a.getBoundingClientRect();
+              if (
+                x < clip.left ||
+                x > clip.right ||
+                y < clip.top ||
+                y > clip.bottom
+              ) {
+                return false;
+              }
+            }
+          }
+          const top = document.elementFromPoint(x, y);
           return top !== null && !el.contains(top);
         })
         .map((el) => el.outerHTML.slice(0, 100));
