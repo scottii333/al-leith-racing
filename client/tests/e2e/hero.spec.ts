@@ -11,6 +11,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("has a single stable h1 and the first slide active", async ({ page }) => {
+  // Stop the clock so a slow load can't race the 4.5s autoplay and move past
+  // the first slide before the checks run.
+  await page.clock.install();
+  await page.goto("/en");
+  await page.clock.pauseAt(Date.now() + 1000);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Al Leith Racing · Thoroughbred Stables",
@@ -52,6 +57,11 @@ test("serves hero images as AVIF", async ({ page }) => {
 });
 
 test("defers hidden slide images until they are next up", async ({ page }) => {
+  // Stop the clock so a slow load can't race the 4.5s autoplay and move past
+  // the first slide before the checks run.
+  await page.clock.install();
+  await page.goto("/en");
+  await page.clock.pauseAt(Date.now() + 1000);
   const champion = slide(page, 3).locator("img");
   await expect(slide(page, 1).locator("img")).toHaveCount(1);
   await expect(slide(page, 2).locator("img")).toHaveCount(1);
