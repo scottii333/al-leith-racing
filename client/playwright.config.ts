@@ -10,12 +10,31 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // Every test starts as a returning visitor who has already answered the
+    // cookie banner, so it never covers anything; cookie-banner.spec.ts starts fresh.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [
+            {
+              name: "alr-cookie-consent",
+              value: JSON.stringify({ analytics: false, version: 1 }),
+            },
+          ],
+        },
+      ],
+    },
     trace: "on-first-retry",
   },
   projects: [
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+      },
       testIgnore: /\.mobile\.spec\.ts$/,
     },
     {
@@ -25,12 +44,18 @@ export default defineConfig({
     },
     {
       name: "desktop-safari",
-      use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices["Desktop Safari"],
+        viewport: { width: 1440, height: 900 },
+      },
       testMatch: /\.cross\.spec\.ts$/,
     },
     {
       name: "desktop-firefox",
-      use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } },
+      use: {
+        ...devices["Desktop Firefox"],
+        viewport: { width: 1440, height: 900 },
+      },
       testMatch: /\.cross\.spec\.ts$/,
     },
   ],

@@ -3,10 +3,10 @@ import { getTranslations } from "next-intl/server";
 
 import { INSTAGRAM_URL } from "@/lib/contact";
 import { SiteLink } from "@/components/shared/SiteLink";
+import { CookieSettingsButton } from "@/components/layout/CookieSettingsButton";
 import { HomeLink } from "@/components/layout/HomeLink";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
-
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -31,7 +31,14 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
         stroke="#fff"
         strokeWidth="1.5"
       />
-      <circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" strokeWidth="1.5" />
+      <circle
+        cx="12"
+        cy="12"
+        r="3.3"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.5"
+      />
       <circle cx="16.2" cy="7.8" r="0.9" fill="#fff" />
     </svg>
   );
@@ -73,7 +80,9 @@ export async function Footer() {
                 Al Leith Racing
               </span>
             </HomeLink>
-            <p className="max-w-xs text-sm text-navy-200">{t("footer.tagline")}</p>
+            <p className="max-w-xs text-sm text-navy-200">
+              {t("footer.tagline")}
+            </p>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
@@ -118,6 +127,12 @@ export async function Footer() {
                   </SiteLink>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton
+                  label={t("cookieBanner.settings")}
+                  className="cursor-pointer text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
+                />
+              </li>
             </ul>
           </nav>
         </div>

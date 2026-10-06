@@ -3,6 +3,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { CookieBanner } from "@/components/layout/CookieBanner";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
@@ -110,6 +111,7 @@ export default async function LocaleLayout({
             {children}
             <Footer />
             <WhatsAppButton />
+            <CookieBanner />
             <Toaster />
           </ThemeProvider>
         </NextIntlClientProvider>

@@ -355,9 +355,9 @@
   "leithJumping": {
     "eyebrow": "Introducing",
     "heading": "Leith Jumping",
-    "text": "A new name from Al Leith Racing. Its own page is on the way.",
-    "badge": "Coming soon",
-    "cta": "View Leith Jumping"
+    "text": "Discover Leith Jumping, from Al Leith Racing.",
+    "cta": "View Leith Jumping",
+    "imageAlt": "A chestnut racehorse and its jockey galloping on the turf in front of the grandstand"
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
@@ -614,5 +614,27 @@
     "text": "The page you're looking for doesn't exist or has moved. Head back home, or pick a page below.",
     "home": "Back to the homepage",
     "pages": "Pages"
+  },
+  "cookieBanner": {
+    "title": "Cookies and your privacy",
+    "text": "We only use the storage this site needs to work, like remembering your light or dark choice. Optional cookies, such as analytics, stay off unless you allow them.",
+    "policy": "Cookie policy",
+    "accept": "Accept all",
+    "essentialOnly": "Essential only",
+    "customize": "Customize",
+    "save": "Save my choices",
+    "close": "Close",
+    "essential": {
+      "title": "Essential",
+      "text": "Needed for the site to work, such as your light or dark choice.",
+      "always": "Always on"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "text": "Optional. Helps us understand how the site is used. Off unless you allow it."
+    },
+    "on": "On",
+    "off": "Off",
+    "settings": "Cookie settings"
   }
 }

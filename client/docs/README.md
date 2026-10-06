@@ -31,6 +31,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | How the site shows up correctly in Google search results | SEO & metadata | [seo-and-metadata.md](./seo-and-metadata.md) |
 | The list of pages for Google, and what search engines may visit | Sitemap and robots | [sitemap-and-robots.md](./sitemap-and-robots.md) |
 | What visitors see on an address that isn't a page | The 404 page | [not-found-page.md](./not-found-page.md) |
+| Asking visitors about cookies, and remembering the answer | The cookie banner | [cookie-banner.md](./cookie-banner.md) |
 | The Contact page and its form | Contact page | [contact-page.md](./contact-page.md) |
 | How we check the site still works before shipping changes | Testing | [testing.md](./testing.md) |
 | Settings files that aren't really "features" but keep the project running | Config files | [config-files.md](./config-files.md) |
@@ -68,6 +69,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [seo-and-metadata.md](./seo-and-metadata.md) — how the site describes itself to Google
 - [sitemap-and-robots.md](./sitemap-and-robots.md) — the page list for Google and what search engines may visit
 - [not-found-page.md](./not-found-page.md) — the custom 404 page
+- [cookie-banner.md](./cookie-banner.md) — the cookie banner and "Cookie settings"
 - [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
 - [config-files.md](./config-files.md) — behind-the-scenes settings files
