@@ -75,33 +75,59 @@
     "intro": "A season of wins across three countries — Dubai to Paris.",
     "viewAll": "View all achievements",
     "items": {
+      "alLaith": {
+        "category": "Purebred Arabian · UAE",
+        "race": "UAE Breeders' Cup for Arabian Purebreds",
+        "venue": "Abu Dhabi",
+        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen — one of 12 career wins from 25 starts, worth AED 1,637,400 in all."
+      },
+      "yechanceDubai": {
+        "category": "Handicap · UAE",
+        "race": "DP World Express Handicap",
+        "venue": "Meydan",
+        "detail": "Won at 18/1 over 1,000m on turf on the opening night of the Dubai Racing Carnival, trained by Antonio Cintra and Julio Olascoaga and ridden by Francisco Leandro Goncalves."
+      },
+      "antrim": {
+        "category": "Handicap · UAE",
+        "race": "Azizi Milan Handicap",
+        "venue": "Meydan",
+        "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke."
+      },
       "vercors": {
         "category": "Handicap · UAE",
-        "horse": "Vercors",
         "race": "Emaar Velocity Handicap",
         "venue": "Meydan",
-        "detail": "First local win, trained by Cintra & Olascoaga and ridden by Silvestre De Sousa.",
-        "date": "6 March 2026",
-        "imageAlt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+        "detail": "First local win, at 18/1 over 1,400m on turf — came from the back to lead in the final 50m. Trained by Antonio Cintra and Julio Olascoaga, ridden by Silvestre De Sousa."
       },
       "thunder": {
         "category": "Maiden Cup · UAE",
-        "horse": "Al Leith Thunder",
         "race": "ESS Maiden Cup",
         "venue": "Jebel Ali",
-        "detail": "Won by six and a half lengths in a 14-runner field, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
-        "date": "15 March 2026",
-        "imageAlt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
+        "detail": "Won on debut by six and a half lengths over 1,000m on dirt in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen."
+      },
+      "yechanceYork": {
+        "category": "Handicap · UK",
+        "race": "Sprint handicap, Ebor meeting",
+        "venue": "York",
+        "detail": "Won a valuable 5-furlong handicap at 9/1, trained by Karl Burke and ridden by Jack Nicholls."
+      },
+      "yechanceNewbury": {
+        "category": "Group 3 · UK",
+        "race": "Dubai International Airport World Trophy",
+        "venue": "Newbury",
+        "detail": "Won by a neck at 12/1 over 5 furlongs — jockey Jack Nicholls's first Group win, for trainer Karl Burke."
       },
       "yechance": {
         "category": "Group 1 · France",
-        "horse": "Miss Yechance",
         "race": "Prix de l'Abbaye de Longchamp",
         "venue": "ParisLongchamp",
-        "detail": "Group 1 victory over 5 furlongs in 55.08 on good-to-soft turf, trained by Karl Burke and ridden by Jack Nicholls.",
-        "date": "4 October 2026",
-        "imageAlt": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
+        "detail": "Won by a nose at 8/1 over 1,000m in 55.08 seconds, earning a place in the Breeders' Cup Turf Sprint — a first Group 1 for jockey Jack Nicholls, for trainer Karl Burke."
       }
+    },
+    "photos": {
+      "racing": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand",
+      "stables": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on",
+      "winnersCircle": "A jockey in navy silks stands with the winning horse as the stable team holds a silver trophy"
     }
   },
   "about": {

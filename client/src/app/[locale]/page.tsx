@@ -11,6 +11,7 @@ import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
+import { ACHIEVEMENTS, type AchievementPhoto } from "@/lib/achievements";
 import type { CountryCode } from "@/components/home/Flags";
 import champion from "../../../public/images/champ.jpg";
 import racing from "../../../public/images/racing.jpg";
@@ -92,15 +93,11 @@ const CALENDAR_ENTRIES = [
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
 
-// Oldest to newest, so the roadmap reads as a season's progress toward today.
-const ACHIEVEMENT_KEYS = ["vercors", "thunder", "yechance"] as const;
-const ACHIEVEMENTS: Record<
-  (typeof ACHIEVEMENT_KEYS)[number],
-  { country: CountryCode; isoDate: string; image: StaticImageData }
-> = {
-  vercors: { country: "uae", isoDate: "2026-03-06", image: racing },
-  thunder: { country: "uae", isoDate: "2026-03-15", image: trainer },
-  yechance: { country: "france", isoDate: "2026-10-04", image: champion },
+// Stand-in photos for each win until real race photos arrive.
+const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
+  racing,
+  stables: trainer,
+  winnersCircle: champion,
 };
 
 export default async function Home({
@@ -125,18 +122,25 @@ export default async function Home({
     namespace: "achievements",
   });
 
-  const stories: NewsStory[] = NEWS_STORIES.map(({ key, isoDate, image }) => ({
-    key,
-    isoDate,
-    image,
-    date: (["day", "month", "year"] as const)
+  // "6 March 2026" in every locale's own words; "August 2026" when only the month is known.
+  const longDate = (isoDate: string) =>
+    (isoDate.length === 7
+      ? (["month", "year"] as const)
+      : (["day", "month", "year"] as const)
+    )
       .map((part) =>
         format.dateTime(new Date(isoDate), {
           timeZone: "UTC",
           [part]: part === "month" ? "long" : "numeric",
         }),
       )
-      .join(" "),
+      .join(" ");
+
+  const stories: NewsStory[] = NEWS_STORIES.map(({ key, isoDate, image }) => ({
+    key,
+    isoDate,
+    image,
+    date: longDate(isoDate),
     category: tNews(`stories.${key}.category`),
     title: tNews(`stories.${key}.title`),
     excerpt: key === "yechance" ? tNews(`stories.${key}.excerpt`) : "",
@@ -165,19 +169,22 @@ export default async function Home({
     };
   });
 
-  const achievements = ACHIEVEMENT_KEYS.map((key) => ({
-    key,
-    country: ACHIEVEMENTS[key].country,
-    isoDate: ACHIEVEMENTS[key].isoDate,
-    image: ACHIEVEMENTS[key].image,
-    imageAlt: tAchievements(`items.${key}.imageAlt`),
-    category: tAchievements(`items.${key}.category`),
-    horse: tAchievements(`items.${key}.horse`),
-    race: tAchievements(`items.${key}.race`),
-    venue: tAchievements(`items.${key}.venue`),
-    detail: tAchievements(`items.${key}.detail`),
-    date: tAchievements(`items.${key}.date`),
-  }));
+  // Only the big wins go on the homepage, newest first; the full list is for the Achievements page.
+  const achievements = [...ACHIEVEMENTS.filter((win) => win.bigAchievement)].reverse().map(
+    ({ key, horse, isoDate, country, photo }) => ({
+      key,
+      horse,
+      isoDate,
+      country,
+      image: ACHIEVEMENT_PHOTOS[photo],
+      imageAlt: tAchievements(`photos.${photo}`),
+      category: tAchievements(`items.${key}.category`),
+      race: tAchievements(`items.${key}.race`),
+      venue: tAchievements(`items.${key}.venue`),
+      detail: tAchievements(`items.${key}.detail`),
+      date: longDate(isoDate),
+    }),
+  );
 
   const venues = {
     meydan: tCalendar("venues.meydan"),

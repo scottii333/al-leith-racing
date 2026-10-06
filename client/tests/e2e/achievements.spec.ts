@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and three win cards in date order", async ({
+test("shows the heading, intro, and the five big wins, newest first", async ({
   page,
 }) => {
   await expect(
@@ -21,10 +21,12 @@ test("shows the heading, intro, and three win cards in date order", async ({
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(3);
-  await expect(cards.nth(0)).toContainText("Vercors");
-  await expect(cards.nth(1)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(2)).toContainText("Miss Yechance");
+  await expect(cards).toHaveCount(5);
+  await expect(cards.nth(0)).toContainText("Prix de l'Abbaye de Longchamp · ParisLongchamp");
+  await expect(cards.nth(1)).toContainText("Dubai International Airport World Trophy · Newbury");
+  await expect(cards.nth(2)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(3)).toContainText("Vercors");
+  await expect(cards.nth(4)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({
@@ -40,10 +42,9 @@ test("each card shows the horse, race, venue, category, and date", async ({
     "2026-03-06",
   );
 
-  await expect(wins(page).getByText("Miss Yechance")).toBeVisible();
-  await expect(
-    wins(page).getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp"),
-  ).toBeVisible();
+  const abbaye = wins(page).getByRole("listitem").filter({ hasText: "Prix de l'Abbaye" });
+  await expect(abbaye.getByText("Miss Yechance")).toBeVisible();
+  await expect(abbaye.getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp")).toBeVisible();
   await expect(wins(page).getByText("Group 1 · France")).toBeVisible();
   await expect(
     wins(page).locator("time", { hasText: "4 October 2026" }),
@@ -107,12 +108,13 @@ test("the pinned image changes to match the win being read", async ({
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
-  await expect(section(page).getByRole("img", { name: galloping })).toBeVisible();
-  await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
-
-  await page.mouse.wheel(0, 1200);
   await expect(section(page).getByRole("img", { name: winner })).toBeVisible();
   await expect(section(page).getByRole("img", { name: galloping })).toHaveCount(0);
+
+  await section(page).getByText("Emaar Velocity Handicap · Meydan").scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 300);
+  await expect(section(page).getByRole("img", { name: galloping })).toBeVisible();
+  await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
 });
 
 test("the path between wins winds side to side instead of running straight", async ({
@@ -135,13 +137,13 @@ test("wins fade in as they scroll into view instead of all showing at once", asy
   page,
 }) => {
   await expect
-    .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
+    .poll(() => cardOpacity(page, "UAE Breeders' Cup"), { timeout: 10_000 })
     .toBe(0);
 
-  await wins(page).getByText("Miss Yechance").scrollIntoViewIfNeeded();
+  await wins(page).getByText("UAE Breeders' Cup for Arabian Purebreds · Abu Dhabi").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 600);
   await expect
-    .poll(() => cardOpacity(page, "Miss Yechance"), { timeout: 10_000 })
+    .poll(() => cardOpacity(page, "UAE Breeders' Cup"), { timeout: 10_000 })
     .toBe(1);
 });
 
@@ -167,7 +169,7 @@ test.describe("with reduced motion", () => {
 
   test("wins are shown right away without fading", async ({ page }) => {
     await page.goto("/en");
-    expect(await cardOpacity(page, "Miss Yechance")).toBe(1);
+    expect(await cardOpacity(page, "UAE Breeders' Cup")).toBe(1);
   });
 
   test("the knight indicator stays put", async ({ page }) => {
