@@ -117,6 +117,14 @@ Everything fades in as it scrolls into view (and simply appears with reduce-moti
 
 **What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/lib/race-calendar.ts` (dates, racecourse, race/trial) — the homepage and the Calendar page both update — and the translation files (names, horses, under `calendar`).
 
+## 7b. The Leith Jumping teaser
+
+**File:** `src/components/home/LeithJumping.tsx`, copy under `leithJumping` in `messages/en.json` and `ar.json`
+
+A full-width navy band between the race calendar and the news (it turns old-money white in dark mode, like the Team page's country bands). On the left: the italic "Introducing" label, "Leith Jumping" in large type, one short line ("A new name from Al Leith Racing. Its own page is on the way."), a **"View Leith Jumping"** button and a "Coming soon" tag with a softly pulsing red dot. On the right: a line illustration of a show-jumping fence — two uprights with red and plain striped poles — with a dashed arc of a jump over it, which fades up as the section appears. On phones the illustration sits under the text.
+
+The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`). **The wording is deliberately minimal** — no facts about Leith Jumping have been supplied yet, so none are stated; add them when they are.
+
 ## 8. The news section
 
 **Files:** `src/components/home/News.tsx`, `src/lib/race-days.ts`, copy under `news` in `messages/en.json` and `ar.json`
