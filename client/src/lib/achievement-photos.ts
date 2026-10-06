@@ -1,7 +1,8 @@
 import type { StaticImageData } from "next/image";
 
 import champion from "../../public/images/champ.jpg";
-import abbayeFinish from "../../public/images/miss-yechance-prix-de-labbaye.jpg";
+import abbayePresentation from "../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
+import yechanceReturn from "../../public/images/miss-yechance-prix-de-labbaye-return.jpg";
 import racing from "../../public/images/racing.jpg";
 import trainer from "../../public/images/trainer.jpg";
 import type { AchievementPhoto } from "./achievements";
@@ -11,5 +12,6 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   racing,
   stables: trainer,
   winnersCircle: champion,
-  abbayeFinish,
+  abbayePresentation,
+  yechanceReturn,
 };

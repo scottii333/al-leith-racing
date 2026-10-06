@@ -11,7 +11,12 @@ import type { RacingCountry } from "./countries";
 export type AchievementCountry = RacingCountry;
 
 /** Which photo the win shows: a real race photo where there is one, otherwise a stand-in. */
-export type AchievementPhoto = "racing" | "stables" | "winnersCircle" | "abbayeFinish";
+export type AchievementPhoto =
+  | "racing"
+  | "stables"
+  | "winnersCircle"
+  | "abbayePresentation"
+  | "yechanceReturn";
 
 export type AchievementRecord = {
   key: string;
@@ -90,9 +95,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     trainers: ["mehairbi"],
     bigAchievement: false,
     photo: "racing",
-    sources: [
-      "https://emiratesracing.com/horses/2084930",
-    ],
+    sources: ["https://emiratesracing.com/horses/2084930"],
   },
   {
     key: "yechanceDubai",
@@ -167,7 +170,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     grade: "G3",
     trainers: ["burke"],
     bigAchievement: true,
-    photo: "winnersCircle",
+    photo: "yechanceReturn",
     sources: [
       "https://www.racingpost.com/results/36/newbury/2026-09-19/926801/",
       "https://www.racingpost.com/news/reports/shes-done-nothing-but-improve-karl-burke-shines-with-another-sprinter-as-miss-yechance-backs-up-in-newbury-group-3-aUoxO6a0bViK/",
@@ -181,7 +184,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     grade: "G1",
     trainers: ["burke"],
     bigAchievement: true,
-    photo: "abbayeFinish",
+    photo: "abbayePresentation",
     sources: [
       "https://www.france-galop.com/en/content/prix-de-labbaye-de-longchamp-longines-miss-yechance-winning-supplementary-entry",
       "https://www.bloodhorse.com/horse-racing/articles/294993/five-group-1s-bc-berths-featured-on-arc-undercard",

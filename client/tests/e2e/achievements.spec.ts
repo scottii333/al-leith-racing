@@ -103,7 +103,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const galloping = /Thoroughbreds galloping/;
-  const winner = /wins the Prix de l'Abbaye/;
+  const winner = /Prix de l'Abbaye de Longchamp 2026 banner/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();

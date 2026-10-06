@@ -46,11 +46,13 @@ test("the roadmap lists all 12 wins, newest first, each with a real date", async
   expect([...dates].sort().reverse()).toEqual(dates);
 });
 
-test("the pinned photo starts on the Abbaye finish", async ({ page }) => {
+test("the pinned photo starts on the Abbaye winner's enclosure", async ({
+  page,
+}) => {
   await roadmap(page).scrollIntoViewIfNeeded();
   await expect(
     roadmap(page)
-      .getByRole("img", { name: /wins the Prix de l'Abbaye/ })
+      .getByRole("img", { name: /Prix de l'Abbaye de Longchamp 2026 banner/ })
       .first(),
   ).toBeVisible();
 });
