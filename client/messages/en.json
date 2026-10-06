@@ -563,28 +563,14 @@
     "metaTitle": "Al Leith Racing race calendar",
     "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK and France.",
     "heading": "Race calendar",
-    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK and France. Upcoming runners are added once they are declared.",
+    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK and France.",
     "marquee": "Race days",
-    "strip": {
-      "heading": "The season at a glance",
-      "intro": "One column per month, from {first} to {last}. Each mark is a win.",
-      "month": "{month} {year}: {count, plural, =0 {no wins} one {# win} other {# wins}}",
-      "countries": {
-        "uae": "UAE",
-        "uk": "United Kingdom",
-        "france": "France"
-      }
-    },
     "days": {
-      "heading": "Race days, month by month",
+      "heading": "Previous events",
       "wins": "{count, plural, one {# win} other {# wins}}",
       "won": "Won",
       "report": "Race report",
       "reportLabel": "Race report on {horse} at {venue}"
-    },
-    "upcoming": {
-      "heading": "Upcoming runs",
-      "text": "Declared runners appear here once they are confirmed for a race."
     }
   },
   "newsPage": {

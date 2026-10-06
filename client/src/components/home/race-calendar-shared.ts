@@ -1,29 +1,12 @@
-export type VenueKey = "meydan" | "jebelali" | "abudhabi" | "alain" | "sharjah";
-export type RunKind = "race" | "trial";
-
-export type CalendarEntry = {
-  key: string;
-  iso: string;
-  venue: VenueKey;
-  kind: RunKind;
-  title: string;
-  horse: string;
-};
-
-export type CalendarLabels = {
-  openInNewTab: string;
-  comingSoon: string;
-  raceCard: string;
-  race: string;
-  trial: string;
-  seasonCalendar: string;
-  previousMonth: string;
-  nextMonth: string;
-  meetings: string;
-  noRuns: string;
-  legendRace: string;
-  legendTrial: string;
-};
+// The types live with the calendar data in lib; re-exported for the components.
+export type {
+  CalendarEntry,
+  CalendarLabels,
+  ChipEntry,
+  RunKind,
+  VenueKey,
+} from "@/lib/race-calendar";
+import type { VenueKey } from "@/lib/race-calendar";
 
 export const VENUE_STYLES: Record<
   VenueKey,

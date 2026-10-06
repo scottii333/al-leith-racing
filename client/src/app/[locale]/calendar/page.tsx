@@ -6,13 +6,12 @@ import {
 } from "next-intl/server";
 
 import { RaceDayList } from "@/components/calendar/RaceDayList";
-import { SeasonStrip } from "@/components/calendar/SeasonStrip";
 import { Marquee } from "@/components/home/Marquee";
+import { RaceCalendar } from "@/components/home/RaceCalendar";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { Reveal } from "@/components/shared/Reveal";
-import { RACING_COUNTRIES } from "@/lib/countries";
-import { buildRaceDays, buildSeason } from "@/lib/race-days";
+import { getRaceCalendar } from "@/lib/race-calendar";
+import { buildRaceDays, groupByMonth } from "@/lib/race-days";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
@@ -59,34 +58,17 @@ export default async function CalendarPage({
   const tCta = await getTranslations({ locale, namespace: "contactCta" });
   const { days, format, numbers } = await pageNumbers(locale);
 
-  const season = buildSeason(days, format);
-  const monthName = (month: string, withYear = false) =>
-    format.dateTime(
-      new Date(`${month}-15T12:00:00Z`),
-      withYear
-        ? { timeZone: "UTC", month: "long", year: "numeric" }
-        : { timeZone: "UTC", month: "long" },
-    );
-  const strip = season.map((month) => ({
-    ...month,
-    ariaLabel: t("strip.month", {
-      month: monthName(month.month),
-      year: month.year,
-      count: month.days.length,
-    }),
-  }));
+  const calendar = await getRaceCalendar(locale);
 
-  // Newest month first, its days newest first — the same order as the strip read backwards.
-  const months = [...season]
-    .reverse()
-    .filter((month) => month.days.length > 0)
-    .map((month) => ({
-      month: month.month,
-      name: monthName(month.month),
-      year: month.year,
-      count: t("days.wins", { count: month.days.length }),
-      days: [...month.days].reverse(),
-    }));
+  // Newest month first, its days newest first.
+  const months = groupByMonth(days, format).map((month) => ({
+    ...month,
+    name: format.dateTime(new Date(`${month.month}-15T12:00:00Z`), {
+      timeZone: "UTC",
+      month: "long",
+    }),
+    count: t("days.wins", { count: month.days.length }),
+  }));
 
   const pageUrl = new URL(`/${locale}/calendar`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
@@ -161,17 +143,11 @@ export default async function CalendarPage({
         />
       </div>
 
-      <SeasonStrip
-        heading={t("strip.heading")}
-        intro={t("strip.intro", {
-          first: monthName(season[0].month, true),
-          last: monthName(season[season.length - 1].month, true),
-        })}
-        countries={RACING_COUNTRIES.map((code) => ({
-          code,
-          name: t(`strip.countries.${code}`),
-        }))}
-        months={strip}
+      {/* The same upcoming races as the homepage, minus its link back to this page. */}
+      <RaceCalendar
+        {...calendar}
+        cta={undefined}
+        className="pb-0 sm:pb-0 lg:pb-0"
       />
 
       <RaceDayList
@@ -182,23 +158,6 @@ export default async function CalendarPage({
           t("days.reportLabel", { horse: day.horse, venue: day.venue })
         }
       />
-
-      <Reveal className="mx-auto mt-24 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <section
-          aria-labelledby="upcoming-heading"
-          className="keep-light relative border border-accent/40 bg-beige-100/50 p-6 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-10 dark:bg-beige-100"
-        >
-          <h2
-            id="upcoming-heading"
-            className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
-          >
-            {t("upcoming.heading")}
-          </h2>
-          <p className="mt-3 max-w-xl text-base text-foreground/80">
-            {t("upcoming.text")}
-          </p>
-        </section>
-      </Reveal>
 
       <ContactCta
         heading={tCta("heading")}

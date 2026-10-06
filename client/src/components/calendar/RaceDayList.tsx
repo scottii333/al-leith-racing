@@ -14,7 +14,7 @@ export type RaceMonth = {
 };
 
 /**
- * "Race days, month by month": a racecard for each month. On a computer the
+ * "Previous events": a racecard for each month that had a win. On a computer the
  * month's name stays pinned on the left while its race days scroll past on
  * the right; a thin line draws down beside them as they come into view.
  */

@@ -28,29 +28,18 @@ test("a marquee scrolls every race day with its racecourse", async ({
   ).toHaveCount(12);
 });
 
-test("the season strip has a column per month and a mark per win", async ({
-  page,
-}) => {
-  const strip = page.locator("section").filter({
-    has: page.getByRole("heading", {
-      level: 2,
-      name: "The season at a glance",
-    }),
-  });
-  await expect(strip.locator("ol > li")).toHaveCount(16);
+test("has no season-at-a-glance strip", async ({ page }) => {
   await expect(
-    strip.getByRole("link", { name: "January 2026: 3 wins" }),
-  ).toBeVisible();
-  await expect(
-    strip.getByRole("img", { name: "February 2026: no wins" }),
-  ).toBeVisible();
-  await strip.getByRole("link", { name: "March 2026: 2 wins" }).click();
-  await expect(page).toHaveURL(/#month-2026-03$/);
+    page.getByRole("heading", { name: "The season at a glance" }),
+  ).toHaveCount(0);
 });
 
-test("race days are grouped by month, newest first, each marked Won with a report link", async ({
+test("previous events are grouped by month, newest first, each marked Won with a report link", async ({
   page,
 }) => {
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Previous events" }),
+  ).toBeVisible();
   const months = page.locator('section[id^="month-"]');
   await expect(months).toHaveCount(8);
   await expect(months.first().getByRole("heading", { level: 3 })).toHaveText(
@@ -85,12 +74,26 @@ test("a race report link opens that report on the News page", async ({
   await expect(page).toHaveURL(/\/en\/news#report-vercors$/);
 });
 
-test("says upcoming runners are added once declared, and ends with the contact block", async ({
+test("shows the homepage's upcoming races calendar, then ends with the contact block", async ({
   page,
 }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "Upcoming runs" }),
-  ).toBeAttached();
+  ).toHaveCount(0);
+  const upcoming = page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: "Upcoming races" }),
+  });
+  await expect(upcoming).toHaveCount(1);
+  const chips = upcoming.getByRole("list").first().getByRole("button");
+  await expect(chips).toHaveCount(8);
+  await expect(chips.first()).toContainText("Wed 14 Oct");
+  await expect(
+    upcoming.getByRole("button", { name: "Next month" }),
+  ).toBeVisible();
+  // No "View race calendar" link back to the page you're already on.
+  await expect(
+    upcoming.getByRole("link", { name: "View race calendar" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { level: 2, name: "Talk to the stable" }),
   ).toBeAttached();
@@ -118,6 +121,12 @@ test("works in Arabic, right to left", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "تقويم السباقات" }),
   ).toBeVisible();
   await expect(page.locator('li[id^="day-"]')).toHaveCount(12);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "الفعاليات السابقة" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "السباقات القادمة" }),
+  ).toBeVisible();
 });
 
 test.describe("with reduced motion", () => {

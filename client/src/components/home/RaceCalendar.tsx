@@ -5,17 +5,12 @@ import {
   VENUE_STYLES,
   type CalendarEntry,
   type CalendarLabels,
+  type ChipEntry,
   type VenueKey,
 } from "./race-calendar-shared";
 import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
-
-export type ChipEntry = CalendarEntry & {
-  weekday: string;
-  day: string;
-  month: string;
-};
 
 export function RaceCalendar({
   eyebrow,
@@ -26,18 +21,23 @@ export function RaceCalendar({
   entries,
   chips,
   labels,
+  className,
 }: {
   eyebrow: string;
   heading: string;
   intro: string;
-  cta: string;
+  /** The "View race calendar" button — left out on the Calendar page itself. */
+  cta?: string;
   venues: Record<VenueKey, string>;
   entries: CalendarEntry[];
   chips: ChipEntry[];
   labels: CalendarLabels;
+  className?: string;
 }) {
   return (
-    <section className="bg-background py-16 sm:py-20 lg:py-28">
+    <section
+      className={cn("bg-background py-16 sm:py-20 lg:py-28", className)}
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
@@ -49,12 +49,14 @@ export function RaceCalendar({
               {intro}
             </p>
           </div>
-          <SiteLink
-            href="/calendar"
-            className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-          >
-            {cta}
-          </SiteLink>
+          {cta && (
+            <SiteLink
+              href="/calendar"
+              className="inline-flex h-11 shrink-0 items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light dark:bg-beige-50 dark:hover:bg-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              {cta}
+            </SiteLink>
+          )}
         </Reveal>
 
         <Reveal delay={100} className="mt-10 lg:mt-12">

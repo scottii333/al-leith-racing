@@ -36,11 +36,12 @@ export type RaceDay = {
   imageAlt: string;
 };
 
-export type SeasonMonth = {
+export type RaceDayMonth = {
+  /** "YYYY-MM" */
   month: string;
-  /** "Oct" */
-  label: string;
+  /** "2026" */
   year: string;
+  /** That month's race days, newest first. */
   days: RaceDay[];
 };
 
@@ -84,28 +85,28 @@ export function buildRaceDays(
   });
 }
 
-/** Every month from the first win to the latest, oldest first, with that month's race days. */
-export function buildSeason(days: RaceDay[], format: Formatter): SeasonMonth[] {
-  if (days.length === 0) return [];
-  const months = days.map((day) => day.month).sort();
-  const [firstYear, firstMonth] = months[0].split("-").map(Number);
-  const [lastYear, lastMonth] = months[months.length - 1]
-    .split("-")
-    .map(Number);
-  const season: SeasonMonth[] = [];
-  for (
-    let y = firstYear, m = firstMonth;
-    y < lastYear || (y === lastYear && m <= lastMonth);
-    m === 12 ? ((m = 1), y++) : m++
-  ) {
-    const month = `${y}-${String(m).padStart(2, "0")}`;
-    const date = new Date(Date.UTC(y, m - 1, 15));
-    season.push({
-      month,
-      label: format.dateTime(date, { timeZone: "UTC", month: "short" }),
-      year: format.dateTime(date, { timeZone: "UTC", year: "numeric" }),
-      days: days.filter((day) => day.month === month).reverse(),
-    });
+/** The race days grouped by month, newest month first; months without a win are left out. */
+export function groupByMonth(
+  days: RaceDay[],
+  format: Formatter,
+): RaceDayMonth[] {
+  const months: RaceDayMonth[] = [];
+  for (const day of [...days].sort((a, b) =>
+    b.isoDate.localeCompare(a.isoDate),
+  )) {
+    const last = months[months.length - 1];
+    if (last?.month === day.month) {
+      last.days.push(day);
+    } else {
+      months.push({
+        month: day.month,
+        year: format.dateTime(new Date(`${day.month}-15T12:00:00Z`), {
+          timeZone: "UTC",
+          year: "numeric",
+        }),
+        days: [day],
+      });
+    }
   }
-  return season;
+  return months;
 }
