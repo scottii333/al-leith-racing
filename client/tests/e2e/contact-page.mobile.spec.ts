@@ -19,7 +19,7 @@ test("the contact page fits the phone and the country list stays on screen", asy
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test("after sending on a phone the thank-you is scrolled into view", async ({
+test("after sending on a phone the page glides to the very top of Contact Us", async ({
   page,
 }) => {
   await page.goto("/en/contact");
@@ -37,14 +37,13 @@ test("after sending on a phone the thank-you is scrolled into view", async ({
   // Sending from the bottom of a long form.
   const send = f.getByRole("button", { name: "Send your message" });
   await send.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   await send.click();
 
-  const thanks = f.getByText("Thank you — message received");
-  await expect(thanks).toBeVisible();
+  await expect(f.getByText("Thank you — message received")).toBeAttached();
+  // All the way up (the top of the page), reached by scrolling, not jumping.
   await expect
-    .poll(async () => {
-      const box = (await thanks.boundingBox())!;
-      return box.y >= 60 && box.y + box.height <= page.viewportSize()!.height;
-    })
-    .toBe(true);
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
+    .toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
 });
