@@ -121,11 +121,17 @@ Everything fades in as it scrolls into view (and simply appears with reduce-moti
 
 **File:** `src/components/home/LeithJumping.tsx`, copy under `leithJumping` in `messages/en.json` and `ar.json`
 
-A full-width band right **below the Team section** ("Meet the team") and above the race calendar, in the same navy as the footer (in light and dark mode alike). On the left: the italic "Introducing" label, "Leith Jumping" in large type, one short line ("Discover Leith Jumping, from Al Leith Racing.") and a **"View Leith Jumping"** button with an arrow. On the right: a photo that runs all the way to the edge of the screen, with a thin inner frame, a soft dark fade and the name in small capitals in the corner; it settles in slowly as it scrolls into view. On phones the photo sits under the text. In Arabic the layout mirrors (photo on the left).
+A full-width band right **below the Team section** ("Meet the team") and above the race calendar, in the same navy as the footer (in light and dark mode alike).
+
+**How it behaves:** when the section reaches the screen it **pins**: the left column — the italic "Introducing" label, "Leith Jumping" in large type, a short introduction, a **"View Leith Jumping"** button and a "01 / 03" counter with three little progress bars — stays exactly where it is, while you keep scrolling. The right column shows **three photos that change one after another, sliding sideways** (like a horizontal strip) as you scroll: each photo rests for a moment, then glides across to the next, and the counter and bars follow. After the third photo the page carries on down as normal. On a phone the text stays pinned on top and the photos change below it.
+
+**Smoothness:** the strip eases after your scroll rather than snapping to it, with timing that is the same on a 60 Hz phone and a 120 Hz screen; the photos are loaded a little before the section arrives, so none pops in while sliding. Screen readers are told "Photo 2 of 3" as it changes.
+
+**With "reduce motion" on:** nothing is pinned or animated. It is a normal section and the three photos are a row the visitor can swipe or scroll sideways.
 
 The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`).
 
-**Placeholder photo:** no Leith Jumping photo has been supplied, so the section uses an existing race photo (`public/images/hero2.jpg`, a chestnut racehorse and its jockey galloping). Replace the import at the top of `src/app/[locale]/page.tsx` and the description under `leithJumping.imageAlt` with the real photo when it arrives. The wording is deliberately minimal — no facts about Leith Jumping have been supplied, so none are stated.
+**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/hero2.jpg`, `hero3.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). The introduction text is also **placeholder wording** — no facts about Leith Jumping have been supplied, so it states none beyond the name; replace it (`leithJumping.text`) with the real description.
 
 ## 8. The news section
 
