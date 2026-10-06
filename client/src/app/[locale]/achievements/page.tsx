@@ -6,6 +6,7 @@ import {
 } from "next-intl/server";
 
 import { AchievementsRoadmap } from "@/components/home/AchievementsRoadmap";
+import { Marquee } from "@/components/home/Marquee";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
@@ -64,6 +65,9 @@ export default async function AchievementsPage({
     image: ACHIEVEMENT_PHOTOS[win.photo],
     imageAlt: tWins(`photos.${win.photo}`),
   }));
+
+  // Each race won, once, newest first.
+  const raceNames = [...new Set(wins.map((win) => win.race))];
 
   const pageUrl = new URL(`/${locale}/achievements`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
@@ -128,6 +132,9 @@ export default async function AchievementsPage({
         }}
       />
       <PageHeader heading={t("heading")} lead={t("lead", numbers)} />
+      <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
+        <Marquee label={t("marquee")} items={raceNames} compact />
+      </div>
       <section
         aria-label={t("roadmap.heading")}
         className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:mt-24 lg:px-8"

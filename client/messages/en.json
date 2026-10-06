@@ -574,6 +574,7 @@
     "metaDescription": "{wins} wins confirmed in official race results since July 2025 — {uae} in the UAE, {uk} in the UK and {france} in France — including the Group 1 Prix de l'Abbaye de Longchamp.",
     "heading": "Achievements",
     "lead": "{wins} wins confirmed in official race results since July 2025: {uae} in the UAE, {uk} in the UK and {france} in France. Each is a race Al Leith Racing owned the winner of on the day.",
+    "marquee": "Races won",
     "roadmap": {
       "heading": "Every win, race by race",
       "intro": "All {wins} wins, newest first. Scroll to follow the knight along the season."

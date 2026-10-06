@@ -55,6 +55,16 @@ test("the country being read stays pinned beside the details and changes as you 
   expect(heading!.y).toBeGreaterThanOrEqual(0);
 });
 
+test("a marquee scrolls the racecourses the stable competes at", async ({
+  page,
+}) => {
+  const marquee = page.getByRole("region", { name: "Where we compete" });
+  await expect(marquee.getByText("MEYDAN (UAE)").first()).toBeVisible();
+  await expect(
+    marquee.getByText("PARISLONGCHAMP (FRANCE)").first(),
+  ).toBeAttached();
+});
+
 test("signposts lead to the Team and Achievements pages", async ({ page }) => {
   await page.getByRole("link", { name: "Meet the team" }).click();
   await expect(page).toHaveURL(/\/en\/team$/);

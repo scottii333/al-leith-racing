@@ -29,6 +29,21 @@ test("has one h1 and a lead with the wins per country", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("a marquee scrolls the name of every race won, each once", async ({
+  page,
+}) => {
+  const marquee = page.getByRole("region", { name: "Races won" });
+  // The first copy of the list is read out; the repeats are hidden.
+  const names = marquee.locator("ul").first().locator("li:not([aria-hidden])");
+  await expect(names).toHaveCount(12);
+  await expect(
+    marquee.getByText("Prix de l'Abbaye de Longchamp").first(),
+  ).toBeVisible();
+  await expect(
+    marquee.getByText("EBF Restricted Novice Stakes").first(),
+  ).toBeAttached();
+});
+
 test("the roadmap lists all 12 wins, newest first, each with a real date", async ({
   page,
 }) => {

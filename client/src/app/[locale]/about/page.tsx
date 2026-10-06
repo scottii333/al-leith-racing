@@ -8,6 +8,7 @@ import {
 import { AboutCountries } from "@/components/about/AboutCountries";
 import { AboutExplore } from "@/components/about/AboutExplore";
 import { AboutIntro } from "@/components/about/AboutIntro";
+import { Marquee } from "@/components/home/Marquee";
 import { Reveal } from "@/components/shared/Reveal";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { INSTAGRAM_URL } from "@/lib/contact";
@@ -52,6 +53,7 @@ export default async function AboutPage({
   });
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
   const tCount = await getTranslations({ locale, namespace: "teamPage" });
+  const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const format = await getFormatter({ locale });
   const list = (items: string[]) => format.list(items, { type: "conjunction" });
 
@@ -142,6 +144,14 @@ export default async function AboutPage({
         }}
         image={champion}
       />
+
+      <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
+        <Marquee
+          label={tMarquee("label")}
+          items={tMarquee.raw("items") as string[]}
+          compact
+        />
+      </div>
 
       <AboutCountries
         heading={t("countries.heading")}
