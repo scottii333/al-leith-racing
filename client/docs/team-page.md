@@ -3,23 +3,30 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/team` and `/ar/team`
-**Files:** `src/app/[locale]/team/page.tsx`, `src/components/team/TeamStables.tsx`, `src/lib/team.ts` (who is on the team, in what order, and their portraits), words in the translation files under `teamPage` (page text) and `team.members` (each person's name, role, note and photo description)
+**Files:** `src/app/[locale]/team/page.tsx` (title, marquee), `src/components/team/TeamStage.tsx` (the pinned navigation and portrait, and the list of stables), `src/lib/team.ts` (who is on the team, in what order, and their portraits), words in the translation files under `teamPage` (page text) and `team.members` (each person's name, role, note and photo description)
 
 ## What it is
 
-The team, country by country (UAE, United Kingdom, France). Under each country, every stable gets one row:
+The team, laid out like a racing magazine's "stage": one clear focus at a time, easy to move around. It follows the site's light and dark themes.
 
-- **Left — the trainer:** portrait, full name, role (for example "Trainer · UAE") and a one-line note. A stable run by two people (Antonio Cintra and Julio Olascoaga) shows both, one under the other. Someone without a photo yet (Ahmed Al Mehairbi) shows their initials and "Photo coming soon".
-- **Right — the horses:** the number of horses, then every horse that stable trains for Al Leith Racing, with the country letters the owner wrote next to it (for example IRE, USA). On wider screens the list runs in two columns.
+1. **Introduction** — a very large title and one sentence: how many people and stables, in which countries, and that each stable's horses are listed under it.
+2. **A marquee** of every horse's name, gliding sideways between thin lines (it stands still with "reduce motion" on).
+3. **The stage** — two columns on a computer:
+   - **Left, pinned while you scroll, in a card of the same style:** the country navigation (compact rows) (UAE, United Kingdom, France, each with its number of stables and horses — the country you're reading is marked with a red line; click one to jump to it), and under it a square portrait of the stable you're reading, about 340 px wide — big enough to see clearly, small enough that the photos stay sharp. It fades to the next stable as you scroll, with the name and a counter ("02 of 14") under it.
+   - **Right:** every stable as a card in the Contact page's card style (a thin burgundy border with a finer line just inside it) — **navy in light mode, and old-money white in dark mode**, so the cards always stand out from the page. The cards sit under a navy band for each country with its flag and numbers. Each card shows the role as a small badge (for example "Trainer · UAE"), the trainer's name in large type and the one-line note, then **a table of the stable's horses** with a heading row — No., Horse, Bred in (the country letters the owner wrote next to each name, for example IRE, USA). Like the homepage's Featured Wins, a card stays hidden until it is well into the screen, then rises and fades in, its frame settling from slightly smaller and its text a beat later. The card in the middle of the screen gets a solid burgundy border.
+4. **Talk to the stable** — the closing block every inner page ends with: one line and a button to the Contact page.
+5. **On phones:** the country buttons stay pinned just under the menu bar as you scroll, and each person is shown in two columns — their photo on the left (about 40% of the width), and their name, role and note on the right — with the stable's horses underneath.
 
-The horses come from the owner's list ([horses-data.md](./horses-data.md)); the notes and roles are the same ones the homepage team row uses.
+A stable run by two people (Antonio Cintra and Julio Olascoaga) shows both photos side by side and both names, above one list of horses. Someone without a photo yet (Ahmed Al Mehairbi) shows their initials and "Photo coming soon".
 
-Each person has their own spot on the page (`/en/team#watson`, `/en/team#cintra`, …). Clicking a name in the homepage's team row opens the Team page at that person.
+The horses come from the owner's list ([horses-data.md](./horses-data.md)); the notes and roles are the same ones the homepage team row uses. Each person has their own spot on the page (`/en/team#watson`, `/en/team#cintra`, …); clicking a name in the homepage's team row opens the Team page at that person.
+
+**Photo size:** the portraits are kept small on purpose — some original photos are only about 280 px wide (Doug Watson's, Julio Olascoaga's), and showing them larger makes them blurry. A larger copy of the same photo can replace the file in `public/member/` with the same name.
 
 ## For search engines and AI answers
 
-The page has its own title and description and lists every person in structured data with their name, role, note and photo, as working for Al Leith Racing, plus a breadcrumb trail (Home → Team).
+The page has its own title and description and lists every person in structured data with their name, role, note and photo, as working for Al Leith Racing.
 
 ## Tests
 
-`tests/e2e/team-page.spec.ts` checks the single main heading, the three countries in order, that each trainer shows their role and note above their horses (Karl Burke's four, the shared Cintra & Olascoaga list of 15), all 55 horses and 14 portraits, that a link to a person lands on them, the structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.
+`tests/e2e/team-page.spec.ts` checks the single main heading, the three countries in order, each trainer's role and note above their horses (Karl Burke's four, the shared Cintra & Olascoaga list of 15), all 55 horses and 14 portraits, the pinned country navigation (marks the country, jumps on click), that the pinned portrait stays a moderate size and follows the stable being read, the horse table's heading row, that cards fade in (and appear at once with reduced motion), the horse-name marquee, a link to a person, the closing contact block, the structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen and that the country bar stays pinned on a phone.

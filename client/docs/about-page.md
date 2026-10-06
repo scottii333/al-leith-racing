@@ -11,10 +11,10 @@ A short, direct "About us" page. Everything on it is a checked fact; nothing is 
 
 From top to bottom:
 
-1. **Introduction** — a small "Home / About" trail, the page title, a two-sentence description of the stable (Libyan-owned; races as "Al Leith Racing" in the UAE and "Al Leith Racing Club" in Europe; how many horses and stables), and the racing manager's quote after the Prix de l'Abbaye, with his full name. Below it, a wide photo with the same thin red offset frame used on the homepage.
-2. **Racing in three countries** — the UAE, the UK and France side by side (stacked on phones). Each shows how many horses and stables are there and how many wins came from there, then the trainers' full names and the racecourses where the stable has won.
+1. **Introduction** — the page title, a two-sentence description of the stable (Libyan-owned; races as "Al Leith Racing" in the UAE and "Al Leith Racing Club" in Europe; how many horses and stables), and the racing manager's quote after the Prix de l'Abbaye, with his full name. Below it, a wide photo with the same thin red offset frame used on the homepage.
+2. **Racing in three countries** — two columns. On the left, the heading and a pinned panel that stays in place while you scroll: the country you're reading (large flag and name) and its numbers — horses, stables, wins — which count up from 0. On the right, one block per country scrolls past: the trainers' full names, the racecourses where the stable has won, and each stable with its number of horses. A thin red line beside the block you're reading marks it, and the pinned panel fades to the next country as you reach it. On phones it's one column, with the numbers inside each country.
 3. **More about the stable** — two plain signposts: "Meet the team" (Team page) and "See every win" (Achievements page).
-4. **Talk to the stable** — one line and a button to the Contact page.
+4. **Talk to the stable** — the closing block every inner page ends with (shared with the Team and Achievements pages): one line and a button to the Contact page.
 
 ## Where the numbers come from
 
@@ -24,12 +24,12 @@ None of the numbers are typed in. They are counted from the saved lists, so they
 
 - In Arabic the page runs right to left, the brand name stays "Al Leith Racing", lists use the Arabic comma and "و" ("and"), and horse and race names keep their original spelling.
 - Lists of names ("A, B, and C") are joined by the browser's own rules for each language.
-- There is no extra animation on this page — only the normal page fade when you arrive.
+- Motion: the pinned country panel fades between countries and its numbers count up; the signposts and the contact block fade in softly as they scroll into view. With "reduce motion" turned on, everything simply appears and the numbers show their final values.
 
 ## For search engines and AI answers
 
-The page has its own title and description (with the live numbers in it) and describes itself in structured data as an "About page" about a sports organization called Al Leith Racing (also known as Al Leith Racing Club), with a breadcrumb trail (Home → About). See [seo-and-metadata.md](./seo-and-metadata.md).
+The page has its own title and description (with the live numbers in it) and describes itself in structured data as an "About page" about a sports organization called Al Leith Racing (also known as Al Leith Racing Club). See [seo-and-metadata.md](./seo-and-metadata.md).
 
 ## Tests
 
-`tests/e2e/about-page.spec.ts` checks the single main heading, the facts and the quote, the breadcrumb, each country's numbers, the signposts to Team and Achievements, the contact button, the search-engine description and structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen in both languages.
+`tests/e2e/about-page.spec.ts` checks the single main heading, the facts and the quote, each country's numbers, the signposts to Team and Achievements, the contact button, the search-engine description and structured data, and the Arabic version. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen in both languages.

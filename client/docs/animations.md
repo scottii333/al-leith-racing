@@ -13,7 +13,10 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 | About-section fade-in (`src/components/shared/Reveal.tsx`) | The homepage About section ([homepage.md](./homepage.md)) | Each block fades and rises into place the first time it scrolls into view |
 | Number count-up (`src/components/shared/CountUp.tsx`) | The About section's four numbers ([homepage.md](./homepage.md)) | Counts from 0 up to the final number when it scrolls into view |
 | `whatsapp-pulse` | The floating WhatsApp button ([shared-pieces.md](./shared-pieces.md)) | Two soft green rings swell out from the button and fade, one after the other, like a heartbeat — a gentle "tap me" nudge |
-| Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap ([homepage.md](./homepage.md)) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list |
+| Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap on the homepage and the [Achievements page](./achievements-page.md) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list, turning it to face the way the path is heading and leaning it into each bend |
+| Pinned country panel (`src/components/about/AboutCountries.tsx`) | The [About page](./about-page.md) | While the countries scroll past on the right, the panel on the left fades to the country being read and its numbers count up |
+| Team stage (`src/components/team/TeamStage.tsx`) | The [Team page](./team-page.md) | Each stable card waits until it is well into the screen, then rises and fades in like the Featured Wins cards (frame settling from slightly smaller, text a beat later); the pinned portrait fades to the stable being read, the country being read is marked in the navigation, and the card in the middle of the screen gets a solid border |
+| Soft fade-in on scroll (`src/components/shared/Reveal.tsx`) | Homepage sections, the About page's signposts and contact block | Each block fades and rises slightly the first time it scrolls into view |
 | Confetti burst (`src/lib/animations/celebrate.ts`, the `canvas-confetti` library) | The contact form ([contact-page.md](./contact-page.md)) | A quick shower of navy, olive, burgundy and sand confetti from both sides of the screen right after a message is accepted |
 | Page hand-over (`page-in` / `page-out`, via the browser's View Transitions) | Every page change ([page-loading-and-transitions.md](./page-loading-and-transitions.md)) | The old page drifts up and fades out while the new one rises and fades in; the header stays still |
 
@@ -24,7 +27,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The hero slideshow stops auto-advancing (but still shows a photo)
 - The scrolling marquee (and the partners strip) stops scrolling and sits still
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
-- The achievements knight marker stops travelling along the path and sits still at the start of it, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
+- The achievements knight marker stops travelling along the path and sits still at the start of it (on the homepage and the Achievements page), the About page's pinned country panel switches without fading and shows its numbers straight away, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - The About section appears immediately instead of fading in, and its numbers show their final values with no counting
 - The WhatsApp button's pulsing rings are removed (the button itself stays)
 - Page changes swap instantly instead of fading

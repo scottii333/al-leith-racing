@@ -58,11 +58,11 @@ The link used for the logo in the header and the footer. On any other page it ta
 
 The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once. A link to a spot on a page (like `/team#watson`) counts as live when the page itself is.
 
-## Breadcrumb and page header
+## Page header
 
-**Files:** `src/components/shared/Breadcrumb.tsx`, `src/components/shared/PageHeader.tsx`
+**File:** `src/components/shared/PageHeader.tsx`
 
-The small "Home / This page" trail at the top of the About, Team and Achievements pages, and the block under it with the page's one main heading and a short factual lead (Team and Achievements use the whole header; About has its own introduction with the quote).
+The block at the top of the Achievements page with the page's one main heading and a short factual lead (the About page has its own introduction with the quote, and the Team page its own title block). The inner pages don't show a "Home / …" breadcrumb trail — the header menu and the logo already lead back home.
 
 ## Search dialog
 
@@ -81,3 +81,12 @@ The "Chat on WhatsApp?" confirmation pop-up, now shared: the floating green butt
 **File:** `src/components/contact/ContactChannels.tsx`
 
 The WhatsApp and Instagram cards, used both in the homepage Contact section and on the Contact page so they always match.
+
+## "Talk to the stable"
+
+**File:** `src/components/shared/ContactCta.tsx` (words in the translation files under `contactCta`)
+
+The closing block at the bottom of the About, Team and Achievements pages: a "Talk to the stable" heading, one line ("Questions about the horses, racing or the stable go through the contact page.") and a "Contact the stable" button that opens the Contact page. It fades in softly when it scrolls into view. Every new inner page should end with it.
+
+`src/components/shared/Reveal.tsx` (the soft fade-in) takes an optional `margin` saying how far into the screen a block must come before it appears; the Team page's cards use a later point so they appear the way the Featured Wins cards do.
+
