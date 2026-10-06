@@ -16,6 +16,8 @@ The originals were straight from the camera/generator at 2.3–3.6 MB each (24 M
 
 The site logo (`public/leith-logo.png`) is never shown wider than 96 px, so the file is 384 px wide (enough for very sharp phone screens) and about 20 KB instead of 177 KB.
 
+**Trainer photos** (`public/member/`) are the exception: they are small portraits, already cropped to the Team card's shape and saved at about 15–45 KB each, so there is nothing more to shrink. Don't enlarge a small photo — the extra size adds weight but no sharpness.
+
 ## Which photo loads first
 
 - The **first hero photo** is the biggest thing on screen when the homepage opens, so the browser is told to fetch it first ("high priority") and straight away.
