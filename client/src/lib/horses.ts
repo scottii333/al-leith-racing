@@ -1,6 +1,7 @@
 /**
  * Al Leith Racing's horses, grouped by the trainer who has them. Saved from the
- * owner's own lists (UAE and Europe) — nothing on the site reads this yet.
+ * owner's own lists (UAE, and Europe — the France Galop trainer & horses list)
+ * — nothing on the site reads this yet.
  *
  * `trainers` are keys of `team.members` in `messages/*.json` (a horse shared by
  * two trainers lists both). Horse names are proper nouns, so they are not
@@ -113,6 +114,15 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
       { name: "Ghood" },
       { name: "N. Au Dessus" },
       { name: "N. Bambagia" },
+    ],
+  },
+  {
+    trainers: ["declerck"],
+    horses: [
+      { name: "Gelios" },
+      { name: "Irada" },
+      { name: "Samaya" },
+      { name: "Shelly" },
     ],
   },
   {
