@@ -31,7 +31,7 @@ Al Laith's write-up also mentions his whole career: 12 wins from 25 starts and A
 
 ## How each win is written
 
-- **In the data file:** a short name (`key`), the horse, the date, the country, the trainers (using the Team section's short names, when they're on the team), the `bigAchievement` switch, which stand-in photo to use, and the source links. When only the month is known (the York win), the date is just year and month.
+- **In the data file:** a short name (`key`), the horse, the date, the country, the Group level when it was a Group race (`grade`, used to count Group 1 wins in the About section), the trainers (using the Team section's short names, when they're on the team), the `bigAchievement` switch, which stand-in photo to use, and the source links. When only the month is known (the York win), the date is just year and month.
 - **In the translation files:** the category ("Group 1 · France"), the race, the venue and a one-line note, in English and Arabic. The photo descriptions are listed once per photo under `achievements.photos`.
 
 ## Left out on purpose
