@@ -12,6 +12,7 @@ Every time a visitor moves to another page (for example Home → Contact Us, or 
 
 It uses the browser's built-in "View Transitions" feature (through React's `<ViewTransition>`), so there's no extra animation library to download. `template.tsx` is a Next.js file that is re-created on every page change, which is what lets the browser see "old page out, new page in". Every page, including ones built later, gets this automatically.
 
+- **Every page change:** the page cross-fade described here happens underneath the starting-gate curtain, which also plays on each page change (see [loading-screen.md](./loading-screen.md)).
 - **First visit:** nothing animates. The starting-gate curtain already covers the screen, and fading the page would only delay the hero photo (see [images-and-speed.md](./images-and-speed.md)).
 - **Reduce motion:** pages swap instantly, with no movement.
 - **Older browsers** without View Transitions simply swap pages instantly; nothing breaks.

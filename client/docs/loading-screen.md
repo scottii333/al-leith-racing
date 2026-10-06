@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **File:** `src/components/layout/StartingGateReveal.tsx`
-**Shown:** once per visit (the first time someone opens the site in a browser tab/session), on every page
+**Shown:** on the first visit, and again every time someone moves to another page (see "It plays on every page change" below)
 
 This is the brief brand animation that plays the very first time a visitor loads the site. It's designed to feel like a horse-racing starting gate:
 
@@ -12,9 +12,9 @@ This is the brief brand animation that plays the very first time a visitor loads
 3. The two panels then slide apart — left panel to the left, right panel to the right — like starting-gate doors opening, revealing the actual page underneath
 4. The whole thing is done in about 1.3 seconds total, then disappears completely
 
-## Why it only shows once
+## Refreshing doesn't replay it
 
-The browser remembers (for that tab, until it's closed) that the visitor already saw it, using a small note saved in the browser called `sessionStorage`. So if someone navigates around the site or refreshes the page, they won't see the animation play again and again — only on that very first load.
+The browser remembers (for that tab, until it's closed) that the visitor already saw it, using a small note saved in the browser called `sessionStorage`. So refreshing the page, or opening it again, doesn't play the animation again — only the first load of the visit does. Moving between pages is different, see below.
 
 ## It never gets in the way
 
@@ -27,6 +27,12 @@ Some visitors turn on a device setting to reduce animations (often for motion se
 ## How it was built
 
 This doesn't use any animation library — it's done with plain CSS (the site's existing styling language), which keeps it fast and avoids adding extra code the visitor's browser has to download. The actual animation recipe lives in `src/app/globals.css` (see [animations.md](./animations.md) and [design-system.md](./design-system.md)).
+
+## It plays on every page change
+
+**File:** `src/components/layout/GateOnNavigation.tsx`
+
+Every time a visitor moves to another page — a menu or footer link, a button, a search result, or the browser's back button — the gate closes and opens again over the new page, so each page arrives with the same horse-entrance moment. It closes in the same instant the new page appears, and the page underneath is already clickable (the gate never blocks clicks). Jumping to a spot on the page you're already on (like a "Race report" link going to a report further down the same page) does not replay it. The "reduce motion" fade applies here too.
 
 ## It also plays when switching language
 
