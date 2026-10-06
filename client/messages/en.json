@@ -140,85 +140,85 @@
   "team": {
     "eyebrow": "The people behind the horses",
     "heading": "Meet the team",
-    "intro": "Trainers across the UAE and England who bring each horse along, one step at a time.",
+    "intro": "The trainers and horse people across the UAE, the UK and France who bring each horse along, one step at a time.",
     "cta": "View the team",
     "photoSoon": "Photo coming soon",
     "members": {
       "burke": {
         "name": "Karl Burke",
-        "role": "Trainer · England",
-        "bio": "Trained Miss Yechance to a Group 1 win at ParisLongchamp.",
+        "role": "Trainer · UK",
+        "bio": "Trains Al Leith Racing Club's Miss Yechance, winner of the G1 Prix de l'Abbaye de Longchamp and the G3 World Trophy at Newbury in 2026.",
         "alt": "Karl Burke in a flat cap and dark coat, holding a racecard in the rain"
       },
       "cintra": {
         "name": "Antonio Cintra",
         "role": "Trainer · UAE",
-        "bio": "Co-trained Vercors to the Emaar Velocity Handicap win at Meydan.",
+        "bio": "Co-trains Al Leith Racing horses in the UAE with Julio Olascoaga, including Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026.",
         "alt": "Antonio Cintra in a green cap and navy jacket, smiling in front of a racecourse grandstand"
       },
       "olascoaga": {
         "name": "Julio Olascoaga",
         "role": "Trainer · UAE",
-        "bio": "Co-trained Vercors to the Emaar Velocity Handicap win at Meydan.",
+        "bio": "Co-trains Al Leith Racing horses in the UAE with Antonio Cintra, including Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026.",
         "alt": "Julio Olascoaga in glasses and a navy cap, wearing a green polo and speaking into a microphone at the races"
       },
       "watson": {
         "name": "Doug Watson",
         "role": "Trainer · UAE",
-        "bio": "Trains ten Al Leith Racing horses in the UAE.",
+        "bio": "Trains multiple Al Leith Racing horses in the UAE, including Al Leith Glory, Al Leith Spirit, Al Leith Storm, Al Leith Tornado and Al Leith Wonder.",
         "alt": "Doug Watson in a navy jacket and light blue shirt, smiling as he holds a silver trophy"
       },
       "harmash": {
-        "name": "Ahmad bin Harmash",
+        "name": "Ahmad Bin Harmash",
         "role": "Trainer · UAE",
-        "bio": "Trains three Al Leith Racing horses in the UAE.",
-        "alt": "Ahmad bin Harmash in a white ghutra and beige kandura at the racecourse"
+        "bio": "Trains Al Leith Racing horses in the UAE at Al Aasfa Racing Stables, including Alpine Trail (FR) and Pacifica Pier (IRE).",
+        "alt": "Ahmad Bin Harmash in a white ghutra and beige kandura at the racecourse"
       },
       "hadhrami": {
         "name": "Ibrahim Al Hadhrami",
         "role": "Trainer · UAE",
-        "bio": "Trains Al Mohandis for Al Leith Racing in the UAE.",
+        "bio": "Trains Al Mohandis (FR) for Al Leith Racing in the UAE.",
         "alt": "Ibrahim Al Hadhrami in a white dishdasha and patterned turban, arms folded on the racecourse at night"
       },
       "mehairbi": {
         "name": "Ahmed Al Mehairbi",
         "role": "Trainer · UAE",
-        "bio": "Specialises in Purebred Arabian racing; Kerless Del Roc finished second in the 2022 G1 Dubai Kahayla Classic."
+        "bio": "Trains Al Leith Racing's Purebred Arabian Al Laith (AE), winner of the AED 500,000 UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi Turf Club in December 2025."
       },
       "watrigant": {
         "name": "Damien de Watrigant",
         "role": "Trainer · France",
-        "bio": "Trains two Al Leith Racing horses in France.",
+        "bio": "Trains Al Leith Racing horses in France from his private training centre in the Landes, including Qashmir Pol and Sabbat Moon Pol.",
         "alt": "Damien de Watrigant in a brown fedora and navy suit in front of a Chantilly racecourse sign"
       },
       "monfort": {
         "name": "François Monfort",
         "role": "Trainer · France",
-        "bio": "Trains two Al Leith Racing horses in France.",
+        "bio": "Trains Al Leith Racing horses in France, including Renad (GB) and Saif Al Leith (IRE).",
         "alt": "François Monfort in a blue striped shirt and red tie, photographed outdoors"
       },
       "reynier": {
         "name": "Jérôme Reynier",
         "role": "Trainer · France",
-        "bio": "Trains three Al Leith Racing horses in France.",
+        "bio": "Trains Al Leith Racing horses in France, including Laith, Al Rateel (USA) and Karama Al Leith (USA).",
         "alt": "Jérôme Reynier in a navy branded jacket in front of a white picket fence"
       },
       "fourcy": {
         "name": "Thomas Fourcy",
         "role": "Trainer · France",
-        "bio": "Trains three Al Leith Racing horses in France.",
+        "bio": "A Purebred Arabian specialist who trains Al Leith Racing horses in France, including Gazelle Pol, Glossy Gwen Pol and Shareef Pol.",
         "alt": "Thomas Fourcy in a dark suit and a pink patterned tie"
       },
       "demeaulte": {
         "name": "Xavier Thomas-Demeaulte",
         "role": "Trainer · France",
-        "bio": "Trains three Al Leith Racing horses in France.",
+        "bio": "A Purebred Arabian specialist based in Mont-de-Marsan who trains Al Leith Racing horses in France, including Nabucco Al Maury, Ska de l'Aigle and Spareo.",
         "alt": "Xavier Thomas-Demeaulte in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
       },
       "bietolini": {
         "name": "Gianluca Bietolini",
         "role": "Trainer · France",
-        "bio": "Trains three Al Leith Racing horses in France.",
+        "bio": "Trains Al Leith Racing horses at Maisons-Laffitte, France, including Ghood, N. Au Dessus and N. Bambagia.",
         "alt": "Gianluca Bietolini in a black cap and navy gilet, smiling at the racecourse"
       },
       "bernard": {
@@ -229,8 +229,8 @@
       },
       "declerck": {
         "name": "Audrey de Clerck",
-        "role": "Trainer · France",
-        "bio": "Co-founded Écurie de Grenoux in Mayenne, France, in 2013.",
+        "role": "Equestrian · France",
+        "bio": "Co-founded Écurie de Grenoux in Mayenne, France, in 2013, a centre specialising in breaking-in, pre-training and sales preparation.",
         "alt": "Audrey de Clerck smiling in a navy polo shirt inside a stable, horses in their stalls behind her"
       }
     },

@@ -41,11 +41,11 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
     "Antonio Cintra",
     "Julio Olascoaga",
     "Doug Watson",
-    "Ahmad bin Harmash",
+    "Ahmad Bin Harmash",
     "Ibrahim Al Hadhrami",
   ];
   const cards = rail(page).getByRole("listitem");
-  await expect(cards.first()).toContainText("Trainer · England");
+  await expect(cards.first()).toContainText("Trainer · UK");
   for (const [i, name] of names.entries()) {
     const card = cards.nth(i + 1);
     await expect(card).toContainText(name);
@@ -62,8 +62,7 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
 });
 
 test("lists the last UAE trainer with no photo yet, showing initials and a coming-soon label", async ({ page }) => {
-  const cards = rail(page).getByRole("listitem");
-  const card = cards.nth(6);
+  const card = rail(page).getByRole("listitem").nth(6);
   await expect(card).toContainText("Ahmed Al Mehairbi");
   await expect(card).toContainText("Trainer · UAE");
   await expect(card.getByRole("img")).toHaveCount(0);
@@ -85,7 +84,8 @@ test("lists the France trainers at the end, each with a photo that loads", async
   for (const [i, name] of names.entries()) {
     const card = cards.nth(i + 7);
     await expect(card).toContainText(name);
-    await expect(card).toContainText("Trainer · France");
+    // Audrey de Clerck runs a breaking-in centre, so her role is "Equestrian".
+    await expect(card).toContainText(name === "Audrey de Clerck" ? "Equestrian · France" : "Trainer · France");
     const photo = card.getByRole("img");
     await photo.scrollIntoViewIfNeeded();
     await expect
