@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { PageHeader } from "@/components/shared/PageHeader";
-import { TeamStables } from "@/components/team/TeamStables";
+import { Marquee } from "@/components/home/Marquee";
+import { TeamStage } from "@/components/team/TeamStage";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { ContactCta } from "@/components/shared/ContactCta";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS, type TeamKey } from "@/lib/team";
 
@@ -35,8 +36,13 @@ export default async function TeamPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const tCta = await getTranslations({ locale, namespace: "contactCta" });
   const t = await getTranslations({ locale, namespace: "teamPage" });
-  const tCountries = await getTranslations({ locale, namespace: "aboutPage.countries.names" });
+  const tCountries = await getTranslations({
+    locale,
+    namespace: "aboutPage.countries.names",
+  });
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
 
   const person = (key: string) => {
@@ -54,6 +60,10 @@ export default async function TeamPage({
   const countries = RACING_COUNTRIES.map((code) => ({
     country: code,
     name: tCountries(code),
+    summary: t("summary", {
+      stables: countryStats(code).stables.length,
+      horses: countryStats(code).horses,
+    }),
     stables: countryStats(code).stables.map((stable) => ({
       key: stable.trainers.join("-"),
       people: stable.trainers.map(person),
@@ -76,7 +86,9 @@ export default async function TeamPage({
         mainEntity: {
           "@type": "ItemList",
           itemListElement: countries
-            .flatMap((country) => country.stables.flatMap((stable) => stable.people))
+            .flatMap((country) =>
+              country.stables.flatMap((stable) => stable.people),
+            )
             .map((member, i) => ({
               "@type": "ListItem",
               position: i + 1,
@@ -88,7 +100,10 @@ export default async function TeamPage({
                 ...(member.image
                   ? { image: new URL(member.image.src, SITE_URL).toString() }
                   : {}),
-                worksFor: { "@type": "SportsOrganization", name: "Al Leith Racing" },
+                worksFor: {
+                  "@type": "SportsOrganization",
+                  name: "Al Leith Racing",
+                },
               },
             })),
         },
@@ -96,33 +111,86 @@ export default async function TeamPage({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: t("breadcrumb.home"), item: homeUrl },
-          { "@type": "ListItem", position: 2, name: t("breadcrumb.current"), item: pageUrl },
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Al Leith Racing",
+            item: homeUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: tNav("team"),
+            item: pageUrl,
+          },
         ],
       },
     ],
   };
 
+  // One flat list of stables for the stage; each country's heading rides on its first stable.
+  const stables = countries.flatMap((country) =>
+    country.stables.map((stable, i) => ({
+      ...stable,
+      country: country.country,
+      countryName: country.name,
+      countryHeading:
+        i === 0 ? { title: country.name, summary: country.summary } : undefined,
+    })),
+  );
+  const horseNames = stables.flatMap((stable) =>
+    stable.horses.map((horse) => horse.name),
+  );
+
   return (
-    <main className="flex-1 bg-background pt-28 pb-20 sm:pt-32 lg:pt-36 lg:pb-28">
+    <main className="flex-1 bg-background pt-28 pb-24 sm:pt-32 lg:pt-36 lg:pb-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader
-        breadcrumb={{
-          label: t("breadcrumb.label"),
-          home: t("breadcrumb.home"),
-          current: t("breadcrumb.current"),
-        }}
-        heading={t("heading")}
-        lead={t("lead", numbers)}
-      />
-      <TeamStables
-        countries={countries}
-        labels={{ horses: t("horsesHeading"), photoSoon: t("photoSoon") }}
+
+      <header className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-20">
+          <h1 className="font-serif text-6xl leading-[0.95] font-semibold tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+            {t("heading")}
+          </h1>
+          <div>
+            <p className="max-w-[52ch] text-lg text-pretty text-foreground/80">
+              {t("lead", numbers)}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
+        <Marquee label={t("marquee")} items={horseNames} compact />
+      </div>
+
+      <div className="mt-16 lg:mt-24">
+        <TeamStage
+          stables={stables}
+          countries={countries.map(({ country, name, summary }) => ({
+            country,
+            name,
+            summary,
+          }))}
+          labels={{
+            horses: t("horsesHeading"),
+            photoSoon: t("photoSoon"),
+            of: t("of"),
+            index: t("index"),
+            number: t("table.number"),
+            horse: t("table.horse"),
+            origin: t("table.origin"),
+          }}
+        />
+      </div>
+      <ContactCta
+        heading={tCta("heading")}
+        text={tCta("text")}
+        cta={tCta("cta")}
       />
     </main>
   );

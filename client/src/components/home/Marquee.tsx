@@ -1,14 +1,26 @@
 const ITEM_COUNT = 50;
 const SECONDS_PER_ITEM = 4;
 
-export function Marquee({ label, items }: { label: string; items: string[] }) {
+/** `compact` drops the generous spacing above and below, for use inside a page. */
+export function Marquee({
+  label,
+  items,
+  compact = false,
+}: {
+  label: string;
+  items: string[];
+  compact?: boolean;
+}) {
   const sequence = Array.from(
     { length: ITEM_COUNT },
     (_, i) => items[i % items.length],
   );
 
   return (
-    <section aria-label={label} className="bg-background py-16 sm:py-20">
+    <section
+      aria-label={label}
+      className={compact ? "bg-background" : "bg-background py-16 sm:py-20"}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="overflow-hidden py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:py-8">
           <div
@@ -24,7 +36,9 @@ export function Marquee({ label, items }: { label: string; items: string[] }) {
                 {sequence.map((item, i) => (
                   <li
                     key={i}
-                    aria-hidden={copy === 0 && i >= items.length ? true : undefined}
+                    aria-hidden={
+                      copy === 0 && i >= items.length ? true : undefined
+                    }
                     className="flex items-center gap-10 sm:gap-14"
                   >
                     <span className="font-serif text-lg whitespace-nowrap text-navy-800 italic sm:text-xl lg:text-2xl dark:text-beige-100">

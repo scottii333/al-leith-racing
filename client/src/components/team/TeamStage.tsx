@@ -1,0 +1,385 @@
+"use client";
+
+import Image, { type StaticImageData } from "next/image";
+import { Fragment, useEffect, useRef, useState } from "react";
+
+import { CountryFlag } from "@/components/home/Flags";
+import { Reveal } from "@/components/shared/Reveal";
+import type { RacingCountry } from "@/lib/countries";
+import { cn } from "@/lib/utils";
+
+export type StagePerson = {
+  key: string;
+  name: string;
+  role: string;
+  bio: string;
+  image?: StaticImageData;
+  alt?: string;
+};
+
+export type StageStable = {
+  key: string;
+  country: RacingCountry;
+  countryName: string;
+  /** The country's heading shows above its first stable. */
+  countryHeading?: { title: string; summary: string };
+  people: StagePerson[];
+  count: string;
+  horses: { name: string; origin?: string }[];
+};
+
+export type StageCountry = {
+  country: RacingCountry;
+  name: string;
+  summary: string;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter((word) => /^\p{Lu}/u.test(word))
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join(" ");
+}
+
+function Portrait({
+  person,
+  sizes,
+  photoSoon,
+}: {
+  person: StagePerson;
+  sizes: string;
+  photoSoon: string;
+}) {
+  return person.image ? (
+    <Image
+      src={person.image}
+      alt={person.alt ?? ""}
+      fill
+      sizes={sizes}
+      placeholder="blur"
+      className="object-cover object-center"
+    />
+  ) : (
+    <div className="flex size-full flex-col items-center justify-center gap-2 bg-navy-900 text-beige-100">
+      <span aria-hidden="true" className="font-serif text-4xl italic">
+        {initials(person.name)}
+      </span>
+      <span className="px-2 text-center text-xs text-beige-100/70">
+        {photoSoon}
+      </span>
+    </div>
+  );
+}
+
+/** Jump links to each country; the one being read is marked. */
+function CountryNav({
+  countries,
+  current,
+  label,
+  className,
+  compact = false,
+}: {
+  countries: StageCountry[];
+  current: RacingCountry;
+  label: string;
+  className?: string;
+  compact?: boolean;
+}) {
+  return (
+    <nav aria-label={label} className={className}>
+      <ul className={cn(compact ? "flex gap-2 overflow-x-auto" : "space-y-1")}>
+        {countries.map((country) => {
+          const active = country.country === current;
+          return (
+            <li key={country.country} className="shrink-0">
+              <a
+                href={`#country-${country.country}`}
+                aria-current={active ? "true" : undefined}
+                className={cn(
+                  "flex items-center gap-2.5 transition-colors duration-300",
+                  compact
+                    ? cn(
+                        "h-10 border px-3 text-sm whitespace-nowrap",
+                        active
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-foreground/20 text-foreground hover:border-foreground/50 hover:bg-foreground/[0.05]",
+                      )
+                    : cn(
+                        "border-s-2 py-1.5 ps-3.5 pe-2",
+                        active
+                          ? "border-accent bg-foreground/[0.07] text-foreground"
+                          : "border-foreground/10 text-muted-foreground hover:border-foreground/30 hover:bg-foreground/[0.05] hover:text-foreground",
+                      ),
+                )}
+              >
+                <CountryFlag
+                  code={country.country}
+                  className="h-3 w-4.5 shrink-0 ring-1 ring-foreground/15"
+                />
+                <span>
+                  <span
+                    className={cn(
+                      "block",
+                      !compact &&
+                        "font-serif text-base leading-tight font-semibold",
+                    )}
+                  >
+                    {country.name}
+                  </span>
+                  {!compact && (
+                    <span className="block text-xs">{country.summary}</span>
+                  )}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * The team as a stage. On wide screens a pinned column holds the country
+ * navigation and a small portrait of the stable being read (it cross-fades as
+ * you scroll); beside it every stable is listed, the one in the middle of the
+ * screen lit and the rest dimmed. Phones get a pinned country bar and each
+ * portrait inline.
+ */
+export function TeamStage({
+  stables,
+  countries,
+  labels,
+}: {
+  stables: StageStable[];
+  countries: StageCountry[];
+  labels: {
+    horses: string;
+    photoSoon: string;
+    of: string;
+    index: string;
+    number: string;
+    horse: string;
+    origin: string;
+  };
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const entries = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>("[data-stable]") ?? [],
+    );
+    const observer = new IntersectionObserver(
+      (seen) => {
+        for (const entry of seen) {
+          if (entry.isIntersecting)
+            setActive(entries.indexOf(entry.target as HTMLElement));
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    entries.forEach((entry) => observer.observe(entry));
+    return () => observer.disconnect();
+  }, []);
+
+  const current = stables[active];
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:grid lg:grid-cols-[23rem_minmax(0,1fr)] lg:gap-20 lg:px-8">
+      {/* Pinned column: country navigation, then the small portrait of the stable being read. */}
+      <div className="hidden lg:block">
+        <div className="invert-theme sticky top-28 border border-accent/40 bg-background p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/25">
+          <CountryNav
+            countries={countries}
+            current={current.country}
+            label={labels.index}
+          />
+
+          <div
+            aria-hidden="true"
+            className="mt-8 border-t border-foreground/10 pt-6"
+          >
+            <div className="relative aspect-square w-full overflow-hidden bg-navy-900">
+              {stables.map((stable, i) => (
+                <div
+                  key={stable.key}
+                  className={cn(
+                    "absolute inset-0 grid gap-px motion-safe:transition-opacity motion-safe:duration-700",
+                    stable.people.length > 1 && "grid-cols-2",
+                    i === active ? "opacity-100" : "opacity-0",
+                  )}
+                >
+                  {stable.people.map((person) => (
+                    <div key={person.key} className="relative">
+                      <Portrait
+                        person={person}
+                        sizes={stable.people.length > 1 ? "168px" : "336px"}
+                        photoSoon={labels.photoSoon}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 flex items-center justify-between gap-4 text-sm text-muted-foreground">
+              <span className="truncate">
+                {current.people.map((person) => person.name).join(" & ")}
+              </span>
+              <span className="shrink-0 font-mono tabular-nums">
+                {String(active + 1).padStart(2, "0")} {labels.of}{" "}
+                {String(stables.length).padStart(2, "0")}
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        {/* Phones: the country bar stays pinned under the header. */}
+        <div className="sticky top-16 z-20 -mx-4 border-b border-foreground/10 bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+          <CountryNav
+            countries={countries}
+            current={current.country}
+            label={labels.index}
+            compact
+          />
+        </div>
+
+        <div ref={listRef}>
+          {stables.map((stable, i) => (
+            <Fragment key={stable.key}>
+              {stable.countryHeading && (
+                <div
+                  id={`country-${stable.country}`}
+                  className={cn(
+                    "keep-light flex scroll-mt-40 flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-primary px-5 py-5 text-primary-foreground sm:px-8 lg:scroll-mt-28 dark:bg-beige-50 dark:text-navy-900",
+                    i > 0 ? "mt-20" : "mt-8 lg:mt-0",
+                  )}
+                >
+                  <h2 className="flex items-center gap-4 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+                    <CountryFlag
+                      code={stable.country}
+                      className="h-5 w-7.5 shrink-0 ring-1 ring-primary-foreground/30 dark:ring-navy-900/20"
+                    />
+                    {stable.countryHeading.title}
+                  </h2>
+                  <p className="text-sm text-primary-foreground/80 dark:text-navy-600">
+                    {stable.countryHeading.summary}
+                  </p>
+                </div>
+              )}
+
+              {/* Like the homepage Featured Wins: the card waits until it is well into the screen, then rises and fades in, its frame settling from 96% and its text a beat later. */}
+              <Reveal className="group/reveal mt-6" margin="0px 0px -35% 0px">
+                <article
+                  data-stable
+                  aria-labelledby={`stable-${stable.key}`}
+                  className={cn(
+                    "invert-theme relative border bg-background p-5 before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/25 sm:p-8 lg:p-10 motion-safe:transition-[opacity,scale,border-color] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[reveal=hidden]/reveal:scale-[0.96] group-data-[reveal=hidden]/reveal:opacity-0",
+                    i === active ? "border-accent" : "border-accent/40",
+                  )}
+                >
+                  <div className="transition-[opacity,translate] delay-300 duration-1000 ease-out group-data-[reveal=hidden]/reveal:translate-y-4 group-data-[reveal=hidden]/reveal:opacity-0 motion-reduce:transition-none">
+                    {stable.people.map((person, p) => (
+                      <div
+                        key={person.key}
+                        id={person.key}
+                        className={cn(
+                          "relative grid scroll-mt-40 grid-cols-[40%_minmax(0,1fr)] items-start gap-5 sm:gap-6 lg:block lg:scroll-mt-28",
+                          p > 0 &&
+                            "mt-8 border-t border-foreground/10 pt-8 lg:mt-10 lg:pt-10",
+                        )}
+                      >
+                        {/* Phones: the portrait sits in the first column, beside the name. */}
+                        <div className="relative aspect-4/5 overflow-hidden bg-navy-900 lg:hidden">
+                          <Portrait
+                            person={person}
+                            sizes="40vw"
+                            photoSoon={labels.photoSoon}
+                          />
+                        </div>
+                        <div>
+                          <p className="inline-flex items-center border border-accent/40 bg-accent/5 px-2.5 py-1 text-xs font-semibold text-accent">
+                            {person.role}
+                          </p>
+                          <h3
+                            id={p === 0 ? `stable-${stable.key}` : undefined}
+                            className="mt-3 font-serif text-2xl leading-[1.05] font-semibold tracking-tight text-balance text-foreground sm:text-3xl lg:mt-4 lg:text-5xl"
+                          >
+                            {person.name}
+                          </h3>
+                          <p className="mt-3 max-w-[52ch] leading-relaxed text-pretty text-foreground/80 lg:mt-4 lg:text-lg">
+                            {person.bio}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="relative mt-8 border border-foreground/10 lg:mt-10">
+                      <p className="flex items-baseline justify-between gap-4 bg-foreground/[0.04] px-4 py-3 text-sm">
+                        <span className="font-semibold text-foreground">
+                          {labels.horses}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {stable.count}
+                        </span>
+                      </p>
+                      <table className="w-full">
+                        <caption className="sr-only">
+                          {labels.horses}, {stable.count}
+                        </caption>
+                        <thead className="border-y border-foreground/10 text-xs text-muted-foreground">
+                          <tr>
+                            <th
+                              scope="col"
+                              className="w-14 px-4 py-2 text-start font-medium"
+                            >
+                              {labels.number}
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-2 text-start font-medium"
+                            >
+                              {labels.horse}
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-2 text-end font-medium"
+                            >
+                              {labels.origin}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {stable.horses.map((horse, n) => (
+                            <tr
+                              key={horse.name}
+                              className="group/row border-b border-foreground/5 transition-colors duration-200 last:border-0 even:bg-foreground/[0.025] hover:bg-beige-50 dark:hover:bg-accent/10"
+                            >
+                              <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground tabular-nums transition-colors group-hover/row:text-navy-600">
+                                {String(n + 1).padStart(2, "0")}
+                              </td>
+                              <td className="px-4 py-2.5 font-serif text-lg text-foreground transition-colors group-hover/row:text-navy-900">
+                                {horse.name}
+                              </td>
+                              <td className="px-4 py-2.5 text-end font-mono text-xs text-muted-foreground transition-colors group-hover/row:text-navy-600">
+                                {horse.origin ?? "—"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
