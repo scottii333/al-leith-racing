@@ -377,10 +377,19 @@
   "search": {
     "label": "Search",
     "title": "Search the site",
-    "description": "Type to find a page. Pages still being built will say so.",
-    "placeholder": "Search pages…",
-    "pages": "Pages",
-    "noResults": "No pages match your search.",
+    "description": "Find a race report, a win, a trainer or a horse — or jump to a page.",
+    "placeholder": "Search horses, races, trainers…",
+    "groups": {
+      "pages": "Pages",
+      "news": "Race reports",
+      "achievements": "Wins",
+      "team": "Team",
+      "horses": "Horses"
+    },
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+    "loading": "Searching the race reports, wins, team and horses…",
+    "noResults": "Nothing matches your search. Try a horse, a racecourse or a trainer's name.",
+    "trainedBy": "Trained by {trainers}",
     "close": "Close"
   },
   "common": {

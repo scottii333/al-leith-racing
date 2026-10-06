@@ -279,8 +279,9 @@ export function AchievementsTrail({
         {items.map((item, i) => (
           <li
             key={item.key}
+            id={`win-${item.key}`}
             className={cn(
-              "group/reveal relative pb-16 last:pb-0 lg:w-[44%] lg:pb-24 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0",
+              "group/reveal relative scroll-mt-28 pb-16 last:pb-0 lg:w-[44%] lg:pb-24 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0",
               i % 2 === 0
                 ? "ps-12 lg:ms-[6%] lg:ps-0"
                 : "pe-12 lg:ms-[50%] lg:pe-0",

@@ -74,7 +74,7 @@ test("theme toggle switches to dark and persists across reloads", async ({
   await expect(html).toHaveClass(/\bdark\b/);
 });
 
-test("search button opens a themed dialog that filters the pages", async ({
+test("search button opens a themed dialog that lists the pages, then filters them", async ({
   page,
 }) => {
   await page.getByRole("button", { name: "Search" }).click();
@@ -84,11 +84,12 @@ test("search button opens a themed dialog that filters the pages", async ({
   await expect(dialog.getByRole("link")).toHaveCount(6);
 
   await dialog.getByRole("searchbox").fill("tea");
-  await expect(dialog.getByRole("link")).toHaveCount(1);
-  await expect(dialog.getByRole("link", { name: "Team" })).toBeVisible();
+  const pages = dialog.getByRole("list", { name: "Pages" });
+  await expect(pages.getByRole("link")).toHaveCount(1);
+  await expect(pages.getByRole("link", { name: "Team" })).toBeVisible();
 
   await dialog.getByRole("searchbox").fill("zzz");
-  await expect(dialog.getByText("No pages match your search.")).toBeVisible();
+  await expect(dialog.getByText("Nothing matches your search.")).toBeVisible();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

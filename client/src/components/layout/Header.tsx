@@ -48,18 +48,7 @@ export async function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <SearchTrigger
-            items={links}
-            labels={{
-              label: t("search.label"),
-              title: t("search.title"),
-              description: t("search.description"),
-              placeholder: t("search.placeholder"),
-              pages: t("search.pages"),
-              noResults: t("search.noResults"),
-              close: t("search.close"),
-            }}
-          />
+          <SearchTrigger pages={links} />
           <div className="hidden lg:block">
             <LanguageSwitcher locale={locale} label={t("language.label")} />
           </div>
@@ -77,7 +66,10 @@ export async function Header() {
               closeMenu: t("header.closeMenu"),
             }}
             languageSwitcher={
-              <LanguageSwitcherMobile locale={locale} label={t("language.label")} />
+              <LanguageSwitcherMobile
+                locale={locale}
+                label={t("language.label")}
+              />
             }
           />
         </div>
