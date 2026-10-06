@@ -352,6 +352,13 @@
       }
     }
   },
+  "leithJumping": {
+    "eyebrow": "Introducing",
+    "heading": "Leith Jumping",
+    "text": "A new name from Al Leith Racing. Its own page is on the way.",
+    "badge": "Coming soon",
+    "cta": "View Leith Jumping"
+  },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",
     "title": "Chat on WhatsApp?",

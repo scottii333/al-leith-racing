@@ -126,22 +126,16 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   const [status, setStatus] = useState<Status>("idle");
   const thanksRef = useRef<HTMLDivElement>(null);
 
-  // The thank-you is shorter than the form, so on a phone it can end up above
-  // or below the screen: bring it into view so the message and confetti are seen.
+  // After sending, glide all the way up to the top of the Contact Us page, so
+  // the visitor starts from the top and sees the thank-you and the confetti
+  // (on a phone the shorter thank-you could otherwise end up out of sight).
   useEffect(() => {
     const thanks = thanksRef.current;
     if (status !== "sent" || !thanks) return;
-    const { top, bottom } = thanks.getBoundingClientRect();
-    const headerRoom = 96;
-    if (top < headerRoom || bottom > window.innerHeight) {
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      window.scrollTo({
-        top: window.scrollY + top - headerRoom - 24,
-        behavior: reduced ? "auto" : "smooth",
-      });
-    }
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     thanks.focus({ preventScroll: true });
   }, [status]);
 

@@ -352,6 +352,13 @@
       }
     }
   },
+  "leithJumping": {
+    "eyebrow": "نقدّم لكم",
+    "heading": "Leith Jumping",
+    "text": "اسم جديد من Al Leith Racing. صفحته الخاصة قادمة قريبًا.",
+    "badge": "قريبًا",
+    "cta": "عرض Leith Jumping"
+  },
   "whatsapp": {
     "label": "تواصل معنا عبر واتساب",
     "title": "المحادثة عبر واتساب؟",

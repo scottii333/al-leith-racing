@@ -11,6 +11,7 @@ import { Sponsors } from "@/components/home/Sponsors";
 import { Contact } from "@/components/home/Contact";
 import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
+import { LeithJumping } from "@/components/home/LeithJumping";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
@@ -37,6 +38,8 @@ export default async function Home({
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
   const tContact = await getTranslations({ locale, namespace: "contact" });
+  const tJumping = await getTranslations({ locale, namespace: "leithJumping" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
   const tNews = await getTranslations({ locale, namespace: "news" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
   const format = await getFormatter({ locale });
@@ -172,6 +175,14 @@ export default async function Home({
         members={members}
       />
       <RaceCalendar {...calendar} />
+      <LeithJumping
+        eyebrow={tJumping("eyebrow")}
+        heading={tJumping("heading")}
+        text={tJumping("text")}
+        badge={tJumping("badge")}
+        cta={tJumping("cta")}
+        comingSoon={tCommon("comingSoon")}
+      />
       <News
         eyebrow={tNews("eyebrow")}
         heading={tNews("heading")}
