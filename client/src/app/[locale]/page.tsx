@@ -22,6 +22,7 @@ import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/home/Flags";
+import leithJumpingImage from "../../../public/images/hero2.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
@@ -174,15 +175,16 @@ export default async function Home({
         }}
         members={members}
       />
-      <RaceCalendar {...calendar} />
       <LeithJumping
         eyebrow={tJumping("eyebrow")}
         heading={tJumping("heading")}
         text={tJumping("text")}
-        badge={tJumping("badge")}
         cta={tJumping("cta")}
         comingSoon={tCommon("comingSoon")}
+        image={leithJumpingImage}
+        imageAlt={tJumping("imageAlt")}
       />
+      <RaceCalendar {...calendar} />
       <News
         eyebrow={tNews("eyebrow")}
         heading={tNews("heading")}

@@ -117,13 +117,15 @@ Everything fades in as it scrolls into view (and simply appears with reduce-moti
 
 **What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/lib/race-calendar.ts` (dates, racecourse, race/trial) — the homepage and the Calendar page both update — and the translation files (names, horses, under `calendar`).
 
-## 7b. The Leith Jumping teaser
+## 7b. Leith Jumping
 
 **File:** `src/components/home/LeithJumping.tsx`, copy under `leithJumping` in `messages/en.json` and `ar.json`
 
-A full-width navy band between the race calendar and the news (it turns old-money white in dark mode, like the Team page's country bands). On the left: the italic "Introducing" label, "Leith Jumping" in large type, one short line ("A new name from Al Leith Racing. Its own page is on the way."), a **"View Leith Jumping"** button and a "Coming soon" tag with a softly pulsing red dot. On the right: a line illustration of a show-jumping fence — two uprights with red and plain striped poles — with a dashed arc of a jump over it, which fades up as the section appears. On phones the illustration sits under the text.
+A full-width band right **below the Team section** ("Meet the team") and above the race calendar, in the same navy as the footer (in light and dark mode alike). On the left: the italic "Introducing" label, "Leith Jumping" in large type, one short line ("Discover Leith Jumping, from Al Leith Racing.") and a **"View Leith Jumping"** button with an arrow. On the right: a photo that runs all the way to the edge of the screen, with a thin inner frame, a soft dark fade and the name in small capitals in the corner; it settles in slowly as it scrolls into view. On phones the photo sits under the text. In Arabic the layout mirrors (photo on the left).
 
-The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`). **The wording is deliberately minimal** — no facts about Leith Jumping have been supplied yet, so none are stated; add them when they are.
+The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`).
+
+**Placeholder photo:** no Leith Jumping photo has been supplied, so the section uses an existing race photo (`public/images/hero2.jpg`, a chestnut racehorse and its jockey galloping). Replace the import at the top of `src/app/[locale]/page.tsx` and the description under `leithJumping.imageAlt` with the real photo when it arrives. The wording is deliberately minimal — no facts about Leith Jumping have been supplied, so none are stated.
 
 ## 8. The news section
 
