@@ -84,7 +84,7 @@ A "Meet the team" section that is **one sideways-scrolling row** — the cards n
 
 **Fact-checked.** The notes were checked against public race records (Racing Post, Timeform, France Galop, Emirates Racing Authority, press releases) in October 2026: Miss Yechance (Burke), Vercors (Cintra & Olascoaga), Al Laith (Ahmed Al Mehairbi), Écurie de Grenoux (Audrey de Clerck) and Gianluca Bietolini's base at Maisons-Laffitte are confirmed. Horse lists for the other trainers come from the owner's own list. **One thing to double-check:** the owner has confirmed that Ahmed Al Mehairbi and "Musabbeh Al Mheiri" (the name an older version of the site used) are the same person, so the Al Leith Thunder win in Featured Wins credits Ahmed Al Mehairbi. Public result sheets for that race (15 March 2026) list the trainer as "M. Al Mheiri", and the Emirates Racing Authority shows separate trainer profiles for the two names — if the site should match those records exactly, that line is the one to change.
 
-**The trainer photos** live in `public/member/` (one file per person, named exactly after them — `doug-watson.jpg`, `audrey-de-clerck.jpg`, `mme-j-f-bernard.jpg` — with accents dropped, so `François Monfort` is `francois-monfort.jpg`; Ahmed Al Mehairbi has no photo yet). Each was cropped to the card's 4:5 portrait shape, centred on the face, and re-saved as a small JPEG (about 550 KB for all fourteen photographed trainers). The originals were small or medium-resolution, so they were not enlarged — a larger, sharper photo can simply replace the file with the same name. Antonio Cintra's older wide photo in `public/images/` is still used by the news story, not the team card; Julio Olascoaga's older wide photo was no longer used anywhere and has been deleted.
+**The trainer photos** live in `public/member/` (one file per person, named exactly after them — `doug-watson.jpg`, `audrey-de-clerck.jpg`, `mme-j-f-bernard.jpg` — with accents dropped, so `François Monfort` is `francois-monfort.jpg`; Ahmed Al Mehairbi has no photo yet). Each was cropped to the card's 4:5 portrait shape, centred on the face, and re-saved as a small JPEG (about 550 KB for all fourteen photographed trainers). The originals were small or medium-resolution, so they were not enlarged — a larger, sharper photo can simply replace the file with the same name. Antonio Cintra's older wide photo in `public/images/` is no longer used anywhere (the sample news story that used it was removed); Julio Olascoaga's older wide photo was no longer used anywhere and has been deleted.
 
 Above the row sits a thin progress line (it fills in as you scroll) with two arrow buttons: the left one is greyed out at the start and the right one at the end. On a phone or trackpad you simply swipe; with a mouse you can click and drag the row sideways, and it keeps gliding a little when you let go. The next card always peeks in from the edge so it's clear there is more, and the cards settle gently into place without fighting the scroll. Swiping past either end never triggers the browser's back/forward gesture, and the progress line follows your finger exactly. Dragging never counts as clicking a card. The row can also be scrolled with the keyboard (click it or tab to it, then use the arrow keys), and in Arabic everything is mirrored (it starts on the right and the arrows still move forward). With "reduce motion" on, the arrows jump instead of gliding. A "View the team" button opens the [Team page](./team-page.md), and clicking a person's name opens the Team page at that person.
 
@@ -111,25 +111,19 @@ The last section before the footer, answering "where do the horses run next?" It
 - **Left — the month's meetings:** a navy bar reading "OCTOBER 2026 · 2 MEETINGS", then one row per meeting: a boxed date, the racecourse with its colour dot, "Race · name · horse", and a navy "Race card" button.
 - **Right — season calendar:** a month grid with arrows to move between months. Days with a run are circled in the racecourse's colour — filled for a race day, an outline for a trial — and there's a colour legend underneath.
 
-**What happens on click:** nothing in this section leaves the site. The "View race calendar" button points at the site's own Calendar page and shows the "We're building this — check back soon." message until that page exists. Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
+**What happens on click:** nothing in this section leaves the site. The "View race calendar" button opens the site's own [Calendar page](./calendar-page.md). Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
 
 Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
 
 **What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/app/[locale]/page.tsx` (dates, racecourse, race/trial) and the translation files (names, horses, under `calendar`).
 
-## 8. The news section (sample stories)
+## 8. The news section
 
-**Files:** `src/components/home/News.tsx`, `src/components/shared/ComingSoonButton.tsx` (the click behaviour), copy under `news` in `messages/en.json` and `ar.json`, story list at the top of `src/app/[locale]/page.tsx`
+**Files:** `src/components/home/News.tsx`, `src/lib/race-days.ts`, copy under `news` in `messages/en.json` and `ar.json`
 
-The last section on the homepage, headed "Latest news". It has a header with a "View all news" button (goes to the News page) and then four stories:
+Headed "Latest news": the four latest race reports — one large, three smaller — each built from a confirmed win (headline such as "Miss Yechance wins at ParisLongchamp", the date, and for the large one the result note). Clicking a story opens its report on the [News page](./news-page.md); "View all news" opens the whole page.
 
-- **Left — the featured story:** one big framed card with a wide photo, a category tag (e.g. "Race report"), the date, a headline and a short summary.
-- **Right — three smaller stories:** compact framed cards stacked on top of each other, each with a small photo, category, date and headline.
-- **On a phone:** everything stacks in one column — the featured story first, then the three small ones.
-
-Cards use the same look as the rest of the site (thin burgundy border that darkens on hover, soft tinted background, no white), fade in one after another as they scroll into view, and simply appear with reduce-motion on. Clicking a story shows the "We're building this — check back soon." pop-up message and stays on the page, because the full articles don't exist yet.
-
-**What's placeholder:** all four stories are made-up samples built from the real wins already on the site (the photos are the existing horse and trainer pictures) (the page itself shows no "sample" label). Replace them in the translation files (under `news.stories`) and the `NEWS_STORIES` list in `page.tsx`.
+**Where the data comes from:** the confirmed wins list, the same as the News page. (This section used to show made-up sample stories; they have been removed.)
 
 ## 9. The contact section
 

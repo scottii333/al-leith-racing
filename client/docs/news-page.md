@@ -1,0 +1,35 @@
+# News page
+
+[← back to the guide](./README.md)
+
+**Address:** `/en/news` and `/ar/news`
+**Files:** `src/app/[locale]/news/page.tsx` (puts the page together), `src/components/news/NewsLead.tsx` (the newest report), `src/components/news/NewsIndex.tsx` (all the other reports), `src/lib/race-days.ts` (turns the wins list into reports), words in the translation files under `newsPage` and `news`
+
+## What it is
+
+A race report for every Al Leith Racing win, newest first. Each report is written only from the official result already saved for that win (see [achievements-data.md](./achievements-data.md)): the headline ("Miss Yechance wins at ParisLongchamp"), the race and its type, the date, and the result note (margin, odds, distance, trainer and jockey). There are no made-up stories, interviews or opinions; a new win adds a new report by itself.
+
+From top to bottom:
+
+1. **Introduction** — the title and one sentence saying what the reports are.
+2. **A marquee** of every headline.
+3. **The latest report** — opened like a magazine spread: a large photo on one side that wipes up into view inside a thin red offset frame, and on the other side the "Latest report" label, the date, a large headline, the race, and the result note.
+4. **All race reports** — the other reports as an editorial index, numbered in order (02, 03 …). Each shows the date, headline, race and the result note. On a computer a photo stays pinned beside the list and cross-fades to the report you point at, tab to, or scroll to, with a counter ("05 / 12") under it; a thin red line marks that report. On phones each report carries its own photo instead.
+5. **Talk to the stable** — the closing block every inner page ends with.
+
+Every report has its own address (for example `/en/news#report-vercors`), which the homepage news cards and the Calendar page's "Race report" links point at.
+
+The photos are the same as on the [Achievements page](./achievements-page.md): the owner's real photos for the Prix de l'Abbaye and the Newbury World Trophy, stand-ins for the others until real race photos arrive.
+
+## Language and layout details
+
+- In Arabic the page runs right to left and headlines read "فوز {horse} في {venue}" (a wording that works whatever the horse's sex). Horse and race names keep their original spelling.
+- With "reduce motion" on, everything is shown straight away, the photo doesn't wipe or fade, and the marquee stands still.
+
+## For search engines and AI answers
+
+The page has its own title and description, and lists every report in structured data as a report (headline, text, and the race it is about — name, date, racecourse, country), plus a breadcrumb trail. See [seo-and-metadata.md](./seo-and-metadata.md).
+
+## Tests
+
+`tests/e2e/news-page.spec.ts` checks the single main heading and lead, the headline marquee, the latest report with its photo, the 11 indexed reports in date order, that the pinned photo follows the report being read, that a link lands on its report, the structured data, the Arabic version and reduced motion. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.

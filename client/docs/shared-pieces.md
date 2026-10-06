@@ -26,7 +26,7 @@ Both are set up once, in the site's outer frame (see [entry-point-and-routing.md
 
 **File:** `src/components/shared/EmptySection.tsx`
 
-A simple "nothing here yet" block used by the pages that don't have real content built yet (Calendar, News — see [entry-point-and-routing.md](./entry-point-and-routing.md)). When one of those pages gets real content designed, this placeholder gets swapped out for the real thing.
+A simple "nothing here yet" block used by the pages that don't have real content built yet (the Privacy, Terms and Cookies pages — see [entry-point-and-routing.md](./entry-point-and-routing.md)). When one of those pages gets real content designed, this placeholder gets swapped out for the real thing.
 
 ## A small code helper
 
