@@ -2,15 +2,21 @@
 
 import { ChessKnightIcon } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { type Achievement } from "@/components/home/AchievementsRoadmap";
 import { CountryFlag } from "@/components/home/Flags";
 import {
   buildTrailPath,
-  DRAWN_START,
+  clipDrawnTo,
   lengthAtY,
-  showDrawn,
   type TrailStop,
 } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
@@ -52,7 +58,8 @@ export function AchievementsTrail({
   const trackRef = useRef<HTMLOListElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const drawnRef = useRef<SVGPathElement>(null);
+  const clipRef = useRef<SVGRectElement>(null);
+  const clipId = `trail-${useId().replace(/:/g, "")}`;
   const [layout, setLayout] = useState<Layout | null>(null);
   const [passed, setPassed] = useState(0);
 
@@ -152,7 +159,7 @@ export function AchievementsTrail({
       const behind = line.getPointAtLength(Math.max(length - 3, 0));
 
       // The path behind the knight turns solid.
-      showDrawn(drawnRef.current, length / total);
+      clipDrawnTo(clipRef.current, y);
 
       // The knight faces the side it is heading to next and leans into each sweep.
       let at = 0;
@@ -227,14 +234,16 @@ export function AchievementsTrail({
                 strokeDasharray="0 9"
                 className="stroke-olive-500/60"
               />
+              <clipPath id={clipId}>
+                <rect ref={clipRef} x={-2000} y={0} width={5000} height={0} />
+              </clipPath>
               <path
-                ref={drawnRef}
                 d={path}
-                pathLength={1}
                 fill="none"
                 strokeWidth={3}
                 strokeLinecap="round"
-                style={DRAWN_START}
+                clipPath={`url(#${clipId})`}
+                data-trail-solid
                 className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
               />
             </svg>

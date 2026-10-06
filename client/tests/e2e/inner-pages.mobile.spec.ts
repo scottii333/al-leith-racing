@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { solidPath } from "./trail-helpers";
+
 for (const path of [
   "/en/about",
   "/ar/about",
@@ -61,25 +63,24 @@ test("on a phone the Achievements path stays dotted until the knight passes it",
   page,
 }) => {
   await page.goto("/en/achievements");
-  const solid = page.locator("ol > div > svg > path").last();
-  const covered = () =>
-    solid.evaluate((el) => {
-      const path = el as SVGPathElement;
-      return path.style.opacity === "0"
-        ? 0
-        : 1 - parseFloat(path.style.strokeDashoffset);
-    });
+  const solid = solidPath(
+    page.locator("[data-trail-solid]"),
+    "[data-achievements-marker]",
+  );
+  await expect(page.locator("[data-trail-solid]")).toBeAttached();
   // Nothing is solid before the knight sets off.
-  await expect(solid).toHaveCSS("opacity", "0");
-  expect(await covered()).toBe(0);
+  expect(await solid.visible()).toBe(0);
 
-  // Part way down, only the stretch behind the knight is solid.
-  await page
-    .locator("[data-trail-card]")
-    .nth(2)
-    .evaluate((el) =>
-      window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300),
-    );
-  await expect.poll(covered).toBeGreaterThan(0.05);
-  expect(await covered()).toBeLessThan(0.7);
+  // Further down, the solid stretch ends exactly at the knight at every stop.
+  const cards = page.locator("[data-trail-card]");
+  for (const index of [1, 3, 5]) {
+    await cards
+      .nth(index)
+      .evaluate((el) =>
+        window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300),
+      );
+    await expect.poll(() => solid.visible()).toBeGreaterThan(50);
+    await page.waitForTimeout(900); // the knight finishes gliding to the scroll
+    expect(Math.abs(await solid.gapToKnight())).toBeLessThan(2);
+  }
 });

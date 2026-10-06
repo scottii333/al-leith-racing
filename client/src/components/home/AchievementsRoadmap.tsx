@@ -2,10 +2,17 @@
 
 import { ChessKnightIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { SiteLink } from "@/components/shared/SiteLink";
-import { DRAWN_START, lengthAtY, showDrawn } from "@/lib/animations/trail";
+import { clipDrawnTo } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
@@ -53,8 +60,8 @@ export function AchievementsRoadmap({
   const trackRef = useRef<HTMLOListElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLSpanElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
-  const drawnRef = useRef<SVGPathElement>(null);
+  const clipRef = useRef<SVGRectElement>(null);
+  const clipId = `roadmap-${useId().replace(/:/g, "")}`;
   const [layout, setLayout] = useState<Layout | null>(null);
   const [active, setActive] = useState(0);
 
@@ -176,13 +183,7 @@ export function AchievementsRoadmap({
     const knightY = position(progress).y + current.marker / 2;
 
     // The path behind the knight turns solid, as on the Achievements page.
-    const line = pathRef.current;
-    const drawn = drawnRef.current;
-    if (line && drawn) {
-      const total = line.getTotalLength();
-      const length = lengthAtY(line, total, knightY);
-      showDrawn(drawn, length / total);
-    }
+    clipDrawnTo(clipRef.current, knightY);
     let reached = 0;
     current.nodes.forEach((y, i) => {
       if (knightY >= y - 1) reached = i;
@@ -250,7 +251,6 @@ export function AchievementsRoadmap({
             {snake && (
               <svg className="absolute inset-0 size-full overflow-visible">
                 <path
-                  ref={pathRef}
                   d={snake.path}
                   fill="none"
                   strokeWidth={3}
@@ -258,14 +258,16 @@ export function AchievementsRoadmap({
                   strokeDasharray="0 9"
                   className="stroke-olive-500/60"
                 />
+                <clipPath id={clipId}>
+                  <rect ref={clipRef} x={-2000} y={0} width={5000} height={0} />
+                </clipPath>
                 <path
-                  ref={drawnRef}
                   d={snake.path}
-                  pathLength={1}
                   fill="none"
                   strokeWidth={3}
                   strokeLinecap="round"
-                  style={DRAWN_START}
+                  clipPath={`url(#${clipId})`}
+                  data-roadmap-solid
                   className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
                 />
               </svg>

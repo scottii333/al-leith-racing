@@ -58,22 +58,11 @@ export function lengthAtY(path: SVGPathElement, total: number, y: number) {
 }
 
 /**
- * Shows the first `fraction` (0–1) of a path drawn with `pathLength={1}` as
- * solid. Because it counts in fractions, it is right even in the frame where
- * the path has just been redrawn at a new size, and it stays hidden until the
- * knight has actually set off.
+ * Makes the solid path show only down to height `y` — the knight. The path
+ * only ever moves down, so everything above the knight is exactly the stretch
+ * it has passed. Clipping by height needs no path lengths or dashes, so it is
+ * right in every browser and in the frame right after the layout changes.
  */
-export function showDrawn(path: SVGPathElement | null, fraction: number) {
-  if (!path) return;
-  const clamped = Math.min(Math.max(fraction, 0), 1);
-  path.style.strokeDasharray = "1";
-  path.style.strokeDashoffset = String(1 - clamped);
-  path.style.opacity = clamped > 0.0005 ? "1" : "0";
+export function clipDrawnTo(rect: SVGRectElement | null, y: number) {
+  rect?.setAttribute("height", String(Math.max(y, 0)));
 }
-
-/** What a drawn path starts as: invisible, until the knight sets off. */
-export const DRAWN_START = {
-  strokeDasharray: 1,
-  strokeDashoffset: 1,
-  opacity: 0,
-} as const;
