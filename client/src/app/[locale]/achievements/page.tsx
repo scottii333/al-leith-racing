@@ -5,7 +5,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 
-import { AchievementsRoadmap } from "@/components/home/AchievementsRoadmap";
+import { AchievementsTrail } from "@/components/achievements/AchievementsTrail";
 import { Marquee } from "@/components/home/Marquee";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
@@ -139,7 +139,7 @@ export default async function AchievementsPage({
         aria-label={t("roadmap.heading")}
         className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:mt-24 lg:px-8"
       >
-        <AchievementsRoadmap
+        <AchievementsTrail
           heading={t("roadmap.heading")}
           intro={t("roadmap.intro", numbers)}
           items={wins}

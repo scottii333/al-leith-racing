@@ -35,3 +35,20 @@ test("on a phone the Team page's country bar stays pinned while you scroll", asy
     "true",
   );
 });
+
+test("on a phone the Achievements path switches sides between cards", async ({
+  page,
+}) => {
+  await page.goto("/en/achievements");
+  const cards = page.locator("[data-trail-card]");
+  const edges = await cards.evaluateAll((els) =>
+    els.slice(0, 3).map((el) => {
+      const box = el.getBoundingClientRect();
+      return { left: Math.round(box.left), right: Math.round(box.right) };
+    }),
+  );
+  // The first card leaves room for the path on one side, the next on the other.
+  expect(edges[0].left).toBeGreaterThan(edges[1].left);
+  expect(edges[1].right).toBeLessThan(edges[0].right);
+  expect(edges[2]).toEqual(edges[0]);
+});

@@ -61,15 +61,63 @@ test("the roadmap lists all 12 wins, newest first, each with a real date", async
   expect([...dates].sort().reverse()).toEqual(dates);
 });
 
-test("the pinned photo starts on the Abbaye winner's enclosure", async ({
+test("the first win and its photo are shown straight away, the rest wait for the knight", async ({
   page,
 }) => {
   await roadmap(page).scrollIntoViewIfNeeded();
+  const cards = roadmap(page).getByRole("listitem");
+  await expect(cards.first()).not.toHaveAttribute("data-reveal", "hidden");
   await expect(
-    roadmap(page)
-      .getByRole("img", { name: /Prix de l'Abbaye de Longchamp 2026 banner/ })
-      .first(),
+    cards
+      .first()
+      .getByRole("img", { name: /Prix de l'Abbaye de Longchamp 2026 banner/ }),
   ).toBeVisible();
+  await expect(cards.nth(1)).toHaveAttribute("data-reveal", "hidden");
+});
+
+test("each win has its own photo, and the cards alternate sides", async ({
+  page,
+}) => {
+  const cards = roadmap(page).getByRole("listitem");
+  await expect(cards.locator("img")).toHaveCount(12);
+  const lefts = await cards.evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().left)),
+  );
+  expect(lefts[0]).toBeLessThan(lefts[1]);
+  expect(lefts[2]).toBe(lefts[0]);
+  expect(lefts[3]).toBe(lefts[1]);
+});
+
+test("the knight crosses to the next card, which then appears, and the path turns solid behind it", async ({
+  page,
+}) => {
+  await roadmap(page)
+    .getByRole("heading", { level: 2 })
+    .scrollIntoViewIfNeeded();
+  const markerX = () =>
+    page
+      .locator("[data-achievements-marker]")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+  const drawn = () =>
+    roadmap(page)
+      .locator("ol > div > svg > path")
+      .last()
+      .evaluate(
+        (el) =>
+          parseFloat((el as SVGPathElement).style.strokeDasharray) -
+          parseFloat((el as SVGPathElement).style.strokeDashoffset),
+      );
+  const startX = await markerX();
+  const second = roadmap(page).getByRole("listitem").nth(1);
+  await second.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300),
+  );
+  await expect(second).toHaveAttribute("data-reveal", "shown");
+  await expect.poll(markerX).not.toBeCloseTo(startX, 0);
+  await expect.poll(drawn).toBeGreaterThan(100);
+  await expect(
+    page.locator('[data-trail-node="passed"]').first(),
+  ).toBeAttached();
 });
 
 test("the knight travels the whole roadmap and turns with the path", async ({
@@ -139,6 +187,10 @@ test.describe("with reduced motion", () => {
     await page.mouse.wheel(0, 800);
     await page.waitForTimeout(300);
     expect(await markerY(page)).toBe(start);
+    const cards = roadmap(page).getByRole("listitem");
+    for (const i of [1, 6, 11]) {
+      await expect(cards.nth(i)).not.toHaveAttribute("data-reveal", "hidden");
+    }
   });
 });
 
