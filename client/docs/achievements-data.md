@@ -16,18 +16,24 @@ Each win has a yes/no switch called `bigAchievement`. If it's `true`, the win ap
 
 ## What's in it now (October 2026)
 
-| Date | Horse | Win | Featured? |
-|---|---|---|---|
-| 18 Dec 2025 | Al Laith | UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi (AED 500,000) | Yes |
-| 9 Jan 2026 | Miss Yechance | DP World Express Handicap, Meydan | No |
-| 16 Jan 2026 | Antrim | Azizi Milan Handicap, Meydan | No |
-| 6 Mar 2026 | Vercors | Emaar Velocity Handicap, Meydan | Yes |
-| 15 Mar 2026 | Al Leith Thunder | ESS Maiden Cup, Jebel Ali | Yes |
-| Aug 2026 | Miss Yechance | Sprint handicap at York's Ebor meeting | No |
-| 19 Sep 2026 | Miss Yechance | Group 3 World Trophy, Newbury | Yes |
-| 4 Oct 2026 | Miss Yechance | Group 1 Prix de l'Abbaye, ParisLongchamp (also earned a Breeders' Cup Turf Sprint place) | Yes |
+Only wins where **Al Leith Racing (or Al Leith Racing Club) was the owner on the day** are listed — checked on each race's official result. That gives **12 wins: 6 in the UAE, 5 in the UK and 1 in France**, which is the "Wins" number in the About section.
 
-Al Laith's write-up also mentions his whole career: 12 wins from 25 starts and AED 1,637,400 in prize money (Emirates Racing Authority, October 2026).
+| Date | Horse | Win | Country | Featured? |
+|---|---|---|---|---|
+| 16 Jul 2025 | Miss Yechance | EBF Restricted Novice Stakes, Catterick — her first win for Al Leith | UK | No |
+| 10 Aug 2025 | Better And Better | Sky Bet Acca Freeze Nursery Handicap, Haydock | UK | No |
+| 5 Dec 2025 | Antrim | All-weather handicap, Newcastle | UK | No |
+| 6 Dec 2025 | Al Laith | UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi (AED 500,000) | UAE | Yes |
+| 3 Jan 2026 | Al Laith | Conditions race, Al Ain | UAE | No |
+| 9 Jan 2026 | Miss Yechance | DP World Express Handicap, Meydan | UAE | No |
+| 16 Jan 2026 | Antrim | Azizi Milan Handicap, Meydan | UAE | No |
+| 6 Mar 2026 | Vercors | Emaar Velocity Handicap, Meydan | UAE | Yes |
+| 15 Mar 2026 | Al Leith Thunder | ESS Maiden Cup, Jebel Ali | UAE | Yes |
+| 19 Aug 2026 | Miss Yechance | Irish Thoroughbred Marketing Handicap, York | UK | No |
+| 19 Sep 2026 | Miss Yechance | Group 3 World Trophy, Newbury | UK | Yes |
+| 4 Oct 2026 | Miss Yechance | Group 1 Prix de l'Abbaye, ParisLongchamp (also earned a Breeders' Cup Turf Sprint place) | France | Yes |
+
+Al Laith's 3 January 2026 win falls between two dates when he is on record as Al Leith's (6 December 2025 and today), so it counts. Al Laith's write-up also mentions his whole career — 12 wins from 25 starts and AED 1,637,400 (Emirates Racing Authority, October 2026) — as a fact about the horse, not a count of Al Leith wins.
 
 ## How each win is written
 
@@ -37,14 +43,14 @@ Al Laith's write-up also mentions his whole career: 12 wins from 25 starts and A
 ## Left out on purpose
 
 - **Breeders' Cup Turf Sprint "win"** — winning the Abbaye earned the place; it's part of that win, not a separate one.
-- **Laith (Jérôme Reynier)** — finished third (not first) in a handicap at ParisLongchamp on 4 October 2026.
-- **Jouncy** — his only win (Goodwood, July 2024) came before the Al Leith records.
-- **Honest Desert** (Meydan, 6 March 2026) — trained by Ahmad Bin Harmash, but the records found don't confirm Al Leith Racing as the owner.
-- **Older wins of Vercors, Antrim and Al Laith** — their career totals include races without a confirmed date, owner or name.
+- **Wins before Al Leith owned the horse:** Miss Yechance at Redcar (26 May 2025, owned by D Lovatt & C Bacon), Better And Better at Hamilton (11 June 2025, Keatley Racing Owners Group), Antrim at Newcastle (14 October 2025, Juddmonte), Jouncy at Goodwood (July 2024).
+- **Al Laith's earlier wins (December 2023 – October 2025)** — including two Group 2s — because the result for his Group 2 at Meydan on 8 March 2024 lists a different owner (Al Rahmani Racing), so they can't be counted as Al Leith's without each owner being checked.
+- **Laith (Jérôme Reynier)** — third, not first, in a handicap at ParisLongchamp on 4 October 2026.
+- **Honest Desert** (Meydan, 6 March 2026) — owned by Maktoum Sultan Al Subousi, not Al Leith.
 
 ## Things to confirm with the owner
 
-- The York race's exact name and date (only "a valuable 5-furlong handicap at the Ebor meeting, August 2026" was found).
 - Al Leith Thunder's trainer: official results list **Musabbeh Al Mheiri**, so that's what the win says — but the Team section treats him and Ahmed Al Mehairbi as the same person, so his name isn't linked to a Team card.
+- The Emirates Racing Authority's owner tables show Al Leith Racing with **10 wins from 45 runners** (AED 1,453,750) in one UAE season, but the season couldn't be confirmed (search copies disagree between 2024/25 and 2025/26). If it is 2025/26, there are four more UAE wins to find and add. Its current-season listing shows 6 wins from 16 runs, also for a period that couldn't be confirmed.
 
 **To add a win:** add it to `src/lib/achievements.ts` in date order, then add its words under `achievements.items` in both translation files. A check in the test suite (`tests/e2e/achievements-data.spec.ts`) fails if a win is missing its English or Arabic words, is out of date order, or has no source.
