@@ -102,9 +102,9 @@ A second scrolling strip, sitting between the About section and the Team section
 
 ## 7. The upcoming races calendar (sample fixtures)
 
-**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours/labels)
+**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours), `src/lib/race-calendar.ts` (the runs and their wording)
 
-The last section before the footer, answering "where do the horses run next?" It's laid out like a modern racing calendar:
+The same section also appears on the [Calendar page](./calendar-page.md), without the "View race calendar" button. It answers "where do the horses run next?" It's laid out like a modern racing calendar:
 
 - **Header:** an italic "On the calendar" label, the "Upcoming races" heading, a short line, and a "View race calendar" button.
 - **Date strip:** a row of small date cards (swipeable on phones), one per upcoming run — racecourse with its colour dot, weekday + date (e.g. "Sat 24 Oct"), and a small "Major race" or "Trial race" tag. Each card has a thin coloured edge in its racecourse's colour.
@@ -115,7 +115,7 @@ The last section before the footer, answering "where do the horses run next?" It
 
 Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
 
-**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/app/[locale]/page.tsx` (dates, racecourse, race/trial) and the translation files (names, horses, under `calendar`).
+**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/lib/race-calendar.ts` (dates, racecourse, race/trial) — the homepage and the Calendar page both update — and the translation files (names, horses, under `calendar`).
 
 ## 8. The news section
 

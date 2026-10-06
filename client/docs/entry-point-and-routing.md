@@ -34,7 +34,7 @@ Before a visitor even reaches a page, this file checks their web address. If som
 | About | `/en/about` | `src/app/[locale]/about/page.tsx` | Built — see [about-page.md](./about-page.md) |
 | Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Built — see [team-page.md](./team-page.md) |
 | Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Built — see [achievements-page.md](./achievements-page.md) |
-| Calendar | `/en/calendar` | `src/app/[locale]/calendar/page.tsx` | Every race day, month by month ([calendar-page.md](./calendar-page.md)) |
+| Calendar | `/en/calendar` | `src/app/[locale]/calendar/page.tsx` | Previous events month by month, and upcoming races ([calendar-page.md](./calendar-page.md)) |
 | News | `/en/news` | `src/app/[locale]/news/page.tsx` | A race report for every win ([news-page.md](./news-page.md)) |
 | Contact | `/en/contact` | `src/app/[locale]/contact/page.tsx` | Empty placeholder |
 | Terms & Conditions | `/en/terms` | `src/app/[locale]/terms/page.tsx` | Empty placeholder |

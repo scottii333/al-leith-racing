@@ -19,7 +19,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The About page (the stable in short, its three countries) | The About page | [about-page.md](./about-page.md) |
 | The Team page (each country's trainers and the horses they train) | The Team page | [team-page.md](./team-page.md) |
 | The Achievements page (the big wins and every win, race by race) | The Achievements page | [achievements-page.md](./achievements-page.md) |
-| The Calendar page (every race day, month by month) | The Calendar page | [calendar-page.md](./calendar-page.md) |
+| The Calendar page (previous events month by month, and upcoming races) | The Calendar page | [calendar-page.md](./calendar-page.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
 | The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
