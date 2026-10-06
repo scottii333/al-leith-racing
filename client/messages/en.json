@@ -144,6 +144,12 @@
     "cta": "View the team",
     "photoSoon": "Photo coming soon",
     "members": {
+      "burke": {
+        "name": "Karl Burke",
+        "role": "Trainer · England",
+        "bio": "Trained Miss Yechance to a Group 1 win at ParisLongchamp.",
+        "alt": "Karl Burke in a flat cap and dark coat, holding a racecard in the rain"
+      },
       "cintra": {
         "name": "Antonio Cintra",
         "role": "Trainer · UAE",
@@ -179,10 +185,35 @@
         "role": "Trainer · UAE",
         "bio": "Trained Al Leith Thunder to win the ESS Maiden Cup at Jebel Ali."
       },
-      "burke": {
-        "name": "Karl Burke",
-        "role": "Trainer · England",
-        "bio": "Trained Miss Yechance to a Group 1 win at ParisLongchamp."
+      "watrigant": {
+        "name": "Damien de Watrigant",
+        "role": "Trainer · France",
+        "bio": "Trains horses for Al Leith Racing in France.",
+        "alt": "Damien de Watrigant in a brown fedora and navy suit in front of a Chantilly racecourse sign"
+      },
+      "monfort": {
+        "name": "François Monfort",
+        "role": "Trainer · France",
+        "bio": "Trains horses for Al Leith Racing in France.",
+        "alt": "François Monfort in a blue striped shirt and red tie, photographed outdoors"
+      },
+      "reynier": {
+        "name": "Jérôme Reynier",
+        "role": "Trainer · France",
+        "bio": "Trains horses for Al Leith Racing in France.",
+        "alt": "Jérôme Reynier in a navy branded jacket in front of a white picket fence"
+      },
+      "fourcy": {
+        "name": "Thomas Fourcy",
+        "role": "Trainer · France",
+        "bio": "Trains horses for Al Leith Racing in France.",
+        "alt": "Thomas Fourcy in a dark suit and a pink patterned tie"
+      },
+      "demeaulte": {
+        "name": "Xavier Thomas-Demeaulte",
+        "role": "Trainer · France",
+        "bio": "Trains horses for Al Leith Racing in France.",
+        "alt": "Xavier Thomas-Demeaulte in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
       }
     },
     "rail": {

@@ -17,9 +17,15 @@ import racing from "../../../public/images/racing.jpg";
 import trainer from "../../../public/images/trainer.jpg";
 import cintra from "../../../public/images/antonio-cintra.jpg";
 import cintraPortrait from "../../../public/member/antonio-cintra.jpg";
+import watrigantPortrait from "../../../public/member/damien-de-watrigant.jpg";
+import demeaultePortrait from "../../../public/member/xavier-thomas-demeaulte.jpg";
+import fourcyPortrait from "../../../public/member/thomas-fourcy.jpg";
 import harmashPortrait from "../../../public/member/ahmad-bin-harmash.jpg";
 import hadhramiPortrait from "../../../public/member/ibrahim-al-hadhrami.jpg";
+import burkePortrait from "../../../public/member/karl-burke.jpg";
+import monfortPortrait from "../../../public/member/francois-monfort.jpg";
 import olascoagaPortrait from "../../../public/member/julio-olascoaga.jpg";
+import reynierPortrait from "../../../public/member/jerome-reynier.jpg";
 import watsonPortrait from "../../../public/member/doug-watson.jpg";
 
 const NEWS_STORIES = [
@@ -37,13 +43,24 @@ const TEAM_KEYS = [
   "harmash",
   "hadhrami",
   "almheiri",
+  "watrigant",
+  "monfort",
+  "reynier",
+  "fourcy",
+  "demeaulte",
 ] as const;
 const TEAM_PHOTOS: Partial<Record<(typeof TEAM_KEYS)[number], StaticImageData>> = {
+  burke: burkePortrait,
   cintra: cintraPortrait,
   olascoaga: olascoagaPortrait,
   watson: watsonPortrait,
   harmash: harmashPortrait,
   hadhrami: hadhramiPortrait,
+  watrigant: watrigantPortrait,
+  monfort: monfortPortrait,
+  reynier: reynierPortrait,
+  fourcy: fourcyPortrait,
+  demeaulte: demeaultePortrait,
 };
 
 // Sample fixtures, soonest first — replace with the real calendar.

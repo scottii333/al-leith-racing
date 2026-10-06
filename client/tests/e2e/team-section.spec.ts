@@ -29,11 +29,11 @@ test.beforeEach(async ({ page }) => {
 test("shows every member as a numbered card in one sideways row", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Meet the team" })).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(12);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
-  await expect(cards.nth(6)).toContainText("07");
-  await expect(cards.nth(6)).toContainText("Musabbeh Al Mheiri");
+  await expect(cards.nth(11)).toContainText("12");
+  await expect(cards.nth(11)).toContainText("Xavier Thomas-Demeaulte");
 });
 
 test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({ page }) => {
@@ -53,6 +53,29 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
     const photo = card.getByRole("img");
     await photo.scrollIntoViewIfNeeded();
     // The first request for each photo makes Next resize it, so allow extra time.
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
+        timeout: 20_000,
+      })
+      .toBe(true);
+  }
+});
+
+test("lists the France trainers at the end, each with a photo that loads", async ({ page }) => {
+  const names = [
+    "Damien de Watrigant",
+    "François Monfort",
+    "Jérôme Reynier",
+    "Thomas Fourcy",
+    "Xavier Thomas-Demeaulte",
+  ];
+  const cards = rail(page).getByRole("listitem");
+  for (const [i, name] of names.entries()) {
+    const card = cards.nth(i + 7);
+    await expect(card).toContainText(name);
+    await expect(card).toContainText("Trainer · France");
+    const photo = card.getByRole("img");
+    await photo.scrollIntoViewIfNeeded();
     await expect
       .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
         timeout: 20_000,
@@ -81,7 +104,7 @@ test("the arrows scroll the row; the previous arrow is off at the start", async 
   await expect(previous).toBeEnabled();
 
   // Keep going until the end: the next arrow switches off there.
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     await settled(page);
     if (await next.isDisabled()) break;
     await next.click();
