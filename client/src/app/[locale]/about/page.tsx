@@ -15,7 +15,7 @@ import { INSTAGRAM_URL } from "@/lib/contact";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
-import champion from "../../../../public/images/champ.jpg";
+import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
 
 const numbers = {
   horses: STABLE_STATS.horses,
@@ -142,7 +142,7 @@ export default async function AboutPage({
           context: t("quote.context"),
           imageAlt: t("quote.imageAlt"),
         }}
-        image={champion}
+        image={abbaye}
       />
 
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">

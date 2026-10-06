@@ -55,6 +55,16 @@ test("the country being read stays pinned beside the details and changes as you 
   expect(heading!.y).toBeGreaterThanOrEqual(0);
 });
 
+test("the introduction shows the Prix de l'Abbaye winner's enclosure photo", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("img", {
+      name: /Prix de l'Abbaye de Longchamp 2026 banner/,
+    }),
+  ).toBeVisible();
+});
+
 test("a marquee scrolls the racecourses the stable competes at", async ({
   page,
 }) => {
