@@ -4,8 +4,8 @@ import { SiteLink } from "@/components/shared/SiteLink";
 import { CountUp } from "@/components/shared/CountUp";
 import { Reveal } from "@/components/shared/Reveal";
 
-import champion from "../../../public/images/champ.jpg";
-import racingPortrait from "../../../public/images/racingMobile.jpg";
+import presentation from "../../../public/images/heromobile1.jpg";
+import gallop from "../../../public/images/hero2.jpg";
 
 export type AboutStat = { value: number; label: string };
 
@@ -63,7 +63,7 @@ export function About({
             <div className="relative before:pointer-events-none before:absolute before:inset-0 before:border before:border-accent/50 ltr:before:translate-x-3 ltr:before:translate-y-3 rtl:before:-translate-x-3 rtl:before:translate-y-3">
               <div className="relative aspect-4/5 overflow-hidden bg-navy-900/10">
                 <Image
-                  src={racingPortrait}
+                  src={presentation}
                   alt={images.main}
                   fill
                   sizes="(min-width: 1024px) 560px, 90vw"
@@ -74,14 +74,14 @@ export function About({
                   aria-hidden="true"
                   className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-navy-950/70 to-transparent"
                 />
-                <p className="absolute bottom-4 end-5 font-serif text-lg text-beige-50 italic">
+                <p className="absolute end-5 bottom-4 max-w-[55%] text-end font-serif text-lg text-beige-50 italic sm:max-w-[48%]">
                   {images.mainCaption}
                 </p>
               </div>
             </div>
             <div className="absolute start-0 bottom-0 hidden aspect-4/3 w-2/5 overflow-hidden border-4 border-background bg-navy-900/10 shadow-lg sm:block">
               <Image
-                src={champion}
+                src={gallop}
                 alt={images.secondary}
                 fill
                 sizes="240px"

@@ -15,9 +15,11 @@ test("shows the story, both horse photos, and the four stats", async ({
     has: page.getByRole("heading", { level: 2, name: /A Libyan stable/ }),
   });
   await expect(
-    about.getByRole("img", { name: /Thoroughbreds galloping/ }),
+    about.getByRole("img", { name: /trophy plates at the presentation/ }),
   ).toBeVisible();
-  await expect(about.getByRole("img", { name: /winning horse/ })).toBeVisible();
+  await expect(
+    about.getByRole("img", { name: /chestnut racehorse and its jockey/ }),
+  ).toBeVisible();
 
   const stats = about.getByRole("term");
   await expect(stats).toHaveText([
