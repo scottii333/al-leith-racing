@@ -24,7 +24,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
 | The Terms, Privacy and Cookies pages | The legal pages | [legal-pages.md](./legal-pages.md) |
 | The Leith Jumping page (photographs, in the menu) | The Leith Jumping page | [leith-jumping-page.md](./leith-jumping-page.md) |
-| The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
+| The list of Al Leith Racing's horses under each trainer (shown on the Team page) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
 | The fade-in when navigating between pages | Page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
 | The site's colors, fonts, and overall look | The design system | [design-system.md](./design-system.md) |
@@ -38,12 +38,46 @@ This is a plain-language map of how the website is built. You don't need to know
 | How we check the site still works before shipping changes | Testing | [testing.md](./testing.md) |
 | Settings files that aren't really "features" but keep the project running | Config files | [config-files.md](./config-files.md) |
 
+## How the project is organised
+
+Everything follows one pattern, so any part can be found in a few seconds. All paths are inside `client/`.
+
+| Folder | What lives there | Example |
+|---|---|---|
+| `src/app/[locale]/<page>/page.tsx` | One file per page: puts the page together from sections, and sets its title, description and hidden search data. No facts or wording live here. | `src/app/[locale]/about/page.tsx` |
+| `src/components/<page>/` | The sections that belong to one page | `src/components/about/AboutMilestones.tsx` |
+| `src/components/home/` | The homepage's sections | `src/components/home/Hero.tsx` |
+| `src/components/calendar/` | The race calendar (used on the homepage and the Calendar page) and the previous-events list | `src/components/calendar/RaceCalendar.tsx` |
+| `src/components/shared/` | Pieces used on several pages: page header, marquee, flags, links, count-up numbers, fade-ins | `src/components/shared/Marquee.tsx` |
+| `src/components/layout/` | What's on every page: header, footer, menus, search, cookie banner, WhatsApp button, starting gate | `src/components/layout/Header.tsx` |
+| `src/components/ui/` | Basic building blocks (dialogs, dropdowns, slide-out panel) | `src/components/ui/dialog.tsx` |
+| `src/lib/` | **The facts:** wins, horses, team, race days, contact details, photos lists, and the helpers that count and format them. Never imports from `components`. | `src/lib/achievements.ts` |
+| `src/lib/animations/` | Motion logic (the knight's path, confetti) kept out of the page markup | `src/lib/animations/trail.ts` |
+| `messages/en.json`, `messages/ar.json` | **Every word** on the site, in English and Arabic | `aboutPage.milestones` |
+| `public/images/<purpose>/` | The photos: `hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/` | `public/images/wins/vercors-meydan.jpeg` |
+| `tests/e2e/` | The automatic checks, one file per page or section | `tests/e2e/about-page.spec.ts` |
+| `docs/` | This guide, one plain-language file per page or piece | `docs/about-page.md` |
+
+## Common updates — what to edit
+
+| To... | Edit |
+|---|---|
+| **Add a win** | Add it to `src/lib/achievements.ts` (date, horse, country, trainer, `bigAchievement` for the homepage, photo, source links), its words under `achievements.items.<win>` in both `messages` files (category, race, venue, one-line note, three short facts), and its photo in `public/images/wins/` + `src/lib/achievement-photos.ts`. The homepage, Achievements, News, Calendar, search and all the totals update by themselves. See [achievements-data.md](./achievements-data.md). |
+| **Add or remove an upcoming race day** | `src/lib/race-calendar.ts` (date, racecourse, races). Past days drop off when the site is rebuilt. See [homepage.md](./homepage.md#7-the-upcoming-races-calendar). |
+| **Add a trainer or horse** | `src/lib/horses.ts` (the horse under its trainer), `src/lib/team.ts` (the person and their portrait in `public/images/team/`), and their name, role and note under `team.members` in both `messages` files. See [horses-data.md](./horses-data.md) and [team-page.md](./team-page.md). |
+| **Swap a photo** | Replace the file with one of the same name in `public/images/…` (keep it under ~1 MB), and update its description in the `messages` files if what it shows changed. See [images-and-speed.md](./images-and-speed.md). |
+| **Change any wording** | `messages/en.json` and `messages/ar.json` — always both. See [translations.md](./translations.md). |
+| **Change contact details or social links** | `src/lib/contact.ts`. |
+| **Add a new page** | A folder in `src/app/[locale]/`, its sections in `src/components/<page>/`, its words in `messages`, its address in `src/lib/nav-routes.ts` (menu) or `src/lib/legal-routes.ts` (footer) and `src/lib/live-routes.ts`, a test file, and a doc here. |
+
+After any change: run `npm run lint` and `npm run test:e2e` (see [testing.md](./testing.md)), and update the doc for what you changed.
+
 ## How a page actually loads, step by step
 
 1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — if it doesn't already say `/en` or `/ar`, it sends them to `/en` (English is the default).
 2. The site's outer frame loads (`src/app/[locale]/layout.tsx`). This is the part that's the same on *every* page: it loads the fonts, sets left-to-right or right-to-left text direction, and always shows the header, the footer, and (on a first visit) the starting-gate loading animation.
 3. Inside that frame, the actual page content gets slotted in — the homepage, the About page, the Contact page, etc.
-4. Right now, the homepage and the About, Team, Achievements and Contact pages have real content. The other pages in the header menu (Calendar, News) and the three legal pages linked from the footer (Terms, Privacy, Cookies) all exist and are correctly linked, but they're empty placeholders waiting to be filled in — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
+4. Every page in the menu and the footer has its real content: Home, About, Team, Leith Jumping, Achievements, Calendar, News, Contact, and the Terms, Privacy and Cookies pages — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.
 
 ## Known gaps (things the site doesn't have yet)
 

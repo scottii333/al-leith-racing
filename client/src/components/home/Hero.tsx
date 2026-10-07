@@ -6,13 +6,13 @@ import { useState, useSyncExternalStore } from "react";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
-import { CountryFlag, type CountryCode } from "./Flags";
-import champion from "../../../public/images/champ.jpg";
-import championPortrait from "../../../public/images/champMobile.jpg";
-import racing from "../../../public/images/racing.jpg";
-import racingPortrait from "../../../public/images/racingMobile.jpg";
-import trainer from "../../../public/images/trainer.jpg";
-import trainerPortrait from "../../../public/images/trainerMobile.jpg";
+import { CountryFlag, type CountryCode } from "@/components/shared/Flags";
+import champion from "../../../public/images/hero/champion.jpg";
+import championPortrait from "../../../public/images/hero/champion-mobile.jpg";
+import racing from "../../../public/images/hero/racing.jpg";
+import racingPortrait from "../../../public/images/hero/racing-mobile.jpg";
+import trainer from "../../../public/images/hero/trainer.jpg";
+import trainerPortrait from "../../../public/images/hero/trainer-mobile.jpg";
 
 export type HeroSlideKey = "racing" | "trainer" | "champion";
 

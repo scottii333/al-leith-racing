@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image";
+
 import type { RacingCountry } from "./countries";
 
 /**
@@ -10,11 +12,8 @@ import type { RacingCountry } from "./countries";
  */
 export type AchievementCountry = RacingCountry;
 
-/** Which photo the win shows: a real race photo where there is one, otherwise a stand-in. */
+/** Which of the owner's photos the win shows (files in `public/images/wins/`). */
 export type AchievementPhoto =
-  | "racing"
-  | "stables"
-  | "winnersCircle"
   | "abbayePresentation"
   | "yechanceReturn"
   | "thunderJebelAli"
@@ -220,3 +219,22 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     ],
   },
 ];
+
+/** One win, worded for a page: what the win cards and the roadmaps show. */
+export type Achievement = {
+  key: string;
+  country: RacingCountry;
+  category: string;
+  horse: string;
+  race: string;
+  venue: string;
+  detail: string;
+  date: string;
+  isoDate: string;
+  image: StaticImageData;
+  imageAlt: string;
+  /** Where to centre the photo when it is cropped ("45% 50%"); centred when left out. */
+  imagePosition?: string;
+  /** A few short facts from the result ("Distance: 1,000m"), shown beside the path on the Achievements page. */
+  facts?: { key: string; label: string; value: string }[];
+};

@@ -9,15 +9,15 @@ test("loads the portrait image on phones", async ({ page }) => {
     .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
       timeout: 15_000,
     })
-    .toContain("racingMobile");
+    .toContain("racing-mobile");
 });
 
 test("every slide uses its portrait source on phones", async ({ page }) => {
   await page.goto("/en");
   const slides = [
-    ["Racing", "racingMobile"],
-    ["Training", "trainerMobile"],
-    ["Champions", "champMobile"],
+    ["Racing", "racing-mobile"],
+    ["Training", "trainer-mobile"],
+    ["Champions", "champion-mobile"],
   ] as const;
   for (const [n, [label, file]] of slides.entries()) {
     await page

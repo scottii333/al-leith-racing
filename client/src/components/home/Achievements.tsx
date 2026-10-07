@@ -1,4 +1,6 @@
-import { AchievementsRoadmap, type Achievement } from "./AchievementsRoadmap";
+import type { Achievement } from "@/lib/achievements";
+
+import { AchievementsRoadmap } from "./AchievementsRoadmap";
 
 export type { Achievement };
 

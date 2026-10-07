@@ -42,6 +42,7 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - `src/i18n` — locale config, dictionaries/message catalogs, routing config. Nothing else imports raw translation files directly.
 - `src/styles` / design tokens — colors, spacing, type scale as CSS variables / Tailwind theme config, not hardcoded in components.
 - No cross-layer imports upward (a `lib` module never imports from `components`; a `ui` primitive never imports a domain component).
+- **Findability (required):** one predictable place for everything, so any part can be found, updated or upgraded in seconds. A component used by one page lives in `src/components/<page>/`; used by two or more pages it moves to `src/components/shared/` (or a domain folder such as `src/components/calendar/`). Facts and their types live in `src/lib/` next to the data they describe (never in a component file). Every word lives in `messages/{en,ar}.json`. Photos live in `public/images/<purpose>/` (`hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/`) with lower-case, hyphenated names that say what the photo shows. `client/docs/README.md` keeps the folder map and the "Common updates — what to edit" table current — update it in the same change when a file moves or a new kind of content appears.
 
 ## 5. UI/UX — intentional, not generic
 
@@ -68,6 +69,8 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - Every layout is designed and built from the smallest breakpoint up — Tailwind breakpoints added only when a larger viewport genuinely needs a different layout, not by default.
 - Touch targets ≥ 44x44px, no hover-only interactions for critical actions.
 - Test real content (race cards, long Arabic/French strings) at mobile width before calling a component done — don't design for English-length text only.
+- **Nothing overlaps or overflows at any size (required):** every page is checked at phone (~390px), tablet (768px and 1024px) and desktop (1440px) — no sideways scrolling, no text running into images or other text, the fixed header never covering a page's heading. `tests/e2e/layout.spec.ts` checks this on every page in both languages; extend it when a page is added.
+- **Images are always optimised:** `next/image` with a `sizes` that matches the shown width, `placeholder="blur"`, priority only on the first big image of a page, a focus point (`objectPosition`) when a crop could cut off the horse or person, and originals kept under ~1 MB. Every section pairs its text with real photos — never a text-only section.
 
 ## 8. Animation — GSAP
 

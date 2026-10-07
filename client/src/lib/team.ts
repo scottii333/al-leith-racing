@@ -1,19 +1,19 @@
 import type { StaticImageData } from "next/image";
 
-import bernardPortrait from "../../public/member/mme-j-f-bernard.jpg";
-import bietoliniPortrait from "../../public/member/gianluca-bietolini.jpg";
-import burkePortrait from "../../public/member/karl-burke.jpg";
-import cintraPortrait from "../../public/member/antonio-cintra.jpg";
-import declerckPortrait from "../../public/member/audrey-de-clerck.jpg";
-import demeaultePortrait from "../../public/member/xavier-thomas-demeaulte.jpg";
-import fourcyPortrait from "../../public/member/thomas-fourcy.jpg";
-import hadhramiPortrait from "../../public/member/ibrahim-al-hadhrami.jpg";
-import harmashPortrait from "../../public/member/ahmad-bin-harmash.jpg";
-import monfortPortrait from "../../public/member/francois-monfort.jpg";
-import olascoagaPortrait from "../../public/member/julio-olascoaga.jpg";
-import reynierPortrait from "../../public/member/jerome-reynier.jpg";
-import watrigantPortrait from "../../public/member/damien-de-watrigant.jpg";
-import watsonPortrait from "../../public/member/doug-watson.jpg";
+import bernardPortrait from "../../public/images/team/mme-j-f-bernard.jpg";
+import bietoliniPortrait from "../../public/images/team/gianluca-bietolini.jpg";
+import burkePortrait from "../../public/images/team/karl-burke.jpg";
+import cintraPortrait from "../../public/images/team/antonio-cintra.jpg";
+import declerckPortrait from "../../public/images/team/audrey-de-clerck.jpg";
+import demeaultePortrait from "../../public/images/team/xavier-thomas-demeaulte.jpg";
+import fourcyPortrait from "../../public/images/team/thomas-fourcy.jpg";
+import hadhramiPortrait from "../../public/images/team/ibrahim-al-hadhrami.jpg";
+import harmashPortrait from "../../public/images/team/ahmad-bin-harmash.jpg";
+import monfortPortrait from "../../public/images/team/francois-monfort.jpg";
+import olascoagaPortrait from "../../public/images/team/julio-olascoaga.jpg";
+import reynierPortrait from "../../public/images/team/jerome-reynier.jpg";
+import watrigantPortrait from "../../public/images/team/damien-de-watrigant.jpg";
+import watsonPortrait from "../../public/images/team/doug-watson.jpg";
 
 /** Team members in the order the homepage row shows them (keys of `team.members`). */
 export const TEAM_KEYS = [

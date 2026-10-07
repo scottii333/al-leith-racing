@@ -22,8 +22,8 @@ import {
   useState,
 } from "react";
 
-import { type Achievement } from "@/components/home/AchievementsRoadmap";
-import { CountryFlag } from "@/components/home/Flags";
+import type { Achievement } from "@/lib/achievements";
+import { CountryFlag } from "@/components/shared/Flags";
 import {
   buildTrailPath,
   clipDrawnTo,

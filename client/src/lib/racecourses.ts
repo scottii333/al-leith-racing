@@ -1,11 +1,11 @@
-import type { CountryCode } from "@/components/home/Flags";
+import type { RacingCountry } from "./countries";
 
 /**
  * The country of each racecourse in the "Where we compete" marquee, in the
  * same order as `marquee.items` in the translation files — so each name gets
  * its flag. Keep the two lists in step when a racecourse is added.
  */
-export const MARQUEE_COUNTRIES: readonly CountryCode[] = [
+export const MARQUEE_COUNTRIES: readonly RacingCountry[] = [
   "uae", // Meydan
   "uae", // Jebel Ali
   "uae", // Abu Dhabi

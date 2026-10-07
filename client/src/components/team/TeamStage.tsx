@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { Fragment, useEffect, useRef, useState } from "react";
 
-import { CountryFlag } from "@/components/home/Flags";
+import { CountryFlag } from "@/components/shared/Flags";
 import { Reveal } from "@/components/shared/Reveal";
 import type { RacingCountry } from "@/lib/countries";
 import crest from "../../../public/leith-logo.png";

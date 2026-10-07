@@ -43,7 +43,7 @@ test("loads the landscape image on wide screens", async ({ page }) => {
     .toMatch(/racing\.[^/]*\.jpg/);
   expect(
     await img.evaluate((el: HTMLImageElement) => el.currentSrc),
-  ).not.toContain("Mobile");
+  ).not.toContain("-mobile");
 });
 
 test("serves hero images as AVIF", async ({ page }) => {

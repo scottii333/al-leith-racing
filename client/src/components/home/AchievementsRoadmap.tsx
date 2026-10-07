@@ -1,7 +1,7 @@
 "use client";
 
 import { ChessKnightIcon } from "lucide-react";
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -11,30 +11,12 @@ import {
   useState,
 } from "react";
 
+import { CountryFlag } from "@/components/shared/Flags";
 import { SiteLink } from "@/components/shared/SiteLink";
+import type { Achievement } from "@/lib/achievements";
 import { clipDrawnTo } from "@/lib/animations/trail";
 import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
-
-import { CountryFlag, type CountryCode } from "./Flags";
-
-export type Achievement = {
-  key: string;
-  country: CountryCode;
-  category: string;
-  horse: string;
-  race: string;
-  venue: string;
-  detail: string;
-  date: string;
-  isoDate: string;
-  image: StaticImageData;
-  imageAlt: string;
-  /** Where to centre the photo when it is cropped ("45% 50%"); centred when left out. */
-  imagePosition?: string;
-  /** A few short facts from the result ("Distance: 1,000m"), shown beside the path on the Achievements page. */
-  facts?: { key: string; label: string; value: string }[];
-};
 
 type Layout = {
   width: number;

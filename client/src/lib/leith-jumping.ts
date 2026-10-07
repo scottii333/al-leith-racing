@@ -1,13 +1,13 @@
 import type { StaticImageData } from "next/image";
 
-import akarem from "../../public/leith-jumping/akarem.jpg";
-import butterfly from "../../public/leith-jumping/butterfly.jpg";
-import crestBanner from "../../public/leith-jumping/crest-banner.jpg";
-import crowd from "../../public/leith-jumping/crowd.jpg";
-import headOn from "../../public/leith-jumping/head-on.jpg";
-import libyanCrest from "../../public/leith-jumping/libyan-crest.jpg";
-import turning from "../../public/leith-jumping/turning.jpg";
-import yellowOxer from "../../public/leith-jumping/yellow-oxer.jpg";
+import akarem from "../../public/images/leith-jumping/akarem.jpg";
+import butterfly from "../../public/images/leith-jumping/butterfly.jpg";
+import crestBanner from "../../public/images/leith-jumping/crest-banner.jpg";
+import crowd from "../../public/images/leith-jumping/crowd.jpg";
+import headOn from "../../public/images/leith-jumping/head-on.jpg";
+import libyanCrest from "../../public/images/leith-jumping/libyan-crest.jpg";
+import turning from "../../public/images/leith-jumping/turning.jpg";
+import yellowOxer from "../../public/images/leith-jumping/yellow-oxer.jpg";
 
 /**
  * The owner's show-jumping photographs. The words for each (what it shows)

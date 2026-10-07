@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { CountryFlag } from "@/components/home/Flags";
+import { CountryFlag } from "@/components/shared/Flags";
 import { Reveal } from "@/components/shared/Reveal";
 import type { RaceDay } from "@/lib/race-days";
 

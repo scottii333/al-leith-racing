@@ -1,4 +1,4 @@
-import { CountryFlag } from "@/components/home/Flags";
+import { CountryFlag } from "@/components/shared/Flags";
 import { Reveal } from "@/components/shared/Reveal";
 import { SiteLink } from "@/components/shared/SiteLink";
 import type { RaceDay } from "@/lib/race-days";

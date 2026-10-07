@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/leith-jumping` and `/ar/leith-jumping`
-**Files:** `src/app/[locale]/leith-jumping/page.tsx` (puts the page together), `src/components/leith-jumping/JumpingGallery.tsx` (the photo collage and full-screen viewer), `src/lib/leith-jumping.ts` (the list of photos), photos in `public/leith-jumping/`, words in the translation files under `leithJumpingPage`
+**Files:** `src/app/[locale]/leith-jumping/page.tsx` (puts the page together), `src/components/leith-jumping/JumpingGallery.tsx` (the photo collage and full-screen viewer), `src/lib/leith-jumping.ts` (the list of photos), photos in `public/images/leith-jumping/`, words in the translation files under `leithJumpingPage`
 
 ## What it is
 
@@ -26,7 +26,7 @@ Its own title and description, plus structured data saying it is an image galler
 
 ## Adding or changing photos
 
-Put the file in `public/leith-jumping/` (JPEG, about 1600 px wide), import it in `src/lib/leith-jumping.ts`, add it to the list, and add its description under `leithJumpingPage.photos` in both translation files.
+Put the file in `public/images/leith-jumping/` (JPEG, about 1600 px wide), import it in `src/lib/leith-jumping.ts`, add it to the list, and add its description under `leithJumpingPage.photos` in both translation files.
 
 ## Tests
 

@@ -7,14 +7,14 @@ import {
 
 import { About } from "@/components/home/About";
 import { Achievements } from "@/components/home/Achievements";
-import { RaceCalendar } from "@/components/home/RaceCalendar";
+import { RaceCalendar } from "@/components/calendar/RaceCalendar";
 import { Sponsors } from "@/components/home/Sponsors";
 import { Contact } from "@/components/home/Contact";
 import { News, type NewsStory } from "@/components/home/News";
 import { Team } from "@/components/home/Team";
 import { LeithJumping } from "@/components/home/LeithJumping";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import {
   ACHIEVEMENT_PHOTO_FOCUS,
   ACHIEVEMENT_PHOTOS,
@@ -28,11 +28,11 @@ import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
-import type { CountryCode } from "@/components/home/Flags";
-import jumpingFirst from "../../../public/leith-jumping/libyan-crest.jpg";
-import jumpingSecond from "../../../public/leith-jumping/head-on.jpg";
-import jumpingThird from "../../../public/leith-jumping/crest-banner.jpg";
-import visitImage from "../../../public/images/dirt-track-close-finish.jpg";
+import type { CountryCode } from "@/components/shared/Flags";
+import jumpingFirst from "../../../public/images/leith-jumping/libyan-crest.jpg";
+import jumpingSecond from "../../../public/images/leith-jumping/head-on.jpg";
+import jumpingThird from "../../../public/images/leith-jumping/crest-banner.jpg";
+import visitImage from "../../../public/images/stable/dirt-track-close-finish.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france", "morocco"];

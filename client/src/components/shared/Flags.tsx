@@ -2,7 +2,10 @@
 
 import { useId } from "react";
 
-export type CountryCode = "uae" | "uk" | "france" | "morocco";
+import type { RacingCountry } from "@/lib/countries";
+
+/** The countries that have a flag here — the same list as the racing countries. */
+export type CountryCode = RacingCountry;
 
 function UaeFlag(props: React.SVGProps<SVGSVGElement>) {
   return (

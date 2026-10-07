@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { JumpingGallery } from "@/components/leith-jumping/JumpingGallery";
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import { LeithJumpingHero } from "@/components/leith-jumping/LeithJumpingHero";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { Reveal } from "@/components/shared/Reveal";

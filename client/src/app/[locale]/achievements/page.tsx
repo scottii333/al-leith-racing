@@ -6,7 +6,7 @@ import {
 } from "next-intl/server";
 
 import { AchievementsTrail } from "@/components/achievements/AchievementsTrail";
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";

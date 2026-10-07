@@ -11,7 +11,7 @@ import { AboutIdentity } from "@/components/about/AboutIdentity";
 import { AboutIntro } from "@/components/about/AboutIntro";
 import { AboutMilestones } from "@/components/about/AboutMilestones";
 import { AboutWork } from "@/components/about/AboutWork";
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
@@ -23,9 +23,9 @@ import { organizationId, organizationNode } from "@/lib/structured-data";
 import { withFlags } from "@/lib/racecourses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
-import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
-import presentation from "../../../../public/images/abu-dhabi-trophy-presentation.jpg";
-import gallop from "../../../../public/images/chestnut-racehorse-gallop.jpg";
+import abbaye from "../../../../public/images/wins/miss-yechance-prix-de-labbaye-presentation.jpg";
+import presentation from "../../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
+import gallop from "../../../../public/images/stable/chestnut-racehorse-gallop.jpg";
 
 /** The wins told as milestones, oldest first (each from the official result). */
 const MILESTONES = [

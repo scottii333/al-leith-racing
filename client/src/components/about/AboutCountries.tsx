@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { CountryFlag } from "@/components/home/Flags";
+import { CountryFlag } from "@/components/shared/Flags";
 import { CountUp } from "@/components/shared/CountUp";
 import type { RacingCountry } from "@/lib/countries";
 import { cn } from "@/lib/utils";

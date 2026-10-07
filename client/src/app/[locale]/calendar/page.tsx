@@ -6,8 +6,8 @@ import {
 } from "next-intl/server";
 
 import { RaceDayList } from "@/components/calendar/RaceDayList";
-import { Marquee } from "@/components/home/Marquee";
-import { RaceCalendar } from "@/components/home/RaceCalendar";
+import { Marquee } from "@/components/shared/Marquee";
+import { RaceCalendar } from "@/components/calendar/RaceCalendar";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { getRaceCalendar } from "@/lib/race-calendar";

@@ -11,7 +11,7 @@ import {
   type CalendarEntry,
   type CalendarLabels,
   type VenueKey,
-} from "./race-calendar-shared";
+} from "./venue-styles";
 
 const monthKey = (date: string) => date.slice(0, 7);
 const dayNumber = (date: string) => Number(date.slice(8, 10));

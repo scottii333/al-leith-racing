@@ -4,8 +4,8 @@ import { SiteLink } from "@/components/shared/SiteLink";
 import { CountUp } from "@/components/shared/CountUp";
 import { Reveal } from "@/components/shared/Reveal";
 
-import presentation from "../../../public/images/abu-dhabi-trophy-presentation.jpg";
-import gallop from "../../../public/images/chestnut-racehorse-gallop.jpg";
+import presentation from "../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
+import gallop from "../../../public/images/stable/chestnut-racehorse-gallop.jpg";
 
 export type AboutStat = { value: number; label: string };
 

@@ -6,7 +6,7 @@ How the site keeps its photos fast, and what to do when adding new ones.
 
 ## What happens to a photo
 
-The original photos live in `public/images/`. Visitors never download those files directly: Next.js (the framework the site is built on) makes a smaller copy at the exact width each screen needs and in a modern format (AVIF, or WebP for older browsers). A phone gets a phone-sized copy; a big desktop screen gets a bigger one. While a photo loads, a soft blurred preview stands in for it.
+The original photos live in `public/images/` (one folder per purpose — see the table at the end). Visitors never download those files directly: Next.js (the framework the site is built on) makes a smaller copy at the exact width each screen needs and in a modern format (AVIF, or WebP for older browsers). A phone gets a phone-sized copy; a big desktop screen gets a bigger one. While a photo loads, a soft blurred preview stands in for it.
 
 ## Keeping the originals light
 
@@ -18,7 +18,7 @@ A check of every page in a browser, on a computer and on a phone, found no broke
 
 The site logo (`public/leith-logo.png`) is never shown wider than 96 px, so the file is 384 px wide (enough for very sharp phone screens) and about 20 KB instead of 177 KB.
 
-**Trainer photos** (`public/member/`) are the exception: they are small portraits, already cropped to the Team card's shape and saved at about 15–45 KB each, so there is nothing more to shrink. Don't enlarge a small photo — the extra size adds weight but no sharpness.
+**Trainer photos** (`public/images/team/`) are the exception: they are small portraits, already cropped to the Team card's shape and saved at about 15–45 KB each, so there is nothing more to shrink. Don't enlarge a small photo — the extra size adds weight but no sharpness.
 
 ## Which photo loads first
 
@@ -49,24 +49,36 @@ All of the above is checked automatically — see `tests/e2e/performance.spec.ts
 
 ## The photo files, and what each one is
 
-All in `public/images/`. The names say what the photo shows, so they're easy to find and to swap.
+Every photo lives under `public/images/`, in one folder per purpose, so you can find and swap a photo without searching:
+
+| Folder | What's in it | Listed in |
+|---|---|---|
+| `public/images/hero/` | The three homepage hero photos, each with a `-mobile` version | `src/components/home/Hero.tsx` |
+| `public/images/wins/` | One owner's photo per win (named horse + racecourse) | `src/lib/achievement-photos.ts` |
+| `public/images/stable/` | Stable photos used in sections (About, Contact) | The page or section that shows them |
+| `public/images/team/` | The team portraits (named after the person) | `src/lib/team.ts` |
+| `public/images/leith-jumping/` | The show-jumping photos | `src/lib/leith-jumping.ts` |
+
+Outside `public/images/` are only the files the site serves by address: the crest (`public/leith-logo.png`), the app icons (`public/icon-192.png`, `public/icon-512.png`) and the country flags for the phone-number picker (`public/flags/`).
+
+All names are lower case with hyphens and say what the photo shows.
 
 | File | What it shows | Where it's used |
 |---|---|---|
-| `abu-dhabi-trophy-presentation.jpg` (portrait) | Jockey in blue silks and the winning team holding up trophy plates at the presentation in Abu Dhabi | Home About section (large photo) |
-| `chestnut-racehorse-gallop.jpg` | A chestnut racehorse and its jockey galloping on the turf | Home About section (small photo) |
-| `al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
-| `vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card |
-| `antrim-newcastle.jpg` | A grey horse and jockey in blue winning a close finish on a dirt track (Jebel Ali) | Antrim's Newcastle win card |
-| `miss-yechance-catterick.jpg` | A chestnut racehorse with a white blaze in front of the field (cropped 3:2) | Her Catterick win card |
-| `dirt-track-close-finish.jpg` | Two jockeys racing neck and neck on a dirt track | The "Visit the stables" image on the home Contact section and the Contact page |
-| `al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card; About page "What the stable does" |
-| `buraak-casablanca-anfa.jpg` | Buraak and Mohcine Lafram winning on the sand at Casablanca-Anfa, in front of the UAE Moroccan Festival board (1000 × 636, 260 KB) | Buraak's UAE President Cup win card (Featured Wins, Achievements, News) |
-| `miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
-| `antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card |
-| `miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card |
-| `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives) |
-| `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |
-| `public/leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section (`libyan-crest`, `head-on` and `crest-banner` shown, 5 spare) |
-| `racing.jpg`, `trainer.jpg`, `champ.jpg` (and `…Mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow only (stand-ins until the owner's hero photos arrive; every win now has its own photo) |
-| `member/antonio-cintra.jpg` (and the other portraits in `public/member/`) | The team portraits | Team |
+| `stable/abu-dhabi-trophy-presentation.jpg` (portrait) | Jockey in blue silks and the winning team holding up trophy plates at the presentation in Abu Dhabi | Home About section (large photo); About page "Who they are" |
+| `stable/chestnut-racehorse-gallop.jpg` | A chestnut racehorse and its jockey galloping on the turf | Home About section (small photo); About page "Work with the stable" |
+| `stable/dirt-track-close-finish.jpg` | Two jockeys racing neck and neck on a dirt track | The "Visit the stables" image on the home Contact section and the Contact page |
+| `wins/al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
+| `wins/vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card; the Calendar section; the Achievements header |
+| `wins/antrim-newcastle.jpg` | A grey horse and jockey in blue winning a close finish on a dirt track (Jebel Ali) | Antrim's Newcastle win card |
+| `wins/miss-yechance-catterick.jpg` | A chestnut racehorse with a white blaze in front of the field (cropped 3:2) | Her Catterick win card |
+| `wins/al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card; the Achievements header; About page "What the stable does" |
+| `wins/buraak-casablanca-anfa.jpg` | Buraak and Mohcine Lafram winning on the sand at Casablanca-Anfa, in front of the UAE Moroccan Festival board (1000 × 636, 260 KB) | Buraak's UAE President Cup win card (Featured Wins, Achievements, News) |
+| `wins/miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
+| `wins/antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card; About page "What the stable does" |
+| `wins/miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card; About page "What the stable does" |
+| `wins/al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives); the Calendar section |
+| `wins/miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards; About page intro |
+| `leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section and page; About page "What the stable does" |
+| `hero/racing.jpg`, `hero/trainer.jpg`, `hero/champion.jpg` (and `…-mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow only (stand-ins until the owner's hero photos arrive) |
+| `team/antonio-cintra.jpg` (and the other portraits) | The team portraits | Team section and Team page |

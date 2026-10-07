@@ -60,7 +60,8 @@ export function LegalDocument({
           items={sections.map(({ id, title }) => ({ id, title }))}
         />
 
-        <div className="max-w-3xl">
+        {/* min-w-0 lets this column shrink to the screen, so nothing inside can widen the page. */}
+        <div className="max-w-3xl min-w-0">
           {sections.map((section, i) => (
             <Reveal key={section.id}>
               <section
@@ -98,9 +99,10 @@ export function LegalDocument({
                     <h3 className="font-serif text-lg font-semibold text-foreground">
                       {table.heading}
                     </h3>
-                    <div className="mt-3 overflow-x-auto border border-foreground/15">
-                      <table className="w-full min-w-xl text-start text-sm">
-                        <thead className="bg-foreground/5 text-start font-mono text-[11px] tracking-[0.12em] uppercase">
+                    {/* On a phone each cookie is a stacked block (name and type, then what it is for and how long it lasts); from tablet up, a table. */}
+                    <div className="mt-3 border border-foreground/15 sm:overflow-x-auto">
+                      <table className="w-full text-start text-sm max-sm:block sm:min-w-xl">
+                        <thead className="bg-foreground/5 text-start font-mono text-[11px] tracking-[0.12em] uppercase max-sm:sr-only">
                           <tr>
                             {(
                               ["name", "type", "purpose", "duration"] as const
@@ -115,23 +117,32 @@ export function LegalDocument({
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-foreground/10">
+                        <tbody className="divide-y divide-foreground/10 max-sm:block">
                           {table.rows.map((row) => (
-                            <tr key={row.name} className="align-top">
+                            <tr
+                              key={row.name}
+                              className="align-top max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-3 max-sm:gap-y-2 max-sm:px-3 max-sm:py-4"
+                            >
                               <th
                                 scope="row"
                                 dir="ltr"
-                                className="px-3 py-3 text-start font-mono text-xs font-semibold text-foreground"
+                                className="px-3 py-3 text-start font-mono text-xs font-semibold text-foreground max-sm:p-0"
                               >
                                 {row.name}
                               </th>
-                              <td className="px-3 py-3 text-foreground/80">
+                              <td className="px-3 py-3 text-foreground/80 max-sm:p-0 max-sm:text-end">
                                 {row.type}
                               </td>
-                              <td className="px-3 py-3 text-foreground/80">
+                              <td
+                                data-label={table.columns.purpose}
+                                className="px-3 py-3 text-foreground/80 max-sm:col-span-2 max-sm:p-0 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:font-mono max-sm:before:text-[10px] max-sm:before:tracking-[0.12em] max-sm:before:text-muted-foreground max-sm:before:uppercase max-sm:before:content-[attr(data-label)]"
+                              >
                                 {row.purpose}
                               </td>
-                              <td className="px-3 py-3 text-foreground/80">
+                              <td
+                                data-label={table.columns.duration}
+                                className="px-3 py-3 text-foreground/80 max-sm:col-span-2 max-sm:p-0 max-sm:before:mb-0.5 max-sm:before:block max-sm:before:font-mono max-sm:before:text-[10px] max-sm:before:tracking-[0.12em] max-sm:before:text-muted-foreground max-sm:before:uppercase max-sm:before:content-[attr(data-label)]"
+                              >
                                 {row.duration}
                               </td>
                             </tr>

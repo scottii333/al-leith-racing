@@ -5,7 +5,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import { NewsIndex } from "@/components/news/NewsIndex";
 import { NewsLead } from "@/components/news/NewsLead";
 import { ContactCta } from "@/components/shared/ContactCta";

@@ -7,7 +7,7 @@ import {
   type CalendarEntry,
   type CalendarLabels,
   type VenueKey,
-} from "./race-calendar-shared";
+} from "./venue-styles";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 

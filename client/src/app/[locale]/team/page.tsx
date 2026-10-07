@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/shared/Marquee";
 import { TeamStage } from "@/components/team/TeamStage";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { localeAlternates, SITE_URL } from "@/lib/seo";

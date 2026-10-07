@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/calendar` and `/ar/calendar`
-**Files:** `src/app/[locale]/calendar/page.tsx` (puts the page together), `src/components/calendar/RaceDayList.tsx` (previous events), `src/components/home/RaceCalendar.tsx` (upcoming races, shared with the homepage), `src/lib/race-days.ts` (turns the wins list into race days), `src/lib/race-calendar.ts` (the upcoming runs), words in the translation files under `calendarPage`
+**Files:** `src/app/[locale]/calendar/page.tsx` (puts the page together), `src/components/calendar/RaceDayList.tsx` (previous events), `src/components/calendar/RaceCalendar.tsx` (upcoming races, shared with the homepage), `src/lib/race-days.ts` (turns the wins list into race days), `src/lib/race-calendar.ts` (the upcoming runs), words in the translation files under `calendarPage`
 
 ## What it is
 
