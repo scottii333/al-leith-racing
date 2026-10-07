@@ -129,10 +129,16 @@ test("the pinned image changes to match the win being read", async ({
     0,
   );
 
+  // Bring the Vercors card to the middle of the screen at once (the site's smooth
+  // scrolling can still be running on a busy machine, and the check would race it).
   await section(page)
     .getByText("Emaar Velocity Handicap · Meydan")
-    .scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 300);
+    .evaluate((el) =>
+      window.scrollTo({
+        top: el.getBoundingClientRect().top + scrollY - innerHeight / 2,
+        behavior: "instant",
+      }),
+    );
   await expect(section(page).getByRole("img", { name: vercors })).toBeVisible();
   await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
 });
