@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { CountryFlag } from "@/components/home/Flags";
 import { Reveal } from "@/components/shared/Reveal";
 import type { RacingCountry } from "@/lib/countries";
+import crest from "../../../public/leith-logo.png";
 import { cn } from "@/lib/utils";
 
 export type StagePerson = {
@@ -43,15 +44,7 @@ function initials(name: string) {
     .join(" ");
 }
 
-function Portrait({
-  person,
-  sizes,
-  photoSoon,
-}: {
-  person: StagePerson;
-  sizes: string;
-  photoSoon: string;
-}) {
+function Portrait({ person, sizes }: { person: StagePerson; sizes: string }) {
   return person.image ? (
     <Image
       src={person.image}
@@ -62,12 +55,21 @@ function Portrait({
       className="object-cover object-center"
     />
   ) : (
-    <div className="flex size-full flex-col items-center justify-center gap-2 bg-navy-900 text-beige-100">
-      <span aria-hidden="true" className="font-serif text-4xl italic">
+    // No portrait yet: the person's initials over the crest, never a "coming soon" note.
+    <div
+      aria-hidden="true"
+      className="flex size-full flex-col items-center justify-center gap-3 bg-navy-900 text-beige-100"
+    >
+      <span className="font-serif text-4xl italic">
         {initials(person.name)}
       </span>
-      <span className="px-2 text-center text-xs text-beige-100/70">
-        {photoSoon}
+      <span className="flex size-9 items-center justify-center bg-beige-50 p-1">
+        <Image
+          src={crest}
+          alt=""
+          sizes="36px"
+          className="size-full object-contain"
+        />
       </span>
     </div>
   );
@@ -157,7 +159,6 @@ export function TeamStage({
   countries: StageCountry[];
   labels: {
     horses: string;
-    photoSoon: string;
     of: string;
     index: string;
     number: string;
@@ -217,7 +218,6 @@ export function TeamStage({
                       <Portrait
                         person={person}
                         sizes={stable.people.length > 1 ? "168px" : "336px"}
-                        photoSoon={labels.photoSoon}
                       />
                     </div>
                   ))}
@@ -313,11 +313,7 @@ export function TeamStage({
                       >
                         {/* Phones: the portrait sits in the first column, beside the name. */}
                         <div className="relative aspect-4/5 overflow-hidden bg-navy-900 lg:hidden">
-                          <Portrait
-                            person={person}
-                            sizes="40vw"
-                            photoSoon={labels.photoSoon}
-                          />
+                          <Portrait person={person} sizes="40vw" />
                         </div>
                         <div>
                           <h3

@@ -18,7 +18,7 @@ These are intentionally generic/unstyled-by-default building blocks; other compo
 **Folder:** `src/components/providers/`
 
 - **`ThemeProvider.tsx`** — keeps track of whether the visitor is using light or dark mode, site-wide (see [design-system.md](./design-system.md))
-- **`Toaster.tsx`** — the small pop-up notification system (e.g. the "coming soon" message when clicking search — see [header.md](./header.md)). These notifications are always styled in light mode, even when the rest of the site is in dark mode, so they stay easy to read.
+- **`Toaster.tsx`** — the small pop-up notification system (for example the message shown if a link points at a page that isn't built yet). These notifications are always styled in light mode, even when the rest of the site is in dark mode, so they stay easy to read.
 
 Both are set up once, in the site's outer frame (see [entry-point-and-routing.md](./entry-point-and-routing.md)), and apply to every page automatically.
 
@@ -44,7 +44,7 @@ A round green WhatsApp button floats in the bottom corner of every page (bottom-
 
 **File:** `src/components/shared/ComingSoonButton.tsx`
 
-A plain button that shows the site's "We're building this — check back soon." pop-up message when clicked. It's used wherever something looks clickable but has no real destination yet — the calendar's date cards and Race card buttons, and the news stories. When a real page exists, swap the button for a link.
+A plain button that shows the site's "We're building this — check back soon." pop-up message when clicked. Nothing on the site uses it right now (every button has a real job), but it is kept on purpose for later: use it wherever something should look clickable before its real destination exists, then swap it for a link when the page is ready.
 
 ## HomeLink
 

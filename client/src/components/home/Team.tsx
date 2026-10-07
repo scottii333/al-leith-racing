@@ -3,6 +3,7 @@ import Image, { type StaticImageData } from "next/image";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { Reveal } from "@/components/shared/Reveal";
 import { TeamRail } from "@/components/home/TeamRail";
+import crest from "../../../public/leith-logo.png";
 
 export type TeamMember = {
   key: string;
@@ -28,7 +29,6 @@ export function Team({
   heading,
   intro,
   cta,
-  photoSoon,
   rail,
   members,
 }: {
@@ -36,7 +36,6 @@ export function Team({
   heading: string;
   intro: string;
   cta: string;
-  photoSoon: string;
   rail: { region: string; previous: string; next: string };
   members: TeamMember[];
 }) {
@@ -83,8 +82,13 @@ export function Team({
                       <span className="font-serif text-6xl italic">
                         {initials(member.name)}
                       </span>
-                      <span className="font-mono text-[11px] tracking-[0.15em] text-beige-100/60 uppercase">
-                        {photoSoon}
+                      <span className="flex size-11 items-center justify-center bg-beige-50 p-1.5">
+                        <Image
+                          src={crest}
+                          alt=""
+                          sizes="44px"
+                          className="size-full object-contain"
+                        />
                       </span>
                     </div>
                   )}

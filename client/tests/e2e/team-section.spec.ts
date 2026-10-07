@@ -73,14 +73,15 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
   }
 });
 
-test("lists the last UAE trainer with no photo yet, showing initials and a coming-soon label", async ({
+test("the UAE trainer with no photo shows his initials over the crest, never a coming-soon note", async ({
   page,
 }) => {
   const card = rail(page).getByRole("listitem").nth(6);
   await expect(card).toContainText("Ahmed Al Mehairbi");
   await expect(card).toContainText("Trainer · UAE");
   await expect(card.getByRole("img")).toHaveCount(0);
-  await expect(card).toContainText("Photo coming soon");
+  await expect(card.locator('img[src*="leith-logo"]')).toHaveCount(1);
+  await expect(card).not.toContainText(/coming soon/i);
 });
 
 test("lists the France trainers at the end, each with a photo that loads", async ({

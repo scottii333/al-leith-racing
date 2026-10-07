@@ -182,7 +182,6 @@ export default async function TeamPage({
           }))}
           labels={{
             horses: t("horsesHeading"),
-            photoSoon: t("photoSoon"),
             of: t("of"),
             index: t("index"),
             number: t("table.number"),

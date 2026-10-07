@@ -138,7 +138,16 @@ export default async function AchievementsPage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader heading={t("heading")} lead={t("lead", numbers)} />
+      <PageHeader
+        heading={t("heading")}
+        lead={t("lead", numbers)}
+        photos={(
+          ["abbayePresentation", "vercorsMeydan", "alLaithAlAin"] as const
+        ).map((key) => ({
+          image: ACHIEVEMENT_PHOTOS[key],
+          alt: tWins(`photos.${key}`),
+        }))}
+      />
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
         <Marquee
           label={t("marquee")}

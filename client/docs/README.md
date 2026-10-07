@@ -51,7 +51,7 @@ So this map stays honest about what exists today, not just what's planned:
 
 - The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
-- No booking functionality yet — a few buttons (like the race cards in the upcoming races) still just show a "coming soon" message
+- No booking functionality — enquiries go through the contact form and WhatsApp
 
 ## All docs in this folder
 

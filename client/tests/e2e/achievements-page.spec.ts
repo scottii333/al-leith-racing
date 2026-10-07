@@ -425,3 +425,28 @@ test.describe("short race facts beside the path", () => {
     });
   });
 });
+
+test("the header shows three of the owner's win photos beside the title", async ({
+  page,
+}) => {
+  const header = page.locator("main > header");
+  await expect(header.getByRole("img")).toHaveCount(3);
+  await expect(
+    header.getByRole("img", {
+      name: /Prix de l'Abbaye de Longchamp 2026 banner/,
+    }),
+  ).toBeVisible();
+  await expect(
+    header.getByRole("img", { name: /Vercors and jockey Silvestre De Sousa/ }),
+  ).toBeAttached();
+  await expect(
+    header.getByRole("img", {
+      name: /Al Laith and jockey Richard Mullen, in blue, winning at Al Ain/,
+    }),
+  ).toBeAttached();
+  // The large photo is fetched first, as the biggest thing on screen.
+  await expect(header.getByRole("img").first()).toHaveAttribute(
+    "fetchpriority",
+    "high",
+  );
+});

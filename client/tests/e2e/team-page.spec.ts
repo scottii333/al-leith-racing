@@ -53,10 +53,9 @@ test("lists all 55 horses and a portrait for everyone who has one", async ({
   page,
 }) => {
   await expect(page.locator("main article tbody tr")).toHaveCount(55);
-  await expect(page.locator("main article img")).toHaveCount(14);
-  await expect(
-    page.locator("main article").getByText("Photo coming soon"),
-  ).toHaveCount(1);
+  // Real portraits only; the one person without a photo shows initials and the crest.
+  await expect(page.locator('main article img:not([alt=""])')).toHaveCount(14);
+  await expect(page.locator("main")).not.toContainText(/coming soon/i);
 });
 
 test("the country navigation stays pinned and follows the scroll", async ({

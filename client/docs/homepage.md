@@ -92,7 +92,7 @@ Above the row sits a thin progress line (it fills in as you scroll) with two arr
 
 **To add a person:** add their key to the team list (and their photo, if they have one) in `src/app/[locale]/page.tsx` and their name, role, note and photo description to both message files (`messages/en.json`, `messages/ar.json`). The number and the card appear automatically. The scrolling itself lives in `src/components/home/TeamRail.tsx`.
 
-**What's placeholder:** the roles are simply "Trainer" plus country, and Ahmed Al Mehairbi's missing photo. Not yet confirmed: whether every horse on the owner's list is registered in the Al Leith Racing name.
+**Still to come:** the roles are simply "Trainer" plus country, and Ahmed Al Mehairbi has no photo yet — his card shows his initials over the crest rather than any "coming soon" note. Not yet confirmed: whether every horse on the owner's list is registered in the Al Leith Racing name.
 
 ## 6. The partners strip (sample sponsors)
 

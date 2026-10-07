@@ -263,7 +263,6 @@
     "heading": "Meet the team",
     "intro": "The trainers and horse people across the UAE, the UK and France who bring each horse along, one step at a time.",
     "cta": "View the team",
-    "photoSoon": "Photo coming soon",
     "members": {
       "burke": {
         "name": "Karl Burke",
@@ -757,7 +756,6 @@
     "lead": "{people} trainers and horse people at {stables} stables in the United Arab Emirates, the United Kingdom and France. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026).",
     "count": "{count, plural, one {# horse} other {# horses}}",
     "horsesHeading": "Horses",
-    "photoSoon": "Photo coming soon",
     "summary": "{stables, plural, one {# stable} other {# stables}}, {horses, plural, one {# horse} other {# horses}}",
     "index": "Jump to a country",
     "marquee": "Al Leith Racing horses",

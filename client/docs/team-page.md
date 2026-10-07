@@ -17,7 +17,7 @@ The team, laid out like a racing magazine's "stage": one clear focus at a time, 
 4. **Talk to the stable** — the closing block every inner page ends with: one line and a button to the Contact page.
 5. **On phones:** the country buttons stay pinned just under the menu bar as you scroll, and each person is shown in two columns — their photo on the left (about 40% of the width), and their name, role and note on the right — with the stable's horses underneath.
 
-A stable run by two people (Antonio Cintra and Julio Olascoaga) shows both photos side by side and both names, above one list of horses. Someone without a photo yet (Ahmed Al Mehairbi) shows their initials and "Photo coming soon".
+A stable run by two people (Antonio Cintra and Julio Olascoaga) shows both photos side by side and both names, above one list of horses. Someone without a photo yet (Ahmed Al Mehairbi) shows their initials over the Al Leith crest, never a "coming soon" note.
 
 The horses come from the owner's list ([horses-data.md](./horses-data.md)); the notes and roles are the same ones the homepage team row uses. Each person has their own spot on the page (`/en/team#watson`, `/en/team#cintra`, …); clicking a name in the homepage's team row opens the Team page at that person.
 

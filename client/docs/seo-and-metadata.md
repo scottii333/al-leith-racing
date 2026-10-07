@@ -41,7 +41,7 @@ Every web address above is built from `NEXT_PUBLIC_SITE_URL`. On a laptop it fal
 
 ## Still missing (needs facts from the stable)
 
-Search engines and AI answers would do better with: who owns and runs the stable and when it started, the jockeys and the racing manager, a page for each horse, and real sponsors. The upcoming races are now the real UAE race days. The sponsors on the site are still **sample data** — keep them in mind before launch, because search engines and AI will repeat them as fact.
+Search engines and AI answers would do better with: who owns and runs the stable and when it started, the jockeys and the racing manager, a page for each horse, and real sponsors. The upcoming races are now the real UAE race days. The partner names in the homepage strip are still **sample names**, kept so the strip is ready for the real sponsors — replace them before launch, because search engines and AI answers repeat what they find as fact. The three hero photos are also stand-ins until the owner's arrive.
 
 ## Tests
 

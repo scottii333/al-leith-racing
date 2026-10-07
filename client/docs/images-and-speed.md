@@ -67,5 +67,5 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card |
 | `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |
 | `public/leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section (`libyan-crest`, `head-on` and `crest-banner` shown, 5 spare) |
-| `racing.jpg`, `trainer.jpg`, `champ.jpg` (and `…Mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow, and stand-ins for wins without their own photo |
+| `racing.jpg`, `trainer.jpg`, `champ.jpg` (and `…Mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow only (stand-ins until the owner's hero photos arrive; every win now has its own photo) |
 | `member/antonio-cintra.jpg` (and the other portraits in `public/member/`) | The team portraits | Team |

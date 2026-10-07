@@ -225,7 +225,6 @@ export default async function Home({
         heading={tTeam("heading")}
         intro={tTeam("intro")}
         cta={tTeam("cta")}
-        photoSoon={tTeam("photoSoon")}
         rail={{
           region: tTeam("rail.region"),
           previous: tTeam("rail.previous"),
