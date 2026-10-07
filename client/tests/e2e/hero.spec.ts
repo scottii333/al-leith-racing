@@ -15,7 +15,8 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
   // the first slide before the checks run.
   await page.clock.install();
   await page.goto("/en");
-  await page.clock.pauseAt(Date.now() + 1000);
+  // Read the page's own time (not this machine's), or a busy run can already be past it.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Al Leith Racing · Thoroughbred Stables",
@@ -58,7 +59,8 @@ test("defers hidden slide images until they are next up", async ({ page }) => {
   // the first slide before the checks run.
   await page.clock.install();
   await page.goto("/en");
-  await page.clock.pauseAt(Date.now() + 1000);
+  // Read the page's own time (not this machine's), or a busy run can already be past it.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   const champion = slide(page, 3).locator("img");
   await expect(slide(page, 1).locator("img")).toHaveCount(1);
   await expect(slide(page, 2).locator("img")).toHaveCount(1);

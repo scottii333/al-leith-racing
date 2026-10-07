@@ -2,7 +2,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 const wins = (page: Page) =>
   page.locator("section").filter({
-    has: page.getByRole("heading", { level: 2, name: /Featured Wins|أبرز الانتصارات/ }),
+    has: page.getByRole("heading", {
+      level: 2,
+      name: /Featured Wins|أبرز الانتصارات/,
+    }),
   });
 
 test.beforeEach(async ({ page }) => {
@@ -22,8 +25,12 @@ test("shows the heading, intro, and the five big wins, newest first", async ({
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
   await expect(cards).toHaveCount(5);
-  await expect(cards.nth(0)).toContainText("Prix de l'Abbaye de Longchamp · ParisLongchamp");
-  await expect(cards.nth(1)).toContainText("Dubai International Airport World Trophy · Newbury");
+  await expect(cards.nth(0)).toContainText(
+    "Prix de l'Abbaye de Longchamp · ParisLongchamp",
+  );
+  await expect(cards.nth(1)).toContainText(
+    "Dubai International Airport World Trophy · Newbury",
+  );
   await expect(cards.nth(2)).toContainText("Al Leith Thunder");
   await expect(cards.nth(3)).toContainText("Vercors");
   await expect(cards.nth(4)).toContainText("Al Laith");
@@ -37,24 +44,31 @@ test("each card shows the horse, race, venue, category, and date", async ({
     wins(page).getByText("Emaar Velocity Handicap · Meydan"),
   ).toBeVisible();
   await expect(wins(page).getByText("Handicap · UAE")).toBeVisible();
-  await expect(wins(page).locator("time", { hasText: "6 March 2026" })).toHaveAttribute(
-    "datetime",
-    "2026-03-06",
-  );
+  await expect(
+    wins(page).locator("time", { hasText: "6 March 2026" }),
+  ).toHaveAttribute("datetime", "2026-03-06");
 
-  const abbaye = wins(page).getByRole("listitem").filter({ hasText: "Prix de l'Abbaye" });
+  const abbaye = wins(page)
+    .getByRole("listitem")
+    .filter({ hasText: "Prix de l'Abbaye" });
   await expect(abbaye.getByText("Miss Yechance")).toBeVisible();
-  await expect(abbaye.getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp")).toBeVisible();
+  await expect(
+    abbaye.getByText("Prix de l'Abbaye de Longchamp · ParisLongchamp"),
+  ).toBeVisible();
   await expect(wins(page).getByText("Group 1 · France")).toBeVisible();
   await expect(
     wins(page).locator("time", { hasText: "4 October 2026" }),
   ).toHaveAttribute("datetime", "2026-10-04");
 });
 
-test("the View all achievements button opens the Achievements page", async ({ page }) => {
+test("the View all achievements button opens the Achievements page", async ({
+  page,
+}) => {
   await page.getByRole("link", { name: "View all achievements" }).click();
   await expect(page).toHaveURL(/\/en\/achievements$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Achievements" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Achievements" }),
+  ).toBeVisible();
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -71,7 +85,10 @@ test("shows translated content in Arabic", async ({ page }) => {
 test("the heading sits above both columns while the big image stays pinned", async ({
   page,
 }) => {
-  const heading = page.getByRole("heading", { level: 2, name: "Featured Wins" });
+  const heading = page.getByRole("heading", {
+    level: 2,
+    name: "Featured Wins",
+  });
   const wins = page.locator("section").filter({ has: heading });
   const image = wins.locator("img").filter({ visible: true }).first();
   const imageBox = await image.boundingBox();
@@ -102,24 +119,30 @@ const section = (page: Page) =>
 test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
-  const galloping = /Thoroughbreds galloping/;
+  const vercors = /Vercors and jockey Silvestre De Sousa/;
   const winner = /Prix de l'Abbaye de Longchamp 2026 banner/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
   await expect(section(page).getByRole("img", { name: winner })).toBeVisible();
-  await expect(section(page).getByRole("img", { name: galloping })).toHaveCount(0);
+  await expect(section(page).getByRole("img", { name: vercors })).toHaveCount(
+    0,
+  );
 
-  await section(page).getByText("Emaar Velocity Handicap · Meydan").scrollIntoViewIfNeeded();
+  await section(page)
+    .getByText("Emaar Velocity Handicap · Meydan")
+    .scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 300);
-  await expect(section(page).getByRole("img", { name: galloping })).toBeVisible();
+  await expect(section(page).getByRole("img", { name: vercors })).toBeVisible();
   await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
 });
 
 test("the path between wins winds side to side instead of running straight", async ({
   page,
 }) => {
-  const d = await section(page).locator("svg path[stroke-dasharray]").getAttribute("d");
+  const d = await section(page)
+    .locator("svg path[stroke-dasharray]")
+    .getAttribute("d");
   const xs = new Set(
     [...d!.matchAll(/[ML]([\d.]+) /g)].map((m) => Math.round(Number(m[1]))),
   );
@@ -139,7 +162,9 @@ test("wins fade in as they scroll into view instead of all showing at once", asy
     .poll(() => cardOpacity(page, "UAE Breeders' Cup"), { timeout: 10_000 })
     .toBe(0);
 
-  await wins(page).getByText("UAE Breeders' Cup for Arabian Purebreds · Abu Dhabi").scrollIntoViewIfNeeded();
+  await wins(page)
+    .getByText("UAE Breeders' Cup for Arabian Purebreds · Abu Dhabi")
+    .scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 600);
   await expect
     .poll(() => cardOpacity(page, "UAE Breeders' Cup"), { timeout: 10_000 })
