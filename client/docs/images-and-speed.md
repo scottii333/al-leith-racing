@@ -10,7 +10,9 @@ The original photos live in `public/images/`. Visitors never download those file
 
 ## Keeping the originals light
 
-The originals were straight from the camera/generator at 2.3–3.6 MB each (24 MB in total). They have been re-saved at the same size (2752 px on the long side — enough for sharp screens) at high quality, which brought them to about 0.4–0.8 MB each (5.2 MB in total) with no visible difference. Smaller originals make the site build faster and make the very first resize of each photo quicker.
+The originals were straight from the camera/generator at 2.3–3.6 MB each (24 MB in total). They have been re-saved at the same size (2752 px on the long side — enough for sharp screens) at high quality, which brought them to about 0.4–0.8 MB each (5.2 MB in total) with no visible difference. Smaller originals make the site build faster and make the very first resize of each photo quicker. The two About-section photos (`abu-dhabi-trophy-presentation.jpg` and `chestnut-racehorse-gallop.jpg`) were later re-saved the same way, from 2.8 MB and 2.4 MB down to about 0.75 MB and 0.6 MB, so every original in the site is now under 1 MB.
+
+A check of every page in a browser, on a computer and on a phone, found no broken photos, none missing a description, and none downloaded smaller than shown (blurry) or much larger than needed. Each photo carries a size hint that matches how wide it is shown, so the browser picks the right copy.
 
 **When adding a photo:** keep it around 2752 px on its long side and under ~1 MB. Any image editor's "export for web" at quality 80–85 does this.
 
