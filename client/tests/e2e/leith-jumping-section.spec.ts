@@ -18,13 +18,13 @@ test("shows Leith Jumping with a photo, right below the team section", async ({
   await expect(jumping.getByText("Introducing")).toBeVisible();
   await expect(
     jumping.getByText(
-      "Leith Jumping is the next chapter from Al Leith Racing, the Libyan-owned stable whose horses race in the UAE, the UK and France.",
+      "Leith Jumping takes the Al Leith Racing name into show jumping.",
     ),
   ).toBeVisible();
   // It is a real feature, not a "coming soon" panel.
   await expect(jumping.getByText("Coming soon")).toHaveCount(0);
   const photo = jumping.getByRole("img", {
-    name: /chestnut racehorse and its jockey/,
+    name: /rides a brown horse across the arena/,
   });
   await expect(photo).toBeVisible();
 
@@ -104,7 +104,10 @@ test("works in Arabic, with the photo mirrored to the left", async ({
 async function scrollThrough(page: Page, share: number) {
   await section(page).evaluate((el, at) => {
     const box = el.getBoundingClientRect();
-    window.scrollTo(0, box.top + scrollY + (box.height - innerHeight) * at);
+    window.scrollTo({
+      top: box.top + scrollY + (box.height - innerHeight) * at,
+      behavior: "instant",
+    });
   }, share);
   await page.waitForTimeout(1500); // the photo strip finishes gliding
 }

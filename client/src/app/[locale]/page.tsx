@@ -25,9 +25,9 @@ import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/home/Flags";
-import jumpingFirst from "../../../public/images/chestnut-racehorse-gallop.jpg";
-import jumpingSecond from "../../../public/images/grey-horse-blue-silks.jpeg";
-import jumpingThird from "../../../public/images/racing.jpg";
+import jumpingFirst from "../../../public/leith-jumping/libyan-crest.webp";
+import jumpingSecond from "../../../public/leith-jumping/head-on.webp";
+import jumpingThird from "../../../public/leith-jumping/crest-banner.webp";
 import trainer from "../../../public/images/trainer.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];

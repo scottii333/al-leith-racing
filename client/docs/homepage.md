@@ -131,9 +131,9 @@ A full-width band right **below the Team section** ("Meet the team") and above t
 
 The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`).
 
-**The introduction** says only what is already established on the site (the stable is Libyan-owned and races in the UAE, the UK and France); it does not describe what Leith Jumping is, because that hasn't been supplied. Replace `leithJumping.text` with the real description when it is.
+**The photos** are the owner's show-jumping photos, kept in their own folder, `public/leith-jumping/` (WebP, 1600 px wide, about 100–190 KB each). The section shows three of them, in this order — `libyan-crest.webp`, `head-on.webp` (portrait) and `crest-banner.webp` — and five more are ready to use: `akarem.webp`, `butterfly.webp`, `crowd.webp`, `turning.webp` and `yellow-oxer.webp`. To change which are shown, edit the three imports at the top of `src/app/[locale]/page.tsx` and their descriptions under `leithJumping.slides` in the translation files. (Next.js still re-sizes each one for the visitor's screen and serves it as AVIF or WebP, so the file size here only affects the project, not the visitor.)
 
-**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/chestnut-racehorse-gallop.jpg`, `grey-horse-blue-silks.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). 
+**The introduction** ("Leith Jumping takes the Al Leith Racing name into show jumping.") says only what the photos and the name show. Replace `leithJumping.text` with a fuller description (what it is, since when, who rides) when those facts are supplied.
 
 ## 8. The news section
 

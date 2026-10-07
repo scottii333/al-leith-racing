@@ -359,17 +359,17 @@
   "leithJumping": {
     "eyebrow": "Introducing",
     "heading": "Leith Jumping",
-    "text": "Leith Jumping is the next chapter from Al Leith Racing, the Libyan-owned stable whose horses race in the UAE, the UK and France.",
+    "text": "Leith Jumping takes the Al Leith Racing name into show jumping.",
     "cta": "View Leith Jumping",
     "slides": [
       {
-        "alt": "A chestnut racehorse and its jockey galloping on the turf in front of the grandstand"
+        "alt": "A rider in blue rides a brown horse across the arena in front of boards with the Libyan emblem"
       },
       {
-        "alt": "A grey racehorse and its jockey in blue silks racing along the rail"
+        "alt": "A rider in navy jumps a brown horse head-on over a yellow and black fence"
       },
       {
-        "alt": "Thoroughbreds galloping on a dirt track at sunrise in front of the grandstand"
+        "alt": "A rider in blue jumps a green and red fence in front of a banner with the Libyan emblem"
       }
     ],
     "progress": "Photo {current} of {total}"

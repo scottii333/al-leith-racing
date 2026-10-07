@@ -52,13 +52,14 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | File | What it shows | Where it's used |
 |---|---|---|
 | `abu-dhabi-trophy-presentation.jpg` (portrait) | Jockey in blue silks and the winning team holding up trophy plates at the presentation in Abu Dhabi | Home About section (large photo) |
-| `chestnut-racehorse-gallop.jpg` | A chestnut racehorse and its jockey galloping on the turf | Home About section (small photo), Leith Jumping (photo 1) |
+| `chestnut-racehorse-gallop.jpg` | A chestnut racehorse and its jockey galloping on the turf | Home About section (small photo) |
 | `chestnut-racehorse-gallop-portrait.jpg` | The same photo, portrait version | Not used yet |
-| `grey-horse-blue-silks.jpeg` | A grey horse and its jockey in blue silks racing along the rail | Leith Jumping (photo 2) |
+| `grey-horse-blue-silks.jpeg` | A grey horse and its jockey in blue silks racing along the rail | Not used yet |
 | `grey-horse-blue-silks-portrait.jpg` | The same photo, portrait version | Not used yet |
 | `al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
 | `vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card |
 | `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card |
 | `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |
+| `public/leith-jumping/*.webp` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section (`libyan-crest`, `head-on` and `crest-banner` shown, 5 spare) |
 | `racing.jpg`, `trainer.jpg`, `champ.jpg` (and `…Mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow, and stand-ins for wins without their own photo |
 | `antonio-cintra.jpg` | Antonio Cintra | Team |

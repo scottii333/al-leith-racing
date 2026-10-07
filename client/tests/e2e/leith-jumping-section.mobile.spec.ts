@@ -30,7 +30,10 @@ test("on a phone the text stays on top while the photos below change sideways", 
   const go = async (share: number) => {
     await section.evaluate((el, at) => {
       const box = el.getBoundingClientRect();
-      window.scrollTo(0, box.top + scrollY + (box.height - innerHeight) * at);
+      window.scrollTo({
+        top: box.top + scrollY + (box.height - innerHeight) * at,
+        behavior: "instant",
+      });
     }, share);
     await page.waitForTimeout(1500);
   };
