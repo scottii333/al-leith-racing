@@ -28,7 +28,7 @@ The photos are the same as on the [Achievements page](./achievements-page.md): t
 
 ## For search engines and AI answers
 
-The page has its own title and description, and lists every report in structured data as a report (headline, text, and the race it is about — name, date, racecourse, country), plus a breadcrumb trail. See [seo-and-metadata.md](./seo-and-metadata.md).
+The page has its own title and description, and lists every report in structured data as a news article (headline, text, the date it was published, a picture, the stable as author and publisher, and the race it is about — name, date, racecourse, country), plus a breadcrumb trail. See [seo-and-metadata.md](./seo-and-metadata.md).
 
 ## Tests
 

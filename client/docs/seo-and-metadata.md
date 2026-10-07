@@ -1,36 +1,48 @@
-# SEO & metadata — how the site describes itself to Google
+# SEO & metadata — how the site describes itself to Google and AI answers
 
 [← back to the guide](./README.md)
 
-"SEO" just means making sure the site shows up correctly and accurately when someone searches for it on Google (or shares a link on social media). None of this is visible on the page itself — it's information tucked into the background of each page.
+"SEO" means making sure the site shows up correctly when someone searches for it on Google or shares a link. "GEO" is the same idea for AI answers (ChatGPT, Gemini, Google's AI summaries): they quote a page best when its first lines state the facts plainly and the hidden data says the same thing. None of this is visible on the page itself.
 
-## The shared helper
+## What every page tells Google
 
-**File:** `src/lib/seo.ts`
+Each page sets its own, in English and Arabic (words come from the translation files, see [translations.md](./translations.md)):
+- a **title** and a real **description** (the homepage's carries the live numbers: 55 horses, 14 stables, 12 wins, the Group 1);
+- its **canonical address** (the one true address of that page) and **links to its translation** with `x-default` as the English page — set by one shared helper, `src/lib/seo.ts`. The page's own tags are the only language signal (the extra HTTP header was switched off because it pointed `x-default` somewhere else);
+- a **share picture** (`src/app/[locale]/opengraph-image.tsx`, built when the site is built): the crest on old-money white over the footer's navy with the name, used when a link is shared on WhatsApp, X, Facebook or LinkedIn, with the large card style and the page's language.
 
-Every page on the site uses this one shared helper to tell Google/browsers two things:
-1. **The "real" web address of this exact page** (called a canonical link) — so Google doesn't get confused if the same content is reachable more than one way
-2. **Where to find this same page in the other language** — so Google knows the English and Arabic versions of a page are translations of each other, not two separate/duplicate pages
+Defined once for the whole site in `src/app/[locale]/layout.tsx`: the site's base web address, the name, the share-card defaults and the app-install info for phones (`src/app/manifest.ts`).
 
-Every single page — the homepage and all six placeholder pages — uses this same helper, so this behavior is consistent site-wide rather than repeated by hand on every page.
+## Structured data (the hidden facts)
 
-## What each page tells Google about itself
+Search engines and AI answers read a hidden, machine-friendly copy of the facts. They are the same facts as the visible text, never different:
 
-Every page sets its own:
-- **Title** (what shows as the clickable headline in search results, and the browser tab title)
-- **Description** (the short summary text shown under the title in search results)
+| Page | What it says |
+|---|---|
+| Home | The organization (name, "Al Leith Racing Club", logo, Instagram, description) and the website |
+| About | An "About" page for the same organization, and a breadcrumb trail |
+| Team | Every person (name, role, description, photo) as part of the organization |
+| Achievements | Every win as a race (name, date, racecourse, country, horse) |
+| Calendar | Every race day as a race, plus the trail |
+| News | Every report as a **news article** (headline, text, date published, picture, the stable as author and publisher, and the race it is about) |
+| Contact | A Contact page for the organization with its WhatsApp number, plus the trail |
 
-These come from the translation files (see [translations.md](./translations.md)), so the title/description are also properly translated for the Arabic version of each page.
+The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry.
 
-## What's set up site-wide (not per-page)
+## Kept out of search on purpose
 
-Defined once in the outer frame (`src/app/[locale]/layout.tsx` — see [entry-point-and-routing.md](./entry-point-and-routing.md)):
-- The site's base web address
-- Social-media preview info (what it looks like when a link to this site is shared on platforms like X/Twitter)
-- The "app install" info for phones (`src/app/manifest.ts`) — name, icon, colors
+- The **Terms, Privacy and Cookies** pages are still empty, so they carry a "don't list this" instruction and are not in the sitemap. **Remove it** (in each page's `generateMetadata`) when the real text is written.
+- The **404 page** is also never listed ([not-found-page.md](./not-found-page.md)).
+- `robots.txt` hides the behind-the-scenes search data, and the sitemap lists every real page ([sitemap-and-robots.md](./sitemap-and-robots.md)).
 
-## What's missing (not built yet)
+## One thing to set when going live
 
-- **`sitemap.xml`** — lists every page in both languages for Google. See [sitemap-and-robots.md](./sitemap-and-robots.md).
-- **`robots.txt`** — tells search engines what they may crawl. See [sitemap-and-robots.md](./sitemap-and-robots.md).
-- **No structured data** — extra hidden markup that helps Google understand specific content (like race results or event dates) well enough to show rich info directly in search results. Not present yet, since there's no real race/event content built yet either.
+Every web address above is built from `NEXT_PUBLIC_SITE_URL`. On a laptop it falls back to `http://localhost:3000`, so **the live site must set it to its real address**, or canonicals, the sitemap and the share picture will point at the wrong place.
+
+## Still missing (needs facts from the stable)
+
+Search engines and AI answers would do better with: who owns and runs the stable and when it started, the jockeys and the racing manager, a page for each horse, real sponsors, and real upcoming races. The sponsors and upcoming races on the site are still **sample data** — keep them in mind before launch, because search engines and AI will repeat them as fact.
+
+## Tests
+
+`tests/e2e/seo.spec.ts` (see [testing.md](./testing.md)), plus the structured-data checks in each page's own spec.

@@ -31,5 +31,5 @@ Still to do when sending is added: deliver the message to the stable (e.g. by em
 ## Notes for later
 
 - The country list, names and flags: the names come from the browser's built-in country names (so they appear in Arabic automatically). Flags are small image files in `public/flags/`. Phone checking uses the `libphonenumber-js` library.
-- The page also tells search engines it is a Contact page (structured data) with the WhatsApp number and Instagram.
+- The page also tells search engines it is a Contact page (structured data) for Al Leith Racing, with the WhatsApp number and Instagram, plus a breadcrumb trail.
 - The "Contact Us" menu link, the footer link, the search result and the homepage "Contact page" button all open this page. It's the first page listed in `src/lib/live-routes.ts`.

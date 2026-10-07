@@ -131,7 +131,9 @@ A full-width band right **below the Team section** ("Meet the team") and above t
 
 The button shows the "We're building this — check back soon." pop-up and stays on the page, because the Leith Jumping page isn't built yet. When it is, swap the button for a link to it (and add its address to `src/lib/live-routes.ts`).
 
-**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/hero2.jpg`, `hero3.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). The introduction text is also **placeholder wording** — no facts about Leith Jumping have been supplied, so it states none beyond the name; replace it (`leithJumping.text`) with the real description.
+**The introduction** says only what is already established on the site (the stable is Libyan-owned and races in the UAE, the UK and France); it does not describe what Leith Jumping is, because that hasn't been supplied. Replace `leithJumping.text` with the real description when it is.
+
+**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/hero2.jpg`, `hero3.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). 
 
 ## 8. The news section
 
