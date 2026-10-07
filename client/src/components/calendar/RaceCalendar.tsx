@@ -36,7 +36,7 @@ export function RaceCalendar({
   return (
     <section className={cn("bg-background py-16 sm:py-20 lg:py-28", className)}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
           <Reveal className="flex flex-col items-start">
             <p className="font-serif text-lg text-accent italic">{eyebrow}</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -55,8 +55,10 @@ export function RaceCalendar({
             )}
           </Reveal>
 
-          {/* Two of the owner's photos, from Meydan and Abu Dhabi, layered. */}
-          <Reveal delay={100} className="relative h-56 sm:h-64">
+          {/* Two of the owner's photos, from Meydan and Abu Dhabi, layered. The box
+              keeps a 5:3 shape at every width, so both photos (4:3, 62% and 52%
+              wide) always fit inside it and never spill onto the date cards. */}
+          <Reveal delay={100} className="relative aspect-5/3 w-full max-w-xl">
             {photos.map((photo, i) => (
               <div
                 key={photo.alt}
@@ -71,7 +73,7 @@ export function RaceCalendar({
                   src={photo.image}
                   alt={photo.alt}
                   fill
-                  sizes="(min-width: 1024px) 260px, 60vw"
+                  sizes="(min-width: 1024px) 260px, (min-width: 640px) 360px, 62vw"
                   placeholder="blur"
                   className="object-cover"
                 />
