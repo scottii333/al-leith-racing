@@ -10,7 +10,7 @@ The magnifying-glass button in the header opens a search window. Before you type
 
 | Group | What's in it | Where a result takes you |
 |---|---|---|
-| **Pages** | The six pages in the menu | That page |
+| **Pages** | The seven pages in the menu | That page |
 | **Race reports** | One report per win ("Miss Yechance wins at ParisLongchamp"), with the date and race | That report on the [News page](./news-page.md) |
 | **Wins** | Every win by race name, with the horse, racecourse and date | That win's card on the [Achievements page](./achievements-page.md) |
 | **Team** | Every trainer, with their role | Their card on the [Team page](./team-page.md) |

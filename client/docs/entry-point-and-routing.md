@@ -43,7 +43,7 @@ Before a visitor even reaches a page, this file checks their web address. If som
 
 Every placeholder page already correctly tells Google what it's called and that it exists in both languages — they're just visually blank (showing nothing but empty space), waiting for real content to be designed and written in. The shared "empty space" piece they all use is explained in [shared-pieces.md](./shared-pieces.md).
 
-The first six pages are linked from the header menu (see [header.md](./header.md)); the last three (Terms, Privacy, Cookies) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
+The first seven pages are linked from the header menu (see [header.md](./header.md)); the last three (Terms, Privacy, Cookies) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
 
 ## Other files that live outside the "every page" folder
 

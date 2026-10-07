@@ -7,6 +7,7 @@ const PAGES = [
   "/achievements",
   "/calendar",
   "/news",
+  "/leith-jumping",
   "/contact",
 ];
 const LEGAL = ["/terms", "/privacy", "/cookies"];

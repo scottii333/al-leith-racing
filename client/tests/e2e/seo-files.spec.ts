@@ -29,6 +29,7 @@ test("sitemap.xml lists every built page in both languages with its translation"
       "/achievements",
       "/calendar",
       "/news",
+      "/leith-jumping",
       "/contact",
     ].map((path) => `/en${path}`),
     ...[
@@ -38,6 +39,7 @@ test("sitemap.xml lists every built page in both languages with its translation"
       "/achievements",
       "/calendar",
       "/news",
+      "/leith-jumping",
       "/contact",
     ].map((path) => `/ar${path}`),
   ]);

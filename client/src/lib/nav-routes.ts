@@ -4,5 +4,6 @@ export const NAV_ROUTES = [
   "achievements",
   "calendar",
   "news",
+  "leith-jumping",
   "contact",
 ] as const;

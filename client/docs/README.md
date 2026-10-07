@@ -22,6 +22,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The Calendar page (previous events month by month, and upcoming races) | The Calendar page | [calendar-page.md](./calendar-page.md) |
 | Searching the site for a race report, a win, a trainer or a horse | The site search | [search.md](./search.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
+| The Leith Jumping page (photographs, in the menu) | The Leith Jumping page | [leith-jumping-page.md](./leith-jumping-page.md) |
 | The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
 | The fade-in when navigating between pages | Page transitions | [page-loading-and-transitions.md](./page-loading-and-transitions.md) |
@@ -66,6 +67,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [animations.md](./animations.md) — everything that moves, and how we keep it comfortable for people sensitive to motion
 - [translations.md](./translations.md) — English/Arabic text, and how switching language works
 - [shared-pieces.md](./shared-pieces.md) — small reusable parts used in several places
+- [leith-jumping-page.md](./leith-jumping-page.md) — the Leith Jumping page and its photo gallery
 - [seo-and-metadata.md](./seo-and-metadata.md) — how the site describes itself to Google
 - [sitemap-and-robots.md](./sitemap-and-robots.md) — the page list for Google and what search engines may visit
 - [not-found-page.md](./not-found-page.md) — the custom 404 page

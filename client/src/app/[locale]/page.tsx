@@ -73,7 +73,6 @@ export default async function Home({
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
   const tContact = await getTranslations({ locale, namespace: "contact" });
   const tJumping = await getTranslations({ locale, namespace: "leithJumping" });
-  const tCommon = await getTranslations({ locale, namespace: "common" });
   const tNews = await getTranslations({ locale, namespace: "news" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
   const format = await getFormatter({ locale });
@@ -238,7 +237,6 @@ export default async function Home({
         heading={tJumping("heading")}
         text={tJumping("text")}
         cta={tJumping("cta")}
-        comingSoon={tCommon("comingSoon")}
         slides={[jumpingFirst, jumpingSecond, jumpingThird].map((image, i) => ({
           image,
           alt: tJumping(`slides.${i}.alt`),

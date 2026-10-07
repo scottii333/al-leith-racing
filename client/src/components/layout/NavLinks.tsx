@@ -23,7 +23,7 @@ export function NavLinks({
               href={link.href}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "inline-block text-sm font-medium transition-[color,transform] duration-300 ease-out",
+                "inline-block text-sm font-medium whitespace-nowrap transition-[color,transform] duration-300 ease-out",
                 isActive
                   ? "text-primary"
                   : "text-foreground/80 hover:text-navy-800 motion-safe:hover:scale-105 dark:hover:text-navy-200",

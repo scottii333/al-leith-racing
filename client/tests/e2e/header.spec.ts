@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-const NAV = ["About", "Team", "Achievements", "Calendar", "News", "Contact Us"];
+const NAV = [
+  "About",
+  "Team",
+  "Achievements",
+  "Calendar",
+  "News",
+  "Leith Jumping",
+  "Contact Us",
+];
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/en");

@@ -44,7 +44,10 @@ export async function Header() {
         </HomeLink>
 
         <nav aria-label={t("header.mainNav")} className="hidden lg:block">
-          <NavLinks links={links} className="flex items-center gap-7" />
+          <NavLinks
+            links={links}
+            className="flex items-center gap-4 xl:gap-7"
+          />
         </nav>
 
         <div className="flex items-center gap-1">

@@ -16,6 +16,7 @@
     "achievements": "Achievements",
     "calendar": "Calendar",
     "news": "News",
+    "leith-jumping": "Leith Jumping",
     "contact": "Contact Us"
   },
   "hero": {
@@ -372,6 +373,33 @@
       }
     ],
     "progress": "Photo {current} of {total}"
+  },
+  "leithJumpingPage": {
+    "eyebrow": "Al Leith Racing",
+    "heading": "Leith Jumping",
+    "lead": "Leith Jumping takes the Al Leith Racing name into show jumping. These are photographs from the arena.",
+    "metaTitle": "Leith Jumping",
+    "metaDescription": "Leith Jumping takes the Al Leith Racing name into show jumping. Photographs from the arena, from the stable's own collection.",
+    "gallery": {
+      "heading": "From the arena",
+      "intro": "{count} photographs. Select one to see it larger.",
+      "open": "Enlarge photo: {alt}",
+      "title": "Leith Jumping photographs",
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "position": "Photo {current} of {total}"
+    },
+    "photos": {
+      "libyanCrest": "A rider in blue rides a brown horse across the arena in front of boards with the Libyan emblem",
+      "headOn": "A rider in navy jumps a brown horse head-on over a yellow and black fence",
+      "crestBanner": "A rider in blue jumps a green and red fence in front of a banner with the Libyan emblem",
+      "butterfly": "A rider in blue jumps a dark horse over a fence beside large butterfly-wing decorations",
+      "akarem": "A rider in blue jumps a dark horse over a purple and white fence in front of a sponsor banner",
+      "yellowOxer": "A rider in navy clears a blue and yellow fence in the arena",
+      "turning": "A rider in navy turns a brown horse in the sand arena",
+      "crowd": "A rider in navy jumps a bay horse over a fence in front of spectators in the stands"
+    }
   },
   "whatsapp": {
     "label": "Chat with us on WhatsApp",

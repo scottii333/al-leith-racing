@@ -67,18 +67,15 @@ test("uses the footer's navy in light and dark mode", async ({ page }) => {
   await expect(section(page)).toHaveCSS("background-color", footerColour);
 });
 
-test("the View Leith Jumping button shows the coming-soon message and stays on the page", async ({
+test("the View Leith Jumping button opens the Leith Jumping page", async ({
   page,
 }) => {
   await page.goto("/en");
-  const url = page.url();
-  const button = section(page).getByRole("button", {
-    name: "View Leith Jumping",
-  });
-  await expect(button).toHaveCSS("cursor", "pointer");
-  await button.click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  expect(page.url()).toBe(url);
+  const link = section(page).getByRole("link", { name: "View Leith Jumping" });
+  await expect(link).toHaveAttribute("href", "/en/leith-jumping");
+  await expect(link).toHaveCSS("cursor", "pointer");
+  await link.click();
+  await expect(page).toHaveURL(/\/en\/leith-jumping$/);
 });
 
 test("works in Arabic, with the photo mirrored to the left", async ({
@@ -89,7 +86,7 @@ test("works in Arabic, with the photo mirrored to the left", async ({
     has: page.getByRole("heading", { level: 2, name: "Leith Jumping" }),
   });
   await expect(
-    jumping.getByRole("button", { name: "عرض Leith Jumping" }),
+    jumping.getByRole("link", { name: "عرض Leith Jumping" }),
   ).toBeVisible();
   await expect(jumping.getByRole("img").first()).toBeVisible();
   await jumping.scrollIntoViewIfNeeded();

@@ -6,6 +6,7 @@ const QUICK_LINKS = [
   "Achievements",
   "Calendar",
   "News",
+  "Leith Jumping",
   "Contact Us",
 ];
 

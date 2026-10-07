@@ -3,7 +3,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-import { ComingSoonButton } from "@/components/shared/ComingSoonButton";
+import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 export type LeithJumpingSlide = { image: StaticImageData; alt: string };
@@ -37,7 +37,6 @@ export function LeithJumping({
   heading,
   text,
   cta,
-  comingSoon,
   slides,
   progressLabels,
 }: {
@@ -45,7 +44,6 @@ export function LeithJumping({
   heading: string;
   text: string;
   cta: string;
-  comingSoon: string;
   slides: LeithJumpingSlide[];
   /** "Photo 1 of 3", "Photo 2 of 3"… one per photo, for screen readers. */
   progressLabels: string[];
@@ -153,8 +151,8 @@ export function LeithJumping({
             {text}
           </p>
           <div className="mt-6 lg:mt-9">
-            <ComingSoonButton
-              comingSoon={comingSoon}
+            <SiteLink
+              href="/leith-jumping"
               className="group inline-flex h-12 items-center justify-center gap-3 bg-beige-50 px-7 text-sm font-semibold text-navy-900 transition-colors hover:bg-beige-200"
             >
               {cta}
@@ -164,7 +162,7 @@ export function LeithJumping({
               >
                 →
               </span>
-            </ComingSoonButton>
+            </SiteLink>
           </div>
 
           {/* Which photo is showing. */}

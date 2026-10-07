@@ -13,7 +13,7 @@ test("the Leith Jumping section fits the phone screen", async ({ page }) => {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  const button = section.getByRole("button", { name: "View Leith Jumping" });
+  const button = section.getByRole("link", { name: "View Leith Jumping" });
   expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 

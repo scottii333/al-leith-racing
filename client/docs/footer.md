@@ -8,7 +8,7 @@
 The footer is the dark bar at the very bottom of every page. It's organized into three parts side by side on a wide screen (and stacked, one under another, on a phone):
 
 1. **Brand block** — the logo, the "Al Leith Racing" name (links home), a short tagline, and Instagram, TikTok and Facebook links (icon + the word "Instagram")
-2. **Quick Links** — the same six menu items from the header (About, Team, Achievements, Calendar, News, Contact), so visitors can jump to any page from the bottom of the site too
+2. **Quick Links** — the same seven menu items from the header (About, Team, Achievements, Calendar, News, Leith Jumping, Contact), so visitors can jump to any page from the bottom of the site too
 3. **Legal** — links to the Terms & Conditions, Privacy Policy, and Cookies Policy pages
 
 Below all three, a thin divider line and a copyright notice — the year there updates itself automatically every year, it's never hardcoded.
