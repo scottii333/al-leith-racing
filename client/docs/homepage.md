@@ -67,7 +67,7 @@ If someone's device is set to reduce motion, the knight badge stops travelling a
 The "About us" part of the homepage, laid out as a magazine-style spread:
 
 - **Left:** a small italic "About Al Leith Racing" label, a large headline ("A Libyan stable racing in the UAE, the UK and France."), two short paragraphs, and an "Our story" button that opens the [About page](./about-page.md).
-- **Right:** one large portrait photo — the jockey in blue silks and the winning team holding up trophy plates at the presentation at Abu Dhabi (`heromobile1.jpg`) — framed by a thin burgundy line offset behind it (the same red-framed look as the win cards), with a smaller second photo — a chestnut racehorse and its jockey galloping on the turf (`hero2.jpg`) — overlapping its corner (hidden on phones). The caption on the big photo reads "The trophy presentation at Abu Dhabi".
+- **Right:** one large portrait photo — the jockey in blue silks and the winning team holding up trophy plates at the presentation at Abu Dhabi (`abu-dhabi-trophy-presentation.jpg`) — framed by a thin burgundy line offset behind it (the same red-framed look as the win cards), with a smaller second photo — a chestnut racehorse and its jockey galloping on the turf (`chestnut-racehorse-gallop.jpg`) — overlapping its corner (hidden on phones). The caption on the big photo reads "The trophy presentation at Abu Dhabi".
 - **Under the "Our story" button:** a small row of four numbers under a thin red line — countries, horses, wins, and Group 1 wins (right now 3, 55, 12 and 1). When they scroll into view they count up from 0 to their final value (about a second and a half).
 
 **Where the words come from:** everything in the two paragraphs is checked against public sources (October 2026). The stable is Libyan-owned and races as "Al Leith Racing" in the UAE and "Al Leith Racing Club" in Europe (Emirates Racing Authority, France Galop). The quote is from the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari, after the Prix de l'Abbaye (Thoroughbred Daily News). Al Laith's 12 wins from 25 races and AED 1,637,400 come from the Emirates Racing Authority and are marked "as of October 2026" because they change with every race. The text sticks to facts — no opinions like "biggest win".
@@ -133,7 +133,7 @@ The button shows the "We're building this — check back soon." pop-up and stays
 
 **The introduction** says only what is already established on the site (the stable is Libyan-owned and races in the UAE, the UK and France); it does not describe what Leith Jumping is, because that hasn't been supplied. Replace `leithJumping.text` with the real description when it is.
 
-**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/hero2.jpg`, `hero3.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). 
+**Placeholders to replace:** no Leith Jumping photos have been supplied, so the three photos are existing race photos (`public/images/chestnut-racehorse-gallop.jpg`, `grey-horse-blue-silks.jpeg` and `racing.jpg`, imported at the top of `src/app/[locale]/page.tsx`, with their descriptions under `leithJumping.slides`). 
 
 ## 8. The news section
 
