@@ -20,6 +20,7 @@ import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
 import { localeAlternates } from "@/lib/seo";
+import { withFlags } from "@/lib/racecourses";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
@@ -190,7 +191,7 @@ export default async function Home({
       />
       <Marquee
         label={tMarquee("label")}
-        items={tMarquee.raw("items") as string[]}
+        items={withFlags(tMarquee.raw("items") as string[])}
       />
       <Achievements
         heading={tAchievements("heading")}

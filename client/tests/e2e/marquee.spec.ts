@@ -33,6 +33,95 @@ test("screen readers get each value once, not the repeats", async ({
   await expect(region.getByRole("listitem")).toHaveCount(8);
 });
 
+const FLAG_COLOURS = {
+  uae: "#00732f",
+  uk: "#00247d",
+  france: "#0055a4",
+} as const;
+
+/** Which country's flag each listed racecourse shows, read from the flag's own colours. */
+async function flagsOf(items: import("@playwright/test").Locator) {
+  return items.evaluateAll((lis, colours) => {
+    return lis.map((li) => {
+      const svg = li.querySelector("svg");
+      if (!svg) return null;
+      const fills = Array.from(svg.querySelectorAll("[fill]")).map((el) =>
+        el.getAttribute("fill"),
+      );
+      return (
+        Object.entries(colours).find(([, colour]) =>
+          fills.includes(colour),
+        )?.[0] ?? "unknown"
+      );
+    });
+  }, FLAG_COLOURS);
+}
+
+test("every racecourse shows the flag of its country", async ({ page }) => {
+  await page.goto("/en");
+  const region = page.getByRole("region", { name: "Where we compete" });
+  const items = region.locator("ul").first().locator("li:not([aria-hidden])");
+  await expect(items).toHaveCount(8);
+  expect(await flagsOf(items)).toEqual([
+    "uae", // Meydan
+    "uae", // Jebel Ali
+    "uae", // Abu Dhabi
+    "uae", // Al Ain
+    "france", // ParisLongchamp
+    "uk", // Newbury
+    "uk", // Haydock
+    "uk", // Beverley
+  ]);
+  // The flag is the first thing in each line, in front of the name, and hidden from
+  // screen readers (the name already says the country).
+  await expect(items.first().locator("svg")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  expect(
+    await items
+      .first()
+      .evaluate((li) => li.querySelector("span")?.firstElementChild?.tagName),
+  ).toBe("svg");
+});
+
+test("the About page's racecourse marquee has the flags too", async ({
+  page,
+}) => {
+  await page.goto("/en/about");
+  const region = page.getByRole("region", { name: "Where we compete" });
+  const items = region.locator("ul").first().locator("li:not([aria-hidden])");
+  expect(await flagsOf(items)).toHaveLength(8);
+  expect(
+    (await flagsOf(items)).every((flag) => flag !== null && flag !== "unknown"),
+  ).toBe(true);
+});
+
+test("the Calendar page's race days show the flag of their racecourse's country", async ({
+  page,
+}) => {
+  await page.goto("/en/calendar");
+  const region = page.getByRole("region", { name: "Race days" });
+  const items = region.locator("ul").first().locator("li:not([aria-hidden])");
+  await expect(items).toHaveCount(12);
+  // Newest first: 4 Oct 2026 ParisLongchamp is France; 6 Mar 2026 Meydan is the UAE.
+  const flags = await flagsOf(items);
+  expect(flags[0]).toBe("france");
+  expect(flags).toContain("uae");
+  expect(flags).toContain("uk");
+  expect(flags.every((flag) => flag !== null && flag !== "unknown")).toBe(true);
+});
+
+test("flags are mirrored into the Arabic marquee, in front of the name on the right", async ({
+  page,
+}) => {
+  await page.goto("/ar");
+  const region = page.getByRole("region", { name: "أين ننافس" });
+  const items = region.locator("ul").first().locator("li:not([aria-hidden])");
+  await expect(items).toHaveCount(8);
+  expect((await flagsOf(items))[4]).toBe("france");
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

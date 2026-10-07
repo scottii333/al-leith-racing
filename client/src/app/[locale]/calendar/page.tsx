@@ -138,7 +138,10 @@ export default async function CalendarPage({
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
         <Marquee
           label={t("marquee")}
-          items={days.map((day) => `${day.shortDate} · ${day.venue}`)}
+          items={days.map((day) => ({
+            label: `${day.shortDate} · ${day.venue}`,
+            country: day.country,
+          }))}
           compact
         />
       </div>

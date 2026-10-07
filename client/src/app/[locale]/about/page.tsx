@@ -13,6 +13,7 @@ import { Reveal } from "@/components/shared/Reveal";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { organizationId, organizationNode } from "@/lib/structured-data";
+import { withFlags } from "@/lib/racecourses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
@@ -139,7 +140,7 @@ export default async function AboutPage({
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
         <Marquee
           label={tMarquee("label")}
-          items={tMarquee.raw("items") as string[]}
+          items={withFlags(tMarquee.raw("items") as string[])}
           compact
         />
       </div>

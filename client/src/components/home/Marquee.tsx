@@ -1,5 +1,10 @@
+import { CountryFlag, type CountryCode } from "./Flags";
+
 const ITEM_COUNT = 50;
 const SECONDS_PER_ITEM = 4;
+
+/** One line of the marquee: plain text, or text with the flag of its country in front. */
+export type MarqueeItem = string | { label: string; country?: CountryCode };
 
 /** `compact` drops the generous spacing above and below, for use inside a page. */
 export function Marquee({
@@ -8,7 +13,7 @@ export function Marquee({
   compact = false,
 }: {
   label: string;
-  items: string[];
+  items: MarqueeItem[];
   compact?: boolean;
 }) {
   const sequence = Array.from(
@@ -41,8 +46,14 @@ export function Marquee({
                     }
                     className="flex items-center gap-10 sm:gap-14"
                   >
-                    <span className="font-serif text-lg whitespace-nowrap text-navy-800 italic sm:text-xl lg:text-2xl dark:text-beige-100">
-                      {item}
+                    <span className="flex items-center gap-3 font-serif text-lg whitespace-nowrap text-navy-800 italic sm:gap-4 sm:text-xl lg:text-2xl dark:text-beige-100">
+                      {typeof item !== "string" && item.country && (
+                        <CountryFlag
+                          code={item.country}
+                          className="h-4 w-6 shrink-0 ring-1 ring-foreground/15 sm:h-5 sm:w-7.5"
+                        />
+                      )}
+                      {typeof item === "string" ? item : item.label}
                     </span>
                     <span
                       aria-hidden="true"
