@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-export type CountryCode = "uae" | "uk" | "france";
+export type CountryCode = "uae" | "uk" | "france" | "morocco";
 
 function UaeFlag(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -45,10 +45,29 @@ function FranceFlag(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-const FLAGS: Record<CountryCode, (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element> = {
+function MoroccoFlag(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 16" aria-hidden="true" {...props}>
+      <rect width="24" height="16" fill="#c1272d" />
+      <path
+        d="M12 4.6 13.94 10.57 8.86 6.88h6.28l-5.08 3.69z"
+        fill="none"
+        stroke="#006233"
+        strokeWidth="0.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+const FLAGS: Record<
+  CountryCode,
+  (props: React.SVGProps<SVGSVGElement>) => React.JSX.Element
+> = {
   uae: UaeFlag,
   uk: UkFlag,
   france: FranceFlag,
+  morocco: MoroccoFlag,
 };
 
 export function CountryFlag({

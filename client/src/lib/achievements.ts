@@ -25,7 +25,8 @@ export type AchievementPhoto =
   | "yechanceDpWorld"
   | "alLaithAlAin"
   | "antrimNewcastle"
-  | "yechanceCatterick";
+  | "yechanceCatterick"
+  | "buraakAnfa";
 
 export type AchievementRecord = {
   key: string;
@@ -160,6 +161,22 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     ],
   },
   {
+    key: "buraak",
+    horse: "Buraak",
+    isoDate: "2026-09-19",
+    country: "morocco",
+    grade: "G3",
+    trainers: ["mohamed"],
+    bigAchievement: true,
+    photo: "buraakAnfa",
+    sources: [
+      "https://fr.le360.ma/societe/uae-moroccan-festival-la-deuxieme-edition-sacheve-a-casa-anfa-avec-le-sacre-de-buraak_MJNOG2YEABBQRIUD3UGY25JYNA/",
+      "https://sharjah24.ae/en/Articles/2026/09/18/17-horses-vie-for-UAE-Presidents-Cup-Title-in-Morocco",
+      "https://en.yabiladi.com/articles/details/203220/moroccan-festival-puts-morocco-s-arabian-horse.html",
+      "https://www.instagram.com/p/DdhoYU_iCTj/",
+    ],
+  },
+  {
     key: "yechanceNewbury",
     horse: "Miss Yechance",
     isoDate: "2026-09-19",
@@ -171,6 +188,21 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.racingpost.com/results/36/newbury/2026-09-19/926801/",
       "https://www.racingpost.com/news/reports/shes-done-nothing-but-improve-karl-burke-shines-with-another-sprinter-as-miss-yechance-backs-up-in-newbury-group-3-aUoxO6a0bViK/",
+    ],
+  },
+  {
+    key: "laithStrasbourg",
+    horse: "Laith",
+    isoDate: "2026-09-20",
+    country: "france",
+    trainers: ["reynier"],
+    bigAchievement: false,
+    // Stand-in until the owner's photo of this race arrives (it shows Al Laith at Al Ain).
+    photo: "alLaithAlAin",
+    sources: [
+      "https://www.equidia.fr/courses/2026-09-20/R3/C2",
+      "https://www.geny.com/course/1685337/arrivee-rapports",
+      "https://www.instagram.com/p/DdgUUs9DuFN/",
     ],
   },
   {

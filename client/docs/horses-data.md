@@ -8,11 +8,13 @@
 
 The list of Al Leith Racing's horses, grouped under the trainer who has them — one group for the UAE and one for Europe (France and the UK; the Europe list is the France Galop trainer & horses list). It was copied from the owner's own lists. **Nothing on the website shows it yet**; it is saved so a horses section or page can be built from it later.
 
-Right now it holds 30 horses in the UAE (Cintra & Olascoaga 15, Doug Watson 10, Ahmad Bin Harmash 3, Ahmed Al Mehairbi 1, Ibrahim Al Hadhrami 1) and 25 in Europe (Karl Burke 4, Audrey de Clerck 4, Fourcy 3, Reynier 3, Thomas-Demeaulte 3, Bietolini 3, Monfort 2, Watrigant 2, Bernard 1).
+Right now it holds 30 horses in the UAE (Cintra & Olascoaga 15, Doug Watson 10, Ahmad Bin Harmash 3, Ahmed Al Mehairbi 1, Ibrahim Al Hadhrami 1) and 25 in Europe (Karl Burke 4, Audrey de Clerck 4, Fourcy 3, Reynier 3, Thomas-Demeaulte 3, Bietolini 3, Monfort 2, Watrigant 2, Bernard 1), plus 1 in Morocco (Buraak, trained by Ali Mohamed) — 56 horses at 15 stables in all.
+
+**Morocco is not from the owner's lists.** Buraak was added from the race reports of his UAE President Cup win at Casablanca-Anfa on 19 September 2026, which name Al Leith Racing's colours and trainer Ali Mohamed (`HORSES_MOROCCO` in `src/lib/horses.ts`).
 
 ## How it's written
 
-Each entry has the country the stable is in (`uae`, `uk` or `france` — Karl Burke's horses are the UK ones), the trainer (using the same short names as the Team section — `cintra`, `burke`, …) and that trainer's horses. The About page and the homepage count their numbers from this list. A horse can carry the country letters the owner wrote next to it (for example `FR`, `IRE`, `USA`); some had none. Horse names are not translated.
+Each entry has the country the stable is in (`uae`, `uk`, `france` or `morocco` — Karl Burke's horses are the UK ones), the trainer (using the same short names as the Team section — `cintra`, `burke`, …) and that trainer's horses. The About page and the homepage count their numbers from this list. A horse can carry the country letters the owner wrote next to it (for example `FR`, `IRE`, `USA`); some had none. Horse names are not translated.
 
 ## Things to confirm with the owner
 

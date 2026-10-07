@@ -14,6 +14,7 @@ import yechanceYork from "../../public/images/miss-yechance-york.jpg";
 import yechanceReturn from "../../public/images/miss-yechance-prix-de-labbaye-return.jpg";
 import racing from "../../public/images/racing.jpg";
 import trainer from "../../public/images/trainer.jpg";
+import buraakAnfa from "../../public/images/buraak-casablanca-anfa.jpg";
 import type { AchievementPhoto } from "./achievements";
 
 /** Photos for the wins: real race photos where there are some, stand-ins otherwise. */
@@ -32,4 +33,5 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   alLaithAlAin,
   antrimNewcastle,
   yechanceCatterick,
+  buraakAnfa,
 };

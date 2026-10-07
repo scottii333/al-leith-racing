@@ -32,7 +32,7 @@ import jumpingThird from "../../../public/leith-jumping/crest-banner.jpg";
 import visitImage from "../../../public/images/dirt-track-close-finish.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
-const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
+const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france", "morocco"];
 
 export async function generateMetadata({
   params,

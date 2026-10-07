@@ -15,7 +15,12 @@ import { buildRaceDays, groupByMonth } from "@/lib/race-days";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
-const COUNTRY_CODES = { uae: "AE", uk: "GB", france: "FR" } as const;
+const COUNTRY_CODES = {
+  uae: "AE",
+  uk: "GB",
+  france: "FR",
+  morocco: "MA",
+} as const;
 
 async function pageNumbers(locale: string) {
   const tWins = await getTranslations({ locale, namespace: "achievements" });

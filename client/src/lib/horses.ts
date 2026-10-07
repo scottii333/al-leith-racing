@@ -18,7 +18,7 @@ import type { RacingCountry } from "./countries";
 export type Horse = { name: string; origin?: string };
 
 export type TrainerHorses = {
-  /** Where this stable is based (Karl Burke's horses are in the UK; the rest of Europe is France). */
+  /** Where this stable is based (Karl Burke's horses are in the UK; the rest of Europe is France; Buraak is in Morocco). */
   country: RacingCountry;
   trainers: readonly string[];
   horses: readonly Horse[];
@@ -154,5 +154,19 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
       { name: "Zaeer Al Leith" },
       { name: "Miss Yechance" },
     ],
+  },
+];
+
+/**
+ * Morocco: not on the owner's October 2026 lists. Buraak raced in Al Leith
+ * Racing's colours, trained by Ali Mohamed, when he won the UAE President Cup
+ * at Casablanca-Anfa on 19 September 2026 (see the race reports in
+ * `achievements.ts`).
+ */
+export const HORSES_MOROCCO: readonly TrainerHorses[] = [
+  {
+    country: "morocco",
+    trainers: ["mohamed"],
+    horses: [{ name: "Buraak" }],
   },
 ];

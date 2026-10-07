@@ -7,7 +7,7 @@ test("shows the story, both horse photos, and the four stats", async ({
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "A Libyan stable racing in the UAE, the UK and France.",
+      name: "A Libyan stable racing in the UAE, the UK, France and Morocco.",
     }),
   ).toBeVisible();
   await expect(page.getByText("About Al Leith Racing")).toBeVisible();
@@ -50,7 +50,7 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "إسطبل ليبي يتسابق في الإمارات والمملكة المتحدة وفرنسا.",
+      name: "إسطبل ليبي يتسابق في الإمارات والمملكة المتحدة وفرنسا والمغرب.",
     }),
   ).toBeVisible();
   await expect(
@@ -90,7 +90,7 @@ test("the numbers count up from 0 when they scroll into view", async ({
   await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("0");
   await horses.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("55");
+  await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("56");
 });
 
 test.describe("with reduced motion", () => {
@@ -100,7 +100,7 @@ test.describe("with reduced motion", () => {
     await page.goto("/en");
     await expect(
       page.getByRole("definition").filter({ hasText: /^\d+$/ }),
-    ).toHaveText(["3", "55", "11", "1"]);
+    ).toHaveText(["4", "56", "13", "1"]);
   });
 
   test("is shown right away", async ({ page }) => {

@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Al Leith Racing | Thoroughbred Racing Stables",
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
-    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
+    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK, France and Morocco, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
   },
   "header": {
     "homeLabel": "Al Leith Racing — home",
@@ -24,7 +24,8 @@
     "countries": {
       "uae": "UAE",
       "uk": "United Kingdom",
-      "france": "France"
+      "france": "France",
+      "morocco": "Morocco"
     },
     "slides": {
       "racing": {
@@ -68,12 +69,13 @@
       "AL AIN (UAE)",
       "PARISLONGCHAMP (FRANCE)",
       "NEWBURY (UK)",
-      "BEVERLEY (UK)"
+      "BEVERLEY (UK)",
+      "CASABLANCA-ANFA (MOROCCO)"
     ]
   },
   "achievements": {
     "heading": "Featured Wins",
-    "intro": "A season of wins across three countries — Dubai to Paris.",
+    "intro": "A season of wins across four countries, from Dubai to Paris and Casablanca.",
     "viewAll": "View all achievements",
     "items": {
       "yechanceCatterick": {
@@ -196,6 +198,28 @@
           "margin": "A nose",
           "time": "55.08 seconds"
         }
+      },
+      "buraak": {
+        "category": "Group 3 · Morocco",
+        "race": "UAE President Cup",
+        "venue": "Casablanca-Anfa",
+        "detail": "Won by 1¾ lengths in 2:12.63 over 1,900m on sand, in the 14th leg of the 33rd UAE President Cup for Purebred Arabians, trained by Ali Mohamed and ridden by Mohcine Lafram.",
+        "facts": {
+          "distance": "1,900m",
+          "margin": "1¾ lengths",
+          "time": "2:12.63"
+        }
+      },
+      "laithStrasbourg": {
+        "category": "Conditions race · France",
+        "race": "Prix Alsace Lait (Prix du Rhin)",
+        "venue": "Strasbourg",
+        "detail": "Won by 3 lengths in 1:26.2 over 1,400m on good-soft ground, taking the lead 150m out, trained by Jérôme Reynier and ridden by Aurélien Lemaitre.",
+        "facts": {
+          "distance": "1,400m",
+          "margin": "3 lengths",
+          "time": "1:26.2"
+        }
       }
     },
     "photos": {
@@ -212,7 +236,8 @@
       "yechanceDpWorld": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet, in front of the field on the turf",
       "alLaithAlAin": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
       "antrimNewcastle": "A grey racehorse and its jockey in blue silks winning a close finish on a dirt track",
-      "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf"
+      "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
+      "buraakAnfa": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board"
     },
     "factLabels": {
       "distance": "Distance",
@@ -227,9 +252,9 @@
   },
   "about": {
     "eyebrow": "About Al Leith Racing",
-    "heading": "A Libyan stable racing in the UAE, the UK and France.",
+    "heading": "A Libyan stable racing in the UAE, the UK, France and Morocco.",
     "paragraphs": [
-      "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has 55 horses — Thoroughbreds and Purebred Arabians — at 14 stables in the United Arab Emirates, the United Kingdom and France, with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
+      "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has 56 horses — Thoroughbreds and Purebred Arabians — at 15 stables in the United Arab Emirates, the United Kingdom, France and Morocco, with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
       "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the Purebred Arabian Al Laith had won 12 of his 25 races in the UAE, earning AED 1,637,400."
     ],
     "cta": "Our story",
@@ -261,7 +286,7 @@
   "team": {
     "eyebrow": "The people behind the horses",
     "heading": "Meet the team",
-    "intro": "The trainers and horse people across the UAE, the UK and France who bring each horse along, one step at a time.",
+    "intro": "The trainers and horse people across the UAE, the UK, France and Morocco who bring each horse along, one step at a time.",
     "cta": "View the team",
     "members": {
       "burke": {
@@ -352,6 +377,11 @@
         "role": "Equestrian · France",
         "bio": "Co-founded Écurie de Grenoux in Mayenne, France, in 2013, a centre specialising in breaking-in, pre-training and sales preparation.",
         "alt": "Audrey de Clerck smiling in a navy polo shirt inside a stable, horses in their stalls behind her"
+      },
+      "mohamed": {
+        "name": "Ali Mohamed",
+        "role": "Trainer · Morocco",
+        "bio": "Trains Al Leith Racing's Purebred Arabian Buraak in Morocco, winner of the Group 3 UAE President Cup at Casablanca-Anfa in September 2026."
       }
     },
     "rail": {
@@ -633,9 +663,9 @@
   },
   "aboutPage": {
     "metaTitle": "About Al Leith Racing",
-    "metaDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "metaDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK, France and Morocco, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp.",
     "heading": "About Al Leith Racing",
-    "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} Thoroughbreds and Purebred Arabians at {stables} stables in the United Arab Emirates, the United Kingdom and France.",
+    "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} Thoroughbreds and Purebred Arabians at {stables} stables in the United Arab Emirates, the United Kingdom, France and Morocco.",
     "quote": {
       "text": "Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry.",
       "name": "Dr Ahmed Saleh Ali Al Ansari",
@@ -643,12 +673,13 @@
       "imageAlt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner"
     },
     "countries": {
-      "heading": "Racing in three countries",
+      "heading": "Racing in four countries",
       "intro": "Where the horses are trained, and where they have won.",
       "names": {
         "uae": "United Arab Emirates",
         "uk": "United Kingdom",
-        "france": "France"
+        "france": "France",
+        "morocco": "Morocco"
       },
       "horses": "Horses",
       "stables": "Stables",
@@ -698,11 +729,11 @@
         },
         "arabians": {
           "title": "Purebred Arabian racing",
-          "text": "In the UAE the stable races Purebred Arabians. As of October 2026, Al Laith had won 12 of his 25 races, earning AED 1,637,400, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
+          "text": "The stable races Purebred Arabians in the UAE and Morocco. Buraak won the UAE President Cup at Casablanca-Anfa in September 2026, and as of October 2026, Al Laith had won 12 of his 25 races in the UAE, earning AED 1,637,400, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
           "cta": "See the Abu Dhabi win"
         },
         "trainers": {
-          "title": "Horses with trainers in three countries",
+          "title": "Horses with trainers in four countries",
           "text": "{horses} horses at {stables} stables, each with its own trainer, among them Karl Burke, Doug Watson and Jérôme Reynier.",
           "cta": "Meet the team"
         },
@@ -751,9 +782,9 @@
   },
   "teamPage": {
     "metaTitle": "The Al Leith Racing team",
-    "metaDescription": "The trainers behind Al Leith Racing's {horses} horses at {stables} stables in the UAE, the UK and France, and the horses each of them trains.",
+    "metaDescription": "The trainers behind Al Leith Racing's {horses} horses at {stables} stables in the UAE, the UK, France and Morocco, and the horses each of them trains.",
     "heading": "The team",
-    "lead": "{people} trainers and horse people at {stables} stables in the United Arab Emirates, the United Kingdom and France. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026).",
+    "lead": "{people} trainers and horse people at {stables} stables in the United Arab Emirates, the United Kingdom, France and Morocco. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026); Buraak in Morocco is from the September 2026 race reports.",
     "count": "{count, plural, one {# horse} other {# horses}}",
     "horsesHeading": "Horses",
     "summary": "{stables, plural, one {# stable} other {# stables}}, {horses, plural, one {# horse} other {# horses}}",
@@ -768,9 +799,9 @@
   },
   "achievementsPage": {
     "metaTitle": "Al Leith Racing achievements",
-    "metaDescription": "{wins} wins confirmed in official race results since July 2025 — {uae} in the UAE, {uk} in the UK and {france} in France — including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "metaDescription": "{wins} wins confirmed in official race results since July 2025 — {uae} in the UAE, {uk} in the UK, {france} in France and {morocco} in Morocco — including the Group 1 Prix de l'Abbaye de Longchamp.",
     "heading": "Achievements",
-    "lead": "{wins} wins confirmed in official race results since July 2025: {uae} in the UAE, {uk} in the UK and {france} in France. Each is a race Al Leith Racing owned the winner of on the day.",
+    "lead": "{wins} wins confirmed in official race results since July 2025: {uae} in the UAE, {uk} in the UK, {france} in France and {morocco} in Morocco. Each is a race Al Leith Racing owned the winner of on the day.",
     "marquee": "Races won",
     "roadmap": {
       "heading": "Every win, race by race",
@@ -779,9 +810,9 @@
   },
   "calendarPage": {
     "metaTitle": "Al Leith Racing race calendar",
-    "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK and France.",
+    "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
     "heading": "Race calendar",
-    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK and France.",
+    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
     "marquee": "Race days",
     "days": {
       "heading": "Previous events",

@@ -18,9 +18,10 @@ test("has one h1 and groups the team by country", async ({ page }) => {
     "United Arab Emirates",
     "United Kingdom",
     "France",
+    "Morocco",
     "Talk to the stable",
   ]);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(15);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(16);
 });
 
 test("each trainer has a short note, then the horses they train underneath", async ({
@@ -49,10 +50,10 @@ test("a shared stable shows both trainers above one list of horses", async ({
   await expect(shared.locator("tbody tr")).toHaveCount(15);
 });
 
-test("lists all 55 horses and a portrait for everyone who has one", async ({
+test("lists all 56 horses and a portrait for everyone who has one", async ({
   page,
 }) => {
-  await expect(page.locator("main article tbody tr")).toHaveCount(55);
+  await expect(page.locator("main article tbody tr")).toHaveCount(56);
   // Real portraits only; the one person without a photo shows initials and the crest.
   await expect(page.locator('main article img:not([alt=""])')).toHaveCount(14);
   await expect(page.locator("main")).not.toContainText(/coming soon/i);
@@ -84,7 +85,7 @@ test("the pinned portrait stays a sharp, moderate size and follows the stable be
 
   await stable(page, "Doug Watson").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect(page.getByText(/02 of 14/)).toBeVisible();
+  await expect(page.getByText(/02 of 15/)).toBeVisible();
   await expect(stable(page, "Doug Watson")).toHaveClass(
     /(^|\s)border-accent(\s|$)/,
   );
@@ -115,7 +116,7 @@ test("describes the team to search engines with each person", async ({
   const people = graph[0].mainEntity.itemListElement.map(
     (entry: { item: { name: string } }) => entry.item.name,
   );
-  expect(people).toHaveLength(15);
+  expect(people).toHaveLength(16);
   expect(people).toContain("Audrey de Clerck");
 });
 
@@ -204,4 +205,11 @@ test("table rows turn old-money white on hover, with navy text", async ({
   await row.hover();
   await expect(row).toHaveCSS("background-color", "rgb(253, 251, 246)");
   await expect(row.locator("td").nth(1)).toHaveCSS("color", "rgb(11, 24, 48)");
+});
+
+test("Morocco lists Ali Mohamed with Buraak", async ({ page }) => {
+  const ali = stable(page, "Ali Mohamed");
+  await expect(ali.getByText("Trainer · Morocco")).toBeVisible();
+  await expect(ali.locator("tbody tr")).toHaveCount(1);
+  await expect(ali.locator("tbody")).toContainText("Buraak");
 });

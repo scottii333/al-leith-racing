@@ -19,7 +19,12 @@ import {
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
-const COUNTRY_CODES = { uae: "AE", uk: "GB", france: "FR" } as const;
+const COUNTRY_CODES = {
+  uae: "AE",
+  uk: "GB",
+  france: "FR",
+  morocco: "MA",
+} as const;
 const numbers = { wins: STABLE_STATS.wins };
 
 export async function generateMetadata({

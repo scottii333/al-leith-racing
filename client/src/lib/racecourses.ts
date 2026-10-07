@@ -13,6 +13,7 @@ export const MARQUEE_COUNTRIES: readonly CountryCode[] = [
   "france", // ParisLongchamp
   "uk", // Newbury
   "uk", // Beverley
+  "morocco", // Casablanca-Anfa
 ];
 
 /** Pairs each racecourse name with its flag. */

@@ -12,28 +12,31 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the five big wins, newest first", async ({
+test("shows the heading, intro, and the six big wins, newest first", async ({
   page,
 }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "Featured Wins" }),
   ).toBeVisible();
   await expect(
-    wins(page).getByText("A season of wins across three countries"),
+    wins(page).getByText("A season of wins across four countries"),
   ).toBeVisible();
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(5);
+  await expect(cards).toHaveCount(6);
   await expect(cards.nth(0)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
   await expect(cards.nth(1)).toContainText(
     "Dubai International Airport World Trophy · Newbury",
   );
-  await expect(cards.nth(2)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(3)).toContainText("Vercors");
-  await expect(cards.nth(4)).toContainText("Al Laith");
+  await expect(cards.nth(2)).toContainText(
+    "UAE President Cup · Casablanca-Anfa",
+  );
+  await expect(cards.nth(3)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(4)).toContainText("Vercors");
+  await expect(cards.nth(5)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({

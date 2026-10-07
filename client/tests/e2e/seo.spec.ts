@@ -71,7 +71,7 @@ test("the homepage describes the stable with its real numbers, and states who it
 }) => {
   await page.goto("/en");
   const description = (await meta(page, "description"))!;
-  expect(description).toContain("55 horses at 14 stables");
+  expect(description).toContain("56 horses at 15 stables");
   expect(description).toContain("Prix de l'Abbaye de Longchamp");
   expect(await meta(page, "og:description")).toBe(description);
 

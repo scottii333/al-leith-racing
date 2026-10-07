@@ -18,7 +18,7 @@ test("shows the four latest race reports, newest first, from the confirmed wins"
   await expect(headlines.first()).toHaveText(
     "Miss Yechance wins at ParisLongchamp",
   );
-  await expect(headlines.nth(1)).toHaveText("Miss Yechance wins at Newbury");
+  await expect(headlines.nth(1)).toHaveText("Laith wins at Strasbourg");
   await expect(news.locator("time").first()).toHaveAttribute(
     "datetime",
     "2026-10-04",
@@ -40,11 +40,11 @@ test("a story opens its report on the News page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   const story = section(page).getByRole("link", {
-    name: "Al Leith Thunder wins at Jebel Ali",
+    name: "Buraak wins at Casablanca-Anfa",
   });
   await expect(story).toHaveCSS("cursor", "pointer");
   await story.click();
-  await expect(page).toHaveURL(/\/en\/news#report-thunder$/);
+  await expect(page).toHaveURL(/\/en\/news#report-buraak$/);
 });
 
 test("shows translated content in Arabic", async ({ page }) => {

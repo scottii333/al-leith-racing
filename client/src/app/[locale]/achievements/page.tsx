@@ -20,9 +20,15 @@ const numbers = {
   uae: countryStats("uae").wins.length,
   uk: countryStats("uk").wins.length,
   france: countryStats("france").wins.length,
+  morocco: countryStats("morocco").wins.length,
 };
 
-const COUNTRY_NAMES = { uae: "AE", uk: "GB", france: "FR" } as const;
+const COUNTRY_NAMES = {
+  uae: "AE",
+  uk: "GB",
+  france: "FR",
+  morocco: "MA",
+} as const;
 
 export async function generateMetadata({
   params,

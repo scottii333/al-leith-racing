@@ -32,6 +32,7 @@ export const TEAM_KEYS = [
   "bietolini",
   "bernard",
   "declerck",
+  "mohamed",
 ] as const;
 
 export type TeamKey = (typeof TEAM_KEYS)[number];

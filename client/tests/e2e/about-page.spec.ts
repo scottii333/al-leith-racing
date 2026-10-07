@@ -18,7 +18,7 @@ test("has one h1, the facts-only lead and the racing manager's quote", async ({
   ).toBeVisible();
   await expect(page.getByText(/Libyan-owned racing stable/)).toBeVisible();
   await expect(
-    page.getByText(/55 Thoroughbreds and Purebred Arabians at 14 stables/),
+    page.getByText(/56 Thoroughbreds and Purebred Arabians at 15 stables/),
   ).toBeVisible();
   const quote = page
     .locator("figure")
@@ -31,7 +31,7 @@ test("has one h1, the facts-only lead and the racing manager's quote", async ({
 test("the country being read stays pinned beside the details and changes as you scroll", async ({
   page,
 }) => {
-  const countries = section(page, "Racing in three countries");
+  const countries = section(page, "Racing in four countries");
   const pinned = countries
     .locator('[aria-hidden="true"]')
     .filter({ hasText: "United Arab Emirates" });
@@ -100,7 +100,7 @@ test("describes the stable to search engines and AI answers", async ({
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute("content");
-  expect(description).toContain("55 horses at 14 stables");
+  expect(description).toContain("56 horses at 15 stables");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
@@ -124,8 +124,8 @@ test("works in Arabic, right to left, with the brand name kept", async ({
     page.getByRole("heading", { level: 1, name: "عن Al Leith Racing" }),
   ).toBeVisible();
   await expect(
-    section(page, "السباق في ثلاث دول").getByRole("article"),
-  ).toHaveCount(3);
+    section(page, "السباق في أربع دول").getByRole("article"),
+  ).toHaveCount(4);
 });
 
 test("says who the stable is, with its numbers", async ({ page }) => {
@@ -145,10 +145,10 @@ test("says who the stable is, with its numbers", async ({ page }) => {
   const stats = identity.locator("dl").last();
   await stats.scrollIntoViewIfNeeded();
   for (const [value, label] of [
-    ["3", "Countries"],
-    ["55", "Horses"],
-    ["14", "Stables"],
-    ["11", "Wins since July 2025"],
+    ["4", "Countries"],
+    ["56", "Horses"],
+    ["15", "Stables"],
+    ["13", "Wins since July 2025"],
     ["1", "Group 1 win"],
   ]) {
     await expect(
@@ -164,10 +164,10 @@ test("says what the stable does, each part leading to its page", async ({
   await expect(work.getByRole("heading", { level: 3 })).toHaveText([
     "Thoroughbred racing",
     "Purebred Arabian racing",
-    "Horses with trainers in three countries",
+    "Horses with trainers in four countries",
     "Show jumping",
   ]);
-  await expect(work).toContainText("55 horses at 14 stables");
+  await expect(work).toContainText("56 horses at 15 stables");
   await expect(
     work.getByRole("link", { name: "See the Abu Dhabi win" }),
   ).toHaveAttribute("href", "/en/achievements#win-alLaith");

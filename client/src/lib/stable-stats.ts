@@ -1,12 +1,21 @@
 import { ACHIEVEMENTS } from "./achievements";
 import { RACING_COUNTRIES, type RacingCountry } from "./countries";
-import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
+import {
+  HORSES_EUROPE,
+  HORSES_MOROCCO,
+  HORSES_UAE,
+  type TrainerHorses,
+} from "./horses";
 
 /**
  * The stable's numbers, counted from the saved lists rather than typed in, so
  * the homepage and the About page always agree and update when a list changes.
  */
-export const STABLES: readonly TrainerHorses[] = [...HORSES_UAE, ...HORSES_EUROPE];
+export const STABLES: readonly TrainerHorses[] = [
+  ...HORSES_UAE,
+  ...HORSES_EUROPE,
+  ...HORSES_MOROCCO,
+];
 
 const horsesIn = (stables: readonly TrainerHorses[]) =>
   stables.reduce((sum, stable) => sum + stable.horses.length, 0);
