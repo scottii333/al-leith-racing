@@ -35,3 +35,18 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   yechanceCatterick,
   buraakAnfa,
 };
+
+/**
+ * Where to centre a photo when it is cropped to a tall frame (the homepage
+ * Featured Wins photo is 4:5), so the horse stays in view. Photos not listed
+ * are centred.
+ */
+export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
+  Record<AchievementPhoto, string>
+> = {
+  abbayePresentation: "100% 50%",
+  alLaithAlAin: "12% 50%",
+  alLaithAbuDhabi: "45% 50%",
+  buraakAnfa: "60% 50%",
+  thunderJebelAli: "40% 50%",
+};

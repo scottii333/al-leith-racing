@@ -60,12 +60,12 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | `antrim-newcastle.jpg` | A grey horse and jockey in blue winning a close finish on a dirt track (Jebel Ali) | Antrim's Newcastle win card |
 | `miss-yechance-catterick.jpg` | A chestnut racehorse with a white blaze in front of the field (cropped 3:2) | Her Catterick win card |
 | `dirt-track-close-finish.jpg` | Two jockeys racing neck and neck on a dirt track | The "Visit the stables" image on the home Contact section and the Contact page |
-| `al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives); About page "What the stable does" |
+| `al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card; About page "What the stable does" |
 | `buraak-casablanca-anfa.jpg` | Buraak and Mohcine Lafram winning on the sand at Casablanca-Anfa, in front of the UAE Moroccan Festival board (1000 × 636, 260 KB) | Buraak's UAE President Cup win card (Featured Wins, Achievements, News) |
 | `miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
 | `antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card |
 | `miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card |
-| `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card |
+| `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives) |
 | `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |
 | `public/leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section (`libyan-crest`, `head-on` and `crest-banner` shown, 5 spare) |
 | `racing.jpg`, `trainer.jpg`, `champ.jpg` (and `…Mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow only (stand-ins until the owner's hero photos arrive; every win now has its own photo) |

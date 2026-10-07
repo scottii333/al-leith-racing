@@ -30,6 +30,8 @@ export type Achievement = {
   isoDate: string;
   image: StaticImageData;
   imageAlt: string;
+  /** Where to centre the photo when it is cropped ("45% 50%"); centred when left out. */
+  imagePosition?: string;
   /** A few short facts from the result ("Distance: 1,000m"), shown beside the path on the Achievements page. */
   facts?: { key: string; label: string; value: string }[];
 };
@@ -235,6 +237,7 @@ export function AchievementsRoadmap({
                 sizes="480px"
                 placeholder="blur"
                 aria-hidden={i !== active}
+                style={{ objectPosition: item.imagePosition }}
                 className={cn(
                   "object-cover motion-safe:transition-opacity motion-safe:duration-700",
                   i === active ? "opacity-100" : "opacity-0",

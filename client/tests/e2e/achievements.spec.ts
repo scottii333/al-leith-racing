@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the six big wins, newest first", async ({
+test("shows the heading, intro, and the seven big wins, newest first", async ({
   page,
 }) => {
   await expect(
@@ -24,19 +24,22 @@ test("shows the heading, intro, and the six big wins, newest first", async ({
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   await expect(cards.nth(0)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
   await expect(cards.nth(1)).toContainText(
-    "Dubai International Airport World Trophy · Newbury",
+    "Prix Alsace Lait (Prix du Rhin) · Strasbourg",
   );
   await expect(cards.nth(2)).toContainText(
+    "Dubai International Airport World Trophy · Newbury",
+  );
+  await expect(cards.nth(3)).toContainText(
     "UAE President Cup · Casablanca-Anfa",
   );
-  await expect(cards.nth(3)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(4)).toContainText("Vercors");
-  await expect(cards.nth(5)).toContainText("Al Laith");
+  await expect(cards.nth(4)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(5)).toContainText("Vercors");
+  await expect(cards.nth(6)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({
@@ -216,4 +219,21 @@ test.describe("with reduced motion", () => {
     await page.waitForTimeout(300);
     expect(await markerTranslateY(page)).toBe(start);
   });
+});
+
+test("the tall photo keeps each horse in view: Laith's and Buraak's photos are centred on the horse", async ({
+  page,
+}) => {
+  const pinned = (name: RegExp) =>
+    page
+      .locator("section")
+      .getByRole("img", { name, includeHidden: true })
+      .first();
+  await expect(
+    pinned(/Al Laith and jockey Richard Mullen, in blue, racing past/),
+  ).toHaveCSS("object-position", "45% 50%");
+  await expect(pinned(/Buraak and jockey Mohcine Lafram/)).toHaveCSS(
+    "object-position",
+    "60% 50%",
+  );
 });

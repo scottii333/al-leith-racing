@@ -71,8 +71,9 @@ const pulseScale = (page: import("@playwright/test").Page) =>
 
 test("the button pulses to draw attention", async ({ page }) => {
   await page.goto("/en");
+  // Sample over a few seconds, so a busy machine still sees several sizes.
   const seen = new Set<number>();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 16 && seen.size <= 2; i++) {
     seen.add(Math.round((await pulseScale(page)) * 10));
     await page.waitForTimeout(250);
   }

@@ -196,9 +196,9 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-09-20",
     country: "france",
     trainers: ["reynier"],
-    bigAchievement: false,
-    // Stand-in until the owner's photo of this race arrives (it shows Al Laith at Al Ain).
-    photo: "alLaithAlAin",
+    bigAchievement: true,
+    // Stand-in until the owner's photo of this race arrives (it shows Al Laith at Abu Dhabi).
+    photo: "alLaithAbuDhabi",
     sources: [
       "https://www.equidia.fr/courses/2026-09-20/R3/C2",
       "https://www.geny.com/course/1685337/arrivee-rapports",

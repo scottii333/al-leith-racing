@@ -15,7 +15,10 @@ import { Team } from "@/components/home/Team";
 import { LeithJumping } from "@/components/home/LeithJumping";
 import { Hero, type HeroSlideKey } from "@/components/home/Hero";
 import { Marquee } from "@/components/home/Marquee";
-import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
+import {
+  ACHIEVEMENT_PHOTO_FOCUS,
+  ACHIEVEMENT_PHOTOS,
+} from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
@@ -138,6 +141,7 @@ export default async function Home({
       isoDate,
       country,
       image: ACHIEVEMENT_PHOTOS[photo],
+      imagePosition: ACHIEVEMENT_PHOTO_FOCUS[photo],
       imageAlt: tAchievements(`photos.${photo}`),
       category: tAchievements(`items.${key}.category`),
       race: tAchievements(`items.${key}.race`),
