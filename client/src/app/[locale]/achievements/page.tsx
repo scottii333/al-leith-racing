@@ -64,6 +64,13 @@ export default async function AchievementsPage({
     detail: tWins(`items.${win.key}.detail`),
     image: ACHIEVEMENT_PHOTOS[win.photo],
     imageAlt: tWins(`photos.${win.photo}`),
+    facts: Object.entries(
+      tWins.raw(`items.${win.key}.facts`) as Record<string, string>,
+    ).map(([key, value]) => ({
+      key,
+      label: tWins(`factLabels.${key}`),
+      value,
+    })),
   }));
 
   // Each race won, once, newest first.

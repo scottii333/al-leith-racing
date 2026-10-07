@@ -36,3 +36,11 @@ test("on a phone the Featured Wins path is dotted ahead of the knight, solid onl
     .evaluate((el) => (el as SVGPathElement).getTotalLength());
   expect(await solid.visible()).toBeLessThanOrEqual(total);
 });
+
+test("on a phone the Achievements page shows no floating facts beside the path", async ({
+  page,
+}) => {
+  await page.goto("/en/achievements");
+  await expect(page.locator("[data-trail-facts]").first()).toBeAttached();
+  await expect(page.locator("[data-trail-facts]").first()).toBeHidden();
+});

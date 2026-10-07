@@ -312,3 +312,116 @@ for (const [id, alt, file] of [
     expect(await photo.getAttribute("src")).toContain(file);
   });
 }
+
+test.describe("short race facts beside the path", () => {
+  const facts = (page: Page, i: number) =>
+    roadmap(page).locator("[data-trail-facts]").nth(i);
+
+  test("each win has three facts, shown once the knight has passed its dot", async ({
+    page,
+  }) => {
+    await expect(roadmap(page).locator("[data-trail-facts]")).toHaveCount(11);
+    // Before the knight sets off, not even the first win's facts are showing.
+    await expect(
+      roadmap(page).locator('[data-trail-facts="shown"]'),
+    ).toHaveCount(0);
+    // The second win (Newbury) is still ahead of the knight.
+    await expect(facts(page, 1)).toHaveAttribute("data-trail-facts", "hidden");
+    await expect(facts(page, 1).locator("dl")).not.toBeInViewport();
+
+    const second = roadmap(page).getByRole("listitem").nth(1);
+    // Past the middle of the card, where its dot sits.
+    await second.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      window.scrollTo(
+        0,
+        box.top + box.height / 2 + scrollY - innerHeight * 0.2,
+      );
+    });
+    await expect(facts(page, 1)).toHaveAttribute("data-trail-facts", "shown");
+    const rows = facts(page, 1).locator("dl > div");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toHaveText(/Distance\s*5 furlongs/);
+    await expect(rows.nth(1)).toHaveText(/Margin\s*A neck/);
+    await expect(rows.nth(2)).toHaveText(/Odds\s*12\/1/);
+    await expect(facts(page, 0)).toHaveAttribute("data-trail-facts", "shown");
+    // A racecard: the horse, its number, and a sign in front of each fact.
+    await expect(facts(page, 1)).toContainText("Miss Yechance");
+    await expect(facts(page, 1)).toContainText("02");
+    await expect(rows.locator("svg")).toHaveCount(3);
+    await expect
+      .poll(() =>
+        facts(page, 1)
+          .locator("dl")
+          .evaluate((el) => {
+            let node: Element | null = el;
+            let opacity = 1;
+            while (node) {
+              opacity *= Number(getComputedStyle(node).opacity);
+              node = node.parentElement;
+            }
+            return opacity;
+          }),
+      )
+      .toBe(1);
+  });
+
+  test("the facts float on the open side of the dot, clear of the cards", async ({
+    page,
+  }) => {
+    for (const i of [0, 1]) {
+      const [box, card] = await Promise.all([
+        facts(page, i).locator("dl").boundingBox(),
+        roadmap(page).locator("[data-trail-card]").nth(i).boundingBox(),
+      ]);
+      const overlaps =
+        box!.x < card!.x + card!.width && card!.x < box!.x + box!.width;
+      expect(overlaps).toBe(false);
+    }
+    // Cards alternate sides, so the facts do too.
+    const [first, second] = await Promise.all([
+      facts(page, 0).locator("dl").boundingBox(),
+      facts(page, 1).locator("dl").boundingBox(),
+    ]);
+    expect(first!.x).toBeGreaterThan(second!.x);
+  });
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`in ${theme} mode the racecard is the same old-money cream as the win cards`, async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        (value) => localStorage.setItem("theme", value),
+        theme,
+      );
+      await page.reload();
+      const background = (locator: ReturnType<Page["locator"]>) =>
+        locator.evaluate((el) => getComputedStyle(el).backgroundColor);
+      const card = await background(
+        roadmap(page).locator("[data-trail-card]").first(),
+      );
+      expect(await background(facts(page, 0).locator("dl"))).toBe(card);
+      expect(card).not.toBe("rgb(255, 255, 255)");
+    });
+  }
+
+  test("the facts are worded in Arabic on the Arabic page", async ({
+    page,
+  }) => {
+    await page.goto("/ar/achievements");
+    const rows = page.locator("[data-trail-facts]").first().locator("dl > div");
+    await expect(rows.nth(0)).toHaveText(/المسافة\s*1000 متر/);
+    await expect(rows.nth(1)).toHaveText(/الفارق\s*أنف/);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("the facts stand still", async ({ page }) => {
+      await page.goto("/en/achievements");
+      await expect(facts(page, 0).locator("> div > div")).toHaveCSS(
+        "animation-name",
+        "none",
+      );
+    });
+  });
+});

@@ -284,6 +284,17 @@
   }
 }
 
+/* The Achievements page's floating race facts bob gently beside the path. */
+@keyframes trail-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
 @keyframes hero-progress {
   from {
     transform: scaleX(0);

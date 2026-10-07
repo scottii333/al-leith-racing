@@ -30,6 +30,8 @@ export type Achievement = {
   isoDate: string;
   image: StaticImageData;
   imageAlt: string;
+  /** A few short facts from the result ("Distance: 1,000m"), shown beside the path on the Achievements page. */
+  facts?: { key: string; label: string; value: string }[];
 };
 
 type Layout = {

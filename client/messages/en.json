@@ -80,67 +80,122 @@
         "category": "Novice Stakes · UK",
         "race": "EBF Restricted Novice Stakes",
         "venue": "Catterick",
-        "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez."
+        "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez.",
+        "facts": {
+          "distance": "5 furlongs",
+          "margin": "1¼ lengths",
+          "odds": "4/6"
+        }
       },
       "antrimNewcastle": {
         "category": "Handicap · UK",
         "race": "All-weather handicap",
         "venue": "Newcastle",
-        "detail": "Won over 2,000m on the all-weather on his first run for trainer Karl Burke, ridden by Pierre-Louis Jamin."
+        "detail": "Won over 2,000m on the all-weather on his first run for trainer Karl Burke, ridden by Pierre-Louis Jamin.",
+        "facts": {
+          "distance": "2,000m",
+          "surface": "All-weather",
+          "jockey": "Pierre-Louis Jamin"
+        }
       },
       "alLaith": {
         "category": "Purebred Arabian · UAE",
         "race": "UAE Breeders' Cup for Arabian Purebreds",
         "venue": "Abu Dhabi",
-        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen — one of 12 career wins from 25 starts, worth AED 1,637,400 in all."
+        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen — one of 12 career wins from 25 starts, worth AED 1,637,400 in all.",
+        "facts": {
+          "distance": "1,600m",
+          "surface": "Turf",
+          "prize": "AED 500,000"
+        }
       },
       "alLaithAlAin": {
         "category": "Purebred Arabian · UAE",
         "race": "Conditions race",
         "venue": "Al Ain",
-        "detail": "Won over 1,000m on dirt, trained by Ahmed Al Mehairbi and ridden by Richard Mullen."
+        "detail": "Won over 1,000m on dirt, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
+        "facts": {
+          "distance": "1,000m",
+          "surface": "Dirt",
+          "jockey": "Richard Mullen"
+        }
       },
       "yechanceDubai": {
         "category": "Handicap · UAE",
         "race": "DP World Express Handicap",
         "venue": "Meydan",
-        "detail": "Won at 18/1 over 1,000m on turf on the opening night of the Dubai Racing Carnival, trained by Antonio Cintra and Julio Olascoaga and ridden by Francisco Leandro Goncalves."
+        "detail": "Won at 18/1 over 1,000m on turf on the opening night of the Dubai Racing Carnival, trained by Antonio Cintra and Julio Olascoaga and ridden by Francisco Leandro Goncalves.",
+        "facts": {
+          "distance": "1,000m",
+          "surface": "Turf",
+          "odds": "18/1"
+        }
       },
       "antrim": {
         "category": "Handicap · UAE",
         "race": "Azizi Milan Handicap",
         "venue": "Meydan",
-        "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke and ridden by Sam James."
+        "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke and ridden by Sam James.",
+        "facts": {
+          "distance": "1 mile 3 furlongs",
+          "margin": "3¼ lengths",
+          "odds": "17/2"
+        }
       },
       "vercors": {
         "category": "Handicap · UAE",
         "race": "Emaar Velocity Handicap",
         "venue": "Meydan",
-        "detail": "First local win, at 18/1 over 1,400m on turf — came from the back to lead in the final 50m. Trained by Antonio Cintra and Julio Olascoaga, ridden by Silvestre De Sousa."
+        "detail": "First local win, at 18/1 over 1,400m on turf — came from the back to lead in the final 50m. Trained by Antonio Cintra and Julio Olascoaga, ridden by Silvestre De Sousa.",
+        "facts": {
+          "distance": "1,400m",
+          "surface": "Turf",
+          "odds": "18/1"
+        }
       },
       "thunder": {
         "category": "Maiden Cup · UAE",
         "race": "ESS Maiden Cup",
         "venue": "Jebel Ali",
-        "detail": "Won on debut by six and a half lengths over 1,000m on dirt in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen."
+        "detail": "Won on debut by six and a half lengths over 1,000m on dirt in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen.",
+        "facts": {
+          "distance": "1,000m",
+          "margin": "6½ lengths",
+          "field": "14 runners"
+        }
       },
       "yechanceYork": {
         "category": "Handicap · UK",
         "race": "Irish Thoroughbred Marketing Handicap",
         "venue": "York",
-        "detail": "Won the Class 2 heritage handicap by 1¼ lengths at 9/1 over 5 furlongs, trained by Karl Burke and ridden by Jack Nicholls."
+        "detail": "Won the Class 2 heritage handicap by 1¼ lengths at 9/1 over 5 furlongs, trained by Karl Burke and ridden by Jack Nicholls.",
+        "facts": {
+          "distance": "5 furlongs",
+          "margin": "1¼ lengths",
+          "odds": "9/1"
+        }
       },
       "yechanceNewbury": {
         "category": "Group 3 · UK",
         "race": "Dubai International Airport World Trophy",
         "venue": "Newbury",
-        "detail": "Won by a neck at 12/1 over 5 furlongs — jockey Jack Nicholls's first Group win, for trainer Karl Burke."
+        "detail": "Won by a neck at 12/1 over 5 furlongs — jockey Jack Nicholls's first Group win, for trainer Karl Burke.",
+        "facts": {
+          "distance": "5 furlongs",
+          "margin": "A neck",
+          "odds": "12/1"
+        }
       },
       "yechance": {
         "category": "Group 1 · France",
         "race": "Prix de l'Abbaye de Longchamp",
         "venue": "ParisLongchamp",
-        "detail": "Won by a nose at 8/1 over 1,000m in 55.08 seconds, earning a place in the Breeders' Cup Turf Sprint — a first Group 1 for jockey Jack Nicholls, for trainer Karl Burke."
+        "detail": "Won by a nose at 8/1 over 1,000m in 55.08 seconds, earning a place in the Breeders' Cup Turf Sprint — a first Group 1 for jockey Jack Nicholls, for trainer Karl Burke.",
+        "facts": {
+          "distance": "1,000m",
+          "margin": "A nose",
+          "time": "55.08 seconds"
+        }
       }
     },
     "photos": {
@@ -158,6 +213,16 @@
       "alLaithAlAin": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
       "antrimNewcastle": "A grey racehorse and its jockey in blue silks winning a close finish on a dirt track",
       "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf"
+    },
+    "factLabels": {
+      "distance": "Distance",
+      "margin": "Margin",
+      "odds": "Odds",
+      "surface": "Surface",
+      "jockey": "Jockey",
+      "prize": "Prize",
+      "time": "Time",
+      "field": "Field"
     }
   },
   "about": {

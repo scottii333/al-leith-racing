@@ -1,6 +1,17 @@
 "use client";
 
-import { ChessKnightIcon } from "lucide-react";
+import {
+  ChessKnightIcon,
+  CoinsIcon,
+  HardHatIcon,
+  type LucideIcon,
+  MoveHorizontalIcon,
+  RouteIcon,
+  SproutIcon,
+  TicketIcon,
+  TimerIcon,
+  UsersIcon,
+} from "lucide-react";
 import Image from "next/image";
 import {
   useCallback,
@@ -23,6 +34,7 @@ import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
 type Layout = {
+  width: number;
   height: number;
   sway: number;
   marker: number;
@@ -38,13 +50,27 @@ const MOBILE_GAP = 22;
 const DESKTOP_SWAY = 28;
 const MOBILE_SWAY = 7;
 const NODE_SIZE = 20;
+/** The small sign in front of each kind of fact. */
+const FACT_ICONS: Record<string, LucideIcon> = {
+  distance: RouteIcon,
+  margin: MoveHorizontalIcon,
+  odds: TicketIcon,
+  surface: SproutIcon,
+  jockey: HardHatIcon,
+  prize: CoinsIcon,
+  time: TimerIcon,
+  field: UsersIcon,
+};
+/** The space between a dot and its floating facts. */
+const FACTS_GAP = 28;
 
 /**
  * The Achievements page's roadmap: every win as a card with its photo, the
  * cards alternating sides. A dotted path runs beside each card and sweeps
  * across to the next one; the knight follows it as you scroll, the path turns
  * solid behind it, and each card (and its photo) appears once the knight has
- * crossed over to it.
+ * crossed over to it. On a computer, a few short facts from the result float
+ * beside each dot once the knight has passed it.
  */
 export function AchievementsTrail({
   heading,
@@ -62,6 +88,8 @@ export function AchievementsTrail({
   const clipId = `trail-${useId().replace(/:/g, "")}`;
   const [layout, setLayout] = useState<Layout | null>(null);
   const [passed, setPassed] = useState(0);
+  // The last dot the knight has really gone past (-1 before the first): its facts show.
+  const [factsShown, setFactsShown] = useState(-1);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -91,6 +119,7 @@ export function AchievementsTrail({
         },
       );
       setLayout({
+        width,
         height: track.offsetHeight,
         sway: desktop ? DESKTOP_SWAY : MOBILE_SWAY,
         marker: marker.offsetWidth,
@@ -111,11 +140,12 @@ export function AchievementsTrail({
 
     const update = () => {
       const line = window.innerHeight * 0.5 - track.getBoundingClientRect().top;
-      let current = 0;
+      let current = -1;
       layout.stops.forEach((stop, i) => {
         if (stop.node <= line) current = i;
       });
-      setPassed(current);
+      setPassed(Math.max(current, 0));
+      setFactsShown(current);
     };
 
     update();
@@ -197,13 +227,14 @@ export function AchievementsTrail({
     const atEnd =
       doc && doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 4;
     let reached = 0;
-    let dot = 0;
+    let dot = -1;
     current.stops.forEach((stop, i) => {
       if (y >= stop.top - 1) reached = i;
       if (y >= stop.node) dot = i;
     });
     if (atEnd) reached = dot = current.stops.length - 1;
-    setPassed(dot);
+    setPassed(Math.max(dot, 0));
+    setFactsShown(dot);
     track.querySelectorAll<HTMLElement>(":scope > li").forEach((card, i) => {
       if (i <= reached) card.dataset.reveal = "shown";
     });
@@ -273,6 +304,92 @@ export function AchievementsTrail({
               />
             </span>
           ))}
+          {/* The facts are in each card's result note too, so they are decoration for screen readers. */}
+          {layout?.stops.map((stop, i) => {
+            const facts = items[i]?.facts;
+            if (!facts?.length) return null;
+            // On the open side of the dot, away from its card.
+            const toRight = stop.lane > layout.width / 2;
+            return (
+              <div
+                key={i}
+                data-trail-facts={i <= factsShown ? "shown" : "hidden"}
+                style={{
+                  top: stop.node,
+                  ...(toRight
+                    ? { left: stop.lane + NODE_SIZE / 2 + FACTS_GAP }
+                    : {
+                        right:
+                          layout.width - stop.lane + NODE_SIZE / 2 + FACTS_GAP,
+                      }),
+                }}
+                className="absolute hidden -translate-y-1/2 lg:block"
+              >
+                <div
+                  className={cn(
+                    "transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                    i <= factsShown
+                      ? "translate-x-0 opacity-100 delay-200"
+                      : toRight
+                        ? "-translate-x-3 opacity-0"
+                        : "translate-x-3 opacity-0",
+                  )}
+                >
+                  <div
+                    style={{ animationDelay: `${-(i % 4) * 1.4}s` }}
+                    className="relative motion-safe:animate-[trail-float_6s_ease-in-out_infinite]"
+                  >
+                    {/* A thin line back to the dot. */}
+                    <span
+                      className={cn(
+                        "absolute top-1/2 h-px bg-accent/40 dark:bg-beige-100/30",
+                        toRight ? "right-full" : "left-full",
+                      )}
+                      style={{ width: FACTS_GAP - 6 }}
+                    />
+                    {/* A racecard: the horse and its saddle-cloth number, then the facts. */}
+                    <div className="keep-light w-60 overflow-hidden border border-accent/40 bg-background shadow-xl shadow-navy-900/10 dark:shadow-black/30">
+                      <div className="flex items-center gap-2.5 bg-navy-900 px-3 py-2 text-beige-50">
+                        <ChessKnightIcon
+                          className="size-4 shrink-0 text-red-200"
+                          strokeWidth={2}
+                        />
+                        <span className="min-w-0 flex-1 truncate font-serif text-sm italic">
+                          {items[i].horse}
+                        </span>
+                        <span className="flex h-6 min-w-6 items-center justify-center bg-accent px-1 font-mono text-[11px] font-semibold text-accent-foreground tabular-nums">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                      {/* The same old-money cream as the win cards, in both themes. */}
+                      <dl className="bg-beige-100/50 px-3 py-1 dark:bg-beige-100">
+                        {facts.map((fact) => {
+                          const Icon = FACT_ICONS[fact.key] ?? RouteIcon;
+                          return (
+                            <div
+                              key={fact.key}
+                              className="flex items-center gap-2.5 border-b border-dashed border-foreground/15 py-2 last:border-b-0"
+                            >
+                              <Icon
+                                className="size-3.5 shrink-0 text-accent"
+                                strokeWidth={2}
+                              />
+                              <dt className="font-mono text-[10px] tracking-[0.15em] text-muted-foreground uppercase">
+                                {fact.label}
+                              </dt>
+                              <dd className="ms-auto text-end font-serif text-sm text-foreground">
+                                {fact.value}
+                              </dd>
+                            </div>
+                          );
+                        })}
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
           <span
             ref={markerRef}
             data-achievements-marker
