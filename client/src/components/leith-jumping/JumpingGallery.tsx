@@ -82,8 +82,13 @@ export function JumpingGallery({
           <DialogPrimitive.Popup
             onKeyDown={(event) => {
               const forward =
-                document.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
-              const back = document.dir === "rtl" ? "ArrowRight" : "ArrowLeft";
+                getComputedStyle(document.documentElement).direction === "rtl"
+                  ? "ArrowLeft"
+                  : "ArrowRight";
+              const back =
+                getComputedStyle(document.documentElement).direction === "rtl"
+                  ? "ArrowRight"
+                  : "ArrowLeft";
               if (event.key === forward) step(1);
               else if (event.key === back) step(-1);
             }}

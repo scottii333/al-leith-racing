@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 const QUICK_LINKS = [
   "About",
   "Team",
+  "Leith Jumping",
   "Achievements",
   "Calendar",
   "News",
-  "Leith Jumping",
   "Contact Us",
 ];
 

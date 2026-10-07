@@ -399,6 +399,18 @@
       "yellowOxer": "A rider in navy clears a blue and yellow fence in the arena",
       "turning": "A rider in navy turns a brown horse in the sand arena",
       "crowd": "A rider in navy jumps a bay horse over a fence in front of spectators in the stands"
+    },
+    "hero": {
+      "cta": "See the photographs",
+      "count": "{count} photographs"
+    },
+    "marquee": {
+      "label": "Leith Jumping",
+      "items": [
+        "Leith Jumping",
+        "Show jumping",
+        "Al Leith Racing"
+      ]
     }
   },
   "whatsapp": {

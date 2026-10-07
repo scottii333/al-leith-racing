@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { JumpingGallery } from "@/components/leith-jumping/JumpingGallery";
+import { Marquee } from "@/components/home/Marquee";
+import { LeithJumpingHero } from "@/components/leith-jumping/LeithJumpingHero";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { Reveal } from "@/components/shared/Reveal";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
@@ -43,7 +44,6 @@ export default async function LeithJumpingPage({
     image,
     alt: t(`photos.${key}`),
   }));
-  const [hero] = photos;
 
   const pageUrl = absoluteUrl(`/${locale}/leith-jumping`);
   const organization = await getOrganizationNode(locale);
@@ -87,7 +87,7 @@ export default async function LeithJumpingPage({
   };
 
   return (
-    <main className="flex-1 bg-background pb-20 lg:pb-28">
+    <main className="flex-1 bg-background pt-16 pb-20 lg:pt-20 lg:pb-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -95,41 +95,34 @@ export default async function LeithJumpingPage({
         }}
       />
 
-      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-navy-950 text-beige-50">
-        <Image
-          src={hero.image}
-          alt={hero.alt}
-          fill
-          sizes="100vw"
-          placeholder="blur"
-          fetchPriority="high"
-          loading="eager"
-          className="-z-20 object-cover"
+      <LeithJumpingHero
+        eyebrow={t("eyebrow")}
+        heading={t("heading")}
+        lead={t("lead")}
+        cta={t("hero.cta")}
+        count={t("hero.count", { count: photos.length })}
+        photos={[
+          JUMPING_PHOTOS[1], // tall
+          JUMPING_PHOTOS[0], // wide
+          JUMPING_PHOTOS[2], // small
+        ]}
+      />
+
+      <div className="border-b border-foreground/15 py-2">
+        <Marquee
+          label={t("marquee.label")}
+          items={(t.raw("marquee.items") as string[]).map((label) => ({
+            label,
+            icon: "horse" as const,
+          }))}
+          compact
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 -z-10 h-36 bg-linear-to-b from-beige-50/85 via-beige-50/35 to-transparent dark:from-navy-900/85 dark:via-navy-900/35"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-linear-to-t from-navy-950/90 via-navy-950/35 to-transparent"
-        />
-        <div className="mx-auto w-full max-w-6xl px-4 pt-40 pb-14 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
-          <p className="font-serif text-lg text-red-200 italic">
-            {t("eyebrow")}
-          </p>
-          <h1 className="mt-3 font-serif text-5xl leading-[0.98] font-semibold tracking-tight text-balance sm:text-6xl lg:text-8xl">
-            {t("heading")}
-          </h1>
-          <p className="mt-6 max-w-[48ch] text-lg text-pretty text-beige-100/85">
-            {t("lead")}
-          </p>
-        </div>
-      </section>
+      </div>
 
       <section
+        id="gallery"
         aria-labelledby="jumping-gallery"
-        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:mt-24 lg:px-8"
+        className="mx-auto mt-16 scroll-mt-24 max-w-6xl px-4 sm:px-6 lg:mt-24 lg:px-8"
       >
         <Reveal>
           <h2

@@ -24,4 +24,4 @@ On a wide screen (desktop/laptop), you see the full menu row and the language bu
 
 ## Where the menu links come from
 
-The seven menu items (About, Team, Achievements, Calendar, News, Leith Jumping, Contact) are listed once inside `Header.tsx` and reused for both the desktop menu and the mobile slide-out panel, so there's only one place to add or rename a menu item.
+The seven menu items (About, Team, Leith Jumping, Achievements, Calendar, News, Contact) are listed once inside `Header.tsx` and reused for both the desktop menu and the mobile slide-out panel, so there's only one place to add or rename a menu item.

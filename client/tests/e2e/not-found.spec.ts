@@ -46,10 +46,10 @@ test("offers a way home and to every page", async ({ page }) => {
   for (const name of [
     "About",
     "Team",
+    "Leith Jumping",
     "Achievements",
     "Calendar",
     "News",
-    "Leith Jumping",
     "Contact Us",
   ]) {
     await expect(pages.getByRole("link", { name })).toBeVisible();
