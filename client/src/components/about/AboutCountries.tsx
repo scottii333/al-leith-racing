@@ -53,7 +53,8 @@ export function AboutCountries({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(blocks.indexOf(entry.target as HTMLElement));
+          if (entry.isIntersecting)
+            setActive(blocks.indexOf(entry.target as HTMLElement));
         }
       },
       { rootMargin: "-45% 0px -45% 0px" },
@@ -91,16 +92,23 @@ export function AboutCountries({
           >
             {heading}
           </h2>
-          <p className="mt-4 max-w-[40ch] text-pretty text-muted-foreground">{intro}</p>
+          <p className="mt-4 max-w-[40ch] text-pretty text-muted-foreground">
+            {intro}
+          </p>
 
           {/* The pinned panel: one per country, cross-fading as you scroll. */}
-          <div aria-hidden="true" className="relative mt-12 hidden min-h-64 lg:block">
+          <div
+            aria-hidden="true"
+            className="relative mt-12 hidden min-h-64 lg:block"
+          >
             {columns.map((column, i) => (
               <div
                 key={column.country}
                 className={cn(
                   "absolute inset-0 border-t-2 border-accent pt-8 motion-safe:transition-[opacity,translate] motion-safe:duration-700",
-                  i === active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+                  i === active
+                    ? "translate-y-0 opacity-100"
+                    : "pointer-events-none translate-y-3 opacity-0",
                 )}
               >
                 <p className="flex items-center gap-4 font-serif text-4xl font-semibold text-foreground">
@@ -110,13 +118,20 @@ export function AboutCountries({
                   />
                   {column.name}
                 </p>
-                {i === active && <dl className="mt-8 grid grid-cols-3 gap-6">{stats(column)}</dl>}
+                {i === active && (
+                  <dl className="mt-8 grid grid-cols-3 gap-6">
+                    {stats(column)}
+                  </dl>
+                )}
               </div>
             ))}
           </div>
         </div>
 
-        <div ref={listRef} className="mt-10 border-t border-foreground/20 lg:mt-0 lg:border-t-0">
+        <div
+          ref={listRef}
+          className="mt-10 border-t border-foreground/20 lg:mt-0 lg:border-t-0"
+        >
           {columns.map((column, i) => (
             <article
               key={column.country}
@@ -134,19 +149,31 @@ export function AboutCountries({
               </h3>
 
               {/* On wide screens the pinned panel shows these, so here they are for screen readers only. */}
-              <dl className="mt-7 grid grid-cols-3 gap-4 lg:sr-only">{stats(column)}</dl>
+              <dl className="mt-7 grid grid-cols-3 gap-4 lg:sr-only">
+                {stats(column)}
+              </dl>
 
               <dl className="mt-8 space-y-6">
                 <div>
-                  <dt className="text-sm text-muted-foreground">{labels.trainers}</dt>
-                  <dd className="mt-1 text-lg text-pretty text-foreground">{column.trainers}</dd>
+                  <dt className="text-sm text-muted-foreground">
+                    {labels.trainers}
+                  </dt>
+                  <dd className="mt-1 text-lg text-pretty text-foreground">
+                    {column.trainers}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">{labels.courses}</dt>
-                  <dd className="mt-1 text-lg text-pretty text-foreground">{column.courses}</dd>
+                  <dt className="text-sm text-muted-foreground">
+                    {labels.courses}
+                  </dt>
+                  <dd className="mt-1 text-lg text-pretty text-foreground">
+                    {column.courses}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-sm text-muted-foreground">{labels.stableList}</dt>
+                  <dt className="text-sm text-muted-foreground">
+                    {labels.stableList}
+                  </dt>
                   <dd className="mt-2">
                     <ul>
                       {column.stableList.map((stable) => (
@@ -155,7 +182,9 @@ export function AboutCountries({
                           className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2 text-foreground"
                         >
                           <span>{stable.trainers}</span>
-                          <span className="shrink-0 text-sm text-muted-foreground">{stable.count}</span>
+                          <span className="shrink-0 text-sm text-muted-foreground">
+                            {stable.count}
+                          </span>
                         </li>
                       ))}
                     </ul>

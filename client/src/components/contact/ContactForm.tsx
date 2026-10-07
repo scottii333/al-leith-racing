@@ -131,6 +131,13 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   const [trap, setTrap] = useState("");
   const thanksRef = useRef<HTMLDivElement>(null);
 
+  // "/contact?topic=partnership" (from the About page) opens the form with that subject chosen.
+  useEffect(() => {
+    const topic = new URLSearchParams(window.location.search).get("topic");
+    const concern = CONCERNS.find((key) => key === topic);
+    if (concern) setValues((current) => ({ ...current, concern }));
+  }, []);
+
   // After sending, glide all the way up to the top of the Contact Us page, so
   // the visitor starts from the top and sees the thank-you and the confetti
   // (on a phone the shorter thank-you could otherwise end up out of sight).

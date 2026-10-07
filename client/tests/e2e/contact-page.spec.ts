@@ -301,3 +301,17 @@ test("the side column also shows Instagram, TikTok and Facebook", async ({
     ).toHaveAttribute("href", href);
   }
 });
+
+test("an address with a topic opens the form with that topic chosen", async ({
+  page,
+}) => {
+  await page.goto("/en/contact?topic=media");
+  await expect(
+    form(page).getByRole("combobox", { name: /Concern/ }),
+  ).toContainText("Media and press");
+  // An unknown topic is ignored.
+  await page.goto("/en/contact?topic=unknown");
+  await expect(
+    form(page).getByRole("combobox", { name: /Concern/ }),
+  ).not.toContainText("Media and press");
+});

@@ -6,17 +6,39 @@ import {
 } from "next-intl/server";
 
 import { AboutCountries } from "@/components/about/AboutCountries";
-import { AboutExplore } from "@/components/about/AboutExplore";
+import { AboutEnquiries } from "@/components/about/AboutEnquiries";
+import { AboutIdentity } from "@/components/about/AboutIdentity";
 import { AboutIntro } from "@/components/about/AboutIntro";
+import { AboutMilestones } from "@/components/about/AboutMilestones";
+import { AboutWork } from "@/components/about/AboutWork";
 import { Marquee } from "@/components/home/Marquee";
-import { Reveal } from "@/components/shared/Reveal";
 import { ContactCta } from "@/components/shared/ContactCta";
+import { ACHIEVEMENTS } from "@/lib/achievements";
+import { CONCERNS } from "@/lib/contact-schema";
 import { RACING_COUNTRIES } from "@/lib/countries";
+import { formatLongDate } from "@/lib/dates";
 import { organizationId, organizationNode } from "@/lib/structured-data";
 import { withFlags } from "@/lib/racecourses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
+
+/** The wins told as milestones, oldest first (each from the official result). */
+const MILESTONES = [
+  "yechanceCatterick",
+  "alLaith",
+  "yechanceDubai",
+  "thunder",
+  "yechanceNewbury",
+  "yechance",
+] as const;
+/** The four parts of the stable's work, and the page that shows each. */
+const WORK = [
+  { key: "thoroughbreds", href: "/achievements" },
+  { key: "arabians", href: "/achievements#win-alLaith" },
+  { key: "trainers", href: "/team" },
+  { key: "jumping", href: "/leith-jumping" },
+] as const;
 
 const numbers = {
   horses: STABLE_STATS.horses,
@@ -55,6 +77,10 @@ export default async function AboutPage({
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
   const tCount = await getTranslations({ locale, namespace: "teamPage" });
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
+  const tConcerns = await getTranslations({
+    locale,
+    namespace: "contactPage.concerns",
+  });
   const format = await getFormatter({ locale });
   const list = (items: string[]) => format.list(items, { type: "conjunction" });
 
@@ -79,6 +105,22 @@ export default async function AboutPage({
         trainers: list(stable.trainers.map((key) => tTeam(`${key}.name`))),
         count: tCount("count", { count: stable.horses.length }),
       })),
+    };
+  });
+
+  const milestones = MILESTONES.map((key) => {
+    const win = ACHIEVEMENTS.find((item) => item.key === key)!;
+    return {
+      key,
+      isoDate: win.isoDate,
+      date: formatLongDate(format, win.isoDate),
+      year: format.dateTime(new Date(win.isoDate), {
+        year: "numeric",
+        numberingSystem: "latn",
+      }),
+      title: t(`milestones.items.${key}.title`),
+      text: t(`milestones.items.${key}.text`),
+      href: `/achievements#win-${key}`,
     };
   });
 
@@ -145,6 +187,36 @@ export default async function AboutPage({
         />
       </div>
 
+      <AboutIdentity
+        eyebrow={t("identity.eyebrow")}
+        heading={t("identity.heading")}
+        crestAlt={t("identity.crestAlt")}
+        facts={(["owner", "names", "crest", "manager"] as const).map((key) => ({
+          key,
+          label: t(`identity.facts.${key}.label`),
+          value: t(`identity.facts.${key}.value`),
+        }))}
+        stats={[
+          { key: "countries", value: STABLE_STATS.countries },
+          { key: "horses", value: STABLE_STATS.horses },
+          { key: "stables", value: STABLE_STATS.stables },
+          { key: "wins", value: STABLE_STATS.wins },
+          { key: "group1", value: STABLE_STATS.groupOneWins },
+        ].map((stat) => ({ ...stat, label: t(`identity.stats.${stat.key}`) }))}
+      />
+
+      <AboutWork
+        heading={t("work.heading")}
+        intro={t("work.intro")}
+        items={WORK.map(({ key, href }) => ({
+          key,
+          href,
+          title: t(`work.items.${key}.title`),
+          text: t(`work.items.${key}.text`, numbers),
+          cta: t(`work.items.${key}.cta`),
+        }))}
+      />
+
       <AboutCountries
         heading={t("countries.heading")}
         intro={t("countries.intro")}
@@ -159,25 +231,22 @@ export default async function AboutPage({
         columns={columns}
       />
 
-      <Reveal>
-        <AboutExplore
-          heading={t("explore.heading")}
-          links={[
-            {
-              href: "/team",
-              title: t("explore.team.title"),
-              text: t("explore.team.text"),
-              cta: t("explore.team.cta"),
-            },
-            {
-              href: "/achievements",
-              title: t("explore.achievements.title"),
-              text: t("explore.achievements.text"),
-              cta: t("explore.achievements.cta"),
-            },
-          ]}
-        />
-      </Reveal>
+      <AboutMilestones
+        heading={t("milestones.heading")}
+        intro={t("milestones.intro")}
+        items={milestones}
+      />
+
+      <AboutEnquiries
+        heading={t("enquiries.heading")}
+        intro={t("enquiries.intro")}
+        note={t("enquiries.note")}
+        topics={CONCERNS.filter((key) => key !== "other").map((key) => ({
+          key,
+          label: tConcerns(key),
+          href: `/contact?topic=${key}`,
+        }))}
+      />
 
       <ContactCta
         heading={tCta("heading")}

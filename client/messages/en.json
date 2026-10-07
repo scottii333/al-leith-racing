@@ -659,18 +659,96 @@
       "courses": "Won at",
       "stableList": "Stables and their horses"
     },
-    "explore": {
-      "heading": "More about the stable",
-      "team": {
-        "title": "The team",
-        "text": "The trainers in each country, and the horses each of them trains.",
-        "cta": "Meet the team"
+    "identity": {
+      "eyebrow": "The stable",
+      "heading": "A Libyan-owned stable, racing under two names",
+      "facts": {
+        "owner": {
+          "label": "Ownership",
+          "value": "Libyan-owned"
+        },
+        "names": {
+          "label": "Racing names",
+          "value": "Al Leith Racing in the UAE · Al Leith Racing Club in Europe"
+        },
+        "crest": {
+          "label": "Crest",
+          "value": "A horse's head in the colours of the Libyan flag"
+        },
+        "manager": {
+          "label": "Racing manager",
+          "value": "Dr Ahmed Saleh Ali Al Ansari"
+        }
       },
-      "achievements": {
-        "title": "Achievements",
-        "text": "Every win confirmed in official race results, race by race.",
-        "cta": "See every win"
+      "crestAlt": "The Al Leith Racing crest: a horse's head in the colours of the Libyan flag",
+      "stats": {
+        "countries": "Countries",
+        "horses": "Horses",
+        "stables": "Stables",
+        "wins": "Wins since July 2025",
+        "group1": "Group 1 win"
       }
+    },
+    "work": {
+      "heading": "What the stable does",
+      "intro": "Racing on the flat with Thoroughbreds and Purebred Arabians, and show jumping, all under the Al Leith name.",
+      "items": {
+        "thoroughbreds": {
+          "title": "Thoroughbred racing",
+          "text": "Thoroughbreds race for the stable in the UK, France and the UAE, from a novice stakes at Catterick to the Group 1 Prix de l'Abbaye de Longchamp.",
+          "cta": "See every win"
+        },
+        "arabians": {
+          "title": "Purebred Arabian racing",
+          "text": "In the UAE the stable races Purebred Arabians. As of October 2026, Al Laith had won 12 of his 25 races, earning AED 1,637,400, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
+          "cta": "See the Abu Dhabi win"
+        },
+        "trainers": {
+          "title": "Horses with trainers in three countries",
+          "text": "{horses} horses at {stables} stables, each with its own trainer, among them Karl Burke, Doug Watson and Jérôme Reynier.",
+          "cta": "Meet the team"
+        },
+        "jumping": {
+          "title": "Show jumping",
+          "text": "Leith Jumping takes the Al Leith Racing name into show jumping.",
+          "cta": "View Leith Jumping"
+        }
+      }
+    },
+    "milestones": {
+      "heading": "Milestones",
+      "intro": "Dates taken from the official race results.",
+      "items": {
+        "yechanceCatterick": {
+          "title": "First win in the colours",
+          "text": "Miss Yechance made all to win at Catterick, her first win in Al Leith Racing Club's colours."
+        },
+        "alLaith": {
+          "title": "AED 500,000 at Abu Dhabi",
+          "text": "Al Laith won the UAE Breeders' Cup for Arabian Purebreds over 1,600m on turf."
+        },
+        "yechanceDubai": {
+          "title": "Opening night of the Dubai Racing Carnival",
+          "text": "Miss Yechance won the DP World Express Handicap at Meydan at 18/1."
+        },
+        "thunder": {
+          "title": "A winning debut",
+          "text": "Al Leith Thunder won on his first run, by six and a half lengths at Jebel Ali."
+        },
+        "yechanceNewbury": {
+          "title": "A Group 3 at Newbury",
+          "text": "Miss Yechance won the Dubai International Airport World Trophy by a neck."
+        },
+        "yechance": {
+          "title": "A Group 1 at ParisLongchamp",
+          "text": "Miss Yechance won the Prix de l'Abbaye de Longchamp by a nose, earning a place in the Breeders' Cup Turf Sprint."
+        }
+      }
+    },
+    "enquiries": {
+      "heading": "Work with the stable",
+      "intro": "The stable answers enquiries on these subjects. Choose one to open the contact form with it already selected.",
+      "note": "Nothing on this site is an offer to sell, or an invitation to invest in, any horse or business. Any agreement is made separately and in writing."
     }
   },
   "teamPage": {

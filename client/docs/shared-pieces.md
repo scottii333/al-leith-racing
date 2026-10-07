@@ -58,7 +58,7 @@ The link used for the logo in the header and the footer. On any other page it ta
 
 **File:** `src/components/shared/SiteLink.tsx` (the list of finished pages is `src/lib/live-routes.ts`)
 
-The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once. A link to a spot on a page (like `/team#watson`) counts as live when the page itself is.
+The link used for every menu item, footer link and homepage button that points to another page of the site. If the page is built (listed in `live-routes.ts`) it opens normally. If not, the link stays in the page for search engines but clicking it shows the "We're building this — check back soon." message instead of opening an empty page. When a page is finished, add its address to `live-routes.ts` and the link starts working everywhere at once. A link to a spot on a page (like `/team#watson`) or with extra details after a "?" (like `/contact?topic=media`) counts as live when the page itself is.
 
 ## Page header
 

@@ -125,3 +125,110 @@ test("works in Arabic, right to left, with the brand name kept", async ({
     section(page, "السباق في ثلاث دول").getByRole("article"),
   ).toHaveCount(3);
 });
+
+test("says who the stable is, with its numbers", async ({ page }) => {
+  const identity = section(
+    page,
+    "A Libyan-owned stable, racing under two names",
+  );
+  const facts = identity.locator("dl").first();
+  await expect(facts).toContainText("Libyan-owned");
+  await expect(facts).toContainText(
+    "Al Leith Racing in the UAE · Al Leith Racing Club in Europe",
+  );
+  await expect(facts).toContainText("Dr Ahmed Saleh Ali Al Ansari");
+  await expect(
+    identity.getByRole("img", { name: /Al Leith Racing crest/ }),
+  ).toBeVisible();
+  const stats = identity.locator("dl").last();
+  await stats.scrollIntoViewIfNeeded();
+  for (const [value, label] of [
+    ["3", "Countries"],
+    ["55", "Horses"],
+    ["14", "Stables"],
+    ["11", "Wins since July 2025"],
+    ["1", "Group 1 win"],
+  ]) {
+    await expect(
+      stats.locator("div").filter({ hasText: label }).locator("dd"),
+    ).toHaveText(value, { timeout: 5000 });
+  }
+});
+
+test("says what the stable does, each part leading to its page", async ({
+  page,
+}) => {
+  const work = section(page, "What the stable does");
+  await expect(work.getByRole("heading", { level: 3 })).toHaveText([
+    "Thoroughbred racing",
+    "Purebred Arabian racing",
+    "Horses with trainers in three countries",
+    "Show jumping",
+  ]);
+  await expect(work).toContainText("55 horses at 14 stables");
+  await expect(
+    work.getByRole("link", { name: "See the Abu Dhabi win" }),
+  ).toHaveAttribute("href", "/en/achievements#win-alLaith");
+  await work.getByRole("link", { name: "View Leith Jumping" }).click();
+  await expect(page).toHaveURL(/\/en\/leith-jumping$/);
+});
+
+test("lists the milestones oldest first, each opening its win", async ({
+  page,
+}) => {
+  const milestones = section(page, "Milestones");
+  const items = milestones.getByRole("listitem");
+  await expect(items).toHaveCount(6);
+  const dates = await items
+    .locator("time")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("datetime")!));
+  expect([...dates].sort()).toEqual(dates);
+  await expect(items.first()).toContainText("First win in the colours");
+  await expect(items.last()).toContainText("A Group 1 at ParisLongchamp");
+  await milestones
+    .getByRole("link", { name: "A Group 1 at ParisLongchamp" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/achievements#win-yechance$/);
+});
+
+test("work with the stable: each subject opens the contact form with it chosen", async ({
+  page,
+}) => {
+  const enquiries = section(page, "Work with the stable");
+  await expect(enquiries.getByRole("link")).toHaveText([
+    "Buying or investing in a horse",
+    "Training and horse care",
+    "Visiting the stables",
+    "Partnership or sponsorship",
+    "Media and press",
+  ]);
+  await expect(enquiries).toContainText(
+    "Nothing on this site is an offer to sell, or an invitation to invest in, any horse or business.",
+  );
+  await enquiries
+    .getByRole("link", { name: "Partnership or sponsorship" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/contact\?topic=partnership$/);
+  await expect(
+    page
+      .getByRole("region", { name: "Send us a message" })
+      .getByRole("combobox", { name: /Concern/ }),
+  ).toContainText("Partnership or sponsorship");
+});
+
+test("the new sections are in Arabic on the Arabic page", async ({ page }) => {
+  await page.goto("/ar/about");
+  for (const heading of [
+    "إسطبل مملوك لليبيين يتسابق باسمين",
+    "ما يقوم به الإسطبل",
+    "محطات",
+    "العمل مع الإسطبل",
+  ]) {
+    await expect(
+      page.getByRole("heading", { level: 2, name: heading }),
+    ).toBeAttached();
+  }
+  await expect(
+    section(page, "العمل مع الإسطبل").getByRole("link").first(),
+  ).toHaveAttribute("href", "/ar/contact?topic=buying");
+});
