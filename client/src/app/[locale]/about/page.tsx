@@ -11,8 +11,8 @@ import { AboutIntro } from "@/components/about/AboutIntro";
 import { Marquee } from "@/components/home/Marquee";
 import { Reveal } from "@/components/shared/Reveal";
 import { ContactCta } from "@/components/shared/ContactCta";
-import { INSTAGRAM_URL } from "@/lib/contact";
 import { RACING_COUNTRIES } from "@/lib/countries";
+import { organizationId, organizationNode } from "@/lib/structured-data";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
@@ -92,18 +92,9 @@ export default async function AboutPage({
         url: pageUrl,
         description: t("metaDescription", numbers),
         inLanguage: locale,
-        mainEntity: { "@id": `${homeUrl}#organization` },
+        mainEntity: { "@id": organizationId(locale) },
       },
-      {
-        "@type": "SportsOrganization",
-        "@id": `${homeUrl}#organization`,
-        name: "Al Leith Racing",
-        alternateName: "Al Leith Racing Club",
-        sport: "Horse racing",
-        url: homeUrl,
-        description: t("lead", numbers),
-        sameAs: [INSTAGRAM_URL],
-      },
+      organizationNode(locale, t("lead", numbers)),
       {
         "@type": "BreadcrumbList",
         itemListElement: [

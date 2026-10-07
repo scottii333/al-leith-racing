@@ -1,7 +1,8 @@
 {
   "metadata": {
     "title": "Al Leith Racing | Thoroughbred Racing Stables",
-    "description": "Al Leith Racing — thoroughbred racing stables, results, and news."
+    "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
+    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
   },
   "header": {
     "homeLabel": "Al Leith Racing — home",
@@ -54,7 +55,7 @@
     "controls": {
       "region": "Featured",
       "slideLabel": "{current} of {total}",
-      "goTo": "Show slide: {name}"
+      "goTo": "{number} {name} — show slide"
     }
   },
   "marquee": {
@@ -355,7 +356,7 @@
   "leithJumping": {
     "eyebrow": "Introducing",
     "heading": "Leith Jumping",
-    "text": "Leith Jumping is a new name from Al Leith Racing. Its horses, riders and results will be shared here as they are confirmed.",
+    "text": "Leith Jumping is the next chapter from Al Leith Racing, the Libyan-owned stable whose horses race in the UAE, the UK and France.",
     "cta": "View Leith Jumping",
     "slides": [
       {

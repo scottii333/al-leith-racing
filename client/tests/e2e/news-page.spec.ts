@@ -88,8 +88,19 @@ test("describes every report to search engines", async ({ page }) => {
   )["@graph"];
   const reports = graph[0].mainEntity.itemListElement;
   expect(reports).toHaveLength(12);
-  expect(reports[0].item["@type"]).toBe("Report");
-  expect(reports[0].item.about.startDate).toBe("2026-10-04");
+  // Each report is a news article with a date, a picture and an author, so
+  // search engines and AI answers can cite it properly.
+  const first = reports[0].item;
+  expect(first["@type"]).toBe("NewsArticle");
+  expect(first.datePublished).toBe("2026-10-04");
+  expect(first.image).toMatch(/^https?:\/\/.+\/_next\/static\/media\//);
+  expect(first.about.startDate).toBe("2026-10-04");
+  // The organization it points at is described in the same graph.
+  const organization = graph.find(
+    (node: { "@type": string }) => node["@type"] === "SportsOrganization",
+  );
+  expect(first.publisher["@id"]).toBe(organization["@id"]);
+  expect(first.author["@id"]).toBe(organization["@id"]);
 });
 
 test("works in Arabic, right to left", async ({ page }) => {

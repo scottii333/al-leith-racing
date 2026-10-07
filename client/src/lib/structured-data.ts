@@ -1,0 +1,45 @@
+import { getTranslations } from "next-intl/server";
+
+import { INSTAGRAM_URL } from "./contact";
+import { SITE_URL } from "./seo";
+import { STABLE_STATS } from "./stable-stats";
+
+/** A full web address on this site (for structured data and social images). */
+export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
+
+/** The address other structured data points at to say "Al Leith Racing". */
+export const organizationId = (locale: string) =>
+  `${absoluteUrl(`/${locale}`)}#organization`;
+
+/**
+ * Al Leith Racing as a structured-data entity, written the same on every page
+ * that includes it, so search engines and AI answers see one consistent
+ * description.
+ */
+export function organizationNode(locale: string, description: string) {
+  return {
+    "@type": "SportsOrganization",
+    "@id": organizationId(locale),
+    name: "Al Leith Racing",
+    alternateName: "Al Leith Racing Club",
+    sport: "Horse racing",
+    url: absoluteUrl(`/${locale}`),
+    logo: absoluteUrl("/leith-logo.png"),
+    image: absoluteUrl("/leith-logo.png"),
+    description,
+    sameAs: [INSTAGRAM_URL],
+  };
+}
+
+/** The organization with the same description the About page gives, in the visitor's language. */
+export async function getOrganizationNode(locale: string) {
+  const t = await getTranslations({ locale, namespace: "aboutPage" });
+  return organizationNode(
+    locale,
+    t("lead", {
+      horses: STABLE_STATS.horses,
+      stables: STABLE_STATS.stables,
+      wins: STABLE_STATS.wins,
+    }),
+  );
+}

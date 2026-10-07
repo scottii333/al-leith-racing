@@ -4,9 +4,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ContactChannels } from "@/components/contact/ContactChannels";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { INSTAGRAM_URL, WHATSAPP_DISPLAY } from "@/lib/contact";
+import { WHATSAPP_DISPLAY } from "@/lib/contact";
 import { CONCERNS } from "@/lib/contact-schema";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { localeAlternates } from "@/lib/seo";
+import {
+  absoluteUrl,
+  getOrganizationNode,
+  organizationId,
+} from "@/lib/structured-data";
 import stables from "../../../../public/images/trainer.jpg";
 
 export async function generateMetadata({
@@ -38,18 +43,39 @@ export default async function ContactPage({
   const tWhatsapp = await getTranslations({ locale, namespace: "contact" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
 
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const pageUrl = absoluteUrl(`/${locale}/contact`);
+  const organization = await getOrganizationNode(locale);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    name: t("metaTitle"),
-    url: new URL(`/${locale}/contact`, SITE_URL).toString(),
-    description: t("metaDescription"),
-    mainEntity: {
-      "@type": "SportsOrganization",
-      name: "Al Leith Racing",
-      telephone: WHATSAPP_DISPLAY,
-      sameAs: [INSTAGRAM_URL],
-    },
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        name: t("metaTitle"),
+        url: pageUrl,
+        description: t("metaDescription"),
+        inLanguage: locale,
+        mainEntity: { "@id": organizationId(locale) },
+      },
+      { ...organization, telephone: WHATSAPP_DISPLAY },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Al Leith Racing",
+            item: absoluteUrl(`/${locale}`),
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: tNav("contact"),
+            item: pageUrl,
+          },
+        ],
+      },
+    ],
   };
 
   return (
@@ -113,12 +139,7 @@ export default async function ContactPage({
                   submit: tForm("submit"),
                   errors: Object.fromEntries(
                     (
-                      [
-                        "required",
-                        "invalid",
-                        "tooShort",
-                        "tooLong",
-                      ] as const
+                      ["required", "invalid", "tooShort", "tooLong"] as const
                     ).map((key) => [key, t(`errors.${key}`)]),
                   ),
                   successTitle: tForm("successTitle"),

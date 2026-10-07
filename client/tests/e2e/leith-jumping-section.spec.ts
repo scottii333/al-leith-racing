@@ -18,7 +18,7 @@ test("shows Leith Jumping with a photo, right below the team section", async ({
   await expect(jumping.getByText("Introducing")).toBeVisible();
   await expect(
     jumping.getByText(
-      "Leith Jumping is a new name from Al Leith Racing. Its horses, riders and results will be shared here as they are confirmed.",
+      "Leith Jumping is the next chapter from Al Leith Racing, the Libyan-owned stable whose horses race in the UAE, the UK and France.",
     ),
   ).toBeVisible();
   // It is a real feature, not a "coming soon" panel.

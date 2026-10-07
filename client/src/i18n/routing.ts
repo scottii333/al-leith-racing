@@ -12,4 +12,7 @@ export const routing = defineRouting({
   locales,
   defaultLocale,
   localePrefix: "always",
+  // The pages state their own hreflang tags (lib/seo.ts); the extra HTTP header
+  // would point x-default somewhere else.
+  alternateLinks: false,
 });

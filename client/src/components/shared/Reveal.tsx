@@ -24,8 +24,13 @@ export function Reveal({
     const el = ref.current;
     if (!el || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
 
+    // Already on screen when the page opens (the top of the page): leave it as
+    // painted. Hiding it now would blank text the visitor can already read and
+    // fade it back in a second later, which also delays the page's largest paint.
+    const box = el.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) return;
+
     el.dataset.reveal = "hidden";
-    el.getBoundingClientRect();
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting || entry.boundingClientRect.top < 0) {

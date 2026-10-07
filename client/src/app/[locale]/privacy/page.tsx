@@ -14,6 +14,8 @@ export async function generateMetadata({
   return {
     title: t("privacy"),
     alternates: localeAlternates(locale, "/privacy"),
+    // Still empty: don't let search engines list it until it has real text.
+    robots: { index: false, follow: true },
   };
 }
 

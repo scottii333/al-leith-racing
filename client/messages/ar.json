@@ -1,7 +1,8 @@
 {
   "metadata": {
     "title": "Al Leith Racing | إسطبلات سباق الخيل الأصيلة",
-    "description": "Al Leith Racing — إسطبلات سباق الخيل الأصيلة، النتائج والأخبار."
+    "description": "Al Leith Racing — إسطبلات سباق الخيل الأصيلة، النتائج والأخبار.",
+    "homeDescription": "Al Leith Racing إسطبل سباق خيل مملوك لليبيين، لديه {horses} حصانًا في {stables} إسطبلًا في الإمارات والمملكة المتحدة وفرنسا، و{wins} انتصارًا منذ يوليو 2025، من بينها سباق Prix de l'Abbaye de Longchamp من المجموعة الأولى."
   },
   "header": {
     "homeLabel": "Al Leith Racing — الصفحة الرئيسية",
@@ -54,7 +55,7 @@
     "controls": {
       "region": "مميز",
       "slideLabel": "{current} من {total}",
-      "goTo": "عرض الشريحة: {name}"
+      "goTo": "{number} {name} — عرض الشريحة"
     }
   },
   "marquee": {
@@ -355,7 +356,7 @@
   "leithJumping": {
     "eyebrow": "نقدّم لكم",
     "heading": "Leith Jumping",
-    "text": "Leith Jumping اسم جديد من Al Leith Racing. ستُنشر خيوله وفرسانه ونتائجه هنا فور تأكيدها.",
+    "text": "Leith Jumping هو الفصل التالي من Al Leith Racing، الإسطبل المملوك لليبيين الذي تتسابق خيوله في الإمارات والمملكة المتحدة وفرنسا.",
     "cta": "عرض Leith Jumping",
     "slides": [
       {

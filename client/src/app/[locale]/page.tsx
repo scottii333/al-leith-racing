@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   getFormatter,
   getTranslations,
@@ -17,6 +18,8 @@ import { Marquee } from "@/components/home/Marquee";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
+import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
+import { localeAlternates } from "@/lib/seo";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
 import { STABLE_STATS } from "@/lib/stable-stats";
@@ -29,6 +32,33 @@ import trainer from "../../../public/images/trainer.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  const description = t("homeDescription", {
+    horses: STABLE_STATS.horses,
+    stables: STABLE_STATS.stables,
+    wins: STABLE_STATS.wins,
+  });
+  return {
+    description,
+    alternates: localeAlternates(locale),
+    openGraph: {
+      type: "website",
+      siteName: "Al Leith Racing",
+      locale: locale === "ar" ? "ar_AR" : "en_US",
+      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
+      title: t("title"),
+      description,
+    },
+    twitter: { card: "summary_large_image", title: t("title"), description },
+  };
+}
 
 export default async function Home({
   params,
@@ -91,7 +121,10 @@ export default async function Home({
         current: i + 1,
         total: SLIDE_KEYS.length,
       }),
-      goToLabel: t("controls.goTo", { name: label }),
+      goToLabel: t("controls.goTo", {
+        number: String(i + 1).padStart(2, "0"),
+        name: label,
+      }),
     };
   });
 
@@ -124,8 +157,30 @@ export default async function Home({
     alt: TEAM_PHOTOS[key] ? tTeam(`members.${key}.alt`) : undefined,
   }));
 
+  const organization = await getOrganizationNode(locale);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "WebSite",
+        "@id": `${absoluteUrl(`/${locale}`)}#website`,
+        url: absoluteUrl(`/${locale}`),
+        name: "Al Leith Racing",
+        inLanguage: locale,
+        publisher: { "@id": organization["@id"] },
+      },
+    ],
+  };
+
   return (
     <main className="flex flex-1 flex-col bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero
         brandLine={t("brandLine")}
         countries={countries}

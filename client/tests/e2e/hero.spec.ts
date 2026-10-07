@@ -64,7 +64,7 @@ test("defers hidden slide images until they are next up", async ({ page }) => {
   await expect(slide(page, 2).locator("img")).toHaveCount(1);
   await expect(champion).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await page.getByRole("button", { name: "03 Champions — show slide" }).click();
   await expect(champion).toHaveCount(1);
   await expect
     .poll(
@@ -87,7 +87,7 @@ test("auto-advances through the slides", async ({ page }) => {
 });
 
 test("indicators jump to a specific slide", async ({ page }) => {
-  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await page.getByRole("button", { name: "03 Champions — show slide" }).click();
   await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
   await expect(page.getByText("Where the work pays off.")).toBeVisible();
 });
@@ -102,12 +102,12 @@ test("the country badge (with flags) stays fixed while the per-slide text change
   await expect(hero.getByText("France", { exact: true })).toBeVisible();
   await expect(page.getByText("Bred to race. Built to win.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Show slide: Training" }).click();
+  await page.getByRole("button", { name: "02 Training — show slide" }).click();
   await expect(slide(page, 2)).toHaveAttribute("aria-hidden", "false");
   await expect(uae).toBeVisible();
   await expect(page.getByText("Patience, craft, and care.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Show slide: Champions" }).click();
+  await page.getByRole("button", { name: "03 Champions — show slide" }).click();
   await expect(slide(page, 3)).toHaveAttribute("aria-hidden", "false");
   await expect(uae).toBeVisible();
   await expect(page.getByText("Where the work pays off.")).toBeVisible();

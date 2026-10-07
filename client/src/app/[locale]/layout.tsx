@@ -58,11 +58,13 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName,
+      locale: locale === "ar" ? "ar_AR" : "en_US",
+      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
       title: t("title"),
       description: t("description"),
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: t("title"),
       description: t("description"),
     },

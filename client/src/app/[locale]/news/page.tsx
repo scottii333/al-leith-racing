@@ -11,6 +11,11 @@ import { NewsLead } from "@/components/news/NewsLead";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { buildRaceDays } from "@/lib/race-days";
+import {
+  absoluteUrl,
+  getOrganizationNode,
+  organizationId,
+} from "@/lib/structured-data";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
@@ -57,6 +62,7 @@ export default async function NewsPage({
 
   const pageUrl = new URL(`/${locale}/news`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const organization = await getOrganizationNode(locale);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -72,12 +78,17 @@ export default async function NewsPage({
             "@type": "ListItem",
             position: i + 1,
             item: {
-              "@type": "Report",
+              "@type": "NewsArticle",
               headline: report.headline,
               url: `${pageUrl}#report-${report.key}`,
+              mainEntityOfPage: `${pageUrl}#report-${report.key}`,
+              datePublished: report.isoDate,
+              dateModified: report.isoDate,
+              image: absoluteUrl(report.image.src),
               articleBody: report.detail,
               inLanguage: locale,
-              publisher: { "@id": `${homeUrl}#organization` },
+              author: { "@id": organizationId(locale) },
+              publisher: { "@id": organizationId(locale) },
               about: {
                 "@type": "SportsEvent",
                 name: report.race,
@@ -96,6 +107,7 @@ export default async function NewsPage({
           })),
         },
       },
+      organization,
       {
         "@type": "BreadcrumbList",
         itemListElement: [

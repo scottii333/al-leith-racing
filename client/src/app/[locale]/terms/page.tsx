@@ -11,7 +11,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal" });
-  return { title: t("terms"), alternates: localeAlternates(locale, "/terms") };
+  return {
+    title: t("terms"),
+    alternates: localeAlternates(locale, "/terms"),
+    // Still empty: don't let search engines list it until it has real text.
+    robots: { index: false, follow: true },
+  };
 }
 
 export default function TermsPage() {
