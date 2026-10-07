@@ -229,3 +229,13 @@ test("Al Leith Thunder's Jebel Ali win shows the owner's own photo of the win", 
     "al-leith-thunder-jebel-ali",
   );
 });
+
+test("Vercors' Meydan win shows the owner's own photo of the win", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-vercors").getByRole("img", {
+    name: "Vercors and jockey Silvestre De Sousa, in blue, racing on the turf at Meydan under the lights",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("vercors-meydan");
+});

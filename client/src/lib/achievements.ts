@@ -17,7 +17,8 @@ export type AchievementPhoto =
   | "winnersCircle"
   | "abbayePresentation"
   | "yechanceReturn"
-  | "thunderJebelAli";
+  | "thunderJebelAli"
+  | "vercorsMeydan";
 
 export type AchievementRecord = {
   key: string;
@@ -131,7 +132,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: ["cintra", "olascoaga"],
     bigAchievement: true,
-    photo: "racing",
+    photo: "vercorsMeydan",
     sources: [
       "https://www.skysports.com/racing/results/full-result/1355782/meydan/06-03-2026/race-8-emaar-velocity-handicap-turf",
       "https://emiratesracing.com/horses/h-73758",
