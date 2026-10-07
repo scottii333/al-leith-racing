@@ -122,6 +122,38 @@ test("flags are mirrored into the Arabic marquee, in front of the name on the ri
   expect((await flagsOf(items))[4]).toBe("france");
 });
 
+for (const [path, region, icon] of [
+  ["/en/team", "Al Leith Racing horses", "lucide-chess-knight"],
+  ["/en/achievements", "Races won", "lucide-trophy"],
+  ["/en/news", "Latest race reports", "lucide-newspaper"],
+] as const) {
+  test(`${path}: every line of the marquee starts with its small picture, not plain text`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const items = page
+      .getByRole("region", { name: region })
+      .locator("ul")
+      .first()
+      .locator("li:not([aria-hidden])");
+    const count = await items.count();
+    expect(count).toBeGreaterThan(5);
+    const withIcon = await items.evaluateAll(
+      (lis, cls) =>
+        lis.filter((li) => {
+          const first = li.querySelector("span")?.firstElementChild;
+          return (
+            first?.tagName.toLowerCase() === "svg" &&
+            first.classList.contains(cls) &&
+            first.getAttribute("aria-hidden") === "true"
+          );
+        }).length,
+      icon,
+    );
+    expect(withIcon).toBe(count);
+  });
+}
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

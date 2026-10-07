@@ -12,7 +12,7 @@ A race report for every Al Leith Racing win, newest first. Each report is writte
 From top to bottom:
 
 1. **Introduction** — the title and one sentence saying what the reports are.
-2. **A marquee** of every headline.
+2. **A marquee** of every headline, each with a small burgundy newspaper in front.
 3. **The latest report** — opened like a magazine spread: a large photo on one side that wipes up into view inside a thin red offset frame, and on the other side the "Latest report" label, the date, a large headline, the race, and the result note.
 4. **All race reports** — the other reports as an editorial index, numbered in order (02, 03 …). Each shows the date, headline, race and the result note. On a computer a photo stays pinned beside the list and cross-fades to the report you point at, tab to, or scroll to, with a counter ("05 / 12") under it; a thin red line marks that report. On phones each report carries its own photo instead.
 5. **Talk to the stable** — the closing block every inner page ends with.

@@ -1,10 +1,21 @@
+import { ChessKnightIcon, NewspaperIcon, TrophyIcon } from "lucide-react";
+
 import { CountryFlag, type CountryCode } from "./Flags";
 
 const ITEM_COUNT = 50;
 const SECONDS_PER_ITEM = 4;
 
-/** One line of the marquee: plain text, or text with the flag of its country in front. */
-export type MarqueeItem = string | { label: string; country?: CountryCode };
+/** The little pictures a marquee line can start with, besides a country's flag. */
+const ICONS = {
+  /** The chess knight — the site's sign for a horse. */
+  horse: ChessKnightIcon,
+  trophy: TrophyIcon,
+  news: NewspaperIcon,
+};
+
+/** One line of the marquee: plain text, or text with a country's flag or a small picture in front. */
+export type MarqueeItem =
+  string | { label: string; country?: CountryCode; icon?: keyof typeof ICONS };
 
 /** `compact` drops the generous spacing above and below, for use inside a page. */
 export function Marquee({
@@ -53,6 +64,18 @@ export function Marquee({
                           className="h-4 w-6 shrink-0 ring-1 ring-foreground/15 sm:h-5 sm:w-7.5"
                         />
                       )}
+                      {typeof item !== "string" &&
+                        item.icon &&
+                        (() => {
+                          const Icon = ICONS[item.icon];
+                          return (
+                            <Icon
+                              aria-hidden="true"
+                              strokeWidth={1.75}
+                              className="size-5 shrink-0 text-accent not-italic sm:size-6"
+                            />
+                          );
+                        })()}
                       {typeof item === "string" ? item : item.label}
                     </span>
                     <span

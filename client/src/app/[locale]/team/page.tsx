@@ -165,7 +165,11 @@ export default async function TeamPage({
       </header>
 
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
-        <Marquee label={t("marquee")} items={horseNames} compact />
+        <Marquee
+          label={t("marquee")}
+          items={horseNames.map((label) => ({ label, icon: "horse" as const }))}
+          compact
+        />
       </div>
 
       <div className="mt-16 lg:mt-24">

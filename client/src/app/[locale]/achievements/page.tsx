@@ -133,7 +133,11 @@ export default async function AchievementsPage({
       />
       <PageHeader heading={t("heading")} lead={t("lead", numbers)} />
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
-        <Marquee label={t("marquee")} items={raceNames} compact />
+        <Marquee
+          label={t("marquee")}
+          items={raceNames.map((label) => ({ label, icon: "trophy" as const }))}
+          compact
+        />
       </div>
       <section
         aria-label={t("roadmap.heading")}

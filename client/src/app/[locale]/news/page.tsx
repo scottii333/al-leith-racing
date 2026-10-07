@@ -141,7 +141,10 @@ export default async function NewsPage({
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
         <Marquee
           label={t("marquee")}
-          items={reports.map((report) => report.headline)}
+          items={reports.map((report) => ({
+            label: report.headline,
+            icon: "news" as const,
+          }))}
           compact
         />
       </div>
