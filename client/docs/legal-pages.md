@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Addresses:** `/en/terms`, `/en/privacy`, `/en/cookies` (and `/ar/…`)
-**Files:** `src/components/legal/LegalDocument.tsx` (the layout every legal page shares), `src/components/legal/LegalPage.tsx` (builds a page from the words and adds the search-engine data), one small page file each in `src/app/[locale]/terms|privacy|cookies/`, the words in the translation files under `legalDocs`
+**Files:** `src/components/legal/LegalDocument.tsx` (the layout every legal page shares), `src/components/legal/LegalContents.tsx` (the side list that follows the reader), `src/components/legal/LegalPage.tsx` (builds a page from the words and adds the search-engine data), one small page file each in `src/app/[locale]/terms|privacy|cookies/`, the words in the translation files under `legalDocs`
 
 ## What they are
 
@@ -13,7 +13,7 @@ Three complete documents, linked from the footer's "Legal" column. They are writ
 - **Privacy Policy** (13 sections) — what the contact form collects (full name, email, mobile number with its country, whether it is on WhatsApp, the concern, the message), what the host records automatically, what is kept on the visitor's device, that there is no analytics or advertising tracker, why the information may be used, who handles it (the team by email through Resend, and the hosting provider), where it is processed, how long it is kept, security, the visitor's rights and how to use them, children, other services, changes.
 - **Cookies Policy** (7 sections) — what cookies and similar storage are, a table of everything the site saves, optional cookies (none today), how to change the choice (the footer's "Cookie settings"), third parties, changes, contact.
 
-Each page has a title, the date it was last changed ("Last updated 7 October 2026"), an introduction, a list of its sections on the side (which stays in view on wide screens and jumps to each section), the numbered sections and the usual "Talk to the stable" block. In Arabic everything is written in Arabic and mirrored right to left.
+Each page has a title, the date it was last changed ("Last updated 7 October 2026"), an introduction, a list of its sections on the side (which stays in view on wide screens, jumps to each section when you select it, and **highlights the section you are reading** as you scroll — in old-money red text on a soft red background on the light page, and in old-money white text on a soft white background on the dark page; the last section is highlighted at the very end of the page), the numbered sections and the usual "Talk to the stable" block. In Arabic everything is written in Arabic and mirrored right to left.
 
 ## The cookie table is checked against the site
 

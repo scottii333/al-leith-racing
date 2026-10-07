@@ -1,5 +1,7 @@
 import { Reveal } from "@/components/shared/Reveal";
 
+import { LegalContents } from "./LegalContents";
+
 export type LegalSection = {
   id: string;
   title: string;
@@ -15,8 +17,8 @@ export type LegalTable = {
 
 /**
  * A legal page (Terms, Privacy, Cookies): the title, the date it was last
- * changed, a short introduction, a list of its sections to jump between, and
- * the numbered sections themselves. Every legal page uses it, so they read
+ * changed, a short introduction, a list of its sections that follows the
+ * reader, and the numbered sections themselves. Every legal page uses it, so they read
  * and behave the same way.
  */
 export function LegalDocument({
@@ -53,32 +55,10 @@ export function LegalDocument({
       </header>
 
       <div className="mx-auto mt-14 grid max-w-6xl gap-10 px-4 sm:px-6 lg:mt-20 lg:grid-cols-[16rem_1fr] lg:gap-16 lg:px-8">
-        <nav
-          aria-label={contents}
-          className="lg:sticky lg:top-28 lg:self-start"
-        >
-          <p className="font-mono text-[11px] tracking-[0.15em] text-accent uppercase">
-            {contents}
-          </p>
-          <ol className="mt-3 flex flex-col divide-y divide-foreground/10 border-y border-foreground/10 text-sm">
-            {sections.map((section, i) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="flex gap-3 py-2.5 text-foreground/80 transition-colors hover:text-accent focus-visible:text-accent"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-xs text-muted-foreground tabular-nums"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {section.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <LegalContents
+          title={contents}
+          items={sections.map(({ id, title }) => ({ id, title }))}
+        />
 
         <div className="max-w-3xl">
           {sections.map((section, i) => (

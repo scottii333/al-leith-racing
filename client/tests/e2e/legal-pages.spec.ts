@@ -213,3 +213,107 @@ for (const { path, heading, table } of [
     }
   });
 }
+
+test.describe("the contents list follows the reader", () => {
+  const contents = (page: Page) =>
+    page.getByRole("navigation", { name: "On this page" });
+  const goTo = (page: Page, id: string) =>
+    page.evaluate((target) => {
+      document
+        .getElementById(target)!
+        .scrollIntoView({ block: "start", behavior: "instant" });
+    }, id);
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  });
+
+  test("highlights the section being read, as you scroll down and back up", async ({
+    page,
+  }) => {
+    await page.goto("/en/privacy");
+    const current = contents(page).locator('a[aria-current="location"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(/Who is responsible/);
+
+    await goTo(page, "sharing");
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(/Who we share it with/);
+
+    await goTo(page, "rights");
+    await expect(current).toHaveText(/Your rights/);
+
+    await goTo(page, "collect");
+    await expect(current).toHaveText(/What we collect/);
+  });
+
+  test("the last section is highlighted at the very end of the page", async ({
+    page,
+  }) => {
+    await page.goto("/en/cookies");
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(
+      contents(page).locator('a[aria-current="location"]'),
+    ).toHaveText(/Contact/);
+  });
+
+  test("clicking an entry highlights it at once and takes you there", async ({
+    page,
+  }) => {
+    await page.goto("/en/terms");
+    await contents(page)
+      .getByRole("link", { name: /Our responsibility/ })
+      .click();
+    await expect(page).toHaveURL(/#liability$/);
+    await expect(
+      contents(page).locator('a[aria-current="location"]'),
+    ).toHaveText(/Our responsibility/);
+  });
+
+  test("on the light page the highlight is old-money red: red text on a soft red background", async ({
+    page,
+  }) => {
+    await page.goto("/en/privacy");
+    await goTo(page, "sharing");
+    const current = contents(page).locator('a[aria-current="location"]');
+    const label = contents(page).getByText("On this page");
+    // Same red as the page's other red text.
+    const red = await label.evaluate((el) => getComputedStyle(el).color);
+    await expect(current).toHaveCSS("color", red);
+    await expect(current).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(current).toHaveCSS("border-inline-start-color", red);
+    // The other entries are plain.
+    const other = contents(page).getByRole("link", {
+      name: /Who is responsible/,
+    });
+    await expect(other).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
+  test("on the dark page the highlight is old-money white: the same colour for text and a soft background", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto("/en/privacy");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await goTo(page, "sharing");
+    const current = contents(page).locator('a[aria-current="location"]');
+    await expect(current).toHaveCSS("color", "rgb(253, 251, 246)");
+    await expect(current).toHaveCSS(
+      "border-inline-start-color",
+      "rgb(253, 251, 246)",
+    );
+    await expect(current).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  });
+
+  test("works in Arabic too", async ({ page }) => {
+    await page.goto("/ar/privacy");
+    await goTo(page, "rights");
+    await expect(
+      page
+        .getByRole("navigation", { name: "في هذه الصفحة" })
+        .locator('a[aria-current="location"]'),
+    ).toHaveText(/حقوقك/);
+  });
+});
