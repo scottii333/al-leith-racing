@@ -19,7 +19,7 @@ From top to bottom:
 
 Every report has its own address (for example `/en/news#report-vercors`), which the homepage news cards and the Calendar page's "Race report" links point at.
 
-The photos are the same as on the [Achievements page](./achievements-page.md): the owner's real photos for the Prix de l'Abbaye and the Newbury World Trophy, stand-ins for the others until real race photos arrive.
+The photos are the same as on the [Achievements page](./achievements-page.md): the owner's real photos for the Prix de l'Abbaye, the Newbury World Trophy and Al Leith Thunder's Jebel Ali win, stand-ins for the others until real race photos arrive.
 
 ## Language and layout details
 
