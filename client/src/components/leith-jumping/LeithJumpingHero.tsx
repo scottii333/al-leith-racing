@@ -42,7 +42,7 @@ export function LeithJumpingHero({
               className="h-px w-16 bg-current opacity-40"
             />
           </p>
-          <h1 className="mt-5 font-serif text-6xl leading-[0.92] font-semibold tracking-tight sm:text-7xl lg:text-7xl xl:text-8xl">
+          <h1 className="mt-5 font-serif text-5xl leading-[0.92] min-[360px]:text-6xl font-semibold tracking-tight sm:text-7xl lg:text-7xl xl:text-8xl">
             {words.map((word) => (
               <span key={word} className="block">
                 {word}

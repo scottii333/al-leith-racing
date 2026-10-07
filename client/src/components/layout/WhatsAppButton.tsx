@@ -74,7 +74,7 @@ export function WhatsAppButton() {
       triggerProps={{
         "aria-label": t("label"),
         className:
-          "fixed end-4 bottom-4 z-40 inline-flex size-14 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-background transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:end-6 sm:bottom-6",
+          "fixed end-3 bottom-3 z-40 inline-flex size-12 min-[360px]:end-4 min-[360px]:bottom-4 min-[360px]:size-14 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-background transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:end-6 sm:bottom-6",
       }}
     >
       {[0, 1].map((ring) => (

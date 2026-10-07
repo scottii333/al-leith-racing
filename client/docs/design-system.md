@@ -17,6 +17,10 @@ This is the one file that defines what the site looks like everywhere — every 
 
 Each color actually has a full range from very light to very dark (so there's always a shade that works), but components are told to reach for a named purpose (like "the main background color") rather than a specific shade, so the look stays consistent.
 
+## The smallest phones
+
+Every size on the site — text, spacing, buttons — is measured from one base size. On screens under 360px wide (such as a 320px phone) that base drops from 16px to 15px (`src/app/globals.css`), so the whole site shrinks by the same small amount and keeps its proportions. The biggest page titles also step down one size there, and the floating WhatsApp button is a little smaller. `tests/e2e/layout.spec.ts` checks every page at 320px.
+
 ## Fonts
 
 - **Headings** (page titles, section titles) use a serif font called Fraunces — elegant, editorial, intentionally not a generic "techy" font

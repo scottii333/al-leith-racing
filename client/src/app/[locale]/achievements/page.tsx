@@ -20,7 +20,8 @@ const numbers = {
   uae: countryStats("uae").wins.length,
   uk: countryStats("uk").wins.length,
   france: countryStats("france").wins.length,
-  morocco: countryStats("morocco").wins.length,
+  // Not one of the stable's own countries, so counted straight from the wins.
+  morocco: ACHIEVEMENTS.filter((win) => win.country === "morocco").length,
 };
 
 const COUNTRY_NAMES = {

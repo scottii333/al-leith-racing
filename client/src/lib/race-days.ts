@@ -3,7 +3,7 @@ import type { getFormatter } from "next-intl/server";
 
 import { ACHIEVEMENT_PHOTOS } from "./achievement-photos";
 import { ACHIEVEMENTS } from "./achievements";
-import type { RacingCountry } from "./countries";
+import type { WinCountry } from "./countries";
 import { formatLongDate } from "./dates";
 
 type Formatter = Awaited<ReturnType<typeof getFormatter>>;
@@ -19,7 +19,7 @@ export type RaceDay = {
   isoDate: string;
   /** "YYYY-MM", for grouping by month. */
   month: string;
-  country: RacingCountry;
+  country: WinCountry;
   race: string;
   venue: string;
   category: string;

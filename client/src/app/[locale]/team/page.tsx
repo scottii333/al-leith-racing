@@ -153,7 +153,7 @@ export default async function TeamPage({
 
       <header className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-20">
-          <h1 className="font-serif text-6xl leading-[0.95] font-semibold tracking-tight text-foreground sm:text-7xl lg:text-8xl">
+          <h1 className="font-serif text-5xl leading-[0.95] min-[360px]:text-6xl font-semibold tracking-tight text-foreground sm:text-7xl lg:text-8xl">
             {t("heading")}
           </h1>
           <div>

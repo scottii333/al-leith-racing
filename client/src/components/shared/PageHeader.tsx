@@ -21,7 +21,7 @@ export function PageHeader({
 }) {
   const text = (
     <>
-      <h1 className="font-serif text-5xl leading-[0.98] font-semibold tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
+      <h1 className="font-serif text-4xl leading-[0.98] font-semibold min-[360px]:text-5xl tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
         {heading}
       </h1>
       <p className="mt-8 max-w-[62ch] text-lg text-pretty text-foreground/80">
@@ -38,7 +38,7 @@ export function PageHeader({
 
   return (
     <header className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[6fr_5fr] lg:gap-16 lg:px-8">
-      <div>{text}</div>
+      <div className="min-w-0">{text}</div>
 
       <div className="relative aspect-5/4 w-full">
         {photos.slice(0, 3).map((photo, i) => (

@@ -1,11 +1,11 @@
-import type { RacingCountry } from "./countries";
+import type { WinCountry } from "./countries";
 
 /**
  * The country of each racecourse in the "Where we compete" marquee, in the
  * same order as `marquee.items` in the translation files — so each name gets
  * its flag. Keep the two lists in step when a racecourse is added.
  */
-export const MARQUEE_COUNTRIES: readonly RacingCountry[] = [
+export const MARQUEE_COUNTRIES: readonly WinCountry[] = [
   "uae", // Meydan
   "uae", // Jebel Ali
   "uae", // Abu Dhabi
@@ -13,7 +13,6 @@ export const MARQUEE_COUNTRIES: readonly RacingCountry[] = [
   "france", // ParisLongchamp
   "uk", // Newbury
   "uk", // Beverley
-  "morocco", // Casablanca-Anfa
 ];
 
 /** Pairs each racecourse name with its flag. */

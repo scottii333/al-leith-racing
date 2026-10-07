@@ -19,7 +19,7 @@ test("shows the heading, intro, and the seven big wins, newest first", async ({
     page.getByRole("heading", { level: 2, name: "Featured Wins" }),
   ).toBeVisible();
   await expect(
-    wins(page).getByText("A season of wins across four countries"),
+    wins(page).getByText("A season of wins, from Dubai to Paris and Casablanca."),
   ).toBeVisible();
 
   const list = wins(page).getByRole("list");

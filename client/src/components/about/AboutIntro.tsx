@@ -15,7 +15,7 @@ export function AboutIntro({
     <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <div className="grid gap-12 lg:grid-cols-[7fr_5fr] lg:items-end lg:gap-16">
         <div>
-          <h1 className="font-serif text-5xl leading-[0.98] font-semibold tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="font-serif text-4xl leading-[0.98] min-[360px]:text-5xl font-semibold tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
             {heading}
           </h1>
           <p className="mt-8 max-w-[60ch] text-lg text-pretty text-foreground/80">

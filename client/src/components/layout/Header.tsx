@@ -22,6 +22,13 @@ export async function Header() {
     href: `/${route}`,
     label: t(`nav.${route}`),
   }));
+  const themeLabels = {
+    toggle: t("theme.toggle"),
+    light: t("theme.light"),
+    dark: t("theme.dark"),
+    darkMode: t("theme.darkMode"),
+    lightMode: t("theme.lightMode"),
+  };
 
   return (
     <SiteHeaderShell>
@@ -53,17 +60,16 @@ export async function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
-          <SearchTrigger pages={links} />
+          {/* Below 360px (the smallest phones) these two move into the menu. */}
+          <div className="hidden items-center gap-1 min-[360px]:flex">
+            <SearchTrigger pages={links} />
+          </div>
           <div className="hidden lg:block">
             <LanguageSwitcher locale={locale} label={t("language.label")} />
           </div>
-          <ThemeToggle
-            labels={{
-              toggle: t("theme.toggle"),
-              light: t("theme.light"),
-              dark: t("theme.dark"),
-            }}
-          />
+          <div className="hidden min-[360px]:flex">
+            <ThemeToggle labels={themeLabels} />
+          </div>
           <MobileNav
             links={links}
             labels={{
@@ -94,6 +100,12 @@ export async function Header() {
                   ))}
                 </ul>
               </div>
+            }
+            tools={
+              <>
+                <SearchTrigger pages={links} variant="menu" />
+                <ThemeToggle labels={themeLabels} variant="menu" />
+              </>
             }
             languageSwitcher={
               <LanguageSwitcherMobile

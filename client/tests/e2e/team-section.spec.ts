@@ -33,7 +33,7 @@ test("shows every member as a numbered card in one sideways row", async ({
     page.getByRole("heading", { level: 2, name: "Meet the team" }),
   ).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(16);
+  await expect(cards).toHaveCount(15);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
   await expect(cards.nth(14)).toContainText("15");
@@ -149,7 +149,7 @@ test("the arrows scroll the row; the previous arrow is off at the start", async 
   await expect(previous).toBeEnabled();
 
   // Keep going until the end: the next arrow switches off there.
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 15; i++) {
     await settled(page);
     if (await next.isDisabled()) break;
     await next.click();

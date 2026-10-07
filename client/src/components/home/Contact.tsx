@@ -36,7 +36,7 @@ export function Contact({
     <section className="bg-background py-16 sm:py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-16">
-          <Reveal>
+          <Reveal className="min-w-0">
             <p className="font-serif text-lg text-accent italic">{eyebrow}</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {heading}

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// Every page, in both languages, at phone, tablet and desktop widths: nothing
+// Every page, in both languages, at the smallest phone (320px), a phone, tablet and desktop widths: nothing
 // sticks out sideways, the fixed header never covers the page's heading, and
 // no two pieces of text sit on top of each other.
 const PAGES = [
@@ -18,6 +18,7 @@ const PAGES = [
 ];
 
 const WIDTHS = [
+  { name: "smallest phone", width: 320, height: 640 },
   { name: "phone", width: 390, height: 844 },
   { name: "tablet portrait", width: 768, height: 1024 },
   { name: "tablet landscape", width: 1024, height: 768 },

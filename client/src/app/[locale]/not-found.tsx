@@ -22,7 +22,7 @@ export default async function NotFound() {
           <p className="font-serif text-lg text-accent italic">
             {t("eyebrow")}
           </p>
-          <h1 className="mt-3 max-w-2xl font-serif text-5xl font-semibold tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
+          <h1 className="mt-3 max-w-2xl font-serif text-4xl font-semibold min-[360px]:text-5xl tracking-tight text-balance text-foreground sm:text-6xl lg:text-7xl">
             {t("heading")}
           </h1>
           <p className="mt-6 max-w-[50ch] text-lg text-pretty text-muted-foreground">

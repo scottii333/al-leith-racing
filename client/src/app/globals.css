@@ -209,6 +209,15 @@
     }
   }
 
+  /* The smallest phones (under 360px, e.g. 320px): every size on the site is
+     measured from this base, so 15px instead of 16px shrinks all text,
+     spacing and buttons by the same ~6% and keeps the layout's proportions. */
+  @media (max-width: 359px) {
+    html {
+      font-size: 93.75%;
+    }
+  }
+
   body {
     background: var(--background);
     color: var(--foreground);

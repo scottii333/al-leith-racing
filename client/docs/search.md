@@ -14,7 +14,7 @@ The magnifying-glass button in the header opens a search window. Before you type
 | **Race reports** | One report per win ("Miss Yechance wins at ParisLongchamp"), with the date and race | That report on the [News page](./news-page.md) |
 | **Wins** | Every win by race name, with the horse, racecourse and date | That win's card on the [Achievements page](./achievements-page.md) |
 | **Team** | Every trainer, with their role | Their card on the [Team page](./team-page.md) |
-| **Horses** | Every horse in the stable lists (56), with who trains it | The trainer's card on the Team page, where the horse is listed |
+| **Horses** | Every horse in the stable lists (55), with who trains it | The trainer's card on the Team page, where the horse is listed |
 
 Each group shows its best five matches. Results whose title matches come first; a result can also be found by words that aren't shown, such as the jockey's name in a race note or a trainer's country.
 

@@ -66,7 +66,14 @@ function Highlighted({ text, query }: { text: string; query: string }) {
  * and, as you type, finds pages, race reports, wins, team members and
  * horses. Each result opens the exact spot on its page.
  */
-export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
+export function SearchTrigger({
+  pages,
+  variant = "icon",
+}: {
+  pages: SearchItem[];
+  /** An icon button in the header, or a labelled row in the phone menu. */
+  variant?: "icon" | "menu";
+}) {
   const t = useTranslations("search");
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -128,13 +135,18 @@ export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
       }}
     >
       <DialogTrigger
-        aria-label={t("label")}
+        aria-label={variant === "icon" ? t("label") : undefined}
         // Start fetching the index as soon as search looks likely.
         onPointerEnter={() => void loadIndex(locale)}
         onFocus={() => void loadIndex(locale)}
-        className="inline-flex size-9 cursor-pointer items-center justify-center text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary"
+        className={
+          variant === "icon"
+            ? "inline-flex size-9 cursor-pointer items-center justify-center text-foreground/80 transition-colors hover:bg-primary/10 hover:text-primary"
+            : "flex min-h-11 w-full cursor-pointer items-center gap-3 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+        }
       >
-        <SearchIcon className="size-4.5" aria-hidden="true" />
+        <SearchIcon className="size-4.5 shrink-0" aria-hidden="true" />
+        {variant === "menu" && t("label")}
       </DialogTrigger>
       <DialogContent className="flex max-h-[80svh] max-w-3xl flex-col">
         <DialogTitle>{t("title")}</DialogTitle>

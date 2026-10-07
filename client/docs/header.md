@@ -18,6 +18,8 @@ The header is the bar across the top of the site with the logo, the menu, and a 
 | The language switch inside the mobile menu — two pills, both languages shown side by side, the current one filled navy | `src/components/layout/LanguageSwitcherMobile.tsx` | Same behaviour as the desktop button (keeps your page, replays the starting gate), just a different shape: tapping the *other* pill switches to it |
 | The sun/moon button | `src/components/layout/ThemeToggle.tsx` | Switches between light and dark color themes (see [design-system.md](./design-system.md)) |
 
+**On the smallest phones (under 360px wide, e.g. 320px)** the header keeps only the logo, the name and the menu button. The search and the sun/moon button move into the menu as two labelled rows — "Search" and "Dark mode" (or "Light mode" when the dark look is on) — under the page links. From 360px up they stay in the header as icons.
+
 ## How it adapts to screen size
 
 On a wide screen (desktop/laptop), you see the full menu row and the language button directly in the header. On a narrow screen (phone), those are hidden and replaced with a single hamburger button that opens a slide-out panel containing the same options — this keeps the header from getting cramped on small screens.

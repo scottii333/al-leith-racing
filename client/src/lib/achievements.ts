@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-import type { RacingCountry } from "./countries";
+import type { WinCountry } from "./countries";
 
 /**
  * Every Al Leith Racing win confirmed in public race records, oldest first.
@@ -10,7 +10,7 @@ import type { RacingCountry } from "./countries";
  * `bigAchievement: true` puts a win in the homepage "Featured Wins". The full
  * list is for the Achievements page.
  */
-export type AchievementCountry = RacingCountry;
+export type AchievementCountry = WinCountry;
 
 /** Which of the owner's photos the win shows (files in `public/images/wins/`). */
 export type AchievementPhoto =
@@ -165,7 +165,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-09-19",
     country: "morocco",
     grade: "G3",
-    trainers: ["mohamed"],
+    trainers: [],
     bigAchievement: true,
     photo: "buraakAnfa",
     sources: [
@@ -223,7 +223,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
 /** One win, worded for a page: what the win cards and the roadmaps show. */
 export type Achievement = {
   key: string;
-  country: RacingCountry;
+  country: WinCountry;
   category: string;
   horse: string;
   race: string;
