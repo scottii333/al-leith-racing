@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SiteLink } from "@/components/shared/SiteLink";
@@ -9,11 +10,14 @@ type WorkItem = {
   text: string;
   cta: string;
   href: string;
+  image: StaticImageData;
+  imageAlt: string;
 };
 
 /**
- * "What the stable does": four numbered parts of the stable's work, set in a
- * two-by-two grid divided by hairlines, each leading to the page that shows it.
+ * "What the stable does": four numbered parts of the stable's work, each with
+ * a photo, set in a two-by-two grid divided by hairlines, each leading to the
+ * page that shows it.
  */
 export function AboutWork({
   heading,
@@ -51,6 +55,16 @@ export function AboutWork({
               delay={(i % 2) * 120}
               className="flex h-full flex-col py-10"
             >
+              <div className="group/photo relative mb-7 aspect-16/10 overflow-hidden bg-navy-900/10">
+                <Image
+                  src={item.image}
+                  alt={item.imageAlt}
+                  fill
+                  sizes="(min-width: 1152px) 512px, (min-width: 768px) 45vw, 92vw"
+                  placeholder="blur"
+                  className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover/photo:scale-105"
+                />
+              </div>
               <span
                 aria-hidden="true"
                 className="font-serif text-xl text-accent italic tabular-nums"

@@ -364,7 +364,7 @@
   "calendar": {
     "eyebrow": "On the calendar",
     "heading": "Upcoming races",
-    "intro": "Pick a day to see where our horses run next across the UAE.",
+    "intro": "The next race days in the UAE. Pick a day to see its races.",
     "cta": "View race calendar",
     "venues": {
       "meydan": "Meydan",
@@ -375,50 +375,49 @@
     },
     "labels": {
       "openInNewTab": "(opens in a new tab)",
-      "raceCard": "Race card",
-      "race": "Major race",
-      "trial": "Trial race",
       "seasonCalendar": "Season calendar",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
-      "meetings": "meetings",
-      "noRuns": "No runners this month.",
+      "raceDays": "{count, plural, one {# race day} other {# race days}}",
+      "races": "{count, plural, one {# race} other {# races}}",
+      "noRuns": "No race days this month.",
+      "raceday": "Raceday information",
       "legendRace": "Major race",
       "legendTrial": "Trial race"
     },
-    "races": {
-      "yechance": {
-        "title": "Autumn Sprint Stakes",
-        "horse": "Miss Yechance"
+    "details": {
+      "breeds": {
+        "thoroughbred": "Thoroughbred",
+        "arabian": "Purebred Arabian"
       },
-      "vercors": {
-        "title": "Dubai Winter Handicap",
-        "horse": "Vercors"
+      "classes": {
+        "G1": "Group 1",
+        "G2": "Group 2",
+        "G3": "Group 3",
+        "listed": "Listed",
+        "maiden": "Maiden",
+        "conditions": "Conditions",
+        "handicap": "Handicap ({band})"
       },
-      "thunder": {
-        "title": "Jebel Ali Maiden Trophy",
-        "horse": "Al Leith Thunder"
+      "ages": {
+        "plus": "For {age}YO+",
+        "only": "For {age}YO",
+        "hemispheres": "For NH {nh}YO, SH {sh}YO"
       },
-      "mile": {
-        "title": "Abu Dhabi Mile Cup",
-        "horse": "Vercors"
+      "surfaces": {
+        "turf": "Turf",
+        "dirt": "Dirt"
       },
-      "sprint": {
-        "title": "Sharjah Sprint Cup",
-        "horse": "Miss Yechance"
-      },
-      "trial1": {
-        "title": "Morning trial",
-        "horse": "Vercors"
-      },
-      "trial2": {
-        "title": "Morning trial",
-        "horse": "Al Leith Thunder"
-      },
-      "trial3": {
-        "title": "Morning trial",
-        "horse": "Miss Yechance"
-      }
+      "distance": "{metres}m",
+      "prize": "AED {amount}",
+      "raceNumber": "Race {number}"
+    },
+    "venueNames": {
+      "meydan": "Meydan",
+      "jebelali": "Jebel Ali",
+      "abudhabi": "Abu Dhabi Turf Club",
+      "alain": "Al Ain",
+      "sharjah": "Sharjah"
     }
   },
   "leithJumping": {

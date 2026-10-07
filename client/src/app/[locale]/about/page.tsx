@@ -13,15 +13,19 @@ import { AboutMilestones } from "@/components/about/AboutMilestones";
 import { AboutWork } from "@/components/about/AboutWork";
 import { Marquee } from "@/components/home/Marquee";
 import { ContactCta } from "@/components/shared/ContactCta";
+import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { CONCERNS } from "@/lib/contact-schema";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/dates";
+import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
 import { organizationId, organizationNode } from "@/lib/structured-data";
 import { withFlags } from "@/lib/racecourses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
 import abbaye from "../../../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
+import presentation from "../../../../public/images/abu-dhabi-trophy-presentation.jpg";
+import gallop from "../../../../public/images/chestnut-racehorse-gallop.jpg";
 
 /** The wins told as milestones, oldest first (each from the official result). */
 const MILESTONES = [
@@ -32,13 +36,16 @@ const MILESTONES = [
   "yechanceNewbury",
   "yechance",
 ] as const;
-/** The four parts of the stable's work, and the page that shows each. */
+/** The four parts of the stable's work, the page that shows each, and its photo. */
 const WORK = [
-  { key: "thoroughbreds", href: "/achievements" },
-  { key: "arabians", href: "/achievements#win-alLaith" },
-  { key: "trainers", href: "/team" },
-  { key: "jumping", href: "/leith-jumping" },
+  { key: "thoroughbreds", href: "/achievements", photo: "yechanceYork" },
+  { key: "arabians", href: "/achievements#win-alLaith", photo: "alLaithAlAin" },
+  { key: "trainers", href: "/team", photo: "antrimMeydan" },
+  { key: "jumping", href: "/leith-jumping", photo: "crestBanner" },
 ] as const;
+const crestBanner = JUMPING_PHOTOS.find(
+  (photo) => photo.key === "crestBanner",
+)!;
 
 const numbers = {
   horses: STABLE_STATS.horses,
@@ -77,6 +84,15 @@ export default async function AboutPage({
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
   const tCount = await getTranslations({ locale, namespace: "teamPage" });
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
+  const tPhotos = await getTranslations({
+    locale,
+    namespace: "achievements.photos",
+  });
+  const tJumping = await getTranslations({
+    locale,
+    namespace: "leithJumpingPage.photos",
+  });
+  const tImages = await getTranslations({ locale, namespace: "about.images" });
   const tConcerns = await getTranslations({
     locale,
     namespace: "contactPage.concerns",
@@ -118,6 +134,8 @@ export default async function AboutPage({
         year: "numeric",
         numberingSystem: "latn",
       }),
+      image: ACHIEVEMENT_PHOTOS[win.photo],
+      imageAlt: tPhotos(win.photo),
       title: t(`milestones.items.${key}.title`),
       text: t(`milestones.items.${key}.text`),
       href: `/achievements#win-${key}`,
@@ -191,6 +209,7 @@ export default async function AboutPage({
         eyebrow={t("identity.eyebrow")}
         heading={t("identity.heading")}
         crestAlt={t("identity.crestAlt")}
+        photo={{ image: presentation, alt: tImages("main") }}
         facts={(["owner", "names", "crest", "manager"] as const).map((key) => ({
           key,
           label: t(`identity.facts.${key}.label`),
@@ -208,9 +227,15 @@ export default async function AboutPage({
       <AboutWork
         heading={t("work.heading")}
         intro={t("work.intro")}
-        items={WORK.map(({ key, href }) => ({
+        items={WORK.map(({ key, href, photo }) => ({
           key,
           href,
+          ...(photo === "crestBanner"
+            ? { image: crestBanner.image, imageAlt: tJumping("crestBanner") }
+            : {
+                image: ACHIEVEMENT_PHOTOS[photo],
+                imageAlt: tPhotos(photo),
+              }),
           title: t(`work.items.${key}.title`),
           text: t(`work.items.${key}.text`, numbers),
           cta: t(`work.items.${key}.cta`),
@@ -241,6 +266,7 @@ export default async function AboutPage({
         heading={t("enquiries.heading")}
         intro={t("enquiries.intro")}
         note={t("enquiries.note")}
+        photo={{ image: gallop, alt: tImages("secondary") }}
         topics={CONCERNS.filter((key) => key !== "other").map((key) => ({
           key,
           label: tConcerns(key),

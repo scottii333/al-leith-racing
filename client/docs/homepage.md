@@ -102,22 +102,22 @@ A second scrolling strip, sitting between the About section and the Team section
 
 **What's placeholder:** the eight names (Meydan Feeds, Gulf Equine Health, Longchamp Saddlery, Desert Gate Logistics, Crescent Veterinary, Northern Stud Supplies, Falcon Transport, Regal Farrier Co.) are made-up samples. Replace them in the translation files (`messages/en.json` and `ar.json`, under `sponsors`) when the real sponsors are known; if sponsors send logo files, the names can be swapped for images.
 
-## 7. The upcoming races calendar (sample fixtures)
+## 7. The upcoming races calendar
 
-**Files:** `src/components/home/RaceCalendar.tsx` (heading and date strip), `src/components/home/RaceCalendarBoard.tsx` (the month list and calendar grid), `src/components/home/race-calendar-shared.ts` (colours), `src/lib/race-calendar.ts` (the runs and their wording)
+**Files:** `src/components/home/RaceCalendar.tsx` (heading and photos), `src/components/home/RaceCalendarBoard.tsx` (the date strip, the month list and the calendar grid), `src/components/home/race-calendar-shared.ts` (colours), `src/lib/race-calendar.ts` (the race days and their races)
 
-The same section also appears on the [Calendar page](./calendar-page.md), without the "View race calendar" button. It answers "where do the horses run next?" It's laid out like a modern racing calendar:
+The same section also appears on the [Calendar page](./calendar-page.md), without the "View race calendar" button. It shows the next race days in the UAE and the races on each. It's laid out like a modern racing calendar:
 
-- **Header:** an italic "On the calendar" label, the "Upcoming races" heading, a short line, and a "View race calendar" button.
-- **Date strip:** a row of small date cards (swipeable on phones), one per upcoming run — racecourse with its colour dot, weekday + date (e.g. "Sat 24 Oct"), and a small "Major race" or "Trial race" tag. Each card has a thin coloured edge in its racecourse's colour.
-- **Left — the month's meetings:** a navy bar reading "OCTOBER 2026 · 2 MEETINGS", then one row per meeting: a boxed date, the racecourse with its colour dot, "Race · name · horse", and a navy "Race card" button.
-- **Right — season calendar:** a month grid with arrows to move between months. Days with a run are circled in the racecourse's colour — filled for a race day, an outline for a trial — and there's a colour legend underneath.
+- **Header:** an italic "On the calendar" label, the "Upcoming races" heading, "The next race days in the UAE. Pick a day to see its races.", the "View race calendar" button, and two of the owner's photos layered beside it (Vercors at Meydan and Al Laith at Abu Dhabi, the two racecourses with the most race days here).
+- **Date strip:** a row of small date cards (swipeable on phones), one per race day — racecourse with its colour dot, weekday + date (e.g. "Thu 12 Nov"), and a small tag with the best class run that day ("Group 1", "Group 3", "Listed"). Each card has a thin coloured edge in its racecourse's colour. Picking a card opens that month and highlights the race day in the list.
+- **Left — the month's race days:** a navy bar reading "NOVEMBER 2026 · 3 RACE DAYS", then one block per race day: a boxed date, the racecourse's full name (for example "Abu Dhabi Turf Club") with its colour dot, the full date ("Thursday 12 November 2026"), and under "Raceday information" each race with its name (or "Race 2" when it has none) and one line of facts: breed • class • ages • distance • surface • prize, for example "Purebred Arabian • Group 3 • For 4YO+ • 2,200m • Turf • AED 111,000". Group and Listed races are in bold.
+- **Right — season calendar:** a month grid with arrows to move between months. Race days are filled in the racecourse's colour; picking one highlights (and scrolls to) that race day. Underneath, the legend: the five UAE racecourses (Meydan, Jebel Ali, Abu Dhabi, Al Ain, Sharjah) and the two marks (Major race, filled; Trial race, outlined).
 
-**What happens on click:** nothing in this section leaves the site. The "View race calendar" button opens the site's own [Calendar page](./calendar-page.md). Every date card and every "Race card" button shows a "We're building this — check back soon." pop-up message until real race-card pages exist. Clicking a coloured day in the season grid never leaves the page — it just highlights (and scrolls to) that run in the meetings list on the left.
+**What happens on click:** nothing in this section leaves the site. The "View race calendar" button opens the site's own [Calendar page](./calendar-page.md); date cards and grid days only change what the section shows.
 
-Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid).
+Everything fades in as it scrolls into view (and simply appears with reduce-motion on). Dates and numbers are shown in the visitor's language (Arabic gets Arabic month names and a mirrored grid). Race names keep their official English spelling in both languages; the facts line is translated.
 
-**What's placeholder:** all eight runs (races and morning trials), their dates, and the racecourse names for the fixtures (the five venues shown are Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah) are made-up samples (the page itself shows no "sample" label). Replace them in `src/lib/race-calendar.ts` (dates, racecourse, race/trial) — the homepage and the Calendar page both update — and the translation files (names, horses, under `calendar`).
+**Where the data comes from:** the race days the stable gave from the UAE racing calendar (7 race days from 12 November to 18 December 2026: Abu Dhabi, Meydan and Al Ain), kept in `src/lib/race-calendar.ts`. Each race day has its date, racecourse and races (name or number, breed, class and handicap band, ages, distance in metres, turf or dirt, prize in dirhams). The words for breeds, classes, ages and so on are under `calendar.details` in the translation files. Race days that have passed when the site is built are left out, so **rebuild or redeploy the site after a race day** to drop it, and add new race days to the same list as they are published.
 
 ## 7b. Leith Jumping
 

@@ -364,7 +364,7 @@
   "calendar": {
     "eyebrow": "على الأجندة",
     "heading": "السباقات القادمة",
-    "intro": "اختر يومًا لترى أين تركض خيولنا لاحقًا في الإمارات.",
+    "intro": "أيام السباق القادمة في الإمارات. اختر يومًا لرؤية سباقاته.",
     "cta": "عرض تقويم السباقات",
     "venues": {
       "meydan": "ميدان",
@@ -375,50 +375,49 @@
     },
     "labels": {
       "openInNewTab": "(يفتح في علامة تبويب جديدة)",
-      "raceCard": "بطاقة السباق",
-      "race": "سباق رئيسي",
-      "trial": "سباق تجريبي",
       "seasonCalendar": "تقويم الموسم",
       "previousMonth": "الشهر السابق",
       "nextMonth": "الشهر التالي",
-      "meetings": "اجتماعات",
-      "noRuns": "لا مشاركات هذا الشهر.",
+      "raceDays": "{count, plural, zero {لا أيام سباق} one {يوم سباق واحد} two {يوما سباق} few {# أيام سباق} many {# يوم سباق} other {# يوم سباق}}",
+      "races": "{count, plural, zero {لا سباقات} one {سباق واحد} two {سباقان} few {# سباقات} many {# سباقًا} other {# سباق}}",
+      "noRuns": "لا أيام سباق هذا الشهر.",
+      "raceday": "معلومات يوم السباق",
       "legendRace": "سباق رئيسي",
       "legendTrial": "سباق تجريبي"
     },
-    "races": {
-      "yechance": {
-        "title": "Autumn Sprint Stakes",
-        "horse": "Miss Yechance"
+    "details": {
+      "breeds": {
+        "thoroughbred": "خيل أصيلة",
+        "arabian": "خيل عربية أصيلة"
       },
-      "vercors": {
-        "title": "Dubai Winter Handicap",
-        "horse": "Vercors"
+      "classes": {
+        "G1": "المجموعة الأولى",
+        "G2": "المجموعة الثانية",
+        "G3": "المجموعة الثالثة",
+        "listed": "ليستد",
+        "maiden": "للمبتدئين",
+        "conditions": "شروط",
+        "handicap": "هاندكاب ({band})"
       },
-      "thunder": {
-        "title": "Jebel Ali Maiden Trophy",
-        "horse": "Al Leith Thunder"
+      "ages": {
+        "plus": "لعمر {age} سنوات فأكثر",
+        "only": "لعمر {age} سنوات",
+        "hemispheres": "بعمر {nh} (نصف الكرة الشمالي) و{sh} (نصف الكرة الجنوبي)"
       },
-      "mile": {
-        "title": "Abu Dhabi Mile Cup",
-        "horse": "Vercors"
+      "surfaces": {
+        "turf": "عشب",
+        "dirt": "رملي"
       },
-      "sprint": {
-        "title": "كأس الشارقة للسرعة",
-        "horse": "Miss Yechance"
-      },
-      "trial1": {
-        "title": "تجربة صباحية",
-        "horse": "Vercors"
-      },
-      "trial2": {
-        "title": "تجربة صباحية",
-        "horse": "Al Leith Thunder"
-      },
-      "trial3": {
-        "title": "تجربة صباحية",
-        "horse": "Miss Yechance"
-      }
+      "distance": "{metres} متر",
+      "prize": "{amount} درهم",
+      "raceNumber": "السباق {number}"
+    },
+    "venueNames": {
+      "meydan": "ميدان",
+      "jebelali": "جبل علي",
+      "abudhabi": "مضمار أبوظبي",
+      "alain": "العين",
+      "sharjah": "الشارقة"
     }
   },
   "leithJumping": {

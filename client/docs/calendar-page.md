@@ -9,7 +9,7 @@
 
 Every day an Al Leith Racing horse won, laid out like a racing programme, with the upcoming races above them. The previous events are not typed in by hand: every race day comes from the confirmed wins list ([achievements-data.md](./achievements-data.md)), so a new win shows up here — and in the totals and the marquee — by itself.
 
-The upcoming races are the same section as on the homepage, and are still **sample fixtures** (see [homepage.md](./homepage.md#7-the-upcoming-races-calendar-sample-fixtures)). Changing them in one place changes both pages.
+The upcoming races are the same section as on the homepage: the real upcoming UAE race days and their races (see [homepage.md](./homepage.md#7-the-upcoming-races-calendar)). Changing them in one place changes both pages.
 
 From top to bottom:
 

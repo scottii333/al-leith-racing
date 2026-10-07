@@ -85,8 +85,8 @@ test("shows the homepage's upcoming races calendar, then ends with the contact b
   });
   await expect(upcoming).toHaveCount(1);
   const chips = upcoming.getByRole("list").first().getByRole("button");
-  await expect(chips).toHaveCount(8);
-  await expect(chips.first()).toContainText("Wed 14 Oct");
+  await expect(chips).toHaveCount(7);
+  await expect(chips.first()).toContainText("Thu 12 Nov");
   await expect(
     upcoming.getByRole("button", { name: "Next month" }),
   ).toBeVisible();

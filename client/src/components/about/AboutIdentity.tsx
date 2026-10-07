@@ -1,11 +1,11 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 
 import { CountUp } from "@/components/shared/CountUp";
 import { Reveal } from "@/components/shared/Reveal";
 import crest from "../../../public/leith-logo.png";
 
 /**
- * "Who they are": a navy band with the crest, the stable's key facts
+ * "Who they are": a navy band with a photo and the crest, the stable's key facts
  * (ownership, racing names, crest, racing manager) and its numbers, which
  * count up as they come into view.
  */
@@ -13,12 +13,14 @@ export function AboutIdentity({
   eyebrow,
   heading,
   crestAlt,
+  photo,
   facts,
   stats,
 }: {
   eyebrow: string;
   heading: string;
   crestAlt: string;
+  photo: { image: StaticImageData; alt: string };
   facts: { key: string; label: string; value: string }[];
   stats: { key: string; label: string; value: number }[];
 }) {
@@ -43,13 +45,26 @@ export function AboutIdentity({
             >
               {heading}
             </h2>
-            <div className="mt-10 flex size-28 items-center justify-center bg-beige-50 p-3 sm:size-32">
-              <Image
-                src={crest}
-                alt={crestAlt}
-                sizes="128px"
-                className="h-full w-full object-contain"
-              />
+            {/* The owner's photo, with the crest set over its corner. */}
+            <div className="relative mt-10 max-w-sm pb-10">
+              <div className="relative aspect-4/5 overflow-hidden bg-navy-800">
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 1024px) 384px, 90vw"
+                  placeholder="blur"
+                  className="object-cover"
+                />
+              </div>
+              <div className="absolute end-0 bottom-0 flex size-24 items-center justify-center border-4 border-navy-900 bg-beige-50 p-2.5 shadow-xl shadow-black/30 sm:size-28 sm:ltr:translate-x-6 sm:rtl:-translate-x-6 dark:border-navy-950">
+                <Image
+                  src={crest}
+                  alt={crestAlt}
+                  sizes="112px"
+                  className="h-full w-full object-contain"
+                />
+              </div>
             </div>
           </Reveal>
 
@@ -69,24 +84,24 @@ export function AboutIdentity({
                 </div>
               ))}
             </dl>
+
+            <dl className="mt-10 grid grid-cols-2 gap-px border border-beige-100/15 bg-beige-100/15 sm:grid-cols-3 lg:mt-14">
+              {stats.map((stat) => (
+                <div
+                  key={stat.key}
+                  className="flex flex-col bg-navy-900 p-5 last:col-span-2 sm:p-6 dark:bg-navy-950"
+                >
+                  <dt className="order-2 mt-2 text-sm text-beige-100/70">
+                    {stat.label}
+                  </dt>
+                  <dd className="font-serif text-4xl font-semibold tracking-tight text-beige-50 tabular-nums sm:text-5xl">
+                    <CountUp value={stat.value} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </Reveal>
         </div>
-
-        <dl className="mt-16 grid grid-cols-2 gap-px border border-beige-100/15 bg-beige-100/15 sm:grid-cols-3 lg:mt-20 lg:grid-cols-5">
-          {stats.map((stat) => (
-            <div
-              key={stat.key}
-              className="flex flex-col bg-navy-900 p-6 last:col-span-2 sm:last:col-span-1 dark:bg-navy-950"
-            >
-              <dt className="order-2 mt-2 text-sm text-beige-100/70">
-                {stat.label}
-              </dt>
-              <dd className="font-serif text-5xl font-semibold tracking-tight text-beige-50 tabular-nums">
-                <CountUp value={stat.value} />
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

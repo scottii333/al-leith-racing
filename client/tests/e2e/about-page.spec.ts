@@ -59,9 +59,11 @@ test("the introduction shows the Prix de l'Abbaye winner's enclosure photo", asy
   page,
 }) => {
   await expect(
-    page.getByRole("img", {
-      name: /Prix de l'Abbaye de Longchamp 2026 banner/,
-    }),
+    page
+      .getByRole("img", {
+        name: /Prix de l'Abbaye de Longchamp 2026 banner/,
+      })
+      .first(),
   ).toBeVisible();
 });
 
@@ -231,4 +233,29 @@ test("the new sections are in Arabic on the Arabic page", async ({ page }) => {
   await expect(
     section(page, "العمل مع الإسطبل").getByRole("link").first(),
   ).toHaveAttribute("href", "/ar/contact?topic=buying");
+});
+
+test("every new section has the owner's photos, not just text", async ({
+  page,
+}) => {
+  await expect(
+    section(page, "A Libyan-owned stable, racing under two names").getByRole(
+      "img",
+      { name: /trophy plates at the presentation at Abu Dhabi/ },
+    ),
+  ).toBeAttached();
+  const work = section(page, "What the stable does");
+  await expect(work.getByRole("img")).toHaveCount(4);
+  await expect(
+    work.getByRole("img", { name: /Antrim and jockey Sam James/ }),
+  ).toBeAttached();
+  await expect(
+    work.getByRole("img", { name: /banner with the Libyan emblem/ }),
+  ).toBeAttached();
+  await expect(section(page, "Milestones").getByRole("img")).toHaveCount(6);
+  await expect(
+    section(page, "Work with the stable").getByRole("img", {
+      name: /chestnut racehorse and its jockey galloping/,
+    }),
+  ).toBeAttached();
 });

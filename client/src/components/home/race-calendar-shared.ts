@@ -2,8 +2,7 @@
 export type {
   CalendarEntry,
   CalendarLabels,
-  ChipEntry,
-  RunKind,
+  CalendarRace,
   VenueKey,
 } from "@/lib/race-calendar";
 import type { VenueKey } from "@/lib/race-calendar";

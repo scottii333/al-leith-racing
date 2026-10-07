@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SiteLink } from "@/components/shared/SiteLink";
@@ -12,11 +13,13 @@ export function AboutEnquiries({
   heading,
   intro,
   note,
+  photo,
   topics,
 }: {
   heading: string;
   intro: string;
   note: string;
+  photo: { image: StaticImageData; alt: string };
   topics: { key: string; label: string; href: string }[];
 }) {
   return (
@@ -38,6 +41,16 @@ export function AboutEnquiries({
           <p className="mt-8 max-w-[52ch] border-s-2 border-accent/50 ps-4 text-sm text-pretty text-muted-foreground">
             {note}
           </p>
+          <div className="relative mt-10 aspect-4/3 overflow-hidden bg-navy-900/10">
+            <Image
+              src={photo.image}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 1024px) 420px, 92vw"
+              placeholder="blur"
+              className="object-cover"
+            />
+          </div>
         </Reveal>
 
         <Reveal delay={150}>
