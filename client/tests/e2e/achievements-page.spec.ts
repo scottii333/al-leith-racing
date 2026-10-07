@@ -261,3 +261,35 @@ test("Miss Yechance's York win shows the owner's own photo of the win", async ({
   await expect(photo).toBeAttached();
   expect(await photo.getAttribute("src")).toContain("miss-yechance-york");
 });
+
+test("Antrim's Meydan win shows the owner's own photo of the win", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-antrim").getByRole("img", {
+    name: "Antrim and jockey Sam James, in blue, racing at Meydan under the lights",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("antrim-meydan");
+});
+
+test("Miss Yechance's DP World Express Handicap win shows the owner's own photo", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-yechanceDubai").getByRole("img", {
+    name: /chestnut racehorse with a white blaze/,
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain(
+    "miss-yechance-dp-world-express",
+  );
+});
+
+test("Al Laith's Al Ain win shows the owner's own photo of the win", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-alLaithAlAin").getByRole("img", {
+    name: "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("al-laith-al-ain");
+});

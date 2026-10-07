@@ -58,6 +58,9 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | `grey-horse-blue-silks-portrait.jpg` | The same photo, portrait version | Not used yet |
 | `al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
 | `vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card |
+| `al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card |
+| `miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
+| `antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card |
 | `miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card |
 | `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card |
 | `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |

@@ -20,7 +20,10 @@ export type AchievementPhoto =
   | "thunderJebelAli"
   | "vercorsMeydan"
   | "alLaithAbuDhabi"
-  | "yechanceYork";
+  | "yechanceYork"
+  | "antrimMeydan"
+  | "yechanceDpWorld"
+  | "alLaithAlAin";
 
 export type AchievementRecord = {
   key: string;
@@ -98,7 +101,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: ["mehairbi"],
     bigAchievement: false,
-    photo: "racing",
+    photo: "alLaithAlAin",
     sources: ["https://emiratesracing.com/horses/2084930"],
   },
   {
@@ -108,7 +111,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: ["cintra", "olascoaga"],
     bigAchievement: false,
-    photo: "racing",
+    photo: "yechanceDpWorld",
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-09/meydan/897916/race-8-dp-world-express-handicap-turf",
       "https://www.khaleejtimes.com/sports/horse-racing/global-trainers-show-their-strength-in-dubai-racing-carnivals-explosive-start-to-the-new-year",
@@ -121,7 +124,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: ["burke"],
     bigAchievement: false,
-    photo: "racing",
+    photo: "antrimMeydan",
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-16/meydan/899033/azizi-milan-handicap-dirt",
       "https://emiratesracing.com/horses/h-76332",
