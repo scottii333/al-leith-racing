@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,11 +20,15 @@ export function LegalContents({
   items: { id: string; title: string }[];
 }) {
   const [active, setActive] = useState(items[0]?.id);
+  // After a click, keep the chosen entry highlighted while the page scrolls there
+  // (near the end of a page it may not reach the top of the screen).
+  const chosenUntil = useRef(0);
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (performance.now() < chosenUntil.current) return;
       const line = window.innerHeight * READING_LINE;
       let current = items[0]?.id;
       for (const item of items) {
@@ -69,7 +73,10 @@ export function LegalContents({
               <a
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
-                onClick={() => setActive(item.id)}
+                onClick={() => {
+                  chosenUntil.current = performance.now() + 1200;
+                  setActive(item.id);
+                }}
                 className={cn(
                   "flex gap-3 border-s-2 px-3 py-2.5 transition-[color,background-color,border-color] duration-300 ease-out",
                   isActive

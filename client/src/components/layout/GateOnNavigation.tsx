@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { usePathname } from "@/i18n/navigation";
 import { LIVE_ROUTES } from "@/lib/live-routes";
+import { scrollToTop } from "@/lib/scroll";
 import {
   closeGateThen,
   coverThenOpen,
@@ -19,7 +20,8 @@ import {
  * Covers menu and footer links, buttons and search results (every link to
  * another built page) and the browser's back button. A full page load plays
  * it too (see `StartingGateReveal`); jumping to a spot on the same page, a
- * "coming soon" link, a new tab and a language switch stay as they are.
+ * "coming soon" link, a new tab and a language switch stay as they are. A
+ * link to the page you are already on scrolls it back to the top instead.
  */
 export function GateOnNavigation() {
   const pathname = usePathname();
@@ -50,10 +52,21 @@ export function GateOnNavigation() {
         return;
       }
       const url = new URL(link.href, window.location.href);
-      if (
-        url.origin !== window.location.origin ||
-        url.pathname === window.location.pathname
-      ) {
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) {
+        // The page you are already on: go back to its top, like the logo does on
+        // the homepage. A link to a spot on the page ("#section") keeps its own behaviour.
+        if (url.hash === "" && url.search === window.location.search) {
+          event.preventDefault();
+          if (window.location.hash) {
+            history.replaceState(
+              null,
+              "",
+              window.location.pathname + window.location.search,
+            );
+          }
+          scrollToTop();
+        }
         return;
       }
       // Only links within this language to a page that is built.

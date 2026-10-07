@@ -52,6 +52,8 @@ A plain button that shows the site's "We're building this — check back soon." 
 
 The link used for the logo in the header and the footer. On any other page it takes you to the homepage as normal. When you're *already* on the homepage, a normal link click does nothing — so this one scrolls you back to the top instead (smoothly, or instantly if the visitor has reduce-motion turned on).
 
+**The same goes for every page, not just the homepage:** pressing a link to the page you are already on — its own menu item, its footer link, the logo on the homepage — glides back to the top of that page instead of doing nothing, and the opening animation does not play (the page hasn't changed). It works in the phone menu too (the menu closes first), and if the address ends in a "#section", that part is dropped. A link to a spot on the same page (like the contents list on the legal pages) still goes to that spot. The behaviour lives in `src/components/layout/GateOnNavigation.tsx`, using `src/lib/scroll.ts`.
+
 ## SiteLink
 
 **File:** `src/components/shared/SiteLink.tsx` (the list of finished pages is `src/lib/live-routes.ts`)

@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 
 import { Link, usePathname } from "@/i18n/navigation";
+import { scrollToTop } from "@/lib/scroll";
 
 /**
  * Link to the homepage. Already being on the homepage means a normal link
@@ -20,7 +21,7 @@ export function HomeLink(props: Omit<ComponentProps<typeof Link>, "href">) {
         props.onClick?.(event);
         if (pathname === "/" && !event.defaultPrevented) {
           event.preventDefault();
-          window.scrollTo({ top: 0 });
+          scrollToTop();
         }
       }}
     />
