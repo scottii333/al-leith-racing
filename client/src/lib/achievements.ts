@@ -18,7 +18,8 @@ export type AchievementPhoto =
   | "abbayePresentation"
   | "yechanceReturn"
   | "thunderJebelAli"
-  | "vercorsMeydan";
+  | "vercorsMeydan"
+  | "alLaithAbuDhabi";
 
 export type AchievementRecord = {
   key: string;
@@ -83,7 +84,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: ["mehairbi"],
     bigAchievement: true,
-    photo: "racing",
+    photo: "alLaithAbuDhabi",
     sources: [
       "https://www.prnewswire.com/news-releases/under-the-patronage-of-his-highness-sheikh-mansour-bin-zayed-al-nahyan-his-excellency-sheikh-khalifa-bin-tahnoon-bin-mohammed-al-nahyan-attends-the-grand-finale-of-the-33rd-uae-president-cup-for-arabian-purebred-horses-at-abu-dha-302645619.html",
       "https://emiratesracing.com/horses/2084930",

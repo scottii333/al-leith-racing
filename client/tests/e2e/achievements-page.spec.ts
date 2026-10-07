@@ -239,3 +239,13 @@ test("Vercors' Meydan win shows the owner's own photo of the win", async ({
   await expect(photo).toBeAttached();
   expect(await photo.getAttribute("src")).toContain("vercors-meydan");
 });
+
+test("Al Laith's Abu Dhabi win shows the owner's own photo of the presentation", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-alLaith").getByRole("img", {
+    name: "The jockey in blue silks and the winning team hold up trophy plates at the presentation at Abu Dhabi",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("al-laith-abu-dhabi");
+});
