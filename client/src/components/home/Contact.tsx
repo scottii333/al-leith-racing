@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import type { ComponentProps } from "react";
 
 import { ContactChannels } from "@/components/contact/ContactChannels";
 import { Reveal } from "@/components/shared/Reveal";
@@ -9,7 +10,8 @@ export function Contact({
   heading,
   intro,
   whatsapp,
-  instagram,
+  socials,
+  followHint,
   openInNewTab,
   reply,
   visit,
@@ -18,7 +20,8 @@ export function Contact({
   heading: string;
   intro: string;
   whatsapp: { label: string; hint: string };
-  instagram: { label: string; hint: string };
+  socials: ComponentProps<typeof ContactChannels>["socials"];
+  followHint: string;
   openInNewTab: string;
   reply: string;
   visit: {
@@ -45,7 +48,8 @@ export function Contact({
             <ContactChannels
               className="mt-8"
               whatsapp={whatsapp}
-              instagram={instagram}
+              socials={socials}
+              followHint={followHint}
               openInNewTab={openInNewTab}
             />
 

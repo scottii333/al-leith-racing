@@ -147,11 +147,11 @@ Headed "Latest news": the four latest race reports — one large, three smaller 
 
 ## 9. The contact section
 
-**Files:** `src/components/home/Contact.tsx`, `src/components/layout/WhatsAppButton.tsx` (the shared WhatsApp pop-up), `src/lib/contact.ts` (the phone number and Instagram address), copy under `contact` in `messages/en.json` and `ar.json`
+**Files:** `src/components/home/Contact.tsx`, `src/components/layout/WhatsAppButton.tsx` (the shared WhatsApp pop-up), `src/lib/contact.ts` (the phone number, the email address and the social profile addresses), copy under `contact` in `messages/en.json` and `ar.json`
 
 The last section of the homepage, headed "Talk to the stable". Two halves:
 
-- **Left — ways to reach us:** two framed cards. **WhatsApp** shows the number (+971 55 734 7459) and opens the same themed "Chat on WhatsApp?" pop-up as the floating green button (never a browser alert) — "Open WhatsApp" then opens the chat in a new tab. **Instagram** (@alleithracing) opens the stable's Instagram in a new tab. Under them, a small line says the stable usually replies within a day.
+- **Left — ways to reach us:** a framed **WhatsApp** card, and under it the three social profiles side by side — **Instagram** (@alleithracing), **TikTok** (@.al.laith.stables) and **Facebook** — each a small card that opens the profile in a new tab (stacked one per line on a phone). The **WhatsApp** card shows the number (+971 55 734 7459) and opens the same themed "Chat on WhatsApp?" pop-up as the floating green button (never a browser alert) — "Open WhatsApp" then opens the chat in a new tab. Under the cards, a small line says the stable usually replies within a day.
 - **Right — "Visit the stables":** a framed photo of the stables with a short invitation and a "Contact page" button that opens the real [Contact page](./contact-page.md).
 
 The message form lives on the Contact page, not here — see [contact-page.md](./contact-page.md).

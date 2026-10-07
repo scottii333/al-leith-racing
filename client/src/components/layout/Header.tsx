@@ -10,6 +10,8 @@ import { SiteHeaderShell } from "@/components/layout/SiteHeaderShell";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { HomeLink } from "@/components/layout/HomeLink";
 import type { Locale } from "@/i18n/routing";
+import { SocialIcon } from "@/components/shared/SocialIcons";
+import { SOCIAL_LINKS } from "@/lib/contact";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 
 export async function Header() {
@@ -68,6 +70,31 @@ export async function Header() {
               menu: t("header.menu"),
               closeMenu: t("header.closeMenu"),
             }}
+            socials={
+              <div>
+                <p className="font-mono text-[11px] tracking-[0.15em] text-accent uppercase">
+                  {t("footer.social.heading")}
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2.5">
+                  {SOCIAL_LINKS.map((social) => (
+                    <li key={social.key}>
+                      <a
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 border border-accent/40 px-3 text-sm font-medium text-foreground/80 transition-colors hover:border-accent hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <SocialIcon
+                          name={social.key}
+                          className="size-5 shrink-0"
+                        />
+                        {t(`footer.social.${social.key}`)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            }
             languageSwitcher={
               <LanguageSwitcherMobile
                 locale={locale}

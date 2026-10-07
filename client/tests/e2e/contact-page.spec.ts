@@ -286,3 +286,18 @@ test("the Visit the stables picture is the owner's own photo", async ({
   await expect(home).toBeAttached();
   expect(await home.getAttribute("src")).toContain("dirt-track-close-finish");
 });
+
+test("the side column also shows Instagram, TikTok and Facebook", async ({
+  page,
+}) => {
+  const side = page.getByRole("complementary");
+  for (const [name, href] of [
+    ["Instagram", "https://www.instagram.com/alleithracing/"],
+    ["TikTok", "https://www.tiktok.com/@.al.laith.stables"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=61575973918382"],
+  ]) {
+    await expect(
+      side.getByRole("link", { name: new RegExp(name) }),
+    ).toHaveAttribute("href", href);
+  }
+});

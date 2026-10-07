@@ -1,0 +1,215 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const PAGES = [
+  { path: "terms", title: "Terms & Conditions", sections: 10 },
+  { path: "privacy", title: "Privacy Policy", sections: 13 },
+  { path: "cookies", title: "Cookies Policy", sections: 7 },
+] as const;
+
+const body = (page: Page) => page.locator("main").innerText();
+
+for (const { path, title, sections } of PAGES) {
+  test.describe(`/en/${path}`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`/en/${path}`);
+    });
+
+    test("is a complete page: one heading, the date, an introduction and every section", async ({
+      page,
+    }) => {
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expect(
+        page.getByRole("heading", { level: 1, name: title }),
+      ).toBeVisible();
+      await expect(page.getByText("Last updated 7 October 2026")).toBeVisible();
+      const main = page.locator("main");
+      await expect(main.locator("section[id]")).toHaveCount(sections);
+      // Every section has a heading and real text under it.
+      const sectionTexts = await main
+        .locator("section[id]")
+        .evaluateAll((els) =>
+          els.map((el) => ({
+            hasHeading: Boolean(el.querySelector("h2")),
+            words: (el.textContent ?? "").split(/\s+/).length,
+          })),
+        );
+      for (const entry of sectionTexts) {
+        expect(entry.hasHeading).toBe(true);
+        expect(entry.words).toBeGreaterThan(8);
+      }
+    });
+
+    test("has no placeholder text and names the real contact address", async ({
+      page,
+    }) => {
+      const text = await body(page);
+      expect(text).not.toMatch(
+        /lorem|ipsum|TODO|TBD|\[insert|placeholder|coming soon/i,
+      );
+      expect(text).not.toMatch(/\[[^\]]*\]/);
+      expect(text).toContain("info@al-leithracing.com");
+    });
+
+    test("lists its sections, and each link jumps to its section", async ({
+      page,
+    }) => {
+      const links = page
+        .getByRole("navigation", { name: "On this page" })
+        .getByRole("link");
+      await expect(links).toHaveCount(sections);
+      await links.nth(sections - 1).click();
+      await expect(page).toHaveURL(new RegExp(`#.+$`));
+      const id = new URL(page.url()).hash.slice(1);
+      await expect(page.locator(`#${id}`)).toBeInViewport();
+    });
+
+    test("is opened by its footer link, and ends with the contact block", async ({
+      page,
+    }) => {
+      await page.goto("/en");
+      await page
+        .getByRole("contentinfo")
+        .getByRole("navigation", { name: "Legal" })
+        .getByRole("link", { name: title })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`/en/${path}$`));
+      await expect(
+        page.getByRole("heading", { level: 2, name: "Talk to the stable" }),
+      ).toBeAttached();
+    });
+
+    test("describes itself to search engines", async ({ page }) => {
+      await expect(page).toHaveTitle(new RegExp(title));
+      const graph = JSON.parse(
+        (await page
+          .locator('script[type="application/ld+json"]')
+          .first()
+          .textContent())!,
+      )["@graph"] as { "@type": string; dateModified?: string }[];
+      expect(graph.map((node) => node["@type"])).toEqual([
+        "WebPage",
+        "SportsOrganization",
+        "BreadcrumbList",
+      ]);
+      expect(graph[0].dateModified).toBe("2026-10-07");
+    });
+  });
+}
+
+test("the Privacy Policy says what this site really does", async ({ page }) => {
+  await page.goto("/en/privacy");
+  const text = await body(page);
+  // What the contact form collects.
+  for (const word of [
+    "full name",
+    "email address",
+    "mobile number",
+    "WhatsApp",
+    "message",
+  ]) {
+    expect(text).toContain(word);
+  }
+  // Who handles it, and that nothing is sold or tracked.
+  expect(text).toContain("Resend");
+  expect(text).toContain("We do not sell your personal information");
+  expect(text).toContain(
+    "We do not use analytics or advertising trackers on this site at present",
+  );
+  // The usual rights, and how to use them.
+  for (const right of ["a copy", "correct", "delete", "object", "complain"]) {
+    expect(text).toContain(right);
+  }
+});
+
+test("the Cookies Policy table matches what the site really stores", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/cookies");
+  const rows = page.getByRole("table").getByRole("row");
+  // Header row plus four items.
+  await expect(rows).toHaveCount(5);
+  const listed = await page
+    .getByRole("table")
+    .getByRole("rowheader")
+    .allInnerTexts();
+  expect(listed).toEqual([
+    "NEXT_LOCALE",
+    "theme",
+    "alr-cookie-consent",
+    "alr-gate-shown",
+  ]);
+
+  // Switching language (the browser prefers English) saves the language cookie.
+  await page.goto("/ar");
+  expect((await context.cookies()).map((cookie) => cookie.name)).toEqual([
+    "NEXT_LOCALE",
+  ]);
+
+  // Switching the theme saves the theme; together with the cookie answer and
+  // the opening animation, that is everything the site keeps.
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  expect((await context.cookies()).map((cookie) => cookie.name)).toEqual([
+    "NEXT_LOCALE",
+  ]);
+  const stored = await page.evaluate(() => ({
+    local: Object.keys(localStorage).sort(),
+    session: Object.keys(sessionStorage).sort(),
+  }));
+  expect(stored.local).toEqual(["alr-cookie-consent", "theme"]);
+  expect(stored.session).toEqual(["alr-gate-shown"]);
+});
+
+test("the Cookies Policy points to Cookie settings, which reopens the banner", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/cookies");
+  await expect(page.getByText(/Cookie settings/).first()).toBeVisible();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: "Cookie settings" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Cookies and your privacy" }),
+  ).toBeVisible();
+});
+
+test("the cookie banner's Cookie policy link opens the policy", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("button", { name: "Cookie settings" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Cookies and your privacy" })
+    .getByRole("link", { name: "Cookie policy" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/cookies$/);
+});
+
+for (const { path, heading, table } of [
+  { path: "terms", heading: "الشروط والأحكام", table: false },
+  { path: "privacy", heading: "سياسة الخصوصية", table: false },
+  { path: "cookies", heading: "سياسة ملفات تعريف الارتباط", table: true },
+]) {
+  test(`/ar/${path} works in Arabic, right to left`, async ({ page }) => {
+    await page.goto(`/ar/${path}`);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(
+      page.getByRole("heading", { level: 1, name: heading }),
+    ).toBeVisible();
+    await expect(page.getByText("آخر تحديث: 7 أكتوبر 2026")).toBeVisible();
+    expect(await body(page)).toContain("info@al-leithracing.com");
+    if (table) {
+      await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
+    }
+  });
+}

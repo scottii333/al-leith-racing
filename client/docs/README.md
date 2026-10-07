@@ -22,6 +22,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The Calendar page (previous events month by month, and upcoming races) | The Calendar page | [calendar-page.md](./calendar-page.md) |
 | Searching the site for a race report, a win, a trainer or a horse | The site search | [search.md](./search.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
+| The Terms, Privacy and Cookies pages | The legal pages | [legal-pages.md](./legal-pages.md) |
 | The Leith Jumping page (photographs, in the menu) | The Leith Jumping page | [leith-jumping-page.md](./leith-jumping-page.md) |
 | The list of Al Leith Racing's horses under each trainer (saved, not shown on the site yet) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
@@ -50,7 +51,6 @@ So this map stays honest about what exists today, not just what's planned:
 
 - The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
-- Every page except the homepage is an empty placeholder — including the Terms, Privacy, and Cookies pages, which still need real legal text written by whoever handles that side of the business
 - No booking functionality yet — a few buttons (like the race cards in the upcoming races) still just show a "coming soon" message
 
 ## All docs in this folder
@@ -72,6 +72,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [sitemap-and-robots.md](./sitemap-and-robots.md) — the page list for Google and what search engines may visit
 - [not-found-page.md](./not-found-page.md) — the custom 404 page
 - [cookie-banner.md](./cookie-banner.md) — the cookie banner and "Cookie settings"
+- [legal-pages.md](./legal-pages.md) — the Terms, Privacy and Cookies pages
 - [contact-page.md](./contact-page.md) — the Contact page: the form, its checks, and what still needs connecting
 - [testing.md](./testing.md) — how we check nothing broke before calling a change "done"
 - [config-files.md](./config-files.md) — behind-the-scenes settings files

@@ -18,10 +18,13 @@ export function MobileNav({
   links,
   labels,
   languageSwitcher,
+  socials,
 }: {
   links: { href: string; label: string }[];
   labels: { menu: string; closeMenu: string };
   languageSwitcher?: ReactNode;
+  /** The stable's social profiles, shown under the menu. */
+  socials?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -63,6 +66,9 @@ export function MobileNav({
               })}
             </ul>
           </nav>
+          {socials && (
+            <div className="mt-6 border-t border-accent/30 pt-4">{socials}</div>
+          )}
           {languageSwitcher && (
             <div className="mt-auto border-t border-accent/30 pt-4">
               {languageSwitcher}

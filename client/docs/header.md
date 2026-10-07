@@ -25,3 +25,7 @@ On a wide screen (desktop/laptop), you see the full menu row and the language bu
 ## Where the menu links come from
 
 The seven menu items (About, Team, Leith Jumping, Achievements, Calendar, News, Contact) are listed once inside `Header.tsx` and reused for both the desktop menu and the mobile slide-out panel, so there's only one place to add or rename a menu item.
+
+## Social profiles in the menu
+
+On a phone, the hamburger menu shows a "Follow us" row under the page links with Instagram, TikTok and Facebook (each opens in a new tab and is at least 44 px tall to tap), above the language switch.

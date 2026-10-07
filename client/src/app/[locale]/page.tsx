@@ -72,6 +72,7 @@ export default async function Home({
   const tMarquee = await getTranslations({ locale, namespace: "marquee" });
   const tSponsors = await getTranslations({ locale, namespace: "sponsors" });
   const tContact = await getTranslations({ locale, namespace: "contact" });
+  const tSocial = await getTranslations({ locale, namespace: "footer.social" });
   const tJumping = await getTranslations({ locale, namespace: "leithJumping" });
   const tNews = await getTranslations({ locale, namespace: "news" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
@@ -261,10 +262,12 @@ export default async function Home({
           label: tContact("whatsapp.label"),
           hint: tContact("whatsapp.hint"),
         }}
-        instagram={{
-          label: tContact("instagram.label"),
-          hint: tContact("instagram.hint"),
+        socials={{
+          instagram: tSocial("instagram"),
+          tiktok: tSocial("tiktok"),
+          facebook: tSocial("facebook"),
         }}
+        followHint={tContact("instagram.hint")}
         openInNewTab={tCalendar("labels.openInNewTab")}
         reply={tContact("reply")}
         visit={{

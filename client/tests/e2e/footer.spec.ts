@@ -68,9 +68,12 @@ test("shows legal links to the policy pages", async ({ page }) => {
     nav.getByRole("link", { name: "Cookies Policy" }),
   ).toHaveAttribute("href", "/en/cookies");
 
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await nav.getByRole("link", { name: "Privacy Policy" }).click();
-  await expect(page.getByText("We're building this").first()).toBeVisible();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Privacy Policy" }),
+  ).toBeVisible();
 });
 
 test("links out to the real Instagram profile in a new tab", async ({

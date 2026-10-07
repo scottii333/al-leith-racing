@@ -92,14 +92,13 @@ test("the homepage describes the stable with its real numbers, and states who it
 });
 
 for (const path of LEGAL) {
-  test(`${path} is kept out of search results until it has real text`, async ({
+  test(`${path} is a real page that search engines may list`, async ({
     page,
   }) => {
     await page.goto(`/en${path}`);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      /noindex/,
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    expect((await meta(page, "description"))!.length).toBeGreaterThan(80);
   });
 }
 

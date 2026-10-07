@@ -7,7 +7,7 @@
 
 ## What a visitor sees
 
-A framed form on the left (it stays in view on wide screens while you scroll) and, on the right: WhatsApp and Instagram cards, a short "What happens next" list (we read it → we reply within a day → we take it from there), and a framed photo inviting people to visit the stables. All input boxes have solid dark-navy borders; mistakes are shown underneath in bright red (deliberately not the burgundy brand red, so they're unmistakable). Once a valid number is typed, the form shows it back in full international format ("Check if the number is correct: +971 58 865 9313") so people can spot a typo.
+A framed form on the left (it stays in view on wide screens while you scroll) and, on the right: a WhatsApp card and the three social profiles (Instagram, TikTok and Facebook), the enquiry email address, a short "What happens next" list (we read it → we reply within a day → we take it from there), and a framed photo inviting people to visit the stables. All input boxes have solid dark-navy borders; mistakes are shown underneath in bright red (deliberately not the burgundy brand red, so they're unmistakable). Once a valid number is typed, the form shows it back in full international format ("Check if the number is correct: +971 58 865 9313") so people can spot a typo.
 
 The form asks for:
 
@@ -51,5 +51,5 @@ Still to do later: a confirmation email back to the visitor ("we received your m
 ## Notes for later
 
 - The country list, names and flags: the names come from the browser's built-in country names (so they appear in Arabic automatically). Flags are small image files in `public/flags/`. Phone checking uses the `libphonenumber-js` library.
-- The page also tells search engines it is a Contact page (structured data) for Al Leith Racing, with the WhatsApp number and Instagram, plus a breadcrumb trail.
+- The page also tells search engines it is a Contact page (structured data) for Al Leith Racing, with the WhatsApp number, the email address and the three social profiles, plus a breadcrumb trail.
 - The "Contact Us" menu link, the footer link, the search result and the homepage "Contact page" button all open this page. It's the first page listed in `src/lib/live-routes.ts`.

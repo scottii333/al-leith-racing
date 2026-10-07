@@ -86,3 +86,21 @@ test.describe("with reduced motion", () => {
     await expect(section(page).locator("[data-reveal]")).toHaveCount(0);
   });
 });
+
+test("shows the three social profiles, each opening in a new tab", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const socials = section(page).getByRole("list").nth(1).getByRole("link");
+  await expect(socials).toHaveCount(3);
+  for (const [name, href] of [
+    ["Instagram", "https://www.instagram.com/alleithracing/"],
+    ["TikTok", "https://www.tiktok.com/@.al.laith.stables"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=61575973918382"],
+  ]) {
+    const link = section(page).getByRole("link", { name: new RegExp(name) });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+  }
+});

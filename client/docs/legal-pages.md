@@ -1,0 +1,33 @@
+# Legal pages: Terms, Privacy and Cookies
+
+[← back to the guide](./README.md)
+
+**Addresses:** `/en/terms`, `/en/privacy`, `/en/cookies` (and `/ar/…`)
+**Files:** `src/components/legal/LegalDocument.tsx` (the layout every legal page shares), `src/components/legal/LegalPage.tsx` (builds a page from the words and adds the search-engine data), one small page file each in `src/app/[locale]/terms|privacy|cookies/`, the words in the translation files under `legalDocs`
+
+## What they are
+
+Three complete documents, linked from the footer's "Legal" column. They are written from what the site **really does** — nothing is borrowed from another site:
+
+- **Terms & Conditions** (10 sections) — who runs the site, how it may be used, that results are taken from official public results and nothing is betting, financial or investment advice, who owns the photographs and text, how enquiries work, links to other sites, availability, responsibility, changes, law and complaints.
+- **Privacy Policy** (13 sections) — what the contact form collects (full name, email, mobile number with its country, whether it is on WhatsApp, the concern, the message), what the host records automatically, what is kept on the visitor's device, that there is no analytics or advertising tracker, why the information may be used, who handles it (the team by email through Resend, and the hosting provider), where it is processed, how long it is kept, security, the visitor's rights and how to use them, children, other services, changes.
+- **Cookies Policy** (7 sections) — what cookies and similar storage are, a table of everything the site saves, optional cookies (none today), how to change the choice (the footer's "Cookie settings"), third parties, changes, contact.
+
+Each page has a title, the date it was last changed ("Last updated 7 October 2026"), an introduction, a list of its sections on the side (which stays in view on wide screens and jumps to each section), the numbered sections and the usual "Talk to the stable" block. In Arabic everything is written in Arabic and mirrored right to left.
+
+## The cookie table is checked against the site
+
+The table lists four things: `NEXT_LOCALE` (a cookie that remembers the language when it differs from the browser's), `theme` (light or dark), `alr-cookie-consent` (the answer to the cookie banner) and `alr-gate-shown` (the opening animation has played this visit). A test visits the site, changes the language and the theme, and checks that these are the only things saved. **If anything new is ever saved on the visitor's device, add it to the table (`legalDocs.cookies.table` in both languages) and to that test**, and give optional ones a switch in the cookie banner ([cookie-banner.md](./cookie-banner.md)).
+
+## Keep in mind
+
+- These are written to be accurate and complete for the site as it is, in plain language. They name no company registration, address or court, because none has been supplied; the law clause is general. **Have them reviewed by a lawyer** before launch, and add the owner's legal details if the lawyer asks for them.
+- If anything changes — a new analytics tool, a new way to collect data, a new service that receives messages — update the Privacy and Cookies policies **and the date** (`legalDocs.updated` in both languages, and `dateModified` in `LegalPage.tsx`).
+
+## For search engines
+
+They are real pages: listed in the sitemap, with their own title and description, and described as web pages with the date they were changed. See [seo-and-metadata.md](./seo-and-metadata.md).
+
+## Tests
+
+`tests/e2e/legal-pages.spec.ts` — see [testing.md](./testing.md).

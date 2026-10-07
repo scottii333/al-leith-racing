@@ -20,7 +20,7 @@ The answer is saved in the visitor's own browser (`localStorage`, under `alr-coo
 
 ## What it controls today
 
-**Nothing optional is running on the site yet** — there is no analytics or tracking. The banner and the saved choice are in place so that anything optional added later must first ask `hasConsent("analytics")` (in `src/lib/cookie-consent.ts`) and stay off unless the visitor said yes. The wording says exactly this, and the "Cookie policy" link goes to the Cookies page, which still needs its real text (until then it shows the coming-soon message).
+**Nothing optional is running on the site yet** — there is no analytics or tracking. The banner and the saved choice are in place so that anything optional added later must first ask `hasConsent("analytics")` (in `src/lib/cookie-consent.ts`) and stay off unless the visitor said yes. The wording says exactly this, and the "Cookie policy" link goes to the [Cookies Policy](./legal-pages.md), which lists exactly what the site saves.
 
 ## Accessibility
 

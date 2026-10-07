@@ -41,6 +41,7 @@ export default async function ContactPage({
     namespace: "contactPage.form",
   });
   const tWhatsapp = await getTranslations({ locale, namespace: "contact" });
+  const tFooter = await getTranslations({ locale, namespace: "footer" });
   const tCalendar = await getTranslations({ locale, namespace: "calendar" });
 
   const tNav = await getTranslations({ locale, namespace: "nav" });
@@ -179,10 +180,12 @@ export default async function ContactPage({
                   label: tWhatsapp("whatsapp.label"),
                   hint: tWhatsapp("whatsapp.hint"),
                 }}
-                instagram={{
-                  label: tWhatsapp("instagram.label"),
-                  hint: tWhatsapp("instagram.hint"),
+                socials={{
+                  instagram: tFooter("social.instagram"),
+                  tiktok: tFooter("social.tiktok"),
+                  facebook: tFooter("social.facebook"),
                 }}
+                followHint={tWhatsapp("instagram.hint")}
                 openInNewTab={tCalendar("labels.openInNewTab")}
               />
               <div className="mt-10">

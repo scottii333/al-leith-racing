@@ -1,14 +1,19 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
+import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 import { SITE_URL } from "@/lib/seo";
 
 /**
  * Every built page in both languages, each pointing at its translation.
- * The Terms, Privacy and Cookies pages are left out until they have real text.
+ * That includes the Terms, Privacy and Cookies pages.
  */
-const PAGES = ["", ...NAV_ROUTES.map((route) => `/${route}`)];
+const PAGES = [
+  "",
+  ...NAV_ROUTES.map((route) => `/${route}`),
+  ...LEGAL_ROUTES.map((route) => `/${route}`),
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (locale: string, path: string) =>

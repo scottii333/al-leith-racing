@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
-import { EmptySection } from "@/components/shared/EmptySection";
-import { localeAlternates } from "@/lib/seo";
+import { LegalPage, legalMetadata } from "@/components/legal/LegalPage";
 
 export async function generateMetadata({
   params,
@@ -10,15 +9,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "legal" });
-  return {
-    title: t("cookies"),
-    alternates: localeAlternates(locale, "/cookies"),
-    // Still empty: don't let search engines list it until it has real text.
-    robots: { index: false, follow: true },
-  };
+  return legalMetadata("cookies", locale);
 }
 
-export default function CookiesPage() {
-  return <EmptySection />;
+export default async function CookiesPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <LegalPage kind="cookies" locale={locale} />;
 }

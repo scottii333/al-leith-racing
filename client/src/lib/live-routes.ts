@@ -12,4 +12,7 @@ export const LIVE_ROUTES: readonly string[] = [
   "/news",
   "/leith-jumping",
   "/contact",
+  "/terms",
+  "/privacy",
+  "/cookies",
 ];

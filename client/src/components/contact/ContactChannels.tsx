@@ -4,108 +4,98 @@ import {
   WhatsAppDialog,
   WhatsAppGlyph,
 } from "@/components/layout/WhatsAppButton";
-import {
-  INSTAGRAM_HANDLE,
-  INSTAGRAM_URL,
-  WHATSAPP_DISPLAY,
-} from "@/lib/contact";
+import { SocialIcon } from "@/components/shared/SocialIcons";
+import { SOCIAL_LINKS, WHATSAPP_DISPLAY } from "@/lib/contact";
 import { cn } from "@/lib/utils";
-
-function InstagramGlyph(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
-    </svg>
-  );
-}
 
 const CHANNEL =
   "group flex w-full cursor-pointer items-center gap-4 border border-accent/40 bg-beige-100/50 p-4 text-start transition-colors duration-500 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent keep-light dark:bg-beige-100";
 
-/** The WhatsApp and Instagram cards, shared by the homepage and the Contact page. */
+/**
+ * WhatsApp, then the stable's three social profiles (Instagram, TikTok and
+ * Facebook), shared by the homepage and the Contact page.
+ */
 export function ContactChannels({
   whatsapp,
-  instagram,
+  socials,
+  followHint,
   openInNewTab,
   className,
 }: {
   whatsapp: { label: string; hint: string };
-  instagram: { label: string; hint: string };
+  /** The name of each profile, by key. */
+  socials: Record<(typeof SOCIAL_LINKS)[number]["key"], string>;
+  /** One line under the three profiles. */
+  followHint: string;
   openInNewTab: string;
   className?: string;
 }) {
   return (
-    <ul className={cn("flex flex-col gap-4", className)}>
-      <li>
-        <WhatsAppDialog triggerProps={{ className: CHANNEL }}>
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
-            <WhatsAppGlyph className="size-6" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-serif text-xl font-semibold text-foreground">
-              {whatsapp.label}
+    <div className={cn("flex flex-col gap-4", className)}>
+      <ul>
+        <li>
+          <WhatsAppDialog triggerProps={{ className: CHANNEL }}>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
+              <WhatsAppGlyph className="size-6" />
             </span>
-            <span
-              dir="ltr"
-              className="block font-mono text-sm text-muted-foreground rtl:text-end"
-            >
-              {WHATSAPP_DISPLAY}
+            <span className="min-w-0 flex-1">
+              <span className="block font-serif text-xl font-semibold text-foreground">
+                {whatsapp.label}
+              </span>
+              <span
+                dir="ltr"
+                className="block font-mono text-sm text-muted-foreground rtl:text-end"
+              >
+                {WHATSAPP_DISPLAY}
+              </span>
+              <span className="mt-1 block text-sm text-muted-foreground">
+                {whatsapp.hint}
+              </span>
             </span>
-            <span className="mt-1 block text-sm text-muted-foreground">
-              {whatsapp.hint}
-            </span>
-          </span>
-          <ArrowUpRightIcon
-            className="size-5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
-            aria-hidden="true"
-          />
-        </WhatsAppDialog>
-      </li>
-      <li>
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={CHANNEL}
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-12 shrink-0 items-center justify-center rounded-full bg-linear-to-tr from-[#fd5949] to-[#d6249f] text-white"
-          >
-            <InstagramGlyph className="size-6" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-serif text-xl font-semibold text-foreground">
-              {instagram.label}
-            </span>
-            <span
-              dir="ltr"
-              className="block font-mono text-sm text-muted-foreground rtl:text-end"
-            >
-              {INSTAGRAM_HANDLE}
-            </span>
-            <span className="mt-1 block text-sm text-muted-foreground">
-              {instagram.hint}
-            </span>
-          </span>
-          <ArrowUpRightIcon
-            className="size-5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
-            aria-hidden="true"
-          />
-          <span className="sr-only">{openInNewTab}</span>
-        </a>
-      </li>
-    </ul>
+            <ArrowUpRightIcon
+              className="size-5 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+          </WhatsAppDialog>
+        </li>
+      </ul>
+
+      <div>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {SOCIAL_LINKS.map((social) => (
+            <li key={social.key}>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex h-full cursor-pointer items-center gap-4 border border-accent/40 bg-beige-100/50 p-4 text-start transition-colors duration-500 hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent keep-light sm:flex-col sm:items-start sm:gap-3 dark:bg-beige-100"
+              >
+                <SocialIcon name={social.key} className="size-10 shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-serif text-lg font-semibold text-foreground">
+                    {socials[social.key]}
+                  </span>
+                  {social.handle && (
+                    <span
+                      dir="ltr"
+                      className="block font-mono text-xs text-muted-foreground rtl:text-end"
+                    >
+                      {/* May break after a dot, never in the middle of a word. */}
+                      {social.handle.replaceAll(".", ".\u200b")}
+                    </span>
+                  )}
+                </span>
+                <ArrowUpRightIcon
+                  className="absolute end-3 top-3 size-4 shrink-0 text-accent transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{openInNewTab}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-muted-foreground">{followHint}</p>
+      </div>
+    </div>
   );
 }

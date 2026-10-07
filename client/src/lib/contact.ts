@@ -8,3 +8,10 @@ export const TIKTOK_URL = "https://www.tiktok.com/@.al.laith.stables";
 export const TIKTOK_HANDLE = "@.al.laith.stables";
 export const FACEBOOK_URL =
   "https://www.facebook.com/profile.php?id=61575973918382";
+
+/** The stable's social profiles, in the order they are shown everywhere. */
+export const SOCIAL_LINKS = [
+  { key: "instagram", href: INSTAGRAM_URL, handle: INSTAGRAM_HANDLE },
+  { key: "tiktok", href: TIKTOK_URL, handle: TIKTOK_HANDLE },
+  { key: "facebook", href: FACEBOOK_URL, handle: undefined },
+] as const;

@@ -9,9 +9,9 @@
 - **`/sitemap.xml`** is the list of every page on the site, for Google and other search engines. It is made automatically from the menu's pages, in both languages, and each entry also points to the page's translation, so Google serves the right language. When a page is added to the menu it appears here by itself.
 - **`/robots.txt`** tells search engines what they may visit: the whole site, except the behind-the-scenes search data (`/api/`). It also points them to the sitemap.
 
-## Left out on purpose
+## Included
 
-The Terms, Privacy and Cookies pages are not in the sitemap until they have real text.
+Every page in the menu, and the Terms, Privacy and Cookies pages, in both languages.
 
 ## One thing to set when going live
 

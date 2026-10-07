@@ -21,6 +21,10 @@ The footer is intentionally dark-colored (navy background, light text) regardles
 
 The footer background is dark navy, but the logo itself is the same full-color crest used everywhere else on the site (`public/leith-logo.png` — red, black, and green). Placed directly on dark navy, a busy multi-color crest can look a little harsh, so it sits on a small "old money white" plate (the same warm off-white used for the page background — see [design-system.md](./design-system.md)) — like a badge. The logo's own colors are untouched; only the small square behind it is white.
 
+## The legal links
+
+"Terms & Conditions", "Privacy Policy" and "Cookies Policy" open the real pages described in [legal-pages.md](./legal-pages.md); "Cookie settings" reopens the cookie banner.
+
 ## The social links (Instagram, TikTok, Facebook)
 
 Links out to the stable's real Instagram profile (`instagram.com/alleithracing`), opening in a new tab. Shows both the icon and the word "Instagram" next to it, styled the same way as the Quick Links and Legal links so it reads as part of the same list rather than a mystery icon on its own. The icon is drawn to match Instagram's actual brand colors (the yellow-to-pink-to-purple gradient), not a plain single-color icon — it's built directly in code (a small SVG), not an image file, so it stays sharp at any size.

@@ -50,3 +50,21 @@ test("picking the other language in the mobile menu navigates and keeps the page
   await page.waitForURL(/\/ar\/team$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });
+
+test("the menu shows the three social profiles", async ({ page }) => {
+  await page.goto("/en");
+  await page.getByRole("button", { name: "Menu" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByText("Follow us")).toBeVisible();
+  for (const [name, href] of [
+    ["Instagram", "https://www.instagram.com/alleithracing/"],
+    ["TikTok", "https://www.tiktok.com/@.al.laith.stables"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=61575973918382"],
+  ]) {
+    const link = sheet.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});

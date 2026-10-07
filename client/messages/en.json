@@ -427,6 +427,7 @@
     "quickLinks": "Quick Links",
     "legalHeading": "Legal",
     "social": {
+      "heading": "Follow us",
       "instagram": "Instagram",
       "tiktok": "TikTok",
       "facebook": "Facebook"
@@ -695,5 +696,308 @@
     "on": "On",
     "off": "Off",
     "settings": "Cookie settings"
+  },
+  "legalDocs": {
+    "updated": "Last updated 7 October 2026",
+    "onThisPage": "On this page",
+    "questions": "Questions about this page?",
+    "questionsText": "Write to us and we will answer.",
+    "terms": {
+      "metaTitle": "Terms & Conditions",
+      "metaDescription": "The terms for using the Al Leith Racing website: what the site shows, how its content may be used, how enquiries work, and where our responsibility ends.",
+      "heading": "Terms & Conditions",
+      "intro": "These terms explain how you may use the Al Leith Racing website. By using the site you agree to them. If you do not agree, please do not use it.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who we are",
+          "paragraphs": [
+            "This website is run by Al Leith Racing, a Libyan-owned racing stable. Its horses race as Al Leith Racing in the United Arab Emirates and as Al Leith Racing Club in Europe.",
+            "You can reach us at info@al-leithracing.com."
+          ]
+        },
+        {
+          "id": "using",
+          "title": "Using the website",
+          "paragraphs": [
+            "You may use the site for your own information and to contact us. You agree not to:"
+          ],
+          "items": [
+            "copy, scrape or republish the site's content at scale without our permission;",
+            "interfere with how the site works or try to break its security;",
+            "send us unlawful, abusive or misleading messages;",
+            "use the site to harass anyone or to pretend to be someone else."
+          ]
+        },
+        {
+          "id": "content",
+          "title": "What the site shows",
+          "paragraphs": [
+            "The site presents the stable's horses, trainers, wins, race days, race reports and photographs. Race results are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and the site may contain mistakes or be out of date.",
+            "Nothing on the site is betting advice, financial advice, or an offer to sell, or an invitation to invest in, any horse or business. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing."
+          ]
+        },
+        {
+          "id": "ip",
+          "title": "Our content and your use of it",
+          "paragraphs": [
+            "The text, photographs, logos, design and other material on this site belong to Al Leith Racing or are used with the permission of their owners. The Al Leith Racing name and crest are ours.",
+            "You may view the site and share its pages by link. For any other use, including republishing photographs or text, please ask us first at info@al-leithracing.com."
+          ]
+        },
+        {
+          "id": "enquiries",
+          "title": "Enquiries",
+          "paragraphs": [
+            "When you send a message through the contact form, we use it to reply to you, as explained in our Privacy Policy. Sending a message does not create an agreement between you and us. We usually reply within a day but cannot promise a response time."
+          ]
+        },
+        {
+          "id": "links",
+          "title": "Links to other sites",
+          "paragraphs": [
+            "The site links to other websites and services, such as WhatsApp, Instagram, TikTok, Facebook and racing results websites. We do not control them and are not responsible for their content or how they handle personal information. Please use them under their own terms."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Availability",
+          "paragraphs": [
+            "We try to keep the site available, but we do not promise that it will always work or be free of errors. We may change, suspend or remove any part of the site at any time."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Our responsibility",
+          "paragraphs": [
+            "Nothing in these terms limits any responsibility that the law does not allow us to limit. Otherwise the site is provided as it is, and as far as the law allows, Al Leith Racing is not responsible for any loss that comes from relying on the information on the site or from being unable to use it."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to these terms",
+          "paragraphs": [
+            "We may update these terms. The date at the top of this page shows when they were last changed. If you keep using the site after a change, you accept the new version."
+          ]
+        },
+        {
+          "id": "law",
+          "title": "Law and complaints",
+          "paragraphs": [
+            "These terms are governed by the law that applies to the Al Leith Racing business in the place where it operates, and any dispute will be handled by the courts with authority under that law.",
+            "If you have a complaint, please write to us first at info@al-leithracing.com so that we can try to put it right."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "metaTitle": "Privacy Policy",
+      "metaDescription": "How Al Leith Racing handles personal information from this website: what we collect through the contact form, why, who handles it, how long we keep it, and your rights.",
+      "heading": "Privacy Policy",
+      "intro": "This policy explains what personal information Al Leith Racing collects through this website, why we collect it, who handles it, and the choices you have.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who is responsible",
+          "paragraphs": [
+            "Al Leith Racing is responsible for the personal information described in this policy. You can contact us at info@al-leithracing.com."
+          ]
+        },
+        {
+          "id": "collect",
+          "title": "What we collect",
+          "paragraphs": [
+            "Information you give us. If you use the contact form, we receive your full name, email address, mobile number (with its country), whether the number is on WhatsApp, the concern you choose and your message. If you write to us by email, WhatsApp or social media, we receive what you send and the account details that service shows us.",
+            "Information collected automatically. Like most websites, our hosting provider records technical details of each visit, such as the IP address, browser type, pages requested and the time, in server logs used to keep the site working and secure.",
+            "Information stored on your device. We remember your light or dark theme, your language and your answer to the cookie banner (see our Cookies Policy).",
+            "We do not use analytics or advertising trackers on this site at present, and we never ask for payment details."
+          ]
+        },
+        {
+          "id": "use",
+          "title": "How we use it",
+          "paragraphs": [
+            "We use personal information to:"
+          ],
+          "items": [
+            "read and reply to your enquiry;",
+            "arrange a visit or a call, or discuss buying, training, a partnership or media requests with you;",
+            "keep the site secure and prevent abuse, for example by limiting how many messages one visitor can send;",
+            "remember your settings on the site;",
+            "meet our legal obligations."
+          ]
+        },
+        {
+          "id": "grounds",
+          "title": "Why we may use it",
+          "paragraphs": [
+            "Where privacy law requires a legal reason, we rely on: taking steps you ask for before any agreement is made; our legitimate interest in running the site and answering enquiries securely and sensibly; your consent, for any optional cookies; and our legal obligations."
+          ]
+        },
+        {
+          "id": "sharing",
+          "title": "Who we share it with",
+          "paragraphs": [
+            "We do not sell your personal information.",
+            "Your message reaches us by email through Resend, an email delivery service, and is read by our team. Our hosting provider processes the technical data of visits. Both act on our behalf for those purposes only.",
+            "We may disclose information if the law requires it, or to protect people, our rights or the security of the site."
+          ]
+        },
+        {
+          "id": "transfers",
+          "title": "Where it is processed",
+          "paragraphs": [
+            "Our service providers may process information in countries other than yours, including countries with different data protection rules. Where the law requires, we make sure suitable safeguards are in place."
+          ]
+        },
+        {
+          "id": "keeping",
+          "title": "How long we keep it",
+          "paragraphs": [
+            "We keep an enquiry for as long as we need it to deal with it, and for a reasonable time afterwards in case you follow up. Then we delete it. Server logs are kept by the hosting provider for a short period under its own routines. Settings stored in your browser stay there until you clear them."
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Keeping it safe",
+          "paragraphs": [
+            "We use reasonable measures to protect personal information: an encrypted connection to the site, checking and limiting what the contact form accepts, and keeping our email service key on the server, never in your browser. No method of sending or storing information is completely secure."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Your rights",
+          "paragraphs": [
+            "Depending on where you live, you may have the right to:"
+          ],
+          "items": [
+            "ask for a copy of the personal information we hold about you;",
+            "ask us to correct it, or to delete it;",
+            "object to, or ask us to restrict, how we use it;",
+            "withdraw a consent you gave (for cookies, use Cookie settings in the footer);",
+            "complain to your local data protection authority."
+          ]
+        },
+        {
+          "id": "rights-how",
+          "title": "Using your rights",
+          "paragraphs": [
+            "To use any of these rights, write to us at info@al-leithracing.com. We may ask you to confirm who you are before we act on a request."
+          ]
+        },
+        {
+          "id": "children",
+          "title": "Children",
+          "paragraphs": [
+            "The site is not aimed at children and we do not knowingly collect their personal information. If you think a child has sent us information, contact us and we will delete it."
+          ]
+        },
+        {
+          "id": "other-sites",
+          "title": "Other services",
+          "paragraphs": [
+            "WhatsApp, Instagram, TikTok, Facebook and the racing results websites we link to have their own privacy policies. We are not responsible for them."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to this policy",
+          "paragraphs": [
+            "We may update this policy. The date at the top of this page shows when it was last changed."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "metaTitle": "Cookies Policy",
+      "metaDescription": "Which cookies and browser storage the Al Leith Racing website uses, what each one is for, how long it lasts, and how to change your choice at any time.",
+      "heading": "Cookies Policy",
+      "intro": "This policy explains which cookies and similar browser storage the Al Leith Racing website uses, what each is for, and how you can change your choice.",
+      "sections": [
+        {
+          "id": "what",
+          "title": "What cookies are",
+          "paragraphs": [
+            "Cookies are small text files that a website saves in your browser. Websites also use similar storage built into the browser, such as local storage (which stays until you clear it) and session storage (which is cleared when you close the tab). In this policy we call all of these \"cookies\"."
+          ]
+        },
+        {
+          "id": "use",
+          "title": "What this site uses",
+          "paragraphs": [
+            "The table below lists everything the site saves on your device. All of it is essential or helps the site remember your choices; none of it tracks you across other websites."
+          ]
+        },
+        {
+          "id": "optional",
+          "title": "Optional cookies",
+          "paragraphs": [
+            "We do not currently use analytics, advertising or tracking cookies. If we add any in future, they will stay switched off until you allow them in the cookie banner."
+          ]
+        },
+        {
+          "id": "choices",
+          "title": "Your choices",
+          "paragraphs": [
+            "When you first visit, the cookie banner asks you to accept all cookies, keep essential only, or customise. You can change your answer at any time with \"Cookie settings\" in the footer of every page.",
+            "You can also delete or block cookies in your browser settings. If you block the essential ones, the site still works, but it may forget your language or theme."
+          ]
+        },
+        {
+          "id": "third",
+          "title": "Third parties",
+          "paragraphs": [
+            "This site does not load advertising or social media scripts, and its fonts are served from the site itself. The links to WhatsApp, Instagram, TikTok and Facebook simply open those services, which may set their own cookies under their own policies."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to this policy",
+          "paragraphs": [
+            "We may update this policy. The date at the top of this page shows when it was last changed."
+          ]
+        },
+        {
+          "id": "contact",
+          "title": "Contact",
+          "paragraphs": [
+            "If you have a question about cookies, write to us at info@al-leithracing.com."
+          ]
+        }
+      ],
+      "table": {
+        "heading": "Cookies and storage used by this site",
+        "name": "Name",
+        "type": "Type",
+        "purpose": "What it is for",
+        "duration": "How long it lasts",
+        "rows": [
+          {
+            "name": "NEXT_LOCALE",
+            "type": "Cookie",
+            "purpose": "When the page's language is not your browser's language (for example after you switch to Arabic), remembers your choice so the site opens in it next time.",
+            "duration": "Until you close the browser"
+          },
+          {
+            "name": "theme",
+            "type": "Local storage",
+            "purpose": "Remembers whether you chose the light or the dark look.",
+            "duration": "Until you clear it"
+          },
+          {
+            "name": "alr-cookie-consent",
+            "type": "Local storage",
+            "purpose": "Remembers your answer to the cookie banner, so we do not ask again.",
+            "duration": "Until you clear it or change it"
+          },
+          {
+            "name": "alr-gate-shown",
+            "type": "Session storage",
+            "purpose": "Remembers that the opening animation has already played during this visit.",
+            "duration": "Until you close the tab"
+          }
+        ]
+      }
+    }
   }
 }

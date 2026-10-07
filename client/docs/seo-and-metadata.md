@@ -26,12 +26,12 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 | Calendar | Every race day as a race, plus the trail |
 | News | Every report as a **news article** (headline, text, date published, picture, the stable as author and publisher, and the race it is about) |
 | Contact | A Contact page for the organization with its WhatsApp number, plus the trail |
+| Terms, Privacy, Cookies | A web page with the date it was last changed, published by the organization, plus the trail |
 
 The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry.
 
 ## Kept out of search on purpose
 
-- The **Terms, Privacy and Cookies** pages are still empty, so they carry a "don't list this" instruction and are not in the sitemap. **Remove it** (in each page's `generateMetadata`) when the real text is written.
 - The **404 page** is also never listed ([not-found-page.md](./not-found-page.md)).
 - `robots.txt` hides the behind-the-scenes search data, and the sitemap lists every real page ([sitemap-and-robots.md](./sitemap-and-robots.md)).
 
