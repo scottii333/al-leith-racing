@@ -1,0 +1,131 @@
+import { INQUIRY_EMAIL } from "@/lib/contact";
+import { contactSchema, toFieldErrors } from "@/lib/contact-schema";
+
+/**
+ * Receives the Contact form and emails it to the stable through Resend.
+ *
+ * Checked again here on the server — the browser's checks are only for the
+ * visitor's convenience. Settings (see docs/contact-page.md):
+ * - RESEND_API_KEY      the Resend key (never sent to the browser)
+ * - CONTACT_FROM_EMAIL  optional; default `Al Leith Racing <info@al-leithracing.com>`
+ *                       (the domain must be verified in Resend)
+ * - CONTACT_TO_EMAIL    optional; default info@al-leithracing.com
+ * - CONTACT_DRY_RUN=1   accept and log instead of sending, with no flood limit (tests and local work)
+ */
+export const dynamic = "force-dynamic";
+
+const CONCERN_LABELS: Record<string, string> = {
+  buying: "Buying or investing in a horse",
+  training: "Training and horse care",
+  visit: "Visiting the stables",
+  partnership: "Partnership or sponsorship",
+  media: "Media and press",
+  other: "Something else",
+};
+
+// A small guard against floods: a few messages per visitor every ten minutes.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const recent = new Map<string, number[]>();
+
+function tooMany(ip: string) {
+  const now = Date.now();
+  const hits = (recent.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
+  hits.push(now);
+  recent.set(ip, hits);
+  if (recent.size > 5000) recent.clear();
+  return hits.length > MAX_PER_WINDOW;
+}
+
+/** One line only, so a visitor can't slip extra email headers into the subject. */
+const oneLine = (text: string) => text.replace(/[\r\n]+/g, " ").trim();
+
+const json = (body: Record<string, unknown>, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function POST(request: Request) {
+  if (Number(request.headers.get("content-length") ?? 0) > 20_000) {
+    return json({ ok: false, error: "too_large" }, 413);
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: "bad_request" }, 400);
+  }
+  const input = (body ?? {}) as Record<string, unknown>;
+
+  // A hidden field only automated senders fill in: pretend it worked, send nothing.
+  if (typeof input.website === "string" && input.website.trim() !== "") {
+    return json({ ok: true });
+  }
+
+  const parsed = contactSchema.safeParse(input);
+  if (!parsed.success) {
+    return json(
+      { ok: false, error: "invalid", fields: toFieldErrors(parsed.error) },
+      400,
+    );
+  }
+
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  // (Skipped in dry-run mode, where every test arrives from the same address.)
+  if (process.env.CONTACT_DRY_RUN !== "1" && tooMany(ip))
+    return json({ ok: false, error: "rate_limited" }, 429);
+
+  const data = parsed.data;
+  const concern = CONCERN_LABELS[data.concern] ?? data.concern;
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    if (process.env.CONTACT_DRY_RUN === "1") {
+      console.info(
+        `[contact] dry run: ${concern} from ${oneLine(data.fullName)}`,
+      );
+      return json({ ok: true });
+    }
+    console.error(
+      "[contact] RESEND_API_KEY is not set: the message was not sent",
+    );
+    return json({ ok: false, error: "not_configured" }, 503);
+  }
+
+  const text = [
+    `New enquiry from the website`,
+    ``,
+    `Concern: ${concern}`,
+    `Name: ${oneLine(data.fullName)}`,
+    `Email: ${data.email}`,
+    `Mobile: ${data.e164 || data.phone}`,
+    `On WhatsApp: ${data.whatsapp ? "Yes" : "No"}`,
+    ``,
+    `Message:`,
+    data.message,
+  ].join("\n");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from:
+        process.env.CONTACT_FROM_EMAIL ?? `Al Leith Racing <${INQUIRY_EMAIL}>`,
+      to: [process.env.CONTACT_TO_EMAIL ?? INQUIRY_EMAIL],
+      reply_to: data.email,
+      subject: `Website enquiry: ${concern} (${oneLine(data.fullName)})`,
+      text,
+    }),
+  }).catch(() => null);
+
+  if (!response?.ok) {
+    console.error(
+      `[contact] Resend refused the message (${response?.status ?? "no response"})`,
+    );
+    return json({ ok: false, error: "send_failed" }, 502);
+  }
+  return json({ ok: true });
+}

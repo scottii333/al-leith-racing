@@ -1,6 +1,11 @@
 import { getTranslations } from "next-intl/server";
 
-import { INSTAGRAM_URL } from "./contact";
+import {
+  FACEBOOK_URL,
+  INQUIRY_EMAIL,
+  INSTAGRAM_URL,
+  TIKTOK_URL,
+} from "./contact";
 import { SITE_URL } from "./seo";
 import { STABLE_STATS } from "./stable-stats";
 
@@ -27,7 +32,8 @@ export function organizationNode(locale: string, description: string) {
     logo: absoluteUrl("/leith-logo.png"),
     image: absoluteUrl("/leith-logo.png"),
     description,
-    sameAs: [INSTAGRAM_URL],
+    email: INQUIRY_EMAIL,
+    sameAs: [INSTAGRAM_URL, TIKTOK_URL, FACEBOOK_URL],
   };
 }
 

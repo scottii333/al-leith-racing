@@ -61,6 +61,9 @@ export type ContactFormLabels = {
   successTitle: string;
   successText: string;
   another: string;
+  sending: string;
+  /** Already includes the email address to write to instead. */
+  sendError: string;
 };
 
 const FIELD =
@@ -76,7 +79,7 @@ const INITIAL = {
   message: "",
 };
 
-type Status = "idle" | "sent";
+type Status = "idle" | "sending" | "sent" | "failed";
 
 function PhoneCheck({
   phone,
@@ -124,6 +127,8 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   const [values, setValues] = useState(INITIAL);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>("idle");
+  // A box real visitors never see; automated senders fill it in and are ignored.
+  const [trap, setTrap] = useState("");
   const thanksRef = useRef<HTMLDivElement>(null);
 
   // After sending, glide all the way up to the top of the Contact Us page, so
@@ -154,10 +159,11 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
     return code ? labels.errors[code] : undefined;
   };
 
-  // Front end only for now: a form that passes every check is accepted.
-  // Sending it on to the stable (email) comes later.
-  function onSubmit(event: React.FormEvent) {
+  // Checked here for the visitor's convenience, then sent to /api/contact,
+  // which checks again and emails the stable.
+  async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (status === "sending") return;
     const parsed = contactSchema.safeParse(values);
     if (!parsed.success) {
       const next = toFieldErrors(parsed.error);
@@ -165,8 +171,27 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
       document.getElementById(`${id}-${Object.keys(next)[0]}`)?.focus();
       return;
     }
-    setStatus("sent");
-    void celebrate();
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, website: trap }),
+      });
+      if (response.ok) {
+        setStatus("sent");
+        void celebrate();
+        return;
+      }
+      // The server found a mistake the browser didn't: show it on the field.
+      const failure = await response.json().catch(() => null);
+      if (response.status === 400 && failure?.fields) {
+        setErrors(failure.fields as FieldErrors);
+        setStatus("idle");
+        return;
+      }
+    } catch {}
+    setStatus("failed");
   }
 
   if (status === "sent") {
@@ -233,6 +258,19 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3.5">
+      <div
+        aria-hidden="true"
+        className="absolute -start-[9999px] size-px overflow-hidden"
+      >
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
+        />
+      </div>
       <p className="font-mono text-xs tracking-wide text-muted-foreground">
         {labels.required}
       </p>
@@ -422,12 +460,23 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
         {message("message")}
       </div>
 
+      {status === "failed" && (
+        <p
+          role="alert"
+          className="border border-destructive/50 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {labels.sendError}
+        </p>
+      )}
+
       <div className="mt-1 flex justify-end">
         <button
           type="submit"
-          className="group inline-flex h-11 cursor-pointer items-center gap-4 bg-primary ps-6 pe-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          disabled={status === "sending"}
+          aria-busy={status === "sending"}
+          className="group inline-flex h-11 cursor-pointer items-center gap-4 bg-primary ps-6 pe-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-progress disabled:opacity-70"
         >
-          {labels.submit}
+          {status === "sending" ? labels.sending : labels.submit}
           <span className="flex size-8 items-center justify-center bg-primary-foreground text-primary transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
             <ArrowRightIcon
               className="size-4 rtl:-scale-x-100"

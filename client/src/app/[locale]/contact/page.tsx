@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { ContactChannels } from "@/components/contact/ContactChannels";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { WHATSAPP_DISPLAY } from "@/lib/contact";
+import { INQUIRY_EMAIL, WHATSAPP_DISPLAY } from "@/lib/contact";
 import { CONCERNS } from "@/lib/contact-schema";
 import { localeAlternates } from "@/lib/seo";
 import {
@@ -57,7 +57,7 @@ export default async function ContactPage({
         inLanguage: locale,
         mainEntity: { "@id": organizationId(locale) },
       },
-      { ...organization, telephone: WHATSAPP_DISPLAY },
+      { ...organization, telephone: WHATSAPP_DISPLAY, email: INQUIRY_EMAIL },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -145,6 +145,8 @@ export default async function ContactPage({
                   successTitle: tForm("successTitle"),
                   successText: tForm("successText"),
                   another: tForm("another"),
+                  sending: tForm("sending"),
+                  sendError: tForm("sendError", { email: INQUIRY_EMAIL }),
                 }}
               />
             </section>
@@ -160,6 +162,16 @@ export default async function ContactPage({
               </h2>
               <p className="mt-2 max-w-md text-sm text-pretty text-muted-foreground">
                 {t("sideText")}
+              </p>
+              <p className="mt-4 text-sm text-muted-foreground">
+                {t("emailLine")}{" "}
+                <a
+                  href={`mailto:${INQUIRY_EMAIL}`}
+                  dir="ltr"
+                  className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-accent"
+                >
+                  {INQUIRY_EMAIL}
+                </a>
               </p>
               <ContactChannels
                 className="mt-6"

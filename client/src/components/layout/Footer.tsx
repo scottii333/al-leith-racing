@@ -1,12 +1,56 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
-import { INSTAGRAM_URL } from "@/lib/contact";
+import { FACEBOOK_URL, INSTAGRAM_URL, TIKTOK_URL } from "@/lib/contact";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { CookieSettingsButton } from "@/components/layout/CookieSettingsButton";
 import { HomeLink } from "@/components/layout/HomeLink";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
+
+function TikTokIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <rect width="24" height="24" rx="6" fill="#0a0a0a" />
+      <rect
+        x="0.5"
+        y="0.5"
+        width="23"
+        height="23"
+        rx="5.5"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity="0.25"
+      />
+      <path
+        fill="#25f4ee"
+        d="M15.4 5.2c.5 1.6 1.5 2.6 3.1 2.8v2.1c-1.1 0-2.1-.3-3.1-.9v5.2a4.8 4.8 0 1 1-4.8-4.8c.3 0 .5 0 .8.1v2.2a2.6 2.6 0 1 0 1.8 2.5V5.2h2.2z"
+        transform="translate(-.5 -.5)"
+      />
+      <path
+        fill="#fe2c55"
+        d="M15.4 5.2c.5 1.6 1.5 2.6 3.1 2.8v2.1c-1.1 0-2.1-.3-3.1-.9v5.2a4.8 4.8 0 1 1-4.8-4.8c.3 0 .5 0 .8.1v2.2a2.6 2.6 0 1 0 1.8 2.5V5.2h2.2z"
+        transform="translate(.5 .5)"
+      />
+      <path
+        fill="#fff"
+        d="M15.4 5.2c.5 1.6 1.5 2.6 3.1 2.8v2.1c-1.1 0-2.1-.3-3.1-.9v5.2a4.8 4.8 0 1 1-4.8-4.8c.3 0 .5 0 .8.1v2.2a2.6 2.6 0 1 0 1.8 2.5V5.2h2.2z"
+      />
+    </svg>
+  );
+}
+
+function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>
+      <rect width="24" height="24" rx="6" fill="#1877f2" />
+      <path
+        fill="#fff"
+        d="M13.4 20.5v-7h2.4l.4-2.8h-2.8V9c0-.8.3-1.4 1.4-1.4h1.5V5.2c-.3 0-1.1-.1-2.1-.1-2.2 0-3.7 1.3-3.7 3.7v2h-2.4v2.8h2.4v7h2.9z"
+      />
+    </svg>
+  );
+}
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -83,15 +127,37 @@ export async function Footer() {
             <p className="max-w-xs text-sm text-navy-200">
               {t("footer.tagline")}
             </p>
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
-            >
-              <InstagramIcon className="h-6 w-6 shrink-0" />
-              {t("footer.social.instagram")}
-            </a>
+            <ul className="flex flex-col items-start gap-2.5">
+              {[
+                {
+                  href: INSTAGRAM_URL,
+                  label: t("footer.social.instagram"),
+                  icon: <InstagramIcon className="h-6 w-6 shrink-0" />,
+                },
+                {
+                  href: TIKTOK_URL,
+                  label: t("footer.social.tiktok"),
+                  icon: <TikTokIcon className="h-6 w-6 shrink-0" />,
+                },
+                {
+                  href: FACEBOOK_URL,
+                  label: t("footer.social.facebook"),
+                  icon: <FacebookIcon className="h-6 w-6 shrink-0" />,
+                },
+              ].map((social) => (
+                <li key={social.href}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-navy-200 outline-offset-4 transition-colors hover:text-beige-50"
+                  >
+                    {social.icon}
+                    {social.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <nav aria-label={t("footer.quickLinks")}>

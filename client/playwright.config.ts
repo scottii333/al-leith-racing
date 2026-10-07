@@ -61,6 +61,8 @@ export default defineConfig({
   ],
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
+    // The contact form is accepted but not emailed during tests.
+    env: { CONTACT_DRY_RUN: "1" },
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

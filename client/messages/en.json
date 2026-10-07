@@ -389,7 +389,9 @@
     "quickLinks": "Quick Links",
     "legalHeading": "Legal",
     "social": {
-      "instagram": "Instagram"
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "facebook": "Facebook"
     }
   },
   "legal": {
@@ -491,7 +493,9 @@
       "successText": "We've got your message and will reply by email or WhatsApp, usually within a day.",
       "another": "Send another message",
       "phoneCheck": "Check if the number is correct:",
-      "phoneCheckInvalid": "This doesn't look like a valid {country} number yet."
+      "phoneCheckInvalid": "This doesn't look like a valid {country} number yet.",
+      "sending": "Sending…",
+      "sendError": "We couldn't send your message just now. Please try again, or write to {email} or message us on WhatsApp."
     },
     "concerns": {
       "buying": "Buying or investing in a horse",
@@ -522,7 +526,8 @@
         "title": "We take it from there",
         "text": "A call, a visit to the stables, or a seat at the next race day."
       }
-    }
+    },
+    "emailLine": "Prefer email? Write to"
   },
   "aboutPage": {
     "metaTitle": "About Al Leith Racing",

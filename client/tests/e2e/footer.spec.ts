@@ -86,3 +86,16 @@ test("links out to the real Instagram profile in a new tab", async ({
   await expect(instagram).toHaveAttribute("target", "_blank");
   await expect(instagram).toHaveAttribute("rel", /noopener/);
 });
+
+test("links out to TikTok and Facebook in new tabs", async ({ page }) => {
+  const footer = page.getByRole("contentinfo");
+  for (const [name, href] of [
+    ["TikTok", "https://www.tiktok.com/@.al.laith.stables"],
+    ["Facebook", "https://www.facebook.com/profile.php?id=61575973918382"],
+  ]) {
+    const link = footer.getByRole("link", { name });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+  }
+});
