@@ -16,7 +16,8 @@ export type AchievementPhoto =
   | "stables"
   | "winnersCircle"
   | "abbayePresentation"
-  | "yechanceReturn";
+  | "yechanceReturn"
+  | "thunderJebelAli";
 
 export type AchievementRecord = {
   key: string;
@@ -143,7 +144,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uae",
     trainers: [],
     bigAchievement: true,
-    photo: "stables",
+    photo: "thunderJebelAli",
     sources: [
       "https://myracing.com/results/915722/2026-03-15/jebel-ali/race-3-ess-maiden-cup-dirt/",
       "https://emiratesracing.com/horses/h-75914",

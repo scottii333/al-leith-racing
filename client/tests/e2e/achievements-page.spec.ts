@@ -216,3 +216,16 @@ test("ends with the Talk to the stable block, which opens the contact page", asy
   await page.getByRole("link", { name: "Contact the stable" }).click();
   await expect(page).toHaveURL(/\/en\/contact$/);
 });
+
+test("Al Leith Thunder's Jebel Ali win shows the owner's own photo of the win", async ({
+  page,
+}) => {
+  const card = page.locator("#win-thunder");
+  const photo = card.getByRole("img", {
+    name: "Al Leith Thunder and jockey Richard Mullen, in blue, galloping on the dirt track at Jebel Ali",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain(
+    "al-leith-thunder-jebel-ali",
+  );
+});

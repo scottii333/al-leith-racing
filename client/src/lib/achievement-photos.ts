@@ -2,6 +2,7 @@ import type { StaticImageData } from "next/image";
 
 import champion from "../../public/images/champ.jpg";
 import abbayePresentation from "../../public/images/miss-yechance-prix-de-labbaye-presentation.jpg";
+import thunderJebelAli from "../../public/images/al-leith-thunder-jebel-ali.jpeg";
 import yechanceReturn from "../../public/images/miss-yechance-prix-de-labbaye-return.jpg";
 import racing from "../../public/images/racing.jpg";
 import trainer from "../../public/images/trainer.jpg";
@@ -14,4 +15,5 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   winnersCircle: champion,
   abbayePresentation,
   yechanceReturn,
+  thunderJebelAli,
 };
