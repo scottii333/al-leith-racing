@@ -58,6 +58,7 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | `grey-horse-blue-silks-portrait.jpg` | The same photo, portrait version | Not used yet |
 | `al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
 | `vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card |
+| `miss-yechance-york.webp` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped, WebP) | Her York win card |
 | `al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card |
 | `miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards |
 | `public/leith-jumping/*.webp` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section (`libyan-crest`, `head-on` and `crest-banner` shown, 5 spare) |

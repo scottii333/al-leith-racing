@@ -251,3 +251,13 @@ test("Al Laith's Abu Dhabi win shows the owner's own photo of the race", async (
     "al-laith-uae-president-cup",
   );
 });
+
+test("Miss Yechance's York win shows the owner's own photo of the win", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-yechanceYork").getByRole("img", {
+    name: "Miss Yechance with jockey Jack Nicholls and two men in the winner's enclosure at York",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("miss-yechance-york");
+});

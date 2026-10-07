@@ -19,7 +19,8 @@ export type AchievementPhoto =
   | "yechanceReturn"
   | "thunderJebelAli"
   | "vercorsMeydan"
-  | "alLaithAbuDhabi";
+  | "alLaithAbuDhabi"
+  | "yechanceYork";
 
 export type AchievementRecord = {
   key: string;
@@ -159,7 +160,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uk",
     trainers: ["burke"],
     bigAchievement: false,
-    photo: "racing",
+    photo: "yechanceYork",
     sources: [
       "https://www.racingpost.com/results/107/york/2026-08-19/924988",
       "https://www.racingpost.com/bloodstock/bloodstock-news/sales-news/the-platform-can-provide-fantastic-opportunities-group-1-result-for-tattersalls-online-graduate-miss-yechance-aqWCd0e0cVnN/",
