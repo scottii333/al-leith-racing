@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/contact` (and `/ar/contact`)
-**Files:** `src/app/[locale]/contact/page.tsx` (the page), `src/components/contact/` (the form and its pieces), `src/lib/contact-schema.ts` (the rules for each field)
+**Files:** `src/app/[locale]/contact/page.tsx` (the page), `src/components/contact/` (the form and its pieces), `src/lib/contact-fields.ts` (the subjects, the message limit and the error codes), `src/lib/contact-schema.ts` (the rules for each field — loaded only when the visitor presses Send, so the page itself stays light; the server checks the same rules again)
 
 ## What a visitor sees
 

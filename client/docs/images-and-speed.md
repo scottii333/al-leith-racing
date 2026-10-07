@@ -45,6 +45,8 @@ Measured with Lighthouse (simulated mid-range phone), after these changes:
 
 What's left is not the photos: on a real device the page is drawn about 1 second in. Lighthouse's slow-phone simulation counts the time the page's interactive code needs to start up, which is what still keeps the "largest item" figure above 3 seconds.
 
+**Contact page:** the form's checking rules (the validation library, about 85 KB) used to load with the page even though nothing is checked until the visitor presses Send. They now load at that moment, which took the page from 0.83 to 0.86–0.87.
+
 All of the above is checked automatically — see `tests/e2e/performance.spec.ts` in [testing.md](./testing.md).
 
 ## The photo files, and what each one is

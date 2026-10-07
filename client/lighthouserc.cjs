@@ -14,6 +14,7 @@ module.exports = {
         `http://localhost:${PORT}/en/calendar`,
         `http://localhost:${PORT}/en/news`,
         `http://localhost:${PORT}/en/contact`,
+        `http://localhost:${PORT}/en/leith-jumping`,
       ],
       numberOfRuns: 3,
     },

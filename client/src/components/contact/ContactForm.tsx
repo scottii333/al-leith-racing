@@ -26,12 +26,10 @@ import {
 } from "@/components/ui/select";
 import {
   CONCERNS,
-  contactSchema,
   MESSAGE_MAX,
-  toFieldErrors,
   type Concern,
   type FieldErrors,
-} from "@/lib/contact-schema";
+} from "@/lib/contact-fields";
 import { cn } from "@/lib/utils";
 
 export type ContactFormLabels = {
@@ -171,6 +169,9 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (status === "sending") return;
+    // The validation rules load only now, so the page itself stays light.
+    const { contactSchema, toFieldErrors } =
+      await import("@/lib/contact-schema");
     const parsed = contactSchema.safeParse(values);
     if (!parsed.success) {
       const next = toFieldErrors(parsed.error);

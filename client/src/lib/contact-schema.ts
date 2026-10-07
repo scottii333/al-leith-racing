@@ -4,27 +4,28 @@ import {
 } from "libphonenumber-js/min";
 import { z } from "zod";
 
+import {
+  CONCERNS,
+  MESSAGE_MAX,
+  type ContactField,
+  type ErrorCode,
+  type FieldErrors,
+} from "./contact-fields";
 import { DIAL_CODES } from "./dial-codes";
 
 export { DIAL_CODES };
-
-/** What a visitor is writing to us about (labels live in messages `contactPage.concerns`). */
-export const CONCERNS = [
-  "buying",
-  "training",
-  "visit",
-  "partnership",
-  "media",
-  "other",
-] as const;
-export type Concern = (typeof CONCERNS)[number];
+export {
+  CONCERNS,
+  MESSAGE_MAX,
+  type Concern,
+  type ErrorCode,
+  type FieldErrors,
+} from "./contact-fields";
 
 const REGIONS = DIAL_CODES.map((entry) => entry.region) as [
   string,
   ...string[],
 ];
-
-export const MESSAGE_MAX = 1000;
 
 /**
  * The rules for the contact form. Checked in the browser for now; the same
@@ -88,13 +89,11 @@ export const contactSchema = contactFields
 
 export type ContactInput = z.input<typeof contactSchema>;
 export type ContactData = z.output<typeof contactSchema>;
-export type ErrorCode = "required" | "invalid" | "tooShort" | "tooLong";
-export type FieldErrors = Partial<Record<keyof ContactInput, ErrorCode>>;
 
 export function toFieldErrors(error: z.ZodError): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of error.issues) {
-    const field = issue.path[0] as keyof ContactInput | undefined;
+    const field = issue.path[0] as ContactField | undefined;
     if (field && !errors[field]) errors[field] = issue.message as ErrorCode;
   }
   return errors;

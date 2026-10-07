@@ -124,3 +124,36 @@ test("what is already on screen when a page opens is never hidden and faded back
   );
   expect(hidden).toBe(0);
 });
+
+test("every page has its own description, in both languages", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  for (const locale of ["en", "ar"]) {
+    const seen = new Map<string, string>();
+    for (const path of [
+      "",
+      "/about",
+      "/team",
+      "/leith-jumping",
+      "/achievements",
+      "/calendar",
+      "/news",
+      "/contact",
+      "/terms",
+      "/privacy",
+      "/cookies",
+    ]) {
+      await page.goto(`/${locale}${path}`);
+      const description =
+        (await page
+          .locator('meta[name="description"]')
+          .getAttribute("content")) ?? "";
+      expect(
+        seen.get(description),
+        `/${locale}${path} repeats the description of ${seen.get(description)}`,
+      ).toBeUndefined();
+      seen.set(description, `/${locale}${path}`);
+    }
+  }
+});

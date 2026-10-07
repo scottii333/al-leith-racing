@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactChannels } from "@/components/contact/ContactChannels";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { INQUIRY_EMAIL, WHATSAPP_DISPLAY } from "@/lib/contact";
-import { CONCERNS } from "@/lib/contact-schema";
+import { CONCERNS } from "@/lib/contact-fields";
 import { localeAlternates } from "@/lib/seo";
 import {
   absoluteUrl,

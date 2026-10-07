@@ -15,7 +15,7 @@ import { Marquee } from "@/components/shared/Marquee";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
-import { CONCERNS } from "@/lib/contact-schema";
+import { CONCERNS } from "@/lib/contact-fields";
 import { RACING_COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/dates";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
