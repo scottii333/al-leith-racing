@@ -58,6 +58,9 @@ All in `public/images/`. The names say what the photo shows, so they're easy to 
 | `grey-horse-blue-silks-portrait.jpg` | The same photo, portrait version | Not used yet |
 | `al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
 | `vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card |
+| `antrim-newcastle.jpg` | A grey horse and jockey in blue winning a close finish on a dirt track (Jebel Ali) | Antrim's Newcastle win card |
+| `miss-yechance-catterick.jpg` | A chestnut racehorse with a white blaze in front of the field (cropped 3:2) | Her Catterick win card |
+| `dirt-track-close-finish.jpg` | Two jockeys racing neck and neck on a dirt track | The "Visit the stables" image on the home Contact section and the Contact page |
 | `al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card |
 | `miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
 | `antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card |

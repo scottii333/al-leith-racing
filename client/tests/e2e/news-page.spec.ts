@@ -21,7 +21,7 @@ test("a marquee scrolls every report's headline", async ({ page }) => {
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(12);
+  ).toHaveCount(11);
 });
 
 test("leads with the newest report and its photo", async ({ page }) => {
@@ -38,14 +38,14 @@ test("leads with the newest report and its photo", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("indexes the other 11 reports, newest first, one per confirmed win", async ({
+test("indexes the other 10 reports, newest first, one per confirmed win", async ({
   page,
 }) => {
   const index = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "All race reports" }),
   });
   const reports = index.getByRole("article");
-  await expect(reports).toHaveCount(11);
+  await expect(reports).toHaveCount(10);
   await expect(reports.first().getByRole("heading", { level: 3 })).toHaveText(
     "Miss Yechance wins at Newbury",
   );
@@ -59,8 +59,8 @@ test("indexes the other 11 reports, newest first, one per confirmed win", async 
 });
 
 test("the pinned photo follows the report being read", async ({ page }) => {
-  const counter = page.getByText(/^\d{2} \/ 12$/);
-  await expect(counter).toHaveText("02 / 12");
+  const counter = page.getByText(/^\d{2} \/ 11$/);
+  await expect(counter).toHaveText("02 / 11");
   await page.locator("#report-vercors").scrollIntoViewIfNeeded();
   await page.mouse.move(10, 10);
   await page.evaluate(() =>
@@ -68,7 +68,7 @@ test("the pinned photo follows the report being read", async ({ page }) => {
       .getElementById("report-vercors")!
       .scrollIntoView({ block: "center" }),
   );
-  await expect(counter).toHaveText("05 / 12");
+  await expect(counter).toHaveText("05 / 11");
 });
 
 test("a link to a report lands on it", async ({ page }) => {
@@ -87,7 +87,7 @@ test("describes every report to search engines", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const reports = graph[0].mainEntity.itemListElement;
-  expect(reports).toHaveLength(12);
+  expect(reports).toHaveLength(11);
   // Each report is a news article with a date, a picture and an author, so
   // search engines and AI answers can cite it properly.
   const first = reports[0].item;

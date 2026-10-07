@@ -8,6 +8,8 @@ import alLaithAbuDhabi from "../../public/images/al-laith-uae-president-cup.jpeg
 import antrimMeydan from "../../public/images/antrim-meydan.jpg";
 import yechanceDpWorld from "../../public/images/miss-yechance-dp-world-express.jpg";
 import alLaithAlAin from "../../public/images/al-laith-al-ain.jpg";
+import antrimNewcastle from "../../public/images/antrim-newcastle.jpg";
+import yechanceCatterick from "../../public/images/miss-yechance-catterick.jpg";
 import yechanceYork from "../../public/images/miss-yechance-york.jpg";
 import yechanceReturn from "../../public/images/miss-yechance-prix-de-labbaye-return.jpg";
 import racing from "../../public/images/racing.jpg";
@@ -28,4 +30,6 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   antrimMeydan,
   yechanceDpWorld,
   alLaithAlAin,
+  antrimNewcastle,
+  yechanceCatterick,
 };

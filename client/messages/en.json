@@ -67,7 +67,6 @@
       "AL AIN (UAE)",
       "PARISLONGCHAMP (FRANCE)",
       "NEWBURY (UK)",
-      "HAYDOCK (UK)",
       "BEVERLEY (UK)"
     ]
   },
@@ -81,12 +80,6 @@
         "race": "EBF Restricted Novice Stakes",
         "venue": "Catterick",
         "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez."
-      },
-      "betterAndBetter": {
-        "category": "Nursery Handicap · UK",
-        "race": "Sky Bet Acca Freeze Nursery Handicap",
-        "venue": "Haydock",
-        "detail": "Won by 4 lengths at 7/2 over 6 furlongs, trained by Adrian Paul Keatley and ridden by Oisin McSweeney."
       },
       "antrimNewcastle": {
         "category": "Handicap · UK",
@@ -161,7 +154,9 @@
       "yechanceYork": "Miss Yechance with jockey Jack Nicholls and two men in the winner's enclosure at York",
       "antrimMeydan": "Antrim and jockey Sam James, in blue, racing at Meydan under the lights",
       "yechanceDpWorld": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet, in front of the field on the turf",
-      "alLaithAlAin": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights"
+      "alLaithAlAin": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
+      "antrimNewcastle": "A grey racehorse and its jockey in blue silks winning a close finish on a dirt track",
+      "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf"
     }
   },
   "about": {
@@ -458,7 +453,7 @@
       "title": "Visit the stables",
       "text": "Meet the horses and the people who train them. Tell us when you'd like to come and we'll arrange it.",
       "cta": "Contact page",
-      "alt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on"
+      "alt": "Two jockeys racing neck and neck on a dirt track, a bay horse beside a grey one, with the field behind them"
     }
   },
   "contactPage": {
@@ -515,7 +510,7 @@
       "tooLong": "That's too long."
     },
     "nextTitle": "What happens next",
-    "visitAlt": "A trainer grooms a dark bay thoroughbred in the stable while a jockey in navy silks looks on",
+    "visitAlt": "Two jockeys racing neck and neck on a dirt track, a bay horse beside a grey one, with the field behind them",
     "steps": {
       "read": {
         "title": "We read your message",

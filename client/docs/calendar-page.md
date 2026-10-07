@@ -32,4 +32,4 @@ The page has its own title and description (with the live totals), and lists eve
 
 ## Tests
 
-`tests/e2e/calendar-page.spec.ts` checks the single main heading and the totals, the marquee, that the season strip is gone, the "Previous events" heading with 8 months and 12 race days in date order and the "Won" stamp, the race report link, the upcoming races section (8 date cards, month arrows, no link back to the page), the structured data, the Arabic version and reduced motion. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.
+`tests/e2e/calendar-page.spec.ts` checks the single main heading and the totals, the marquee, that the season strip is gone, the "Previous events" heading with 7 months and 11 race days in date order and the "Won" stamp, the race report link, the upcoming races section (8 date cards, month arrows, no link back to the page), the structured data, the Arabic version and reduced motion. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.

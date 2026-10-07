@@ -7,7 +7,7 @@
 ## What every page tells Google
 
 Each page sets its own, in English and Arabic (words come from the translation files, see [translations.md](./translations.md)):
-- a **title** and a real **description** (the homepage's carries the live numbers: 55 horses, 14 stables, 12 wins, the Group 1);
+- a **title** and a real **description** (the homepage's carries the live numbers: 55 horses, 14 stables, 11 wins, the Group 1);
 - its **canonical address** (the one true address of that page) and **links to its translation** with `x-default` as the English page — set by one shared helper, `src/lib/seo.ts`. The page's own tags are the only language signal (the extra HTTP header was switched off because it pointed `x-default` somewhere else);
 - a **share picture** (`src/app/[locale]/opengraph-image.tsx`, built when the site is built): the crest on old-money white over the footer's navy with the name, used when a link is shared on WhatsApp, X, Facebook or LinkedIn, with the large card style and the page's language.
 

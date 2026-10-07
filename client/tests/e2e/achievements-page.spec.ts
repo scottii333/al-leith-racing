@@ -26,7 +26,7 @@ test("has one h1 and a lead with the wins per country", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      /12 wins confirmed in official race results since July 2025: 6 in the UAE, 5 in the UK and 1 in France/,
+      /11 wins confirmed in official race results since July 2025: 6 in the UAE, 4 in the UK and 1 in France/,
     ),
   ).toBeVisible();
 });
@@ -37,7 +37,7 @@ test("a marquee scrolls the name of every race won, each once", async ({
   const marquee = page.getByRole("region", { name: "Races won" });
   // The first copy of the list is read out; the repeats are hidden.
   const names = marquee.locator("ul").first().locator("li:not([aria-hidden])");
-  await expect(names).toHaveCount(12);
+  await expect(names).toHaveCount(11);
   await expect(
     marquee.getByText("Prix de l'Abbaye de Longchamp").first(),
   ).toBeVisible();
@@ -46,11 +46,11 @@ test("a marquee scrolls the name of every race won, each once", async ({
   ).toBeAttached();
 });
 
-test("the roadmap lists all 12 wins, newest first, each with a real date", async ({
+test("the roadmap lists all 11 wins, newest first, each with a real date", async ({
   page,
 }) => {
   const cards = roadmap(page).getByRole("listitem");
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(11);
   await expect(cards.first()).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
@@ -81,7 +81,7 @@ test("each win has its own photo, and the cards alternate sides", async ({
   page,
 }) => {
   const cards = roadmap(page).getByRole("listitem");
-  await expect(cards.locator("img")).toHaveCount(12);
+  await expect(cards.locator("img")).toHaveCount(11);
   const lefts = await cards.evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().left)),
   );
@@ -162,7 +162,7 @@ test("describes every win to search engines as a race", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const races = graph[0].mainEntity.itemListElement;
-  expect(races).toHaveLength(12);
+  expect(races).toHaveLength(11);
   expect(races[0].item["@type"]).toBe("SportsEvent");
   expect(races[0].item.startDate).toBe("2026-10-04");
 });
@@ -183,7 +183,7 @@ test("works in Arabic, right to left", async ({ page }) => {
         }),
       })
       .getByRole("listitem"),
-  ).toHaveCount(12);
+  ).toHaveCount(11);
 });
 
 test.describe("with reduced motion", () => {
@@ -198,7 +198,7 @@ test.describe("with reduced motion", () => {
     await page.waitForTimeout(300);
     expect(await markerY(page)).toBe(start);
     const cards = roadmap(page).getByRole("listitem");
-    for (const i of [1, 6, 11]) {
+    for (const i of [1, 5, 10]) {
       await expect(cards.nth(i)).not.toHaveAttribute("data-reveal", "hidden");
     }
   });
@@ -293,3 +293,22 @@ test("Al Laith's Al Ain win shows the owner's own photo of the win", async ({
   await expect(photo).toBeAttached();
   expect(await photo.getAttribute("src")).toContain("al-laith-al-ain");
 });
+
+for (const [id, alt, file] of [
+  [
+    "win-antrimNewcastle",
+    "A grey racehorse and its jockey in blue silks winning a close finish on a dirt track",
+    "antrim-newcastle",
+  ],
+  [
+    "win-yechanceCatterick",
+    "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
+    "miss-yechance-catterick",
+  ],
+] as const) {
+  test(`${id} shows the owner's own photo`, async ({ page }) => {
+    const photo = page.locator(`#${id}`).getByRole("img", { name: alt });
+    await expect(photo).toBeAttached();
+    expect(await photo.getAttribute("src")).toContain(file);
+  });
+}

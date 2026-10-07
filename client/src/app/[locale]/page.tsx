@@ -29,7 +29,7 @@ import type { CountryCode } from "@/components/home/Flags";
 import jumpingFirst from "../../../public/leith-jumping/libyan-crest.jpg";
 import jumpingSecond from "../../../public/leith-jumping/head-on.jpg";
 import jumpingThird from "../../../public/leith-jumping/crest-banner.jpg";
-import trainer from "../../../public/images/trainer.jpg";
+import visitImage from "../../../public/images/dirt-track-close-finish.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
@@ -273,7 +273,7 @@ export default async function Home({
           title: tContact("visit.title"),
           text: tContact("visit.text"),
           cta: tContact("visit.cta"),
-          image: trainer,
+          image: visitImage,
           alt: tContact("visit.alt"),
         }}
       />

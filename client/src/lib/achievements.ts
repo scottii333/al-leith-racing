@@ -23,7 +23,9 @@ export type AchievementPhoto =
   | "yechanceYork"
   | "antrimMeydan"
   | "yechanceDpWorld"
-  | "alLaithAlAin";
+  | "alLaithAlAin"
+  | "antrimNewcastle"
+  | "yechanceCatterick";
 
 export type AchievementRecord = {
   key: string;
@@ -50,22 +52,10 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uk",
     trainers: [],
     bigAchievement: false,
-    photo: "racing",
+    photo: "yechanceCatterick",
     sources: [
       "https://www.racingpost.com/results/10/catterick/2025-07-16/898105",
       "https://www.sportinglife.com/racing/results/2025-07-16/catterick/868324/ebf-restricted-novice-stakes-gbb-race",
-    ],
-  },
-  {
-    key: "betterAndBetter",
-    horse: "Better And Better",
-    isoDate: "2025-08-10",
-    country: "uk",
-    trainers: [],
-    bigAchievement: false,
-    photo: "racing",
-    sources: [
-      "https://www.racingpost.com/results/23/haydock/2025-08-10/899185",
     ],
   },
   {
@@ -75,7 +65,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uk",
     trainers: ["burke"],
     bigAchievement: false,
-    photo: "racing",
+    photo: "antrimNewcastle",
     sources: [
       "https://emiratesracing.com/horses/h-76332",
       "https://www.racingpost.com/results/2025-12-05",

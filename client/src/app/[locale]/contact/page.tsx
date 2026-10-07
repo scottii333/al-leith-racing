@@ -12,7 +12,7 @@ import {
   getOrganizationNode,
   organizationId,
 } from "@/lib/structured-data";
-import stables from "../../../../public/images/trainer.jpg";
+import stables from "../../../../public/images/dirt-track-close-finish.jpg";
 
 export async function generateMetadata({
   params,

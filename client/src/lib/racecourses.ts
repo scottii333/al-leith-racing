@@ -12,7 +12,6 @@ export const MARQUEE_COUNTRIES: readonly CountryCode[] = [
   "uae", // Al Ain
   "france", // ParisLongchamp
   "uk", // Newbury
-  "uk", // Haydock
   "uk", // Beverley
 ];
 

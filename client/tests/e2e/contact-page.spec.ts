@@ -256,7 +256,7 @@ test("a valid number shows the formatted number so people can double-check it", 
   ).toBeVisible();
 });
 
-test("the side column explains what happens next and shows the stables", async ({
+test("the side column explains what happens next and shows the stables picture", async ({
   page,
 }) => {
   const side = page.getByRole("complementary");
@@ -266,5 +266,23 @@ test("the side column explains what happens next and shows the stables", async (
   await expect(
     side.getByRole("listitem").filter({ hasText: "We reply within a day" }),
   ).toBeVisible();
-  await expect(side.getByRole("img", { name: /trainer grooms/ })).toBeVisible();
+  await expect(
+    side.getByRole("img", { name: /Two jockeys racing neck and neck/ }),
+  ).toBeVisible();
+});
+
+test("the Visit the stables picture is the owner's own photo", async ({
+  page,
+}) => {
+  const photo = page.getByRole("img", {
+    name: /Two jockeys racing neck and neck/,
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("dirt-track-close-finish");
+  await page.goto("/en");
+  const home = page.getByRole("img", {
+    name: /Two jockeys racing neck and neck/,
+  });
+  await expect(home).toBeAttached();
+  expect(await home.getAttribute("src")).toContain("dirt-track-close-finish");
 });

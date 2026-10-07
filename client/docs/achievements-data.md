@@ -16,12 +16,11 @@ Each win has a yes/no switch called `bigAchievement`. If it's `true`, the win ap
 
 ## What's in it now (October 2026)
 
-Only wins where **Al Leith Racing (or Al Leith Racing Club) was the owner on the day** are listed — checked on each race's official result. That gives **12 wins: 6 in the UAE, 5 in the UK and 1 in France**, which is the "Wins" number in the About section.
+Only wins where **Al Leith Racing (or Al Leith Racing Club) was the owner on the day** are listed — checked on each race's official result. That gives **11 wins: 6 in the UAE, 4 in the UK and 1 in France**, which is the "Wins" number in the About section.
 
 | Date | Horse | Win | Country | Featured? |
 |---|---|---|---|---|
 | 16 Jul 2025 | Miss Yechance | EBF Restricted Novice Stakes, Catterick — her first win for Al Leith | UK | No |
-| 10 Aug 2025 | Better And Better | Sky Bet Acca Freeze Nursery Handicap, Haydock | UK | No |
 | 5 Dec 2025 | Antrim | All-weather handicap, Newcastle | UK | No |
 | 6 Dec 2025 | Al Laith | UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi (AED 500,000) | UAE | Yes |
 | 3 Jan 2026 | Al Laith | Conditions race, Al Ain | UAE | No |
@@ -37,13 +36,22 @@ Al Laith's 3 January 2026 win falls between two dates when he is on record as Al
 
 ## How each win is written
 
-- **Photos:** each win names a photo (`photo`). The Prix de l'Abbaye uses the real photo from the winner's enclosure with the race banner (`miss-yechance-prix-de-labbaye-presentation.jpg`), and the Newbury World Trophy uses the owner's photo of Miss Yechance and Jack Nicholls returning to the winner's enclosure (`miss-yechance-prix-de-labbaye-return.jpg` — it was taken on Abbaye day at ParisLongchamp, so its description doesn't name a racecourse). Al Leith Thunder's Jebel Ali win uses the owner's photo of the horse and jockey Richard Mullen galloping on the dirt (`al-leith-thunder-jebel-ali.jpeg`), Al Laith's Abu Dhabi win uses the owner's photo of the horse and jockey Richard Mullen racing past the UAE President Cup banner (`al-laith-uae-president-cup.jpeg`), Miss Yechance's York win uses the owner's photo of her with Jack Nicholls in the winner's enclosure (`miss-yechance-york.jpg`), Al Laith's Al Ain win uses the owner's photo of the horse and Richard Mullen winning under the lights (`al-laith-al-ain.jpg`), Miss Yechance's DP World Express Handicap win uses the owner's photo of a chestnut horse with a white blaze leading the field (`miss-yechance-dp-world-express.jpg`, cropped to 3:2; its description names only what is visible), Antrim's Meydan win uses the owner's photo of the horse and jockey Sam James racing under the lights (`antrim-meydan.jpg`), and Vercors' Meydan win uses the owner's photo of the horse and jockey Silvestre De Sousa racing on the turf (`vercors-meydan.jpeg`). The other wins use stand-ins (racing, stables, winner's circle) until real race photos arrive. The photo files are listed in `src/lib/achievement-photos.ts`.
+- **Photos:** each win names a photo (`photo`). The Prix de l'Abbaye uses the real photo from the winner's enclosure with the race banner (`miss-yechance-prix-de-labbaye-presentation.jpg`), and the Newbury World Trophy uses the owner's photo of Miss Yechance and Jack Nicholls returning to the winner's enclosure (`miss-yechance-prix-de-labbaye-return.jpg` — it was taken on Abbaye day at ParisLongchamp, so its description doesn't name a racecourse). Al Leith Thunder's Jebel Ali win uses the owner's photo of the horse and jockey Richard Mullen galloping on the dirt (`al-leith-thunder-jebel-ali.jpeg`), Al Laith's Abu Dhabi win uses the owner's photo of the horse and jockey Richard Mullen racing past the UAE President Cup banner (`al-laith-uae-president-cup.jpeg`), Miss Yechance's York win uses the owner's photo of her with Jack Nicholls in the winner's enclosure (`miss-yechance-york.jpg`), Antrim's Newcastle win uses the owner's photo of a grey horse and jockey in blue winning a close finish on dirt (`antrim-newcastle.jpg` — see the note below), Miss Yechance's Catterick win uses the owner's photo of a chestnut horse with a white blaze in front of the field (`miss-yechance-catterick.jpg`, cropped to 3:2), Al Laith's Al Ain win uses the owner's photo of the horse and Richard Mullen winning under the lights (`al-laith-al-ain.jpg`), Miss Yechance's DP World Express Handicap win uses the owner's photo of a chestnut horse with a white blaze leading the field (`miss-yechance-dp-world-express.jpg`, cropped to 3:2; its description names only what is visible), Antrim's Meydan win uses the owner's photo of the horse and jockey Sam James racing under the lights (`antrim-meydan.jpg`), and Vercors' Meydan win uses the owner's photo of the horse and jockey Silvestre De Sousa racing on the turf (`vercors-meydan.jpeg`). The other wins use stand-ins (racing, stables, winner's circle) until real race photos arrive. The photo files are listed in `src/lib/achievement-photos.ts`.
 - **In the data file:** a short name (`key`), the horse, the date, the country, the Group level when it was a Group race (`grade`, used to count Group 1 wins in the About section), the trainers (using the Team section's short names, when they're on the team), the `bigAchievement` switch, which stand-in photo to use, and the source links. When only the month is known (the York win), the date is just year and month.
 - **In the translation files:** the category ("Group 1 · France"), the race, the venue and a one-line note, in English and Arabic. The photo descriptions are listed once per photo under `achievements.photos`.
+
+## Check these photos
+
+Three photos were placed on a win card at the owner's request, but what they show doesn't obviously match the card, so their descriptions name **only what is visible**, not the racecourse or jockey. Please confirm them:
+
+- **Antrim, Newcastle (5 Dec 2025, jockey Pierre-Louis Jamin):** the photo shows a dirt track at **Jebel Ali** and a jockey whose breeches read "D. Tudhope".
+- **Miss Yechance, DP World Express (Meydan, 9 Jan 2026, at night):** the photo is a daytime turf race on a UK-style course.
+- **Miss Yechance, Catterick (16 Jul 2025):** the photo looks like the same daytime race as the one above (the saddle cloths read "Dubai Duty Free").
 
 ## Left out on purpose
 
 - **Breeders' Cup Turf Sprint "win"** — winning the Abbaye earned the place; it's part of that win, not a separate one.
+- **Better And Better at Haydock (10 August 2025)** — a confirmed win, **taken off the site at the owner's request** because there is no photo of it yet. To bring it back, restore its entry in `src/lib/achievements.ts`, its description under `achievements.items.betterAndBetter` in both translation files, and Haydock in the "Where we compete" strip (`marquee.items` and `src/lib/racecourses.ts`) — all in the git history.
 - **Wins before Al Leith owned the horse:** Miss Yechance at Redcar (26 May 2025, owned by D Lovatt & C Bacon), Better And Better at Hamilton (11 June 2025, Keatley Racing Owners Group), Antrim at Newcastle (14 October 2025, Juddmonte), Jouncy at Goodwood (July 2024).
 - **Al Laith's earlier wins (December 2023 – October 2025)** — including two Group 2s — because the result for his Group 2 at Meydan on 8 March 2024 lists a different owner (Al Rahmani Racing), so they can't be counted as Al Leith's without each owner being checked.
 - **Laith (Jérôme Reynier)** — third, not first, in a handicap at ParisLongchamp on 4 October 2026.
