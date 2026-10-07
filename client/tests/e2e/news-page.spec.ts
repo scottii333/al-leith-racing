@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/en/news");
@@ -61,14 +61,98 @@ test("indexes the other 10 reports, newest first, one per confirmed win", async 
 test("the pinned photo follows the report being read", async ({ page }) => {
   const counter = page.getByText(/^\d{2} \/ 11$/);
   await expect(counter).toHaveText("02 / 11");
-  await page.locator("#report-vercors").scrollIntoViewIfNeeded();
-  await page.mouse.move(10, 10);
   await page.evaluate(() =>
     document
       .getElementById("report-vercors")!
       .scrollIntoView({ block: "center" }),
   );
   await expect(counter).toHaveText("05 / 11");
+});
+
+const indexReports = (page: Page) =>
+  page
+    .locator("section")
+    .filter({
+      has: page.getByRole("heading", { level: 2, name: "All race reports" }),
+    })
+    .getByRole("article");
+
+test("the report being read follows the scroll and is highlighted in soft red", async ({
+  page,
+}) => {
+  const vercors = page.locator("#report-vercors");
+  await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(vercors).toHaveAttribute("aria-current", "true");
+  await expect(
+    indexReports(page).and(page.locator("[aria-current]")),
+  ).toHaveCount(1);
+  // The headline turns the same red as the labels, over a see-through red background.
+  const red = await vercors
+    .getByText("Race report", { exact: true })
+    .evaluate((el) => getComputedStyle(el).color);
+  await expect(vercors.getByRole("heading", { level: 3 })).toHaveCSS(
+    "color",
+    red,
+  );
+  const background = await vercors.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  expect(background).not.toBe("rgba(0, 0, 0, 0)");
+  // See-through: the colour carries an opacity below 1.
+  expect(background).toMatch(/(\/ 0?\.\d+\)|, 0?\.\d+\))$/);
+});
+
+test("pointing at another report changes nothing", async ({ page }) => {
+  const vercors = page.locator("#report-vercors");
+  await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(vercors).toHaveAttribute("aria-current", "true");
+  const next = indexReports(page).nth(4);
+  await next.hover();
+  await page.waitForTimeout(400);
+  await expect(vercors).toHaveAttribute("aria-current", "true");
+  await expect(next).not.toHaveAttribute("aria-current");
+  await expect(page.getByText(/^\d{2} \/ 11$/)).toHaveText("05 / 11");
+});
+
+test("clicking a report glides it to the middle of the screen and highlights it", async ({
+  page,
+}) => {
+  const vercors = page.locator("#report-vercors");
+  await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const next = indexReports(page).nth(4);
+  await expect(next.locator("..").locator("..")).toHaveCSS("cursor", "pointer");
+  const before = await page.evaluate(() => scrollY);
+  await next.getByRole("heading", { level: 3 }).click();
+  await expect(next).toHaveAttribute("aria-current", "true");
+  await expect(vercors).not.toHaveAttribute("aria-current");
+  await expect
+    .poll(() =>
+      next.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return Math.abs(box.top + box.height / 2 - innerHeight / 2);
+      }),
+    )
+    .toBeLessThan(4);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  await expect(page.getByText(/^\d{2} \/ 11$/)).toHaveText("06 / 11");
+});
+
+test("on the dark page the headline is old-money white over soft red", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  const vercors = page.locator("#report-vercors");
+  await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(vercors).toHaveAttribute("aria-current", "true");
+  await expect(vercors.getByRole("heading", { level: 3 })).toHaveCSS(
+    "color",
+    "rgb(253, 251, 246)",
+  );
+  // The background is still a see-through old-money red.
+  const background = await vercors.evaluate(
+    (el) => getComputedStyle(el).backgroundColor,
+  );
+  expect(background).toMatch(/(\/ 0?\.\d+\)|, 0?\.\d+\))$/);
 });
 
 test("a link to a report lands on it", async ({ page }) => {
