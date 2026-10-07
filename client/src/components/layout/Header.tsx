@@ -26,8 +26,6 @@ export async function Header() {
     toggle: t("theme.toggle"),
     light: t("theme.light"),
     dark: t("theme.dark"),
-    darkMode: t("theme.darkMode"),
-    lightMode: t("theme.lightMode"),
   };
 
   return (
@@ -47,7 +45,10 @@ export async function Header() {
               className="h-full w-full object-contain"
             />
           </span>
-          <span className="font-serif text-lg font-semibold tracking-tight text-foreground">
+          {/* On the smallest phones (under 360px) only the crest shows, so search and
+              the light/dark switch fit beside the menu button. The link keeps its
+              name for screen readers (aria-label). */}
+          <span className="hidden font-serif text-lg font-semibold tracking-tight text-foreground min-[360px]:inline">
             Al Leith Racing
           </span>
         </HomeLink>
@@ -60,16 +61,11 @@ export async function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
-          {/* Below 360px (the smallest phones) these two move into the menu. */}
-          <div className="hidden items-center gap-1 min-[360px]:flex">
-            <SearchTrigger pages={links} />
-          </div>
+          <SearchTrigger pages={links} />
           <div className="hidden lg:block">
             <LanguageSwitcher locale={locale} label={t("language.label")} />
           </div>
-          <div className="hidden min-[360px]:flex">
-            <ThemeToggle labels={themeLabels} />
-          </div>
+          <ThemeToggle labels={themeLabels} />
           <MobileNav
             links={links}
             labels={{
@@ -100,12 +96,6 @@ export async function Header() {
                   ))}
                 </ul>
               </div>
-            }
-            tools={
-              <>
-                <SearchTrigger pages={links} variant="menu" />
-                <ThemeToggle labels={themeLabels} variant="menu" />
-              </>
             }
             languageSwitcher={
               <LanguageSwitcherMobile

@@ -22,10 +22,7 @@ function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
-function SheetOverlay({
-  className,
-  ...props
-}: SheetPrimitive.Backdrop.Props) {
+function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
@@ -67,7 +64,8 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "keep-light fixed z-50 flex flex-col gap-4 border-primary bg-background p-6 shadow-xl transition-transform duration-300 ease-out",
+          // Scrolls inside itself when its content is taller than the screen (small phones).
+          "keep-light fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain border-primary bg-background p-6 shadow-xl transition-transform duration-300 ease-out",
           SIDE_CLASSES[side],
           className,
         )}
@@ -77,7 +75,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            className="absolute top-4 right-4 inline-flex size-8 cursor-pointer items-center justify-center text-foreground/70 transition-colors hover:bg-primary/10 hover:text-primary"
+            className="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center text-foreground/70 transition-colors hover:bg-primary/10 hover:text-primary"
           >
             <XIcon className="size-4" />
             <span className="sr-only">{closeLabel}</span>
@@ -108,14 +106,14 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: SheetPrimitive.Title.Props) {
+function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-serif text-lg font-semibold text-foreground", className)}
+      className={cn(
+        "font-serif text-lg font-semibold text-foreground",
+        className,
+      )}
       {...props}
     />
   );

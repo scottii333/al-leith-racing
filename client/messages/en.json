@@ -547,9 +547,7 @@
   "theme": {
     "toggle": "Toggle theme",
     "light": "Light",
-    "dark": "Dark",
-    "darkMode": "Dark mode",
-    "lightMode": "Light mode"
+    "dark": "Dark"
   },
   "language": {
     "label": "Language"

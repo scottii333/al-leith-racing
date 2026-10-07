@@ -9,7 +9,7 @@ These are small, reusable pieces that more than one part of the site relies on. 
 **Folder:** `src/components/ui/`
 
 - **`select.tsx`** — a dropdown menu (currently only used for the language switcher — see [header.md](./header.md))
-- **`sheet.tsx`** — a panel that slides in from the edge of the screen (currently only used for the mobile hamburger menu — see [header.md](./header.md))
+- **`sheet.tsx`** — a panel that slides in from the edge of the screen (currently only used for the mobile hamburger menu — see [header.md](./header.md); it scrolls inside itself when its content is taller than the screen, and its close button follows the reading direction)
 
 These are intentionally generic/unstyled-by-default building blocks; other components dress them up with the site's brand colors and fonts (see [design-system.md](./design-system.md)) rather than every feature building its own dropdown or slide-out panel from scratch.
 

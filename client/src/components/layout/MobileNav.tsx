@@ -19,15 +19,12 @@ export function MobileNav({
   labels,
   languageSwitcher,
   socials,
-  tools,
 }: {
   links: { href: string; label: string }[];
   labels: { menu: string; closeMenu: string };
   languageSwitcher?: ReactNode;
   /** The stable's social profiles, shown under the menu. */
   socials?: ReactNode;
-  /** Search and the light/dark switch — in the menu only on the narrowest phones, where the header has no room for them. */
-  tools?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -69,11 +66,6 @@ export function MobileNav({
               })}
             </ul>
           </nav>
-          {tools && (
-            <div className="mt-4 border-t border-accent/30 pt-2 min-[360px]:hidden">
-              {tools}
-            </div>
-          )}
           {socials && (
             <div className="mt-6 border-t border-accent/30 pt-4">{socials}</div>
           )}

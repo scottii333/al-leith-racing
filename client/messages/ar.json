@@ -547,9 +547,7 @@
   "theme": {
     "toggle": "تبديل المظهر",
     "light": "فاتح",
-    "dark": "داكن",
-    "darkMode": "الوضع الداكن",
-    "lightMode": "الوضع الفاتح"
+    "dark": "داكن"
   },
   "language": {
     "label": "اللغة"
