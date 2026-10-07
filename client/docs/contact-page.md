@@ -22,11 +22,31 @@ The form asks for:
 
 If something is missing or wrong, a red message appears under that field and the first problem is highlighted. After a successful send, a short burst of confetti in the brand colours (navy, olive, burgundy, sand) shoots in from both sides and the form is replaced by a thank-you note with a "Send another message" button. The page then glides smoothly all the way up to the very top of Contact Us (an instant jump with "reduce motion" on), so the visitor starts from the top and always sees the thank-you and the confetti, even after sending from the bottom of a long form on a phone. People who turn off animations on their device see the thank-you without confetti. The confetti code (`src/lib/animations/celebrate.ts`, using the small `canvas-confetti` library) only downloads at that moment, so it never slows the page down.
 
-## Sending (not connected yet)
+## Sending (emailed through Resend)
 
-For now the form is **front end only**: when every field passes its check, the form simply accepts it and shows the thank-you message. Nothing is emailed or stored yet.
+When a visitor sends the form, the browser posts it to `src/app/api/contact/route.ts`, which **checks every field again on the server** (the browser's checks are only a convenience), then emails it to the stable through [Resend](https://resend.com):
 
-Still to do when sending is added: deliver the message to the stable (e.g. by email), check every field again on the server (never trust the browser alone), and add spam protection (a hidden "bots only" field, a minimum fill time, a per-address limit, an optional "I'm not a robot" box). A first version of that server code is saved in a git stash named "contact backend for later" — `git stash list` shows it.
+- **To:** `info@al-leithracing.com` — the stable's enquiry address. It is also shown on the page as a link, and in the page's structured data.
+- **From:** `Al Leith Racing <info@al-leithracing.com>` (the same address), so the domain `al-leithracing.com` must be **verified in Resend** first.
+- **Reply-to:** the visitor's own email, so pressing "Reply" answers them directly.
+- **Subject and body:** the concern, name, email, mobile number (checked and written in full international form), whether they are on WhatsApp, and the message — as plain text, so nothing a visitor types can run as code.
+
+While it sends, the button reads "Sending…" and can't be pressed twice. If sending fails (no connection, or Resend refuses), the form stays filled in and says so, pointing to the email address and WhatsApp. If the server finds a mistake the browser missed, it appears under that field.
+
+**Spam protection:** a hidden "bots only" box (real visitors never see it; a message that fills it in is quietly dropped), a limit of 5 messages per visitor every 10 minutes, a size limit, and every email header line being kept to one line.
+
+### What you must set to make it work
+
+These are settings of the live site (never saved in the code); `.env.example` lists them:
+
+| Setting | What it is |
+|---|---|
+| `RESEND_API_KEY` | The key from your Resend account. **Without it nothing is sent** and the visitor sees the "couldn't send" message, so set it before launch. |
+| `CONTACT_FROM_EMAIL` | Optional. Changes the sender (default `Al Leith Racing <info@al-leithracing.com>`). |
+| `CONTACT_TO_EMAIL` | Optional. Changes where enquiries arrive (default `info@al-leithracing.com`). |
+| `CONTACT_DRY_RUN` | Set to `1` to accept messages **without** sending them (used by the tests and for local work). Never set it on the live site. |
+
+Still to do later: a confirmation email back to the visitor ("we received your message"), and a copy of each enquiry kept somewhere besides the inbox.
 
 ## Notes for later
 

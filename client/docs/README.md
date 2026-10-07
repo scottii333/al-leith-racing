@@ -13,7 +13,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The very first thing that loads on every page | The site's outer frame (header + footer + page content slot) | [entry-point-and-routing.md](./entry-point-and-routing.md) |
 | How the site switches between English and Arabic | A language system that redirects visitors and flips the layout for Arabic (right-to-left) | [translations.md](./translations.md) |
 | The top bar with the logo, menu, and language switch | The header | [header.md](./header.md) |
-| The bottom section with quick links, legal links, Instagram, and the copyright line | The footer | [footer.md](./footer.md) |
+| The bottom section with quick links, legal links, Instagram, TikTok, Facebook, and the copyright line | The footer | [footer.md](./footer.md) |
 | The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
 | Every confirmed Al Leith Racing win, and which ones the homepage features | A saved data file | [achievements-data.md](./achievements-data.md) |
 | The About page (the stable in short, its three countries) | The About page | [about-page.md](./about-page.md) |
