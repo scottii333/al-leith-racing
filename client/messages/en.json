@@ -102,7 +102,7 @@
         "category": "Purebred Arabian · UAE",
         "race": "UAE Breeders' Cup for Arabian Purebreds",
         "venue": "Abu Dhabi",
-        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen — one of 12 career wins from 25 starts, worth AED 1,637,400 in all.",
+        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
         "facts": {
           "distance": "1,600m",
           "surface": "Turf",
@@ -719,7 +719,7 @@
         },
         "arabians": {
           "title": "Purebred Arabian racing",
-          "text": "In the UAE the stable races Purebred Arabians. As of October 2026, Al Laith had won 12 of his 25 races, earning AED 1,637,400, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
+          "text": "In the UAE the stable races Purebred Arabians. As of October 2026, the stable has earned AED 1,554,510 in UAE prize money, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
           "cta": "See the Abu Dhabi win"
         },
         "trainers": {

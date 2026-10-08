@@ -36,7 +36,7 @@ Only wins where **Al Leith Racing (or Al Leith Racing Club) was the owner on the
 
 Morocco is not one of the stable's own countries (its horses are trained in the UAE, the UK and France); Buraak's win counts as a win in Morocco, with Morocco's flag on its card, but Morocco has no section on the About or Team pages, and his trainer Ali Mohamed is not on the team. Buraak's win is confirmed by the Moroccan and UAE press (le360, Sharjah24, Yabiladi: Al Leith Racing's colours, trainer Ali Mohamed, jockey Mohcine Lafram, 1,900m on sand, 2:12.63, by 1¾ lengths) and the stable's own post. Laith's win is confirmed by the official result (Equidia, Geny: Strasbourg, 1,400m, good-soft, by 3 lengths in 1:26.2, A. Lemaitre for J. Reynier); those pages don't show the owner, but Laith is on the owner's list with Jérôme Reynier and the stable's own post names Al Leith Racing as owner.
 
-Al Laith's 3 January 2026 win falls between two dates when he is on record as Al Leith's (6 December 2025 and today), so it counts. Al Laith's write-up also mentions his whole career — 12 wins from 25 starts and AED 1,637,400 (Emirates Racing Authority, October 2026) — as a fact about the horse, not a count of Al Leith wins.
+Al Laith's 3 January 2026 win falls between two dates when he is on record as Al Leith's (6 December 2025 and today), so it counts. The site no longer quotes Al Laith's whole-career totals (12 wins from 25 starts, AED 1,637,400): they were larger than the stable's own UAE figures and mixed his career with the stable's count.
 
 ## How each win is written
 
