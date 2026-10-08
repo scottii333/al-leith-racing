@@ -22,7 +22,9 @@ test("the hero's first photo — the biggest thing on screen — is fetched firs
   await expect(img).not.toHaveAttribute("loading", "lazy");
 });
 
-test("photos further down the page wait until they're needed", async ({ page }) => {
+test("photos further down the page wait until they're needed", async ({
+  page,
+}) => {
   await page.goto("/en");
   const teamPhoto = page
     .getByRole("region", { name: "Team members — scroll sideways" })
@@ -34,13 +36,21 @@ test("photos further down the page wait until they're needed", async ({ page }) 
 test("hero photos arrive as small, modern image files", async ({ page }) => {
   const responses: { type: string; bytes: number }[] = [];
   page.on("response", async (res) => {
-    if (res.url().includes("/_next/image") && res.url().includes("racing")) {
+    if (
+      res.url().includes("/_next/image") &&
+      res.url().includes("prix-de-l-abbaye-longchamp")
+    ) {
       const body = await res.body().catch(() => Buffer.alloc(0));
-      responses.push({ type: res.headers()["content-type"] ?? "", bytes: body.length });
+      responses.push({
+        type: res.headers()["content-type"] ?? "",
+        bytes: body.length,
+      });
     }
   });
   await page.goto("/en");
-  await expect.poll(() => responses.length, { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect
+    .poll(() => responses.length, { timeout: 15_000 })
+    .toBeGreaterThan(0);
   for (const { type, bytes } of responses) {
     expect(type).toBe("image/avif");
     expect(bytes).toBeLessThan(200 * 1024);
@@ -57,12 +67,17 @@ test("the logo file isn't bigger than it's ever shown", async ({ page }) => {
   expect(width).toBeLessThanOrEqual(256);
 });
 
-test("the browser tab and app icons sit on a white background", async ({ page }) => {
+test("the browser tab and app icons sit on a white background", async ({
+  page,
+}) => {
   await page.goto("/en");
   const hrefs = await page
     .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
     .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
-  hrefs.push(new URL("/icon-192.png", page.url()).href, new URL("/icon-512.png", page.url()).href);
+  hrefs.push(
+    new URL("/icon-192.png", page.url()).href,
+    new URL("/icon-512.png", page.url()).href,
+  );
   expect(hrefs.length).toBeGreaterThanOrEqual(4);
 
   for (const href of hrefs) {

@@ -9,15 +9,15 @@ test("loads the portrait image on phones", async ({ page }) => {
     .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
       timeout: 15_000,
     })
-    .toContain("racing-mobile");
+    .toContain("prix-de-l-abbaye-longchamp-2026-winners-circle-mobile");
 });
 
 test("every slide uses its portrait source on phones", async ({ page }) => {
   await page.goto("/en");
   const slides = [
-    ["Racing", "racing-mobile"],
-    ["Training", "trainer-mobile"],
-    ["Champions", "champion-mobile"],
+    ["Racing", "prix-de-l-abbaye-longchamp-2026-winners-circle-mobile"],
+    ["Training", "uae-president-cup-morocco-podium-mobile"],
+    ["Champions", "abu-dhabi-trophy-presentation-night-mobile"],
   ] as const;
   for (const [n, [label, file]] of slides.entries()) {
     await page

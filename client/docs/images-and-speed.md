@@ -55,7 +55,7 @@ Every photo lives under `public/images/`, in one folder per purpose, so you can 
 
 | Folder | What's in it | Listed in |
 |---|---|---|
-| `public/images/hero/` | The three homepage hero photos, each with a `-mobile` version | `src/components/home/Hero.tsx` |
+| `public/images/hero/` | The three homepage hero photos, each with a `-mobile` (tall) version | `src/components/home/Hero.tsx` |
 | `public/images/wins/` | One owner's photo per win (named horse + racecourse) | `src/lib/achievement-photos.ts` |
 | `public/images/stable/` | Stable photos used in sections (About, Contact) | The page or section that shows them |
 | `public/images/team/` | The team portraits (named after the person) | `src/lib/team.ts` |
@@ -82,5 +82,5 @@ All names are lower case with hyphens and say what the photo shows.
 | `wins/al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives); the Calendar section |
 | `wins/miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards; About page intro |
 | `leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section and page; About page "What the stable does" |
-| `hero/racing.jpg`, `hero/trainer.jpg`, `hero/champion.jpg` (and `…-mobile.jpg`) | Galloping at sunrise, grooming in the stable, jockey with winning horse and trophy | Hero slideshow only (stand-ins until the owner's hero photos arrive) |
+| `hero/prix-de-l-abbaye-longchamp-2026-winners-circle.jpg`, `hero/uae-president-cup-morocco-podium.jpg`, `hero/abu-dhabi-trophy-presentation-night.jpeg` | Slides 1, 2, 3: winners circle at Longchamp 2026, UAE President Cup podium in Morocco, night trophy presentation in Abu Dhabi | Hero slideshow, wide (desktop) screens; each has a `-mobile` tall version for phones |
 | `team/antonio-cintra.jpg` (and the other portraits) | The team portraits | Team section and Team page |

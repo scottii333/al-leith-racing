@@ -40,7 +40,7 @@ test("loads the landscape image on wide screens", async ({ page }) => {
     .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc), {
       timeout: 15_000,
     })
-    .toMatch(/racing\.[^/]*\.jpg/);
+    .toMatch(/prix-de-l-abbaye-longchamp-2026-winners-circle\.[^/]*\.jpg/);
   expect(
     await img.evaluate((el: HTMLImageElement) => el.currentSrc),
   ).not.toContain("-mobile");
@@ -48,7 +48,9 @@ test("loads the landscape image on wide screens", async ({ page }) => {
 
 test("serves hero images as AVIF", async ({ page }) => {
   const response = page.waitForResponse(
-    (res) => res.url().includes("/_next/image") && res.url().includes("racing"),
+    (res) =>
+      res.url().includes("/_next/image") &&
+      res.url().includes("prix-de-l-abbaye-longchamp-2026-winners-circle"),
   );
   await page.reload();
   expect((await response).headers()["content-type"]).toBe("image/avif");

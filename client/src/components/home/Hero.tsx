@@ -7,12 +7,12 @@ import { SiteLink } from "@/components/shared/SiteLink";
 import { cn } from "@/lib/utils";
 
 import { CountryFlag, type CountryCode } from "@/components/shared/Flags";
-import champion from "../../../public/images/hero/champion.jpg";
-import championPortrait from "../../../public/images/hero/champion-mobile.jpg";
-import racing from "../../../public/images/hero/racing.jpg";
-import racingPortrait from "../../../public/images/hero/racing-mobile.jpg";
-import trainer from "../../../public/images/hero/trainer.jpg";
-import trainerPortrait from "../../../public/images/hero/trainer-mobile.jpg";
+import champion from "../../../public/images/hero/abu-dhabi-trophy-presentation-night.jpeg";
+import championPortrait from "../../../public/images/hero/abu-dhabi-trophy-presentation-night-mobile.jpg";
+import racing from "../../../public/images/hero/prix-de-l-abbaye-longchamp-2026-winners-circle.jpg";
+import racingPortrait from "../../../public/images/hero/prix-de-l-abbaye-longchamp-2026-winners-circle-mobile.jpg";
+import trainer from "../../../public/images/hero/uae-president-cup-morocco-podium.jpg";
+import trainerPortrait from "../../../public/images/hero/uae-president-cup-morocco-podium-mobile.jpg";
 
 export type HeroSlideKey = "racing" | "trainer" | "champion";
 
