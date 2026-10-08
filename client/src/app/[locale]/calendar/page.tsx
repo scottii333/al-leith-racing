@@ -30,7 +30,7 @@ async function pageNumbers(locale: string) {
     days,
     format,
     numbers: {
-      wins: STABLE_STATS.wins,
+      wins: STABLE_STATS.recordedWins,
       courses: new Set(days.map((day) => day.venue)).size,
     },
   };

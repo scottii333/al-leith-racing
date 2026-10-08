@@ -148,7 +148,7 @@ test("says who the stable is, with its numbers", async ({ page }) => {
     ["3", "Countries"],
     ["55", "Horses"],
     ["14", "Stables"],
-    ["13", "Wins since July 2025"],
+    ["23", "Wins since July 2025"],
     ["1", "Group 1 win"],
   ]) {
     await expect(

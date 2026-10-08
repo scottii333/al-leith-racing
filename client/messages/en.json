@@ -250,7 +250,7 @@
     "heading": "A Libyan stable racing in the UAE, the UK and France.",
     "paragraphs": [
       "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has 55 horses — Thoroughbreds and Purebred Arabians — at 14 stables in the United Arab Emirates, the United Kingdom and France, with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
-      "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the Purebred Arabian Al Laith had won 12 of his 25 races in the UAE, earning AED 1,637,400."
+      "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the stable has earned AED 1,554,510 in UAE prize money."
     ],
     "cta": "Our story",
     "images": {
@@ -789,9 +789,24 @@
   },
   "achievementsPage": {
     "metaTitle": "Al Leith Racing achievements",
-    "metaDescription": "{wins} wins confirmed in official race results since July 2025 — {uae} in the UAE, {uk} in the UK, {france} in France and {morocco} in Morocco — including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "metaDescription": "Wins since July 2025 — {uae} in the UAE, {uk} in the UK and {france} in France — including the Group 1 Prix de l'Abbaye de Longchamp.",
     "heading": "Achievements",
-    "lead": "{wins} wins confirmed in official race results since July 2025: {uae} in the UAE, {uk} in the UK, {france} in France and {morocco} in Morocco. Each is a race Al Leith Racing owned the winner of on the day.",
+    "lead": "Wins since July 2025 in the UAE, France, the UK and Morocco, including the Group 1 Prix de l'Abbaye de Longchamp.",
+    "summary": {
+      "label": "Results at a glance",
+      "uae": {
+        "title": "Wins in the UAE",
+        "text": "From {runs} runs, plus {placings} more placings — second, third and fourth — and <prize>AED {prizeMoneyAed, number} in UAE prize money</prize>."
+      },
+      "europe": {
+        "title": "Wins in France and the UK",
+        "text": "Eight in France and four in the UK, plus {placings} more placings — second, third and fourth."
+      },
+      "countries": {
+        "title": "Countries, One Silk",
+        "text": "The UAE, France and the UK — the Middle East and Europe, run from our home base in Libya."
+      }
+    },
     "marquee": "Races won",
     "roadmap": {
       "heading": "Every win, race by race",

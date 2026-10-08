@@ -13,13 +13,14 @@ import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { ContactCta } from "@/components/shared/ContactCta";
-import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
+import { OWNER_RESULTS, STABLE_STATS } from "@/lib/stable-stats";
+import { AchievementsSummary } from "@/components/achievements/AchievementsSummary";
 
 const numbers = {
-  wins: STABLE_STATS.wins,
-  uae: countryStats("uae").wins.length,
-  uk: countryStats("uk").wins.length,
-  france: countryStats("france").wins.length,
+  wins: STABLE_STATS.recordedWins,
+  uae: OWNER_RESULTS.uae.wins,
+  uk: OWNER_RESULTS.europe.ukWins,
+  france: OWNER_RESULTS.europe.franceWins,
   // Not one of the stable's own countries, so counted straight from the wins.
   morocco: ACHIEVEMENTS.filter((win) => win.country === "morocco").length,
 };
@@ -154,6 +155,37 @@ export default async function AchievementsPage({
           image: ACHIEVEMENT_PHOTOS[key],
           alt: tWins(`photos.${key}`),
         }))}
+      />
+      <AchievementsSummary
+        label={t("summary.label")}
+        items={[
+          {
+            key: "uae",
+            value: OWNER_RESULTS.uae.wins,
+            title: t("summary.uae.title"),
+            text: t.rich("summary.uae.text", {
+              ...OWNER_RESULTS.uae,
+              prize: (chunks) => (
+                <strong className="font-semibold text-accent dark:text-red-400">
+                  {chunks}
+                </strong>
+              ),
+            }),
+          },
+          {
+            key: "europe",
+            value:
+              OWNER_RESULTS.europe.franceWins + OWNER_RESULTS.europe.ukWins,
+            title: t("summary.europe.title"),
+            text: t("summary.europe.text", OWNER_RESULTS.europe),
+          },
+          {
+            key: "countries",
+            value: STABLE_STATS.countries,
+            title: t("summary.countries.title"),
+            text: t("summary.countries.text"),
+          },
+        ]}
       />
       <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
         <Marquee

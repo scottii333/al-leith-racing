@@ -26,9 +26,24 @@ test("has one h1 and a lead with the wins per country", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.getByText(
-      /13 wins confirmed in official race results since July 2025: 6 in the UAE, 4 in the UK, 2 in France and 1 in Morocco/,
+      /Wins since July 2025 in the UAE, France, the UK and Morocco/,
     ),
   ).toBeVisible();
+});
+
+test("the summary gives the owner's results: UAE, Europe and the countries", async ({
+  page,
+}) => {
+  const summary = page.getByRole("region", { name: "Results at a glance" });
+  await expect(summary).toContainText("Wins in the UAE");
+  await expect(summary).toContainText(
+    "From 53 runs, plus 11 more placings — second, third and fourth — and AED 1,554,510 in UAE prize money.",
+  );
+  await expect(summary).toContainText("Wins in France and the UK");
+  await expect(summary).toContainText(
+    "Eight in France and four in the UK, plus 28 more placings — second, third and fourth.",
+  );
+  await expect(summary).toContainText("Countries, One Silk");
 });
 
 test("a marquee scrolls the name of every race won, each once", async ({

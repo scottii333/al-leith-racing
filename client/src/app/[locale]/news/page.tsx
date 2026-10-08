@@ -25,7 +25,7 @@ const COUNTRY_CODES = {
   france: "FR",
   morocco: "MA",
 } as const;
-const numbers = { wins: STABLE_STATS.wins };
+const numbers = { wins: STABLE_STATS.recordedWins };
 
 export async function generateMetadata({
   params,
