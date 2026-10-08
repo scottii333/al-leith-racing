@@ -148,7 +148,9 @@ export default async function ContactPage({
                   another: tForm("another"),
                   sending: tForm("sending"),
                   sendError: tForm("sendError", { email: INQUIRY_EMAIL }),
+                  captchaRequired: tForm("captchaRequired"),
                 }}
+                recaptchaSiteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
               />
             </section>
           </div>

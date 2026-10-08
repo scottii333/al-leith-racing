@@ -10,6 +10,7 @@ import { contactSchema, toFieldErrors } from "@/lib/contact-schema";
  * - CONTACT_FROM_EMAIL  optional; default `Al Leith Racing <info@al-leithracing.com>`
  *                       (the domain must be verified in Resend)
  * - CONTACT_TO_EMAIL    optional; default info@al-leithracing.com
+ * - RECAPTCHA_SECRET_KEY  Google reCAPTCHA (v2 checkbox) secret; when set, every message must carry a ticked box
  * - CONTACT_DRY_RUN=1   accept and log instead of sending, with no flood limit (tests and local work)
  */
 export const dynamic = "force-dynamic";
@@ -35,6 +36,26 @@ function tooMany(ip: string) {
   recent.set(ip, hits);
   if (recent.size > 5000) recent.clear();
   return hits.length > MAX_PER_WINDOW;
+}
+
+/** Asks Google whether the ticked "I'm not a robot" box is genuine. */
+async function captchaPassed(secret: string, token: unknown, ip: string) {
+  if (typeof token !== "string" || token === "" || token.length > 4096)
+    return false;
+  const response = await fetch(
+    "https://www.google.com/recaptcha/api/siteverify",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        secret,
+        response: token,
+        ...(ip === "unknown" ? {} : { remoteip: ip }),
+      }),
+    },
+  ).catch(() => null);
+  const result = await response?.json().catch(() => null);
+  return result?.success === true;
 }
 
 /** One line only, so a visitor can't slip extra email headers into the subject. */
@@ -74,6 +95,16 @@ export async function POST(request: Request) {
   // (Skipped in dry-run mode, where every test arrives from the same address.)
   if (process.env.CONTACT_DRY_RUN !== "1" && tooMany(ip))
     return json({ ok: false, error: "rate_limited" }, 429);
+
+  // The "I'm not a robot" box: required once its secret is set (never in dry-run, which tests use).
+  const captchaSecret = process.env.RECAPTCHA_SECRET_KEY;
+  if (
+    captchaSecret &&
+    process.env.CONTACT_DRY_RUN !== "1" &&
+    !(await captchaPassed(captchaSecret, input.captcha, ip))
+  ) {
+    return json({ ok: false, error: "captcha" }, 400);
+  }
 
   const data = parsed.data;
   const concern = CONCERN_LABELS[data.concern] ?? data.concern;

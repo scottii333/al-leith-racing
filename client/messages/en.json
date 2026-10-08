@@ -617,7 +617,8 @@
       "phoneCheck": "Check if the number is correct:",
       "phoneCheckInvalid": "This doesn't look like a valid {country} number yet.",
       "sending": "Sending…",
-      "sendError": "We couldn't send your message just now. Please try again, or write to {email} or message us on WhatsApp."
+      "sendError": "We couldn't send your message just now. Please try again, or write to {email} or message us on WhatsApp.",
+      "captchaRequired": "Please tick \"I'm not a robot\" before sending."
     },
     "concerns": {
       "buying": "Buying or investing in a horse",
@@ -1016,6 +1017,7 @@
           "paragraphs": [
             "We do not sell your personal information.",
             "Your message reaches us by email through Resend, an email delivery service, and is read by our team. Our hosting provider processes the technical data of visits. Both act on our behalf for those purposes only.",
+            "To protect the contact form from automated messages, it uses Google reCAPTCHA (the \"I'm not a robot\" box). When you use it, Google receives technical information from your browser, such as your IP address and how you interact with the box, and may set cookies. Google handles this under its own Privacy Policy and Terms.",
             "We may disclose information if the law requires it, or to protect people, our rights or the security of the site."
           ]
         },
@@ -1101,7 +1103,7 @@
           "id": "use",
           "title": "What this site uses",
           "paragraphs": [
-            "The table below lists everything the site saves on your device. All of it is essential or helps the site remember your choices; none of it tracks you across other websites."
+            "The table below lists everything the site saves on your device. All of it is essential or helps the site remember your choices; none of it tracks you across other websites. The reCAPTCHA box on the contact form is described under Third parties."
           ]
         },
         {
@@ -1123,7 +1125,8 @@
           "id": "third",
           "title": "Third parties",
           "paragraphs": [
-            "This site does not load advertising or social media scripts, and its fonts are served from the site itself. The links to WhatsApp, Instagram, TikTok and Facebook simply open those services, which may set their own cookies under their own policies."
+            "This site does not load advertising or social media scripts, and its fonts are served from the site itself. The links to WhatsApp, Instagram, TikTok and Facebook simply open those services, which may set their own cookies under their own policies.",
+            "The contact form uses Google reCAPTCHA (the \"I'm not a robot\" box) to stop automated messages. It loads only on the Contact page. There, Google may set cookies and read information from your browser, under Google's own policies. We do not control those cookies."
           ]
         },
         {

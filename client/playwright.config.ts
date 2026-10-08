@@ -1,9 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+// The reCAPTCHA check (playwright.captcha.config.ts) runs its own build on another port.
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  testIgnore: /contact-captcha\.spec\.ts$/,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -35,7 +37,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
       },
-      testIgnore: /\.mobile\.spec\.ts$/,
+      testIgnore: [/\.mobile\.spec\.ts$/, /contact-captcha\.spec\.ts$/],
     },
     {
       name: "mobile",
@@ -62,7 +64,11 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- -p ${PORT}`,
     // The contact form is accepted but not emailed during tests.
-    env: { CONTACT_DRY_RUN: "1" },
+    env: {
+      CONTACT_DRY_RUN: "1",
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY:
+        process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "",
+    },
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

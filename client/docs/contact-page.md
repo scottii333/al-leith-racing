@@ -35,6 +35,8 @@ While it sends, the button reads "Sending…" and can't be pressed twice. If sen
 
 **Spam protection:** a hidden "bots only" box (real visitors never see it; a message that fills it in is quietly dropped), a limit of 5 messages per visitor every 10 minutes, a size limit, and every email header line being kept to one line.
 
+**"I'm not a robot" box (Google reCAPTCHA v2):** shown above the Send button when the site has a reCAPTCHA key. The visitor must tick it before sending, and the server asks Google to confirm the tick before any email is sent (`src/components/contact/RecaptchaCheckbox.tsx` and `src/app/api/contact/route.ts`). Google's script loads only on this page, never elsewhere. The Privacy and Cookies policies say so. Without a key the box is simply not shown. Its test is separate, because the box needs a key to exist: run `npm run test:e2e:captcha`.
+
 ### What you must set to make it work
 
 These are settings of the live site (never saved in the code); `.env.example` lists them:
@@ -44,6 +46,8 @@ These are settings of the live site (never saved in the code); `.env.example` li
 | `RESEND_API_KEY` | The key from your Resend account. **Without it nothing is sent** and the visitor sees the "couldn't send" message, so set it before launch. |
 | `CONTACT_FROM_EMAIL` | Optional. Changes the sender (default `Al Leith Racing <info@al-leithracing.com>`). |
 | `CONTACT_TO_EMAIL` | Optional. Changes where enquiries arrive (default `info@al-leithracing.com`). |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | The public site key from Google reCAPTCHA (v2 "I'm not a robot" checkbox) for `al-leithracing.com`. Needs a new deploy to take effect. |
+| `RECAPTCHA_SECRET_KEY` | The matching secret key. **Never share or commit it.** Once set, every message must carry a ticked box. |
 | `CONTACT_DRY_RUN` | Set to `1` to accept messages **without** sending them (used by the tests and for local work). Never set it on the live site. |
 
 Still to do later: a confirmation email back to the visitor ("we received your message"), and a copy of each enquiry kept somewhere besides the inbox.

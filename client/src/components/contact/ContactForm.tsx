@@ -13,7 +13,9 @@ import {
   type CountryCode,
 } from "libphonenumber-js/min";
 import { useLocale } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+import { RecaptchaCheckbox } from "./RecaptchaCheckbox";
 
 import { CountryCodePicker } from "@/components/contact/CountryCodePicker";
 import { celebrate } from "@/lib/animations/celebrate";
@@ -62,6 +64,8 @@ export type ContactFormLabels = {
   sending: string;
   /** Already includes the email address to write to instead. */
   sendError: string;
+  /** Shown when the "I'm not a robot" box was not ticked. */
+  captchaRequired: string;
 };
 
 const FIELD =
@@ -119,7 +123,14 @@ function PhoneCheck({
   );
 }
 
-export function ContactForm({ labels }: { labels: ContactFormLabels }) {
+export function ContactForm({
+  labels,
+  recaptchaSiteKey,
+}: {
+  labels: ContactFormLabels;
+  /** Google reCAPTCHA site key; without it the box is not shown. */
+  recaptchaSiteKey?: string;
+}) {
   const locale = useLocale();
   const id = useId();
   const [values, setValues] = useState(INITIAL);
@@ -128,6 +139,13 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
   // A box real visitors never see; automated senders fill it in and are ignored.
   const [trap, setTrap] = useState("");
   const thanksRef = useRef<HTMLDivElement>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const [captchaMissing, setCaptchaMissing] = useState(false);
+  const onCaptchaToken = useCallback((token: string | null) => {
+    setCaptchaToken(token);
+    if (token) setCaptchaMissing(false);
+  }, []);
 
   // "/contact?topic=partnership" (from the About page) opens the form with that subject chosen.
   useEffect(() => {
@@ -179,12 +197,20 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
       document.getElementById(`${id}-${Object.keys(next)[0]}`)?.focus();
       return;
     }
+    if (recaptchaSiteKey && !captchaToken) {
+      setCaptchaMissing(true);
+      return;
+    }
     setStatus("sending");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, website: trap }),
+        body: JSON.stringify({
+          ...values,
+          website: trap,
+          captcha: captchaToken,
+        }),
       });
       if (response.ok) {
         setStatus("sent");
@@ -193,12 +219,22 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
       }
       // The server found a mistake the browser didn't: show it on the field.
       const failure = await response.json().catch(() => null);
+      if (response.status === 400 && failure?.error === "captcha") {
+        setCaptchaMissing(true);
+        setCaptchaToken(null);
+        setCaptchaReset((n) => n + 1);
+        setStatus("idle");
+        return;
+      }
       if (response.status === 400 && failure?.fields) {
         setErrors(failure.fields as FieldErrors);
         setStatus("idle");
         return;
       }
     } catch {}
+    // A tick works once, so ask for a new one before the next try.
+    setCaptchaToken(null);
+    setCaptchaReset((n) => n + 1);
     setStatus("failed");
   }
 
@@ -467,6 +503,26 @@ export function ContactForm({ labels }: { labels: ContactFormLabels }) {
         />
         {message("message")}
       </div>
+
+      {recaptchaSiteKey && (
+        <div>
+          <RecaptchaCheckbox
+            siteKey={recaptchaSiteKey}
+            locale={locale}
+            resetKey={captchaReset}
+            onToken={onCaptchaToken}
+          />
+          {captchaMissing && (
+            <p
+              role="alert"
+              className="mt-1 flex items-center gap-1.5 text-sm font-medium text-error"
+            >
+              <CircleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
+              {labels.captchaRequired}
+            </p>
+          )}
+        </div>
+      )}
 
       {status === "failed" && (
         <p
