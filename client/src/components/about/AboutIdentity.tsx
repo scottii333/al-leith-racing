@@ -6,7 +6,7 @@ import crest from "../../../public/leith-logo.png";
 
 /**
  * "Who they are": a navy band with a photo and the crest, the stable's key facts
- * (ownership, racing names, crest, racing manager) and its numbers, which
+ * (ownership, racing names, crest, racing owner) and its numbers, which
  * count up as they come into view.
  */
 export function AboutIdentity({

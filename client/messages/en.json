@@ -683,8 +683,8 @@
       "heading": "A Libyan-owned stable, racing under two names",
       "facts": {
         "owner": {
-          "label": "Owner",
-          "value": "Dr Mustafa Bousaif"
+          "label": "Ownership",
+          "value": "Libyan-owned"
         },
         "names": {
           "label": "Racing names",
@@ -695,8 +695,8 @@
           "value": "A horse's head in the colours of the Libyan flag"
         },
         "manager": {
-          "label": "Racing manager",
-          "value": "Dr Ahmed Saleh Ali Al Ansari"
+          "label": "Racing owner",
+          "value": "Dr Mustafa Bousaif"
         }
       },
       "crestAlt": "The Al Leith Racing crest: a horse's head in the colours of the Libyan flag",
