@@ -53,6 +53,21 @@ test("each race day lists its races with breed, class, age, distance, surface an
   );
 });
 
+test('each race day\'s "Raceday information" opens the Emirates Racing season calendar in a new tab', async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const link = section(page)
+    .locator("#calendar-run-abudhabi-2026-11-12")
+    .getByRole("link", { name: "Raceday information" });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://emiratesracing.com/season-calendar/current-season?racecourse=&major-races=1#filters",
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+});
+
 test("the arrows change month, and unnamed races show their number", async ({
   page,
 }) => {
@@ -118,13 +133,18 @@ test("clicking a day in the season grid highlights that race day without leaving
   expect(page.url()).toBe(url);
 });
 
-test("nothing in the section leaves the site; the header button opens the Calendar page", async ({
+test("the only way out of the section is the Emirates Racing link on each race day; the header button opens the Calendar page", async ({
   page,
 }) => {
   await page.goto("/en");
   const links = section(page).getByRole("link");
-  await expect(links).toHaveCount(1);
-  await expect(links.first()).toHaveAttribute("href", "/en/calendar");
+  const hrefs = await links.evaluateAll((els) =>
+    els.map((el) => el.getAttribute("href")),
+  );
+  expect(hrefs[0]).toBe("/en/calendar");
+  for (const href of hrefs.slice(1)) {
+    expect(href).toMatch(/^https:\/\/emiratesracing\.com\//);
+  }
   await links.first().click();
   await expect(page).toHaveURL(/\/en\/calendar$/);
 });

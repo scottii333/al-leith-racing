@@ -1,9 +1,14 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { RACE_DAY_INFO_URL } from "@/lib/race-day-info";
 import { cn } from "@/lib/utils";
 
 import {
@@ -172,7 +177,18 @@ export function RaceCalendarBoard({
                         {entry.longDate}
                       </p>
                       <p className="mt-4 font-mono text-[10px] tracking-[0.18em] text-accent uppercase">
-                        {labels.raceday}
+                        <a
+                          href={RACE_DAY_INFO_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+                        >
+                          {labels.raceday}
+                          <ExternalLinkIcon
+                            className="size-3 rtl:-scale-x-100"
+                            aria-hidden="true"
+                          />
+                        </a>
                       </p>
                       <ul className="mt-2 divide-y divide-accent/15 border-y border-accent/15">
                         {entry.races.map((race) => (
