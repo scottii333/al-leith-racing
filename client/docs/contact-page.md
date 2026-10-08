@@ -35,6 +35,8 @@ While it sends, the button reads "Sending…" and can't be pressed twice. If sen
 
 **Spam protection:** a hidden "bots only" box (real visitors never see it; a message that fills it in is quietly dropped), a limit of 5 messages per visitor every 10 minutes, a size limit, and every email header line being kept to one line.
 
+**The email the stable receives** (`src/lib/contact-email.ts`): a clean email in the site's colours (navy, old-money white, burgundy). At the top: the sender's name, their concern and when it arrived (Dubai time). Then one-tap buttons — **Reply** (opens an email back to them), **Open WhatsApp** (only when they said their number is on WhatsApp) and **Call** — their message, and their email, mobile and WhatsApp answer. A plain-text copy goes with it for email apps that don't show designs. Anything the visitor typed is shown as plain text only, so a message can never add links or pictures of its own. To change the look or wording, edit that one file; `tests/e2e/contact-email.spec.ts` checks it.
+
 **"I'm not a robot" box (Google reCAPTCHA v2):** shown above the Send button when the site has a reCAPTCHA key. The visitor must tick it before sending, and the server asks Google to confirm the tick before any email is sent (`src/components/contact/RecaptchaCheckbox.tsx` and `src/app/api/contact/route.ts`). Google's script loads only on this page, never elsewhere. The Privacy and Cookies policies say so. Without a key the box is simply not shown. Its test is separate, because the box needs a key to exist: run `npm run test:e2e:captcha`.
 
 ### What you must set to make it work

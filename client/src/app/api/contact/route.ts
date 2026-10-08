@@ -1,5 +1,7 @@
 import { INQUIRY_EMAIL } from "@/lib/contact";
+import { buildEnquiryEmail } from "@/lib/contact-email";
 import { contactSchema, toFieldErrors } from "@/lib/contact-schema";
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * Receives the Contact form and emails it to the stable through Resend.
@@ -123,18 +125,18 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
-  const text = [
-    `New enquiry from the website`,
-    ``,
-    `Concern: ${concern}`,
-    `Name: ${oneLine(data.fullName)}`,
-    `Email: ${data.email}`,
-    `Mobile: ${data.e164 || data.phone}`,
-    `On WhatsApp: ${data.whatsapp ? "Yes" : "No"}`,
-    ``,
-    `Message:`,
-    data.message,
-  ].join("\n");
+  const email = buildEnquiryEmail(
+    {
+      fullName: data.fullName,
+      email: data.email,
+      phone: data.phone,
+      e164: data.e164,
+      whatsapp: data.whatsapp,
+      concern,
+      message: data.message,
+    },
+    { siteUrl: SITE_URL.toString() },
+  );
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -147,8 +149,9 @@ export async function POST(request: Request) {
         process.env.CONTACT_FROM_EMAIL ?? `Al Leith Racing <${INQUIRY_EMAIL}>`,
       to: [process.env.CONTACT_TO_EMAIL ?? INQUIRY_EMAIL],
       reply_to: data.email,
-      subject: `Website enquiry: ${concern} (${oneLine(data.fullName)})`,
-      text,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
     }),
   }).catch(() => null);
 
