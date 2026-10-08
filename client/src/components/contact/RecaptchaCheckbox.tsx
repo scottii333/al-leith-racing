@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Grecaptcha = {
   render: (
@@ -24,12 +24,16 @@ declare global {
 }
 
 const SCRIPT_ID = "google-recaptcha";
+// Google draws the box at a fixed 304 × 78px.
+const BOX_WIDTH = 304;
+const BOX_HEIGHT = 78;
 
 /**
  * Google's "I'm not a robot" box for the Contact form. Google's script loads
  * only when this box appears (the Contact page), never on other pages. Changing
  * `resetKey` clears the tick, which is needed after every send because a tick
- * works once.
+ * works once. On screens too narrow for Google's fixed-width box (320px
+ * phones) it is shrunk to fit, so the page never scrolls sideways.
  */
 export function RecaptchaCheckbox({
   siteKey,
@@ -42,7 +46,9 @@ export function RecaptchaCheckbox({
   resetKey: number;
   onToken: (token: string | null) => void;
 }) {
+  const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
   const widget = useRef<number | null>(null);
   const onTokenRef = useRef(onToken);
 
@@ -84,5 +90,29 @@ export function RecaptchaCheckbox({
     }
   }, [resetKey]);
 
-  return <div ref={box} className="min-h-[78px]" />;
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => setScale(Math.min(1, el.clientWidth / BOX_WIDTH));
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // The box sits out of the layout flow, so its fixed width can never widen
+  // the form; the frame takes the shrunk height instead.
+  return (
+    <div
+      ref={frame}
+      className="relative w-full"
+      style={{ height: Math.ceil(BOX_HEIGHT * scale) }}
+    >
+      <div
+        ref={box}
+        className="absolute start-0 top-0 ltr:origin-top-left rtl:origin-top-right"
+        style={{ width: BOX_WIDTH, transform: `scale(${scale})` }}
+      />
+    </div>
+  );
 }

@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 const FAKE_GOOGLE = `
   window.grecaptcha = {
     render(el, options) {
-      el.innerHTML = '<button type="button" role="checkbox" aria-checked="false" aria-label="I\\'m not a robot">box</button>';
+      el.innerHTML = '<button type="button" role="checkbox" aria-checked="false" aria-label="I\\'m not a robot" style="width:304px;height:78px">box</button>';
       el.firstChild.addEventListener('click', () => options.callback('test-token'));
       window.__recaptchaTheme = options.theme;
       return 0;
@@ -90,4 +90,32 @@ test("Google's script loads only on the Contact page", async ({ page }) => {
   await page.goto("/en/about");
   await page.waitForLoadState("networkidle");
   expect(asked).toEqual([]);
+});
+
+test.describe("on a 320px phone", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  for (const locale of ["en", "ar"]) {
+    test(`the box shrinks to fit and the /${locale} Contact page never scrolls sideways`, async ({
+      page,
+    }) => {
+      await openContact(page, `/${locale}/contact`);
+      const box = page.getByRole("checkbox", { name: "I'm not a robot" });
+      await expect(box).toBeVisible();
+      // The box sits inside the form on both sides.
+      const formBox = (await page.locator("main form").boundingBox())!;
+      const { left, right } = await box.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right };
+      });
+      expect(left).toBeGreaterThanOrEqual(formBox.x - 1);
+      expect(right).toBeLessThanOrEqual(formBox.x + formBox.width + 1);
+      const sideways = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(sideways).toBeLessThanOrEqual(0);
+    });
+  }
 });
