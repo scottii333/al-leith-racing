@@ -683,8 +683,8 @@
       "heading": "A Libyan-owned stable, racing under two names",
       "facts": {
         "owner": {
-          "label": "Ownership",
-          "value": "Dr Mustafa Bousaif · Libyan-owned"
+          "label": "Owner",
+          "value": "Dr Mustafa Bousaif"
         },
         "names": {
           "label": "Racing names",

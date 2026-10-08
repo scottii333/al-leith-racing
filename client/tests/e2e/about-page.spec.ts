@@ -134,7 +134,7 @@ test("says who the stable is, with its numbers", async ({ page }) => {
     "A Libyan-owned stable, racing under two names",
   );
   const facts = identity.locator("dl").first();
-  await expect(facts).toContainText("Libyan-owned");
+  await expect(facts).toContainText("Dr Mustafa Bousaif");
   await expect(facts).toContainText(
     "Al Leith Racing in the UAE · Al Leith Racing Club in Europe",
   );
