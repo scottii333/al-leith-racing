@@ -15,12 +15,22 @@ test("has one h1 and groups the team by country", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "The team" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+    "Libya",
     "United Arab Emirates",
     "United Kingdom",
     "France",
     "Talk to the stable",
   ]);
   await expect(page.getByRole("heading", { level: 3 })).toHaveCount(15);
+});
+
+test("Libya comes first: Leith Stable, with 1 stable and 50+ horses", async ({
+  page,
+}) => {
+  const libya = page.locator("#country-libya");
+  await expect(libya.getByRole("heading", { level: 2 })).toHaveText("Libya");
+  await expect(libya).toContainText("1 stable, 50+ horses");
+  await expect(libya).toContainText("Leith Stable");
 });
 
 test("each trainer has a short note, then the horses they train underneath", async ({

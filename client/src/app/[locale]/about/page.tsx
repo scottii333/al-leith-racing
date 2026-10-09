@@ -16,13 +16,18 @@ import { ContactCta } from "@/components/shared/ContactCta";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { CONCERNS } from "@/lib/contact-fields";
-import { RACING_COUNTRIES } from "@/lib/countries";
+import { HOME_COUNTRY, RACING_COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/dates";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
 import { organizationId, organizationNode } from "@/lib/structured-data";
 import { withFlags } from "@/lib/racecourses";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
-import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
+import {
+  countryStats,
+  HORSES_TEXT,
+  LIBYA_STABLE,
+  STABLE_STATS,
+} from "@/lib/stable-stats";
 import abbaye from "../../../../public/images/wins/miss-yechance-prix-de-labbaye-presentation.jpg";
 import presentation from "../../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
 import gallop from "../../../../public/images/stable/chestnut-racehorse-gallop.jpg";
@@ -48,7 +53,7 @@ const crestBanner = JUMPING_PHOTOS.find(
 )!;
 
 const numbers = {
-  horses: STABLE_STATS.horses,
+  horses: HORSES_TEXT,
   stables: STABLE_STATS.stables,
   wins: STABLE_STATS.wins,
 };
@@ -100,6 +105,15 @@ export default async function AboutPage({
   const format = await getFormatter({ locale });
   const list = (items: string[]) => format.list(items, { type: "conjunction" });
 
+  // Libya first: the home stable, counted from the owner's figures (no lists yet).
+  const libya = {
+    country: HOME_COUNTRY,
+    name: t(`countries.names.${HOME_COUNTRY}`),
+    horses: LIBYA_STABLE.horses,
+    horsesSuffix: "+",
+    stables: LIBYA_STABLE.stables,
+    note: t("countries.libyaNote"),
+  };
   const columns = RACING_COUNTRIES.map((code) => {
     const stats = countryStats(code);
     return {
@@ -217,7 +231,7 @@ export default async function AboutPage({
         }))}
         stats={[
           { key: "countries", value: STABLE_STATS.countries },
-          { key: "horses", value: STABLE_STATS.horses },
+          { key: "horses", value: STABLE_STATS.horses, suffix: "+" },
           { key: "stables", value: STABLE_STATS.stables },
           { key: "wins", value: STABLE_STATS.wins },
           { key: "group1", value: STABLE_STATS.groupOneWins },
@@ -253,7 +267,7 @@ export default async function AboutPage({
           courses: t("countries.courses"),
           stableList: t("countries.stableList"),
         }}
-        columns={columns}
+        columns={[libya, ...columns]}
       />
 
       <AboutMilestones

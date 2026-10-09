@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS } from "./achievements";
-import { RACING_COUNTRIES, type RacingCountry } from "./countries";
+import { STABLE_COUNTRIES, type RacingCountry } from "./countries";
 import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
 
 /**
@@ -25,10 +25,20 @@ export const STABLES: readonly TrainerHorses[] = [
 const horsesIn = (stables: readonly TrainerHorses[]) =>
   stables.reduce((sum, stable) => sum + stable.horses.length, 0);
 
+/**
+ * Leith Stable, the home stable in Libya, from the owner (October 2026): one stable with
+ * over 50 horses. There is no trainer or horse list for it yet, so it is
+ * counted here rather than listed in horses.ts, and its horses are shown as
+ * "50+" (and the stable's total as "105+").
+ */
+export const LIBYA_STABLE = { stables: 1, horses: 50 } as const;
+
 export const STABLE_STATS = {
-  countries: RACING_COUNTRIES.length,
-  horses: horsesIn(STABLES),
-  stables: STABLES.length,
+  /** Libya, the UAE, the UK and France. */
+  countries: STABLE_COUNTRIES.length,
+  /** At least this many: the listed horses plus Libya's "over 50", so always shown with a "+". */
+  horses: horsesIn(STABLES) + LIBYA_STABLE.horses,
+  stables: STABLES.length + LIBYA_STABLE.stables,
   /** The owner's total: wins in the UAE, France and the UK. */
   wins:
     OWNER_RESULTS.uae.wins +
@@ -38,6 +48,9 @@ export const STABLE_STATS = {
   recordedWins: ACHIEVEMENTS.length,
   groupOneWins: ACHIEVEMENTS.filter((win) => win.grade === "G1").length,
 };
+
+/** The horse total in words for sentences, e.g. "105+". */
+export const HORSES_TEXT = `${STABLE_STATS.horses}+`;
 
 /** One country's stables, horse count and wins (wins newest first). */
 export function countryStats(country: RacingCountry) {

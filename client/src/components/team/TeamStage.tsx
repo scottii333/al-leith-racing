@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 
 import { CountryFlag } from "@/components/shared/Flags";
 import { Reveal } from "@/components/shared/Reveal";
-import type { RacingCountry } from "@/lib/countries";
+import type { RacingCountry, StableCountry } from "@/lib/countries";
 import crest from "../../../public/leith-logo.png";
 import { cn } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ export type StageStable = {
 };
 
 export type StageCountry = {
-  country: RacingCountry;
+  country: StableCountry;
   name: string;
   summary: string;
 };
@@ -84,7 +84,7 @@ function CountryNav({
   compact = false,
 }: {
   countries: StageCountry[];
-  current: RacingCountry;
+  current: StableCountry;
   label: string;
   className?: string;
   compact?: boolean;
@@ -153,10 +153,13 @@ function CountryNav({
 export function TeamStage({
   stables,
   countries,
+  home,
   labels,
 }: {
   stables: StageStable[];
   countries: StageCountry[];
+  /** The home stable in Libya: shown first as its own band, with no trainer list yet. */
+  home?: StageCountry & { note: string };
   labels: {
     horses: string;
     of: string;
@@ -248,6 +251,29 @@ export function TeamStage({
           />
         </div>
 
+        {home && (
+          <div
+            id={`country-${home.country}`}
+            className="mt-8 scroll-mt-40 lg:mt-0 lg:scroll-mt-28"
+          >
+            <div className="keep-light flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-primary px-5 py-5 text-primary-foreground sm:px-8 dark:bg-beige-50 dark:text-navy-900">
+              <h2 className="flex items-center gap-4 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+                <CountryFlag
+                  code={home.country}
+                  className="h-5 w-7.5 shrink-0 ring-1 ring-primary-foreground/30 dark:ring-navy-900/20"
+                />
+                {home.name}
+              </h2>
+              <p className="text-sm text-primary-foreground/80 dark:text-navy-600">
+                {home.summary}
+              </p>
+            </div>
+            <p className="keep-light relative mt-6 border border-accent/40 bg-beige-100/50 p-6 font-serif text-lg text-pretty text-foreground before:pointer-events-none before:absolute before:inset-1.5 before:border before:border-accent/20 sm:p-8 dark:bg-beige-100">
+              {home.note}
+            </p>
+          </div>
+        )}
+
         <div ref={listRef}>
           {stables.map((stable, i) => (
             <Fragment key={stable.key}>
@@ -256,7 +282,7 @@ export function TeamStage({
                   id={`country-${stable.country}`}
                   className={cn(
                     "keep-light flex scroll-mt-40 flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-primary px-5 py-5 text-primary-foreground sm:px-8 lg:scroll-mt-28 dark:bg-beige-50 dark:text-navy-900",
-                    i > 0 ? "mt-20" : "mt-8 lg:mt-0",
+                    i > 0 || home ? "mt-20" : "mt-8 lg:mt-0",
                   )}
                 >
                   <h2 className="flex items-center gap-4 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">

@@ -26,7 +26,7 @@ import { localeAlternates } from "@/lib/seo";
 import { withFlags } from "@/lib/racecourses";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
-import { STABLE_STATS } from "@/lib/stable-stats";
+import { HORSES_TEXT, STABLE_STATS } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS } from "@/lib/team";
 import type { CountryCode } from "@/components/shared/Flags";
 import jumpingFirst from "../../../public/images/leith-jumping/libyan-crest.jpg";
@@ -35,7 +35,7 @@ import jumpingThird from "../../../public/images/leith-jumping/crest-banner.jpg"
 import visitImage from "../../../public/images/stable/dirt-track-close-finish.jpg";
 
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
-const COUNTRY_CODES: CountryCode[] = ["uae", "uk", "france"];
+const COUNTRY_CODES: CountryCode[] = ["libya", "uae", "uk", "france"];
 
 export async function generateMetadata({
   params,
@@ -45,7 +45,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
   const description = t("homeDescription", {
-    horses: STABLE_STATS.horses,
+    horses: HORSES_TEXT,
     stables: STABLE_STATS.stables,
     wins: STABLE_STATS.wins,
   });
@@ -215,7 +215,11 @@ export default async function Home({
         }}
         stats={[
           { value: STABLE_STATS.countries, label: tAbout("stats.countries") },
-          { value: STABLE_STATS.horses, label: tAbout("stats.horses") },
+          {
+            value: STABLE_STATS.horses,
+            suffix: "+",
+            label: tAbout("stats.horses"),
+          },
           { value: STABLE_STATS.wins, label: tAbout("stats.wins") },
           { value: STABLE_STATS.groupOneWins, label: tAbout("stats.group1") },
         ]}

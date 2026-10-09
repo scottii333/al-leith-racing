@@ -3,15 +3,20 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Marquee } from "@/components/shared/Marquee";
 import { TeamStage } from "@/components/team/TeamStage";
-import { RACING_COUNTRIES } from "@/lib/countries";
+import { HOME_COUNTRY, RACING_COUNTRIES } from "@/lib/countries";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
 import { ContactCta } from "@/components/shared/ContactCta";
-import { countryStats, STABLE_STATS } from "@/lib/stable-stats";
+import {
+  countryStats,
+  HORSES_TEXT,
+  LIBYA_STABLE,
+  STABLE_STATS,
+} from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS, type TeamKey } from "@/lib/team";
 
 const numbers = {
   people: TEAM_KEYS.length,
-  horses: STABLE_STATS.horses,
+  horses: HORSES_TEXT,
   stables: STABLE_STATS.stables,
 };
 
@@ -128,6 +133,17 @@ export default async function TeamPage({
     ],
   };
 
+  // The home stable in Libya, from the owner's figures; its trainer and horses aren't listed yet.
+  const home = {
+    country: HOME_COUNTRY,
+    name: tCountries(HOME_COUNTRY),
+    summary: t("libyaSummary", {
+      stables: LIBYA_STABLE.stables,
+      horses: LIBYA_STABLE.horses,
+    }),
+    note: t("libyaNote"),
+  };
+
   // One flat list of stables for the stage; each country's heading rides on its first stable.
   const stables = countries.flatMap((country) =>
     country.stables.map((stable, i) => ({
@@ -175,11 +191,15 @@ export default async function TeamPage({
       <div className="mt-16 lg:mt-24">
         <TeamStage
           stables={stables}
-          countries={countries.map(({ country, name, summary }) => ({
-            country,
-            name,
-            summary,
-          }))}
+          home={home}
+          countries={[
+            home,
+            ...countries.map(({ country, name, summary }) => ({
+              country,
+              name,
+              summary,
+            })),
+          ]}
           labels={{
             horses: t("horsesHeading"),
             of: t("of"),

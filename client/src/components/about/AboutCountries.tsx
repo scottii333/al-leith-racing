@@ -4,20 +4,25 @@ import { useEffect, useRef, useState } from "react";
 
 import { CountryFlag } from "@/components/shared/Flags";
 import { CountUp } from "@/components/shared/CountUp";
-import type { RacingCountry } from "@/lib/countries";
+import type { StableCountry } from "@/lib/countries";
 import { cn } from "@/lib/utils";
 
 export type CountryColumn = {
-  country: RacingCountry;
+  country: StableCountry;
   name: string;
   horses: number;
+  /** "+" when the horse count is a minimum (Libya's "over 50"). */
+  horsesSuffix?: string;
   stables: number;
-  wins: number;
+  /** Left out where no wins are on record (Libya). */
+  wins?: number;
   /** Already joined for the page language ("A, B, and C"). */
-  trainers: string;
-  courses: string;
+  trainers?: string;
+  courses?: string;
   /** Each stable in this country, with its horse count already worded. */
-  stableList: { key: string; trainers: string; count: string }[];
+  stableList?: { key: string; trainers: string; count: string }[];
+  /** A short line in place of the lists, for a country without them (Libya). */
+  note?: string;
 };
 
 /**
@@ -66,18 +71,22 @@ export function AboutCountries({
   const stats = (column: CountryColumn) =>
     (
       [
-        [labels.horses, column.horses],
-        [labels.stables, column.stables],
-        [labels.wins, column.wins],
+        [labels.horses, column.horses, column.horsesSuffix],
+        [labels.stables, column.stables, undefined],
+        [labels.wins, column.wins, undefined],
       ] as const
-    ).map(([label, value]) => (
-      <div key={label} className="flex flex-col">
-        <dt className="order-2 mt-1 text-sm text-muted-foreground">{label}</dt>
-        <dd className="font-serif text-5xl font-semibold tracking-tight text-foreground tabular-nums">
-          <CountUp value={value} />
-        </dd>
-      </div>
-    ));
+    )
+      .filter(([, value]) => value !== undefined)
+      .map(([label, value, suffix]) => (
+        <div key={label} className="flex flex-col">
+          <dt className="order-2 mt-1 text-sm text-muted-foreground">
+            {label}
+          </dt>
+          <dd className="font-serif text-5xl font-semibold tracking-tight text-foreground tabular-nums">
+            <CountUp value={value!} suffix={suffix} />
+          </dd>
+        </div>
+      ));
 
   return (
     <section
@@ -153,44 +162,57 @@ export function AboutCountries({
                 {stats(column)}
               </dl>
 
-              <dl className="mt-8 space-y-6">
-                <div>
-                  <dt className="text-sm text-muted-foreground">
-                    {labels.trainers}
-                  </dt>
-                  <dd className="mt-1 text-lg text-pretty text-foreground">
-                    {column.trainers}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">
-                    {labels.courses}
-                  </dt>
-                  <dd className="mt-1 text-lg text-pretty text-foreground">
-                    {column.courses}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">
-                    {labels.stableList}
-                  </dt>
-                  <dd className="mt-2">
-                    <ul>
-                      {column.stableList.map((stable) => (
-                        <li
-                          key={stable.key}
-                          className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2 text-foreground"
-                        >
-                          <span>{stable.trainers}</span>
-                          <span className="shrink-0 text-sm text-muted-foreground">
-                            {stable.count}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              </dl>
+              {column.note && (
+                <p className="mt-8 max-w-[48ch] text-lg text-pretty text-foreground">
+                  {column.note}
+                </p>
+              )}
+              {!column.note && (
+                <dl className="mt-8 space-y-6">
+                  {column.trainers && (
+                    <div>
+                      <dt className="text-sm text-muted-foreground">
+                        {labels.trainers}
+                      </dt>
+                      <dd className="mt-1 text-lg text-pretty text-foreground">
+                        {column.trainers}
+                      </dd>
+                    </div>
+                  )}
+                  {column.courses && (
+                    <div>
+                      <dt className="text-sm text-muted-foreground">
+                        {labels.courses}
+                      </dt>
+                      <dd className="mt-1 text-lg text-pretty text-foreground">
+                        {column.courses}
+                      </dd>
+                    </div>
+                  )}
+                  {column.stableList?.length ? (
+                    <div>
+                      <dt className="text-sm text-muted-foreground">
+                        {labels.stableList}
+                      </dt>
+                      <dd className="mt-2">
+                        <ul>
+                          {column.stableList.map((stable) => (
+                            <li
+                              key={stable.key}
+                              className="flex items-baseline justify-between gap-4 border-b border-foreground/10 py-2 text-foreground"
+                            >
+                              <span>{stable.trainers}</span>
+                              <span className="shrink-0 text-sm text-muted-foreground">
+                                {stable.count}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              )}
             </article>
           ))}
         </div>

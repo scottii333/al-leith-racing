@@ -16,7 +16,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | The bottom section with quick links, legal links, Instagram, TikTok, Facebook, and the copyright line | The footer | [footer.md](./footer.md) |
 | The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
 | Every confirmed Al Leith Racing win, and which ones the homepage features | A saved data file | [achievements-data.md](./achievements-data.md) |
-| The About page (the stable in short, its three countries) | The About page | [about-page.md](./about-page.md) |
+| The About page (the stable in short, its four countries, Libya first) | The About page | [about-page.md](./about-page.md) |
 | The Team page (each country's trainers and the horses they train) | The Team page | [team-page.md](./team-page.md) |
 | The Achievements page (the big wins and every win, race by race) | The Achievements page | [achievements-page.md](./achievements-page.md) |
 | The Calendar page (previous events month by month, and upcoming races) | The Calendar page | [calendar-page.md](./calendar-page.md) |

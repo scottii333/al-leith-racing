@@ -20,3 +20,5 @@ Each entry has the country the stable is in (`uae`, `uk` or `france` — Karl Bu
 - The Europe list shows "Audrey" with four horses (Gelios, Irada, Samaya, Shelly); it is saved under Audrey de Clerck from the Team section. Her Team card calls her an "Equestrian" and mentions only her breaking-in centre — it may need updating now that she appears as a trainer on the list.
 
 **To change it:** edit `src/lib/horses.ts` — add or remove a horse in its trainer's group.
+
+**Libya (Leith Stable).** The home stable in Libya has over 50 horses (the owner's figure, October 2026). There is no trainer or horse list for it yet, so it is not in `src/lib/horses.ts`; it is counted in `LIBYA_STABLE` in `src/lib/stable-stats.ts` instead. That is why the site's totals read **105+ horses at 15 stables in 4 countries**: the 55 listed horses plus Libya's 50+. When the Libyan list arrives, add it to `horses.ts` and remove `LIBYA_STABLE`, and the "+" can go.

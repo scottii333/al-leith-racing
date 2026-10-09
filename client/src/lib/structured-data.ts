@@ -7,7 +7,7 @@ import {
   TIKTOK_URL,
 } from "./contact";
 import { SITE_URL } from "./seo";
-import { STABLE_STATS } from "./stable-stats";
+import { HORSES_TEXT, STABLE_STATS } from "./stable-stats";
 
 /** A full web address on this site (for structured data and social images). */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
@@ -43,7 +43,7 @@ export async function getOrganizationNode(locale: string) {
   return organizationNode(
     locale,
     t("lead", {
-      horses: STABLE_STATS.horses,
+      horses: HORSES_TEXT,
       stables: STABLE_STATS.stables,
       wins: STABLE_STATS.wins,
     }),

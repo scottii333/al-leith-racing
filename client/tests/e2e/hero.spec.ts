@@ -34,6 +34,21 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the countries start with Libya, before the UAE, each with its flag", async ({
+  page,
+}) => {
+  const hero = page.getByRole("region", { name: "Featured" });
+  // The labels are shown in capitals, so compare without case.
+  const text = (await hero.innerText()).toUpperCase();
+  const order = ["LIBYA", "UAE", "UNITED KINGDOM", "FRANCE"].map((name) =>
+    text.indexOf(name),
+  );
+  expect(order.every((at) => at >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  // One flag per country.
+  await expect(hero.locator("span > svg")).toHaveCount(4);
+});
+
 test("loads the landscape image on wide screens", async ({ page }) => {
   const img = slide(page, 1).locator("img");
   await expect

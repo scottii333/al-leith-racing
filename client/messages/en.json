@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Al Leith Racing | Thoroughbred Racing Stables",
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
-    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
+    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
   },
   "header": {
     "homeLabel": "Al Leith Racing — home",
@@ -22,6 +22,7 @@
   "hero": {
     "brandLine": "Al Leith Racing · Thoroughbred Stables",
     "countries": {
+      "libya": "Libya",
       "uae": "UAE",
       "uk": "United Kingdom",
       "france": "France"
@@ -247,9 +248,9 @@
   },
   "about": {
     "eyebrow": "About Al Leith Racing",
-    "heading": "A Libyan stable racing in the UAE, the UK and France.",
+    "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
     "paragraphs": [
-      "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has 55 horses — Thoroughbreds and Purebred Arabians — at 14 stables in the United Arab Emirates, the United Kingdom and France, with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
+      "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has more than 105 horses at 15 stables in Libya, the United Arab Emirates, the United Kingdom and France — over 50 of them at Leith Stable, its home stable in Libya — with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
       "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the stable has earned AED 1,554,510 in UAE prize money."
     ],
     "cta": "Our story",
@@ -281,7 +282,7 @@
   "team": {
     "eyebrow": "The people behind the horses",
     "heading": "Meet the team",
-    "intro": "The trainers and horse people across the UAE, the UK and France who bring each horse along, one step at a time.",
+    "intro": "The trainers and horse people across Libya, the UAE, the UK and France who bring each horse along, one step at a time.",
     "cta": "View the team",
     "members": {
       "burke": {
@@ -654,9 +655,9 @@
   },
   "aboutPage": {
     "metaTitle": "About Al Leith Racing",
-    "metaDescription": "Who Al Leith Racing is: a Libyan-owned stable racing as Al Leith Racing in the UAE and Al Leith Racing Club in Europe, with {horses} horses at {stables} stables in the UAE, the UK and France, racing manager Dr Ahmed Saleh Ali Al Ansari, and {wins} wins since July 2025.",
+    "metaDescription": "Who Al Leith Racing is: a Libyan-owned stable racing as Al Leith Racing in the UAE and Al Leith Racing Club in Europe, with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, racing manager Dr Ahmed Saleh Ali Al Ansari, and {wins} wins since July 2025.",
     "heading": "About Al Leith Racing",
-    "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} Thoroughbreds and Purebred Arabians at {stables} stables in the United Arab Emirates, the United Kingdom and France.",
+    "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} horses at {stables} stables in Libya, the United Arab Emirates, the United Kingdom and France.",
     "quote": {
       "text": "Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry.",
       "name": "Dr Ahmed Saleh Ali Al Ansari",
@@ -664,9 +665,10 @@
       "imageAlt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner"
     },
     "countries": {
-      "heading": "Racing in three countries",
+      "heading": "Horses in four countries",
       "intro": "Where the horses are trained, and where they have won.",
       "names": {
+        "libya": "Libya",
         "uae": "United Arab Emirates",
         "uk": "United Kingdom",
         "france": "France",
@@ -677,7 +679,8 @@
       "wins": "Wins",
       "trainers": "Trainers",
       "courses": "Won at",
-      "stableList": "Stables and their horses"
+      "stableList": "Stables and their horses",
+      "libyaNote": "Leith Stable, the stable's home in Libya, with over 50 horses."
     },
     "identity": {
       "eyebrow": "The stable",
@@ -724,7 +727,7 @@
           "cta": "See the Abu Dhabi win"
         },
         "trainers": {
-          "title": "Horses with trainers in three countries",
+          "title": "Horses in four countries",
           "text": "{horses} horses at {stables} stables, each with its own trainer, among them Karl Burke, Doug Watson and Jérôme Reynier.",
           "cta": "Meet the team"
         },
@@ -773,9 +776,9 @@
   },
   "teamPage": {
     "metaTitle": "The Al Leith Racing team",
-    "metaDescription": "The trainers behind Al Leith Racing's {horses} horses at {stables} stables in the UAE, the UK and France, and the horses each of them trains.",
+    "metaDescription": "The trainers behind Al Leith Racing's {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and the horses each of them trains.",
     "heading": "The team",
-    "lead": "{people} trainers and horse people at {stables} stables in the United Arab Emirates, the United Kingdom and France. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026).",
+    "lead": "{people} trainers and horse people at {stables} stables in Libya, the United Arab Emirates, the United Kingdom and France. Under each stable are the horses it trains for Al Leith Racing, from the owner's list (October 2026).",
     "count": "{count, plural, one {# horse} other {# horses}}",
     "horsesHeading": "Horses",
     "summary": "{stables, plural, one {# stable} other {# stables}}, {horses, plural, one {# horse} other {# horses}}",
@@ -786,7 +789,9 @@
       "number": "No.",
       "horse": "Horse",
       "origin": "Bred in"
-    }
+    },
+    "libyaSummary": "{stables, plural, one {# stable} other {# stables}}, {horses}+ horses",
+    "libyaNote": "Leith Stable, Al Leith Racing's home stable in Libya, with over 50 horses."
   },
   "achievementsPage": {
     "metaTitle": "Al Leith Racing achievements",
@@ -805,7 +810,7 @@
       },
       "countries": {
         "title": "Countries, One Silk",
-        "text": "The UAE, France and the UK — the Middle East and Europe, run from our home base in Libya."
+        "text": "Libya, the UAE, the UK and France — Africa, the Middle East and Europe, run from our home base in Libya."
       }
     },
     "marquee": "Races won",

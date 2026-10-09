@@ -17,7 +17,7 @@ This is the big, full-width image area at the top of the homepage with a headlin
 2. **Trainer** — training/care
 3. **Champion** — a winning moment
 
-Each photo has its own small label ("On the track", "In the stables", "In the winner's circle"), its own headline, and its own short description — these change as the photo rotates. One thing stays fixed no matter which photo is showing: a row of small flags reading **UAE · United Kingdom · France**, just above the headline — the three countries the stable actually competes in (verified against real race results — see [the entry below](#a-note-on-the-country-badge) for sourcing). The three flags are drawn directly in code (`src/components/shared/Flags.tsx`), not image files, so they stay crisp at any size.
+Each photo has its own small label ("On the track", "In the stables", "In the winner's circle"), its own headline, and its own short description — these change as the photo rotates. One thing stays fixed no matter which photo is showing: a row of small flags reading **Libya · UAE · United Kingdom · France** (Libya always first), just above the headline — the three countries the stable actually competes in (verified against real race results — see [the entry below](#a-note-on-the-country-badge) for sourcing). The three flags are drawn directly in code (`src/components/shared/Flags.tsx`), not image files, so they stay crisp at any size.
 
 Underneath the photo, there's a thin progress bar that fills up and a row of numbered dots — visitors can click any dot to jump straight to that slide instead of waiting for it to auto-advance.
 
@@ -68,7 +68,7 @@ If someone's device is set to reduce motion, the knight badge stops travelling a
 
 The "About us" part of the homepage, laid out as a magazine-style spread:
 
-- **Left:** a small italic "About Al Leith Racing" label, a large headline ("A Libyan stable racing in the UAE, the UK and France."), two short paragraphs, and an "Our story" button that opens the [About page](./about-page.md).
+- **Left:** a small italic "About Al Leith Racing" label, a large headline ("A Libyan stable, from Libya to the UAE, the UK and France."), two short paragraphs, and an "Our story" button that opens the [About page](./about-page.md).
 - **Right:** one large portrait photo — the jockey in blue silks and the winning team holding up trophy plates at the presentation at Abu Dhabi (`abu-dhabi-trophy-presentation.jpg`) — framed by a thin burgundy line offset behind it (the same red-framed look as the win cards), with a smaller second photo — a chestnut racehorse and its jockey galloping on the turf (`chestnut-racehorse-gallop.jpg`) — overlapping its corner (hidden on phones). The caption on the big photo reads "The trophy presentation at Abu Dhabi".
 - **Under the "Our story" button:** a small row of four numbers under a thin red line — countries, horses, wins, and Group 1 wins (right now 3, 55, 13 and 1). When they scroll into view they count up from 0 to their final value (about a second and a half).
 
