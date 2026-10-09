@@ -22,7 +22,7 @@ export function AboutIdentity({
   crestAlt: string;
   photo: { image: StaticImageData; alt: string };
   facts: { key: string; label: string; value: string }[];
-  stats: { key: string; label: string; value: number }[];
+  stats: { key: string; label: string; value: number; suffix?: string }[];
 }) {
   return (
     <section
@@ -95,7 +95,7 @@ export function AboutIdentity({
                     {stat.label}
                   </dt>
                   <dd className="font-serif text-4xl font-semibold tracking-tight text-beige-50 tabular-nums sm:text-5xl">
-                    <CountUp value={stat.value} />
+                    <CountUp value={stat.value} suffix={stat.suffix} />
                   </dd>
                 </div>
               ))}

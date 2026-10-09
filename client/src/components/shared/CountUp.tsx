@@ -8,9 +8,12 @@ const DURATION_MS = 1600;
 
 export function CountUp({
   value,
+  suffix = "",
   className,
 }: {
   value: number;
+  /** Added after the number, e.g. "+" for "at least" figures like 105+. */
+  suffix?: string;
   className?: string;
 }) {
   const locale = useLocale();
@@ -46,6 +49,7 @@ export function CountUp({
   return (
     <span ref={ref} className={className}>
       {new Intl.NumberFormat(locale).format(shown)}
+      {suffix}
     </span>
   );
 }

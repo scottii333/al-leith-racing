@@ -7,7 +7,7 @@ import { Reveal } from "@/components/shared/Reveal";
 import presentation from "../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
 import gallop from "../../../public/images/stable/chestnut-racehorse-gallop.jpg";
 
-export type AboutStat = { value: number; label: string };
+export type AboutStat = { value: number; label: string; suffix?: string };
 
 export function About({
   eyebrow,
@@ -52,7 +52,7 @@ export function About({
                     {stat.label}
                   </dt>
                   <dd className="font-serif text-4xl font-semibold tracking-tight text-foreground tabular-nums">
-                    <CountUp value={stat.value} />
+                    <CountUp value={stat.value} suffix={stat.suffix} />
                   </dd>
                 </div>
               ))}
