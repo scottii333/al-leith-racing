@@ -162,13 +162,19 @@ test.describe("sending from the form", () => {
   test("the hidden box is out of sight, out of reach and not announced", async ({
     page,
   }) => {
-    const trap = page.locator('input[name="website"]');
+    const trap = page.locator('input[name="alr_hp_field"]');
     await expect(trap).toHaveAttribute("tabindex", "-1");
     await expect(trap.locator("xpath=..")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
     await expect(page.getByLabel("website")).toHaveCount(0);
+    // Browser autofill and password managers must never fill it, or a real
+    // visitor's message would be dropped as spam.
+    await expect(trap).toHaveAttribute("autocomplete", "off");
+    await expect(trap).toHaveAttribute("data-lpignore", "true");
+    await expect(trap).toHaveAttribute("data-bwignore", "true");
+    await expect(trap).toHaveAttribute("data-1p-ignore", "");
   });
 
   test("shows the enquiry email address as a link, and tells search engines about it", async ({

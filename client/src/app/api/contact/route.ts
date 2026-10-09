@@ -81,6 +81,7 @@ export async function POST(request: Request) {
 
   // A hidden field only automated senders fill in: pretend it worked, send nothing.
   if (typeof input.website === "string" && input.website.trim() !== "") {
+    console.warn("[contact] the hidden spam field was filled in: nothing sent");
     return json({ ok: true });
   }
 
@@ -156,10 +157,18 @@ export async function POST(request: Request) {
   }).catch(() => null);
 
   if (!response?.ok) {
+    // Resend says why (unverified domain, bad key…); its reply never includes the key.
+    const reason = response
+      ? oneLine((await response.text().catch(() => "")).slice(0, 300))
+      : "no response";
     console.error(
-      `[contact] Resend refused the message (${response?.status ?? "no response"})`,
+      `[contact] Resend refused the message (${response?.status ?? "-"}): ${reason}`,
     );
     return json({ ok: false, error: "send_failed" }, 502);
   }
+  const sent = (await response.json().catch(() => null)) as {
+    id?: string;
+  } | null;
+  console.info(`[contact] sent through Resend (id ${sent?.id ?? "unknown"})`);
   return json({ ok: true });
 }

@@ -306,11 +306,17 @@ export function ContactForm({
         aria-hidden="true"
         className="absolute -start-[9999px] size-px overflow-hidden"
       >
+        {/* A name no browser autofill or password manager recognises, and told to
+            stay away, so it never fills this by itself and drops a real message. */}
         <input
           type="text"
-          name="website"
+          name="alr_hp_field"
           tabIndex={-1}
           autoComplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
           value={trap}
           onChange={(e) => setTrap(e.target.value)}
         />
