@@ -72,12 +72,11 @@ All names are lower case with hyphens and say what the photo shows.
 | `stable/dirt-track-close-finish.jpg` | Two jockeys racing neck and neck on a dirt track | The "Visit the stables" image on the home Contact section and the Contact page |
 | `wins/al-leith-thunder-jebel-ali.jpeg` | Al Leith Thunder and Richard Mullen at Jebel Ali | His win card (Achievements, Featured Wins, News) |
 | `wins/vercors-meydan.jpeg` | Vercors and Silvestre De Sousa at Meydan | His win card; the Calendar section; the Achievements header |
-| `wins/antrim-newcastle.jpg` | A grey horse and jockey in blue winning a close finish on a dirt track (Jebel Ali) | Antrim's Newcastle win card |
 | `wins/miss-yechance-catterick.jpg` | A chestnut racehorse with a white blaze in front of the field (cropped 3:2) | Her Catterick win card |
 | `wins/al-laith-al-ain.jpg` | Al Laith and Richard Mullen winning at Al Ain under the lights | His Al Ain win card; the Achievements header; About page "What the stable does" |
 | `wins/buraak-casablanca-anfa.jpg` | Buraak and Mohcine Lafram winning on the sand at Casablanca-Anfa, in front of the UAE Moroccan Festival board (1000 × 636, 260 KB) | Buraak's UAE President Cup win card (Featured Wins, Achievements, News) |
 | `wins/miss-yechance-dp-world-express.jpg` | A chestnut racehorse with a white blaze and a jockey in navy leading a field on the turf (cropped 3:2) | Her DP World Express Handicap win card |
-| `wins/antrim-meydan.jpg` | Antrim and Sam James racing at Meydan under the lights | His win card; About page "What the stable does" |
+| `wins/antrim-night-race.jpeg` | A dark bay horse and jockey in blue silks and a green cap racing on turf at night | Both Antrim win cards (Newcastle and Meydan); About page "What the stable does" |
 | `wins/miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card; About page "What the stable does" |
 | `wins/al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; Laith's Strasbourg win card for now (a stand-in until that race's photo arrives); the Calendar section |
 | `wins/miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards; About page intro |
