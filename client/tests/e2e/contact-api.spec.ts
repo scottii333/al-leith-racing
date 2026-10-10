@@ -56,13 +56,14 @@ test.describe("the contact API (tests run it without emailing anyone)", () => {
     expect(response.status()).toBe(400);
   });
 
-  test("quietly ignores a message with the hidden box filled in", async ({
+  test("refuses a message with the hidden box filled in, and says so (never a fake success)", async ({
     request,
   }) => {
     const response = await request.post("/api/contact", {
       data: { ...VALID, website: "https://spam.example" },
     });
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(400);
+    expect((await response.json()).ok).toBe(false);
   });
 
   test("is POST only, and never cached", async ({ request }) => {

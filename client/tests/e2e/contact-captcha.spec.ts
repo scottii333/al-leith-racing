@@ -73,6 +73,13 @@ test("after ticking the box the message is sent", async ({ page }) => {
   expect(body.captcha).toBe("test-token");
 });
 
+test("with the box on, there is no hidden bots-only field to lose a message", async ({
+  page,
+}) => {
+  await openContact(page);
+  await expect(page.locator('input[name="alr_hp_field"]')).toHaveCount(0);
+});
+
 test("the box also appears on the Arabic page", async ({ page }) => {
   await openContact(page, "/ar/contact");
   await expect(

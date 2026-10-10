@@ -79,10 +79,18 @@ export async function POST(request: Request) {
   }
   const input = (body ?? {}) as Record<string, unknown>;
 
-  // A hidden field only automated senders fill in: pretend it worked, send nothing.
-  if (typeof input.website === "string" && input.website.trim() !== "") {
+  // Without the "I'm not a robot" box, a hidden field only automated senders
+  // fill in guards the form. It must never answer "success" for a message that
+  // was thrown away (a visitor's autofill could have filled it, and the message
+  // would vanish silently), so the visitor gets the normal "couldn't send" note.
+  // With the box (the live site), the field isn't on the form at all.
+  if (
+    !process.env.RECAPTCHA_SECRET_KEY &&
+    typeof input.website === "string" &&
+    input.website.trim() !== ""
+  ) {
     console.warn("[contact] the hidden spam field was filled in: nothing sent");
-    return json({ ok: true });
+    return json({ ok: false, error: "rejected" }, 400);
   }
 
   const parsed = contactSchema.safeParse(input);

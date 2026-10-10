@@ -66,6 +66,8 @@ export default defineConfig({
     // The contact form is accepted but not emailed during tests.
     env: {
       CONTACT_DRY_RUN: "1",
+      // Never pick the reCAPTCHA secret up from .env.local while testing.
+      RECAPTCHA_SECRET_KEY: "",
       NEXT_PUBLIC_RECAPTCHA_SITE_KEY:
         process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "",
     },

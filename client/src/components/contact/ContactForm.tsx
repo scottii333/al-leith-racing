@@ -302,25 +302,28 @@ export function ContactForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3.5">
-      <div
-        aria-hidden="true"
-        className="absolute -start-[9999px] size-px overflow-hidden"
-      >
-        {/* A name no browser autofill or password manager recognises, and told to
-            stay away, so it never fills this by itself and drops a real message. */}
-        <input
-          type="text"
-          name="alr_hp_field"
-          tabIndex={-1}
-          autoComplete="off"
-          data-1p-ignore=""
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-          value={trap}
-          onChange={(e) => setTrap(e.target.value)}
-        />
-      </div>
+      {/* The "bots only" box guards the form only when there is no "I'm not a
+          robot" box: with it, a hidden field could be filled by a visitor's
+          autofill and silently lose a real message. */}
+      {!recaptchaSiteKey && (
+        <div
+          aria-hidden="true"
+          className="absolute -start-[9999px] size-px overflow-hidden"
+        >
+          <input
+            type="text"
+            name="alr_hp_field"
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            value={trap}
+            onChange={(e) => setTrap(e.target.value)}
+          />
+        </div>
+      )}
       <p className="font-mono text-xs tracking-wide text-muted-foreground">
         {labels.required}
       </p>
