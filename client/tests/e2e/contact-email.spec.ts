@@ -100,3 +100,11 @@ test("the email fits a phone screen", async ({ page }) => {
   );
   expect(sideways).toBeLessThanOrEqual(0);
 });
+
+test("with the logo inside the email it is referenced by cid, not a web address", () => {
+  const inside = buildEnquiryEmail(DETAILS, { ...OPTIONS, inlineLogo: true });
+  expect(inside.html).toContain('src="cid:alr-logo"');
+  expect(inside.html).not.toContain("leith-logo.png");
+  const web = buildEnquiryEmail(DETAILS, OPTIONS);
+  expect(web.html).toContain('src="https://al-leithracing.com/leith-logo.png"');
+});

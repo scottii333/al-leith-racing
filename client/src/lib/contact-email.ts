@@ -21,6 +21,9 @@ export type EnquiryDetails = {
   message: string;
 };
 
+/** The name the inline logo is attached under (see `inlineLogo`). */
+export const LOGO_CONTENT_ID = "alr-logo";
+
 // The site's "old money" palette (the same values as the tokens in globals.css):
 // navy, old-money white (warm off-white, never stark white) and burgundy red.
 const NAVY_900 = "#0b1830";
@@ -76,7 +79,16 @@ function row(label: string, value: string) {
 
 export function buildEnquiryEmail(
   details: EnquiryDetails,
-  { siteUrl, sentAt = new Date() }: { siteUrl: string; sentAt?: Date },
+  {
+    siteUrl,
+    sentAt = new Date(),
+    inlineLogo = false,
+  }: {
+    siteUrl: string;
+    sentAt?: Date;
+    /** The logo travels inside the email (referenced as `cid:`) so email apps that block remote pictures still show it. */
+    inlineLogo?: boolean;
+  },
 ) {
   const name = oneLine(details.fullName);
   const firstName = name.split(" ")[0] ?? name;
@@ -88,7 +100,9 @@ export function buildEnquiryEmail(
   const digits = phone.replace(/\D/g, "");
   const when = receivedAt(sentAt);
   const site = new URL(siteUrl);
-  const logo = new URL("/leith-logo.png", site).toString();
+  const logo = inlineLogo
+    ? `cid:${LOGO_CONTENT_ID}`
+    : new URL("/leith-logo.png", site).toString();
 
   const subject = `Website enquiry: ${oneLine(details.concern)} (${name})`;
   const replyHref = `mailto:${details.email}?subject=${encodeURIComponent(

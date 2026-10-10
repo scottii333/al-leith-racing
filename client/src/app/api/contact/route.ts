@@ -1,5 +1,5 @@
 import { INQUIRY_EMAIL } from "@/lib/contact";
-import { buildEnquiryEmail } from "@/lib/contact-email";
+import { buildEnquiryEmail, LOGO_CONTENT_ID } from "@/lib/contact-email";
 import { contactSchema, toFieldErrors } from "@/lib/contact-schema";
 import { SITE_URL } from "@/lib/seo";
 
@@ -58,6 +58,21 @@ async function captchaPassed(secret: string, token: unknown, ip: string) {
   ).catch(() => null);
   const result = await response?.json().catch(() => null);
   return result?.success === true;
+}
+
+let cachedLogo: string | undefined;
+
+/** The crest as base64 for the email, fetched once from the site itself; null if it can't be. */
+async function inlineLogoData(siteUrl: string) {
+  if (cachedLogo) return cachedLogo;
+  const response = await fetch(new URL("/leith-logo.png", siteUrl), {
+    signal: AbortSignal.timeout(3000),
+  }).catch(() => null);
+  if (!response?.ok) return null;
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length === 0 || bytes.length > 200_000) return null;
+  cachedLogo = bytes.toString("base64");
+  return cachedLogo;
 }
 
 /** One line only, so a visitor can't slip extra email headers into the subject. */
@@ -134,35 +149,64 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
-  const email = buildEnquiryEmail(
-    {
-      fullName: data.fullName,
-      email: data.email,
-      phone: data.phone,
-      e164: data.e164,
-      whatsapp: data.whatsapp,
-      concern,
-      message: data.message,
-    },
-    { siteUrl: SITE_URL.toString() },
-  );
+  const details = {
+    fullName: data.fullName,
+    email: data.email,
+    phone: data.phone,
+    e164: data.e164,
+    whatsapp: data.whatsapp,
+    concern,
+    message: data.message,
+  };
+  const siteUrl = SITE_URL.toString();
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from:
-        process.env.CONTACT_FROM_EMAIL ?? `Al Leith Racing <${INQUIRY_EMAIL}>`,
-      to: [process.env.CONTACT_TO_EMAIL ?? INQUIRY_EMAIL],
-      reply_to: data.email,
-      subject: email.subject,
-      html: email.html,
-      text: email.text,
-    }),
-  }).catch(() => null);
+  const send = (email: ReturnType<typeof buildEnquiryEmail>, logo?: string) =>
+    fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from:
+          process.env.CONTACT_FROM_EMAIL ??
+          `Al Leith Racing <${INQUIRY_EMAIL}>`,
+        to: [process.env.CONTACT_TO_EMAIL ?? INQUIRY_EMAIL],
+        reply_to: data.email,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
+        ...(logo && {
+          attachments: [
+            {
+              filename: "leith-logo.png",
+              content: logo,
+              content_type: "image/png",
+              content_id: LOGO_CONTENT_ID,
+            },
+          ],
+        }),
+      }),
+    }).catch(() => null);
+
+  // The logo goes inside the email, so it still shows where remote pictures
+  // are blocked. If it can't be fetched, or Resend refuses that version, the
+  // same message is sent once more with the logo as a normal web address.
+  const logo = await inlineLogoData(siteUrl);
+  let response = logo
+    ? await send(
+        buildEnquiryEmail(details, { siteUrl, inlineLogo: true }),
+        logo,
+      )
+    : null;
+  if (!response?.ok) {
+    if (response) {
+      console.warn(
+        `[contact] Resend refused the email with the logo inside (${response.status}); sending without it`,
+      );
+    }
+    response = await send(buildEnquiryEmail(details, { siteUrl }));
+  }
 
   if (!response?.ok) {
     // Resend says why (unverified domain, bad key…); its reply never includes the key.
