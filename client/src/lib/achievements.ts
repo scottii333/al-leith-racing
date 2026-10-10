@@ -25,6 +25,7 @@ export type AchievementPhoto =
   | "alLaithAlAin"
   | "antrimNewcastle"
   | "yechanceCatterick"
+  | "rakaanJebelAli"
   | "buraakAnfa";
 
 export type AchievementRecord = {
@@ -56,6 +57,19 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.racingpost.com/results/10/catterick/2025-07-16/898105",
       "https://www.sportinglife.com/racing/results/2025-07-16/catterick/868324/ebf-restricted-novice-stakes-gbb-race",
+    ],
+  },
+  {
+    key: "rakaan",
+    horse: "Rakaan",
+    isoDate: "2025-11-15",
+    country: "uae",
+    trainers: ["olascoaga"],
+    bigAchievement: false,
+    photo: "rakaanJebelAli",
+    sources: [
+      "https://www.racingpost.com/results/565/jebel-ali/2025-11-15/908288/",
+      "https://emiratesracing.com/racecard/2025-11-15/3/results",
     ],
   },
   {

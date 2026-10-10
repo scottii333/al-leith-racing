@@ -21,7 +21,7 @@ test("a marquee scrolls every report's headline", async ({ page }) => {
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(13);
+  ).toHaveCount(14);
 });
 
 test("leads with the newest report and its photo", async ({ page }) => {
@@ -38,14 +38,14 @@ test("leads with the newest report and its photo", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("indexes the other 12 reports, newest first, one per confirmed win", async ({
+test("indexes the other 13 reports, newest first, one per confirmed win", async ({
   page,
 }) => {
   const index = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "All race reports" }),
   });
   const reports = index.getByRole("article");
-  await expect(reports).toHaveCount(12);
+  await expect(reports).toHaveCount(13);
   await expect(reports.first().getByRole("heading", { level: 3 })).toHaveText(
     "Laith wins at Strasbourg",
   );
@@ -59,14 +59,14 @@ test("indexes the other 12 reports, newest first, one per confirmed win", async 
 });
 
 test("the pinned photo follows the report being read", async ({ page }) => {
-  const counter = page.getByText(/^\d{2} \/ 13$/);
-  await expect(counter).toHaveText("02 / 13");
+  const counter = page.getByText(/^\d{2} \/ 14$/);
+  await expect(counter).toHaveText("02 / 14");
   await page.evaluate(() =>
     document
       .getElementById("report-vercors")!
       .scrollIntoView({ block: "center" }),
   );
-  await expect(counter).toHaveText("07 / 13");
+  await expect(counter).toHaveText("07 / 14");
 });
 
 const indexReports = (page: Page) =>
@@ -111,7 +111,7 @@ test("pointing at another report changes nothing", async ({ page }) => {
   await page.waitForTimeout(400);
   await expect(vercors).toHaveAttribute("aria-current", "true");
   await expect(next).not.toHaveAttribute("aria-current");
-  await expect(page.getByText(/^\d{2} \/ 13$/)).toHaveText("07 / 13");
+  await expect(page.getByText(/^\d{2} \/ 14$/)).toHaveText("07 / 14");
 });
 
 test("clicking a report glides it to the middle of the screen and highlights it", async ({
@@ -134,7 +134,7 @@ test("clicking a report glides it to the middle of the screen and highlights it"
     )
     .toBeLessThan(4);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  await expect(page.getByText(/^\d{2} \/ 13$/)).toHaveText("08 / 13");
+  await expect(page.getByText(/^\d{2} \/ 14$/)).toHaveText("08 / 14");
 });
 
 test("on the dark page the headline is old-money white over soft red", async ({
@@ -173,7 +173,7 @@ test("describes every report to search engines", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const reports = graph[0].mainEntity.itemListElement;
-  expect(reports).toHaveLength(13);
+  expect(reports).toHaveLength(14);
   // Each report is a news article with a date, a picture and an author, so
   // search engines and AI answers can cite it properly.
   const first = reports[0].item;

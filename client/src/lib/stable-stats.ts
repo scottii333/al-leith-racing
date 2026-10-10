@@ -29,7 +29,7 @@ const horsesIn = (stables: readonly TrainerHorses[]) =>
  * Leith Stable, the home stable in Libya, from the owner (October 2026): one stable with
  * over 50 horses. There is no trainer or horse list for it yet, so it is
  * counted here rather than listed in horses.ts, and its horses are shown as
- * "50+" (and the stable's total as "105+").
+ * "50+" (and the stable's total as "104+").
  */
 export const LIBYA_STABLE = { stables: 1, horses: 50 } as const;
 
@@ -49,7 +49,7 @@ export const STABLE_STATS = {
   groupOneWins: ACHIEVEMENTS.filter((win) => win.grade === "G1").length,
 };
 
-/** The horse total in words for sentences, e.g. "105+". */
+/** The horse total in words for sentences, e.g. "104+". */
 export const HORSES_TEXT = `${STABLE_STATS.horses}+`;
 
 /** One country's stables, horse count and wins (wins newest first). */

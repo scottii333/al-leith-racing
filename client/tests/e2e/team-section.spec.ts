@@ -33,11 +33,11 @@ test("shows every member as a numbered card in one sideways row", async ({
     page.getByRole("heading", { level: 2, name: "Meet the team" }),
   ).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(15);
+  await expect(cards).toHaveCount(14);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
-  await expect(cards.nth(14)).toContainText("15");
-  await expect(cards.nth(14)).toContainText("Audrey de Clerck");
+  await expect(cards.nth(13)).toContainText("14");
+  await expect(cards.nth(13)).toContainText("Audrey de Clerck");
 });
 
 test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({
@@ -94,7 +94,6 @@ test("lists the France trainers at the end, each with a photo that loads", async
     "Thomas Fourcy",
     "Xavier Thomas-Demeaulte",
     "Gianluca Bietolini",
-    "Mme J.F. Bernard",
     "Audrey de Clerck",
   ];
   const cards = rail(page).getByRole("listitem");
@@ -149,7 +148,7 @@ test("the arrows scroll the row; the previous arrow is off at the start", async 
   await expect(previous).toBeEnabled();
 
   // Keep going until the end: the next arrow switches off there.
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 14; i++) {
     await settled(page);
     if (await next.isDisabled()) break;
     await next.click();

@@ -88,6 +88,17 @@
           "odds": "4/6"
         }
       },
+      "rakaan": {
+        "category": "Maiden Stakes · UAE",
+        "race": "2yo Maiden Stakes (Daaeem incentive race)",
+        "venue": "Jebel Ali",
+        "detail": "Won by a head at 12/1 over 1,200m on dirt in an 8-runner field, trained by Julio Olascoaga and ridden by Daniel Tudhope.",
+        "facts": {
+          "distance": "1,200m",
+          "margin": "A head",
+          "odds": "12/1"
+        }
+      },
       "antrimNewcastle": {
         "category": "Handicap · UK",
         "race": "All-weather handicap",
@@ -228,10 +239,11 @@
       "vercorsMeydan": "Vercors and jockey Silvestre De Sousa, in blue, racing on the turf at Meydan under the lights",
       "alLaithAbuDhabi": "Al Laith and jockey Richard Mullen, in blue, racing past the UAE President Cup banner at Abu Dhabi",
       "yechanceYork": "Miss Yechance with jockey Jack Nicholls and two men in the winner's enclosure at York",
-      "antrimMeydan": "A dark bay racehorse and its jockey in blue silks and a green cap racing on the turf at night",
-      "yechanceDpWorld": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet, in front of the field on the turf",
+      "antrimMeydan": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
+      "yechanceDpWorld": "A chestnut racehorse with a white blaze and its jockey in blue silks and a pink helmet, giving a thumbs-up in the winner's enclosure at night among a group of smiling people, with a DP World number 15 bib",
       "alLaithAlAin": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
-      "antrimNewcastle": "A dark bay racehorse and its jockey in blue silks and a green cap racing on the turf at night",
+      "rakaanJebelAli": "A grey racehorse and its jockey in blue silks and a blue helmet, with a jockey in red silks on a bay horse just behind, racing on the dirt at Jebel Ali",
+      "antrimNewcastle": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
       "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
       "buraakAnfa": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board"
     },
@@ -336,7 +348,7 @@
         "name": "François Monfort",
         "role": "Trainer · France",
         "bio": "Trains Al Leith Racing horses in France, including Renad (GB) and Saif Al Leith (IRE).",
-        "alt": "François Monfort in a blue striped shirt and red tie, photographed outdoors"
+        "alt": "François Monfort in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
       },
       "reynier": {
         "name": "Jérôme Reynier",
@@ -354,19 +366,13 @@
         "name": "Xavier Thomas-Demeaulte",
         "role": "Trainer · France",
         "bio": "A Purebred Arabian specialist based in Mont-de-Marsan who trains Al Leith Racing horses in France, including Nabucco Al Maury, Ska de l'Aigle and Spareo.",
-        "alt": "Xavier Thomas-Demeaulte in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
+        "alt": "Xavier Thomas-Demeaulte in a blue striped shirt and red tie, photographed outdoors"
       },
       "bietolini": {
         "name": "Gianluca Bietolini",
         "role": "Trainer · France",
         "bio": "Trains Al Leith Racing horses at Maisons-Laffitte, France, including Ghood, N. Au Dessus and N. Bambagia.",
         "alt": "Gianluca Bietolini in a black cap and navy gilet, smiling at the racecourse"
-      },
-      "bernard": {
-        "name": "Mme J.F. Bernard",
-        "role": "Trainer · France",
-        "bio": "Trains Mahdi du Breuil for Al Leith Racing in France.",
-        "alt": "Mme J.F. Bernard in a cream fedora and striped tie, smiling in the winner's enclosure"
       },
       "declerck": {
         "name": "Audrey de Clerck",
@@ -745,6 +751,10 @@
         "yechanceCatterick": {
           "title": "First win in the colours",
           "text": "Miss Yechance made all to win at Catterick, her first win in Al Leith Racing Club's colours."
+        },
+        "rakaan": {
+          "title": "A maiden win at Jebel Ali",
+          "text": "Rakaan won the 2yo Maiden Stakes by a head at 12/1 over 1,200m on dirt."
         },
         "alLaith": {
           "title": "AED 500,000 at Abu Dhabi",

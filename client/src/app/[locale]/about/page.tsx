@@ -35,6 +35,7 @@ import gallop from "../../../../public/images/stable/chestnut-racehorse-gallop.j
 /** The wins told as milestones, oldest first (each from the official result). */
 const MILESTONES = [
   "yechanceCatterick",
+  "rakaan",
   "alLaith",
   "yechanceDubai",
   "thunder",

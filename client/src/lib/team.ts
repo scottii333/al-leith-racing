@@ -1,6 +1,5 @@
 import type { StaticImageData } from "next/image";
 
-import bernardPortrait from "../../public/images/team/mme-j-f-bernard.jpg";
 import bietoliniPortrait from "../../public/images/team/gianluca-bietolini.jpg";
 import burkePortrait from "../../public/images/team/karl-burke.jpg";
 import cintraPortrait from "../../public/images/team/antonio-cintra.jpg";
@@ -30,7 +29,6 @@ export const TEAM_KEYS = [
   "fourcy",
   "demeaulte",
   "bietolini",
-  "bernard",
   "declerck",
 ] as const;
 
@@ -50,6 +48,5 @@ export const TEAM_PHOTOS: Partial<Record<TeamKey, StaticImageData>> = {
   fourcy: fourcyPortrait,
   demeaulte: demeaultePortrait,
   bietolini: bietoliniPortrait,
-  bernard: bernardPortrait,
   declerck: declerckPortrait,
 };
