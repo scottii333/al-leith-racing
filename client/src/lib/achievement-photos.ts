@@ -4,17 +4,16 @@ import abbayePresentation from "../../public/images/wins/miss-yechance-prix-de-l
 import thunderJebelAli from "../../public/images/wins/al-leith-thunder-jebel-ali.jpeg";
 import vercorsMeydan from "../../public/images/wins/vercors-meydan.jpeg";
 import alLaithAbuDhabi from "../../public/images/wins/al-laith-uae-president-cup.jpeg";
-import antrimMeydan from "../../public/images/wins/antrim-meydan.jpg";
 import yechanceDpWorld from "../../public/images/wins/miss-yechance-dp-world-express.jpg";
 import alLaithAlAin from "../../public/images/wins/al-laith-al-ain.jpg";
-import antrimNewcastle from "../../public/images/wins/antrim-newcastle.jpg";
+import antrimNightRace from "../../public/images/wins/antrim-night-race.jpeg";
 import yechanceCatterick from "../../public/images/wins/miss-yechance-catterick.jpg";
 import yechanceYork from "../../public/images/wins/miss-yechance-york.jpg";
 import yechanceReturn from "../../public/images/wins/miss-yechance-prix-de-labbaye-return.jpg";
 import buraakAnfa from "../../public/images/wins/buraak-casablanca-anfa.jpg";
 import type { AchievementPhoto } from "./achievements";
 
-/** The owner's photo for each win (files in `public/images/wins/`). */
+/** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
 export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   abbayePresentation,
   yechanceReturn,
@@ -22,10 +21,10 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   vercorsMeydan,
   alLaithAbuDhabi,
   yechanceYork,
-  antrimMeydan,
+  antrimMeydan: antrimNightRace,
   yechanceDpWorld,
   alLaithAlAin,
-  antrimNewcastle,
+  antrimNewcastle: antrimNightRace,
   yechanceCatterick,
   buraakAnfa,
 };

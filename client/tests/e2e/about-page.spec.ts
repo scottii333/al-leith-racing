@@ -267,7 +267,9 @@ test("every new section has the owner's photos, not just text", async ({
   const work = section(page, "What the stable does");
   await expect(work.getByRole("img")).toHaveCount(4);
   await expect(
-    work.getByRole("img", { name: /Antrim and jockey Sam James/ }),
+    work.getByRole("img", {
+      name: /dark bay racehorse and its jockey in blue silks and a green cap/,
+    }),
   ).toBeAttached();
   await expect(
     work.getByRole("img", { name: /banner with the Libyan emblem/ }),

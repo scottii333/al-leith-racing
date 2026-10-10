@@ -281,10 +281,10 @@ test("Antrim's Meydan win shows the owner's own photo of the win", async ({
   page,
 }) => {
   const photo = page.locator("#win-antrim").getByRole("img", {
-    name: "Antrim and jockey Sam James, in blue, racing at Meydan under the lights",
+    name: "A dark bay racehorse and its jockey in blue silks and a green cap racing on the turf at night",
   });
   await expect(photo).toBeAttached();
-  expect(await photo.getAttribute("src")).toContain("antrim-meydan");
+  expect(await photo.getAttribute("src")).toContain("antrim-night-race");
 });
 
 test("Miss Yechance's DP World Express Handicap win shows the owner's own photo", async ({
@@ -312,8 +312,8 @@ test("Al Laith's Al Ain win shows the owner's own photo of the win", async ({
 for (const [id, alt, file] of [
   [
     "win-antrimNewcastle",
-    "A grey racehorse and its jockey in blue silks winning a close finish on a dirt track",
-    "antrim-newcastle",
+    "A dark bay racehorse and its jockey in blue silks and a green cap racing on the turf at night",
+    "antrim-night-race",
   ],
   [
     "win-yechanceCatterick",
