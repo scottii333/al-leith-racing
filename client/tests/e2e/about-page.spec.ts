@@ -19,7 +19,7 @@ test("has one h1, the facts-only lead and the racing manager's quote", async ({
   await expect(page.getByText(/Libyan-owned racing stable/)).toBeVisible();
   await expect(
     page.getByText(
-      /104\+ horses at 14 stables in Libya, the United Arab Emirates/,
+      /104\+ horses at 13 stables in Libya, the United Arab Emirates/,
     ),
   ).toBeVisible();
   const quote = page
@@ -120,7 +120,7 @@ test("describes the stable to search engines and AI answers", async ({
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute("content");
-  expect(description).toContain("104+ horses at 14 stables in Libya");
+  expect(description).toContain("104+ horses at 13 stables in Libya");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
@@ -167,7 +167,7 @@ test("says who the stable is, with its numbers", async ({ page }) => {
   for (const [value, label] of [
     ["4", "Countries"],
     ["104+", "Horses"],
-    ["14", "Stables"],
+    ["13", "Stables"],
     ["23", "Wins since July 2025"],
     ["1", "Group 1 win"],
   ]) {
@@ -187,7 +187,7 @@ test("says what the stable does, each part leading to its page", async ({
     "Horses in four countries",
     "Show jumping",
   ]);
-  await expect(work).toContainText("104+ horses at 14 stables");
+  await expect(work).toContainText("104+ horses at 13 stables");
   await expect(
     work.getByRole("link", { name: "See the Abu Dhabi win" }),
   ).toHaveAttribute("href", "/en/achievements#win-alLaith");

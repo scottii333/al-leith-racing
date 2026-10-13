@@ -33,11 +33,11 @@ test("shows every member as a numbered card in one sideways row", async ({
     page.getByRole("heading", { level: 2, name: "Meet the team" }),
   ).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(14);
+  await expect(cards).toHaveCount(13);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
-  await expect(cards.nth(13)).toContainText("14");
-  await expect(cards.nth(13)).toContainText("Audrey de Clerck");
+  await expect(cards.nth(12)).toContainText("13");
+  await expect(cards.nth(12)).toContainText("Gianluca Bietolini");
 });
 
 test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({
@@ -94,16 +94,12 @@ test("lists the France trainers at the end, each with a photo that loads", async
     "Thomas Fourcy",
     "Xavier Thomas-Demeaulte",
     "Gianluca Bietolini",
-    "Audrey de Clerck",
   ];
   const cards = rail(page).getByRole("listitem");
   for (const [i, name] of names.entries()) {
     const card = cards.nth(i + 7);
     await expect(card).toContainText(name);
-    // Audrey de Clerck runs a breaking-in centre, so her role is "Equestrian".
-    await expect(card).toContainText(
-      name === "Audrey de Clerck" ? "Equestrian · France" : "Trainer · France",
-    );
+    await expect(card).toContainText("Trainer · France");
     const photo = card.getByRole("img");
     await photo.scrollIntoViewIfNeeded();
     await expect

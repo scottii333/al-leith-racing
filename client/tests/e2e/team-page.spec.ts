@@ -21,7 +21,7 @@ test("has one h1 and groups the team by country", async ({ page }) => {
     "France",
     "Talk to the stable",
   ]);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(14);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(13);
 });
 
 test("Libya comes first: Leith Stable, with 1 stable and 50+ horses", async ({
@@ -64,7 +64,7 @@ test("lists all 54 horses and a portrait for everyone who has one", async ({
 }) => {
   await expect(page.locator("main article tbody tr")).toHaveCount(54);
   // Real portraits only; the one person without a photo shows initials and the crest.
-  await expect(page.locator('main article img:not([alt=""])')).toHaveCount(13);
+  await expect(page.locator('main article img:not([alt=""])')).toHaveCount(12);
   await expect(page.locator("main")).not.toContainText(/coming soon/i);
 });
 
@@ -94,7 +94,7 @@ test("the pinned portrait stays a sharp, moderate size and follows the stable be
 
   await stable(page, "Doug Watson").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 200);
-  await expect(page.getByText(/02 of 13/)).toBeVisible();
+  await expect(page.getByText(/02 of 12/)).toBeVisible();
   await expect(stable(page, "Doug Watson")).toHaveClass(
     /(^|\s)border-accent(\s|$)/,
   );
@@ -125,8 +125,8 @@ test("describes the team to search engines with each person", async ({
   const people = graph[0].mainEntity.itemListElement.map(
     (entry: { item: { name: string } }) => entry.item.name,
   );
-  expect(people).toHaveLength(14);
-  expect(people).toContain("Audrey de Clerck");
+  expect(people).toHaveLength(13);
+  expect(people).toContain("Gianluca Bietolini");
 });
 
 test("works in Arabic, right to left", async ({ page }) => {
@@ -173,12 +173,12 @@ const cardOpacity = (page: Page, name: string) =>
 
 test("stable cards fade in as they scroll into view", async ({ page }) => {
   await expect
-    .poll(() => cardOpacity(page, "Audrey de Clerck"), { timeout: 10_000 })
+    .poll(() => cardOpacity(page, "Gianluca Bietolini"), { timeout: 10_000 })
     .toBe(0);
-  await stable(page, "Audrey de Clerck").scrollIntoViewIfNeeded();
+  await stable(page, "Gianluca Bietolini").scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 300);
   await expect
-    .poll(() => cardOpacity(page, "Audrey de Clerck"), { timeout: 10_000 })
+    .poll(() => cardOpacity(page, "Gianluca Bietolini"), { timeout: 10_000 })
     .toBe(1);
 });
 
@@ -186,7 +186,7 @@ test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("stable cards are shown straight away", async ({ page }) => {
     await page.goto("/en/team");
-    expect(await cardOpacity(page, "Audrey de Clerck")).toBe(1);
+    expect(await cardOpacity(page, "Gianluca Bietolini")).toBe(1);
   });
 });
 

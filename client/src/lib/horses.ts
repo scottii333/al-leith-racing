@@ -91,6 +91,10 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
       { name: "Gazelle Pol" },
       { name: "Glossy Gwen Pol" },
       { name: "Shareef Pol" },
+      { name: "Gelios" },
+      { name: "Irada" },
+      { name: "Samaya" },
+      { name: "Shelly" },
     ],
   },
   {
@@ -128,16 +132,6 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
       { name: "Ghood" },
       { name: "N. Au Dessus" },
       { name: "N. Bambagia" },
-    ],
-  },
-  {
-    country: "france",
-    trainers: ["declerck"],
-    horses: [
-      { name: "Gelios" },
-      { name: "Irada" },
-      { name: "Samaya" },
-      { name: "Shelly" },
     ],
   },
   {

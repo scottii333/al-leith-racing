@@ -3,7 +3,6 @@ import type { StaticImageData } from "next/image";
 import bietoliniPortrait from "../../public/images/team/gianluca-bietolini.jpg";
 import burkePortrait from "../../public/images/team/karl-burke.jpg";
 import cintraPortrait from "../../public/images/team/antonio-cintra.jpg";
-import declerckPortrait from "../../public/images/team/audrey-de-clerck.jpg";
 import demeaultePortrait from "../../public/images/team/xavier-thomas-demeaulte.jpg";
 import fourcyPortrait from "../../public/images/team/thomas-fourcy.jpg";
 import hadhramiPortrait from "../../public/images/team/ibrahim-al-hadhrami.jpg";
@@ -29,7 +28,6 @@ export const TEAM_KEYS = [
   "fourcy",
   "demeaulte",
   "bietolini",
-  "declerck",
 ] as const;
 
 export type TeamKey = (typeof TEAM_KEYS)[number];
@@ -48,5 +46,4 @@ export const TEAM_PHOTOS: Partial<Record<TeamKey, StaticImageData>> = {
   fourcy: fourcyPortrait,
   demeaulte: demeaultePortrait,
   bietolini: bietoliniPortrait,
-  declerck: declerckPortrait,
 };
