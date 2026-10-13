@@ -791,8 +791,7 @@
     "of": "من",
     "table": {
       "number": "رقم",
-      "horse": "الحصان",
-      "origin": "بلد المنشأ"
+      "horse": "الحصان"
     },
     "libyaSummary": "{stables, plural, zero {لا إسطبلات} one {إسطبل واحد} two {إسطبلان} few {# إسطبلات} many {# إسطبلًا} other {# إسطبل}}، أكثر من {horses} حصانًا",
     "libyaNote": "Leith Stable، الإسطبل الرئيسي لـ Al Leith Racing في ليبيا، وفيه أكثر من 50 حصانًا."

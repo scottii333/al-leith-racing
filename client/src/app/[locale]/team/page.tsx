@@ -73,7 +73,7 @@ export default async function TeamPage({
       key: stable.trainers.join("-"),
       people: stable.trainers.map(person),
       count: t("count", { count: stable.horses.length }),
-      horses: stable.horses.map(({ name, origin }) => ({ name, origin })),
+      horses: stable.horses.map(({ name }) => ({ name })),
     })),
   }));
 
@@ -206,7 +206,6 @@ export default async function TeamPage({
             index: t("index"),
             number: t("table.number"),
             horse: t("table.horse"),
-            origin: t("table.origin"),
           }}
         />
       </div>

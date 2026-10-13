@@ -95,7 +95,7 @@ export async function buildSearchIndex(locale: string): Promise<SearchEntry[]> {
       .map((horse) => ({
         group: "horses" as const,
         href: `/team#${stable.trainers[0]}`,
-        title: horse.origin ? `${horse.name} (${horse.origin})` : horse.name,
+        title: horse.name,
         subtitle: t("trainedBy", {
           trainers: format.list(stable.trainers.map(name), {
             type: "conjunction",

@@ -109,7 +109,7 @@ test("a horse from the stable lists opens its trainer on the Team page", async (
   await dialog.getByRole("searchbox").fill("lamar");
   const horse = dialog
     .getByRole("list", { name: "Horses" })
-    .getByRole("link", { name: /Lamar \(USA\)/ });
+    .getByRole("link", { name: /Lamar/ });
   await expect(horse).toContainText(
     "Trained by Antonio Cintra and Julio Olascoaga",
   );

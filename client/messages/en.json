@@ -791,8 +791,7 @@
     "of": "of",
     "table": {
       "number": "No.",
-      "horse": "Horse",
-      "origin": "Bred in"
+      "horse": "Horse"
     },
     "libyaSummary": "{stables, plural, one {# stable} other {# stables}}, {horses}+ horses",
     "libyaNote": "Leith Stable, Al Leith Racing's home stable in Libya, with over 50 horses."

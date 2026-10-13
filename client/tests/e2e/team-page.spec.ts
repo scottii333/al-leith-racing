@@ -160,7 +160,6 @@ test("each stable's horses are a table with a heading row", async ({
   await expect(table.getByRole("columnheader")).toHaveText([
     "No.",
     "Horse",
-    "Bred in",
   ]);
   await expect(table.getByRole("row").nth(1)).toContainText("01");
   await expect(table.getByRole("row").nth(1)).toContainText("Ezz Al Leith");

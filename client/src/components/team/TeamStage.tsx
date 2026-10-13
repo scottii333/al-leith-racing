@@ -26,7 +26,7 @@ export type StageStable = {
   countryHeading?: { title: string; summary: string };
   people: StagePerson[];
   count: string;
-  horses: { name: string; origin?: string }[];
+  horses: { name: string }[];
 };
 
 export type StageCountry = {
@@ -166,7 +166,6 @@ export function TeamStage({
     index: string;
     number: string;
     horse: string;
-    origin: string;
   };
 }) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -377,12 +376,6 @@ export function TeamStage({
                             >
                               {labels.horse}
                             </th>
-                            <th
-                              scope="col"
-                              className="px-4 py-2 text-end font-medium"
-                            >
-                              {labels.origin}
-                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -396,9 +389,6 @@ export function TeamStage({
                               </td>
                               <td className="px-4 py-2.5 font-serif text-lg text-foreground transition-colors group-hover/row:text-navy-900">
                                 {horse.name}
-                              </td>
-                              <td className="px-4 py-2.5 text-end font-mono text-xs text-muted-foreground transition-colors group-hover/row:text-navy-600">
-                                {horse.origin ?? "—"}
                               </td>
                             </tr>
                           ))}
