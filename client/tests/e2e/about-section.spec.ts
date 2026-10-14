@@ -92,7 +92,7 @@ test("the numbers count up from 0 when they scroll into view", async ({
   await page.mouse.wheel(0, 200);
   await expect
     .poll(() => horses.textContent(), { timeout: 10_000 })
-    .toBe("104+");
+    .toBe("101+");
 });
 
 test.describe("with reduced motion", () => {
@@ -102,7 +102,7 @@ test.describe("with reduced motion", () => {
     await page.goto("/en");
     await expect(
       page.getByRole("definition").filter({ hasText: /^\d+\+?$/ }),
-    ).toHaveText(["4", "104+", "23", "1"]);
+    ).toHaveText(["4", "101+", "23", "1"]);
   });
 
   test("is shown right away", async ({ page }) => {

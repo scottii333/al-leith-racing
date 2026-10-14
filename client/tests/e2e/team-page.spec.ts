@@ -59,10 +59,10 @@ test("a shared stable shows both trainers above one list of horses", async ({
   await expect(shared.locator("tbody tr")).toHaveCount(15);
 });
 
-test("lists all 54 horses and a portrait for everyone who has one", async ({
+test("lists all 51 horses and a portrait for everyone who has one", async ({
   page,
 }) => {
-  await expect(page.locator("main article tbody tr")).toHaveCount(54);
+  await expect(page.locator("main article tbody tr")).toHaveCount(51);
   // Real portraits only; the one person without a photo shows initials and the crest.
   await expect(page.locator('main article img:not([alt=""])')).toHaveCount(12);
   await expect(page.locator("main")).not.toContainText(/coming soon/i);
