@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays, groupByMonth } from "@/lib/race-days";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { raceEventFields } from "@/lib/structured-data";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
 const COUNTRY_CODES = {
@@ -96,6 +97,7 @@ export default async function CalendarPage({
               name: day.race,
               url: `${pageUrl}#day-${day.key}`,
               startDate: day.isoDate,
+              ...raceEventFields(day),
               sport: "Horse racing",
               description: `${day.horse}: ${day.detail}`,
               location: {
