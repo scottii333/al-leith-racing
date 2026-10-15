@@ -12,6 +12,7 @@ import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { raceEventFields } from "@/lib/structured-data";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { OWNER_RESULTS, STABLE_STATS } from "@/lib/stable-stats";
 import { AchievementsSummary } from "@/components/achievements/AchievementsSummary";
@@ -104,6 +105,7 @@ export default async function AchievementsPage({
               "@type": "SportsEvent",
               name: win.race,
               startDate: win.isoDate,
+              ...raceEventFields(win),
               sport: "Horse racing",
               description: `${win.horse}: ${win.detail}`,
               location: {
