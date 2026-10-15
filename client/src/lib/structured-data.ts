@@ -49,3 +49,23 @@ export async function getOrganizationNode(locale: string) {
     }),
   );
 }
+
+/**
+ * The fields Google asks for on a race, shared by every page that lists wins:
+ * a one-day event that took place, run by its racecourse, won by our horse.
+ */
+export function raceEventFields(race: {
+  isoDate: string;
+  horse: string;
+  venue: string;
+  image: { src: string };
+}) {
+  return {
+    endDate: race.isoDate,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    image: absoluteUrl(race.image.src),
+    performer: { "@type": "Thing", name: race.horse },
+    organizer: { "@type": "Organization", name: race.venue },
+  };
+}
