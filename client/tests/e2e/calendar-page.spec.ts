@@ -113,6 +113,11 @@ test("describes every race day to search engines", async ({ page }) => {
   expect(events).toHaveLength(14);
   expect(events[0].item["@type"]).toBe("SportsEvent");
   expect(events[0].item.startDate).toBe("2026-10-04");
+  expect(events[0].item.endDate).toBe("2026-10-04");
+  expect(events[0].item.eventStatus).toBe("https://schema.org/EventScheduled");
+  expect(events[0].item.image).toContain("http");
+  expect(events[0].item.performer.name).toBeTruthy();
+  expect(events[0].item.organizer.name).toBeTruthy();
   expect(graph[1]["@type"]).toBe("BreadcrumbList");
 });
 

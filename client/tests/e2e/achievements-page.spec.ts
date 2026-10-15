@@ -180,6 +180,11 @@ test("describes every win to search engines as a race", async ({ page }) => {
   expect(races).toHaveLength(14);
   expect(races[0].item["@type"]).toBe("SportsEvent");
   expect(races[0].item.startDate).toBe("2026-10-04");
+  expect(races[0].item.endDate).toBe("2026-10-04");
+  expect(races[0].item.eventStatus).toBe("https://schema.org/EventScheduled");
+  expect(races[0].item.image).toContain("http");
+  expect(races[0].item.performer.name).toBeTruthy();
+  expect(races[0].item.organizer.name).toBeTruthy();
 });
 
 test("works in Arabic, right to left", async ({ page }) => {
