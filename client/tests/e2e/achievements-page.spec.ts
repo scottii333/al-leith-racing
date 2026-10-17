@@ -496,3 +496,13 @@ test("Laith's Strasbourg win is listed with its official result", async ({
   await expect(card).toContainText("Won by 3 lengths in 1:26.2 over 1,400m");
   await expect(card.locator("time")).toHaveAttribute("datetime", "2026-09-20");
 });
+
+test("Laith's Strasbourg win shows the owner's own photo of the race", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-laithStrasbourg").getByRole("img", {
+    name: "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain("laith-strasbourg");
+});

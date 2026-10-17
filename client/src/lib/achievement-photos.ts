@@ -12,6 +12,7 @@ import rakaanJebelAli from "../../public/images/wins/rakaan-jebel-ali.jpeg";
 import yechanceYork from "../../public/images/wins/miss-yechance-york.jpg";
 import yechanceReturn from "../../public/images/wins/miss-yechance-prix-de-labbaye-return.jpg";
 import buraakAnfa from "../../public/images/wins/buraak-casablanca-anfa.jpg";
+import laithStrasbourg from "../../public/images/wins/laith-strasbourg.jpeg";
 import type { AchievementPhoto } from "./achievements";
 
 /** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
@@ -29,6 +30,7 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   yechanceCatterick,
   rakaanJebelAli,
   buraakAnfa,
+  laithStrasbourg,
 };
 
 /**
@@ -43,5 +45,6 @@ export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
   alLaithAlAin: "12% 50%",
   alLaithAbuDhabi: "45% 50%",
   buraakAnfa: "60% 50%",
+  laithStrasbourg: "40% 50%",
   thunderJebelAli: "40% 50%",
 };
