@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("shows the story, both horse photos, and the four stats", async ({
+test("shows the story, and both horse photos", async ({
   page,
 }) => {
   await page.goto("/en");
@@ -21,13 +21,7 @@ test("shows the story, both horse photos, and the four stats", async ({
     about.getByRole("img", { name: /chestnut racehorse and its jockey/ }),
   ).toBeVisible();
 
-  const stats = about.getByRole("term");
-  await expect(stats).toHaveText([
-    "Countries",
-    "Horses",
-    "Wins",
-    "Group 1 win",
-  ]);
+  await expect(about.getByRole("term")).toHaveCount(0);
   await expect(about.getByText(/Libyan-owned racing stable/)).toBeVisible();
   await expect(about.getByText(/Dr Ahmed Saleh Ali Al Ansari/)).toBeVisible();
   await expect(about.getByText(/\[Placeholder\]/)).toHaveCount(0);
@@ -59,9 +53,8 @@ test("shows translated content in Arabic", async ({ page }) => {
       .filter({
         has: page.getByRole("heading", { level: 2, name: /إسطبل ليبي/ }),
       })
-      .getByRole("term")
-      .first(),
-  ).toHaveText("دول");
+      .getByRole("term"),
+  ).toHaveCount(0);
 });
 
 const opacityOf = (page: import("@playwright/test").Page) =>
@@ -79,31 +72,8 @@ test("fades in when scrolled into view", async ({ page }) => {
   await expect.poll(() => opacityOf(page), { timeout: 10_000 }).toBe(1);
 });
 
-test("the numbers count up from 0 when they scroll into view", async ({
-  page,
-}) => {
-  await page.goto("/en");
-  const horses = page
-    .getByRole("definition")
-    .filter({ hasText: /^\d+\+?$/ })
-    .nth(1);
-  await expect.poll(() => horses.textContent(), { timeout: 10_000 }).toBe("0+");
-  await horses.scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 200);
-  await expect
-    .poll(() => horses.textContent(), { timeout: 10_000 })
-    .toBe("101+");
-});
-
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-
-  test("the numbers show their final values right away", async ({ page }) => {
-    await page.goto("/en");
-    await expect(
-      page.getByRole("definition").filter({ hasText: /^\d+\+?$/ }),
-    ).toHaveText(["4", "101+", "23", "1"]);
-  });
 
   test("is shown right away", async ({ page }) => {
     await page.goto("/en");

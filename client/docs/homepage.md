@@ -70,13 +70,10 @@ The "About us" part of the homepage, laid out as a magazine-style spread:
 
 - **Left:** a small italic "About Al Leith Racing" label, a large headline ("A Libyan stable, from Libya to the UAE, the UK and France."), two short paragraphs, and an "Our story" button that opens the [About page](./about-page.md).
 - **Right:** one large portrait photo — the jockey in blue silks and the winning team holding up trophy plates at the presentation at Abu Dhabi (`abu-dhabi-trophy-presentation.jpg`) — framed by a thin burgundy line offset behind it (the same red-framed look as the win cards), with a smaller second photo — a chestnut racehorse and its jockey galloping on the turf (`chestnut-racehorse-gallop.jpg`) — overlapping its corner (hidden on phones). The caption on the big photo reads "The trophy presentation at Abu Dhabi".
-- **Under the "Our story" button:** a small row of four numbers under a thin red line — countries, horses, wins, and Group 1 wins (right now 3, 55, 13 and 1). When they scroll into view they count up from 0 to their final value (about a second and a half).
 
 **Where the words come from:** everything in the two paragraphs is checked against public sources (October 2026). The stable is Libyan-owned and races as "Al Leith Racing" in the UAE and "Al Leith Racing Club" in Europe (Emirates Racing Authority, France Galop). The quote is from the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari, after the Prix de l'Abbaye (Thoroughbred Daily News). The AED 1,554,510 in UAE prize money is the owner's figure (also on the Achievements page) and is marked "as of October 2026" because they change with every race. The text sticks to facts — no opinions like "biggest win".
 
-**Where the numbers come from:** they're counted by the site, not typed in — horses from the saved horses list (`src/lib/horses.ts`), wins and Group 1 wins from the achievements list (`src/lib/achievements.ts` — every confirmed win counts, so the number grows as wins are added), countries from the country badge. Add a horse or a win to those files and the numbers update on their own.
-
-Each block (text and numbers, photos) fades in softly the first time it scrolls into view; with reduce-motion turned on they simply appear, and the numbers show their final values straight away.
+Each block (text and photos) fades in softly the first time it scrolls into view; with reduce-motion turned on they simply appear.
 
 ## 5. The team section
 

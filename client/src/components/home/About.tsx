@@ -1,27 +1,22 @@
 import Image from "next/image";
 
 import { SiteLink } from "@/components/shared/SiteLink";
-import { CountUp } from "@/components/shared/CountUp";
 import { Reveal } from "@/components/shared/Reveal";
 
 import presentation from "../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
 import gallop from "../../../public/images/stable/chestnut-racehorse-gallop.jpg";
-
-export type AboutStat = { value: number; label: string; suffix?: string };
 
 export function About({
   eyebrow,
   heading,
   paragraphs,
   cta,
-  stats,
   images,
 }: {
   eyebrow: string;
   heading: string;
   paragraphs: string[];
   cta: string;
-  stats: AboutStat[];
   images: { main: string; secondary: string; mainCaption: string };
 }) {
   return (
@@ -44,19 +39,6 @@ export function About({
             >
               {cta}
             </SiteLink>
-
-            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-accent/30 pt-6 sm:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col">
-                  <dt className="order-2 mt-1 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-                    {stat.label}
-                  </dt>
-                  <dd className="font-serif text-4xl font-semibold tracking-tight text-foreground tabular-nums">
-                    <CountUp value={stat.value} suffix={stat.suffix} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </Reveal>
 
           <Reveal delay={150} className="relative pb-10 ps-0 sm:pb-12 sm:ps-10">

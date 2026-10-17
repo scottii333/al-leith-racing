@@ -213,16 +213,6 @@ export default async function Home({
           secondary: tAbout("images.secondary"),
           mainCaption: tAbout("images.mainCaption"),
         }}
-        stats={[
-          { value: STABLE_STATS.countries, label: tAbout("stats.countries") },
-          {
-            value: STABLE_STATS.horses,
-            suffix: "+",
-            label: tAbout("stats.horses"),
-          },
-          { value: STABLE_STATS.wins, label: tAbout("stats.wins") },
-          { value: STABLE_STATS.groupOneWins, label: tAbout("stats.group1") },
-        ]}
       />
       <Sponsors
         label={tSponsors("label")}
