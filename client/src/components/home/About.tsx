@@ -11,12 +11,14 @@ export function About({
   heading,
   paragraphs,
   cta,
+  tagline,
   images,
 }: {
   eyebrow: string;
   heading: string;
   paragraphs: string[];
   cta: string;
+  tagline: string;
   images: { main: string; secondary: string; mainCaption: string };
 }) {
   return (
@@ -39,6 +41,10 @@ export function About({
             >
               {cta}
             </SiteLink>
+
+            <p className="mt-10 border-t border-accent/30 pt-6 font-serif text-xl leading-snug text-pretty text-foreground italic sm:text-2xl">
+              {tagline}
+            </p>
           </Reveal>
 
           <Reveal delay={150} className="relative pb-10 ps-0 sm:pb-12 sm:ps-10">

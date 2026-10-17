@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("shows the story, and both horse photos", async ({
-  page,
-}) => {
+test("shows the story, and both horse photos", async ({ page }) => {
   await page.goto("/en");
   await expect(
     page.getByRole("heading", {
@@ -22,6 +20,11 @@ test("shows the story, and both horse photos", async ({
   ).toBeVisible();
 
   await expect(about.getByRole("term")).toHaveCount(0);
+  await expect(
+    about.getByText(
+      "A global presence, with horse racing across the world and countless victories in different countries!",
+    ),
+  ).toBeVisible();
   await expect(about.getByText(/Libyan-owned racing stable/)).toBeVisible();
   await expect(about.getByText(/Dr Ahmed Saleh Ali Al Ansari/)).toBeVisible();
   await expect(about.getByText(/\[Placeholder\]/)).toHaveCount(0);
@@ -53,8 +56,10 @@ test("shows translated content in Arabic", async ({ page }) => {
       .filter({
         has: page.getByRole("heading", { level: 2, name: /إسطبل ليبي/ }),
       })
-      .getByRole("term"),
-  ).toHaveCount(0);
+      .getByText(
+        "حضور عالمي، وسباقات خيل في أنحاء العالم، وانتصارات لا تُحصى في بلدان مختلفة!",
+      ),
+  ).toBeVisible();
 });
 
 const opacityOf = (page: import("@playwright/test").Page) =>

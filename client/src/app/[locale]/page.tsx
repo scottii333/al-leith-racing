@@ -208,6 +208,7 @@ export default async function Home({
         heading={tAbout("heading")}
         paragraphs={tAbout.raw("paragraphs") as string[]}
         cta={tAbout("cta")}
+        tagline={tAbout("tagline")}
         images={{
           main: tAbout("images.main"),
           secondary: tAbout("images.secondary"),
