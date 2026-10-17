@@ -26,6 +26,8 @@ One more file sits alongside it and applies to every page the same way: a fade-i
 
 Before a visitor even reaches a page, this file checks their web address. If someone types just `yoursite.com` with no language in the address, it automatically sends them to `yoursite.com/en`. Every real page on this site always has `/en` or `/ar` in the address — there's no page without a language in front of it.
 
+That move to `/en` is marked **permanent** (a 308), so Google counts every link that points at the bare address for the English homepage. A visitor whose browser asks for Arabic is still sent to `/ar`, and that move stays temporary because it depends on who is asking. `tests/e2e/root-redirect.spec.ts` checks both.
+
 ## The list of pages
 
 | Page | Web address | File | Status |
