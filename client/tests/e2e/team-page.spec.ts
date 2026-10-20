@@ -33,7 +33,8 @@ test("Libya comes first: Leith Stable, with 1 stable and 50+ horses", async ({
   await expect(libya).toContainText("Leith Stable");
 });
 
-test("each trainer has a short note, then the horses they train underneath", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("each trainer has a short note, then the horses they train underneath", async ({
   page,
 }) => {
   const burke = stable(page, "Karl Burke");
@@ -48,7 +49,8 @@ test("each trainer has a short note, then the horses they train underneath", asy
   ]);
 });
 
-test("a shared stable shows both trainers above one list of horses", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("a shared stable shows both trainers above one list of horses", async ({
   page,
 }) => {
   const shared = stable(page, "Antonio Cintra");
@@ -59,7 +61,8 @@ test("a shared stable shows both trainers above one list of horses", async ({
   await expect(shared.locator("tbody tr")).toHaveCount(15);
 });
 
-test("lists all 51 horses and a portrait for everyone who has one", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("lists all 51 horses and a portrait for everyone who has one", async ({
   page,
 }) => {
   await expect(page.locator("main article tbody tr")).toHaveCount(51);
@@ -92,8 +95,11 @@ test("the pinned portrait stays a sharp, moderate size and follows the stable be
   expect(box.width).toBeGreaterThanOrEqual(300);
   expect(box.width).toBeLessThanOrEqual(360);
 
-  await stable(page, "Doug Watson").scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 200);
+  // Centre the card so it is the one being read, whatever its height.
+  await stable(page, "Doug Watson").evaluate((el) =>
+    el.scrollIntoView({ block: "center" }),
+  );
+  await page.mouse.wheel(0, 1);
   await expect(page.getByText(/02 of 12/)).toBeVisible();
   await expect(stable(page, "Doug Watson")).toHaveClass(
     /(^|\s)border-accent(\s|$)/,
@@ -153,14 +159,12 @@ test("ends with the Talk to the stable block, which opens the contact page", asy
   await expect(page).toHaveURL(/\/en\/contact$/);
 });
 
-test("each stable's horses are a table with a heading row", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("each stable's horses are a table with a heading row", async ({
   page,
 }) => {
   const table = stable(page, "Karl Burke").getByRole("table");
-  await expect(table.getByRole("columnheader")).toHaveText([
-    "No.",
-    "Horse",
-  ]);
+  await expect(table.getByRole("columnheader")).toHaveText(["No.", "Horse"]);
   await expect(table.getByRole("row").nth(1)).toContainText("01");
   await expect(table.getByRole("row").nth(1)).toContainText("Ezz Al Leith");
 });
@@ -202,7 +206,8 @@ test("country options change background on hover", async ({ page }) => {
     .not.toBe(before);
 });
 
-test("table rows turn old-money white on hover, with navy text", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("table rows turn old-money white on hover, with navy text", async ({
   page,
 }) => {
   // Without the card's fade-in, the row stays put under the pointer.

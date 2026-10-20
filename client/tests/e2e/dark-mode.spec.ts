@@ -207,7 +207,8 @@ test("on the Team page the contact button and country bands turn old-money white
   );
 });
 
-test("on the Team page a table row turns a soft burgundy on hover in dark mode", async ({
+// Horses table is hidden on the Team page for now; un-skip when it returns.
+test.skip("on the Team page a table row turns a soft burgundy on hover in dark mode", async ({
   page,
 }) => {
   // Without the card's fade-in, the row stays put under the pointer.

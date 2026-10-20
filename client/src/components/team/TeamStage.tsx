@@ -354,6 +354,7 @@ export function TeamStage({
                       </div>
                     ))}
 
+                    {/* Horses table hidden for now; restore by removing this comment wrapper.
                     <div className="mt-6 border border-accent/20">
                       <p className="bg-accent/5 px-4 py-2.5 text-sm font-semibold text-foreground">
                         {labels.horses}
@@ -395,6 +396,7 @@ export function TeamStage({
                         </tbody>
                       </table>
                     </div>
+                    */}
 
                     {/* Like the date line on the Achievements cards. */}
                     <p className="mt-6 flex items-center gap-3 font-mono text-xs tracking-wide text-muted-foreground">
