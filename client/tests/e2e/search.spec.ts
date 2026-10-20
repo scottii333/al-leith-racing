@@ -101,7 +101,8 @@ test("a trainer opens the Team page at their card, accents optional", async ({
   await expect(page.locator("#burke")).toBeInViewport();
 });
 
-test("a horse from the stable lists opens its trainer on the Team page", async ({
+// Horses are hidden from search for now; un-skip when they return.
+test.skip("a horse from the stable lists opens its trainer on the Team page", async ({
   page,
 }) => {
   await page.goto("/en");

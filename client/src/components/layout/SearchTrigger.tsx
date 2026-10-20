@@ -63,8 +63,8 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 
 /**
  * The header's search: one window that opens on the latest race reports
- * and, as you type, finds pages, race reports, wins, team members and
- * horses. Each result opens the exact spot on its page.
+ * and, as you type, finds pages, race reports, wins and team members
+ * (horses are hidden for now). Each result opens the exact spot on its page.
  */
 export function SearchTrigger({ pages }: { pages: SearchItem[] }) {
   const t = useTranslations("search");

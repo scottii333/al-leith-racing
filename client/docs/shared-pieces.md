@@ -70,7 +70,7 @@ The block at the top of the Achievements page with the page's one main heading a
 
 **Files:** `src/components/layout/SearchTrigger.tsx`, `src/components/ui/dialog.tsx`, `src/lib/search-index.ts`, `src/lib/search-match.ts`
 
-The magnifying-glass button in the header opens a pop-up themed like the WhatsApp one. It searches the pages, race reports, wins, team and horses, and each result opens the exact spot on its page. See [search.md](./search.md) for how it works.
+The magnifying-glass button in the header opens a pop-up themed like the WhatsApp one. It searches the pages, race reports, wins and team (horses are hidden for now), and each result opens the exact spot on its page. See [search.md](./search.md) for how it works.
 
 ## WhatsAppDialog
 

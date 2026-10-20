@@ -7,7 +7,9 @@ test("the search window fits the phone and long results scroll inside it", async
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog", { name: "Search the site" });
   await dialog.getByRole("searchbox").fill("al leith");
-  await expect(dialog.getByRole("list", { name: "Horses" })).toBeAttached();
+  await expect(
+    dialog.getByRole("list", { name: "Race reports" }),
+  ).toBeAttached();
   const { width, height } = page.viewportSize()!;
   const box = (await dialog.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);

@@ -8,8 +8,7 @@ import { STABLES } from "./stable-stats";
 
 /**
  * Everything the site search can find, in one language: a race report per
- * win (News), each win (Achievements), the team, and every horse in the
- * stable lists. Built from the same data the pages show, so a result always
+ * win (News), each win (Achievements), and the team. Built from the same data the pages show, so a result always
  * matches what you land on. The pages themselves come from the header's menu.
  *
  * In Arabic the English spelling of each name is added as a hidden keyword,
@@ -17,7 +16,7 @@ import { STABLES } from "./stable-stats";
  */
 export async function buildSearchIndex(locale: string): Promise<SearchEntry[]> {
   const format = await getFormatter({ locale });
-  const t = await getTranslations({ locale, namespace: "search" });
+  // const t = await getTranslations({ locale, namespace: "search" }); // for the hidden horses block
   const tNews = await getTranslations({ locale, namespace: "news" });
   const tWins = await getTranslations({ locale, namespace: "achievements" });
   const tTeam = await getTranslations({ locale, namespace: "team.members" });
@@ -88,6 +87,9 @@ export async function buildSearchIndex(locale: string): Promise<SearchEntry[]> {
     })),
   );
 
+  // Horses are hidden from search for now, because the Team page no longer
+  // lists them under each trainer. Restore this block and `...horses` below.
+  /*
   const seen = new Set<string>();
   const horses: SearchEntry[] = STABLES.flatMap((stable) =>
     stable.horses
@@ -109,6 +111,7 @@ export async function buildSearchIndex(locale: string): Promise<SearchEntry[]> {
           .join(" "),
       })),
   );
+  */
 
-  return [...news, ...wins, ...team, ...horses];
+  return [...news, ...wins, ...team];
 }
