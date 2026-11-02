@@ -41,6 +41,7 @@ const MILESTONES = [
   "thunder",
   "yechanceNewbury",
   "yechance",
+  "spareo",
 ] as const;
 /** The four parts of the stable's work, the page that shows each, and its photo. */
 const WORK = [

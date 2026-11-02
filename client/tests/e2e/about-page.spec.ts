@@ -200,13 +200,13 @@ test("lists the milestones oldest first, each opening its win", async ({
 }) => {
   const milestones = section(page, "Milestones");
   const items = milestones.getByRole("listitem");
-  await expect(items).toHaveCount(7);
+  await expect(items).toHaveCount(8);
   const dates = await items
     .locator("time")
     .evaluateAll((els) => els.map((el) => el.getAttribute("datetime")!));
   expect([...dates].sort()).toEqual(dates);
   await expect(items.first()).toContainText("First win in the colours");
-  await expect(items.last()).toContainText("A Group 1 at ParisLongchamp");
+  await expect(items.last()).toContainText("A Group 3 at Toulouse");
   await milestones
     .getByRole("link", { name: "A Group 1 at ParisLongchamp" })
     .click();
@@ -274,7 +274,7 @@ test("every new section has the owner's photos, not just text", async ({
   await expect(
     work.getByRole("img", { name: /banner with the Libyan emblem/ }),
   ).toBeAttached();
-  await expect(section(page, "Milestones").getByRole("img")).toHaveCount(7);
+  await expect(section(page, "Milestones").getByRole("img")).toHaveCount(8);
   await expect(
     section(page, "Work with the stable").getByRole("img", {
       name: /chestnut racehorse and its jockey galloping/,
