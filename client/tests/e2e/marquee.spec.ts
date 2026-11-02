@@ -103,8 +103,8 @@ test("the Calendar page's race days show the flag of their racecourse's country"
   await page.goto("/en/calendar");
   const region = page.getByRole("region", { name: "Race days" });
   const items = region.locator("ul").first().locator("li:not([aria-hidden])");
-  await expect(items).toHaveCount(14);
-  // Newest first: 4 Oct 2026 ParisLongchamp is France; 6 Mar 2026 Meydan is the UAE.
+  await expect(items).toHaveCount(15);
+  // Newest first: 1 Nov 2026 Toulouse is France; 6 Mar 2026 Meydan is the UAE.
   const flags = await flagsOf(items);
   expect(flags[0]).toBe("france");
   expect(flags).toContain("uae");

@@ -90,7 +90,7 @@ export default async function NewsPage({
               mainEntityOfPage: `${pageUrl}#report-${report.key}`,
               datePublished: report.isoDate,
               dateModified: report.isoDate,
-              image: absoluteUrl(report.image.src),
+              image: absoluteUrl(report.newsImage.src),
               articleBody: report.detail,
               inLanguage: locale,
               author: { "@id": organizationId(locale) },

@@ -31,8 +31,8 @@ export function NewsLead({
           />
           <div className="relative aspect-4/3 overflow-hidden bg-navy-900/10">
             <Image
-              src={report.image}
-              alt={report.imageAlt}
+              src={report.newsImage}
+              alt={report.newsImageAlt}
               fill
               priority
               sizes="(min-width: 1024px) 640px, 92vw"

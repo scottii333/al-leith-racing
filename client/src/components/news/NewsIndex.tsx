@@ -156,8 +156,8 @@ export function NewsIndex({
                   </div>
                   <div className="relative col-start-2 mt-5 aspect-video overflow-hidden bg-navy-900/10 sm:col-start-3 sm:row-start-1 sm:mt-0 sm:aspect-square lg:hidden">
                     <Image
-                      src={report.image}
-                      alt={report.imageAlt}
+                      src={report.newsImage}
+                      alt={report.newsImageAlt}
                       fill
                       sizes="(min-width: 640px) 112px, 80vw"
                       placeholder="blur"
@@ -177,7 +177,7 @@ export function NewsIndex({
               {reports.map((report, i) => (
                 <Image
                   key={report.key}
-                  src={report.image}
+                  src={report.newsImage}
                   alt=""
                   fill
                   sizes="352px"

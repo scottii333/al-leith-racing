@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the seven big wins, newest first", async ({
+test("shows the heading, intro, and the eight big wins, newest first", async ({
   page,
 }) => {
   await expect(
@@ -24,22 +24,23 @@ test("shows the heading, intro, and the seven big wins, newest first", async ({
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(7);
-  await expect(cards.nth(0)).toContainText(
+  await expect(cards).toHaveCount(8);
+  await expect(cards.nth(0)).toContainText("Prix Mushrae · Toulouse");
+  await expect(cards.nth(1)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
-  await expect(cards.nth(1)).toContainText(
+  await expect(cards.nth(2)).toContainText(
     "Prix Alsace Lait (Prix du Rhin) · Strasbourg",
   );
-  await expect(cards.nth(2)).toContainText(
+  await expect(cards.nth(3)).toContainText(
     "Dubai International Airport World Trophy · Newbury",
   );
-  await expect(cards.nth(3)).toContainText(
+  await expect(cards.nth(4)).toContainText(
     "UAE President Cup · Casablanca-Anfa",
   );
-  await expect(cards.nth(4)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(5)).toContainText("Vercors");
-  await expect(cards.nth(6)).toContainText("Al Laith");
+  await expect(cards.nth(5)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(6)).toContainText("Vercors");
+  await expect(cards.nth(7)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({
@@ -126,7 +127,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const vercors = /Vercors and jockey Silvestre De Sousa/;
-  const winner = /Prix de l'Abbaye de Longchamp 2026 banner/;
+  const winner = /Spareo and jockey Guillaume Guedj-Gay/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
@@ -221,7 +222,7 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the tall photo keeps each horse in view: Laith's and Buraak's photos are centred on the horse", async ({
+test("the tall photo keeps each horse in view: Al Laith's, Buraak's and Spareo's photos are centred on the horse", async ({
   page,
 }) => {
   const pinned = (name: RegExp) =>
@@ -235,5 +236,9 @@ test("the tall photo keeps each horse in view: Laith's and Buraak's photos are c
   await expect(pinned(/Buraak and jockey Mohcine Lafram/)).toHaveCSS(
     "object-position",
     "60% 50%",
+  );
+  await expect(pinned(/Spareo and jockey Guillaume Guedj-Gay/)).toHaveCSS(
+    "object-position",
+    "25% 50%",
   );
 });

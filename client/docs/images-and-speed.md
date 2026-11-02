@@ -79,6 +79,8 @@ All names are lower case with hyphens and say what the photo shows.
 | `wins/antrim-meydan-night-race.jpeg` | A chestnut horse and jockey in blue silks and a blue helmet racing on dirt at night, Dubai Racing Club rail behind | Both Antrim win cards (Newcastle and Meydan); About page "What the stable does" |
 | `wins/miss-yechance-york.jpg` | Miss Yechance, jockey Jack Nicholls and two men in the winner's enclosure at York (cropped) | Her York win card; About page "What the stable does" |
 | `wins/laith-strasbourg.jpeg` | Laith winning the Prix Alsace Lait (Prix du Rhin) at Strasbourg | His win card |
+| `wins/spareo-prix-mushrae-presentation.jpg` | The jockey in blue silks and two others holding up trophies, a fourth person applauding, in front of the Prix Mushrae board at Toulouse (dated 01.11.2026) | The News only: homepage story, News page lead and index (not the win card) |
+| `wins/spareo-toulouse.jpg` | Spareo (grey, number 1) and jockey Guillaume Guedj-Gay, in blue, winning the Prix Mushrae at Toulouse with a rival chasing | His win card (1488 × 1048, focus point 25% for the tall homepage frame) |
 | `wins/al-laith-uae-president-cup.jpeg` | Al Laith and Richard Mullen at the UAE President Cup, Abu Dhabi | His win card; the Calendar section |
 | `wins/miss-yechance-prix-de-labbaye-presentation.jpg`, `…-return.jpg` | Miss Yechance's team and Jack Nicholls in the winner's enclosure | The Prix de l'Abbaye and Newbury win cards; About page intro |
 | `leith-jumping/*.jpg` (8 photos) | The owner's show-jumping photos, with the Al Leith crest in the corner | Leith Jumping section and page; About page "What the stable does" |

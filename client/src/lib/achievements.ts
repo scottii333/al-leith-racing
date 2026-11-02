@@ -27,7 +27,9 @@ export type AchievementPhoto =
   | "yechanceCatterick"
   | "rakaanJebelAli"
   | "buraakAnfa"
-  | "laithStrasbourg";
+  | "laithStrasbourg"
+  | "spareoToulouse"
+  | "spareoPresentation";
 
 export type AchievementRecord = {
   key: string;
@@ -42,6 +44,8 @@ export type AchievementRecord = {
   trainers: readonly string[];
   bigAchievement: boolean;
   photo: AchievementPhoto;
+  /** A different photo for the News (the homepage story and the News page); the win card, Achievements and Calendar keep `photo`. */
+  newsPhoto?: AchievementPhoto;
   /** Where the facts were checked. */
   sources: readonly string[];
 };
@@ -230,6 +234,23 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.france-galop.com/en/content/prix-de-labbaye-de-longchamp-longines-miss-yechance-winning-supplementary-entry",
       "https://www.bloodhorse.com/horse-racing/articles/294993/five-group-1s-bc-berths-featured-on-arc-undercard",
+    ],
+  },
+  {
+    key: "spareo",
+    horse: "Spareo",
+    isoDate: "2026-11-01",
+    country: "france",
+    grade: "G3",
+    trainers: ["demeaulte"],
+    bigAchievement: true,
+    photo: "spareoToulouse",
+    newsPhoto: "spareoPresentation",
+    sources: [
+      "https://www.geny.com/course/1695520-2026-11-01-toulouse-prix-mushrae/arrivee-rapports",
+      "https://www.zeturf.fr/fr/course-du-jour/2026-11-01/R5C6-toulouse-prix-mushrae",
+      "https://www.equidia.fr/courses/2026-11-01/R5/C6",
+      "https://www.instagram.com/p/DfNdpjGjW-F/",
     ],
   },
 ];

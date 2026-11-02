@@ -98,12 +98,12 @@ export default async function Home({
     .map((day) => ({
       key: day.key,
       isoDate: day.isoDate,
-      image: day.image,
+      image: day.newsImage,
       date: day.date,
       category: tNews("category"),
       title: tNews("headline", { horse: day.horse, venue: day.venue }),
       excerpt: day.detail,
-      alt: day.imageAlt,
+      alt: day.newsImageAlt,
       href: `/news#report-${day.key}`,
     }));
 

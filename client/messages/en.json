@@ -230,6 +230,17 @@
           "margin": "3 lengths",
           "time": "1:26.2"
         }
+      },
+      "spareo": {
+        "category": "Group 3 · France",
+        "race": "Prix Mushrae",
+        "venue": "Toulouse",
+        "detail": "Won by ¾ of a length in 1:43.80 over 1,600m on good-soft turf, in a Group 3 for 3-year-old Purebred Arabian colts and geldings, trained by Xavier Thomas-Demeaulte and ridden by Guillaume Guedj-Gay.",
+        "facts": {
+          "distance": "1,600m",
+          "margin": "¾ of a length",
+          "time": "1:43.80"
+        }
       }
     },
     "photos": {
@@ -246,7 +257,9 @@
       "antrimNewcastle": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
       "yechanceCatterick": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
       "buraakAnfa": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board",
-      "laithStrasbourg": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg"
+      "laithStrasbourg": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
+      "spareoToulouse": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
+      "spareoPresentation": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse"
     },
     "factLabels": {
       "distance": "Distance",

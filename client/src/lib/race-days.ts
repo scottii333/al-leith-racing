@@ -34,6 +34,9 @@ export type RaceDay = {
   shortDate: string;
   image: StaticImageData;
   imageAlt: string;
+  /** The photo for the News: the win's own `newsPhoto` when it has one, otherwise the same as `image`. */
+  newsImage: StaticImageData;
+  newsImageAlt: string;
 };
 
 export type RaceDayMonth = {
@@ -81,6 +84,8 @@ export function buildRaceDays(
       ].join(" "),
       image: ACHIEVEMENT_PHOTOS[record.photo],
       imageAlt: win(`photos.${record.photo}`),
+      newsImage: ACHIEVEMENT_PHOTOS[record.newsPhoto ?? record.photo],
+      newsImageAlt: win(`photos.${record.newsPhoto ?? record.photo}`),
     };
   });
 }

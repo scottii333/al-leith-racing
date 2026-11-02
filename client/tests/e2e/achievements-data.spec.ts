@@ -15,6 +15,9 @@ test("every win has its words in English and Arabic, and a described photo", () 
         expect(items[win.key]?.[field], `${locale} ${win.key}.${field}`).toBeTruthy();
       }
       expect(photos[win.photo], `${locale} photos.${win.photo}`).toBeTruthy();
+      if (win.newsPhoto) {
+        expect(photos[win.newsPhoto], `${locale} photos.${win.newsPhoto}`).toBeTruthy();
+      }
     }
   }
 });
