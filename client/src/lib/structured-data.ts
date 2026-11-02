@@ -51,6 +51,17 @@ export async function getOrganizationNode(locale: string) {
 }
 
 /**
+ * What a win's structured data says about it: the horse, the category the card
+ * shows ("Group 3 · France") and the result note, so the grade a visitor reads
+ * is also what search engines and AI answers read.
+ */
+export const raceDescription = (race: {
+  horse: string;
+  category: string;
+  detail: string;
+}) => `${race.horse}: ${race.category}. ${race.detail}`;
+
+/**
  * The fields Google asks for on a race, shared by every page that lists wins:
  * a one-day event that took place, run by its racecourse, won by our horse.
  */

@@ -22,11 +22,13 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 | Home | The organization (name, "Al Leith Racing Club", logo, Instagram, description) and the website |
 | About | An "About" page for the same organization, and a breadcrumb trail |
 | Team | Every person (name, role, description, photo) as part of the organization |
-| Achievements | Every win as a race (name, date, racecourse, country, horse) |
-| Calendar | Every race day as a race, plus the trail |
-| News | Every report as a **news article** (headline, text, date published, picture, the stable as author and publisher, and the race it is about) |
+| Achievements | Every win as a race (name, date, racecourse, country, horse, its own link `#win-<key>`, and a description that starts with the same category a visitor reads — "Group 3 · France" — then the result note) |
+| Calendar | Every race day as a race (same description as Achievements, with its own link `#day-<key>`), plus the trail |
+| News | Every report as a **news article** (headline, text, date published, picture, the stable as author and publisher, and the race it is about, with the same description) |
 | Contact | A Contact page for the organization with its WhatsApp number, plus the trail |
 | Terms, Privacy, Cookies | A web page with the date it was last changed, published by the organization, plus the trail |
+
+A win's description is written once (`raceDescription` in `src/lib/structured-data.ts`) so the grade and country in the hidden facts can never differ from the card. The News can show its own photo for a win (`newsPhoto`); its article names that photo, while Achievements and Calendar name the race photo.
 
 The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry.
 

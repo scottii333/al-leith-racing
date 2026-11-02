@@ -15,6 +15,7 @@ import {
   absoluteUrl,
   getOrganizationNode,
   organizationId,
+  raceDescription,
   raceEventFields,
 } from "@/lib/structured-data";
 import { localeAlternates, SITE_URL } from "@/lib/seo";
@@ -101,6 +102,7 @@ export default async function NewsPage({
                 startDate: report.isoDate,
                 ...raceEventFields(report),
                 sport: "Horse racing",
+                description: raceDescription(report),
                 location: {
                   "@type": "Place",
                   name: report.venue,
