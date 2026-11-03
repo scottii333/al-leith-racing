@@ -19,9 +19,9 @@ import { CONCERNS } from "@/lib/contact-fields";
 import { HOME_COUNTRY, RACING_COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/dates";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
-import { organizationId, organizationNode } from "@/lib/structured-data";
+import { ORGANIZATION_ID, organizationNode } from "@/lib/structured-data";
 import { withFlags } from "@/lib/racecourses";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import {
   countryStats,
   HORSES_TEXT,
@@ -67,11 +67,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "aboutPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/about",
     title: t("metaTitle"),
     description: t("metaDescription", numbers),
-    alternates: localeAlternates(locale, "/about"),
-  };
+  });
 }
 
 export default async function AboutPage({
@@ -169,9 +170,9 @@ export default async function AboutPage({
         url: pageUrl,
         description: t("metaDescription", numbers),
         inLanguage: locale,
-        mainEntity: { "@id": organizationId(locale) },
+        mainEntity: { "@id": ORGANIZATION_ID },
       },
-      organizationNode(locale, t("lead", numbers)),
+      organizationNode(t("lead", numbers)),
       {
         "@type": "BreadcrumbList",
         itemListElement: [

@@ -7,11 +7,16 @@
 ## What every page tells Google
 
 Each page sets its own, in English and Arabic (words come from the translation files, see [translations.md](./translations.md)):
-- a **title** and a real **description** of its own — no two pages share one (`tests/e2e/seo.spec.ts` checks this) (the homepage's carries the live numbers: 55 horses, 14 stables, 13 wins, the Group 1);
-- its **canonical address** (the one true address of that page) and **links to its translation** with `x-default` as the English page — set by one shared helper, `src/lib/seo.ts`. The page's own tags are the only language signal (the extra HTTP header was switched off because it pointed `x-default` somewhere else);
-- a **share picture** (`src/app/[locale]/opengraph-image.tsx`, built when the site is built): the crest on old-money white over the footer's navy with the name, used when a link is shared on WhatsApp, X, Facebook or LinkedIn, with the large card style and the page's language.
+- a **title** and a real **description** of its own — no two pages share one (`tests/e2e/seo.spec.ts` checks this) (the homepage's carries the live numbers: horses, stables, wins and the Group 1);
+- its **canonical address** (the one true address of that page) and **links to its translation** with `x-default` as the English page. The page's own tags are the only language signal (the extra HTTP header was switched off because it pointed `x-default` somewhere else);
+- its own **share tags** — the title, description and address (`og:url`) a link shows when it is shared on WhatsApp, X, Facebook or LinkedIn. They say the same as the tab title and the description, so a shared link to the calendar reads "Al Leith Racing race calendar", not the homepage's words;
+- a **share picture** (`src/app/[locale]/opengraph-image.tsx`, built when the site is built): the crest on old-money white over the footer's navy with the name, used with the large card style and the page's language.
 
-Defined once for the whole site in `src/app/[locale]/layout.tsx`: the site's base web address, the name, the share-card defaults and the app-install info for phones (`src/app/manifest.ts`).
+All of that is set by **one helper**, `pageMetadata` in `src/lib/seo.ts`; every page (and the legal pages) calls it with its title and description, so no page can forget a tag. The picture is named there too, because a page that sets its own share tags would otherwise lose the picture the layout adds. If the share picture's size or words change, change them in `opengraph-image.tsx`, `twitter-image.tsx` **and** `SHARE_IMAGE` in `seo.ts`.
+
+**The brand is named once in a title.** The layout adds "| Al Leith Racing" to a page title, but a title that already says the name ("About Al Leith Racing", "Al Leith Racing news") is left as it is. Search engines shorten a doubled name on their own (Google already did on the calendar), so the doubled name only looked untidy.
+
+Defined once for the whole site in `src/app/[locale]/layout.tsx`: the site's base web address, the name, the share-card defaults (used by the not-found page, which has no address of its own) and the app-install info for phones (`src/app/manifest.ts`).
 
 ## Structured data (the hidden facts)
 
@@ -30,7 +35,7 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 
 A win's description is written once (`raceDescription` in `src/lib/structured-data.ts`) so the grade and country in the hidden facts can never differ from the card. The News can show its own photo for a win (`newsPhoto`); its article names that photo, while Achievements and Calendar name the race photo.
 
-The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry.
+The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry. That entry has **one address (id) for both languages** — `…/en#organization`, the English homepage — so search engines see one organization, not an English one and an Arabic one. Only its description changes with the language. (The "website" entry stays one per language.)
 
 ## Kept out of search on purpose
 

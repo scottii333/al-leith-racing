@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Marquee } from "@/components/shared/Marquee";
 import { TeamStage } from "@/components/team/TeamStage";
 import { HOME_COUNTRY, RACING_COUNTRIES } from "@/lib/countries";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { ContactCta } from "@/components/shared/ContactCta";
 import {
   countryStats,
@@ -27,11 +27,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "teamPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/team",
     title: t("metaTitle"),
     description: t("metaDescription", numbers),
-    alternates: localeAlternates(locale, "/team"),
-  };
+  });
 }
 
 export default async function TeamPage({

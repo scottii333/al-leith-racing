@@ -22,7 +22,7 @@ import {
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { withFlags } from "@/lib/racecourses";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
@@ -49,19 +49,7 @@ export async function generateMetadata({
     stables: STABLE_STATS.stables,
     wins: STABLE_STATS.wins,
   });
-  return {
-    description,
-    alternates: localeAlternates(locale),
-    openGraph: {
-      type: "website",
-      siteName: "Al Leith Racing",
-      locale: locale === "ar" ? "ar_AR" : "en_US",
-      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
-      title: t("title"),
-      description,
-    },
-    twitter: { card: "summary_large_image", title: t("title"), description },
-  };
+  return pageMetadata({ locale, title: t("title"), description });
 }
 
 export default async function Home({

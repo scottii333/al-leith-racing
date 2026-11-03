@@ -51,6 +51,68 @@ for (const locale of ["en", "ar"]) {
   }
 }
 
+for (const locale of ["en", "ar"]) {
+  for (const path of [...PAGES, ...LEGAL]) {
+    test(`/${locale}${path} is shared under its own title, description and address, with the brand named once`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}${path}`);
+      const title = await page.title();
+      const description = (await meta(page, "description"))!;
+      const canonical = await page
+        .locator('link[rel="canonical"]')
+        .getAttribute("href");
+
+      // The share card says what the tab says, not the homepage's words.
+      expect(await meta(page, "og:title")).toBe(title);
+      expect(await meta(page, "twitter:title")).toBe(title);
+      expect(await meta(page, "og:description")).toBe(description);
+      expect(await meta(page, "twitter:description")).toBe(description);
+      expect(await meta(page, "og:url")).toBe(canonical);
+      expect(await meta(page, "og:type")).toBe("website");
+
+      // "About Al Leith Racing | Al Leith Racing" would name the brand twice.
+      expect(title.split("Al Leith Racing")).toHaveLength(2);
+    });
+  }
+}
+
+test("inner pages are not shared with the homepage's title or description", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const homeTitle = await meta(page, "og:title");
+  const homeDescription = await meta(page, "og:description");
+  for (const path of [...PAGES.slice(1), ...LEGAL]) {
+    await page.goto(`/en${path}`);
+    expect(await meta(page, "og:title"), path).not.toBe(homeTitle);
+    expect(await meta(page, "og:description"), path).not.toBe(homeDescription);
+  }
+});
+
+test("both languages describe one organization, with the same address (id)", async ({
+  page,
+}) => {
+  const organizationId = async (locale: string, path: string) => {
+    await page.goto(`/${locale}${path}`);
+    const graph = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .first()
+        .textContent())!,
+    )["@graph"] as { "@type": string; "@id": string; url: string }[];
+    return graph.find((node) => node["@type"] === "SportsOrganization")!;
+  };
+  const english = await organizationId("en", "");
+  const arabic = await organizationId("ar", "");
+  expect(arabic["@id"]).toBe(english["@id"]);
+  expect(new URL(english["@id"]).pathname).toBe("/en");
+  expect(new URL(english["@id"]).hash).toBe("#organization");
+  expect(arabic.url).toBe(english.url);
+  // Another page in Arabic points at the same entry.
+  expect((await organizationId("ar", "/about"))["@id"]).toBe(english["@id"]);
+});
+
 test("the share picture is a real 1200 × 630 image", async ({
   page,
   request,

@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { raceDescription, raceEventFields } from "@/lib/structured-data";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { OWNER_RESULTS, STABLE_STATS } from "@/lib/stable-stats";
@@ -40,11 +40,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "achievementsPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/achievements",
     title: t("metaTitle"),
     description: t("metaDescription", numbers),
-    alternates: localeAlternates(locale, "/achievements"),
-  };
+  });
 }
 
 export default async function AchievementsPage({

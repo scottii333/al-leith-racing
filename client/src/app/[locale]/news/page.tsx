@@ -14,11 +14,11 @@ import { buildRaceDays } from "@/lib/race-days";
 import {
   absoluteUrl,
   getOrganizationNode,
-  organizationId,
+  ORGANIZATION_ID,
   raceDescription,
   raceEventFields,
 } from "@/lib/structured-data";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
 const COUNTRY_CODES = {
@@ -36,11 +36,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "newsPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/news",
     title: t("metaTitle"),
     description: t("metaDescription", numbers),
-    alternates: localeAlternates(locale, "/news"),
-  };
+  });
 }
 
 export default async function NewsPage({
@@ -94,8 +95,8 @@ export default async function NewsPage({
               image: absoluteUrl(report.newsImage.src),
               articleBody: report.detail,
               inLanguage: locale,
-              author: { "@id": organizationId(locale) },
-              publisher: { "@id": organizationId(locale) },
+              author: { "@id": ORGANIZATION_ID },
+              publisher: { "@id": ORGANIZATION_ID },
               about: {
                 "@type": "SportsEvent",
                 name: report.race,

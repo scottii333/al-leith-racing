@@ -12,7 +12,7 @@ import { StartingGateReveal } from "@/components/layout/StartingGateReveal";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/providers/Toaster";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { localeAlternates, shareTags, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -32,8 +32,6 @@ const fraunces = Fraunces({
   style: ["normal", "italic"],
 });
 
-const siteName = "Al Leith Racing";
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -46,28 +44,16 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata" });
 
+  const title = t("title");
+  const description = t("description");
+
   return {
     metadataBase: SITE_URL,
-    title: {
-      default: t("title"),
-      template: `%s | ${siteName}`,
-    },
-    description: t("description"),
-    applicationName: siteName,
+    title: { default: title, template: `%s | ${SITE_NAME}` },
+    description,
+    applicationName: SITE_NAME,
     alternates: localeAlternates(locale),
-    openGraph: {
-      type: "website",
-      siteName,
-      locale: locale === "ar" ? "ar_AR" : "en_US",
-      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_AR"],
-      title: t("title"),
-      description: t("description"),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: t("title"),
-      description: t("description"),
-    },
+    ...shareTags(locale, { title, description }),
   };
 }
 

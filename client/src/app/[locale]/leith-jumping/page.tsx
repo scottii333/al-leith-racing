@@ -7,11 +7,11 @@ import { LeithJumpingHero } from "@/components/leith-jumping/LeithJumpingHero";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { Reveal } from "@/components/shared/Reveal";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import {
   absoluteUrl,
   getOrganizationNode,
-  organizationId,
+  ORGANIZATION_ID,
 } from "@/lib/structured-data";
 
 export async function generateMetadata({
@@ -21,11 +21,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "leithJumpingPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/leith-jumping",
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: localeAlternates(locale, "/leith-jumping"),
-  };
+  });
 }
 
 export default async function LeithJumpingPage({
@@ -56,7 +57,7 @@ export default async function LeithJumpingPage({
         url: pageUrl,
         description: t("metaDescription"),
         inLanguage: locale,
-        publisher: { "@id": organizationId(locale) },
+        publisher: { "@id": ORGANIZATION_ID },
         associatedMedia: photos.map((photo) => ({
           "@type": "ImageObject",
           contentUrl: absoluteUrl(photo.image.src),

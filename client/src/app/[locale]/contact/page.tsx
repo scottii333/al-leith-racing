@@ -6,11 +6,11 @@ import { ContactChannels } from "@/components/contact/ContactChannels";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { INQUIRY_EMAIL, WHATSAPP_DISPLAY } from "@/lib/contact";
 import { CONCERNS } from "@/lib/contact-fields";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import {
   absoluteUrl,
   getOrganizationNode,
-  organizationId,
+  ORGANIZATION_ID,
 } from "@/lib/structured-data";
 import stables from "../../../../public/images/stable/dirt-track-close-finish.jpg";
 
@@ -21,11 +21,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contactPage" });
-  return {
+  return pageMetadata({
+    locale,
+    path: "/contact",
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: localeAlternates(locale, "/contact"),
-  };
+  });
 }
 
 export default async function ContactPage({
@@ -56,7 +57,7 @@ export default async function ContactPage({
         url: pageUrl,
         description: t("metaDescription"),
         inLanguage: locale,
-        mainEntity: { "@id": organizationId(locale) },
+        mainEntity: { "@id": ORGANIZATION_ID },
       },
       { ...organization, telephone: WHATSAPP_DISPLAY, email: INQUIRY_EMAIL },
       {

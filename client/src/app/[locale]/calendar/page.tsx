@@ -12,7 +12,7 @@ import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays, groupByMonth } from "@/lib/race-days";
-import { localeAlternates, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { raceDescription, raceEventFields } from "@/lib/structured-data";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
@@ -45,11 +45,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "calendarPage" });
   const { numbers } = await pageNumbers(locale);
-  return {
+  return pageMetadata({
+    locale,
+    path: "/calendar",
     title: t("metaTitle"),
     description: t("metaDescription", numbers),
-    alternates: localeAlternates(locale, "/calendar"),
-  };
+  });
 }
 
 export default async function CalendarPage({

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ContactCta } from "@/components/shared/ContactCta";
-import { localeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import {
   absoluteUrl,
   getOrganizationNode,
-  organizationId,
+  ORGANIZATION_ID,
 } from "@/lib/structured-data";
 
 import {
@@ -23,11 +23,12 @@ export async function legalMetadata(
   locale: string,
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: `legalDocs.${kind}` });
-  return {
+  return pageMetadata({
+    locale,
+    path: `/${kind}`,
     title: t("metaTitle"),
     description: t("metaDescription"),
-    alternates: localeAlternates(locale, `/${kind}`),
-  };
+  });
 }
 
 /** The whole legal page, written from the words in the translation files. */
@@ -70,7 +71,7 @@ export async function LegalPage({
         description: tPage("metaDescription"),
         inLanguage: locale,
         dateModified: "2026-10-07",
-        publisher: { "@id": organizationId(locale) },
+        publisher: { "@id": ORGANIZATION_ID },
       },
       organization,
       {

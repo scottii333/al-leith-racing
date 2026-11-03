@@ -1,34 +1,40 @@
 import { getTranslations } from "next-intl/server";
 
+import { routing } from "@/i18n/routing";
+
 import {
   FACEBOOK_URL,
   INQUIRY_EMAIL,
   INSTAGRAM_URL,
   TIKTOK_URL,
 } from "./contact";
-import { SITE_URL } from "./seo";
+import { SITE_NAME, SITE_URL } from "./seo";
 import { HORSES_TEXT, STABLE_STATS } from "./stable-stats";
 
 /** A full web address on this site (for structured data and social images). */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
 
-/** The address other structured data points at to say "Al Leith Racing". */
-export const organizationId = (locale: string) =>
-  `${absoluteUrl(`/${locale}`)}#organization`;
+/**
+ * The one address every page, in both languages, uses to say "Al Leith
+ * Racing". It is the English homepage (the site's main address), so the
+ * English and Arabic pages describe one organization, not two.
+ */
+const ORGANIZATION_URL = absoluteUrl(`/${routing.defaultLocale}`);
+export const ORGANIZATION_ID = `${ORGANIZATION_URL}#organization`;
 
 /**
  * Al Leith Racing as a structured-data entity, written the same on every page
  * that includes it, so search engines and AI answers see one consistent
- * description.
+ * description. Only the description changes with the page's language.
  */
-export function organizationNode(locale: string, description: string) {
+export function organizationNode(description: string) {
   return {
     "@type": "SportsOrganization",
-    "@id": organizationId(locale),
-    name: "Al Leith Racing",
+    "@id": ORGANIZATION_ID,
+    name: SITE_NAME,
     alternateName: "Al Leith Racing Club",
     sport: "Horse racing",
-    url: absoluteUrl(`/${locale}`),
+    url: ORGANIZATION_URL,
     logo: absoluteUrl("/leith-logo.png"),
     image: absoluteUrl("/leith-logo.png"),
     description,
@@ -41,7 +47,6 @@ export function organizationNode(locale: string, description: string) {
 export async function getOrganizationNode(locale: string) {
   const t = await getTranslations({ locale, namespace: "aboutPage" });
   return organizationNode(
-    locale,
     t("lead", {
       horses: HORSES_TEXT,
       stables: STABLE_STATS.stables,
