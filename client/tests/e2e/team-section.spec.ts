@@ -33,11 +33,11 @@ test("shows every member as a numbered card in one sideways row", async ({
     page.getByRole("heading", { level: 2, name: "Meet the team" }),
   ).toBeVisible();
   const cards = rail(page).getByRole("listitem");
-  await expect(cards).toHaveCount(13);
+  await expect(cards).toHaveCount(14);
   await expect(cards.nth(0)).toContainText("01");
   await expect(cards.nth(0)).toContainText("Karl Burke");
-  await expect(cards.nth(12)).toContainText("13");
-  await expect(cards.nth(12)).toContainText("Gianluca Bietolini");
+  await expect(cards.nth(13)).toContainText("14");
+  await expect(cards.nth(13)).toContainText("Gianluca Bietolini");
 });
 
 test("lists the UAE trainers after Karl Burke, each with a photo that loads", async ({
@@ -73,15 +73,21 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
   }
 });
 
-test("the UAE trainer with no photo shows his initials over the crest, never a coming-soon note", async ({
+test("the UAE trainers with no photo show their initials over the crest, never a coming-soon note", async ({
   page,
 }) => {
-  const card = rail(page).getByRole("listitem").nth(6);
-  await expect(card).toContainText("Ahmed Al Mehairbi");
-  await expect(card).toContainText("Trainer · UAE");
-  await expect(card.getByRole("img")).toHaveCount(0);
-  await expect(card.locator('img[src*="leith-logo"]')).toHaveCount(1);
-  await expect(card).not.toContainText(/coming soon/i);
+  const trainers = [
+    { index: 6, name: "Ahmed Al Mehairbi" },
+    { index: 7, name: "Tahnon Alaoui" },
+  ];
+  for (const { index, name } of trainers) {
+    const card = rail(page).getByRole("listitem").nth(index);
+    await expect(card).toContainText(name);
+    await expect(card).toContainText("Trainer · UAE");
+    await expect(card.getByRole("img")).toHaveCount(0);
+    await expect(card.locator('img[src*="leith-logo"]')).toHaveCount(1);
+    await expect(card).not.toContainText(/coming soon/i);
+  }
 });
 
 test("lists the France trainers at the end, each with a photo that loads", async ({
@@ -97,7 +103,7 @@ test("lists the France trainers at the end, each with a photo that loads", async
   ];
   const cards = rail(page).getByRole("listitem");
   for (const [i, name] of names.entries()) {
-    const card = cards.nth(i + 7);
+    const card = cards.nth(i + 8);
     await expect(card).toContainText(name);
     await expect(card).toContainText("Trainer · France");
     const photo = card.getByRole("img");

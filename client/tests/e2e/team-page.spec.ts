@@ -21,7 +21,7 @@ test("has one h1 and groups the team by country", async ({ page }) => {
     "France",
     "Talk to the stable",
   ]);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(13);
+  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(14);
 });
 
 test("Libya comes first: Leith Stable, with 1 stable and 50+ horses", async ({
@@ -62,10 +62,10 @@ test.skip("a shared stable shows both trainers above one list of horses", async 
 });
 
 // Horses table is hidden on the Team page for now; un-skip when it returns.
-test.skip("lists all 51 horses and a portrait for everyone who has one", async ({
+test.skip("lists all 53 horses and a portrait for everyone who has one", async ({
   page,
 }) => {
-  await expect(page.locator("main article tbody tr")).toHaveCount(51);
+  await expect(page.locator("main article tbody tr")).toHaveCount(53);
   // Real portraits only; the one person without a photo shows initials and the crest.
   await expect(page.locator('main article img:not([alt=""])')).toHaveCount(12);
   await expect(page.locator("main")).not.toContainText(/coming soon/i);
@@ -100,7 +100,7 @@ test("the pinned portrait stays a sharp, moderate size and follows the stable be
     el.scrollIntoView({ block: "center" }),
   );
   await page.mouse.wheel(0, 1);
-  await expect(page.getByText(/02 of 12/)).toBeVisible();
+  await expect(page.getByText(/02 of 13/)).toBeVisible();
   await expect(stable(page, "Doug Watson")).toHaveClass(
     /(^|\s)border-accent(\s|$)/,
   );
@@ -131,7 +131,8 @@ test("describes the team to search engines with each person", async ({
   const people = graph[0].mainEntity.itemListElement.map(
     (entry: { item: { name: string } }) => entry.item.name,
   );
-  expect(people).toHaveLength(13);
+  expect(people).toHaveLength(14);
+  expect(people).toContain("Tahnon Alaoui");
   expect(people).toContain("Gianluca Bietolini");
 });
 

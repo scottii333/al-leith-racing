@@ -8,7 +8,7 @@
 
 The list of Al Leith Racing's horses, grouped under the trainer who has them — one group for the UAE and one for Europe (France and the UK; the Europe list is the France Galop trainer & horses list). It was copied from the owner's own lists. **Nothing on the website shows it yet**; it is saved so a horses section or page can be built from it later.
 
-Right now it holds 30 horses in the UAE (Cintra & Olascoaga 15, Doug Watson 10, Ahmad Bin Harmash 3, Ahmed Al Mehairbi 1, Ibrahim Al Hadhrami 1) and 21 in Europe (Karl Burke 4, Fourcy 4, Reynier 3, Thomas-Demeaulte 3, Bietolini 3, Monfort 2, Watrigant 2) — 51 horses at 13 stables in all.
+Right now it holds 32 horses in the UAE (Cintra & Olascoaga 15, Doug Watson 10, Ahmad Bin Harmash 3, Tahnon Alaoui 2, Ahmed Al Mehairbi 1, Ibrahim Al Hadhrami 1) and 21 in Europe (Karl Burke 4, Fourcy 4, Reynier 3, Thomas-Demeaulte 3, Bietolini 3, Monfort 2, Watrigant 2) — 53 horses at 13 stables in all.
 
 ## How it's written
 
@@ -20,4 +20,4 @@ Each entry has the country the stable is in (`uae`, `uk` or `france` — Karl Bu
 
 **To change it:** edit `src/lib/horses.ts` — add or remove a horse in its trainer's group.
 
-**Libya (Leith Stable).** The home stable in Libya has over 50 horses (the owner's figure, October 2026). There is no trainer or horse list for it yet, so it is not in `src/lib/horses.ts`; it is counted in `LIBYA_STABLE` in `src/lib/stable-stats.ts` instead. That is why the site's totals read **105+ horses at 15 stables in 4 countries**: the 55 listed horses plus Libya's 50+. When the Libyan list arrives, add it to `horses.ts` and remove `LIBYA_STABLE`, and the "+" can go.
+**Libya (Leith Stable).** The home stable in Libya has over 50 horses (the owner's figure, October 2026). There is no trainer or horse list for it yet, so it is not in `src/lib/horses.ts`; it is counted in `LIBYA_STABLE` in `src/lib/stable-stats.ts` instead. That is why the site's totals read **103+ horses at 14 stables in 4 countries**: the 53 listed horses plus Libya's 50+. When the Libyan list arrives, add it to `horses.ts` and remove `LIBYA_STABLE`, and the "+" can go.

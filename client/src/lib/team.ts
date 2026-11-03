@@ -22,6 +22,7 @@ export const TEAM_KEYS = [
   "harmash",
   "hadhrami",
   "mehairbi",
+  "alaoui",
   "watrigant",
   "monfort",
   "reynier",

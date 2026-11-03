@@ -81,6 +81,11 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
     trainers: ["hadhrami"],
     horses: [{ name: "Al Mohandis", origin: "FR" }],
   },
+  {
+    country: "uae",
+    trainers: ["alaoui"],
+    horses: [{ name: "Mossoul" }, { name: "Mahdi du Breuil" }],
+  },
 ];
 
 export const HORSES_EUROPE: readonly TrainerHorses[] = [
