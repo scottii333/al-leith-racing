@@ -168,7 +168,7 @@ test("a link to a report lands on it", async ({ page }) => {
 });
 
 test("describes every report to search engines", async ({ page }) => {
-  await expect(page).toHaveTitle(/Al Leith Racing news/);
+  await expect(page).toHaveTitle("News | Al Leith Racing");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
@@ -198,9 +198,7 @@ test("works in Arabic, right to left", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "الأخبار" }),
   ).toBeVisible();
-  await expect(page.locator("#report-spareo h2")).toContainText(
-    "فوز Spareo",
-  );
+  await expect(page.locator("#report-spareo h2")).toContainText("فوز Spareo");
 });
 
 test.describe("with reduced motion", () => {

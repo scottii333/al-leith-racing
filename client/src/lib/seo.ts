@@ -21,8 +21,11 @@ export function localeAlternates(
   };
 }
 
-/** The title with the brand added, unless the title already says it ("About Al Leith Racing"). */
-const withBrand = (title: string) =>
+/**
+ * The title as shown in the tab and in a share card: the brand is added at the
+ * end, unless the title already says it ("About Al Leith Racing").
+ */
+export const titleWithBrand = (title: string) =>
   title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
 
 /**
@@ -58,14 +61,14 @@ export function shareTags(
       siteName: SITE_NAME,
       locale: arabic ? "ar_AR" : "en_US",
       alternateLocale: arabic ? ["en_US"] : ["ar_AR"],
-      title: withBrand(title),
+      title: titleWithBrand(title),
       description,
       images: [{ url: `/${locale}/opengraph-image`, ...SHARE_IMAGE }],
       ...(url && { url }),
     },
     twitter: {
       card: "summary_large_image",
-      title: withBrand(title),
+      title: titleWithBrand(title),
       description,
       images: [{ url: `/${locale}/twitter-image`, ...SHARE_IMAGE }],
     },

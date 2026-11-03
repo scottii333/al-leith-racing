@@ -167,7 +167,7 @@ test("the knight travels the whole roadmap and turns with the path", async ({
 });
 
 test("describes every win to search engines as a race", async ({ page }) => {
-  await expect(page).toHaveTitle(/Al Leith Racing achievements/);
+  await expect(page).toHaveTitle("Achievements | Al Leith Racing");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
@@ -511,7 +511,9 @@ test("Spareo's Prix Mushrae win is listed as a Group 3 with its official result"
   const card = page.locator("#win-spareo");
   await expect(card).toContainText("Prix Mushrae · Toulouse");
   await expect(card).toContainText("Group 3 · France");
-  await expect(card).toContainText("Won by ¾ of a length in 1:43.80 over 1,600m");
+  await expect(card).toContainText(
+    "Won by ¾ of a length in 1:43.80 over 1,600m",
+  );
   await expect(card).toContainText("Xavier Thomas-Demeaulte");
   await expect(card.locator("time")).toHaveAttribute("datetime", "2026-11-01");
 });

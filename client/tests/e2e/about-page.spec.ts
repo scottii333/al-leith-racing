@@ -120,7 +120,8 @@ test("describes the stable to search engines and AI answers", async ({
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute("content");
-  expect(description).toContain("101+ horses at 13 stables in Libya");
+  expect(description).toContain("101+ horses at 13 stables in 4 countries");
+  expect(description).toContain("Dr Ahmed Saleh Ali Al Ansari");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')

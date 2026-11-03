@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Al Leith Racing | Thoroughbred Racing Stables",
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
-    "homeDescription": "Al Leith Racing is a Libyan-owned racing stable with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and {wins} wins since July 2025, including the Group 1 Prix de l'Abbaye de Longchamp."
+    "homeDescription": "Libyan-owned racing stable with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and {wins} wins since July 2025, including a Group 1 at Longchamp."
   },
   "header": {
     "homeLabel": "Al Leith Racing — home",
@@ -499,11 +499,7 @@
     },
     "marquee": {
       "label": "Leith Jumping",
-      "items": [
-        "Leith Jumping",
-        "Show jumping",
-        "Al Leith Racing"
-      ]
+      "items": ["Leith Jumping", "Show jumping", "Al Leith Racing"]
     }
   },
   "whatsapp": {
@@ -664,7 +660,7 @@
   },
   "aboutPage": {
     "metaTitle": "About Al Leith Racing",
-    "metaDescription": "Who Al Leith Racing is: a Libyan-owned stable racing as Al Leith Racing in the UAE and Al Leith Racing Club in Europe, with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, racing manager Dr Ahmed Saleh Ali Al Ansari, and {wins} wins since July 2025.",
+    "metaDescription": "Libyan-owned stable with {horses} horses at {stables} stables in {countries} countries, racing manager Dr Ahmed Saleh Ali Al Ansari, and {wins} wins since July 2025.",
     "heading": "About Al Leith Racing",
     "lead": "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe — {horses} horses at {stables} stables in Libya, the United Arab Emirates, the United Kingdom and France.",
     "quote": {
@@ -810,7 +806,7 @@
     "libyaNote": "Leith Stable, Al Leith Racing's home stable in Libya, with over 50 horses."
   },
   "achievementsPage": {
-    "metaTitle": "Al Leith Racing achievements",
+    "metaTitle": "Achievements",
     "metaDescription": "Wins since July 2025 — {uae} in the UAE, {uk} in the UK and {france} in France — including the Group 1 Prix de l'Abbaye de Longchamp.",
     "heading": "Achievements",
     "lead": "Wins since July 2025 in the UAE, France, the UK and Morocco, including the Group 1 Prix de l'Abbaye de Longchamp.",
@@ -836,7 +832,7 @@
     }
   },
   "calendarPage": {
-    "metaTitle": "Al Leith Racing race calendar",
+    "metaTitle": "Race calendar",
     "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
     "heading": "Race calendar",
     "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
@@ -850,7 +846,7 @@
     }
   },
   "newsPage": {
-    "metaTitle": "Al Leith Racing news",
+    "metaTitle": "News",
     "metaDescription": "Race reports on all {wins} Al Leith Racing wins since July 2025, newest first, written from the official race results.",
     "heading": "News",
     "lead": "Race reports on every Al Leith Racing win, newest first. Each one is written from the official race result.",
@@ -990,7 +986,7 @@
     },
     "privacy": {
       "metaTitle": "Privacy Policy",
-      "metaDescription": "How Al Leith Racing handles personal information from this website: what we collect through the contact form, why, who handles it, how long we keep it, and your rights.",
+      "metaDescription": "How Al Leith Racing handles personal information from this website: what we collect, why, who handles it, how long we keep it, and your rights.",
       "heading": "Privacy Policy",
       "intro": "This policy explains what personal information Al Leith Racing collects through this website, why we collect it, who handles it, and the choices you have.",
       "sections": [
@@ -1014,9 +1010,7 @@
         {
           "id": "use",
           "title": "How we use it",
-          "paragraphs": [
-            "We use personal information to:"
-          ],
+          "paragraphs": ["We use personal information to:"],
           "items": [
             "read and reply to your enquiry;",
             "arrange a visit or a call, or discuss buying, training, a partnership or media requests with you;",

@@ -102,7 +102,7 @@ test("shows the homepage's upcoming races calendar, then ends with the contact b
 });
 
 test("describes every race day to search engines", async ({ page }) => {
-  await expect(page).toHaveTitle(/Al Leith Racing race calendar/);
+  await expect(page).toHaveTitle("Race calendar | Al Leith Racing");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')

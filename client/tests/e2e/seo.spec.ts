@@ -53,7 +53,7 @@ for (const locale of ["en", "ar"]) {
 
 for (const locale of ["en", "ar"]) {
   for (const path of [...PAGES, ...LEGAL]) {
-    test(`/${locale}${path} is shared under its own title, description and address, with the brand named once`, async ({
+    test(`/${locale}${path} is shared under its own title, description and address, with the brand named once (and only the homepage title starting with it)`, async ({
       page,
     }) => {
       await page.goto(`/${locale}${path}`);
@@ -73,6 +73,9 @@ for (const locale of ["en", "ar"]) {
 
       // "About Al Leith Racing | Al Leith Racing" would name the brand twice.
       expect(title.split("Al Leith Racing")).toHaveLength(2);
+      // Only the homepage leads with the name, so it is the page that answers a
+      // search for "al leith racing"; the others lead with their topic.
+      expect(title.startsWith("Al Leith Racing")).toBe(path === "");
     });
   }
 }
@@ -134,7 +137,7 @@ test("the homepage describes the stable with its real numbers, and states who it
   await page.goto("/en");
   const description = (await meta(page, "description"))!;
   expect(description).toContain("101+ horses at 13 stables in Libya");
-  expect(description).toContain("Prix de l'Abbaye de Longchamp");
+  expect(description).toContain("including a Group 1 at Longchamp");
   expect(await meta(page, "og:description")).toBe(description);
 
   const graph = JSON.parse(
@@ -215,6 +218,11 @@ test("every page has its own description, in both languages", async ({
         seen.get(description),
         `/${locale}${path} repeats the description of ${seen.get(description)}`,
       ).toBeUndefined();
+      // Google and Bing cut a description after about 160 characters.
+      expect(
+        description.length,
+        `/${locale}${path} has a description of ${description.length} characters`,
+      ).toBeLessThanOrEqual(160);
       seen.set(description, `/${locale}${path}`);
     }
   }

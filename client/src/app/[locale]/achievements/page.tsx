@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { ACHIEVEMENT_PHOTOS } from "@/lib/achievement-photos";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
-import { pageMetadata, SITE_URL } from "@/lib/seo";
+import { pageMetadata, SITE_URL, titleWithBrand } from "@/lib/seo";
 import { raceDescription, raceEventFields } from "@/lib/structured-data";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { OWNER_RESULTS, STABLE_STATS } from "@/lib/stable-stats";
@@ -93,7 +93,7 @@ export default async function AchievementsPage({
     "@graph": [
       {
         "@type": "CollectionPage",
-        name: t("metaTitle"),
+        name: titleWithBrand(t("metaTitle")),
         url: pageUrl,
         description: t("metaDescription", numbers),
         inLanguage: locale,

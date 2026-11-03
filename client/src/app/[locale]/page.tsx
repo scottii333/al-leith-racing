@@ -47,6 +47,7 @@ export async function generateMetadata({
   const description = t("homeDescription", {
     horses: HORSES_TEXT,
     stables: STABLE_STATS.stables,
+    countries: STABLE_STATS.countries,
     wins: STABLE_STATS.wins,
   });
   return pageMetadata({ locale, title: t("title"), description });

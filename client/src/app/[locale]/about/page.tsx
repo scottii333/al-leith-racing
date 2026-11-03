@@ -57,6 +57,7 @@ const crestBanner = JUMPING_PHOTOS.find(
 const numbers = {
   horses: HORSES_TEXT,
   stables: STABLE_STATS.stables,
+  countries: STABLE_STATS.countries,
   wins: STABLE_STATS.wins,
 };
 
