@@ -24,7 +24,7 @@ The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, Nati
 - **Live data is realtime:** things that change while people watch (race results, live status, notifications) use realtime through `src/lib/realtime`, not polling. Static facts use normal requests with caching. `docs/decisions/0008-realtime.md`.
 - **Plain language:** everything written for people (docs, comments, messages, chat explanations) must be understandable by a non-technical reader such as a project manager. Short sentences, everyday words, jargon explained or linked to `docs/glossary.md`. Every doc starts with "In plain words:".
 - **TypeScript always:** all of `src/` is strict TypeScript. No `any`, no `@ts-ignore`. Only tool settings files may be JavaScript.
-- **Responsive:** every screen works on the smallest phone (320 wide) and on tablets (768 and up), light and dark, English and Arabic, with larger text. Phone layout first, `tablet:` classes after. `docs/responsive.md`.
+- **Responsive:** every screen works on the smallest phone (320 wide) and on tablets (744 and up), light and dark, English and Arabic, with larger text. Phone layout first, `tablet:` classes after. `docs/responsive.md`.
 - **Tests never stop:** every change ships with tests (Jest for logic, Maestro for screens). Nothing is done while a test fails. `docs/testing.md`.
 - **Explain the why:** when adding a tool, library, pattern or non-obvious logic, tell the owner what it is for, its pros, its cons and the options not chosen, and record it in `docs/decisions/`. `docs/conventions.md` rule 10.
 - **Industry standards:** follow public standards (OWASP MASVS, WCAG 2.2 AA, C4/arc42, ADRs, Semantic Versioning, Twelve-Factor) and cite them. `docs/standards.md`.
@@ -38,7 +38,7 @@ The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, Nati
 - **Design:** editorial, cinematic, minimal, easy to navigate; never a generic template. Light and dark are both designed. The logo and running-horse artwork keep the logo's own colours (`#900000`, `#000000`, `#209040`), flat and solid, no gradients, 3D or shadows. Real photos in every section, never a text-only screen.
 - **Liquid Glass:** use the system's glass (tabs, headers, sheets); `GlassView` only for custom floating controls; always a solid fallback; honour Reduce Transparency; never over body text or on the artwork. `docs/decisions/0009-liquid-glass.md`.
 - **Orientation:** phones stay portrait, tablets may rotate (`src/hooks/use-orientation-lock.ts`). Check tablets in landscape. `docs/decisions/0010-tablet-rotation.md`.
-- **Native feel:** Expo Router, native components where they exist, safe areas on every screen, touch targets at least 44×44, long lists with `FlatList`/`FlashList`.
+- **Native feel:** Expo Router, native components where they exist, safe areas on every screen (top, bottom, left and right, using `useSafeAreaInsets`, never fixed numbers for notches), touch targets at least 44×44, long lists with `FlatList`/`FlashList`.
 - **Motion:** Reanimated, only `transform` and `opacity`, purposeful. Honour reduced motion with a still state.
 - **Expo Go until needed:** stay on Expo Go. Move to a development build (`expo-dev-client`) only when push, real Arabic right-to-left checks, a native library, the app's own ID or the launch orientation check requires it, and tell the owner first. `docs/decisions/0011-expo-go-until-needed.md`.
 - **Dependencies:** `npx expo install <package>` only. Prefer Expo modules. No second animation, icon or styling library. Check `npm audit` impact before adding.
@@ -48,7 +48,7 @@ The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, Nati
 Nothing is "done" until all of these pass and are reported honestly:
 
 1. `npm run check` (types, lint, format, tests, generated docs) and `npx expo-doctor`.
-2. The change was seen working on a simulator in light and dark, and in Arabic if it shows words, and checked at the smallest phone and at tablet width.
+2. **While building:** the change was seen working on one simulator (iPhone 18 Pro), in the languages and themes it touches, and the code follows the layout rules (safe areas from `useSafeAreaInsets`, no fixed widths, rounded and token-based styling) so other phones do not break. **Full device check (owner's rule, done once the whole system is ready, before a release, or when the owner asks):** the whole set in `docs/responsive.md` (small iPhone with a notch, iPhone with Dynamic Island, large iPhone, iPad portrait and landscape, an Android phone, and a 320-wide phone), in light and dark, Arabic and with larger text. Nothing may be cut off, overlap, hide behind a notch or the home bar, or need sideways scrolling. The web is not a target. Until the full check is done, say so in the report.
 3. New logic has Jest tests and UI changes have a Maestro flow in `.maestro/` (`docs/testing.md`).
 4. The docs and diagrams for what changed are updated in the same change, and `npm run docs:generate` was run (see Docs below).
 5. No new secret, hex colour, hard-coded word or provider import slipped in.

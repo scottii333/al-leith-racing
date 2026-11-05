@@ -6,29 +6,38 @@
 
 1. **Smallest phone first.** The smallest width we support is **320 points** (a very small Android phone). If it works there, it works everywhere larger.
 2. **No fixed-width content.** Content fills the width (`w-full`) and is limited by a maximum width from the tokens (`max-w-form` = 480), so it never stretches across a tablet. Fixed heights are only for controls (`min-h-control`).
-3. **One breakpoint: `tablet` (768).** Classes starting with `tablet:` apply from 768 points wide. Nothing else changes the layout by width. Write the phone layout first, then add `tablet:` classes only where a tablet really needs a different layout.
+3. **One breakpoint: `tablet` (744).** Classes starting with `tablet:` apply from 744 points wide, which is the smallest iPad (mini) held upright. It was 768 until the device check of 2026-11-05 showed the iPad mini was treated as a phone. Nothing else changes the layout by width. Write the phone layout first, then add `tablet:` classes only where a tablet really needs a different layout.
 4. **Bigger text must still work.** Many people raise the text size in their phone settings. Controls grow with the text (minimum heights, not fixed heights) and nothing is cut off.
 5. **Touch targets at least 44×44 points.** Tokens `touch` (44) and `control` (48).
-6. **Safe areas.** Respect the notch, home bar and tab bar on every screen.
+6. **Safe areas.** Respect the notch, camera hole, home bar and tab bar on every screen, on all four sides. Read the sizes from `useSafeAreaInsets` (they differ per phone), never type a number for them. Photos may run under the notch; words and buttons may not.
 7. **Right-to-left.** Use start/end classes (`ms-`, `ps-`…), never left/right, so Arabic mirrors. Lint enforces it.
 8. **Both light and dark** are checked at every size.
 
-## Devices we check
+## Devices we check (required for every screen or UI change)
+
+The app is for iPhone, iPad and Android only. The web build is not a product, so it is not part of this set. This is the owner's rule: a change is not done until it was seen on this set, so a phone with a different shape never shows a defect we missed. Anything not checked is named in the report.
 
 | Device class | Width (points) | Where we check |
 |---|---|---|
-| Smallest phone | 320 | Web build at 320×568 (no tiny phone simulator is installed) |
-| Small phone | 375 | Web build at 375×667 |
-| Standard phone | about 390 | iPhone simulator |
-| Large phone | about 440 | Large iPhone simulator |
-| Tablet, portrait | 768 to 834 | iPad simulator, web at 768×1024 |
-| Tablet, landscape / large | 1024 and up | iPad simulator, web at 1024×768 |
+| Smallest phone | 320 | Not checked yet: no small Android emulator is installed. Until one is made, say "not checked" in the report. |
+| Small iPhone with a notch | about 390 | iPhone 17e simulator |
+| iPhone with Dynamic Island | about 402 | iPhone 18 Pro simulator |
+| Large iPhone | about 440 | iPhone 18 Pro Max simulator |
+| Android phone with a punch-hole camera | about 412 | Pixel 8 emulator (`Pixel_8_API_35`) |
+| Small tablet, portrait and landscape | 744 and up (iPad mini is 744 upright) | iPad mini simulator, turned both ways |
+| Large tablet, landscape | 1024 and up | iPad Pro 13-inch simulator |
 
-For every screen, check: no sideways scrolling, nothing overlapping or cut off, text readable, buttons reachable with a thumb, both languages, both themes.
+For every screen, check: nothing hidden behind the notch, camera hole or home bar; no sideways scrolling; nothing overlapping or cut off; text readable; buttons reachable with a thumb; both languages; both themes; larger text size.
 
-## Last check (2026-11-05, sign-in screen, web build)
+## Device check of 2026-11-05 (welcome screen, Home, sign-in sheet)
 
-Widths 320, 375, 768 and 1024, light and dark: **no sideways overflow at any size**, form fills the small screens and stops at 480 wide on tablets. Not yet checked on a real iPad or Android tablet, and not with a larger system text size.
+- **Passed:** iPhone 17e (small, notch), iPhone 18 Pro (Dynamic Island), iPhone 18 Pro Max, iPad mini (portrait), Pixel 8 emulator, web at 320 and 744 wide with no sideways overflow.
+- **Found and fixed:** the iPad mini counted as a phone (breakpoint 768 was above its 744 width); the old and new words overlapped for a moment when photos changed; the clock stayed white on Android Home; the glass pills' shadow was cut off by the page below; the web crashed on a setting that only exists on iPhone; the photos' slow zoom made the web page 7 points too wide.
+- **Not checked:** iPad landscape, Arabic on screen, dark mode, larger text size, VoiceOver and TalkBack. On the web build the system tab bar sits at the top and covers the Back and Sign in pills at 320 wide; the web is only used for checks, not shipped.
+
+## Earlier check (2026-11-05, sign-in screen, web build)
+
+Widths 320, 375, 768 and 1024 (before the breakpoint moved to 744), light and dark: **no sideways overflow at any size**, form fills the small screens and stops at 480 wide on tablets. Not yet checked on a real iPad or Android tablet, and not with a larger system text size.
 
 ## Settings that matter
 

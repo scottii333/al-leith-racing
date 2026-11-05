@@ -10,7 +10,7 @@
 | Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 22 tests |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
 | Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml` | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. |
-| Look on devices | Layout on small phone and tablet, light/dark, Arabic | Simulator and web at several sizes. See [responsive.md](./responsive.md). | Manual |
+| Look on devices | Layout on small phone and tablet, light/dark, Arabic | Simulators and emulators. See [responsive.md](./responsive.md). | Manual |
 
 ## What the logic tests check today
 
@@ -34,7 +34,7 @@ A change is done only when **all** of these are true:
 
 1. `npm run check` and `npx expo-doctor` pass. (`npm run check` runs the logic tests too.)
 2. New or changed **logic** has logic tests. New or changed **screens** have a Maestro flow.
-3. Seen in an iOS simulator in light **and** dark, and in Arabic if it shows words.
+3. Seen on one simulator (iPhone 18 Pro) while building, in light **and** dark and in Arabic if it shows words. The whole device set in [responsive.md](./responsive.md) is checked once the system is ready, before a release, or on request.
 4. Checked at the smallest phone and at tablet width. See [responsive.md](./responsive.md).
 5. The docs and diagrams are updated: the feature doc, its **Flow** diagram, `data-flow.md` and `system-overview.md` if data or parts moved, and `docs/README.md`. Then run `npm run docs:generate`.
 6. Anything that failed or was skipped is reported honestly, not hidden.
@@ -48,7 +48,7 @@ A change is done only when **all** of these are true:
 
 ## Device checklist for a screen
 
-- Smallest phone, large phone, tablet, and the web build: nothing overlaps, nothing is cut off, no sideways scrolling.
+- Smallest phone, large phone and tablet: nothing overlaps, nothing is cut off, no sideways scrolling.
 - Larger system text size: still readable and usable.
 - Screen reader: every control has a role and a spoken label.
 - Reduced motion: animated things show a still state.
