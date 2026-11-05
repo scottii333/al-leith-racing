@@ -2,11 +2,11 @@
 
 **State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar)   **Date:** 2026-11-05
 
-**In plain words:** the three main places of the app (Home, Team, Achievements) sit in a bar at the bottom of the screen, within thumb reach. On new iPhones the bar is drawn by the phone itself as a floating "Liquid Glass" pill, so it looks and behaves like the apps people already know.
+**In plain words:** the main places of the app (Home, Team, Achievements and Search) sit in a bar at the bottom of the screen, within thumb reach. On new iPhones the bar is drawn by the phone itself as a floating "Liquid Glass" pill, so it looks and behaves like the apps people already know.
 
 ## What we decided
 - Use the **native tab bar** from Expo Router (`expo-router/native-tabs`). No new package.
-- **Three tabs,** each with an icon and a short word: Home, Team, Achievements (changed from five on 2026-11-05 at the owner's request). Horses, Calendar and News will be pages opened from Home.
+- **Four tabs,** each with an icon and a short word: Home, Team, Achievements and Search (changed from five on 2026-11-05 at the owner's request). On iPhone with iOS 26 or newer the system draws Search as its own round glass button beside the bar, as in the owner's reference picture. Search uses the system's own search bar (`Stack.SearchBar`), not a box we draw, so it behaves like Apple's apps. Horses, Calendar and News will be pages opened from Home.
 - On iPhone with iOS 26 or newer the system draws it as Liquid Glass. On Android it is the Material bottom bar. On the web there is a built-in fallback.
 - It stays full size while scrolling (`minimizeBehavior="never"`). The system's folding option collapses the bar into a single icon, which the owner does not want. A gentle shrink that keeps all five icons is not possible with the system bar.
 - **Each phone uses its own icons** (owner approved): Apple's SF Symbols on iPhone, Google's Material icons on Android.
@@ -18,7 +18,7 @@
 ## Pros
 - Real Liquid Glass with no extra code; follows future iOS changes.
 - Icons, labels, selected state and screen-reader support come from the system.
-- Three tabs are the Android minimum (the maximum is five), so the same bar works on both phones.
+- Four tabs fit the Android limit (three to five), so the same bar works on both phones.
 - Words come from the translation files, so Arabic works (the bar mirrors by itself).
 
 ## Cons and risks

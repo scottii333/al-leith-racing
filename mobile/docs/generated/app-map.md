@@ -8,8 +8,11 @@ An arrow means the screen has a link or navigation call to the other screen.
 
 ```mermaid
 flowchart LR
+  n_["/"]
   n_achievements["/achievements"]
   n_home["/home"]
+  n_home --> n_
+  n_home --> n_achievements
   n_home --> n_
   n_home --> n_sign_in
   n_team["/team"]
@@ -20,8 +23,9 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
+| `/` | `src/app/(tabs)/(search)/index.tsx` | — |
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/`, `/sign-in` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/`, `/achievements`, `/`, `/sign-in` |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/` | `src/app/index.tsx` | `/home` |
 | `/sign-in` | `src/app/sign-in.tsx` | — |
@@ -38,16 +42,19 @@ flowchart TD
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
+  napp["app"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nconstants["constants"]
   ncomponents_ui["components/ui"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> nconstants["constants"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
+  nfeatures_home["features/home"] --> nlib["lib"]
   nfeatures_sign_in["features/sign-in"] --> ncomponents_ui["components/ui"]
   nfeatures_sign_in["features/sign-in"] --> nconstants["constants"]
   nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
   nhooks["hooks"] --> nconstants["constants"]
   ni18n["i18n"] --> nmessages["messages"]
+  nlib["lib"] --> ni18n["i18n"]
 ```

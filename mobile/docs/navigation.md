@@ -1,30 +1,29 @@
 # Navigation: the bottom tab bar
 
-**In plain words:** the bottom bar is how people move between the three main places of the app: Home, Team and Achievements. Tap a word and icon to switch. On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
+**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Achievements, plus Search. Tap a word and icon to switch. On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
 
-## The three tabs
+## The tabs
 
 | Tab | Address | File | State |
 |---|---|---|---|
-| Home | `/home` | `src/app/(tabs)/home.tsx` | Top bar (Back and Sign in), then a temporary "Coming soon" |
+| Home | `/home` | `src/app/(tabs)/home.tsx` | Header, then Latest news, About and Achievements. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | Temporary "Coming soon" |
 | Achievements | `/achievements` | `src/app/(tabs)/achievements.tsx` | Temporary "Coming soon" |
+| Search | `/search` | `src/app/(tabs)/(search)/index.tsx` | The system's search bar, with matching wins below. See below. |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
 
 ## The top of Home
 
-Home has a strip at the top (`src/features/home/home-top-bar.tsx`):
+The header (`src/features/home/home-header.tsx`) has, from the start side: a **Back** arrow (returns to the [welcome screen](./welcome-screen.md)), the name, a **bell** and a **profile** button. The profile button opens the [sign-in sheet](./sign-in.md), which slides up from the bottom over Home; later, when people can sign in, it becomes their picture. The bell looks only for now.
 
-- **Back** (an arrow, on the start side) returns to the [welcome screen](./welcome-screen.md).
-- **Sign in** (on the end side) opens the [sign-in sheet](./sign-in.md), which slides up from the bottom over Home. Later, when people can sign in, it becomes their profile picture.
-
-Both are glass pills on iPhone with iOS 26 or newer, and plain outlined pills elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the two swap sides and the arrow points the other way.
+The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined circles elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
 ## How it behaves
 
 - **iPhone (iOS 26 or newer):** the system draws a floating Liquid Glass bar. It stays full size while scrolling. (The system's folding option shrinks the bar to a single icon, which we do not want. A gentle shrink that keeps every icon is only possible with a bar we draw ourselves, and then the glass would no longer be the real one. The owner chose the real glass on 2026-11-05.)
 - **Older iPhones and Android:** a normal bar. Android uses the Material style, with a word under every icon.
+- **Search tab:** on iPhone with iOS 26 or newer the system draws it as its own round glass button beside the bar (`role="search"` in `src/app/(tabs)/_layout.tsx`). Tapping it turns the bar into a Home button, a search box and a close button, with the keyboard. People type, and the wins that match (by horse, race or place) appear as photo cards; if none match, it says "No Search Results". On Android it is a normal fourth tab with a search bar in its header. The search bar is the system's (`Stack.SearchBar`); the tab has its own stack in `src/app/(tabs)/(search)/_layout.tsx`. For now it searches only the wins the app holds (see [home-screen.md](./home-screen.md)).
 - **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
@@ -40,6 +39,7 @@ flowchart LR
   home --> bar{"Tap a tab"}
   bar --> team["Team"]
   bar --> achievements["Achievements"]
+  bar --> search["Search"]
   home -->|"Sign in pill"| signin["Sign-in sheet<br/>(slides up over Home)"]
   signin -->|"Back"| home
 ```
