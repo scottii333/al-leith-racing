@@ -9,7 +9,7 @@
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |
 | **tsconfig.json** | The strict code checker's settings, plus a shortcut: `@/` means the `src/` folder. |
 | **tailwind.config.js** | Turns `src/constants/tokens.json` into style classes. Holds no values itself. See [design-system.md](./design-system.md). |
-| **babel.config.js**, **metro.config.js** | Switch on NativeWind in the build. Rarely edited. |
+| **babel.config.js**, **metro.config.js** | Switch on NativeWind in the build. Rarely edited. `metro.config.js` also gives NativeWind's helper library a quiet copy of React Native (`metro-quiet-react-native.js`), so the console does not print "ImageBackground is deprecated" every start. Nothing in the app uses ImageBackground. Remove both when a newer NativeWind no longer does it. |
 | **global.css** | The required Tailwind entry file. Never edited. |
 | **nativewind-env.d.ts** | Lets the code checker understand `className`. Generated; commit it, don't edit it. |
 | **eslint.config.js** | The code rules that fail `npm run check`: function and file length, no `any`, no hex colours, no left/right classes, layer boundaries. See [conventions.md](./conventions.md). |
