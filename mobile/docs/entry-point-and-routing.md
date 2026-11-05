@@ -8,7 +8,8 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 
 | File | Address | What it is today |
 |---|---|---|
-| `src/app/(tabs)/index.tsx` | `/` | Home tab: a top bar with Sign in, then a temporary "Coming soon" |
+| `src/app/index.tsx` | `/` | The welcome screen: full-screen photos and one "Explore" button. See [welcome-screen.md](./welcome-screen.md). |
+| `src/app/(tabs)/home.tsx` | `/home` | Home tab: a top bar with Back and Sign in, then a temporary "Coming soon" |
 | `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | The other two tabs: temporary "Coming soon" pages. See [navigation.md](./navigation.md). |
 | `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |
 | `src/app/_layout.tsx` | — | Not a screen. The frame around all screens. |

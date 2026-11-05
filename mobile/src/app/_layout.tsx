@@ -19,6 +19,7 @@ export default function RootLayout() {
     <ThemeProvider value={navigationTheme}>
       <View style={themeVariables[scheme]} className="flex-1">
         <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
           {/* The title is only used as the back-button label on screens opened from the tabs. */}
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
         </Stack>

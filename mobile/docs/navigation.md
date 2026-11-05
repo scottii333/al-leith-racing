@@ -6,7 +6,7 @@
 
 | Tab | Address | File | State |
 |---|---|---|---|
-| Home | `/` | `src/app/(tabs)/index.tsx` | Top bar (Sign in), then a temporary "Coming soon" |
+| Home | `/home` | `src/app/(tabs)/home.tsx` | Top bar (Back and Sign in), then a temporary "Coming soon" |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | Temporary "Coming soon" |
 | Achievements | `/achievements` | `src/app/(tabs)/achievements.tsx` | Temporary "Coming soon" |
 
@@ -14,11 +14,12 @@ Horses, Calendar and News are not tabs. They will be pages opened from Home (for
 
 ## The top of Home
 
-Home has a strip at the top (`src/features/home/home-top-bar.tsx`) with one button:
+Home has a strip at the top (`src/features/home/home-top-bar.tsx`):
 
+- **Back** (an arrow, on the start side) returns to the [welcome screen](./welcome-screen.md).
 - **Sign in** (on the end side) opens the [sign-in screen](./sign-in.md) above the tabs. Later, when people can sign in, it becomes their profile picture.
 
-It is a glass pill on iPhone with iOS 26 or newer, and a plain outlined pill elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic it moves to the other side.
+Both are glass pills on iPhone with iOS 26 or newer, and plain outlined pills elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the two swap sides and the arrow points the other way.
 
 ## How it behaves
 
@@ -33,7 +34,9 @@ It is a glass pill on iPhone with iOS 26 or newer, and a plain outlined pill els
 
 ```mermaid
 flowchart LR
-  open["App opens"] --> home["Home tab"]
+  open["App opens"] --> welcome["Welcome screen<br/>(photos, no bar)"]
+  welcome -->|"Explore Al Leith Racing"| home["Home tab"]
+  home -->|"Back arrow"| welcome
   home --> bar{"Tap a tab"}
   bar --> team["Team"]
   bar --> achievements["Achievements"]
@@ -52,5 +55,5 @@ flowchart LR
 
 ## What was checked (2026-11-05)
 
-- iPhone 18 Pro simulator: the real Liquid Glass bar with the moving highlight, three tabs, Sign in on Home. The Maestro flow `.maestro/tabs.yaml` passes (three tabs, Sign in).
+- iPhone 18 Pro simulator: the real Liquid Glass bar with the moving highlight, three tabs, Back and Sign in on Home. The Maestro flow `.maestro/tabs.yaml` passes (welcome, Explore, tabs, Sign in, back, Back to welcome).
 - **Not checked yet on the three-tab version:** Android, iPad, the web build, Arabic on screen, dark mode and larger text size.

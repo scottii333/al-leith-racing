@@ -43,6 +43,7 @@ Two kinds of diagrams, both kept current by rule:
 | I'm looking for... | Short answer | Read more |
 |---|---|---|
 | What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
+| The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |

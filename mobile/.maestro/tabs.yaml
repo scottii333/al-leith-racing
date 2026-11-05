@@ -1,4 +1,4 @@
-# The three tabs (Home, Team, Achievements) and Sign in on Home.
+# Welcome screen, then the three tabs (Home, Team, Achievements), Sign in and Back on Home.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/tabs.yaml
@@ -7,10 +7,16 @@ appId: host.exp.Exponent
 - openLink: ${EXPO_URL}/--/
 # The first load can take a while while the app bundles, so wait instead of checking at once.
 - extendedWaitUntil:
-    visible: 'Team'
+    visible: 'Explore Al Leith Racing'
     timeout: 90000
+- assertNotVisible: 'Team'
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
 - assertVisible: 'Home'
 - assertVisible: 'Achievements'
+# Back and Sign in sit at the top of Home.
 - assertVisible: 'Sign in'
 
 - tapOn: 'Team'
@@ -18,9 +24,18 @@ appId: host.exp.Exponent
 - tapOn: 'Achievements'
 - assertVisible: 'Coming soon'
 
-# Home: Sign in opens the sign-in screen.
+# Home: Sign in opens the sign-in screen, and Back returns to the welcome screen.
 - tapOn: 'Home'
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Email'
+    timeout: 10000
+# The sign-in screen's own back button is named after the screen it returns to.
+- tapOn: 'Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Back'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing'
     timeout: 10000

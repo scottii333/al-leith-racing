@@ -9,17 +9,21 @@ An arrow means the screen has a link or navigation call to the other screen.
 ```mermaid
 flowchart LR
   n_achievements["/achievements"]
-  n_["/"]
-  n_ --> n_sign_in
+  n_home["/home"]
+  n_home --> n_
+  n_home --> n_sign_in
   n_team["/team"]
+  n_["/"]
+  n_ --> n_home
   n_sign_in["/sign-in"]
 ```
 
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/` | `src/app/(tabs)/index.tsx` | `/sign-in` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/`, `/sign-in` |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
+| `/` | `src/app/index.tsx` | `/home` |
 | `/sign-in` | `src/app/sign-in.tsx` | — |
 
 ## Which code uses which (layers)

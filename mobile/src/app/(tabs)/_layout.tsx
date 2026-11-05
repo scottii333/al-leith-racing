@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { StatusBar } from 'expo-status-bar';
 
-import { useTheme } from '@/hooks/use-theme';
+import { useScheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /**
@@ -10,22 +11,27 @@ import { useTranslation } from '@/i18n';
 export default function TabsLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const scheme = useScheme();
 
   return (
-    <NativeTabs tintColor={theme.primary} minimizeBehavior="never" labelVisibilityMode="labeled">
-      {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
-      <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
-        <NativeTabs.Trigger.Icon sf="house" md="home" />
-        <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="team">
-        <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
-        <NativeTabs.Trigger.Label>{t('tabs.team')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="achievements">
-        <NativeTabs.Trigger.Icon sf="trophy" md="emoji_events" />
-        <NativeTabs.Trigger.Label>{t('tabs.achievements')}</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <>
+      {/* Dark clock and battery on the light page (and the reverse in dark mode). The welcome screen made them white, and Android does not switch back by itself. */}
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+      <NativeTabs tintColor={theme.primary} minimizeBehavior="never" labelVisibilityMode="labeled">
+        {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
+        <NativeTabs.Trigger name="home" disableAutomaticContentInsets>
+          <NativeTabs.Trigger.Icon sf="house" md="home" />
+          <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="team">
+          <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
+          <NativeTabs.Trigger.Label>{t('tabs.team')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="achievements">
+          <NativeTabs.Trigger.Icon sf="trophy" md="emoji_events" />
+          <NativeTabs.Trigger.Label>{t('tabs.achievements')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      </NativeTabs>
+    </>
   );
 }

@@ -18,6 +18,7 @@
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Accepted |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
 | [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted |
+| [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
 
 ## Template for a new decision
 
