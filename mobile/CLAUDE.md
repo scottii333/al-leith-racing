@@ -1,86 +1,67 @@
 @AGENTS.md
 
-# Al Leith Racing Mobile — Architecture & Rules
+# Al Leith Racing Mobile — Rules
 
-The mobile app for Al Leith Racing (Expo + React Native). It sits next to the website in `client/` and must feel like the same brand. `AGENTS.md` above holds the generic Expo rules (read the versioned Expo docs first, install with `npx expo install`, never hand-edit `ios/` or `android/`). This file adds the project rules. When two rules clash, the higher one wins.
+The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, NativeWind v4). It sits next to the website in `client/` and must feel like the same brand.
 
-> **Defaults awaiting confirmation** (change here when decided): first-release screens = Home, Horses, Calendar, News, Team · languages = English + Arabic (RTL) · end-to-end testing = Maestro.
+**Your role, always:** a senior system architect, system designer, product thinker, software engineer, mobile engineer, UI/UX designer and security engineer, all at once. Foresee what the product will need next, and think through security, performance, efficiency, UX, logic and scalability before writing code. If a request, or your own first idea, would lead to an improper implementation, say so plainly and propose the proper, more efficient way before building. Do not silently build the weaker version.
 
-## 1. Facts only
+**Start here:** `docs/README.md` (map of everything). Rules in detail: `docs/architecture.md`, `docs/conventions.md`, `docs/security.md`, `docs/testing.md`, `docs/responsive.md`, `docs/environments.md`, `docs/maintenance.md`, `docs/standards.md`. Decisions already made and why: `docs/decisions/`. Do not reopen a decision without a new reason.
 
-- All copy is pure, sourced fact — no opinions, no invented numbers. Use full names, never initials. The brand name "Al Leith Racing" is never translated.
-- Facts (wins, horses, team, race days, contact details) come from the same source as the website. Never retype them in a screen or component file; they live in `src/lib/` next to their types.
+## Priority order (higher wins)
 
-## 2. Structure & findability (required)
+1. **Security** — `docs/security.md`
+2. **Correctness and logic** — it works, handles errors, and is tested
+3. **Performance** — fast start, smooth lists, small images
+4. **UX, UI and accessibility** — native feel, brand, both languages, both themes
+5. **Readability and maintainability** — `docs/conventions.md`
+6. **Future-proofing** — only at the boundaries named in `docs/architecture.md`, never by adding speculative code
 
-One predictable place for everything, so any part is found in seconds:
+## The rules in one screen
 
-| Folder | What lives there |
-|---|---|
-| `src/app/` | Screens and `_layout.tsx` files only (Expo Router). Compose sections; no facts, no wording, no business logic. Every file here is a route. |
-| `src/components/<screen>/` | Sections used by one screen |
-| `src/components/shared/` | Pieces used by two or more screens |
-| `src/components/ui/` | Small building blocks (collapsible, buttons, cards) |
-| `src/constants/theme.ts` | Colors, spacing, fonts — the only place design values are written |
-| `src/hooks/` | Reusable logic (`useTheme`, color scheme) |
-| `src/lib/` | Facts, types, data access, helpers. Never imports from `components`. |
-| `src/lib/animations/` | Motion logic kept out of screen markup |
-| `src/i18n/` + `src/messages/{en,ar}.json` | Every word the user sees (alt text and accessibility labels included) |
-| `assets/images/<purpose>/` | Photos and artwork, lower-case hyphenated names that say what they show |
-| `docs/` | Plain-language guide (see rule 3) |
-| `.maestro/` | End-to-end flows (see rule 9) |
+- **Security:** no secrets in the app bundle (`EXPO_PUBLIC_` values are public). Tokens go in `expo-secure-store`. Validate input on the app and on the server. The server is the authority; the app is never trusted.
+- **Tell first, then change:** before changing anything, say in plain words what will change and why. Wait for a yes when it goes beyond what was asked (other files, packages, settings, structure, existing behaviour, deleting or renaming, database or security). Small edits exactly as asked may go ahead and are listed afterwards.
+- **Live data is realtime:** things that change while people watch (race results, live status, notifications) use realtime through `src/lib/realtime`, not polling. Static facts use normal requests with caching. `docs/decisions/0008-realtime.md`.
+- **Plain language:** everything written for people (docs, comments, messages, chat explanations) must be understandable by a non-technical reader such as a project manager. Short sentences, everyday words, jargon explained or linked to `docs/glossary.md`. Every doc starts with "In plain words:".
+- **TypeScript always:** all of `src/` is strict TypeScript. No `any`, no `@ts-ignore`. Only tool settings files may be JavaScript.
+- **Responsive:** every screen works on the smallest phone (320 wide) and on tablets (768 and up), light and dark, English and Arabic, with larger text. Phone layout first, `tablet:` classes after. `docs/responsive.md`.
+- **Tests never stop:** every change ships with tests (Jest for logic, Maestro for screens). Nothing is done while a test fails. `docs/testing.md`.
+- **Explain the why:** when adding a tool, library, pattern or non-obvious logic, tell the owner what it is for, its pros, its cons and the options not chosen, and record it in `docs/decisions/`. `docs/conventions.md` rule 10.
+- **Industry standards:** follow public standards (OWASP MASVS, WCAG 2.2 AA, C4/arc42, ADRs, Semantic Versioning, Twelve-Factor) and cite them. `docs/standards.md`.
+- **Tools stay updated:** weekly Dependabot review, monthly `npm run deps:check`, upgrade with each Expo release. `docs/maintenance.md`.
+- **Code:** short functions with one job, no clever code, no dead code, no `any`. Comments are at most 2 sentences and say *why*, not *what*. Limits are enforced by ESLint.
+- **Files:** a file exists only if it has its own job or two or more users. No empty placeholder files or folders. File names are lower-case-hyphenated and say what the file is.
+- **Layers:** `app → features → components/hooks → lib`. Imports only go down. Provider SDKs (Supabase, AWS…) are imported only inside `src/lib`. ESLint enforces this.
+- **Styling:** NativeWind classes with tokens from `src/constants/tokens.json`. No hex colours, no arbitrary values (`bg-[#fff]`), no left/right classes (use `ms-`, `me-`, `ps-`, `pe-`, `text-start`) so Arabic mirrors.
+- **Words:** every user-facing word is in `src/messages/{en,ar}.json`, both files together. The brand name "Al Leith Racing" is never translated.
+- **Facts only:** copy is pure, sourced fact. No opinions or invented numbers. Full names, never initials. Facts live in `src/lib/` next to their types, never typed into a screen.
+- **Design:** editorial, cinematic, minimal, easy to navigate; never a generic template. Light and dark are both designed. The logo and running-horse artwork keep the logo's own colours (`#900000`, `#000000`, `#209040`), flat and solid, no gradients, 3D or shadows. Real photos in every section, never a text-only screen.
+- **Liquid Glass:** use the system's glass (tabs, headers, sheets); `GlassView` only for custom floating controls; always a solid fallback; honour Reduce Transparency; never over body text or on the artwork. `docs/decisions/0009-liquid-glass.md`.
+- **Orientation:** phones stay portrait, tablets may rotate (`src/hooks/use-orientation-lock.ts`). Check tablets in landscape. `docs/decisions/0010-tablet-rotation.md`.
+- **Native feel:** Expo Router, native components where they exist, safe areas on every screen, touch targets at least 44×44, long lists with `FlatList`/`FlashList`.
+- **Motion:** Reanimated, only `transform` and `opacity`, purposeful. Honour reduced motion with a still state.
+- **Expo Go until needed:** stay on Expo Go. Move to a development build (`expo-dev-client`) only when push, real Arabic right-to-left checks, a native library, the app's own ID or the launch orientation check requires it, and tell the owner first. `docs/decisions/0011-expo-go-until-needed.md`.
+- **Dependencies:** `npx expo install <package>` only. Prefer Expo modules. No second animation, icon or styling library. Check `npm audit` impact before adding.
 
-No file in `src/app/` is imported by another folder. A component used by one screen moves to `shared/` the moment a second screen needs it.
+## Definition of done
 
-## 3. Plain-language docs (required)
+Nothing is "done" until all of these pass and are reported honestly:
 
-- Every screen, component, hook and data file gets a short, jargon-free `.md` in `mobile/docs/`. Write it so a non-programmer can answer "what is this, where is it, what does it connect to?".
-- `docs/README.md` keeps the folder map and the "Common updates — what to edit" table. Update it in the same change whenever a file moves or a new kind of content appears.
+1. `npm run check` (types, lint, format, tests, generated docs) and `npx expo-doctor`.
+2. The change was seen working on a simulator in light and dark, and in Arabic if it shows words, and checked at the smallest phone and at tablet width.
+3. New logic has Jest tests and UI changes have a Maestro flow in `.maestro/` (`docs/testing.md`).
+4. The docs and diagrams for what changed are updated in the same change, and `npm run docs:generate` was run (see Docs below).
+5. No new secret, hex colour, hard-coded word or provider import slipped in.
 
-## 4. Design — one brand with the website
+## Docs and diagrams (required, always current)
 
-- Design values live as tokens in `src/constants/theme.ts`; never hard-code a hex, spacing number or font in a component.
-- The app palette mirrors the website's semantic tokens (navy-led, olive, burgundy, warm off-white — see `client/src/app/globals.css`), so site and app read as one brand. The **logo and the running-horse artwork keep the logo's own colors**: dark red `#900000`, black `#000000`, green `#209040`, with a white crescent and star. Artwork is flat and solid — no gloss, gradients, 3D or shadows.
-- Light and dark are both designed on purpose (e.g. the black band of the artwork becomes white on a dark background), not just inverted.
-- Editorial and cinematic, minimal, easy to navigate. Never a generic starter-template look. The Expo starter's demo screens and pieces have been removed; the app starts blank.
-- Real photos in every section — never a text-only screen.
+- The developer must be able to open the docs as a website (`npm run docs`) and see the flow: which screen a tap opens, and where the data goes. Diagrams are Mermaid, written in the `.md` files.
+- **Generated diagrams** (`docs/generated/app-map.md`: screen map and layer map) come from the code with `npm run docs:generate`. `npm run check` fails if they are stale. Never edit them by hand.
+- **Hand-drawn diagrams** (`docs/system-overview.md`, `docs/data-flow.md`, and the **Flow** section of each feature doc) are updated in the same change as the code. A change to a tap, a screen, a data path, a table or a provider is not done until its diagram says the same thing. Mark parts "built" or "planned".
+- Every screen, feature, component, hook and data file has a short `.md` in `docs/` that a non-programmer can read: what it is, where it is, what it connects to, how to change it.
+- `docs/README.md` holds the folder map and the "what to edit" table. Update it whenever a file moves or a new kind of content appears.
+- Keep this file short. It is loaded every session. Detail goes in `docs/`.
 
-## 5. Native feel & responsive
-
-- Use Expo Router for navigation and native components where they exist (`NativeTabs`, native stack, `expo-image`, SF Symbols via `expo-symbols`).
-- Respect safe areas on every screen (`react-native-safe-area-context`) and the tab-bar inset once tabs exist.
-- Check every screen on a small phone, a large phone, a tablet and the web build: nothing overlaps, nothing is cut off, no sideways scrolling. Touch targets are at least 44×44.
-- Long lists use `FlatList` / `FlashList`, never `.map()` inside a `ScrollView`.
-
-## 6. Performance
-
-- Images go through `expo-image` with the right size and caching; originals stay under ~1 MB. Optimise before committing.
-- Animate only `transform` and `opacity`, on the native thread (Reanimated). Never animate layout properties in a loop.
-- Keep dependencies lean; no second animation or icon library. Prefer Expo modules over third-party packages.
-- React Compiler is on (`app.json`) — do not add `useMemo`/`useCallback` by reflex.
-
-## 7. Animation — Reanimated
-
-- Reanimated (with Gesture Handler for touch) is the standard. Motion is purposeful — it guides attention, never decorates.
-- Honour reduced motion: check `useReducedMotion()` and show a still state, not just a shorter animation.
-
-## 8. Languages (English, Arabic)
-
-- Every user-facing string comes from `src/messages/{en,ar}.json`; none is typed into a component. Always edit both files together.
-- Arabic is right-to-left: use start/end (`marginStart`, `paddingEnd`, `flexDirection` that mirrors) instead of left/right, and check every screen in Arabic.
-- Dates, numbers and currency are formatted with `Intl` per language.
-
-## 9. Testing (required)
-
-- Every UI change is verified end to end before it is called done: Maestro flows in `.maestro/` that tap through what the user sees and does (by visible text or accessibility label, not by code details).
-- Run on at least one iOS and one Android simulator; cover both languages where behaviour differs, and reduced motion for anything animated.
-- Before declaring any task finished, also run `npx expo lint`, `npx tsc --noEmit` and `npx expo-doctor`, and report honestly if anything fails.
-
-## 10. Accessibility & security
-
-- Every pressable has an accessibility label and role; text meets WCAG AA contrast in both themes; screens work with the system font size increased and with a screen reader.
-- No secrets or API keys in the app bundle — anything sensitive stays on a server. Validate all user input on the server too. Open external links with `expo-web-browser` / `ExternalLink`.
-
-## 11. Git
+## Git
 
 - Commit only when asked. Never add Co-Authored-By or any Claude/AI attribution to commits or pull requests.
