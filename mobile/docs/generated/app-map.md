@@ -45,6 +45,8 @@ flowchart TD
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
   nfeatures_sign_in["features/sign-in"] --> ncomponents_ui["components/ui"]
+  nfeatures_sign_in["features/sign-in"] --> nconstants["constants"]
+  nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
   nhooks["hooks"] --> nconstants["constants"]
   ni18n["i18n"] --> nmessages["messages"]

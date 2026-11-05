@@ -5,7 +5,6 @@
     "goToSignIn": "تسجيل الدخول"
   },
   "signIn": {
-    "title": "تسجيل الدخول",
     "email": {
       "label": "البريد الإلكتروني",
       "placeholder": "name@example.com"
@@ -17,7 +16,11 @@
       "showLabel": "إظهار كلمة المرور",
       "hideLabel": "إخفاء كلمة المرور"
     },
-    "submit": "تسجيل الدخول"
+    "submit": "تسجيل الدخول",
+    "close": "إغلاق",
+    "welcome": "مرحبًا بعودتك",
+    "subtitle": "سجّل الدخول إلى حسابك",
+    "forgot": "نسيت كلمة المرور؟"
   },
   "tabs": {
     "home": "الرئيسية",

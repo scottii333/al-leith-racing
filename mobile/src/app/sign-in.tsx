@@ -1,15 +1,10 @@
-import { Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { SignInForm } from '@/features/sign-in/sign-in-form';
-import { useTranslation } from '@/i18n';
 
+/** The sheet that slides up from Home. Close (or a swipe down) puts it away. */
 export default function SignInScreen() {
-  const { t } = useTranslation();
+  const router = useRouter();
 
-  return (
-    <>
-      <Stack.Screen options={{ title: t('signIn.title') }} />
-      <SignInForm />
-    </>
-  );
+  return <SignInForm onClose={() => router.back()} />;
 }

@@ -1,4 +1,4 @@
-# Sign-in screen: what the user can see and do (English). No sign-in logic yet.
+# Sign-in sheet: what the user can see and do (English). No sign-in logic yet.
 #
 # Run (Maestro must be installed, the app open in a simulator):
 #   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml
@@ -8,13 +8,23 @@
 # appId is Expo Go for now. Change it to the app's bundle ID once it has one.
 appId: host.exp.Exponent
 ---
-- openLink: ${EXPO_URL}/--/sign-in
+- openLink: ${EXPO_URL}/--/
 # The first load can take a while while the app bundles, so wait instead of checking at once.
 - extendedWaitUntil:
-    visible: 'Email'
+    visible: 'Explore Al Leith Racing'
     timeout: 90000
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+# Sign in is a sheet that slides up over Home.
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 10000
+- assertVisible: 'Welcome back'
 - assertVisible: 'Password'
-- assertVisible: 'Sign in'
+- assertVisible: 'Forgot password?'
 
 # Typing works in both boxes.
 - tapOn: 'Email'

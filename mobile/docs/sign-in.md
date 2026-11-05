@@ -2,13 +2,16 @@
 
 **In plain words:** the screen where a user will type their email and password to sign in. **Right now it is the look and feel only.** It does not check what was typed and it does not sign anyone in.
 
-**Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" link that opens it.
+**Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" button in the top corner. It opens this screen as a **sheet that slides up from the bottom**, over Home. The person can tap Close or swipe down to put it away.
 
 ## What the user sees and can do
 
-1. An **Email** box and a **Password** box, each with its label above it.
-2. A **Show / Hide** word at the end of the password box, to reveal what was typed.
-3. A **Sign in** button (it has no action yet).
+1. The stable's **logo**, a **"Welcome back"** heading and a short line under it, so the sheet never looks empty.
+2. An **Email** box and a **Password** box with rounded ends, each with its label above it.
+3. A **Show / Hide** word at the end of the password box, to reveal what was typed.
+4. A **"Forgot password?"** line (looks only, no action yet).
+5. A wide, rounded **Sign in** button (no action yet).
+6. A **Close** button in the top corner.
 
 **Keyboard behavior:**
 
@@ -22,10 +25,11 @@
 
 ```mermaid
 flowchart LR
-  home["Home: tap Sign in"] --> screen["/sign-in screen"]
-  screen --> form["Form: Email, Password, Sign in"]
+  home["Home: tap Sign in"] --> sheet["Sign-in sheet slides up"]
+  sheet --> form["Form: Email, Password, Sign in"]
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
   form -->|"tap Sign in"| nothing["Nothing yet (planned)"]
+  sheet -->|"Close or swipe down"| home
 ```
 
 The planned full flow (check, send, store the token, open the signed-in area) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
@@ -40,8 +44,8 @@ The planned full flow (check, send, store the token, open the signed-in area) is
 
 | Part | File | Job |
 |---|---|---|
-| The screen | `src/app/sign-in.tsx` | Sets the page title and shows the form. Nothing else. |
-| The form | `src/features/sign-in/sign-in-form.tsx` | The layout of the two boxes and the button, and the keyboard behavior |
+| The screen | `src/app/sign-in.tsx` | Shows the form and closes the sheet. Nothing else. The sheet look (slides up, two heights) is set in `src/app/_layout.tsx`. |
+| The form | `src/features/sign-in/sign-in-form.tsx` | The heading, the two boxes, the buttons and the keyboard behavior |
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
 | Every word | `src/messages/en.json`, `ar.json` | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |

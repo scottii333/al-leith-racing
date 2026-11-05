@@ -5,7 +5,6 @@
     "goToSignIn": "Sign in"
   },
   "signIn": {
-    "title": "Sign in",
     "email": {
       "label": "Email",
       "placeholder": "name@example.com"
@@ -17,7 +16,11 @@
       "showLabel": "Show password",
       "hideLabel": "Hide password"
     },
-    "submit": "Sign in"
+    "submit": "Sign in",
+    "close": "Close",
+    "welcome": "Welcome back",
+    "subtitle": "Sign in to your account",
+    "forgot": "Forgot password?"
   },
   "tabs": {
     "home": "Home",

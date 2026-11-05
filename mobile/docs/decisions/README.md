@@ -19,6 +19,7 @@
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
 | [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted |
 | [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
+| [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 
 ## Template for a new decision
 

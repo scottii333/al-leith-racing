@@ -17,7 +17,7 @@ Horses, Calendar and News are not tabs. They will be pages opened from Home (for
 Home has a strip at the top (`src/features/home/home-top-bar.tsx`):
 
 - **Back** (an arrow, on the start side) returns to the [welcome screen](./welcome-screen.md).
-- **Sign in** (on the end side) opens the [sign-in screen](./sign-in.md) above the tabs. Later, when people can sign in, it becomes their profile picture.
+- **Sign in** (on the end side) opens the [sign-in sheet](./sign-in.md), which slides up from the bottom over Home. Later, when people can sign in, it becomes their profile picture.
 
 Both are glass pills on iPhone with iOS 26 or newer, and plain outlined pills elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the two swap sides and the arrow points the other way.
 
@@ -28,7 +28,7 @@ Both are glass pills on iPhone with iOS 26 or newer, and plain outlined pills el
 - **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
-- **Pages that are not main places** (sign-in, later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab.
+- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in is a sheet instead of a page.
 
 ## Flow
 
@@ -40,7 +40,7 @@ flowchart LR
   home --> bar{"Tap a tab"}
   bar --> team["Team"]
   bar --> achievements["Achievements"]
-  home -->|"Sign in pill"| signin["Sign-in screen<br/>(above the tabs, bar hidden)"]
+  home -->|"Sign in pill"| signin["Sign-in sheet<br/>(slides up over Home)"]
   signin -->|"Back"| home
 ```
 

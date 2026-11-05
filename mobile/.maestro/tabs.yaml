@@ -24,14 +24,14 @@ appId: host.exp.Exponent
 - tapOn: 'Achievements'
 - assertVisible: 'Coming soon'
 
-# Home: Sign in opens the sign-in screen, and Back returns to the welcome screen.
+# Home: Sign in opens the sign-in sheet, and Back returns to the welcome screen.
 - tapOn: 'Home'
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Email'
     timeout: 10000
-# The sign-in screen's own back button is named after the screen it returns to.
-- tapOn: 'Al Leith Racing'
+# Sign in is a sheet that slides up over Home; Close puts it away again.
+- tapOn: 'Close'
 - extendedWaitUntil:
     visible: 'Back'
     timeout: 10000
