@@ -1,6 +1,6 @@
 # Entry point and routing
 
-**What it is:** the first thing that loads when the app opens, and the rule that decides which file is which screen.
+**In plain words:** the first thing that loads when the app opens, and the rule that decides which file is which screen.
 
 ## The one rule: a file is a screen
 
@@ -8,19 +8,25 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 
 | File | Address | What it is today |
 |---|---|---|
-| `src/app/index.tsx` | `/` | The only screen: one centered line of text ("Edit src/app/index.tsx to edit this screen.") |
+| `src/app/index.tsx` | `/` | Home: a placeholder line of text and a "Sign in" link |
+| `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |
 | `src/app/_layout.tsx` | — | Not a screen. The frame around all screens. |
 
-A new screen is a new file. For example, a file called `horses.tsx` becomes the address `/horses`. A file in square brackets, like `horse/[id].tsx`, is one screen that serves many horses (the part in brackets is the horse's id).
+A new screen is a new file. For example, `horses.tsx` becomes `/horses`. A file in square brackets, like `horse/[id].tsx`, is one screen that serves many horses (the part in brackets is the horse's id).
 
-Only screens may live in `src/app/`. Everything else (pieces, facts, colors) lives in other folders, so the screen files stay short.
+Only screens may live in `src/app/`. Everything else lives in other folders so screen files stay short (see [architecture.md](./architecture.md)). Typed routes are on, so a misspelled address fails when the code is checked.
 
 ## The outer frame — `src/app/_layout.tsx`
 
-It runs once and wraps every screen. Today it does one thing: it sets up a **stack**, meaning screens open on top of each other and the user can go back (the normal phone navigation, with the back arrow or swipe).
+It runs once and wraps every screen. It does three things:
 
-A bottom tab bar, a theme and light/dark handling are not built yet. They will be added here when the real screens exist.
+1. Loads `global.css`, which switches on the styling system.
+2. Tells the navigation (title bar, back button) to use the brand colours (`use-navigation-theme.ts`).
+3. Wraps the screens in a root view that sets the light or dark colour variables, then shows a **stack**: screens open on top of each other and the user can go back.
+
+A bottom tab bar is not built yet. It will be added here when the real screens exist.
 
 ## Connected to
 
 - Settings that name the app and turn on the router: [config-files.md](./config-files.md)
+- Colours and light/dark: [design-system.md](./design-system.md)

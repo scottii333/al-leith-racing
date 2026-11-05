@@ -1,0 +1,158 @@
+# Data flow: what happens when someone taps
+
+**In plain words:** pictures that show, step by step, what happens after someone taps something and where their data goes. Each picture says whether it is **built** or **planned**.
+
+**Keep it true:** when a feature's behaviour changes, update its diagram here and in its own doc, in the same change.
+
+## 1. App start (built)
+
+```mermaid
+flowchart TD
+  open["Person opens the app"] --> layout["_layout.tsx runs once"]
+  layout --> css["Loads global.css (styling on)"]
+  layout --> nav["Navigation uses brand colours<br/>use-navigation-theme"]
+  layout --> vars["Root view sets light or dark colours<br/>from the phone's setting"]
+  layout --> rotate["Phones are locked upright,<br/>tablets stay free to rotate"]
+  vars --> home["Home screen (src/app/index.tsx)"]
+  home --> words["Words picked by the phone's language<br/>Arabic, otherwise English"]
+```
+
+## 2. Tapping "Sign in" on Home (built)
+
+```mermaid
+flowchart LR
+  tap["Tap the Sign in link"] --> router["Expo Router opens /sign-in"]
+  router --> screen["sign-in.tsx"]
+  screen --> form["SignInForm shows Email, Password, Sign in"]
+```
+
+Typing, the "next" key and Show/Hide password work on the phone. The Sign in button does nothing yet.
+
+## 3. Signing in with email and password (planned)
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant F as SignInForm (features/sign-in)
+  participant V as Validation
+  participant A as lib/auth
+  participant S as Supabase sign-in
+  participant K as Secure storage
+  participant R as Router
+
+  P->>F: Taps "Sign in"
+  F->>V: Check email and password shape
+  alt Not valid
+    V-->>F: Plain-language error (from messages)
+    F-->>P: Shows the error under the box
+  else Valid
+    F->>A: signIn(email, password)
+    A->>S: Sends over HTTPS
+    S-->>A: Sign-in pass, or "wrong details"
+    alt Success
+      A->>K: Saves the pass (never plain storage)
+      A-->>F: Signed in
+      F->>R: Open the signed-in area
+    else Failure
+      A-->>F: Safe error kind (no details leaked)
+      F-->>P: Shows "wrong email or password"
+    end
+  end
+```
+
+Supabase checks the password. Our API later checks the pass on every request. The app never decides who is allowed in.
+
+## 4. Opening the app with Face ID or fingerprint (planned)
+
+```mermaid
+flowchart TD
+  start["App opens"] --> saved{"Saved session and<br/>biometric unlock turned on?"}
+  saved -- No --> pw["Show the email and password screen"]
+  saved -- Yes --> ask["Phone asks for Face ID or fingerprint"]
+  ask -- Success --> read["Read the pass from secure storage"]
+  read --> fresh{"Pass still valid?"}
+  fresh -- Yes --> inside["Open the signed-in area"]
+  fresh -- No --> refresh["Ask Supabase for a fresh pass"]
+  refresh --> inside
+  ask -- "Failed or cancelled" --> pw
+```
+
+The face or fingerprint only unlocks the pass stored on this phone. The password is always available as a fallback. See [decision 0013](./decisions/0013-sign-in-and-biometrics.md).
+
+## 5. Showing data, for example a list of horses (planned)
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant Sc as Screen (src/app)
+  participant H as Feature hook
+  participant D as lib/data
+  participant N as Our NestJS API (AWS)
+  participant B as Supabase database
+  P->>Sc: Opens the screen
+  Sc->>H: Ask for horses
+  H->>D: getHorses()
+  D->>N: Request over HTTPS with the sign-in pass
+  N->>N: Check the pass, check permission, check the input
+  N->>B: Read the rows
+  B-->>N: Rows
+  N-->>D: Horses in our shape, or a safe error
+  D-->>H: Horses, or an error
+  H-->>Sc: loading, empty, error or data
+  Sc-->>P: Draws the matching state
+```
+
+Every screen must draw all four situations: loading, empty, error and data.
+
+## 6. A live update arrives while the screen is open (planned)
+
+```mermaid
+sequenceDiagram
+  participant N as Our API
+  participant B as Supabase database
+  participant R as Supabase Realtime
+  participant A as lib/realtime
+  participant S as Screen
+  N->>B: Saves a new race result
+  B->>R: Announces the change
+  R-->>A: Live message (read only, permission applies)
+  A-->>S: Update the list on screen
+  Note over A,S: App goes to the background: hang up.<br/>App returns: reload the latest data first.
+```
+
+See [decision 0008](./decisions/0008-realtime.md).
+
+## 7. A push notification reaches a closed app (planned)
+
+```mermaid
+sequenceDiagram
+  participant N as Our API
+  participant T as Token table
+  participant E as Expo push service
+  participant O as Apple or Google
+  participant Ph as Phone
+  participant App as App
+  N->>T: Who should hear about this?
+  T-->>N: Their phone addresses (tokens)
+  N->>E: Send the message
+  E->>O: Pass it on
+  O->>Ph: Deliver
+  Ph->>App: Person taps it, the app opens the right screen
+  Note over App: The link inside is checked before use. No private details in the message.
+```
+
+Realtime is for when the app is open. Push is for when it is closed.
+
+## Where each kind of data lives
+
+| Data | Where | Who can read it | State |
+|---|---|---|---|
+| Sign-in pass | Phone, secure storage | This app only (and unlocked by Face ID or fingerprint if turned on) | Planned |
+| Accounts | Supabase sign-in service | The person, by policy | Planned |
+| User and racing data | Supabase database, reached only through our API | By permission, checked in our API | Planned |
+| Photos | Supabase file storage, reached through our API | By permission | Planned |
+| Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
+| Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |
+| Words | `src/messages/en.json`, `ar.json` | Everyone | Built |
+| Colours and sizes | `src/constants/tokens.json` | Everyone | Built |
+| Language and light/dark choice | The phone's own settings (not stored by us) | The phone | Built |

@@ -1,0 +1,39 @@
+# Translations (English and Arabic)
+
+**In plain words:** how the app shows its words in the user's language.
+
+## The rule
+
+Every word the user sees lives in two files, and **both are always edited together**:
+
+- `src/messages/en.json` — English
+- `src/messages/ar.json` — Arabic
+
+No word is typed inside a screen or piece. The exception is the brand name "Al Leith Racing", which is the same in both languages.
+
+## How it works
+
+1. The app asks the phone which language it uses (`src/i18n/index.ts`).
+2. Arabic phones get Arabic. **Every other language gets English.**
+3. If a word is missing in Arabic, the English one shows instead of a blank.
+4. If the user changes language in the phone's settings, the app updates.
+
+The words are grouped by screen: `home.…`, `signIn.…`. A screen asks for a word by name, for example `signIn.email.label`.
+
+## A safety net
+
+The Arabic file is checked against the English one by the code checker. If a word is added to one file and forgotten in the other, the check fails (it prints an error) instead of the app showing a blank. Run `npm run check` after any wording change.
+
+## Right-to-left (Arabic layout)
+
+Pieces are built so their layout flips on its own for Arabic (the "Show" word moves to the other side, spacing uses "start" and "end" instead of "left" and "right"). For the phone to actually switch the layout, the app has the localization plugin in `app.json` with English and Arabic. **This only takes effect in a real build of the app, not in Expo Go**, so Arabic layout still has to be checked once a build exists.
+
+## To add a word
+
+1. Add it to `en.json` under the right screen.
+2. Add its Arabic to `ar.json` in the same place.
+3. Use it with `t('screen.word')`.
+
+## To add a language later
+
+Add a new file in `src/messages/`, add it to the list in `src/i18n/index.ts`, and add the language to `app.json`.

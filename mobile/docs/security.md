@@ -1,0 +1,90 @@
+# Security
+
+**In plain words:** security comes first. If it ever clashes with speed, looks or convenience, security wins. The core idea is simple: **we never trust the phone.** Anyone can open the app file and read it, or send requests to our server by hand. So the **server** decides who may see or change what. The app only asks politely and shows the answer.
+
+**Who should read it:** developers before touching sign-in, data, keys or packages. Managers can read the "In one page" table and "Before any release".
+
+We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standards.md)). That is a checklist we use, not a certificate. Word help: [glossary](./glossary.md).
+
+## In one page: what we protect and how
+
+| Risk | What we do | State |
+|---|---|---|
+| A secret is read from the app file | No secrets in the app. Only public values. | Rule in place |
+| Someone steals a sign-in pass from the phone | Keep it only in the phone's locked box (secure storage) | Planned |
+| Someone reads or changes other people's data | Our API (NestJS) checks every request and decides what each person may do. The database is also closed to direct use by the apps (row-level security) as a second lock. | Planned |
+| Bad input breaks or attacks the system | Check every input in the app and again on the server | Planned |
+| Data is read while travelling over the internet | Secure connections (HTTPS) only | Planned |
+| A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
+| Development mistakes touch real data | Separate development and live data, different keys | Planned |
+| Personal data is collected carelessly | Collect only what a feature needs, say so first | Nothing collected yet |
+
+## Rules
+
+### Secrets and keys
+- Nothing secret goes in the app. Every value whose name starts with `EXPO_PUBLIC_` is copied into the app file and can be read by anyone. Only public values may use that prefix: the server address and the public ("anon") key.
+- Never put a server key, admin key, database password or API secret in the app. Those stay on a server.
+- Local settings files (`.env*.local`) are never saved to the repository. A saved `.env.example` lists names only, never values.
+- Development and live use different keys and different databases. See [environments.md](./environments.md).
+
+### Signing in and storage on the phone
+- The sign-in pass (token) and anything private go in `expo-secure-store` (the phone's locked box), never in ordinary storage or files.
+- Signing out removes the pass and any private data kept on the phone.
+- Passwords are never stored, logged or put in a web address.
+
+### Data and the server
+- Row-level security is turned on for every table. A table with no rule is closed to everyone.
+- Check every input in the app (to help the person) **and** on the server (to protect the data), using a schema checker.
+- Do not trust the server's answers blindly either: an unexpected shape is an error, not a crash.
+- Secure connections (HTTPS) only.
+
+### Links and deep links
+- Open outside links with `expo-web-browser`.
+- Treat anything inside a link that opens the app as untrusted input: check it, and never let it skip sign-in.
+
+### Our API (when it exists)
+- The standard for the API is the **OWASP API Security Top 10**.
+- The API checks the sign-in pass on every request and decides, per person and per item, what is allowed. A missing or wrong pass is always refused.
+- Check every input with a schema, set limits on how often one person may call (rate limits), and send back safe errors without technical details.
+- The Supabase **service key** and every other secret live only in AWS's secret storage, never in files in the repository and never in an app.
+- Give the API the smallest AWS permissions it needs (least privilege).
+- Log what happened, never passwords, tokens or personal data.
+- The API's own packages are audited and updated on the same schedule as the app's ([maintenance.md](./maintenance.md)).
+
+### Face ID and fingerprint
+- Biometrics only unlock the sign-in pass stored on that phone. They never replace the server's check.
+- The password always works as a fallback, and is asked again for sensitive actions.
+- When someone adds a new fingerprint or face to the phone, the saved unlock should stop working (to configure and verify when built).
+- See [decisions/0013-sign-in-and-biometrics.md](./decisions/0013-sign-in-and-biometrics.md).
+
+### Code we depend on
+- Add a tool only if needed, prefer Expo's own, and check it is maintained. Explain pros and cons first ([conventions.md](./conventions.md) rule 10).
+- Update on schedule: [maintenance.md](./maintenance.md).
+- **Known issues, checked 2026-11-05.** `npm audit` for the app lists 31 findings: 1 low, 30 moderate, **none high**. All are in build and test tools (mostly the `glob` and `minimatch` helpers used by Expo's build tools and by Jest). 5 of them are in packages the app lists as dependencies, but only as build tooling that does not ship inside the app file. The automatic fix (`npm audit fix --force`) would downgrade Expo, so we do **not** run it. They clear when Expo updates its tools: recheck at each Expo upgrade. The documentation website's own packages show 0 findings.
+
+### Privacy
+- Collect only what a feature truly needs, and say plainly what and why before collecting it.
+- No personal data in logs, analytics or error reports.
+- Before launch, a lawyer must confirm what the laws where our users live require.
+
+## Where we stand against OWASP MASVS 2.0
+
+| MASVS area | In plain words | State |
+|---|---|---|
+| STORAGE | Sensitive data kept safely on the phone | Planned (secure storage when sign-in exists) |
+| CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
+| AUTH | Sign-in is done correctly, server decides | Planned (Supabase does sign-in, our API checks every request, optional Face ID or fingerprint unlock) |
+| NETWORK | Secure connections only | Planned |
+| PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
+| CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |
+| RESILIENCE | Hard to reverse-engineer or tamper with | Not targeted yet. Needs a decision: usually only for apps that hold money or very sensitive data. |
+| PRIVACY | Respect people's data | Rule written, nothing collected yet |
+
+## Before any release
+
+- `npm audit` read, no new high findings.
+- Search the built app for keys and secrets: none.
+- Row-level security rules reviewed, every table covered.
+- Link handling reviewed.
+- Privacy answers for the stores match what is really collected.
+- See [releasing.md](./releasing.md).

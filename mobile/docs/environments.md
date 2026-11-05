@@ -1,0 +1,55 @@
+# Environments (development vs live)
+
+**In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
+
+**State:** planned. Nothing is installed yet. Supabase and our own NestJS API on AWS are approved: see [decisions/0002-backend-provider.md](./decisions/0002-backend-provider.md) and [decisions/0012-nestjs-api-on-aws.md](./decisions/0012-nestjs-api-on-aws.md). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+
+## The three environments
+
+| Environment | Used for | Data | Built with |
+|---|---|---|---|
+| **Development** | Daily work | Our API and a Supabase copy on this computer (Supabase CLI + Docker) with fake sample data | The Expo dev server or a development build |
+| **Preview** (optional) | Testing with other people | Our API on AWS (preview) and a separate hosted Supabase project with fake or cleaned data | EAS `preview` profile |
+| **Production** | The real app | Our API on AWS (live) and the live hosted Supabase project | EAS `production` profile |
+
+## What Docker is for
+
+Docker runs small, sealed "boxes" on this computer. The Supabase command-line tool (`supabase start`) uses it to start a private copy of everything Supabase offers: database, sign-in, file storage, realtime updates and a dashboard. Docker is needed **only** for this practice copy. It is not needed to run the app, the tests or the docs website. A hosted development project is a possible alternative without Docker, but it needs the internet and is easier to mix up with live data, so local Docker is the default.
+
+## Setting up development on a Mac (once)
+
+Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 29.5.3). For another computer:
+
+1. Install and open **Docker Desktop**, and wait until it says it is running. (Or a free alternative such as Colima or OrbStack.)
+2. `brew install supabase/tap/supabase`: the Supabase command-line tool.
+3. `brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro`: the screen-testing tool. It also installs Java.
+4. From the folder that holds `supabase/`: `supabase start` (first time downloads several GB).
+
+The `supabase/` and `backend/` folders will live at the **repository root** (decided 2026-11-05) and are not created yet. The NestJS API runs on this computer with `npm run start:dev`. It does not need Docker itself, only the Supabase copy does.
+
+## Rules
+
+- A development build never holds production keys, and production never holds development keys.
+- The server address and public key come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start and stops with a clear message if one is missing.
+- Settings that start with `EXPO_PUBLIC_` are public. Only the server address and the public key go there. See [security.md](./security.md).
+- Every database change is a numbered instruction file (a "migration") in `supabase/migrations/`. It runs on the local copy first, then preview, then production. Nobody edits live tables by hand.
+- Development has sample data, so the app is fully usable with no real person involved.
+- On AWS, secrets (including the Supabase service key) are kept in AWS's secret storage, never in files in the repository and never in the app.
+
+## Using a real phone with the database on this computer
+
+On a phone, `localhost` means the phone itself, not this computer. Use this computer's address on the Wi-Fi (for example `http://192.168.x.x:54321`) as the development server address. A simulator can use `localhost`.
+
+## Files (when set up)
+
+| File | Purpose | Saved to the repository? |
+|---|---|---|
+| `.env.example` | Names of the settings, no values | Yes |
+| `.env.development.local` | Development values | No |
+| `eas.json` | The three build types and their settings | Yes (no secrets) |
+| `supabase/migrations/` | Database changes in order | Yes |
+| `supabase/seed.sql` | Fake sample data | Yes |
+
+## The documentation website is development-only
+
+The docs website (`npm run docs`) runs **only on this computer** at `http://localhost:5173`. It is never published, because it describes how the system is built. Do not host it publicly.

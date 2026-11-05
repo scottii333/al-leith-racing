@@ -1,0 +1,36 @@
+# Decisions
+
+**In plain words:** one short page for every big choice: what we chose, why, what it gives us, what it costs, and what we turned down. Read this list before suggesting a different tool or structure. Do not reopen a decision without a new reason. (This is the "Architecture Decision Record" practice, see [standards](../standards.md).)
+
+| # | Decision | State |
+|---|---|---|
+| [0001](./0001-styling-nativewind.md) | Style the app with NativeWind (Tailwind classes), one file for design values | Accepted |
+| [0002](./0002-backend-provider.md) | Postgres on Supabase (Docker for local development). Narrowed by 0012. | Accepted |
+| [0003](./0003-feature-folders.md) | Group code by feature; layers only use the layers below | Accepted |
+| [0004](./0004-testing.md) | Jest for logic, Maestro for screens, checks on every change | Accepted |
+| [0005](./0005-docs-website.md) | Documentation website with diagrams (VitePress + Mermaid), local only | Accepted |
+| [0006](./0006-quality-tooling.md) | TypeScript strict, ESLint rules, Prettier | Accepted |
+| [0007](./0007-dependency-maintenance.md) | Keep tools updated with locked versions, audits and Dependabot | Accepted |
+| [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted |
+| [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted |
+| [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Accepted |
+| [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
+| [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Accepted |
+| [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
+
+## Template for a new decision
+
+Copy into `NNNN-short-name.md`. Keep it under one screen, in plain words, and add a row above. Every new tool or pattern needs one **before or while it is added**, and the project owner is told the same pros and cons in chat.
+
+```
+# NNNN — Title
+**State:** Proposed | Accepted | Replaced by NNNN   **Date:** YYYY-MM-DD
+
+**In plain words:** one to three sentences anyone can follow.
+
+## What we decided
+## Pros (what we gain)
+## Cons and risks (what it costs)
+## Other options we turned down, and why
+## Reconsider when
+```

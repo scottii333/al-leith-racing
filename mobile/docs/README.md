@@ -1,57 +1,91 @@
 # Al Leith Racing — Mobile App Guide
 
-This is a plain-language map of how the phone app is built. You don't need to know how to code to read it. Every doc here explains what a piece of the app is, where to find it, and what it is connected to.
+A map of how the phone app is built. Every doc here says what a piece is, where it is, and what it connects to. A non-programmer can read it; an AI agent should read it first.
 
-**Why this exists:** so anyone can answer "where is X?" or "what controls Y?" without digging through code.
+**The rule:** whenever a piece is added or changed in a real way, its doc and this page are updated in the same change.
 
-**The rule going forward:** every time a piece is added to the app, or an existing piece changes in a real way, this folder is updated in the same change.
+> **In plain words:** this folder explains the phone app so that anyone, including non-technical readers, can understand it. New to a word? See the [glossary](./glossary.md).
+>
+> **Where things stand (2026-11-05):** an early app with a Home screen and a Sign-in screen (look and feel only, no real sign-in yet). It works on small phones and tablets, in light and dark. No backend or database is installed yet; Supabase is proposed and waiting for approval.
 
-> **Where things stand:** the app is a **blank start**. The Expo starter's demo screens, pieces and pictures have all been removed. What is left is one empty screen and the frame around it. Nothing else is built yet.
+## Start here (rules and decisions)
 
-## "Where do I find..." — quick lookup
+| Read this | When |
+|---|---|
+| [../CLAUDE.md](../CLAUDE.md) | Always first. Priorities and the rules in one screen. |
+| [system-overview.md](./system-overview.md) | To see the whole system: parts, backend, environments, what is built vs planned |
+| [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
+| [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |
+| [responsive.md](./responsive.md) | Before designing any screen: small phone and tablet rules |
+| [standards.md](./standards.md) | To see which public standards we follow (security, accessibility, documentation…) |
+| [maintenance.md](./maintenance.md) | To keep tools updated and secure |
+| [glossary.md](./glossary.md) | Any word you don't know |
+| [conventions.md](./conventions.md) | Before writing code: comments, functions, names, styling |
+| [security.md](./security.md) | Before touching sign-in, data, keys or packages |
+| [testing.md](./testing.md) | Before calling anything done |
+| [environments.md](./environments.md) | Before using a database or keys (development vs live) |
+| [releasing.md](./releasing.md) | Before building for the stores |
+| [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
+
+## See it as a website (diagrams included, local only)
+
+From `mobile/`, run `npm run docs`, then open `http://localhost:5173`. It always uses that address and works only on this computer: it is never published, because it describes how the system is built. The same pages and diagrams also show in GitHub and in the VS Code Markdown preview.
+
+Two kinds of diagrams, both kept current by rule:
+
+| Kind | Where | How it stays true |
+|---|---|---|
+| **Generated** screen map and layer map | [generated/app-map.md](./generated/app-map.md) | Built from the code by `npm run docs:generate`. `npm run check` fails if it is stale. |
+| **Hand-drawn** system overview and data flow | [system-overview.md](./system-overview.md), [data-flow.md](./data-flow.md), and the "Flow" section of each feature doc | Updated in the same change as the code (rule in `CLAUDE.md`, part of "done"). |
+
+## "Where do I find..." — about the app itself
 
 | I'm looking for... | Short answer | Read more |
 |---|---|---|
-| What opens first, and how screens are found | The app's outer frame, plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
-| Settings files that aren't "features" but keep the project running | Config files | [config-files.md](./config-files.md) |
-
-One doc is added here for every screen, piece or data file as it is built (same as the website guide in `client/docs/`).
+| What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
+| The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
+| Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
+| The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
+| The words in English and Arabic | `src/messages/` | [translations.md](./translations.md) |
+| Settings files (not features) | Config files | [config-files.md](./config-files.md) |
 
 ## How the project is organised
 
-All paths are inside `mobile/`. Only the first row exists today; the rest are where things go when they are built.
+All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.md).
 
 | Folder | What lives there | Exists now? |
 |---|---|---|
-| `src/app/` | The screens. One file = one screen. `_layout.tsx` is the frame around them. No facts or wording live here. | Yes: `index.tsx`, `_layout.tsx` |
-| `src/components/<screen>/` | Sections that belong to one screen | Not yet |
-| `src/components/shared/` | Pieces used on several screens | Not yet |
-| `src/components/ui/` | Small building blocks | Not yet |
-| `src/constants/` | The theme: colors, spacing, fonts | Not yet |
-| `src/hooks/` | Small reusable helpers that read the phone's settings | Not yet |
-| `src/lib/` | **The facts** (wins, horses, team, race days). Never imports from components. | Not yet |
-| `src/messages/` | **Every word** in English and Arabic | Not yet |
-| `assets/images/` | The app icon, launch picture, Android icon layers (and photos later) | Yes (icons only) |
-| `.maestro/` | The automatic checks that tap through the app | Not yet |
+| `src/app/` | Screens. One file = one address. `_layout.tsx` is the frame. | Yes |
+| `src/features/<name>/` | Everything for one feature | Yes: `sign-in/` |
+| `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
+| `src/components/shared/` | Larger shared pieces | Not yet |
+| `src/hooks/` | Shared helpers that read the phone's settings | Yes |
+| `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Not yet |
+| `src/constants/` | `tokens.json` (every design value) and `theme.ts` | Yes |
+| `src/i18n/`, `src/messages/` | The words, English and Arabic | Yes |
+| `assets/images/` | App icon, launch picture (photos later) | Yes (icons only) |
+| `.maestro/` | Automatic checks that tap through the app | Yes: sign-in |
 | `docs/` | This guide | Yes |
 
 ## Common updates — what to edit
 
 | To... | Edit |
 |---|---|
-| **Change what the one screen shows** | `src/app/index.tsx`. |
-| **Add a screen** | Add a file in `src/app/` (its file name is its address, so `horses.tsx` becomes `/horses`). Add its words, a test, and a doc here. |
-| **Change the app's name, icon or launch color** | `app.json`, and the pictures in `assets/images/`. See [config-files.md](./config-files.md). |
-| **Add a package** | Always `npx expo install <package>` (never plain `npm install`), so the version matches the app's Expo version. |
+| **Change a colour, gap or text size** | `src/constants/tokens.json` (then [design-system.md](./design-system.md)) |
+| **Change any wording** | `src/messages/en.json` and `ar.json` together |
+| **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here |
+| **Change the app's name, icon or launch colour** | `app.json` and `assets/images/`. See [config-files.md](./config-files.md). |
+| **Add a package** | `npx expo install <package>`, never plain `npm install`. Read [security.md](./security.md) first. |
 
-After any change: run `npx tsc --noEmit`, and update the doc for what you changed.
+## Commands (from `mobile/`)
 
-## How the app actually opens, step by step
-
-1. The phone starts the app and shows the launch picture set in `app.json`.
-2. The outer frame loads (`src/app/_layout.tsx`).
-3. The one screen (`src/app/index.tsx`) is shown: a centered line of text.
-
-## How to run it
-
-From the `mobile/` folder: `npm run start` (then scan the QR code with the Expo Go app, or press `i` for the iPhone simulator, `a` for Android, `w` for the browser).
+| Command | Does |
+|---|---|
+| `npm run start` | Start the app (scan the QR code with Expo Go, or press `i` / `a` / `w`) |
+| `npm run check` | Types, lint rules, formatting, the automatic tests and "is the generated map current". Run before saying "done". |
+| `npm test` | Only the automatic logic tests |
+| `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
+| `npm run docs` | Open the documentation website with diagrams |
+| `npm run docs:generate` | Rebuild the generated screen and layer maps from the code |
+| `npm run format` | Fix formatting and Tailwind class order |
+| `npx expo-doctor` | Check packages and config |

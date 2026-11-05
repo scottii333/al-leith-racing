@@ -1,0 +1,90 @@
+# Architecture (how the app is organised)
+
+**In plain words:** the app is built in layers, like floors of a building. The top floor is what the person sees (screens). The bottom floor talks to the outside world (the backend). A floor may only use the floors **below** it, never above. This keeps the code tidy and means we can change the backend company later without touching a single screen.
+
+**Who should read it:** developers before adding a file or a feature. Managers can read the pictures and the "folder map".
+
+Unfamiliar word? See the [glossary](./glossary.md). Standards behind this page: C4 and arc42 (see [standards.md](./standards.md)).
+
+## The floors (layers)
+
+```
+src/app/               Screens. One file = one page.             (top floor)
+   ↓
+src/features/<name>/   Everything for one feature, in one place
+   ↓
+src/components/ and src/hooks/   Shared building blocks and helpers
+   ↓
+src/lib/               Facts, sign-in, storage, data, settings    (bottom floor)
+   ↓
+Our NestJS API (on AWS) and the Supabase sign-in. Only src/lib talks to them.
+```
+
+| Floor | May use | Must not use |
+|---|---|---|
+| `src/app/` (screens) | everything below | another screen |
+| `src/features/<name>/` | components, hooks, lib, words, design values | `src/app`. By habit (not yet checked by the robot): not another feature's files. Share through `components/` or `lib/` instead. |
+| `src/components/`, `src/hooks/` | lib, words, design values | features, `src/app` |
+| `src/lib/` | other lib files, design values | anything above it |
+
+The code checker (ESLint) **fails the build** when a rule above is broken, so the structure cannot quietly rot.
+
+## Folder map
+
+| Folder | What lives there |
+|---|---|
+| `src/app/` | Screens and the frame around them. No facts, no words, no logic. |
+| `src/features/<name>/` | One feature's own files, kept flat: `sign-in-form.tsx`, `use-sign-in.ts`, `api.ts`, `types.ts`. Subfolders only once a feature passes about 8 files. |
+| `src/components/ui/` | Small blocks used by two or more features (button, text box, card) |
+| `src/components/shared/` | Larger pieces used by two or more features |
+| `src/hooks/` | Shared helpers that read the phone's state (light/dark, language) |
+| `src/lib/` | Facts and their types, sign-in, storage, data access, settings. The only place that knows the backend company. |
+| `src/constants/` | `tokens.json` (every colour, gap and size) and `theme.ts` (gives them to code) |
+| `src/i18n/`, `src/messages/` | Every word, in English and Arabic |
+| `assets/images/<purpose>/` | Photos and artwork |
+| `.maestro/` | Automatic checks that tap through the app |
+| `docs/` | This guide |
+
+**Outside this app, at the repository root:** `backend/` (our NestJS API) and `supabase/` (local database setup and database change files). They are shared by the phone app and the website, and are not created yet.
+
+**Moving rule:** code starts inside the feature that needs it. It moves to `components/` or `hooks/` when a **second** feature needs it, not before.
+
+## When to create a file
+
+Only when it has its own job or two or more places use it. Never "for later". Never an empty folder. This keeps the project small and easy to search.
+
+## The five planned "doors" to the outside
+
+These are the only places we add a thin layer on purpose, so the backend company can change without touching screens:
+
+| Door | Lives in | Screens call |
+|---|---|---|
+| Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to Supabase sign-in, and only for signing in, out and refreshing the pass. |
+| File storage (photos) | `src/lib/storage/` | `getImageUrl()`, `uploadImage()`. Asks our API for safe upload and download links. |
+| Data | `src/lib/data/` | `getHorses()`, `getRaceDays()` (our own names and shapes). Calls our NestJS API. |
+| Live updates | `src/lib/realtime/` | `subscribeToRaceUpdates()` (our own names; read only; connects only while a screen needs it) |
+| Settings | `src/lib/config.ts` | `config.apiUrl`. Reads the environment variables once at start and stops with a clear message if one is missing. |
+
+**Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0002](./decisions/0002-backend-provider.md) and [decision 0012](./decisions/0012-nestjs-api-on-aws.md).
+
+## Every screen handles four situations
+
+Loading, nothing to show, something went wrong, and normal data. A screen that only draws the happy case is not finished. Error messages shown to people are plain words from `src/messages`, never raw technical text.
+
+## Navigation
+
+The file name inside `src/app/` is the page address. Screens that share a frame sit in a folder with their own `_layout.tsx`. A wrong address fails when the code is checked, not when someone taps it.
+
+## State (what the app remembers while open)
+
+Small things use React's built-in state. Data from the server is added together with the data door, and the tool for it is chosen then and written as a new decision. No big global state library until a real need appears.
+
+## Adding a feature (checklist)
+
+1. Create `src/features/<name>/` with only the files needed.
+2. Add the screen file in `src/app/`.
+3. Add the words to `en.json` and `ar.json` together.
+4. Add tests: logic tests (Jest) and a Maestro flow. See [testing.md](./testing.md).
+5. Check it at small phone, tablet, light, dark and Arabic. See [responsive.md](./responsive.md).
+6. Add `docs/<name>.md` with a **Flow** diagram, and a row in `docs/README.md`.
+7. Run `npm run check`.
