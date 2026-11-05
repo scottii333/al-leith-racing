@@ -1,0 +1,21 @@
+{
+  "home": {
+    "title": "Al Leith Racing",
+    "goToSignIn": "تسجيل الدخول"
+  },
+  "signIn": {
+    "title": "تسجيل الدخول",
+    "email": {
+      "label": "البريد الإلكتروني",
+      "placeholder": "name@example.com"
+    },
+    "password": {
+      "label": "كلمة المرور",
+      "show": "إظهار",
+      "hide": "إخفاء",
+      "showLabel": "إظهار كلمة المرور",
+      "hideLabel": "إخفاء كلمة المرور"
+    },
+    "submit": "تسجيل الدخول"
+  }
+}

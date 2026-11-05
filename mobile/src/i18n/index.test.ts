@@ -1,0 +1,19 @@
+import { translate, type MessageKey } from './index';
+
+describe('translate', () => {
+  it('returns English words for English', () => {
+    expect(translate('en', 'signIn.submit')).toBe('Sign in');
+  });
+
+  it('returns Arabic words for Arabic', () => {
+    const arabic = translate('ar', 'signIn.submit');
+    expect(arabic).not.toBe('Sign in');
+    expect(arabic).toMatch(/[؀-ۿ]/);
+  });
+
+  it('shows the key itself when a word does not exist, instead of a blank', () => {
+    // @ts-expect-error The key is wrong on purpose to test the fallback.
+    const missing: MessageKey = 'no.such.word';
+    expect(translate('en', missing)).toBe('no.such.word');
+  });
+});

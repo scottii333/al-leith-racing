@@ -1,0 +1,29 @@
+# Sign-in screen: what the user can see and do (English). No sign-in logic yet.
+#
+# Run (Maestro must be installed, the app open in a simulator):
+#   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml
+# EXPO_URL is the "Metro:" address printed by `npx expo start`. Find the simulator id with
+# `xcrun simctl list devices booted`; without --device, Maestro may pick an Android emulator.
+#
+# appId is Expo Go for now. Change it to the app's bundle ID once it has one.
+appId: host.exp.Exponent
+---
+- openLink: ${EXPO_URL}/--/sign-in
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 90000
+- assertVisible: 'Password'
+- assertVisible: 'Sign in'
+
+# Typing works in both boxes.
+- tapOn: 'Email'
+- inputText: 'name@example.com'
+- tapOn: 'Password'
+- inputText: 'secret'
+
+# Show / hide the password.
+- tapOn: 'Show password'
+- assertVisible: 'Hide password'
+- tapOn: 'Hide password'
+- assertVisible: 'Show password'

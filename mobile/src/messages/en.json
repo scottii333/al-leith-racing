@@ -1,0 +1,21 @@
+{
+  "home": {
+    "title": "Al Leith Racing",
+    "goToSignIn": "Sign in"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": {
+      "label": "Email",
+      "placeholder": "name@example.com"
+    },
+    "password": {
+      "label": "Password",
+      "show": "Show",
+      "hide": "Hide",
+      "showLabel": "Show password",
+      "hideLabel": "Hide password"
+    },
+    "submit": "Sign in"
+  }
+}
