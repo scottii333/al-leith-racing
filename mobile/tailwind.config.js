@@ -1,0 +1,38 @@
+const tokens = require('./src/constants/tokens.json');
+
+// All design values come from tokens.json. Ordinary Tailwind values such as `p-4`
+// are switched off on purpose, so anything not in tokens.json simply does not work.
+const px = (value) => `${value}px`;
+const mapValues = (object, fn) =>
+  Object.fromEntries(Object.entries(object).map(([key, value]) => [key, fn(value, key)]));
+
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ['./src/**/*.{ts,tsx}'],
+  // Light and dark come from the colour variables. This setting also stops the web
+  // build from crashing when Expo asks to reset the colour scheme.
+  darkMode: 'class',
+  presets: [require('nativewind/preset')],
+  theme: {
+    // One breakpoint on purpose: design for phones first, then add `tablet:` classes.
+    screens: { tablet: px(tokens.screens.tablet) },
+    // Colours point to variables that switch between light and dark, so no `dark:`
+    // classes are needed. The variables are set once in src/app/_layout.tsx.
+    colors: {
+      transparent: 'transparent',
+      ...mapValues(tokens.colors.light, (_, key) => `var(--color-${key})`),
+    },
+    spacing: { 0: '0px', ...mapValues(tokens.spacing, px) },
+    borderRadius: mapValues(tokens.radius, px),
+    borderWidth: { DEFAULT: '1px', 0: '0px', 2: '2px' },
+    opacity: { 0: '0', 40: '0.4', 70: '0.7', 100: '1' },
+    fontSize: mapValues(tokens.typography, ({ size, weight, lineHeight }) => [
+      px(size),
+      { lineHeight: px(lineHeight), fontWeight: weight },
+    ]),
+    minHeight: { control: px(tokens.size.control), touch: px(tokens.size.touch) },
+    minWidth: { touch: px(tokens.size.touch) },
+    maxWidth: { form: px(tokens.size.form) },
+    extend: {},
+  },
+};

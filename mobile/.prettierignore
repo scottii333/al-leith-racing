@@ -1,0 +1,8 @@
+node_modules
+.expo
+dist
+package-lock.json
+nativewind-env.d.ts
+expo-env.d.ts
+*.md
+assets
