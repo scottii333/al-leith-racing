@@ -19,7 +19,7 @@ test("has a single stable h1 and the first slide active", async ({ page }) => {
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Al Leith Racing · Thoroughbred Stables",
+    "Al Leith Racing · Libyan-owned Thoroughbred Stables",
   );
   await expect(slide(page, 1)).toHaveAttribute("aria-hidden", "false");
   const hero = page.getByRole("region", { name: "Featured" });
