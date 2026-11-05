@@ -76,7 +76,7 @@ Development never touches live data. See [environments](./environments).
 
 ## Decided product choices (2026-11-05)
 
-- **First-release screens:** Home, Horses, Calendar, News, Team.
+- **First-release screens:** Home, Team, Achievements as tabs; Horses, Calendar and News will be pages opened from Home.
 - **Languages:** English and Arabic (right-to-left).
 - **Fonts:** Fraunces for headings and Geist for body text, as on the website. Not loaded in the app yet.
 - **Sign-in:** email and password first, then optional Face ID or fingerprint. See [decision 0013](./decisions/0013-sign-in-and-biometrics).

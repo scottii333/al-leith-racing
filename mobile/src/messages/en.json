@@ -17,5 +17,13 @@
       "hideLabel": "Hide password"
     },
     "submit": "Sign in"
+  },
+  "tabs": {
+    "home": "Home",
+    "team": "Team",
+    "achievements": "Achievements"
+  },
+  "common": {
+    "comingSoon": "Coming soon"
   }
 }

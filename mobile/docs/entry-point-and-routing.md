@@ -8,11 +8,13 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 
 | File | Address | What it is today |
 |---|---|---|
-| `src/app/index.tsx` | `/` | Home: a placeholder line of text and a "Sign in" link |
+| `src/app/(tabs)/index.tsx` | `/` | Home tab: a top bar with Sign in, then a temporary "Coming soon" |
+| `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | The other two tabs: temporary "Coming soon" pages. See [navigation.md](./navigation.md). |
 | `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |
 | `src/app/_layout.tsx` | — | Not a screen. The frame around all screens. |
+| `src/app/(tabs)/_layout.tsx` | — | Not a screen. The bottom tab bar. Folders in round brackets, such as `(tabs)`, group screens without adding to the address. |
 
-A new screen is a new file. For example, `horses.tsx` becomes `/horses`. A file in square brackets, like `horse/[id].tsx`, is one screen that serves many horses (the part in brackets is the horse's id).
+A new screen is a new file. For example, `team.tsx` becomes `/team`. A file in square brackets, like `horse/[id].tsx`, is one screen that serves many horses (the part in brackets is the horse's id).
 
 Only screens may live in `src/app/`. Everything else lives in other folders so screen files stay short (see [architecture.md](./architecture.md)). Typed routes are on, so a misspelled address fails when the code is checked.
 
@@ -23,8 +25,6 @@ It runs once and wraps every screen. It does three things:
 1. Loads `global.css`, which switches on the styling system.
 2. Tells the navigation (title bar, back button) to use the brand colours (`use-navigation-theme.ts`).
 3. Wraps the screens in a root view that sets the light or dark colour variables, then shows a **stack**: screens open on top of each other and the user can go back.
-
-A bottom tab bar is not built yet. It will be added here when the real screens exist.
 
 ## Connected to
 

@@ -1,0 +1,26 @@
+# The three tabs (Home, Team, Achievements) and Sign in on Home.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/tabs.yaml
+appId: host.exp.Exponent
+---
+- openLink: ${EXPO_URL}/--/
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 90000
+- assertVisible: 'Home'
+- assertVisible: 'Achievements'
+- assertVisible: 'Sign in'
+
+- tapOn: 'Team'
+- assertVisible: 'Coming soon'
+- tapOn: 'Achievements'
+- assertVisible: 'Coming soon'
+
+# Home: Sign in opens the sign-in screen.
+- tapOn: 'Home'
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 10000

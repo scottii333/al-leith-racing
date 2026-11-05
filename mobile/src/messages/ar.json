@@ -17,5 +17,13 @@
       "hideLabel": "إخفاء كلمة المرور"
     },
     "submit": "تسجيل الدخول"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "team": "الفريق",
+    "achievements": "الإنجازات"
+  },
+  "common": {
+    "comingSoon": "قريبًا"
   }
 }

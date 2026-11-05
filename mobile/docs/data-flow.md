@@ -13,7 +13,8 @@ flowchart TD
   layout --> nav["Navigation uses brand colours<br/>use-navigation-theme"]
   layout --> vars["Root view sets light or dark colours<br/>from the phone's setting"]
   layout --> rotate["Phones are locked upright,<br/>tablets stay free to rotate"]
-  vars --> home["Home screen (src/app/index.tsx)"]
+  vars --> tabs["Bottom tab bar (src/app/(tabs)/_layout.tsx)"]
+  tabs --> home["Home tab (src/app/(tabs)/index.tsx)"]
   home --> words["Words picked by the phone's language<br/>Arabic, otherwise English"]
 ```
 

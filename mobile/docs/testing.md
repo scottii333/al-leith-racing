@@ -9,7 +9,7 @@
 | Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, stale diagrams | `npm run check` (includes the next row) | Built |
 | Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 22 tests |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
-| Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml` | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. |
+| Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml` | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. |
 | Look on devices | Layout on small phone and tablet, light/dark, Arabic | Simulators and emulators. See [responsive.md](./responsive.md). | Manual |
 
 ## What the logic tests check today

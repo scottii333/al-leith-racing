@@ -17,6 +17,7 @@
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Accepted |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
+| [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted |
 
 ## Template for a new decision
 

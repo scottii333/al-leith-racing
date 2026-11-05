@@ -43,6 +43,7 @@ Two kinds of diagrams, both kept current by rule:
 | I'm looking for... | Short answer | Read more |
 |---|---|---|
 | What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
+| The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
@@ -56,7 +57,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | Folder | What lives there | Exists now? |
 |---|---|---|
 | `src/app/` | Screens. One file = one address. `_layout.tsx` is the frame. | Yes |
-| `src/features/<name>/` | Everything for one feature | Yes: `sign-in/` |
+| `src/features/<name>/` | Everything for one feature | Yes: `sign-in/`, `home/` |
 | `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
 | `src/components/shared/` | Larger shared pieces | Not yet |
 | `src/hooks/` | Shared helpers that read the phone's settings | Yes |

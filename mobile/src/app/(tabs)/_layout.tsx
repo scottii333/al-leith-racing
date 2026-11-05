@@ -1,0 +1,31 @@
+import { NativeTabs } from 'expo-router/native-tabs';
+
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+
+/**
+ * The bar at the bottom. The phone draws it, so on iPhone it is the real Liquid Glass
+ * and on Android it is the Material bar. See docs/navigation.md.
+ */
+export default function TabsLayout() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  return (
+    <NativeTabs tintColor={theme.primary} minimizeBehavior="never" labelVisibilityMode="labeled">
+      {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
+      <NativeTabs.Trigger name="index" disableAutomaticContentInsets>
+        <NativeTabs.Trigger.Icon sf="house" md="home" />
+        <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="team">
+        <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
+        <NativeTabs.Trigger.Label>{t('tabs.team')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="achievements">
+        <NativeTabs.Trigger.Icon sf="trophy" md="emoji_events" />
+        <NativeTabs.Trigger.Label>{t('tabs.achievements')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
