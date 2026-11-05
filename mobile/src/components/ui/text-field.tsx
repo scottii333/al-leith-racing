@@ -51,7 +51,7 @@ export function TextField({
       <Text className="text-label text-foreground">{label}</Text>
 
       <View
-        className={`min-h-control flex-row items-center border px-md ${edgeClass}`}
+        className={`min-h-control flex-row items-center rounded-full border px-lg ${edgeClass}`}
         // A thin outline shows while typing, without moving anything on the screen.
         style={{ boxShadow: focused ? `0 0 0 1px ${ringColor}` : undefined }}
       >

@@ -36,6 +36,7 @@ describe('colours', () => {
       ['primary', 'background'],
       ['error', 'background'],
       ['on-primary', 'primary'],
+      ['hero-button-text', 'hero-button'],
     ])('%s text on %s is at least 4.5 to 1 (WCAG AA)', (text, behind) => {
       expect(contrast(get(text), get(behind))).toBeGreaterThanOrEqual(4.5);
     });

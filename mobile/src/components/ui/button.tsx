@@ -30,7 +30,7 @@ export function Button({
       accessibilityState={{ disabled: blocked, busy: loading }}
       disabled={blocked}
       onPress={onPress}
-      className={`min-h-control items-center justify-center border border-primary px-md active:opacity-70 ${
+      className={`min-h-control items-center justify-center rounded-full border border-primary px-lg active:opacity-70 ${
         isPrimary ? 'bg-primary' : 'bg-transparent'
       } ${disabled ? 'opacity-40' : 'opacity-100'}`}
     >

@@ -40,7 +40,7 @@ A fixed ladder: `xs` 4, `sm` 8, `md` 16, `lg` 24, `xl` 32, `xxl` 48. Used as `p-
 
 ## Corners
 
-Square by default, like the website. `rounded-sm` 4, `rounded-md` 8, `rounded-full` exist for later.
+Buttons, boxes and pills are fully rounded (`rounded-full`). `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
@@ -48,7 +48,7 @@ Square by default, like the website. `rounded-sm` 4, `rounded-md` 8, `rounded-fu
 
 ## Screen width
 
-One breakpoint only: `tablet` (768 points). Write the phone layout first, then add `tablet:` classes only where a tablet needs a different layout. See [responsive.md](./responsive.md).
+Shapes: buttons, boxes and pills have fully rounded ends (`rounded-full`). One breakpoint only: `tablet` (744 points, the width of the smallest iPad held upright). Write the phone layout first, then add `tablet:` classes only where a tablet needs a different layout. See [responsive.md](./responsive.md).
 
 ## Text styles
 

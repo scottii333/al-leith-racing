@@ -28,6 +28,7 @@ flowchart TD
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
+  ncomponents_ui["components/ui"] --> nconstants["constants"]
   ncomponents_ui["components/ui"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ncomponents_ui["components/ui"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]

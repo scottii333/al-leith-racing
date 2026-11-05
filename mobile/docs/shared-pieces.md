@@ -13,7 +13,22 @@ A full-width-capable button.
 | `loading` | Shows a spinner instead of words and ignores taps. Screen readers still hear the title and "busy". |
 | `disabled` | Faded and ignores taps |
 
-Pressing it dims it slightly, so a tap always gives feedback. Square corners, to match the website.
+Pressing it dims it slightly, so a tap always gives feedback. It has fully rounded ends (a pill), like the other buttons of the app.
+
+## GlassPill — `src/components/ui/glass-pill.tsx`
+
+A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Explore button) and on the top of Home (Back and Sign in).
+
+| Option | What it does |
+|---|---|
+| `label` | What a screen reader says. Always needed, because some pills show only an icon. |
+| `title` | The words on the pill. Leave out for an icon-only pill such as Back. |
+| `icon` | An icon with one name for iPhone (Apple's) and one for Android (Google's). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
+| `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
+| `large` | Taller and as wide as the screen, for the one main action of a screen. |
+| `onPress` | What happens on tap |
+
+On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## TextField — `src/components/ui/text-field.tsx`
 
@@ -27,7 +42,11 @@ A label, a box to type in, and a message line under it.
 | `ref` | Lets the screen move the cursor into this box (used for "next"). |
 | anything a normal text box accepts | Keyboard type, autofill hints, "next/go" key, etc. (not `style` or `className`) |
 
-The box edge is a steady blue-grey, a darker navy when the user is typing in it, and red on error.
+The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy when the user is typing in it, and red on error.
+
+## Logo — `src/components/ui/logo.tsx`
+
+The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).
 
 ## Helpers — `src/hooks/`
 
