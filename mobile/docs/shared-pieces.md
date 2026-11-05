@@ -28,7 +28,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
-On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
+An icon-only pill is a circle. On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## TextField — `src/components/ui/text-field.tsx`
 

@@ -16,6 +16,14 @@ describe('safePadding', () => {
     expect(safePadding(insets, { side: 24 })).toMatchObject({ paddingLeft: 47, paddingRight: 47 });
   });
 
+  it('adds nothing to an edge that was not asked for', () => {
+    const insets = { top: 59, bottom: 34, left: 0, right: 0 };
+    expect(safePadding(insets, { top: 8, side: 24 })).toMatchObject({
+      paddingTop: 67,
+      paddingBottom: 0,
+    });
+  });
+
   it('works on a phone with no notch at all', () => {
     const insets = { top: 0, bottom: 0, left: 0, right: 0 };
     expect(safePadding(insets, { top: 8, side: 24 })).toEqual({

@@ -26,8 +26,17 @@ function find(catalog: unknown, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
-export function translate(language: Language, key: MessageKey): string {
-  return find(catalogs[language], key) ?? find(catalogs.en, key) ?? key;
+/** Fills in names such as {horse} inside a sentence. A name that is not given stays as it is. */
+function fill(text: string, values: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole);
+}
+
+export function translate(
+  language: Language,
+  key: MessageKey,
+  values: Record<string, string> = {},
+): string {
+  return fill(find(catalogs[language], key) ?? find(catalogs.en, key) ?? key, values);
 }
 
 /**
@@ -38,6 +47,6 @@ export function useTranslation() {
   const language: Language = useLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en';
   return {
     language,
-    t: (key: MessageKey) => translate(language, key),
+    t: (key: MessageKey, values?: Record<string, string>) => translate(language, key, values),
   };
 }

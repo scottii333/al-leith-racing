@@ -60,7 +60,7 @@ export function GlassPill({
 
   const content = (
     <View
-      className={`${large ? 'min-h-control px-lg' : 'min-h-touch px-md'} min-w-touch flex-row items-center justify-center gap-sm`}
+      className={`${large ? 'min-h-control px-lg' : title ? 'min-h-touch px-md' : 'min-h-touch'} min-w-touch flex-row items-center justify-center gap-sm`}
     >
       {title ? <Text className={`text-button ${look.textClass}`}>{title}</Text> : null}
       {icon ? <SymbolView name={icon} size={20} weight="semibold" tintColor={look.color} /> : null}

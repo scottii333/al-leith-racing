@@ -2,7 +2,28 @@
   "home": {
     "title": "Al Leith Racing",
     "back": "Back",
-    "goToSignIn": "Sign in"
+    "goToSignIn": "Sign in",
+    "notifications": "Notifications",
+    "news": {
+      "heading": "Latest news",
+      "category": "Race report",
+      "headline": "{horse} wins at {venue}"
+    },
+    "about": {
+      "eyebrow": "About Al Leith Racing",
+      "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
+      "tagline": "A global presence, with horse racing across the world and countless victories in different countries!",
+      "imageAlt": "The jockey in blue silks and the winning team hold up trophy plates at the presentation at Abu Dhabi"
+    },
+    "wins": {
+      "seeAll": "See all"
+    },
+    "stats": {
+      "horses": "Horses",
+      "stables": "Stables",
+      "countries": "Countries",
+      "wins": "Wins since July 2025"
+    }
   },
   "signIn": {
     "email": {
@@ -25,7 +46,8 @@
   "tabs": {
     "home": "Home",
     "team": "Team",
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "search": "Search"
   },
   "common": {
     "comingSoon": "Coming soon"
@@ -54,5 +76,49 @@
         "alt": "The Al Leith Racing team and a young crowd lifting silver plates at a night trophy presentation in Abu Dhabi"
       }
     }
+  },
+  "wins": {
+    "spareo": {
+      "category": "Group 3 · France",
+      "race": "Prix Mushrae",
+      "venue": "Toulouse",
+      "alt": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
+      "newsAlt": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse"
+    },
+    "yechance": {
+      "category": "Group 1 · France",
+      "race": "Prix de l'Abbaye de Longchamp",
+      "venue": "ParisLongchamp",
+      "alt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner"
+    },
+    "laithStrasbourg": {
+      "category": "Conditions race · France",
+      "race": "Prix Alsace Lait (Prix du Rhin)",
+      "venue": "Strasbourg",
+      "alt": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg"
+    },
+    "buraak": {
+      "category": "Group 3 · Morocco",
+      "race": "UAE President Cup",
+      "venue": "Casablanca-Anfa",
+      "alt": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board"
+    },
+    "yechanceNewbury": {
+      "category": "Group 3 · UK",
+      "race": "Dubai International Airport World Trophy",
+      "venue": "Newbury",
+      "alt": "Miss Yechance and jockey Jack Nicholls return to the winner's enclosure as the team celebrates"
+    },
+    "thunder": {
+      "category": "Maiden Cup · UAE",
+      "race": "ESS Maiden Cup",
+      "venue": "Jebel Ali",
+      "alt": "Al Leith Thunder and jockey Richard Mullen, in blue, galloping on the dirt track at Jebel Ali"
+    }
+  },
+  "search": {
+    "hint": "Search wins by horse, race or place.",
+    "noResultsTitle": "No Search Results",
+    "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term."
   }
 }

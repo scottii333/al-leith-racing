@@ -16,4 +16,16 @@ describe('translate', () => {
     const missing: MessageKey = 'no.such.word';
     expect(translate('en', missing)).toBe('no.such.word');
   });
+
+  it('fills in names inside a sentence', () => {
+    expect(translate('en', 'home.news.headline', { horse: 'Spareo', venue: 'Toulouse' })).toBe(
+      'Spareo wins at Toulouse',
+    );
+  });
+
+  it('leaves a name that was not given as it is', () => {
+    expect(translate('en', 'home.news.headline', { horse: 'Spareo' })).toBe(
+      'Spareo wins at {venue}',
+    );
+  });
 });
