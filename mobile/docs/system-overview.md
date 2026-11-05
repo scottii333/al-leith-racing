@@ -67,7 +67,8 @@ Development never touches live data. See [environments](./environments).
 | Phone and tablet layouts, light and dark, tablet rotation | Built (rotation lock only logic-tested) |
 | Boundary layer `src/lib` (auth, storage, data, realtime, config) | Planned |
 | NestJS API (`backend/`) | Planned (approved) |
-| Supabase: database, sign-in, storage, realtime (`supabase/`) | Planned (approved). CLI and Docker installed. |
+| Supabase on this computer: database, sign-in, storage, realtime (`supabase/`) | **Running locally** (2026-11-05), no tables yet |
+| Supabase online (preview and live projects) | Planned |
 | Biometric unlock (Face ID or fingerprint) | Planned (approved) |
 | Push notifications | Planned |
 | Environments, AWS hosting, EAS build profiles | Planned |

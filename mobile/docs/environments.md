@@ -18,14 +18,33 @@ Docker runs small, sealed "boxes" on this computer. The Supabase command-line to
 
 ## Setting up development on a Mac (once)
 
-Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 29.5.3). For another computer:
+Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 29.5.3, Supabase images downloaded). For another computer:
 
 1. Install and open **Docker Desktop**, and wait until it says it is running. (Or a free alternative such as Colima or OrbStack.)
 2. `brew install supabase/tap/supabase`: the Supabase command-line tool.
 3. `brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro`: the screen-testing tool. It also installs Java.
-4. From the folder that holds `supabase/`: `supabase start` (first time downloads several GB).
+4. From the repository root: `supabase start` (the first time downloads several GB and takes a few minutes). If it says a port is already in use, another project is using it: change the ports in `supabase/config.toml`.
 
-The `supabase/` and `backend/` folders will live at the **repository root** (decided 2026-11-05) and are not created yet. The NestJS API runs on this computer with `npm run start:dev`. It does not need Docker itself, only the Supabase copy does.
+The `supabase/` and `backend/` folders live at the **repository root** (decided 2026-11-05). `supabase/` exists and is running (see below). `backend/` is not created yet. When it exists, the NestJS API runs on this computer with `npm run start:dev` and does not need Docker itself; only the Supabase copy does.
+
+## The local Supabase on this computer (running since 2026-11-05)
+
+**State:** created with `supabase init` at the repository root and started with `supabase start`. All 12 services reported healthy, including the database (Postgres 17), sign-in, storage and realtime. **It has no tables yet.** No migration, seed file or data exists.
+
+| What | Address on this computer |
+|---|---|
+| API (everything below goes through it) | `http://127.0.0.1:57321` |
+| Database | port `57322` |
+| Dashboard (Studio) | `http://127.0.0.1:57323` |
+| Test email inbox (Mailpit): sign-up emails land here, nothing is really sent | `http://127.0.0.1:57324` |
+
+**Why the port numbers are unusual:** other Supabase projects on this computer already use the usual `543xx`, `553xx` and `563xx` ranges, so ours uses `573xx`. The first start failed because of that clash; the ports were changed in `supabase/config.toml`. Those other projects were not touched.
+
+**Everyday commands** (run from the repository root): `supabase status` (addresses and keys), `supabase stop` (frees memory), `supabase start` (starts it again; fast now that the images are downloaded).
+
+**Keys:** `supabase status` prints keys for this local copy only. They are the standard throw-away keys every local Supabase uses and are worthless outside this computer. They are still never written into the repository or the app. The live project will have different keys.
+
+**Check before the first table:** the default setting lets new tables be reached through Supabase's own data door unless told otherwise. Our design keeps the apps out of the database (decision 0012), so we should switch new tables to closed-by-default (`auto_expose_new_tables = false` in `supabase/config.toml`) and turn on row-level security for every table. This is waiting for the owner's go-ahead.
 
 ## Rules
 
