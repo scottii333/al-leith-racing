@@ -46,6 +46,7 @@ Two kinds of diagrams, both kept current by rule:
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
+| The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
 | The words in English and Arabic | `src/messages/` | [translations.md](./translations.md) |

@@ -29,7 +29,7 @@ The `supabase/` and `backend/` folders live at the **repository root** (decided 
 
 ## The local Supabase on this computer (running since 2026-11-05)
 
-**State:** created with `supabase init` at the repository root and started with `supabase start`. All 12 services reported healthy, including the database (Postgres 17), sign-in, storage and realtime. **It has no tables yet.** No migration, seed file or data exists.
+**State:** created with `supabase init` at the repository root and started with `supabase start`. All 12 services reported healthy, including the database (Postgres 17), sign-in, storage and realtime. **It has one table so far:** `profiles` (who a person is and their role), made by the first migration, plus one practice admin account from `supabase/seed.sql`. See [local-accounts.md](./local-accounts.md).
 
 | What | Address on this computer |
 |---|---|
