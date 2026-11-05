@@ -1,0 +1,31 @@
+# Weekly pull requests that update tools which Expo does not manage itself.
+# Packages that must match the Expo release (expo, react, react-native and friends)
+# are left out on purpose: they are updated together with `npx expo install --fix`.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    groups:
+      tooling:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "expo"
+      - dependency-name: "expo-*"
+      - dependency-name: "@expo/*"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-native"
+      - dependency-name: "react-native-*"
+      - dependency-name: "@types/react"
+      - dependency-name: "jest-expo"
+      - dependency-name: "eslint-config-expo"
+
+  - package-ecosystem: npm
+    directory: /mobile/docs
+    schedule:
+      interval: weekly
+    groups:
+      docs-site:
+        patterns: ["*"]
