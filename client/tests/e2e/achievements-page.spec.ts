@@ -79,7 +79,17 @@ test("the roadmap lists all 15 wins, newest first, each with a real date", async
 test("the first win and its photo are shown straight away, the rest wait for the knight", async ({
   page,
 }) => {
-  await roadmap(page).scrollIntoViewIfNeeded();
+  // Bring the roadmap's top into view, but stop before the knight starts moving
+  // (it starts when the roadmap's top reaches the middle of the screen).
+  // Scrolling the whole roadmap into view lands mid-way, where the knight
+  // rightly reveals cards, which made this check a race against the animation.
+  await roadmap(page).evaluate((section) => {
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: top - window.innerHeight * 0.75,
+      behavior: "instant",
+    });
+  });
   const cards = roadmap(page).getByRole("listitem");
   await expect(cards.first()).not.toHaveAttribute("data-reveal", "hidden");
   await expect(
@@ -87,6 +97,8 @@ test("the first win and its photo are shown straight away, the rest wait for the
       .first()
       .getByRole("img", { name: /Spareo and jockey Guillaume Guedj-Gay/ }),
   ).toBeVisible();
+  // The second card still waits, even after the knight's easing would have finished.
+  await page.waitForTimeout(1000);
   await expect(cards.nth(1)).toHaveAttribute("data-reveal", "hidden");
 });
 
