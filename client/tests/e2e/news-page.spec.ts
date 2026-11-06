@@ -17,40 +17,40 @@ test("has one h1 and a facts-only lead", async ({ page }) => {
 test("a marquee scrolls every report's headline", async ({ page }) => {
   const marquee = page.getByRole("region", { name: "Latest race reports" });
   await expect(
-    marquee.getByText("Spareo wins at Toulouse").first(),
+    marquee.getByText("Karama Al Leith wins at Marseille").first(),
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(15);
+  ).toHaveCount(16);
 });
 
 test("leads with the newest report and its photo", async ({ page }) => {
-  const lead = page.locator("#report-spareo");
+  const lead = page.locator("#report-karama");
   await expect(lead.getByRole("heading", { level: 2 })).toHaveText(
-    "Spareo wins at Toulouse",
+    "Karama Al Leith wins at Marseille",
   );
   await expect(lead.getByText("Latest report")).toBeVisible();
-  await expect(lead.locator("time")).toHaveAttribute("datetime", "2026-11-01");
-  // The News uses the trophy-presentation photo, not the race photo on the win card.
+  await expect(lead.locator("time")).toHaveAttribute("datetime", "2026-11-05");
+  // The News uses the parade photo, not the race photo on the win card.
   const photo = lead.getByRole("img", {
-    name: /hold up trophies .* Prix Mushrae board at Toulouse/,
+    name: /Karama Al Leith, number 5, .* led by a groom/,
   });
   await expect(photo).toBeVisible();
   expect(await photo.getAttribute("src")).toContain(
-    "spareo-prix-mushrae-presentation",
+    "karama-al-leith-marseille-parade",
   );
 });
 
-test("indexes the other 14 reports, newest first, one per confirmed win", async ({
+test("indexes the other 15 reports, newest first, one per confirmed win", async ({
   page,
 }) => {
   const index = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "All race reports" }),
   });
   const reports = index.getByRole("article");
-  await expect(reports).toHaveCount(14);
+  await expect(reports).toHaveCount(15);
   await expect(reports.first().getByRole("heading", { level: 3 })).toHaveText(
-    "Miss Yechance wins at ParisLongchamp",
+    "Spareo wins at Toulouse",
   );
   await expect(reports.last().getByRole("heading", { level: 3 })).toHaveText(
     "Miss Yechance wins at Catterick",
@@ -62,14 +62,14 @@ test("indexes the other 14 reports, newest first, one per confirmed win", async 
 });
 
 test("the pinned photo follows the report being read", async ({ page }) => {
-  const counter = page.getByText(/^\d{2} \/ 15$/);
-  await expect(counter).toHaveText("02 / 15");
+  const counter = page.getByText(/^\d{2} \/ 16$/);
+  await expect(counter).toHaveText("02 / 16");
   await page.evaluate(() =>
     document
       .getElementById("report-vercors")!
       .scrollIntoView({ block: "center" }),
   );
-  await expect(counter).toHaveText("08 / 15");
+  await expect(counter).toHaveText("09 / 16");
 });
 
 const indexReports = (page: Page) =>
@@ -109,12 +109,12 @@ test("pointing at another report changes nothing", async ({ page }) => {
   const vercors = page.locator("#report-vercors");
   await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect(vercors).toHaveAttribute("aria-current", "true");
-  const next = indexReports(page).nth(7);
+  const next = indexReports(page).nth(8);
   await next.hover();
   await page.waitForTimeout(400);
   await expect(vercors).toHaveAttribute("aria-current", "true");
   await expect(next).not.toHaveAttribute("aria-current");
-  await expect(page.getByText(/^\d{2} \/ 15$/)).toHaveText("08 / 15");
+  await expect(page.getByText(/^\d{2} \/ 16$/)).toHaveText("09 / 16");
 });
 
 test("clicking a report glides it to the middle of the screen and highlights it", async ({
@@ -122,7 +122,7 @@ test("clicking a report glides it to the middle of the screen and highlights it"
 }) => {
   const vercors = page.locator("#report-vercors");
   await vercors.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  const next = indexReports(page).nth(7);
+  const next = indexReports(page).nth(8);
   await expect(next.locator("..").locator("..")).toHaveCSS("cursor", "pointer");
   const before = await page.evaluate(() => scrollY);
   await next.getByRole("heading", { level: 3 }).click();
@@ -137,7 +137,7 @@ test("clicking a report glides it to the middle of the screen and highlights it"
     )
     .toBeLessThan(4);
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
-  await expect(page.getByText(/^\d{2} \/ 15$/)).toHaveText("09 / 15");
+  await expect(page.getByText(/^\d{2} \/ 16$/)).toHaveText("10 / 16");
 });
 
 test("on the dark page the headline is old-money white over soft red", async ({
@@ -176,14 +176,14 @@ test("describes every report to search engines", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const reports = graph[0].mainEntity.itemListElement;
-  expect(reports).toHaveLength(15);
+  expect(reports).toHaveLength(16);
   // Each report is a news article with a date, a picture and an author, so
   // search engines and AI answers can cite it properly.
   const first = reports[0].item;
   expect(first["@type"]).toBe("NewsArticle");
-  expect(first.datePublished).toBe("2026-11-01");
+  expect(first.datePublished).toBe("2026-11-05");
   expect(first.image).toMatch(/^https?:\/\/.+\/_next\/static\/media\//);
-  expect(first.about.startDate).toBe("2026-11-01");
+  expect(first.about.startDate).toBe("2026-11-05");
   // The organization it points at is described in the same graph.
   const organization = graph.find(
     (node: { "@type": string }) => node["@type"] === "SportsOrganization",
@@ -198,7 +198,9 @@ test("works in Arabic, right to left", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "الأخبار" }),
   ).toBeVisible();
-  await expect(page.locator("#report-spareo h2")).toContainText("فوز Spareo");
+  await expect(page.locator("#report-karama h2")).toContainText(
+    "فوز Karama Al Leith",
+  );
 });
 
 test.describe("with reduced motion", () => {

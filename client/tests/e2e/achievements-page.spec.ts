@@ -52,7 +52,7 @@ test("a marquee scrolls the name of every race won, each once", async ({
   const marquee = page.getByRole("region", { name: "Races won" });
   // The first copy of the list is read out; the repeats are hidden.
   const names = marquee.locator("ul").first().locator("li:not([aria-hidden])");
-  await expect(names).toHaveCount(15);
+  await expect(names).toHaveCount(16);
   await expect(
     marquee.getByText("Prix de l'Abbaye de Longchamp").first(),
   ).toBeVisible();
@@ -61,12 +61,12 @@ test("a marquee scrolls the name of every race won, each once", async ({
   ).toBeAttached();
 });
 
-test("the roadmap lists all 15 wins, newest first, each with a real date", async ({
+test("the roadmap lists all 16 wins, newest first, each with a real date", async ({
   page,
 }) => {
   const cards = roadmap(page).getByRole("listitem");
-  await expect(cards).toHaveCount(15);
-  await expect(cards.first()).toContainText("Prix Mushrae · Toulouse");
+  await expect(cards).toHaveCount(16);
+  await expect(cards.first()).toContainText("Prix du Clos Guiot · Marseille");
   await expect(cards.last()).toContainText(
     "EBF Restricted Novice Stakes · Catterick",
   );
@@ -95,7 +95,7 @@ test("the first win and its photo are shown straight away, the rest wait for the
   await expect(
     cards
       .first()
-      .getByRole("img", { name: /Spareo and jockey Guillaume Guedj-Gay/ }),
+      .getByRole("img", { name: /Karama Al Leith and jockey Antonio Orani/ }),
   ).toBeVisible();
   // The second card still waits, even after the knight's easing would have finished.
   await page.waitForTimeout(1000);
@@ -106,7 +106,7 @@ test("each win has its own photo, and the cards alternate sides", async ({
   page,
 }) => {
   const cards = roadmap(page).getByRole("listitem");
-  await expect(cards.locator("img")).toHaveCount(15);
+  await expect(cards.locator("img")).toHaveCount(16);
   const lefts = await cards.evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().left)),
   );
@@ -130,7 +130,7 @@ test("the knight crosses to the next card, which then appears, and the path turn
     "[data-achievements-marker]",
   );
   const startX = await markerX();
-  const second = roadmap(page).getByRole("listitem").nth(1);
+  const second = roadmap(page).getByRole("listitem").nth(2);
   await second.evaluate((el) =>
     window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300),
   );
@@ -187,10 +187,10 @@ test("describes every win to search engines as a race", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const races = graph[0].mainEntity.itemListElement;
-  expect(races).toHaveLength(15);
+  expect(races).toHaveLength(16);
   expect(races[0].item["@type"]).toBe("SportsEvent");
-  expect(races[0].item.startDate).toBe("2026-11-01");
-  expect(races[0].item.endDate).toBe("2026-11-01");
+  expect(races[0].item.startDate).toBe("2026-11-05");
+  expect(races[0].item.endDate).toBe("2026-11-05");
   expect(races[0].item.eventStatus).toBe("https://schema.org/EventScheduled");
   expect(races[0].item.image).toContain("http");
   expect(races[0].item.performer.name).toBeTruthy();
@@ -213,7 +213,7 @@ test("works in Arabic, right to left", async ({ page }) => {
         }),
       })
       .getByRole("listitem"),
-  ).toHaveCount(15);
+  ).toHaveCount(16);
 });
 
 test.describe("with reduced motion", () => {
@@ -350,16 +350,16 @@ test.describe("short race facts beside the path", () => {
   test("each win has three facts, shown once the knight has passed its dot", async ({
     page,
   }) => {
-    await expect(roadmap(page).locator("[data-trail-facts]")).toHaveCount(15);
+    await expect(roadmap(page).locator("[data-trail-facts]")).toHaveCount(16);
     // Before the knight sets off, not even the first win's facts are showing.
     await expect(
       roadmap(page).locator('[data-trail-facts="shown"]'),
     ).toHaveCount(0);
-    // The second win (the Prix de l'Abbaye) is still ahead of the knight.
-    await expect(facts(page, 1)).toHaveAttribute("data-trail-facts", "hidden");
-    await expect(facts(page, 1).locator("dl")).not.toBeInViewport();
+    // The third win (the Prix de l'Abbaye) is still ahead of the knight.
+    await expect(facts(page, 2)).toHaveAttribute("data-trail-facts", "hidden");
+    await expect(facts(page, 2).locator("dl")).not.toBeInViewport();
 
-    const second = roadmap(page).getByRole("listitem").nth(1);
+    const second = roadmap(page).getByRole("listitem").nth(2);
     // Past the middle of the card, where its dot sits.
     await second.evaluate((el) => {
       const box = el.getBoundingClientRect();
@@ -368,20 +368,20 @@ test.describe("short race facts beside the path", () => {
         box.top + box.height / 2 + scrollY - innerHeight * 0.2,
       );
     });
-    await expect(facts(page, 1)).toHaveAttribute("data-trail-facts", "shown");
-    const rows = facts(page, 1).locator("dl > div");
+    await expect(facts(page, 2)).toHaveAttribute("data-trail-facts", "shown");
+    const rows = facts(page, 2).locator("dl > div");
     await expect(rows).toHaveCount(3);
     await expect(rows.nth(0)).toHaveText(/Distance\s*1,000m/);
     await expect(rows.nth(1)).toHaveText(/Margin\s*A nose/);
     await expect(rows.nth(2)).toHaveText(/Time\s*55\.08 seconds/);
     await expect(facts(page, 0)).toHaveAttribute("data-trail-facts", "shown");
     // A racecard: the horse, its number, and a sign in front of each fact.
-    await expect(facts(page, 1)).toContainText("Miss Yechance");
-    await expect(facts(page, 1)).toContainText("02");
+    await expect(facts(page, 2)).toContainText("Miss Yechance");
+    await expect(facts(page, 2)).toContainText("03");
     await expect(rows.locator("svg")).toHaveCount(3);
     await expect
       .poll(() =>
-        facts(page, 1)
+        facts(page, 2)
           .locator("dl")
           .evaluate((el) => {
             let node: Element | null = el;
@@ -440,8 +440,8 @@ test.describe("short race facts beside the path", () => {
   }) => {
     await page.goto("/ar/achievements");
     const rows = page.locator("[data-trail-facts]").first().locator("dl > div");
-    await expect(rows.nth(0)).toHaveText(/المسافة\s*1600 متر/);
-    await expect(rows.nth(1)).toHaveText(/الفارق\s*ثلاثة أرباع الطول/);
+    await expect(rows.nth(0)).toHaveText(/المسافة\s*1500 متر/);
+    await expect(rows.nth(1)).toHaveText(/الفارق\s*رقبة/);
   });
 
   test.describe("with reduced motion", () => {
@@ -538,4 +538,30 @@ test("Spareo's Toulouse win shows the owner's own photo of the race", async ({
   });
   await expect(photo).toBeAttached();
   expect(await photo.getAttribute("src")).toContain("spareo-toulouse");
+});
+
+test("Karama Al Leith's Prix du Clos Guiot win is listed as a maiden race with its official result", async ({
+  page,
+}) => {
+  const card = page.locator("#win-karama");
+  await expect(card).toContainText("Prix du Clos Guiot · Marseille");
+  await expect(card).toContainText("Maiden race · France");
+  await expect(card).toContainText(
+    "Won by a neck in 1:30.5 over 1,500m on the all-weather track",
+  );
+  await expect(card).toContainText("Jérôme Reynier");
+  await expect(card).toContainText("Antonio Orani");
+  await expect(card.locator("time")).toHaveAttribute("datetime", "2026-11-05");
+});
+
+test("Karama Al Leith's Marseille win shows the owner's own photo of the race", async ({
+  page,
+}) => {
+  const photo = page.locator("#win-karama").getByRole("img", {
+    name: /^Karama Al Leith and jockey Antonio Orani, in blue/,
+  });
+  await expect(photo).toBeAttached();
+  expect(await photo.getAttribute("src")).toContain(
+    "karama-al-leith-marseille",
+  );
 });

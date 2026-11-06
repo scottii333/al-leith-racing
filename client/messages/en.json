@@ -241,6 +241,17 @@
           "margin": "¾ of a length",
           "time": "1:43.80"
         }
+      },
+      "karama": {
+        "category": "Maiden race · France",
+        "race": "Prix du Clos Guiot",
+        "venue": "Marseille",
+        "detail": "Won by a neck in 1:30.5 over 1,500m on the all-weather track (standard), in a maiden for 3-year-olds, her first win at her tenth start, trained by Jérôme Reynier and ridden by Antonio Orani.",
+        "facts": {
+          "distance": "1,500m",
+          "margin": "A neck",
+          "time": "1:30.5"
+        }
       }
     },
     "photos": {
@@ -259,7 +270,9 @@
       "buraakAnfa": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board",
       "laithStrasbourg": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
       "spareoToulouse": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
-      "spareoPresentation": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse"
+      "spareoPresentation": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse",
+      "karamaMarseille": "Karama Al Leith and jockey Antonio Orani, in blue, holding off a rival in orange on the all-weather track at Marseille under the lights",
+      "karamaParade": "Karama Al Leith, number 5, with jockey Antonio Orani in blue silks, led by a groom on the sand at Marseille"
     },
     "factLabels": {
       "distance": "Distance",

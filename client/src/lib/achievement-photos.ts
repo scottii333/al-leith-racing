@@ -15,6 +15,8 @@ import buraakAnfa from "../../public/images/wins/buraak-casablanca-anfa.jpg";
 import laithStrasbourg from "../../public/images/wins/laith-strasbourg.jpeg";
 import spareoToulouse from "../../public/images/wins/spareo-toulouse.jpg";
 import spareoPresentation from "../../public/images/wins/spareo-prix-mushrae-presentation.jpg";
+import karamaMarseille from "../../public/images/wins/karama-al-leith-marseille.jpg";
+import karamaParade from "../../public/images/wins/karama-al-leith-marseille-parade.jpg";
 import type { AchievementPhoto } from "./achievements";
 
 /** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
@@ -35,6 +37,8 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   laithStrasbourg,
   spareoToulouse,
   spareoPresentation,
+  karamaMarseille,
+  karamaParade,
 };
 
 /**
