@@ -32,7 +32,7 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Label>{t('tabs.achievements')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         {/* On iPhone with iOS 26 the search tab is drawn as its own round button beside the bar. */}
-        <NativeTabs.Trigger name="(search)" role="search">
+        <NativeTabs.Trigger name="search" role="search">
           <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
           <NativeTabs.Trigger.Label>{t('tabs.search')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

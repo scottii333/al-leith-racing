@@ -9,7 +9,7 @@
 | Home | `/home` | `src/app/(tabs)/home.tsx` | Header, then Latest news, About and Achievements. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | Temporary "Coming soon" |
 | Achievements | `/achievements` | `src/app/(tabs)/achievements.tsx` | Temporary "Coming soon" |
-| Search | `/search` | `src/app/(tabs)/(search)/index.tsx` | The system's search bar, with matching wins below. See below. |
+| Search | `/search` | `src/app/(tabs)/search/search.tsx` | The system's search bar, with matching wins below. See below. |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
 
@@ -23,7 +23,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 
 - **iPhone (iOS 26 or newer):** the system draws a floating Liquid Glass bar. It stays full size while scrolling. (The system's folding option shrinks the bar to a single icon, which we do not want. A gentle shrink that keeps every icon is only possible with a bar we draw ourselves, and then the glass would no longer be the real one. The owner chose the real glass on 2026-11-05.)
 - **Older iPhones and Android:** a normal bar. Android uses the Material style, with a word under every icon.
-- **Search tab:** on iPhone with iOS 26 or newer the system draws it as its own round glass button beside the bar (`role="search"` in `src/app/(tabs)/_layout.tsx`). Tapping it turns the bar into a Home button, a search box and a close button, with the keyboard. People type, and the wins that match (by horse, race or place) appear as photo cards; if none match, it says "No Search Results". On Android it is a normal fourth tab with a search bar in its header. The search bar is the system's (`Stack.SearchBar`); the tab has its own stack in `src/app/(tabs)/(search)/_layout.tsx`. For now it searches only the wins the app holds (see [home-screen.md](./home-screen.md)).
+- **Search tab:** on iPhone with iOS 26 or newer the system draws it as its own round glass button beside the bar (`role="search"` in `src/app/(tabs)/_layout.tsx`). Tapping it turns the bar into a Home button, a search box and a close button, with the keyboard. People type, and the wins that match (by horse, race or place) appear as photo cards; if none match, it says "No Search Results". On Android it is a normal fourth tab with a search bar in its header. The search bar is the system's (`Stack.SearchBar`); the tab has its own stack in `src/app/(tabs)/search/_layout.tsx`. For now it searches only the wins the app holds (see [home-screen.md](./home-screen.md)).
 - **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.

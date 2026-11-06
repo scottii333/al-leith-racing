@@ -8,13 +8,12 @@ An arrow means the screen has a link or navigation call to the other screen.
 
 ```mermaid
 flowchart LR
-  n_["/"]
   n_achievements["/achievements"]
   n_home["/home"]
-  n_home --> n_
   n_home --> n_achievements
   n_home --> n_
   n_home --> n_sign_in
+  n_search_search["/search/search"]
   n_team["/team"]
   n_["/"]
   n_ --> n_home
@@ -23,9 +22,9 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
-| `/` | `src/app/(tabs)/(search)/index.tsx` | — |
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/`, `/achievements`, `/`, `/sign-in` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/`, `/sign-in` |
+| `/search/search` | `src/app/(tabs)/search/search.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/` | `src/app/index.tsx` | `/home` |
 | `/sign-in` | `src/app/sign-in.tsx` | — |
