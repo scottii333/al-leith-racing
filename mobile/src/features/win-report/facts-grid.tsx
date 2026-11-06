@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { ReportFact } from '@/features/win-report/report-facts';
 
-/** The facts as a two-column grid of labelled boxes. The trainer's name opens the Team tab. */
+/** The facts as a two-column grid of labelled boxes. The trainer's name opens their details sheet. */
 export function FactsGrid({ facts }: { facts: ReportFact[] }) {
   const router = useRouter();
 
@@ -13,7 +13,7 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
         const body = (
           <>
             <Text className="text-eyebrow uppercase tracking-wider text-muted">{fact.label}</Text>
-            <Text className={`text-label ${fact.isTrainer ? 'text-primary' : 'text-foreground'}`}>
+            <Text className={`text-label ${fact.trainerKey ? 'text-primary' : 'text-foreground'}`}>
               {fact.value}
             </Text>
           </>
@@ -24,11 +24,12 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
           borderEndWidth: index % 2 === 0 ? 1 : 0,
           borderBottomWidth: index < facts.length - 2 + (facts.length % 2) ? 1 : 0,
         };
-        return fact.isTrainer ? (
+        const { trainerKey } = fact;
+        return trainerKey ? (
           <Pressable
             key={fact.label}
             accessibilityRole="link"
-            onPress={() => router.navigate('/team')}
+            onPress={() => router.push({ pathname: '/trainer/[key]', params: { key: trainerKey } })}
             className={`${box} active:opacity-70`}
             style={lines}
           >

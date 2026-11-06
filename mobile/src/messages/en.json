@@ -268,6 +268,20 @@
     "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term."
   },
   "team": {
+    "title": "Team",
+    "subtitle": "14 trainers in three countries",
+    "feature": "Trainer of our Group 1 winner",
+    "featureLine": "Miss Yechance · Prix de l'Abbaye de Longchamp",
+    "trains": "Trains {horse}",
+    "horsesWith": "Horses with {name}",
+    "groupOne": "G1 winner",
+    "close": "Close",
+    "notFound": "This trainer could not be found.",
+    "countries": {
+      "uae": "United Arab Emirates",
+      "france": "France",
+      "uk": "United Kingdom"
+    },
     "members": {
       "burke": {
         "name": "Karl Burke",

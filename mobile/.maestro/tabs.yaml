@@ -42,7 +42,7 @@ env:
 - assertVisible: 'Read the report'
 
 - tapOn: 'Team'
-- assertVisible: 'Coming soon'
+- assertVisible: 'Trainer of our Group 1 winner.*'
 - tapOn: 'Achievements'
 - assertVisible: 'Coming soon'
 

@@ -4,16 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { radius, size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
-
-/** The first letters of a name, shown in place of a missing portrait (as the website does). */
-export function initials(name: string): string {
-  return name
-    .split(' ')
-    .filter((word) => /^\p{Lu}/u.test(word))
-    .map((word) => word[0])
-    .slice(0, 2)
-    .join('');
-}
+import { initials } from '@/lib/initials';
 
 type TeamCardProps = { member: TeamMember; onPress: () => void; width?: number };
 

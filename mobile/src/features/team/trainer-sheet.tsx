@@ -1,0 +1,42 @@
+import { useRouter } from 'expo-router';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+
+import { GlassPill } from '@/components/ui/glass-pill';
+import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { size, spacing } from '@/constants/theme';
+import { TrainerDetails } from '@/features/team/trainer-details';
+import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useTranslation } from '@/i18n';
+import { getMember } from '@/lib/data/team';
+
+/** The sheet that slides up when a trainer is tapped. Swipe down or tap Close to put it away. */
+export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const padding = useSafePadding({ bottom: spacing.xl, side: spacing.edge });
+  // The key comes from a link, so only a trainer who is really on the team is shown.
+  const member = typeof memberKey === 'string' ? getMember(memberKey) : undefined;
+  if (!member) return <ScreenPlaceholder title={t('team.title')} message={t('team.notFound')} />;
+  const contentWidth = Math.min(width, size.form) - padding.paddingLeft - padding.paddingRight;
+
+  return (
+    // The ScrollView is the sheet's root (as in Sign in): a wrapping flex view would collapse in a sheet.
+    <ScrollView
+      className="bg-background"
+      contentContainerClassName="items-center pt-md"
+      contentContainerStyle={padding}
+    >
+      <View className="gap-sm" style={{ width: contentWidth }}>
+        <View className="items-end">
+          <GlassPill
+            label={t('team.close')}
+            icon={{ ios: 'xmark', android: 'close' }}
+            onPress={() => router.back()}
+          />
+        </View>
+        <TrainerDetails member={member} width={contentWidth} />
+      </View>
+    </ScrollView>
+  );
+}

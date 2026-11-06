@@ -7,7 +7,7 @@
 1. **Photo** across the top, with the level ("Group 1" in gold, "Group 3" in glass), the headline in the display font and the race name. Spareo's report uses the presentation photo, as the website's news does.
 2. **Back** and **Share** float over the photo as Liquid Glass (solid buttons on Android and older iPhones). Back returns where the person came from; opened from a link with nothing behind it, it goes to Home.
 3. **Facts** as a grid of boxes: racecourse, date, country, level, trainer, then whichever of jockey, distance, time, margin, odds, surface, field and prize the race records give. A fact we do not hold is left out, never guessed.
-4. The **trainer's name** is a link to the Team tab.
+4. The **trainer's name** opens that trainer's sheet (bio and horses).
 5. **The account of the race** from the website, when there is one.
 
 ## Where things are
@@ -32,7 +32,7 @@ flowchart LR
   winsTab["Wins tab (planned)"] -.-> report
   report --> back["Back"] --> prev["Previous screen, or Home"]
   report --> share["Share"] --> menu["Phone's share menu"]
-  report --> trainer["Trainer's name"] --> team["Team tab"]
+  report --> trainer["Trainer's name"] --> team["Trainer sheet"]
 ```
 
 ## Checked on 2026-11-06
