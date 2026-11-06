@@ -80,6 +80,19 @@
     }
   },
   "wins": {
+    "karama": {
+      "category": "Maiden race · France",
+      "race": "Prix du Clos Guiot",
+      "venue": "Marseille",
+      "alt": "Karama Al Leith and jockey Antonio Orani, in blue, holding off a rival in orange on the all-weather track at Marseille under the lights",
+      "newsAlt": "Karama Al Leith, number 5, with jockey Antonio Orani in blue silks, led by a groom on the sand at Marseille",
+      "detail": "Won by a neck in 1:30.5 over 1,500m on the all-weather track (standard), in a maiden for 3-year-olds, her first win at her tenth start, trained by Jérôme Reynier and ridden by Antonio Orani.",
+      "facts": {
+        "distance": "1,500m",
+        "margin": "A neck",
+        "time": "1:30.5"
+      }
+    },
     "spareo": {
       "category": "Group 3 · France",
       "race": "Prix Mushrae",
