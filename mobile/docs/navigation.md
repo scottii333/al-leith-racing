@@ -1,14 +1,14 @@
 # Navigation: the bottom tab bar
 
-**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Achievements, plus Search. Tap a word and icon to switch. On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
+**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap a word and icon to switch. On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
 
 ## The tabs
 
 | Tab | Address | File | State |
 |---|---|---|---|
-| Home | `/home` | `src/app/(tabs)/home.tsx` | Header, then Latest news, About and Achievements. See [home-screen.md](./home-screen.md). |
-| Team | `/team` | `src/app/(tabs)/team.tsx` | Temporary "Coming soon" |
-| Achievements | `/achievements` | `src/app/(tabs)/achievements.tsx` | Temporary "Coming soon" |
+| Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story. See [home-screen.md](./home-screen.md). |
+| Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
+| Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | The owner's figures, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
 | Search | `/search` | `src/app/(tabs)/search/index.tsx` | The system's search bar, with matching wins below. See below. |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
@@ -39,7 +39,7 @@ flowchart LR
   home -->|"Back arrow"| welcome
   home --> bar{"Tap a tab"}
   bar --> team["Team"]
-  bar --> achievements["Achievements"]
+  bar --> achievements["Wins"]
   bar --> search["Search"]
   home -->|"Sign in pill"| signin["Sign-in sheet<br/>(slides up over Home)"]
   signin -->|"Back"| home

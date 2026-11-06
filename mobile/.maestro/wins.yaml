@@ -1,0 +1,71 @@
+# The Wins tab: the owner's figures, the filters, the seasons, and a win's race report.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/wins.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Opens our development build on the dev server, without Expo's floating tools button
+# (it sits over the Sign in button) and without its first-time menu.
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing'
+    timeout: 90000
+# The development build may open its developer menu over the app on first load. Close it if so.
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Wins'
+    timeout: 15000
+- tapOn: 'Wins'
+- extendedWaitUntil:
+    visible: 'Results at a glance'
+    timeout: 10000
+- assertVisible: '23 since July 2025 · 16 with full race records'
+- assertVisible: 'Wins in the UAE.*11.*'
+# The filters: Group races leaves only the four Group wins.
+# Bring the chips to the middle first: near the bottom they sit behind the floating tab bar.
+- scrollUntilVisible:
+    element: 'Group races 4'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Group races 4'
+- scrollUntilVisible:
+    element: 'Buraak.*'
+    direction: DOWN
+    centerElement: true
+- assertNotVisible: 'Karama Al Leith.*'
+- scrollUntilVisible:
+    element: 'All 16'
+    direction: UP
+    centerElement: true
+- tapOn: 'All 16'
+# A win opens its race report.
+- scrollUntilVisible:
+    element: 'Karama Al Leith.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Karama Al Leith.*'
+- extendedWaitUntil:
+    visible: 'Racecourse.*Marseille'
+    timeout: 10000
+# Back returns to the list, where it was.
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Karama Al Leith.*'
+    timeout: 10000

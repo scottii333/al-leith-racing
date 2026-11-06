@@ -1,0 +1,61 @@
+# Wins screen
+
+**In plain words:** the Wins tab (the address is still `/achievements`, like the website's page) shows the stable's results for any visitor: the Group 1 win at the top, the owner's figures, then every win with full race records, by season, with filters. Every win opens its race report. The design (layout 1, count option A) was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/AWb1h6BjmGAsKy4zhVyt38)).
+
+## What the person sees
+
+1. **Title** "Wins" and "23 since July 2025 · 16 with full race records", with Sign in. Both numbers are explained below.
+2. **Feature card:** Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp (gold label).
+3. **Results at a glance** (the owner's figures, as on the website): 11 wins in the UAE from 53 runs plus 11 more placings; 12 in France and the UK (8 and 4) plus 28 more placings; AED 1,554,510 in UAE prize money.
+4. **Filters:** All, Group races, and one chip per country, each with its count. The counts are worked out from the list, so they always match.
+5. **2026 season** and **2025 season** as tidy lists: a small photo, the level (gold for Group 1, navy for Group 3), the horse, the race, and where and when.
+6. **A tapped win** opens its race report ([race-report.md](./race-report.md)).
+
+## Why two numbers (23 and 16)
+
+The owner counts 23 wins since July 2025. Public race records confirm 16 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
+
+## Phones and tablets
+
+| Screen | Layout |
+|---|---|
+| Phone | One column; the prize money has its own row. |
+| Tablet upright | The three figures in one row; 2026 and 2025 side by side. |
+| Tablet sideways | The list on the left, the chosen win's report in a panel on the right. |
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The tab | `src/app/(tabs)/achievements.tsx`, `src/features/wins/wins-screen.tsx` |
+| Feature card | `wins-feature.tsx` |
+| The owner's figures | `results-glance.tsx`, figures in `src/lib/data/stable-stats.ts` (`OWNER_RESULTS`) |
+| Filters | `win-filters.tsx`, logic in `src/lib/data/wins-filter.ts` (tested) |
+| Season lists | `season-list.tsx`, grouping in `wins-filter.ts` (`groupBySeason`) |
+| Report panel (sideways tablets) | `report-panel.tsx` |
+| The race report (phones) | `win-report.tsx`, `facts-grid.tsx`, `report-facts.ts` (all in `src/features/wins/`) |
+| Shared with Home | `src/components/wins/win-row.tsx`, `open-win.ts` |
+| Words | `winsPage.*`, `wins.*`, `report.*` in `src/messages` |
+
+## Flow
+
+```mermaid
+flowchart LR
+  tab["Wins tab"] --> feature["Feature card"] --> report["Race report"]
+  tab --> chip["A filter chip"] --> list["Only those wins"]
+  tab --> row["A win"] --> report
+  home["Home: See all"] --> tab
+  report --> trainer["Trainer's name"] --> sheet["Trainer sheet"]
+```
+
+## To change it
+
+| To... | Do this |
+|---|---|
+| Change the owner's figures | `OWNER_RESULTS` and `STABLE_STATS` in `src/lib/data/stable-stats.ts` |
+| Add a win | Copy it from the website's `client/src/lib/achievements.ts` into `src/lib/data/wins-list.ts`, with photo and words (see [home-screen.md](./home-screen.md)) |
+| Change the featured win | `FEATURED` in `wins-screen.tsx` |
+
+## Checked on 2026-11-06
+
+iPhone 18 Pro (filters, seasons, report), Pixel 8 emulator, iPad mini upright and sideways (list and report panel). Maestro: `.maestro/wins.yaml`. Not checked yet: Arabic on screen and larger text.

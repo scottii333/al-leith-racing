@@ -6,7 +6,7 @@
 
 1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), and a round **Sign in** button (Liquid Glass on new iPhones). The header scrolls with the page; a strip behind the clock keeps the page from running under it.
 2. **Latest result:** the three newest wins as big photo cards that **swipe sideways**, with dots that show which one is open. Each card has a glass label ("Latest result · Group 3", gold for a Group 1), a **Share** button, the headline ("Spareo wins at Toulouse"), the race and date, and **Read the report**. Tapping anywhere on the card also opens the report.
-3. **Latest wins:** the next five wins as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row on phones, three columns on tablets. **See all** opens the Achievements tab.
+3. **Latest wins:** the next five wins as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row on phones, three columns on tablets. **See all** opens the Wins tab.
 4. **The stable in numbers:** a navy tile with the owner's 23 wins since July 2025, and smaller tiles for 103+ horses and 14 stables (and 4 countries on tablets).
 5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
 6. **Our story:** one photo, one sentence and the four countries. It is not a button, because there is no About page yet.
@@ -26,11 +26,11 @@
 | The page | `src/app/(tabs)/home.tsx`, `src/features/home/home-feed.tsx` |
 | Header | `home-header.tsx` |
 | Latest result (big cards and dots) | `latest-results.tsx`, `latest-result-card.tsx` |
-| Latest wins | `latest-wins.tsx`, `win-card.tsx` (photo card), `win-row.tsx` (list line, sideways tablets) |
+| Latest wins | `latest-wins.tsx`, `win-card.tsx` (photo card); the list line for sideways tablets is `src/components/wins/win-row.tsx` |
 | Numbers | `stable-numbers.tsx` (figures from `src/lib/data/stable-stats.ts`) |
 | Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
 | Our story | `our-story.tsx` |
-| Opening a report | `open-win.ts` (all in `src/features/home/`) |
+| Opening a report | `src/components/wins/open-win.ts` |
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
 | Share | `src/hooks/use-share-win.ts` (the phone's own share menu) |
 | Phone, tablet or wide | `src/hooks/use-screen-size.ts` |
@@ -50,7 +50,7 @@ flowchart LR
   home --> result["Latest result card / Read the report"] --> report["Race report"]
   home --> card["A win card"] --> report
   home --> share["Share"] --> menu["Phone's share menu"]
-  home --> seeall["See all"] --> wins["Achievements tab"]
+  home --> seeall["See all"] --> wins["Wins tab"]
   home --> team["A team card / All 14"] --> teamtab["Team tab"]
   report --> back["Back"] --> home
   report --> trainer["Trainer's name"] --> sheet2["Trainer sheet"]

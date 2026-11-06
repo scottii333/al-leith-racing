@@ -1,6 +1,6 @@
 # Race report
 
-**In plain words:** the page for one win. It opens from Home (the big card, "Read the report", or any win card) and later from the Wins tab. It shows the big photo, the headline, every fact we hold about the race, and the website's short account of it. Any visitor can open it.
+**In plain words:** the page for one win. It opens from Home (the big card, "Read the report", or any win card) and from the Wins tab. It shows the big photo, the headline, every fact we hold about the race, and the website's short account of it. Any visitor can open it.
 
 ## What the person sees
 
@@ -15,9 +15,9 @@
 | What | Where |
 |---|---|
 | The address | `src/app/win/[key].tsx` (for example `/win/yechance`) |
-| The page | `src/features/win-report/win-report.tsx` |
-| The facts and their order | `src/features/win-report/report-facts.ts` (tested) |
-| The grid | `src/features/win-report/facts-grid.tsx` |
+| The page | `src/features/wins/win-report.tsx` |
+| The facts and their order | `src/features/wins/report-facts.ts` (tested) |
+| The grid | `src/features/wins/facts-grid.tsx` |
 | Words | `report.*` and `wins.<key>.detail` / `wins.<key>.facts` in `src/messages` |
 
 ## Safety
@@ -29,7 +29,7 @@ The key in the address comes from a link, so it is untrusted. `getWin` in `src/l
 ```mermaid
 flowchart LR
   home["Home cards"] --> report["Race report"]
-  winsTab["Wins tab (planned)"] -.-> report
+  winsTab["Wins tab"] --> report
   report --> back["Back"] --> prev["Previous screen, or Home"]
   report --> share["Share"] --> menu["Phone's share menu"]
   report --> trainer["Trainer's name"] --> team["Trainer sheet"]

@@ -1,35 +1,14 @@
 "use client";
 
-import { ChessKnightIcon } from "lucide-react";
 import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CountryFlag } from "@/components/shared/Flags";
 import { SiteLink } from "@/components/shared/SiteLink";
 import type { Achievement } from "@/lib/achievements";
-import { clipDrawnTo } from "@/lib/animations/trail";
-import { useScrollKnight } from "@/lib/animations/useScrollKnight";
 import { cn } from "@/lib/utils";
 
-type Layout = {
-  width: number;
-  height: number;
-  marker: number;
-  nodes: number[];
-};
-
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-const WAVELENGTH = 300;
-const PATH_STEP = 4;
-const NODE_SIZE = 16;
-const NODE_OFFSET = 14;
 
 export function AchievementsRoadmap({
   heading,
@@ -44,49 +23,38 @@ export function AchievementsRoadmap({
   items: Achievement[];
 }) {
   const trackRef = useRef<HTMLOListElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const markerRef = useRef<HTMLSpanElement>(null);
-  const clipRef = useRef<SVGRectElement>(null);
-  const clipId = `roadmap-${useId().replace(/:/g, "")}`;
-  const [layout, setLayout] = useState<Layout | null>(null);
   const [active, setActive] = useState(0);
 
-  useEffect(() => {
-    const track = trackRef.current;
-    const rail = railRef.current;
-    const marker = markerRef.current;
-    if (!track || !rail || !marker) return;
-
-    const measure = () => {
-      const cards = track.querySelectorAll<HTMLElement>(":scope > li");
-      setLayout({
-        width: rail.offsetWidth,
-        height: track.offsetHeight,
-        marker: marker.offsetWidth,
-        nodes: Array.from(cards, (card) => card.offsetTop + NODE_OFFSET),
-      });
-    };
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    observer.observe(rail);
-    return () => observer.disconnect();
-  }, []);
-
+  // The win at the middle of the screen is the one being read: its photo shows on the left.
+  // Each card fades in once it is well into the screen (at once with reduced motion).
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    if (!window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
     const cards = Array.from(
       track.querySelectorAll<HTMLElement>(":scope > li"),
     );
+    const animate = !window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    if (animate) {
+      cards.forEach((card) => {
+        card.dataset.reveal = "hidden";
+        card.getBoundingClientRect();
+      });
+    }
 
     const update = () => {
-      const line = window.innerHeight * 0.5;
       let current = 0;
       cards.forEach((card, i) => {
-        if (card.getBoundingClientRect().top <= line) current = i;
+        const top = card.getBoundingClientRect().top;
+        if (top <= window.innerHeight * 0.5) current = i;
+        if (animate && top <= window.innerHeight * 0.8) {
+          card.dataset.reveal = "shown";
+        }
       });
+      // At the very bottom of the page the last win counts as read, even if it never reached the middle.
+      const doc = document.scrollingElement;
+      if (doc && doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 4) {
+        current = cards.length - 1;
+      }
       setActive(current);
     };
 
@@ -97,94 +65,9 @@ export function AchievementsRoadmap({
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      cards.forEach((card) => delete card.dataset.reveal);
     };
   }, []);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    if (window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
-
-    const cards = Array.from(
-      track.querySelectorAll<HTMLElement>(":scope > li"),
-    );
-    cards.forEach((card) => {
-      card.dataset.reveal = "hidden";
-      card.getBoundingClientRect();
-    });
-    return () => cards.forEach((card) => delete card.dataset.reveal);
-  }, []);
-
-  const snake = useMemo(() => {
-    if (!layout || layout.nodes.length === 0) return null;
-    const startY = layout.nodes[0];
-    const centerX = layout.width / 2;
-    const amplitude = Math.max((layout.width - layout.marker) / 2, 0);
-    const xAt = (y: number) =>
-      centerX + amplitude * Math.sin((2 * Math.PI * (y - startY)) / WAVELENGTH);
-    // How far the path moves sideways per pixel down, so the knight can turn with it.
-    const slopeAt = (y: number) =>
-      ((2 * Math.PI * amplitude) / WAVELENGTH) *
-      Math.cos((2 * Math.PI * (y - startY)) / WAVELENGTH);
-
-    const points: string[] = [];
-    for (let y = startY; y <= layout.height; y += PATH_STEP) {
-      points.push(`${points.length ? "L" : "M"}${xAt(y).toFixed(1)} ${y}`);
-    }
-    return { startY, xAt, slopeAt, path: points.join(" ") };
-  }, [layout]);
-
-  const getPosition = useCallback(
-    (progress: number) => {
-      if (!layout || !snake) return { x: 0, y: 0 };
-      const half = layout.marker / 2;
-      const endY = Math.max(layout.height - half, snake.startY);
-      const y = snake.startY + progress * (endY - snake.startY);
-      const slope = snake.slopeAt(y);
-      // The knight faces the way the path is heading and leans into each bend.
-      const facing = slope > 0 ? -1 : 1;
-      const lean = (Math.atan(slope) * 180) / Math.PI;
-      return {
-        x: snake.xAt(y) - half,
-        y: y - half,
-        rotation: lean * 0.5,
-        scaleX: facing,
-      };
-    },
-    [layout, snake],
-  );
-
-  const latest = useRef({ layout, getPosition });
-  useEffect(() => {
-    latest.current = { layout, getPosition };
-  }, [layout, getPosition]);
-
-  // The knight reaching a win's dot is the moment its image swaps in and its card fades in.
-  const handleProgress = useCallback((progress: number) => {
-    const track = trackRef.current;
-    const { layout: current, getPosition: position } = latest.current;
-    if (!track || !current) return;
-    if (track.getBoundingClientRect().top > window.innerHeight * 0.8) return;
-
-    const knightY = position(progress).y + current.marker / 2;
-
-    // The path behind the knight turns solid, as on the Achievements page.
-    clipDrawnTo(clipRef.current, knightY);
-    let reached = 0;
-    current.nodes.forEach((y, i) => {
-      if (knightY >= y - 1) reached = i;
-    });
-    const doc = document.scrollingElement;
-    if (doc && doc.scrollTop + doc.clientHeight >= doc.scrollHeight - 4) {
-      reached = current.nodes.length - 1;
-    }
-    setActive(reached);
-    track.querySelectorAll<HTMLElement>(":scope > li").forEach((card, i) => {
-      if (i <= reached) card.dataset.reveal = "shown";
-    });
-  }, []);
-
-  useScrollKnight(trackRef, markerRef, getPosition, handleProgress);
 
   return (
     <div>
@@ -229,81 +112,11 @@ export function AchievementsRoadmap({
           </div>
         </div>
 
-        <ol ref={trackRef} className="relative">
-          <div
-            ref={railRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 start-0 w-16 sm:w-24"
-          >
-            {snake && (
-              <svg className="absolute inset-0 size-full overflow-visible">
-                <path
-                  d={snake.path}
-                  fill="none"
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  strokeDasharray="0 9"
-                  className="stroke-olive-500/60"
-                />
-                <clipPath id={clipId}>
-                  <rect ref={clipRef} x={-2000} y={0} width={5000} height={0} />
-                </clipPath>
-                <path
-                  d={snake.path}
-                  fill="none"
-                  strokeWidth={3}
-                  strokeLinecap="round"
-                  clipPath={`url(#${clipId})`}
-                  data-roadmap-solid
-                  className="stroke-primary motion-reduce:hidden dark:stroke-beige-100"
-                />
-              </svg>
-            )}
-            {snake &&
-              layout?.nodes.map((y, i) => (
-                <span
-                  key={i}
-                  style={{
-                    left: snake.xAt(y) - NODE_SIZE / 2,
-                    top: y - NODE_SIZE / 2,
-                    width: NODE_SIZE,
-                    height: NODE_SIZE,
-                  }}
-                  data-roadmap-node={i <= active ? "passed" : "ahead"}
-                  className={cn(
-                    "absolute flex items-center justify-center rounded-full border-2 transition-[background-color,border-color,box-shadow] duration-500",
-                    i <= active
-                      ? "border-primary bg-primary shadow-[0_0_0_5px] shadow-primary/15 dark:border-beige-100 dark:bg-beige-100 dark:shadow-beige-100/15"
-                      : "border-olive-500/50 bg-background",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "size-1 rounded-full transition-colors duration-500",
-                      i <= active ? "bg-olive-200" : "bg-olive-500/50",
-                    )}
-                  />
-                </span>
-              ))}
-            <span
-              ref={markerRef}
-              data-achievements-marker
-              className={cn(
-                "absolute top-0 left-0 z-10 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-background sm:size-9",
-                layout ? "opacity-100" : "opacity-0",
-              )}
-            >
-              <ChessKnightIcon
-                className="size-4 sm:size-5"
-                strokeWidth={2.25}
-              />
-            </span>
-          </div>
-
+        <ol ref={trackRef}>
           {items.map((item, i) => (
             <li
               key={item.key}
-              className="group/reveal relative ps-20 pb-14 last:pb-0 sm:ps-32 sm:pb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0"
+              className="group/reveal relative pb-14 last:pb-0 sm:pb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] data-[reveal=hidden]:translate-y-12 data-[reveal=hidden]:opacity-0"
             >
               <div
                 className={cn(
@@ -317,7 +130,7 @@ export function AchievementsRoadmap({
                       src={item.image}
                       alt={item.imageAlt}
                       fill
-                      sizes="(min-width: 640px) 60vw, 80vw"
+                      sizes="85vw"
                       placeholder="blur"
                       className="object-cover"
                     />

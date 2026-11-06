@@ -1,4 +1,4 @@
-# Welcome screen, then the tabs (Home, Team, Achievements), Sign in on Home, and Search.
+# Welcome screen, then the tabs (Home, Team, Wins), Sign in on Home, and Search.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/tabs.yaml
@@ -34,7 +34,7 @@ env:
     visible: 'Team'
     timeout: 10000
 - assertVisible: 'Home'
-- assertVisible: 'Achievements'
+- assertVisible: 'Wins'
 # The top of Home: the name, Sign in, then the latest result as a big card.
 - assertVisible: 'Al Leith Racing'
 - assertVisible: 'Sign in'
@@ -43,8 +43,8 @@ env:
 
 - tapOn: 'Team'
 - assertVisible: 'Trainer of our Group 1 winner.*'
-- tapOn: 'Achievements'
-- assertVisible: 'Coming soon'
+- tapOn: 'Wins'
+- assertVisible: 'Results at a glance'
 
 # Home: Sign in opens the sign-in sheet.
 - tapOn: 'Home'

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 
 import { radius, size } from '@/constants/theme';
-import { useOpenWin } from '@/features/home/open-win';
+import { useOpenWin } from '@/components/wins/open-win';
 import { useTranslation } from '@/i18n';
 import type { Win } from '@/lib/data/wins';
 import { formatDate } from '@/lib/format-date';

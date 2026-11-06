@@ -261,7 +261,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-11-05",
     country: "france",
     trainers: ["reynier"],
-    bigAchievement: false,
+    bigAchievement: true,
     photo: "karamaMarseille",
     newsPhoto: "karamaParade",
     sources: [

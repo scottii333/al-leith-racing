@@ -10,7 +10,7 @@ import { LatestWins } from '@/features/home/latest-wins';
 import { OurStory } from '@/features/home/our-story';
 import { StableNumbers } from '@/features/home/stable-numbers';
 import { TeamRow } from '@/features/home/team-row';
-import { WinRow } from '@/features/home/win-row';
+import { WinRow } from '@/components/wins/win-row';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestWins } from '@/lib/data/wins';

@@ -5,7 +5,7 @@ import { arrowForward } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { radius } from '@/constants/theme';
-import { useOpenWin } from '@/features/home/open-win';
+import { useOpenWin } from '@/components/wins/open-win';
 import { FADE_OVER_PHOTO } from '@/features/home/photo-fade';
 import { useShareWin } from '@/hooks/use-share-win';
 import { useTranslation } from '@/i18n';

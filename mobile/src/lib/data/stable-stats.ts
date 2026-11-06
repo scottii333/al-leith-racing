@@ -21,3 +21,13 @@ export function getStatFigures(): { key: keyof typeof STABLE_STATS; value: strin
     { key: 'wins', value: String(STABLE_STATS.wins) },
   ];
 }
+
+/**
+ * The owner's results figures (October 2026), shown in "Results at a glance" on Wins, the same
+ * as the website's Achievements summary (client/src/lib/stable-stats.ts). They are the owner's
+ * own count, so they are larger than the list of wins with full race records.
+ */
+export const OWNER_RESULTS = {
+  uae: { wins: 11, runs: 53, placings: 11, prizeMoneyAed: 1_554_510 },
+  europe: { franceWins: 8, ukWins: 4, placings: 28 },
+} as const;
