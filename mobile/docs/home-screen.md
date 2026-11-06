@@ -1,51 +1,74 @@
 # Home screen
 
-**In plain words:** the first tab of the app. A header stays at the top (Back, the name, a bell and a profile button), and under it big rounded photo cards scroll: the **latest news**, a short **About**, and the **achievements**. Search is its own tab at the bottom. It is meant for visitors who have not signed in.
+**In plain words:** the first tab of the app, for any visitor (no sign-in needed). It opens on the latest race result as a big photo card, then the latest wins, the stable in numbers, the team and a short story of the stable. Every win opens its race report. The design was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/BtKayhasnyp4nwrpm9oUW4)).
 
-## What the person sees
+## What the person sees, top to bottom
 
-1. **Header** (always visible): Back to the welcome screen, "Al Leith Racing", a bell and a profile button (opens the sign-in sheet). The bell looks only for now.
-2. **Latest news:** the three newest race reports in a row that **swipes sideways**. Each card is a big photo with two white labels at the top (the kind of story and the date) and the headline at the bottom ("Spareo wins at Toulouse"). Each swipe stops with a card at the page margin, and a sliver of the next card shows so people know there is more. On a tablet two or three cards fit. A race report is written for each win, as on the website. There is no bookmark and no "View all" yet, because there is no saved-stories feature and no news list screen.
-3. **About Al Leith Racing:** the website's trophy-presentation photo with its headline, one sentence, and the stable in four numbers (103+ horses, 14 stables, 4 countries, 23 wins).
-4. **Achievements:** the three biggest wins (Group 1 first, then Group 3, newest first) that are **not** already in the news above, so no win shows twice. "See all" opens the Achievements tab.
+1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), and a round **Sign in** button (Liquid Glass on new iPhones). The header scrolls with the page; a strip behind the clock keeps the page from running under it.
+2. **Latest result:** the three newest wins as big photo cards that **swipe sideways**, with dots that show which one is open. Each card has a glass label ("Latest result · Group 3", gold for a Group 1), a **Share** button, the headline ("Spareo wins at Toulouse"), the race and date, and **Read the report**. Tapping anywhere on the card also opens the report.
+3. **Latest wins:** the next five wins as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row on phones, three columns on tablets. **See all** opens the Achievements tab.
+4. **The stable in numbers:** a navy tile with the owner's 23 wins since July 2025, and smaller tiles for 103+ horses and 14 stables (and 4 countries on tablets).
+5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
+6. **Our story:** one photo, one sentence and the four countries. It is not a button, because there is no About page yet.
+
+## Phones and tablets
+
+| Screen | Layout |
+|---|---|
+| Phone | One column as above. The bar floats at the bottom (Liquid Glass on iPhone, Material on Android). |
+| Tablet upright (744 and wider) | Wins in three columns, numbers in one row of four, six team cards in a row, Our story with photo and words side by side. The iPad tab bar sits at the top (iPadOS). |
+| Tablet sideways (1024 and wider) | The latest result on the left, the next wins as a list on the right. |
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| The page | `src/app/(tabs)/home.tsx` and `src/features/home/home-feed.tsx` |
-| The header | `src/features/home/home-header.tsx` |
-| The sections | `news-section.tsx`, `about-section.tsx`, `achievements-section.tsx`, `stats-block.tsx` in `src/features/home/` |
-| The news card and its width | `src/features/home/news-card.tsx`, `news-card-width.ts` |
-| The big photo card (About and Achievements) | `src/features/home/story-card.tsx` |
-| The wins and the numbers | `src/lib/data/wins.ts`, `src/lib/data/stable-stats.ts` |
-| The photos | `src/assets/wins/`, `src/assets/about/` (copies from the website, made smaller) |
-| The words | `src/messages` under `home.*`, `wins.*` (copied from the website's texts) |
+| The page | `src/app/(tabs)/home.tsx`, `src/features/home/home-feed.tsx` |
+| Header | `home-header.tsx` |
+| Latest result (big cards and dots) | `latest-results.tsx`, `latest-result-card.tsx` |
+| Latest wins | `latest-wins.tsx`, `win-card.tsx` (photo card), `win-row.tsx` (list line, sideways tablets) |
+| Numbers | `stable-numbers.tsx` (figures from `src/lib/data/stable-stats.ts`) |
+| Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
+| Our story | `our-story.tsx` |
+| Opening a report | `open-win.ts` (all in `src/features/home/`) |
+| Glass label on photos | `src/components/ui/glass-chip.tsx` |
+| Share | `src/hooks/use-share-win.ts` (the phone's own share menu) |
+| Phone, tablet or wide | `src/hooks/use-screen-size.ts` |
+| The wins and the team | `src/lib/data/wins-list.ts`, `wins.ts`, `team.ts` |
+| Photos | `src/assets/wins/`, `src/assets/team/`, `src/assets/about/` (copies from the website, made smaller) |
+| Words | `src/messages` under `home.*`, `wins.*`, `team.*`, `countries.*` |
 
 ## Where the facts come from
 
-Everything is copied from the website: the wins with their dates and photos, the words, the numbers (the owner's figures, October 2026). Nothing is invented. Today the app holds only six of the website's wins, so the "latest" are the latest of those six. Later our own server gives the full list and the screens do not change, because they ask `src/lib/data` for it.
+Everything is copied from the website: the 15 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  home["Home"] --> back["Back arrow"] --> welcome["Welcome screen"]
-  home --> profile["Profile button"] --> sheet["Sign-in sheet"]
-  home --> seeall["Achievements: See all"] --> tab["Achievements tab"]
-  home -.->|"planned"| bell["Bell: notifications"]
+  home["Home"] --> signin["Sign in button"] --> sheet["Sign-in sheet"]
+  home --> result["Latest result card / Read the report"] --> report["Race report"]
+  home --> card["A win card"] --> report
+  home --> share["Share"] --> menu["Phone's share menu"]
+  home --> seeall["See all"] --> wins["Achievements tab"]
+  home --> team["A team card / All 14"] --> teamtab["Team tab"]
+  report --> back["Back"] --> home
+  report --> trainer["Trainer's name"] --> teamtab
 ```
 
 ## To change it
 
 | To... | Do this |
 |---|---|
-| Make the news cards wider or narrower | Edit `PHONE_SHARE` or `TABLET_SHARE` in `news-card-width.ts` |
-| Show more or fewer cards | Edit `NEWS_COUNT` in `news-section.tsx` or `HOW_MANY` in `achievements-section.tsx` |
-| Add a win | Add it to `src/lib/data/wins.ts`, its photo to `src/assets/wins/`, and its words to `wins.<key>` in both language files |
-| Change the numbers | Edit `src/lib/data/stable-stats.ts` |
+| Show more or fewer results in the big card | `RESULT_COUNT` in `latest-results.tsx` |
+| Show more or fewer latest wins | `ROW_COUNT` in `latest-wins.tsx` |
+| Add a win | Add it to `src/lib/data/wins-list.ts`, its photo to `src/assets/wins/`, and its words to `wins.<key>` in both language files |
+| Add a team member | Add them to `src/lib/data/team.ts`, the portrait to `src/assets/team/`, and `team.members.<key>` in both language files |
+| Change the numbers | `src/lib/data/stable-stats.ts` |
 
-## Checked on 2026-11-05
+## Checked on 2026-11-06
 
-- iPhone 18 Pro simulator, light mode: header, three sections, scrolling.
-- **Not checked yet:** the full device set, dark mode, Arabic on screen, larger text. The news card is checked in Maestro by its headline and labels. Cards have no tap action yet.
+- iPhone 18 Pro simulator: every section, swiping the big card, the race report, Back. Maestro: `tabs.yaml`, `sign-in.yaml`, `search.yaml` and the new `race-report.yaml` pass.
+- Pixel 8 emulator: Home and the race report.
+- iPad mini simulator, upright and sideways.
+- **Not checked yet:** Arabic on screen, larger text, dark mode on every section, the smallest phone (320 wide). They belong to the full device check before release.

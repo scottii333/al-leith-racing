@@ -9,3 +9,12 @@ export function formatDate(isoDate: string, language: Language): string {
     timeZone: 'UTC',
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+/** Today as "Friday 6 November" (or the Arabic form), for the small label above Home's title. */
+export function formatToday(language: Language, today: Date = new Date()): string {
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(today);
+}

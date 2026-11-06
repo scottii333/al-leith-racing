@@ -1,0 +1,48 @@
+# Home's latest result opens its race report, with the facts and Back.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/race-report.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Opens our development build on the dev server, without Expo's floating tools button
+# (it sits over the Sign in button) and without its first-time menu.
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing'
+    timeout: 90000
+# The development build may open its developer menu over the app on first load. Close it if so.
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Read the report'
+    timeout: 15000
+- tapOn: 'Read the report'
+# The report: the headline, then the facts we hold. A screen reader reads each box as "label, value".
+- extendedWaitUntil:
+    visible: 'Prix Mushrae'
+    timeout: 10000
+- assertVisible: 'Racecourse.*Toulouse'
+- assertVisible: 'Trainer.*Xavier Thomas-Demeaulte'
+- assertVisible: 'Distance.*1,600m'
+- assertVisible: 'Share'
+# Back returns to Home.
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Latest wins'
+    timeout: 10000

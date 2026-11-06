@@ -40,6 +40,14 @@ export function translate(
 }
 
 /**
+ * A word that only some items have (for example a race's distance). Gives nothing when it is
+ * missing, so the screen can leave the line out instead of showing the key.
+ */
+export function translateIfPresent(language: Language, key: string): string | undefined {
+  return find(catalogs[language], key) ?? find(catalogs.en, key);
+}
+
+/**
  * Gives the words in the phone's language: Arabic for Arabic phones, English for
  * all others. It updates if the person changes the language in settings.
  */
@@ -48,5 +56,6 @@ export function useTranslation() {
   return {
     language,
     t: (key: MessageKey, values?: Record<string, string>) => translate(language, key, values),
+    tIfPresent: (key: string) => translateIfPresent(language, key),
   };
 }

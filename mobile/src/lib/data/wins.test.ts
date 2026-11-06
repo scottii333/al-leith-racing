@@ -1,4 +1,4 @@
-import { getHighlightWins, getLatestWins, gradeRank, newestFirst, type Win } from './wins';
+import { getAllWins, getLatestWins, getWin, gradeRank, newestFirst, type Win } from './wins';
 
 const win = (key: string, isoDate: string, grade?: Win['grade']): Win =>
   ({ key, horse: key, isoDate, grade, photo: 0 }) as unknown as Win;
@@ -37,15 +37,37 @@ describe('the wins on Home', () => {
     expect(latest[0]?.key).toBe('spareo');
   });
 
-  it('leaves out wins that are named, so none shows twice', () => {
-    const latest = getLatestWins(3).map((item) => item.key);
-    const highlights = getHighlightWins(3, latest).map((item) => item.key);
-    expect(highlights.some((key) => latest.includes(key))).toBe(false);
-    expect(highlights).toHaveLength(3);
+  it('can skip the newest wins, so a win is not shown twice on Home', () => {
+    const shownFirst = getLatestWins(3).map((win) => win.key);
+    const next = getLatestWins(4, 3).map((win) => win.key);
+    expect(next).toHaveLength(4);
+    expect(next.some((key) => shownFirst.includes(key))).toBe(false);
+  });
+});
+
+describe('the full list', () => {
+  it('holds the 15 wins confirmed in race records, each with a country and a photo', () => {
+    const all = getAllWins();
+    expect(all).toHaveLength(15);
+    expect(all.every((win) => win.country && win.photo)).toBe(true);
   });
 
-  it('puts the bigger races first among the highlights', () => {
-    const ranks = getHighlightWins(3).map((item) => gradeRank(item));
-    expect(ranks).toEqual([...ranks].sort((a, b) => b - a));
+  it('has one Group 1 win and three Group 3 wins', () => {
+    const grades = getAllWins().map((win) => win.grade);
+    expect(grades.filter((grade) => grade === 'G1')).toHaveLength(1);
+    expect(grades.filter((grade) => grade === 'G3')).toHaveLength(3);
+  });
+});
+
+describe('getWin (keys come from links, so they are untrusted)', () => {
+  it('finds a win by its key', () => {
+    expect(getWin('yechance')?.horse).toBe('Miss Yechance');
+  });
+
+  it('finds nothing for an unknown key, a list of keys or no key', () => {
+    expect(getWin('not-a-win')).toBeUndefined();
+    expect(getWin(['spareo'])).toBeUndefined();
+    expect(getWin(undefined)).toBeUndefined();
+    expect(getWin('__proto__')).toBeUndefined();
   });
 });

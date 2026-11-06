@@ -1,4 +1,4 @@
-# Welcome screen, then the three tabs (Home, Team, Achievements), Sign in and Back on Home.
+# Welcome screen, then the tabs (Home, Team, Achievements), Sign in on Home, and Search.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/tabs.yaml
@@ -35,18 +35,18 @@ env:
     timeout: 10000
 - assertVisible: 'Home'
 - assertVisible: 'Achievements'
-# The header sits at the top of Home: Back, the name, a bell and the profile button (Sign in).
+# The top of Home: the name, Sign in, then the latest result as a big card.
+- assertVisible: 'Al Leith Racing'
 - assertVisible: 'Sign in'
-- assertVisible: 'Latest news'
-# The news row swipes sideways. A card is one screen-reader item, so its label reads "headline. kind. date".
-- assertVisible: 'Spareo wins at Toulouse.*'
+- assertVisible: 'Spareo wins at Toulouse'
+- assertVisible: 'Read the report'
 
 - tapOn: 'Team'
 - assertVisible: 'Coming soon'
 - tapOn: 'Achievements'
 - assertVisible: 'Coming soon'
 
-# Home: Sign in opens the sign-in sheet, and Back returns to the welcome screen.
+# Home: Sign in opens the sign-in sheet.
 - tapOn: 'Home'
 - tapOn: 'Sign in'
 - extendedWaitUntil:
@@ -55,18 +55,10 @@ env:
 # Sign in is a sheet that slides up over Home; Close puts it away again.
 - tapOn: 'Close'
 - extendedWaitUntil:
-    visible: 'Back'
-    timeout: 10000
-- tapOn: 'Back'
-- extendedWaitUntil:
-    visible: 'Explore Al Leith Racing'
+    visible: 'Read the report'
     timeout: 10000
 
 # Last, because the bar turns into a search box that has no tab words until it is closed.
-- tapOn: 'Explore Al Leith Racing'
-- extendedWaitUntil:
-    visible: 'Search'
-    timeout: 10000
 # Search is its own round button beside the bar on newer iPhones; the bar becomes a search box.
 - tapOn: 'Search'
 - assertVisible: 'Search wins by horse, race or place.'

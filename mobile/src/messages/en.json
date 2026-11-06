@@ -1,28 +1,30 @@
 {
   "home": {
     "title": "Al Leith Racing",
-    "back": "Back",
     "goToSignIn": "Sign in",
-    "notifications": "Notifications",
-    "news": {
-      "heading": "Latest news",
-      "category": "Race report",
-      "headline": "{horse} wins at {venue}"
+    "latestResult": "Latest result",
+    "headline": "{horse} wins at {venue}",
+    "readReport": "Read the report",
+    "share": "Share",
+    "resultOf": "Result {current} of {total}",
+    "latestWins": "Latest wins",
+    "seeAll": "See all",
+    "numbers": {
+      "title": "The stable in numbers",
+      "wins": "Wins since July 2025",
+      "winsWhere": "in the UAE, France and the UK",
+      "horses": "horses",
+      "stables": "stables",
+      "countries": "countries"
     },
-    "about": {
-      "eyebrow": "About Al Leith Racing",
+    "team": {
+      "title": "The team",
+      "all": "All {count}"
+    },
+    "story": {
+      "eyebrow": "Our story",
       "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
-      "tagline": "A global presence, with horse racing across the world and countless victories in different countries!",
       "imageAlt": "The jockey in blue silks and the winning team hold up trophy plates at the presentation at Abu Dhabi"
-    },
-    "wins": {
-      "seeAll": "See all"
-    },
-    "stats": {
-      "horses": "Horses",
-      "stables": "Stables",
-      "countries": "Countries",
-      "wins": "Wins since July 2025"
     }
   },
   "signIn": {
@@ -83,42 +85,306 @@
       "race": "Prix Mushrae",
       "venue": "Toulouse",
       "alt": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
-      "newsAlt": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse"
+      "newsAlt": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse",
+      "detail": "Won by ¾ of a length in 1:43.80 over 1,600m on good-soft turf, in a Group 3 for 3-year-old Purebred Arabian colts and geldings, trained by Xavier Thomas-Demeaulte and ridden by Guillaume Guedj-Gay.",
+      "facts": {
+        "distance": "1,600m",
+        "margin": "¾ of a length",
+        "time": "1:43.80"
+      }
     },
     "yechance": {
       "category": "Group 1 · France",
       "race": "Prix de l'Abbaye de Longchamp",
       "venue": "ParisLongchamp",
-      "alt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner"
+      "alt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner",
+      "detail": "Won by a nose at 8/1 over 1,000m in 55.08 seconds, earning a place in the Breeders' Cup Turf Sprint — a first Group 1 for jockey Jack Nicholls, for trainer Karl Burke.",
+      "facts": {
+        "distance": "1,000m",
+        "margin": "A nose",
+        "time": "55.08 seconds"
+      }
     },
     "laithStrasbourg": {
       "category": "Conditions race · France",
       "race": "Prix Alsace Lait (Prix du Rhin)",
       "venue": "Strasbourg",
-      "alt": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg"
-    },
-    "buraak": {
-      "category": "Group 3 · Morocco",
-      "race": "UAE President Cup",
-      "venue": "Casablanca-Anfa",
-      "alt": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board"
+      "alt": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
+      "detail": "Won by 3 lengths in 1:26.2 over 1,400m on good-soft ground, taking the lead 150m out, trained by Jérôme Reynier and ridden by Aurélien Lemaitre.",
+      "facts": {
+        "distance": "1,400m",
+        "margin": "3 lengths",
+        "time": "1:26.2"
+      }
     },
     "yechanceNewbury": {
       "category": "Group 3 · UK",
       "race": "Dubai International Airport World Trophy",
       "venue": "Newbury",
-      "alt": "Miss Yechance and jockey Jack Nicholls return to the winner's enclosure as the team celebrates"
+      "alt": "Miss Yechance and jockey Jack Nicholls return to the winner's enclosure as the team celebrates",
+      "detail": "Won by a neck at 12/1 over 5 furlongs — jockey Jack Nicholls's first Group win, for trainer Karl Burke.",
+      "facts": {
+        "distance": "5 furlongs",
+        "margin": "A neck",
+        "odds": "12/1"
+      }
+    },
+    "buraak": {
+      "category": "Group 3 · Morocco",
+      "race": "UAE President Cup",
+      "venue": "Casablanca-Anfa",
+      "alt": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board",
+      "detail": "Won by 1¾ lengths in 2:12.63 over 1,900m on sand, in the 14th leg of the 33rd UAE President Cup for Purebred Arabians, trained by Ali Mohamed and ridden by Mohcine Lafram.",
+      "facts": {
+        "distance": "1,900m",
+        "margin": "1¾ lengths",
+        "time": "2:12.63"
+      }
+    },
+    "yechanceYork": {
+      "category": "Handicap · UK",
+      "race": "Irish Thoroughbred Marketing Handicap",
+      "venue": "York",
+      "alt": "Miss Yechance with jockey Jack Nicholls and two men in the winner's enclosure at York",
+      "detail": "Won the Class 2 heritage handicap by 1¼ lengths at 9/1 over 5 furlongs, trained by Karl Burke and ridden by Jack Nicholls.",
+      "facts": {
+        "distance": "5 furlongs",
+        "margin": "1¼ lengths",
+        "odds": "9/1"
+      }
     },
     "thunder": {
       "category": "Maiden Cup · UAE",
       "race": "ESS Maiden Cup",
       "venue": "Jebel Ali",
-      "alt": "Al Leith Thunder and jockey Richard Mullen, in blue, galloping on the dirt track at Jebel Ali"
+      "alt": "Al Leith Thunder and jockey Richard Mullen, in blue, galloping on the dirt track at Jebel Ali",
+      "detail": "Won on debut by six and a half lengths over 1,000m on dirt in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen.",
+      "facts": {
+        "distance": "1,000m",
+        "margin": "6½ lengths",
+        "field": "14 runners"
+      }
+    },
+    "vercors": {
+      "category": "Handicap · UAE",
+      "race": "Emaar Velocity Handicap",
+      "venue": "Meydan",
+      "alt": "Vercors and jockey Silvestre De Sousa, in blue, racing on the turf at Meydan under the lights",
+      "detail": "First local win, at 18/1 over 1,400m on turf — came from the back to lead in the final 50m. Trained by Antonio Cintra and Julio Olascoaga, ridden by Silvestre De Sousa.",
+      "facts": {
+        "distance": "1,400m",
+        "surface": "Turf",
+        "odds": "18/1"
+      }
+    },
+    "antrim": {
+      "category": "Handicap · UAE",
+      "race": "Azizi Milan Handicap",
+      "venue": "Meydan",
+      "alt": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
+      "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke and ridden by Sam James.",
+      "facts": {
+        "distance": "1 mile 3 furlongs",
+        "margin": "3¼ lengths",
+        "odds": "17/2"
+      }
+    },
+    "yechanceDubai": {
+      "category": "Handicap · UAE",
+      "race": "DP World Express Handicap",
+      "venue": "Meydan",
+      "alt": "A chestnut racehorse with a white blaze and its jockey in blue silks and a pink helmet, giving a thumbs-up in the winner's enclosure at night among a group of smiling people, with a DP World number 15 bib",
+      "detail": "Won at 18/1 over 1,000m on turf on the opening night of the Dubai Racing Carnival, trained by Antonio Cintra and Julio Olascoaga and ridden by Francisco Leandro Goncalves.",
+      "facts": {
+        "distance": "1,000m",
+        "surface": "Turf",
+        "odds": "18/1"
+      }
+    },
+    "alLaithAlAin": {
+      "category": "Purebred Arabian · UAE",
+      "race": "Conditions race",
+      "venue": "Al Ain",
+      "alt": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
+      "detail": "Won over 1,000m on dirt, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
+      "facts": {
+        "distance": "1,000m",
+        "surface": "Dirt",
+        "jockey": "Richard Mullen"
+      }
+    },
+    "alLaith": {
+      "category": "Purebred Arabian · UAE",
+      "race": "UAE Breeders' Cup for Arabian Purebreds",
+      "venue": "Abu Dhabi",
+      "alt": "Al Laith and jockey Richard Mullen, in blue, racing past the UAE President Cup banner at Abu Dhabi",
+      "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
+      "facts": {
+        "distance": "1,600m",
+        "surface": "Turf",
+        "prize": "AED 500,000"
+      }
+    },
+    "antrimNewcastle": {
+      "category": "Handicap · UK",
+      "race": "All-weather handicap",
+      "venue": "Newcastle",
+      "alt": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
+      "detail": "Won over 2,000m on the all-weather on his first run for trainer Karl Burke, ridden by Pierre-Louis Jamin.",
+      "facts": {
+        "distance": "2,000m",
+        "surface": "All-weather",
+        "jockey": "Pierre-Louis Jamin"
+      }
+    },
+    "rakaan": {
+      "category": "Maiden Stakes · UAE",
+      "race": "2yo Maiden Stakes (Daaeem incentive race)",
+      "venue": "Jebel Ali",
+      "alt": "A grey racehorse and its jockey in blue silks and a blue helmet, with a jockey in red silks on a bay horse just behind, racing on the dirt at Jebel Ali",
+      "detail": "Won by a head at 12/1 over 1,200m on dirt in an 8-runner field, trained by Julio Olascoaga and ridden by Daniel Tudhope.",
+      "facts": {
+        "distance": "1,200m",
+        "margin": "A head",
+        "odds": "12/1"
+      }
+    },
+    "yechanceCatterick": {
+      "category": "Novice Stakes · UK",
+      "race": "EBF Restricted Novice Stakes",
+      "venue": "Catterick",
+      "alt": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
+      "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez.",
+      "facts": {
+        "distance": "5 furlongs",
+        "margin": "1¼ lengths",
+        "odds": "4/6"
+      }
     }
   },
   "search": {
     "hint": "Search wins by horse, race or place.",
     "noResultsTitle": "No Search Results",
     "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term."
+  },
+  "team": {
+    "members": {
+      "burke": {
+        "name": "Karl Burke",
+        "role": "Trainer · UK",
+        "bio": "Trains Al Leith Racing Club's Miss Yechance, winner of the G1 Prix de l'Abbaye de Longchamp and the G3 World Trophy at Newbury in 2026.",
+        "alt": "Karl Burke in a flat cap and dark coat, holding a racecard in the rain"
+      },
+      "cintra": {
+        "name": "Antonio Cintra",
+        "role": "Trainer · UAE",
+        "bio": "Co-trains Al Leith Racing horses in the UAE with Julio Olascoaga, including Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026.",
+        "alt": "Antonio Cintra in a green cap and navy jacket, smiling in front of a racecourse grandstand"
+      },
+      "olascoaga": {
+        "name": "Julio Olascoaga",
+        "role": "Trainer · UAE",
+        "bio": "Co-trains Al Leith Racing horses in the UAE with Antonio Cintra, including Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026.",
+        "alt": "Julio Olascoaga in glasses and a navy cap, wearing a green polo and speaking into a microphone at the races"
+      },
+      "watson": {
+        "name": "Doug Watson",
+        "role": "Trainer · UAE",
+        "bio": "Trains multiple Al Leith Racing horses in the UAE, including Al Leith Glory, Al Leith Spirit, Al Leith Storm, Al Leith Tornado and Al Leith Wonder.",
+        "alt": "Doug Watson in a navy jacket and light blue shirt, smiling as he holds a silver trophy"
+      },
+      "harmash": {
+        "name": "Ahmad Bin Harmash",
+        "role": "Trainer · UAE",
+        "bio": "Trains Al Leith Racing horses in the UAE at Al Aasfa Racing Stables, including Alpine Trail (FR) and Pacifica Pier (IRE).",
+        "alt": "Ahmad Bin Harmash in a white ghutra and beige kandura at the racecourse"
+      },
+      "hadhrami": {
+        "name": "Ibrahim Al Hadhrami",
+        "role": "Trainer · UAE",
+        "bio": "Trains Al Mohandis (FR) for Al Leith Racing in the UAE.",
+        "alt": "Ibrahim Al Hadhrami in a white dishdasha and patterned turban, arms folded on the racecourse at night"
+      },
+      "mehairbi": {
+        "name": "Ahmed Al Mehairbi",
+        "role": "Trainer · UAE",
+        "bio": "Trains Al Leith Racing's Purebred Arabian Al Laith (AE), winner of the AED 500,000 UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi Turf Club in December 2025."
+      },
+      "alaoui": {
+        "name": "Tahnon Alaoui",
+        "role": "Trainer · UAE",
+        "bio": "Trains Mossoul and Mahdi du Breuil for Al Leith Racing in the UAE.",
+        "alt": "Tahnon Alaoui in a white ghutra and beige kandura, looking across at a jockey in green silks at the racecourse"
+      },
+      "watrigant": {
+        "name": "Damien de Watrigant",
+        "role": "Trainer · France",
+        "bio": "Trains Al Leith Racing horses in France from his private training centre in the Landes, including Qashmir Pol and Sabbat Moon Pol.",
+        "alt": "Damien de Watrigant in a brown fedora and navy suit in front of a Chantilly racecourse sign"
+      },
+      "monfort": {
+        "name": "François Monfort",
+        "role": "Trainer · France",
+        "bio": "Trains Al Leith Racing horses in France, including Renad (GB) and Saif Al Leith (IRE).",
+        "alt": "François Monfort in a grey blazer and glasses, greeting a jockey in pink and grey silks at the racecourse"
+      },
+      "reynier": {
+        "name": "Jérôme Reynier",
+        "role": "Trainer · France",
+        "bio": "Trains Al Leith Racing horses in France, including Laith, Al Rateel (USA) and Karama Al Leith (USA).",
+        "alt": "Jérôme Reynier in a navy branded jacket in front of a white picket fence"
+      },
+      "fourcy": {
+        "name": "Thomas Fourcy",
+        "role": "Trainer · France",
+        "bio": "A Purebred Arabian specialist who trains Al Leith Racing horses in France, including Gazelle Pol, Glossy Gwen Pol and Shareef Pol.",
+        "alt": "Thomas Fourcy in a dark suit and a pink patterned tie"
+      },
+      "demeaulte": {
+        "name": "Xavier Thomas-Demeaulte",
+        "role": "Trainer · France",
+        "bio": "A Purebred Arabian specialist based in Mont-de-Marsan who trains Al Leith Racing horses in France, including Nabucco Al Maury, Ska de l'Aigle and Spareo.",
+        "alt": "Xavier Thomas-Demeaulte in a blue striped shirt and red tie, photographed outdoors"
+      },
+      "bietolini": {
+        "name": "Gianluca Bietolini",
+        "role": "Trainer · France",
+        "bio": "Trains Al Leith Racing horses at Maisons-Laffitte, France, including Ghood, N. Au Dessus and N. Bambagia.",
+        "alt": "Gianluca Bietolini in a navy fedora, dark suit and blue patterned tie, smiling"
+      }
+    }
+  },
+  "countries": {
+    "uae": "UAE",
+    "uk": "UK",
+    "france": "France",
+    "morocco": "Morocco",
+    "libya": "Libya"
+  },
+  "report": {
+    "back": "Back",
+    "share": "Share",
+    "notFound": "This race could not be found.",
+    "shareText": "{horse} wins the {race} at {venue}, {date}. Al Leith Racing",
+    "labels": {
+      "racecourse": "Racecourse",
+      "date": "Date",
+      "country": "Country",
+      "level": "Level",
+      "trainer": "Trainer",
+      "distance": "Distance",
+      "margin": "Margin",
+      "odds": "Odds",
+      "surface": "Surface",
+      "jockey": "Jockey",
+      "prize": "Prize",
+      "time": "Time",
+      "field": "Field"
+    },
+    "grades": {
+      "G1": "Group 1",
+      "G2": "Group 2",
+      "G3": "Group 3"
+    }
   }
 }
