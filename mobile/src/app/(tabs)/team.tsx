@@ -1,8 +1,5 @@
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
-import { useTranslation } from '@/i18n';
+import { TeamScreen } from '@/features/team/team-screen';
 
-export default function TeamScreen() {
-  const { t } = useTranslation();
-
-  return <ScreenPlaceholder title={t('tabs.team')} message={t('common.comingSoon')} />;
+export default function TeamTab() {
+  return <TeamScreen />;
 }

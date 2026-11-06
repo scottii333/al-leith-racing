@@ -53,7 +53,7 @@ flowchart LR
   home --> seeall["See all"] --> wins["Achievements tab"]
   home --> team["A team card / All 14"] --> teamtab["Team tab"]
   report --> back["Back"] --> home
-  report --> trainer["Trainer's name"] --> teamtab
+  report --> trainer["Trainer's name"] --> sheet2["Trainer sheet"]
 ```
 
 ## To change it

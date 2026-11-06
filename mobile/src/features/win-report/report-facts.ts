@@ -1,13 +1,14 @@
 import type { Language } from '@/i18n';
 import { translate, translateIfPresent } from '@/i18n';
+import type { TeamKey } from '@/lib/data/team';
 import type { Win } from '@/lib/data/wins';
 import { formatDate } from '@/lib/format-date';
 
 export type ReportFact = {
   label: string;
   value: string;
-  /** True for the trainer, whose name opens the Team tab. */
-  isTrainer?: boolean;
+  /** Set for the trainer: their name opens their details sheet. */
+  trainerKey?: TeamKey;
 };
 
 // The race's own facts, in the order a racing reader expects. Only the ones a win has are shown.
@@ -26,7 +27,7 @@ export function reportFacts(win: Win, language: Language): ReportFact[] {
   }
   if (win.trainers.length > 0) {
     const names = win.trainers.map((key) => translate(language, `team.members.${key}.name`));
-    facts.push({ label: label('trainer'), value: names.join(', '), isTrainer: true });
+    facts.push({ label: label('trainer'), value: names.join(', '), trainerKey: win.trainers[0] });
   }
   for (const key of RACE_FACTS) {
     const value = translateIfPresent(language, `wins.${win.key}.facts.${key}`);

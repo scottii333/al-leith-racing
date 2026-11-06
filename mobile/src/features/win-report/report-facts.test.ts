@@ -16,7 +16,10 @@ describe('reportFacts', () => {
       'Time',
       'Margin',
     ]);
-    expect(facts.find((fact) => fact.isTrainer)?.value).toBe('Karl Burke');
+    expect(facts.find((fact) => fact.trainerKey)).toMatchObject({
+      value: 'Karl Burke',
+      trainerKey: 'burke',
+    });
   });
 
   it('leaves out a level and a trainer that a win does not have', () => {

@@ -39,6 +39,16 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
           {/* The title is only used as the back-button label on screens opened from the tabs. */}
+          {/* A trainer's details slide up as a sheet, like Sign in; swipe down to close. */}
+          <Stack.Screen
+            name="trainer/[key]"
+            options={{
+              presentation: 'formSheet',
+              headerShown: false,
+              sheetGrabberVisible: true,
+              sheetAllowedDetents: [0.9],
+            }}
+          />
           {/* A race report opens on top of the tabs, from Home or Wins. */}
           <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />

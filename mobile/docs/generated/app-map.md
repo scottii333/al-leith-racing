@@ -15,12 +15,13 @@ flowchart LR
   n_home --> n_sign_in
   n_search["/search"]
   n_team["/team"]
+  n_team --> n_sign_in
   n_["/"]
   n_ --> n_home
   n_sign_in["/sign-in"]
+  n_trainer__key_["/trainer/[key]"]
   n_win__key_["/win/[key]"]
   n_win__key_ --> n_home
-  n_win__key_ --> n_team
 ```
 
 | Address | File | Opens |
@@ -28,10 +29,11 @@ flowchart LR
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
-| `/team` | `src/app/(tabs)/team.tsx` | — |
+| `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
 | `/sign-in` | `src/app/sign-in.tsx` | — |
-| `/win/[key]` | `src/app/win/[key].tsx` | `/home`, `/team` |
+| `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
+| `/win/[key]` | `src/app/win/[key].tsx` | `/home` |
 
 ## Which code uses which (layers)
 
@@ -43,6 +45,7 @@ flowchart TD
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_home["features/home"]
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
+  napp["app"] --> nfeatures_team["features/team"]
   napp["app"] --> nfeatures_win_report["features/win-report"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
@@ -58,6 +61,11 @@ flowchart TD
   nfeatures_sign_in["features/sign-in"] --> nconstants["constants"]
   nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
+  nfeatures_team["features/team"] --> ncomponents_ui["components/ui"]
+  nfeatures_team["features/team"] --> nconstants["constants"]
+  nfeatures_team["features/team"] --> nhooks["hooks"]
+  nfeatures_team["features/team"] --> ni18n["i18n"]
+  nfeatures_team["features/team"] --> nlib["lib"]
   nfeatures_win_report["features/win-report"] --> ncomponents_ui["components/ui"]
   nfeatures_win_report["features/win-report"] --> nconstants["constants"]
   nfeatures_win_report["features/win-report"] --> nhooks["hooks"]

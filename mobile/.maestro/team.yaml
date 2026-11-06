@@ -1,0 +1,56 @@
+# The Team tab: the feature card, the countries, and a trainer's sheet with their bio and horses.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/team.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Opens our development build on the dev server, without Expo's floating tools button
+# (it sits over the Sign in button) and without its first-time menu.
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing'
+    timeout: 90000
+# The development build may open its developer menu over the app on first load. Close it if so.
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+- tapOn: 'Team'
+- extendedWaitUntil:
+    visible: 'Trainer of our Group 1 winner.*'
+    timeout: 10000
+- assertVisible: 'United Arab Emirates'
+# Each row reads "name. Trains <horse>" to a screen reader.
+- assertVisible: 'Doug Watson.*Trains Al Leith Glory'
+- tapOn: 'Doug Watson.*'
+# The sheet: name, bio and the horses.
+- extendedWaitUntil:
+    visible: 'Horses with Doug Watson.*'
+    timeout: 10000
+- assertVisible: 'Trains multiple Al Leith Racing horses.*'
+- tapOn: 'Close'
+- extendedWaitUntil:
+    visible: 'Trainer of our Group 1 winner.*'
+    timeout: 10000
+# The feature card opens Karl Burke, whose Group 1 winner is marked.
+- tapOn: 'Trainer of our Group 1 winner.*'
+- extendedWaitUntil:
+    visible: 'Miss Yechance, G1 winner'
+    timeout: 10000
