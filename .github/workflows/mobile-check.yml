@@ -37,4 +37,8 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
+      # Expo writes this small type file during `npx expo start`. It is not committed
+      # (Expo's own rule), so the robot writes the same line before checking types.
+      - name: Create Expo type file
+        run: printf '/// <reference types="expo/types" />\n' > expo-env.d.ts
       - run: npm run check
