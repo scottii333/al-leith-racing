@@ -1,0 +1,38 @@
+# The Search tab: the hint shows first, typing finds wins, and a word that matches nothing says so.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/search.yaml
+appId: host.exp.Exponent
+---
+- openLink: ${EXPO_URL}/--/
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing'
+    timeout: 90000
+- tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
+
+# Before typing, the page explains what can be searched.
+- tapOn: 'Search'
+- extendedWaitUntil:
+    visible: 'Search wins by horse, race or place.'
+    timeout: 10000
+
+# A horse's name finds its win.
+- tapOn:
+    text: 'Search'
+    index: 0
+- inputText: 'Buraak'
+- extendedWaitUntil:
+    visible: 'Buraak'
+    timeout: 5000
+- assertNotVisible: 'Search wins by horse, race or place.'
+
+# A word that matches nothing shows the "no results" message.
+- eraseText: 20
+- inputText: 'zzzz'
+- extendedWaitUntil:
+    visible: 'No Search Results'
+    timeout: 5000

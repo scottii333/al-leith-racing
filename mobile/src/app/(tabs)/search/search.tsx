@@ -1,13 +1,13 @@
 import { Stack } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, Text, View } from 'react-native';
 
 import { StoryCard } from '@/features/home/story-card';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { spacing } from '@/constants/theme';
 import { matchesQuery } from '@/lib/search-match';
-import { getAllWins } from '@/lib/data/wins';
+import { getAllWins, type Win } from '@/lib/data/wins';
 
 /** The Search tab: type in the system's search bar and the matching wins appear. */
 export default function SearchScreen() {
@@ -17,16 +17,20 @@ export default function SearchScreen() {
   const padding = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.lg });
   const typed = query.trim().length > 0;
 
-  const results = getAllWins().filter((win) =>
-    matchesQuery(
-      [
-        win.horse,
-        t(`wins.${win.key}.venue`),
-        t(`wins.${win.key}.race`),
-        t(`wins.${win.key}.category`),
-      ],
-      query,
-    ),
+  const results = useMemo(
+    () =>
+      getAllWins().filter((win) =>
+        matchesQuery(
+          [
+            win.horse,
+            t(`wins.${win.key}.venue`),
+            t(`wins.${win.key}.race`),
+            t(`wins.${win.key}.category`),
+          ],
+          query,
+        ),
+      ),
+    [query, t],
   );
 
   return (
@@ -36,30 +40,45 @@ export default function SearchScreen() {
         onChangeText={(event) => setQuery(event.nativeEvent.text)}
         onCancelButtonPress={() => setQuery('')}
       />
-      <ScrollView
+      {/* A list draws only the cards on screen, so it stays fast as the wins grow. */}
+      <FlatList
+        data={typed ? results : []}
+        keyExtractor={(win) => win.key}
+        renderItem={({ item }) => <ResultCard win={item} />}
+        ItemSeparatorComponent={Gap}
+        ListEmptyComponent={
+          typed ? (
+            <Message
+              title={t('search.noResultsTitle')}
+              body={t('search.noResultsBody', { query })}
+            />
+          ) : (
+            <Message title={t('tabs.search')} body={t('search.hint')} />
+          )
+        }
         contentInsetAdjustmentBehavior="never"
         keyboardDismissMode="on-drag"
-        contentContainerClassName="gap-md"
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={padding}
-      >
-        {!typed ? (
-          <Message title={t('tabs.search')} body={t('search.hint')} />
-        ) : results.length === 0 ? (
-          <Message title={t('search.noResultsTitle')} body={t('search.noResultsBody', { query })} />
-        ) : (
-          results.map((win) => (
-            <StoryCard
-              key={win.key}
-              photo={win.photo}
-              alt={t(`wins.${win.key}.alt`)}
-              title={win.horse}
-              chips={[t(`wins.${win.key}.category`), t(`wins.${win.key}.venue`)]}
-            />
-          ))
-        )}
-      </ScrollView>
+      />
     </>
   );
+}
+
+function ResultCard({ win }: { win: Win }) {
+  const { t } = useTranslation();
+  return (
+    <StoryCard
+      photo={win.photo}
+      alt={t(`wins.${win.key}.alt`)}
+      title={win.horse}
+      chips={[t(`wins.${win.key}.category`), t(`wins.${win.key}.venue`)]}
+    />
+  );
+}
+
+function Gap() {
+  return <View style={{ height: spacing.md }} />;
 }
 
 function Message({ title, body }: { title: string; body: string }) {
