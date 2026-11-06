@@ -22,7 +22,8 @@ export type WinKey =
   | 'yechanceNewbury'
   | 'laithStrasbourg'
   | 'yechance'
-  | 'spareo';
+  | 'spareo'
+  | 'karama';
 
 export type Grade = 'G1' | 'G2' | 'G3';
 export type WinCountry = 'uae' | 'uk' | 'france' | 'morocco';
@@ -178,5 +179,14 @@ export const WINS: readonly Win[] = [
     photo: require('../../assets/wins/spareoToulouse.jpg'),
     newsPhoto: require('../../assets/wins/spareoPresentation.jpg'),
     focus: { left: '25%' },
+  },
+  {
+    key: 'karama',
+    horse: 'Karama Al Leith',
+    isoDate: '2026-11-05',
+    country: 'france',
+    trainers: ['reynier'],
+    photo: require('../../assets/wins/karamaMarseille.jpg'),
+    newsPhoto: require('../../assets/wins/karamaParade.jpg'),
   },
 ];

@@ -40,7 +40,7 @@
 
 ## Where the facts come from
 
-Everything is copied from the website: the 15 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
+Everything is copied from the website: the 16 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
 
 ## Flow
 
