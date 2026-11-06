@@ -139,7 +139,7 @@ The button shows the "We're building this — check back soon." pop-up and stays
 
 **Files:** `src/components/home/News.tsx`, `src/lib/race-days.ts`, copy under `news` in `messages/en.json` and `ar.json`
 
-Headed "Latest news": the four latest race reports — one large, three smaller — each built from a confirmed win (headline such as "Miss Yechance wins at ParisLongchamp", the date, and for the large one the result note). Clicking a story opens its report on the [News page](./news-page.md) (a story uses the win's `newsPhoto` when it has one, e.g. Spareo's trophy photo); "View all news" opens the whole page.
+Headed "Latest news": the four latest race reports — one large, three smaller — each built from a confirmed win (headline such as "Miss Yechance wins at ParisLongchamp", the date, and for the large one the result note). Clicking a story opens its report on the [News page](./news-page.md) (a story uses the win's `newsPhoto` when it has one, e.g. Spareo's trophy photo or Karama Al Leith's parade photo); "View all news" opens the whole page.
 
 **Where the data comes from:** the confirmed wins list, the same as the News page. (This section used to show made-up sample stories; they have been removed.)
 

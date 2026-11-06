@@ -29,7 +29,9 @@ export type AchievementPhoto =
   | "buraakAnfa"
   | "laithStrasbourg"
   | "spareoToulouse"
-  | "spareoPresentation";
+  | "spareoPresentation"
+  | "karamaMarseille"
+  | "karamaParade";
 
 export type AchievementRecord = {
   key: string;
@@ -251,6 +253,20 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
       "https://www.zeturf.fr/fr/course-du-jour/2026-11-01/R5C6-toulouse-prix-mushrae",
       "https://www.equidia.fr/courses/2026-11-01/R5/C6",
       "https://www.instagram.com/p/DfNdpjGjW-F/",
+    ],
+  },
+  {
+    key: "karama",
+    horse: "Karama Al Leith",
+    isoDate: "2026-11-05",
+    country: "france",
+    trainers: ["reynier"],
+    bigAchievement: false,
+    photo: "karamaMarseille",
+    newsPhoto: "karamaParade",
+    sources: [
+      "https://www.geny.com/course/1696284-2026-11-05-marseille-vivaux-prix-du-clos-guiot/arrivee-rapports",
+      "https://www.equidia.fr/courses/2026-11-05/R4/C8",
     ],
   },
 ];

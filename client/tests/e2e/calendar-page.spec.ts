@@ -12,7 +12,7 @@ test("has one h1 and a lead with the confirmed totals", async ({ page }) => {
   await expect(
     page
       .getByText(
-        /15 wins at 12 racecourses in the UAE, the UK, France and Morocco/,
+        /16 wins at 13 racecourses in the UAE, the UK, France and Morocco/,
       )
       .first(),
   ).toBeVisible();
@@ -27,7 +27,7 @@ test("a marquee scrolls every race day with its racecourse", async ({
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(15);
+  ).toHaveCount(16);
 });
 
 test("has no season-at-a-glance strip", async ({ page }) => {
@@ -48,7 +48,7 @@ test("previous events are grouped by month, newest first, each marked Won with a
     "November",
   );
   const days = page.locator('li[id^="day-"]');
-  await expect(days).toHaveCount(15);
+  await expect(days).toHaveCount(16);
   const abbaye = page.locator("#day-yechance");
   await expect(abbaye.getByRole("heading", { level: 4 })).toHaveText(
     "Prix de l'Abbaye de Longchamp",
@@ -110,10 +110,10 @@ test("describes every race day to search engines", async ({ page }) => {
       .textContent()) ?? "{}",
   )["@graph"];
   const events = graph[0].mainEntity.itemListElement;
-  expect(events).toHaveLength(15);
+  expect(events).toHaveLength(16);
   expect(events[0].item["@type"]).toBe("SportsEvent");
-  expect(events[0].item.startDate).toBe("2026-11-01");
-  expect(events[0].item.endDate).toBe("2026-11-01");
+  expect(events[0].item.startDate).toBe("2026-11-05");
+  expect(events[0].item.endDate).toBe("2026-11-05");
   expect(events[0].item.eventStatus).toBe("https://schema.org/EventScheduled");
   expect(events[0].item.image).toContain("http");
   expect(events[0].item.performer.name).toBeTruthy();
@@ -127,7 +127,7 @@ test("works in Arabic, right to left", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "تقويم السباقات" }),
   ).toBeVisible();
-  await expect(page.locator('li[id^="day-"]')).toHaveCount(15);
+  await expect(page.locator('li[id^="day-"]')).toHaveCount(16);
   await expect(
     page.getByRole("heading", { level: 2, name: "الفعاليات السابقة" }),
   ).toBeVisible();
