@@ -1,8 +1,6 @@
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
-import { useTranslation } from '@/i18n';
+import { WinsScreen } from '@/features/wins/wins-screen';
 
-export default function AchievementsScreen() {
-  const { t } = useTranslation();
-
-  return <ScreenPlaceholder title={t('tabs.achievements')} message={t('common.comingSoon')} />;
+/** The Wins tab (the address stays /achievements, as the website's page is called). */
+export default function WinsTab() {
+  return <WinsScreen />;
 }

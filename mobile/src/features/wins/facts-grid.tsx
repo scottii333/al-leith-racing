@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import type { ReportFact } from '@/features/win-report/report-facts';
+import type { ReportFact } from '@/features/wins/report-facts';
 
 /** The facts as a two-column grid of labelled boxes. The trainer's name opens their details sheet. */
 export function FactsGrid({ facts }: { facts: ReportFact[] }) {

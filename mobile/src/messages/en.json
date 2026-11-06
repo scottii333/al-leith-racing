@@ -48,7 +48,7 @@
   "tabs": {
     "home": "Home",
     "team": "Team",
-    "achievements": "Achievements",
+    "achievements": "Wins",
     "search": "Search"
   },
   "common": {
@@ -413,5 +413,29 @@
       "G2": "Group 2",
       "G3": "Group 3"
     }
+  },
+  "winsPage": {
+    "title": "Wins",
+    "subtitle": "{total} since July 2025 · {recorded} with full race records",
+    "feature": "Group 1 · our biggest win",
+    "glance": {
+      "title": "Results at a glance",
+      "uaeTitle": "Wins in the UAE",
+      "uaeText": "from {runs} runs, plus {placings} more placings",
+      "europeTitle": "France and the UK",
+      "europeText": "{france} in France, {uk} in the UK, plus {placings} more placings",
+      "prizeTitle": "UAE prize money",
+      "prizeValue": "AED {amount}",
+      "source": "The owner's figures"
+    },
+    "filters": {
+      "label": "Show",
+      "all": "All {count}",
+      "group": "Group races {count}",
+      "country": "{country} {count}"
+    },
+    "season": "{year} season",
+    "seasonCount": "{count} wins",
+    "empty": "No wins match this choice."
   }
 }

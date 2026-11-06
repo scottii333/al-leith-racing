@@ -9,6 +9,7 @@ An arrow means the screen has a link or navigation call to the other screen.
 ```mermaid
 flowchart LR
   n_achievements["/achievements"]
+  n_achievements --> n_sign_in
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
@@ -26,7 +27,7 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
-| `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
+| `/achievements` | `src/app/(tabs)/achievements.tsx` | `/sign-in` |
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
@@ -41,18 +42,21 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 
 ```mermaid
 flowchart TD
-  napp["app"] --> ncomponents_ui["components/ui"]
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_home["features/home"]
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
   napp["app"] --> nfeatures_team["features/team"]
-  napp["app"] --> nfeatures_win_report["features/win-report"]
+  napp["app"] --> nfeatures_wins["features/wins"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
   napp["app"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nconstants["constants"]
   ncomponents_ui["components/ui"] --> nhooks["hooks"]
+  ncomponents_wins["components/wins"] --> nconstants["constants"]
+  ncomponents_wins["components/wins"] --> ni18n["i18n"]
+  ncomponents_wins["components/wins"] --> nlib["lib"]
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
+  nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
@@ -66,11 +70,12 @@ flowchart TD
   nfeatures_team["features/team"] --> nhooks["hooks"]
   nfeatures_team["features/team"] --> ni18n["i18n"]
   nfeatures_team["features/team"] --> nlib["lib"]
-  nfeatures_win_report["features/win-report"] --> ncomponents_ui["components/ui"]
-  nfeatures_win_report["features/win-report"] --> nconstants["constants"]
-  nfeatures_win_report["features/win-report"] --> nhooks["hooks"]
-  nfeatures_win_report["features/win-report"] --> ni18n["i18n"]
-  nfeatures_win_report["features/win-report"] --> nlib["lib"]
+  nfeatures_wins["features/wins"] --> ncomponents_ui["components/ui"]
+  nfeatures_wins["features/wins"] --> ncomponents_wins["components/wins"]
+  nfeatures_wins["features/wins"] --> nconstants["constants"]
+  nfeatures_wins["features/wins"] --> nhooks["hooks"]
+  nfeatures_wins["features/wins"] --> ni18n["i18n"]
+  nfeatures_wins["features/wins"] --> nlib["lib"]
   nhooks["hooks"] --> nconstants["constants"]
   nhooks["hooks"] --> ni18n["i18n"]
   nhooks["hooks"] --> nlib["lib"]

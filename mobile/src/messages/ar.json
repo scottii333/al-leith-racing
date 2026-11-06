@@ -48,7 +48,7 @@
   "tabs": {
     "home": "الرئيسية",
     "team": "الفريق",
-    "achievements": "الإنجازات",
+    "achievements": "الانتصارات",
     "search": "بحث"
   },
   "common": {
@@ -413,5 +413,29 @@
       "G2": "المجموعة الثانية",
       "G3": "المجموعة الثالثة"
     }
+  },
+  "winsPage": {
+    "title": "الانتصارات",
+    "subtitle": "{total} منذ يوليو 2025 · {recorded} بسجلات سباق كاملة",
+    "feature": "المجموعة الأولى · أكبر انتصاراتنا",
+    "glance": {
+      "title": "النتائج في لمحة",
+      "uaeTitle": "انتصارات في الإمارات",
+      "uaeText": "من {runs} مشاركة، إضافة إلى {placings} مراكز أخرى",
+      "europeTitle": "فرنسا والمملكة المتحدة",
+      "europeText": "{france} في فرنسا و{uk} في المملكة المتحدة، إضافة إلى {placings} مراكز أخرى",
+      "prizeTitle": "الجوائز المالية في الإمارات",
+      "prizeValue": "{amount} درهم",
+      "source": "أرقام المالك"
+    },
+    "filters": {
+      "label": "عرض",
+      "all": "الكل {count}",
+      "group": "سباقات المجموعات {count}",
+      "country": "{country} {count}"
+    },
+    "season": "موسم {year}",
+    "seasonCount": "{count} انتصارات",
+    "empty": "لا توجد انتصارات تطابق هذا الاختيار."
   }
 }
