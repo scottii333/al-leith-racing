@@ -2,7 +2,7 @@
 
 **In plain words:** a performance budget is a set of limits the app must stay inside, so it always opens fast and scrolls smoothly, even on a cheaper phone. It is the app's version of the website's Lighthouse scores. If a change goes over a limit, we fix the change instead of raising the limit.
 
-**State:** the rules are in force. The numbers are measured by hand for now and automatically once EAS Observe is added (planned, needs the owner's yes).
+**State:** the rules are in force. The numbers are standard targets, not yet measured on a real phone. They are checked by hand for now, and automatically once EAS Observe is added (approved, waiting for the first preview build).
 
 ## The limits
 
@@ -27,4 +27,9 @@
 
 - **While building:** the React Native performance monitor in the developer menu (frames per second) on the simulator, and scrolling every list by hand.
 - **Before a release:** a release build on a real mid-range phone: time the cold start, scroll every list, and note the download size from EAS.
-- **Later:** EAS Observe reports start times and slow screens from real phones (to be proposed with the first release).
+- **Later: EAS Observe** (approved by the owner 2026-11-06, added with the first preview build). It reports start time, time until a screen is usable, and slow screens from real phones. It cannot be added yet because:
+  1. it is a native library, so it does not work in Expo Go (see [decision 0011](./decisions/0011-expo-go-until-needed.md));
+  2. it needs the app linked to an Expo account (`eas init`, done by the owner);
+  3. it only sends numbers from release builds, so it measures nothing until testers or users have the app.
+
+  When those are in place: `npx expo install expo-observe`, wrap the root layout in `ObserveRoot`, mark each first screen as ready, and turn on per-screen numbers for Expo Router. Free up to 10,000 active users a month. It does not report crashes: that needs a separate tool, decided with the backend.

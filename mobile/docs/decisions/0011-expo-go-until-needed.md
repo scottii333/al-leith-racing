@@ -13,6 +13,7 @@
   4. The app needs its **own name, icon or ID** (for release, or to point Maestro at the real app).
   5. We must verify the **orientation lock at launch** (see [0010](./0010-tablet-rotation.md)).
   6. We build **Face ID or fingerprint unlock** (see [0013](./0013-sign-in-and-biometrics.md)). Face ID likely does not work in Expo Go. To verify in the docs.
+  7. We make the first **preview build for testers**, which also brings **EAS Observe** (speed numbers from real phones, see [performance.md](../performance.md)).
 - The owner is told first, with the reason, before the switch (see "Tell first, then change" in `CLAUDE.md`).
 - The app name, bundle ID and scheme in `app.json` are chosen at the moment of the switch, not before.
 
