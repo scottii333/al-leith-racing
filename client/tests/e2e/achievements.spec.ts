@@ -12,35 +12,39 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the eight big wins, newest first", async ({
+test("shows the heading, intro, and the nine big wins, newest first, Karama Al Leith first", async ({
   page,
 }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "Featured Wins" }),
   ).toBeVisible();
   await expect(
-    wins(page).getByText("A season of wins, from Dubai to Paris and Casablanca."),
+    wins(page).getByText(
+      "A season of wins, from Dubai to Paris and Casablanca.",
+    ),
   ).toBeVisible();
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(8);
-  await expect(cards.nth(0)).toContainText("Prix Mushrae · Toulouse");
-  await expect(cards.nth(1)).toContainText(
+  await expect(cards).toHaveCount(9);
+  await expect(cards.nth(0)).toContainText("Karama Al Leith");
+  await expect(cards.nth(0)).toContainText("Prix du Clos Guiot · Marseille");
+  await expect(cards.nth(1)).toContainText("Prix Mushrae · Toulouse");
+  await expect(cards.nth(2)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
-  await expect(cards.nth(2)).toContainText(
+  await expect(cards.nth(3)).toContainText(
     "Prix Alsace Lait (Prix du Rhin) · Strasbourg",
   );
-  await expect(cards.nth(3)).toContainText(
+  await expect(cards.nth(4)).toContainText(
     "Dubai International Airport World Trophy · Newbury",
   );
-  await expect(cards.nth(4)).toContainText(
+  await expect(cards.nth(5)).toContainText(
     "UAE President Cup · Casablanca-Anfa",
   );
-  await expect(cards.nth(5)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(6)).toContainText("Vercors");
-  await expect(cards.nth(7)).toContainText("Al Laith");
+  await expect(cards.nth(6)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(7)).toContainText("Vercors");
+  await expect(cards.nth(8)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({
@@ -127,7 +131,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const vercors = /Vercors and jockey Silvestre De Sousa/;
-  const winner = /Spareo and jockey Guillaume Guedj-Gay/;
+  const winner = /Karama Al Leith and jockey Antonio Orani/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
@@ -150,16 +154,10 @@ test("the pinned image changes to match the win being read", async ({
   await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
 });
 
-test("the path between wins winds side to side instead of running straight", async ({
-  page,
-}) => {
-  const d = await section(page)
-    .locator("svg path[stroke-dasharray]")
-    .getAttribute("d");
-  const xs = new Set(
-    [...d!.matchAll(/[ML]([\d.]+) /g)].map((m) => Math.round(Number(m[1]))),
-  );
-  expect(xs.size).toBeGreaterThan(10);
+test("the wins have no path, dots or knight beside them", async ({ page }) => {
+  await expect(wins(page).locator("svg path[stroke-dasharray]")).toHaveCount(0);
+  await expect(page.locator("[data-roadmap-node]")).toHaveCount(0);
+  await expect(page.locator("[data-achievements-marker]")).toHaveCount(0);
 });
 
 const cardOpacity = (page: Page, name: string) =>
@@ -184,23 +182,6 @@ test("wins fade in as they scroll into view instead of all showing at once", asy
     .toBe(1);
 });
 
-const markerTranslateY = (page: Page) =>
-  page
-    .locator("[data-achievements-marker]")
-    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
-
-test("the knight indicator moves down the roadmap as you scroll", async ({
-  page,
-}) => {
-  await page
-    .getByRole("heading", { level: 2, name: "Featured Wins" })
-    .scrollIntoViewIfNeeded();
-  const start = await markerTranslateY(page);
-
-  await page.mouse.wheel(0, 500);
-  await expect.poll(() => markerTranslateY(page)).toBeGreaterThan(start);
-});
-
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -208,21 +189,9 @@ test.describe("with reduced motion", () => {
     await page.goto("/en");
     expect(await cardOpacity(page, "UAE Breeders' Cup")).toBe(1);
   });
-
-  test("the knight indicator stays put", async ({ page }) => {
-    await page.goto("/en");
-    await page
-      .getByRole("heading", { level: 2, name: "Featured Wins" })
-      .scrollIntoViewIfNeeded();
-    const start = await markerTranslateY(page);
-
-    await page.mouse.wheel(0, 500);
-    await page.waitForTimeout(300);
-    expect(await markerTranslateY(page)).toBe(start);
-  });
 });
 
-test("the tall photo keeps each horse in view: Al Laith's, Buraak's and Spareo's photos are centred on the horse", async ({
+test("the tall photo keeps each horse in view: Al Laith's, Buraak's, Spareo's and Karama Al Leith's photos are centred on the horse", async ({
   page,
 }) => {
   const pinned = (name: RegExp) =>
@@ -241,4 +210,7 @@ test("the tall photo keeps each horse in view: Al Laith's, Buraak's and Spareo's
     "object-position",
     "25% 50%",
   );
+  await expect(
+    pinned(/Karama Al Leith and jockey Antonio Orani, in blue/),
+  ).toHaveCSS("object-position", "60% 50%");
 });

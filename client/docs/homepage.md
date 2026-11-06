@@ -40,27 +40,31 @@ This is the strip of text that continuously scrolls sideways underneath the hero
 
 If someone's device is set to reduce motion, the marquee stops moving and just sits still instead of scrolling.
 
-## 3. The achievements roadmap
+## 3. Featured Wins
 
-**Files:** `src/components/home/Achievements.tsx` (the section wrapper) and `src/components/home/AchievementsRoadmap.tsx` (the two columns, the winding path, and the knight)
+**Files:** `src/components/home/Achievements.tsx` (the section wrapper) and `src/components/home/AchievementsRoadmap.tsx` (the two columns: the pinned photo and the win cards)
 
-This is the "Featured Wins" section near the bottom of the homepage. At the very top sits its own header row — the "Featured Wins" heading, a short intro line, and a "View all achievements" button that opens the [Achievements page](./achievements-page.md) — separate from the two columns below it. Each win card stays hidden until the knight badge reaches that win's dot on the path (the "finish line" for that win) — at that exact moment the card fades in (its text a beat later) and the big photo on the left swaps to that win's picture, so the two always change together, instead of everything appearing at once. Below the header, on tablet/desktop screens, there are two columns:
+This is the "Featured Wins" section near the bottom of the homepage. At the very top sits its own header row — the "Featured Wins" heading, a short intro line, and a "View all achievements" button that opens the [Achievements page](./achievements-page.md) — separate from the two columns below it. Each win card stays hidden until it is well into the screen, then rises and fades in (its text a beat later), instead of everything appearing at once. The win at the middle of the screen is the one being read: the big photo on the left swaps to its picture. Below the header, on tablet/desktop screens, there are two columns:
 
 - **Left column:** one big photo. It's "sticky" — as a visitor scrolls down through the wins on the right, the photo stays pinned in place, the way a sticky note stays put on a page while you flip through it. The photo fades to a different picture to match whichever win is currently being read, so each win has its own image. For now the pictures are borrowed from the hero slideshow (racing, trainer, champion) until real photos of each win are available. On phones there's only room for one column, so each win shows its own photo at the top of its box instead.
 - **Right column:** the actual wins, listed newest first (so the most recent, biggest news is the first thing a visitor reads). Each win sits in its own framed card — a soft tinted background (not white) with a deep burgundy-red border and a second, finer red line just inside it, like a printed race card; the border turns fully solid red while it's the win being read. It shows the country flag, category (e.g. "Group 1 · France"), the horse's name, the race and venue, a short write-up, and the date (with a small "No. 01" number in the corner).
 
-The wins are connected by a dotted line that winds side to side like a snake (not a straight line) — like a trail on a map — with a dot marking each win; the line turns solid behind the knight as it travels (the solid stretch is simply the path cut off at the knight's height, so it can never run ahead of the knight — on any phone or browser, and even right after the page re-measures itself as photos load; nothing is solid until the knight has set off. The knight eases after your scroll rather than snapping to it, and the cards and solid line follow the knight), and each dot fills in once the knight passes it — navy in light mode, old-money white in dark mode, the same as on the Achievements page. A circular badge with a chess-knight icon (a nod to "horse" — the chess knight piece is shaped like a horse's head) travels along that winding path as the visitor scrolls, turning to face the way the path is heading and leaning into each bend, so it always shows roughly how far through the season's wins they've scrolled.
+There is no path, dots or knight badge beside the cards (removed at the owner's request, November 2026). The [Achievements page](./achievements-page.md) keeps its own path and knight.
 
-The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is five, all checked against official race records:
-1. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
-2. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
-3. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
-4. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
-5. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 6 December 2025
+The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is nine:
+1. **Karama Al Leith** — Prix du Clos Guiot, Marseille, 5 November 2026
+2. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
+3. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
+4. **Laith** — Prix Alsace Lait (Prix du Rhin), Strasbourg, 20 September 2026
+5. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
+6. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
+7. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
+8. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
+9. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 6 December 2025
 
 The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 
-If someone's device is set to reduce motion, the knight badge stops travelling along the path and just sits at the start of it instead, the photo swaps instantly instead of fading, and the wins appear immediately instead of fading in — the dotted path and the win cards are unaffected.
+If someone's device is set to reduce motion, the photo swaps instantly instead of fading and the wins appear immediately instead of fading in.
 
 ## 4. The About section
 

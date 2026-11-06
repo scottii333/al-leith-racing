@@ -53,6 +53,7 @@ export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
   alLaithAlAin: "12% 50%",
   alLaithAbuDhabi: "45% 50%",
   buraakAnfa: "60% 50%",
+  karamaMarseille: "60% 50%",
   laithStrasbourg: "40% 50%",
   spareoToulouse: "25% 50%",
   thunderJebelAli: "40% 50%",

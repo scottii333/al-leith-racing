@@ -14,7 +14,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | How the site switches between English and Arabic | A language system that redirects visitors and flips the layout for Arabic (right-to-left) | [translations.md](./translations.md) |
 | The top bar with the logo, menu, and language switch | The header | [header.md](./header.md) |
 | The bottom section with quick links, legal links, Instagram, TikTok, Facebook, and the copyright line | The footer | [footer.md](./footer.md) |
-| The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and the achievements roadmap | [homepage.md](./homepage.md) |
+| The homepage's big image slideshow, scrolling text, and featured wins | The hero slideshow, the marquee, and Featured Wins | [homepage.md](./homepage.md) |
 | Every confirmed Al Leith Racing win, and which ones the homepage features | A saved data file | [achievements-data.md](./achievements-data.md) |
 | The About page (the stable in short, its four countries, Libya first) | The About page | [about-page.md](./about-page.md) |
 | The Team page (each country's trainers and the horses they train) | The Team page | [team-page.md](./team-page.md) |
@@ -93,7 +93,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [header.md](./header.md) — logo, menu, language switch, dark mode button, search button
 - [search.md](./search.md) — the site search: pages, race reports, wins, team and horses
 - [footer.md](./footer.md) — the bottom of every page
-- [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and the achievements roadmap
+- [homepage.md](./homepage.md) — the hero slideshow, the scrolling marquee, and Featured Wins
 - [loading-screen.md](./loading-screen.md) — the starting-gate brand animation on first visit
 - [images-and-speed.md](./images-and-speed.md) — how photos are kept fast, which load first, and the white-background browser icons
 - [page-loading-and-transitions.md](./page-loading-and-transitions.md) — the page fade-in transition (and why there's no loading skeleton)
