@@ -29,3 +29,9 @@ updates:
     groups:
       docs-site:
         patterns: ["*"]
+
+  # Keeps the GitHub Actions used by .github/workflows up to date.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
