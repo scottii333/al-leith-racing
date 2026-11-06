@@ -62,3 +62,17 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Releases:** the app through EAS Build, Submit and Update (`mobile/docs/releasing.md`). Every release is tagged in git and can be rolled back. Over-the-air updates only for screen code, words and images.
 - **Updates:** Dependabot weekly, `npm run deps:check` monthly (`mobile/docs/maintenance.md`).
 - **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring, database backups and restore tests, AWS setup written as code. Ask the owner before adding any of them.
+
+## AI tools (shared with the team in `.claude/settings.json` and `.mcp.json`)
+
+Use the matching skill before working in its area: it holds the tool maker's current rules, which beat memory. Why these and not others: `mobile/docs/decisions/0019-ai-tools.md`.
+
+| Area | Tool | From |
+|---|---|---|
+| Expo, EAS, React Native | `expo` plugin (skills + docs MCP) | Expo, official |
+| Database, sign-in, storage, realtime | `supabase` and `postgres-best-practices` skills, Supabase docs MCP (docs only, no database access) | Supabase, official |
+| Screen tests | Maestro MCP (drives the simulator to write and check `.maestro/` flows) | Maestro, official |
+| Design | `ui-ux-pro-max`, `frontend-design` (on the owner's computer) | — |
+| Security | `/security-review` before any sign-in, data or key change is merged | Built into Claude Code |
+
+Never connect an AI tool to a deployed database or deployed keys. NestJS has no official skill yet: decide when `backend/` is created.

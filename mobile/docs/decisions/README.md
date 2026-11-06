@@ -22,6 +22,7 @@
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 | [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted |
 | [0018](./0018-automatic-checks-on-github.md) | Automatic checks on GitHub (GitHub Actions) on every push and pull request | Accepted |
+| [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted |
 
 ## Template for a new decision
 
