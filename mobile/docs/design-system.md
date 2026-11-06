@@ -31,20 +31,24 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `primary` | deep navy | warm beige | Main button, links, the box you are typing in |
 | `on-primary` | white | deep navy | Writing on top of the main button |
 | `error` | deep red | soft red | Mistake messages |
+| `surface` | white | dark navy card | Cards and tiles that sit on the page |
+| `tint` | warm sand | deep navy | Small pills (country tags) and photo placeholders |
+| `hairline` | light sand | navy line | Thin 1-point lines between boxes |
+| `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
 
 Used as `bg-primary`, `text-foreground`, `border-border`, and so on. The logo's own colours (dark red, black, green) are for the logo and artwork only and are not tokens.
 
 ## Spacing
 
-A fixed ladder: `xs` 4, `sm` 8, `md` 16, `lg` 24, `xl` 32, `xxl` 48. Used as `p-md`, `gap-sm`, `mt-lg`.
+A fixed ladder: `hair` 1, `xs` 4, `sm` 8, `compact` 12, `md` 16, `edge` 20 (the screen edge for text), `lg` 24, `xl` 32 (between Home's sections), `xxl` 48. Used as `p-md`, `gap-compact`, `px-edge`.
 
 ## Corners
 
-Buttons, boxes and pills are fully rounded (`rounded-full`). `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
+Buttons, boxes and pills are fully rounded (`rounded-full`). Photo cards use `card` 20, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
-`min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (forms stop growing on a tablet).
+`min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (forms stop growing on a tablet). For code: the big result card is 420 tall (480 on tablets), a win card 220 wide with a 260 photo, a team card 148 wide with a 184 photo, and `wide` 1024 is where a sideways tablet shows two columns.
 
 ## Screen width
 
@@ -52,7 +56,10 @@ Shapes: buttons, boxes and pills have fully rounded ends (`rounded-full`). One b
 
 ## Text styles
 
-`text-body`, `text-label`, `text-caption`, `text-button`. Each sets size, weight and line height. No custom font is loaded yet, so the phone's own font is used.
+Two faces ([decision 0020](./decisions/0020-fonts.md)):
+
+- **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-number` 32 and `text-number-lg` 56 for the big figures. The weight is in the font itself, so these sizes keep weight 400.
+- **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-eyebrow` 11 in capitals for small labels such as today's date.
 
 ## Rules (checked by lint)
 

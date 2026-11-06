@@ -1,0 +1,36 @@
+import type { Language } from '@/i18n';
+import { translate, translateIfPresent } from '@/i18n';
+import type { Win } from '@/lib/data/wins';
+import { formatDate } from '@/lib/format-date';
+
+export type ReportFact = {
+  label: string;
+  value: string;
+  /** True for the trainer, whose name opens the Team tab. */
+  isTrainer?: boolean;
+};
+
+// The race's own facts, in the order a racing reader expects. Only the ones a win has are shown.
+const RACE_FACTS = ['jockey', 'distance', 'time', 'margin', 'odds', 'surface', 'field', 'prize'];
+
+/** Every fact we hold for a win, ready to show. Nothing is guessed: a missing fact is left out. */
+export function reportFacts(win: Win, language: Language): ReportFact[] {
+  const label = (key: string) => translateIfPresent(language, `report.labels.${key}`) ?? key;
+  const facts: ReportFact[] = [
+    { label: label('racecourse'), value: translate(language, `wins.${win.key}.venue`) },
+    { label: label('date'), value: formatDate(win.isoDate, language) },
+    { label: label('country'), value: translate(language, `countries.${win.country}`) },
+  ];
+  if (win.grade) {
+    facts.push({ label: label('level'), value: translate(language, `report.grades.${win.grade}`) });
+  }
+  if (win.trainers.length > 0) {
+    const names = win.trainers.map((key) => translate(language, `team.members.${key}.name`));
+    facts.push({ label: label('trainer'), value: names.join(', '), isTrainer: true });
+  }
+  for (const key of RACE_FACTS) {
+    const value = translateIfPresent(language, `wins.${win.key}.facts.${key}`);
+    if (value) facts.push({ label: label(key), value });
+  }
+  return facts;
+}

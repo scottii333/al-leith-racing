@@ -1,4 +1,4 @@
-import { formatDate } from './format-date';
+import { formatDate, formatToday } from './format-date';
 
 describe('formatDate', () => {
   it('writes a short English date', () => {
@@ -11,5 +11,15 @@ describe('formatDate', () => {
 
   it('writes Arabic with Arabic letters', () => {
     expect(formatDate('2026-11-01', 'ar')).toMatch(/[؀-ۿ]/);
+  });
+});
+
+describe('formatToday', () => {
+  it('writes the weekday, day and month in English', () => {
+    expect(formatToday('en', new Date(2026, 10, 6))).toBe('Friday 6 November');
+  });
+
+  it('writes Arabic for Arabic', () => {
+    expect(formatToday('ar', new Date(2026, 10, 6))).toMatch(/نوفمبر/);
   });
 });

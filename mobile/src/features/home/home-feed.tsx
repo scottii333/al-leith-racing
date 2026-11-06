@@ -1,30 +1,73 @@
+import { useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { size, spacing } from '@/constants/theme';
-import { AboutSection } from '@/features/home/about-section';
-import { AchievementsSection } from '@/features/home/achievements-section';
 import { HomeHeader } from '@/features/home/home-header';
-import { NewsSection } from '@/features/home/news-section';
-import { useSafePadding } from '@/hooks/use-safe-padding';
+import { HomeSection } from '@/features/home/home-section';
+import { LatestResults, RESULT_COUNT } from '@/features/home/latest-results';
+import { LatestWins } from '@/features/home/latest-wins';
+import { OurStory } from '@/features/home/our-story';
+import { StableNumbers } from '@/features/home/stable-numbers';
+import { TeamRow } from '@/features/home/team-row';
+import { WinRow } from '@/features/home/win-row';
+import { useScreenSize } from '@/hooks/use-screen-size';
+import { useTranslation } from '@/i18n';
+import { getLatestWins } from '@/lib/data/wins';
 
-/** Home: the header stays at the top, and the latest news, About and Achievements scroll under it. */
+/** A sideways tablet: the big result on the left, the next wins as a list on the right. */
+function WideTop({ width }: { width: number }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const heroWidth = Math.round(width * 0.6);
+
+  return (
+    <View className="flex-row items-start">
+      <LatestResults width={heroWidth} />
+      <View className="flex-1 pe-edge ps-md">
+        <HomeSection
+          title={t('home.latestWins')}
+          action={{ label: t('home.seeAll'), onPress: () => router.navigate('/achievements') }}
+          edgeToEdge
+        >
+          <View className="gap-md">
+            {getLatestWins(4, RESULT_COUNT).map((win) => (
+              <WinRow key={win.key} win={win} />
+            ))}
+          </View>
+        </HomeSection>
+      </View>
+    </View>
+  );
+}
+
+/** Home, top to bottom: header, latest result, latest wins, the numbers, the team, our story. */
 export function HomeFeed() {
+  const insets = useSafeAreaInsets();
+  const { width, isWide } = useScreenSize();
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
-  const { paddingBottom } = useSafePadding({ bottom: size.tabBar + spacing.lg, side: 0 });
+  const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
   return (
     <View className="flex-1 bg-background">
-      <HomeHeader />
       <ScrollView
         contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-xl pt-md"
-        contentContainerStyle={{ paddingBottom }}
+        contentContainerClassName="gap-xl"
+        contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingBottom }}
       >
-        <NewsSection />
-        <AboutSection />
-        <AchievementsSection />
+        <HomeHeader />
+        {isWide ? <WideTop width={width} /> : <LatestResults width={width} />}
+        {isWide ? null : <LatestWins />}
+        <StableNumbers />
+        <TeamRow />
+        <OurStory />
       </ScrollView>
+      {/* A strip behind the clock and battery, so the page does not scroll under them. */}
+      <View
+        pointerEvents="none"
+        className="absolute inset-x-0 top-0 bg-background"
+        style={{ height: insets.top }}
+      />
     </View>
   );
 }

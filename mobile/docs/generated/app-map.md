@@ -11,23 +11,27 @@ flowchart LR
   n_achievements["/achievements"]
   n_home["/home"]
   n_home --> n_achievements
-  n_home --> n_
+  n_home --> n_team
   n_home --> n_sign_in
   n_search["/search"]
   n_team["/team"]
   n_["/"]
   n_ --> n_home
   n_sign_in["/sign-in"]
+  n_win__key_["/win/[key]"]
+  n_win__key_ --> n_home
+  n_win__key_ --> n_team
 ```
 
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/`, `/sign-in` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/` | `src/app/index.tsx` | `/home` |
 | `/sign-in` | `src/app/sign-in.tsx` | — |
+| `/win/[key]` | `src/app/win/[key].tsx` | `/home`, `/team` |
 
 ## Which code uses which (layers)
 
@@ -39,6 +43,7 @@ flowchart TD
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_home["features/home"]
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
+  napp["app"] --> nfeatures_win_report["features/win-report"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
   napp["app"] --> nlib["lib"]
@@ -53,7 +58,14 @@ flowchart TD
   nfeatures_sign_in["features/sign-in"] --> nconstants["constants"]
   nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
+  nfeatures_win_report["features/win-report"] --> ncomponents_ui["components/ui"]
+  nfeatures_win_report["features/win-report"] --> nconstants["constants"]
+  nfeatures_win_report["features/win-report"] --> nhooks["hooks"]
+  nfeatures_win_report["features/win-report"] --> ni18n["i18n"]
+  nfeatures_win_report["features/win-report"] --> nlib["lib"]
   nhooks["hooks"] --> nconstants["constants"]
+  nhooks["hooks"] --> ni18n["i18n"]
+  nhooks["hooks"] --> nlib["lib"]
   ni18n["i18n"] --> nmessages["messages"]
   nlib["lib"] --> ni18n["i18n"]
 ```

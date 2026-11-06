@@ -78,7 +78,7 @@ Development never touches live data. See [environments](./environments).
 
 - **First-release screens:** Home, Team, Achievements as tabs; Horses, Calendar and News will be pages opened from Home.
 - **Languages:** English and Arabic (right-to-left).
-- **Fonts:** Fraunces for headings and Geist for body text, as on the website. Not loaded in the app yet.
+- **Fonts:** Fraunces for titles (loaded at start, behind the launch picture) and the phone's own font for everything else. See [decision 0020](./decisions/0020-fonts.md).
 - **Sign-in:** email and password first, then optional Face ID or fingerprint. See [decision 0013](./decisions/0013-sign-in-and-biometrics).
 - **Phones stay upright; tablets may rotate.** See [responsive](./responsive).
 - **Team size:** about 20 to 30 people.

@@ -1,4 +1,4 @@
-import { translate, type MessageKey } from './index';
+import { translateIfPresent, translate, type MessageKey } from './index';
 
 describe('translate', () => {
   it('returns English words for English', () => {
@@ -18,14 +18,22 @@ describe('translate', () => {
   });
 
   it('fills in names inside a sentence', () => {
-    expect(translate('en', 'home.news.headline', { horse: 'Spareo', venue: 'Toulouse' })).toBe(
+    expect(translate('en', 'home.headline', { horse: 'Spareo', venue: 'Toulouse' })).toBe(
       'Spareo wins at Toulouse',
     );
   });
 
   it('leaves a name that was not given as it is', () => {
-    expect(translate('en', 'home.news.headline', { horse: 'Spareo' })).toBe(
-      'Spareo wins at {venue}',
-    );
+    expect(translate('en', 'home.headline', { horse: 'Spareo' })).toBe('Spareo wins at {venue}');
+  });
+});
+
+describe('translateIfPresent', () => {
+  it('gives a word that exists', () => {
+    expect(translateIfPresent('en', 'wins.yechance.facts.distance')).toBe('1,000m');
+  });
+
+  it('gives nothing for a word an item does not have', () => {
+    expect(translateIfPresent('en', 'wins.thunder.facts.odds')).toBeUndefined();
   });
 });

@@ -13,17 +13,20 @@ type HomeSectionProps = {
   children: ReactNode;
 };
 
-/** A heading (with an optional link) and the cards under it. */
+/** A section title in the display font (with an optional link) and the content under it. */
 export function HomeSection({ title, action, edgeToEdge = false, children }: HomeSectionProps) {
-  const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.lg });
+  const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.edge });
 
   return (
-    <View className="gap-md">
+    <View className="gap-compact">
       <View
         className="flex-row items-center justify-between gap-md"
         style={{ paddingLeft, paddingRight }}
       >
-        <Text accessibilityRole="header" className="flex-1 text-title text-foreground">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 font-display text-section text-foreground tablet:text-section-lg"
+        >
           {title}
         </Text>
         {action ? (
@@ -36,9 +39,7 @@ export function HomeSection({ title, action, edgeToEdge = false, children }: Hom
           </Pressable>
         ) : null}
       </View>
-      <View className="gap-md" style={edgeToEdge ? undefined : { paddingLeft, paddingRight }}>
-        {children}
-      </View>
+      <View style={edgeToEdge ? undefined : { paddingLeft, paddingRight }}>{children}</View>
     </View>
   );
 }

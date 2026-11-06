@@ -1,6 +1,9 @@
 import '../../global.css';
 
+import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from '@expo-google-fonts/fraunces';
 import { Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { themeVariables } from '@/constants/theme';
@@ -8,6 +11,9 @@ import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+
+// Keep the launch picture up until the title font is ready, so titles never flash in another font.
+void SplashScreen.preventAutoHideAsync();
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
@@ -17,6 +23,15 @@ export default function RootLayout() {
   const scheme = useScheme();
   const { t } = useTranslation();
   useOrientationLock();
+  const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  // If the font fails to load, the app still opens with the phone's own font.
+  if (!ready) return null;
 
   return (
     <ThemeProvider value={navigationTheme}>
@@ -24,6 +39,8 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
           {/* The title is only used as the back-button label on screens opened from the tabs. */}
+          {/* A race report opens on top of the tabs, from Home or Wins. */}
+          <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
           {/* Sign in slides up from the bottom as a sheet; swipe down or tap Close to dismiss it. */}
           <Stack.Screen
