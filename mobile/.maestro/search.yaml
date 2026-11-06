@@ -4,10 +4,12 @@
 #   maestro --device <simulator-id> test .maestro/search.yaml
 appId: com.alleithracing.app
 env:
-  DEV_SERVER: http://localhost:8081
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
 ---
-# Opens our development build and points it at the dev server on this computer.
-- openLink: alleithracing://expo-development-client/?url=${DEV_SERVER}
+# Opens our development build on the dev server, without Expo's floating tools button
+# (it sits over the Sign in button) and without its first-time menu.
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
 # iOS may ask whether to open the link in our app. Wait for the question, then say Open.
 - extendedWaitUntil:
     visible: 'Open'
@@ -20,6 +22,12 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'
     timeout: 90000
+# The development build may open its developer menu over the app on first load. Close it if so.
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
 - tapOn: 'Explore Al Leith Racing'
 - extendedWaitUntil:
     visible: 'Team'

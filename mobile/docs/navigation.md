@@ -9,7 +9,7 @@
 | Home | `/home` | `src/app/(tabs)/home.tsx` | Header, then Latest news, About and Achievements. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | Temporary "Coming soon" |
 | Achievements | `/achievements` | `src/app/(tabs)/achievements.tsx` | Temporary "Coming soon" |
-| Search | `/search` | `src/app/(tabs)/search/search.tsx` | The system's search bar, with matching wins below. See below. |
+| Search | `/search` | `src/app/(tabs)/search/index.tsx` | The system's search bar, with matching wins below. See below. |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
 

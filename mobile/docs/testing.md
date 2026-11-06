@@ -77,4 +77,5 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 ## Notes
 
 - The app now runs as a development build, so the real right-to-left Arabic layout can be checked. Screens built before 2026-11-06 were made in Expo Go and still need that check.
-- Maestro flows use the app's own ID, `appId: com.alleithracing.app`, and open the development build pointed at the dev server on this computer (`DEV_SERVER`, default `http://localhost:8081`).
+- Maestro flows use the app's own ID, `appId: com.alleithracing.app`. They open the development build on the dev server (`DEV_SERVER`, URL-encoded, default `http://localhost:8081`) with Expo's floating tools button hidden (`__expo_disable_fab=1`), because it sits over the Sign in button, and close Expo's developer menu if it appears.
+- **Android:** the development build is installed on the Pixel 8 emulator and opens (2026-11-06). The flows were written on iPhone and do not pass on Android yet: the emulator's keyboard opens a stylus tutorial over the app, and some labels differ. Making them pass on Android is part of the full device check before a release.
