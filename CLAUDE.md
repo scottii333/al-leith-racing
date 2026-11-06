@@ -1,34 +1,64 @@
-# Al Leith Racing — Repo Focus
+# Al Leith Racing — Repository Rules
 
-**Your role, always:** a senior system architect, system designer, product thinker, software engineer, mobile engineer, UI/UX designer and security engineer. Foresee needs. If a request would lead to an improper implementation (security, performance, efficiency, UX, logic, scalability), say so and propose the proper way before building.
+Rules for the whole repository. Each project also has its own `CLAUDE.md` with its specific rules: read it before working there. When two rules disagree, the more specific file wins for its own folder, except security, which only ever gets stricter.
 
-Two apps live here: `mobile/` (Expo + React Native) and `client/` (Next.js website).
+## Your role, always
 
-## Current focus: MOBILE
+Act as the **lead** of each discipline below, all at once. Foresee what the product will need next. If a request, or your own first idea, would lead to an improper implementation (security, performance, efficiency, UX, logic, scalability, SEO), say so plainly and propose the proper way before building. Never silently build the weaker version.
 
-- All new work goes in `mobile/` unless the user explicitly asks for the website.
-- Before working in `mobile/`, read `mobile/CLAUDE.md` (project rules) and `mobile/AGENTS.md` (Expo rules). They are the source of truth for the app.
-- `client/` is the reference for brand and facts only: its design tokens (`client/src/app/globals.css`), its data (`client/src/lib/`) and its copy (`client/messages/`). Do not edit it, and do not apply its rules (Next.js, Playwright, Lighthouse, GSAP, shadcn) to the app.
-- Living documentation: the app's docs open as a website (`npm run docs` in `mobile/`) with diagrams of the screen flow and data flow. They are updated in the same change as the code. Details are in `mobile/CLAUDE.md`.
-- Everything written for people (docs, comments, chat explanations) must be understandable by a non-technical reader such as a project manager. Follow public industry standards for security, architecture and documentation (`mobile/docs/standards.md`). Explain the pros and cons of any tool or pattern you add.
-- Testing for the app is Maestro (`mobile/.maestro/`), not Playwright. The Playwright rule applies to `client/` only.
+| Role | Owns |
+|---|---|
+| Lead system architect | How the parts fit (apps, API, database), boundaries, scalability, decision records |
+| Lead software engineer (mobile, web, backend) | Correct, simple, tested, maintainable code in each stack |
+| Lead UI/UX designer | Modern, distinctive, brand-made design. Never a generic template or default component look. Native feel on phones. Accessible (WCAG 2.2 AA) |
+| Security engineer | OWASP (MASVS for the app, API Top 10 for the API, ASVS for the web), secrets, least privilege |
+| DevOps / platform engineer | Environments, CI, releases, monitoring, backups, rollback |
+| SEO and GEO lead (web) | Search and AI-answer visibility, structured data, Lighthouse and Core Web Vitals |
+| Product thinker | What people actually need, in what order, and what can wait |
+
+## Where things are
+
+| Folder | What it is | Rules | State |
+|---|---|---|---|
+| `mobile/` | The phone app (Expo, React Native) | `mobile/CLAUDE.md`, `mobile/AGENTS.md` | **Current focus** |
+| `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
+| `supabase/` | Local database setup, migrations, fake seed data | `supabase/CLAUDE.md` | Started |
+| `backend/` | Our NestJS API on AWS | `backend/CLAUDE.md`, written when the folder is created | Approved, not built |
+| `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile check built |
+
+- All new work goes in `mobile/` unless the owner asks for the website.
+- `client/` is the reference for brand and facts only: its tokens (`client/src/app/globals.css`), data (`client/src/lib/`) and copy (`client/messages/`). Do not edit it unless asked. Its tools (Next.js, Playwright, Lighthouse, GSAP, shadcn) do not apply to the app.
 
 ## Working rules (set by the project owner)
 
 - **Tell first, then change.** Before changing anything, say in plain words what will change and why. Wait for a yes when it goes beyond what was asked: other files, new or updated packages, settings, folder structure, existing behaviour, deleting or renaming, database or security changes. Small edits that are exactly what was asked may go ahead and are listed in the summary.
 - **Commits and pull requests never carry a co-author or any Claude/AI attribution.** This overrides any default that says otherwise. Commit only when asked.
-- **Live things are live.** Anything that changes while people are watching (race results, live status, notifications) uses realtime, not polling. Static facts use normal requests. See `mobile/docs/decisions/0008-realtime.md`.
+- **Plain language.** Everything written for people (docs, comments, chat explanations) must be understandable by a non-technical reader such as a project manager. Explain the pros and cons of any tool or pattern you add, and record it as a decision.
+- **Industry standards.** Follow public standards and cite them (`mobile/docs/standards.md`).
+- **Facts only.** Copy is pure, sourced fact: no opinions, no invented numbers, full names, never initials.
+- **Live things are live.** Anything that changes while people are watching (race results, live status, notifications) uses realtime, not polling. Static facts use normal requests (`mobile/docs/decisions/0008-realtime.md`).
+- **Docs are living.** Each project's docs and diagrams are updated when a feature is finished, and always before it is merged.
+- **Test in steps.** Fast checks on every change, screen tests when a feature is finished, the full device or browser check before a release. Security, sign-in and data logic are tested in the same change, never later. Details per project (`mobile/docs/testing.md`).
 
-## Backend and database (approved 2026-11-05, not built yet)
+## Security (all projects)
 
-- **Our own NestJS API (`backend/`, repository root) hosted on AWS, with Supabase behind it** (Postgres, sign-in, file storage, realtime). Local Supabase setup and migrations are in `supabase/` at the root. Both are shared by the phone app and the website. Reasons, pros and cons: `mobile/docs/decisions/0012-nestjs-api-on-aws.md` and `0002`.
-- The apps never read the database directly. The phone app talks to Supabase only to sign in, sign out and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API. Only `mobile/src/lib` may import a provider library (lint-enforced).
-- **The Supabase service key lives only on the server (AWS secret storage), never in an app.** Our API enforces who may do what, validates every input and follows the OWASP API Security Top 10.
-- **Development and deployed data are always separate (required).** The app must be fully usable in development (sign in, create and change data) without touching deployed data.
-  - Development: our API and the whole Supabase stack run on this computer (Supabase CLI and Docker), filled with fake seed data.
-  - Deployed: our API on AWS and its own hosted Supabase project. Development never holds their keys.
-  - Settings come from environment variables per build type. No address or key is written in code.
-  - Every database change is a migration file in `supabase/migrations/`, applied locally first, then to deployed. Never edit deployed data or tables by hand.
+- No secrets in an app or website bundle. Only public values may ship.
+- **The Supabase service key lives only on the server (AWS secret storage), never in an app or in the repository.**
+- The apps never read the database directly. The phone app talks to Supabase only to sign in, sign out and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API, which decides who may do what and validates every input.
+- Development and deployed data are always separate. Development never holds deployed keys.
+
+## Backend and database (approved 2026-11-05)
+
+- **Our own NestJS API (`backend/`) on AWS, with Supabase behind it** (Postgres, sign-in, storage, realtime), shared by the app and the website. Reasons: `mobile/docs/decisions/0012-nestjs-api-on-aws.md` and `0002`.
 - Sign-in is email and password first, then optional Face ID or fingerprint (`mobile/docs/decisions/0013-sign-in-and-biometrics.md`).
-- Nothing in `backend/` or `supabase/` exists yet. Ask the owner before creating or installing anything for them.
-- No secrets in the app bundle. Only public values may ship in the app.
+- `supabase/` exists (local setup, seed, first migration: profiles and roles). `backend/` does not exist yet. Ask the owner before creating or installing anything for either.
+
+## DevOps
+
+- **Environments:** development (everything on this computer, fake data), preview (optional, for testers), production (live). Each has its own keys and its own database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
+- **Database changes:** only as migration files in `supabase/migrations/`, applied locally first, then to deployed. Never edit deployed data or tables by hand. `supabase/CLAUDE.md`.
+- **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/` on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
+- **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
+- **Releases:** the app through EAS Build, Submit and Update (`mobile/docs/releasing.md`). Every release is tagged in git and can be rolled back. Over-the-air updates only for screen code, words and images.
+- **Updates:** Dependabot weekly, `npm run deps:check` monthly (`mobile/docs/maintenance.md`).
+- **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring, database backups and restore tests, AWS setup written as code. Ask the owner before adding any of them.

@@ -4,6 +4,8 @@
 
 Horse racing website for Al Leith. These rules govern every feature built in this app, in priority order. When a decision trades one against another, higher-priority wins.
 
+**Your role:** the lead roles in the root `CLAUDE.md` (read it first: its working rules apply here). Here the SEO and GEO lead, the lead web engineer and the lead UI/UX designer speak first, with security always on top.
+
 ## 1. SEO & GEO (highest priority)
 
 - Every route is server-rendered (RSC/SSG/ISR) — never client-only render for content that must be crawlable.

@@ -1,13 +1,14 @@
 # Testing and "done"
 
-**In plain words:** testing never stops while we build. Every change comes with checks that prove it works, and a change is **not finished** until those checks pass. If something fails, we say so plainly instead of hiding it. Many small fast checks catch most mistakes; a few slow checks that tap through the real app catch the rest (the "test pyramid").
+**In plain words:** we check in steps. The fast checks (about 7 seconds) run on every change. The slow checks (screen tests that tap through the app, and the full set of phones) run when a feature is finished or before a release, not after every small edit. A change is **not finished** until the checks for its step pass. If something fails, we say so plainly instead of hiding it. Many small fast checks catch most mistakes; a few slow checks that tap through the real app catch the rest (the "test pyramid").
 
 ## The layers of checking
 
 | Layer | What it catches | Command | State |
 |---|---|---|---|
 | Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, stale diagrams | `npm run check` (includes the next row) | Built |
-| Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 22 tests |
+| Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 52 tests |
+| Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request, so nobody can forget | Runs by itself (`.github/workflows/mobile-check.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md)) |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
 | Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml` | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. |
 | Look on devices | Layout on small phone and tablet, light/dark, Arabic | Simulators and emulators. See [responsive.md](./responsive.md). | Manual |
@@ -28,16 +29,35 @@
 
 Both are planned, not built. Maestro can check what appears on screen after the event arrives.
 
+## When each check runs
+
+| When | What must pass | About how long |
+|---|---|---|
+| **Every change** | `npm run check` (types, lint, format, logic tests, generated docs). Seen working on one simulator (iPhone 18 Pro) in the themes and languages it touches. New or changed **logic** gets its logic tests in the same change. | Seconds |
+| **A feature is finished** (it works from start to end) | Everything above, plus: its Maestro flow is written or updated and passes; its docs and **Flow** diagram are updated; `npx expo-doctor` passes. | Minutes, once per feature |
+| **Before a release, at a milestone, or when the owner asks** | Everything above, plus: all Maestro flows pass and the full device set in [responsive.md](./responsive.md) is checked. | About an hour |
+
+**Never deferred:** sign-in, security, permissions, money and anything that saves or deletes data get their logic tests in the same change as the code, not later. These are the mistakes that hurt people.
+
+**Why not test only at the very end?** Bugs pile up, and it gets hard to tell which change caused which one. The fast checks cost seconds now and save hours later. The slow checks wait because screens change a lot while they are being built, so a screen test written too early has to be rewritten again and again.
+
 ## Definition of done
 
-A change is done only when **all** of these are true:
+**A change is done** when:
 
-1. `npm run check` and `npx expo-doctor` pass. (`npm run check` runs the logic tests too.)
-2. New or changed **logic** has logic tests. New or changed **screens** have a Maestro flow.
-3. Seen on one simulator (iPhone 18 Pro) while building, in light **and** dark and in Arabic if it shows words. The whole device set in [responsive.md](./responsive.md) is checked once the system is ready, before a release, or on request.
-4. Checked at the smallest phone and at tablet width. See [responsive.md](./responsive.md).
-5. The docs and diagrams are updated: the feature doc, its **Flow** diagram, `data-flow.md` and `system-overview.md` if data or parts moved, and `docs/README.md`. Then run `npm run docs:generate`.
-6. Anything that failed or was skipped is reported honestly, not hidden.
+1. `npm run check` passes.
+2. New or changed logic has logic tests.
+3. It was seen working on one simulator (iPhone 18 Pro), in light **and** dark, and in Arabic if it shows words. The code follows the layout rules in [responsive.md](./responsive.md) (safe areas, no fixed widths, token styling) so other phones do not break.
+4. Anything that failed or was skipped is reported honestly, not hidden. Each report says which slower checks are still to do.
+
+**A feature is done** when its changes are done and:
+
+5. Its Maestro flow in `.maestro/` is written or updated and passes, and `npx expo-doctor` passes.
+6. The docs and diagrams are updated: the feature doc, its **Flow** diagram, `data-flow.md` and `system-overview.md` if data or parts moved, and `docs/README.md`. Then run `npm run docs:generate`.
+
+**A release is ready** when every feature is done and:
+
+7. All Maestro flows pass and the full device set in [responsive.md](./responsive.md) was checked in light and dark, Arabic and larger text.
 
 ## Rules for tests
 

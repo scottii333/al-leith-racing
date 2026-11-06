@@ -13,9 +13,9 @@
 7. **Right-to-left.** Use start/end classes (`ms-`, `ps-`…), never left/right, so Arabic mirrors. Lint enforces it.
 8. **Both light and dark** are checked at every size.
 
-## Devices we check (required for every screen or UI change)
+## Devices we check (before a release, at a milestone, or when the owner asks)
 
-The app is for iPhone, iPad and Android only. The web build is not a product, so it is not part of this set. This is the owner's rule: a change is not done until it was seen on this set, so a phone with a different shape never shows a defect we missed. Anything not checked is named in the report.
+The app is for iPhone, iPad and Android only. The web build is not a product, so it is not part of this set. While building, each change is seen on one simulator (iPhone 18 Pro) and must follow the rules above so other phones do not break. The whole set below is checked before a release, at a milestone, or when the owner asks, so a phone with a different shape never ships a defect we missed. Anything not checked is named in the report. See [testing.md](./testing.md), "When each check runs".
 
 | Device class | Width (points) | Where we check |
 |---|---|---|
