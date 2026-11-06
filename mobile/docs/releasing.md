@@ -31,6 +31,19 @@
 4. Store listing, screenshots and privacy answers are ready in English and Arabic, and match what is really collected. Apple and Google policies are checked (see [standards.md](./standards.md)).
 5. Tag the release in git.
 
+## Store listing (App Store Optimization)
+
+**In plain words:** the store page is the app's front door, the way search results are for the website. It must be found and must make people want it.
+
+- Name and subtitle say plainly what the app is (horse racing, Al Leith) in English and Arabic. The brand name is never translated.
+- Keywords, description and screenshots in both languages, made from the real app, in light and dark. Facts only.
+- The privacy answers match what the app really collects.
+- Ratings: ask only after a good moment, using the system's own review prompt, never more than the system allows.
+
+## Links between the website and the app
+
+When the app has its own ID, the website's pages (a race, a horse, news) should open the matching screen in the app if it is installed (universal links on iOS, app links on Android), and the website otherwise. The app's link name (`scheme`, now `mobile`) is chosen at the same time. Every link into the app is treated as untrusted ([security.md](./security.md)).
+
 ## Before the first release
 
 The app needs its own bundle ID (iOS) and package name (Android), a real icon and launch picture, and the Maestro flows pointed at that ID instead of Expo Go. Also decide tablet rotation: see [responsive.md](./responsive.md).

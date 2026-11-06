@@ -60,6 +60,20 @@ Shapes: buttons, boxes and pills have fully rounded ends (`rounded-full`). One b
 - No left/right classes. Use `ms-`, `me-`, `ps-`, `pe-`, `text-start`, so Arabic mirrors.
 - Spell out whole class names. `bg-${name}` is invisible to Tailwind.
 
+## Design review: modern, not generic
+
+**In plain words:** before a screen is called finished, it is checked against this list, so it looks made for Al Leith Racing and feels like a modern native app, not a template.
+
+- **One clear focus per screen.** The most important thing is the biggest and first. Nothing competes with it.
+- **Clear type scale.** Only the text styles above. Size and weight show importance, not colour alone.
+- **Real photos and brand,** never stock icons or empty grey boxes. The logo keeps its own colours.
+- **Native parts first:** system tabs, headers, sheets, search bar, menus and haptics. Custom only when the system has nothing.
+- **Every state is designed:** loading, empty, error, offline and the normal screen. No blank screens, no spinners without words.
+- **Motion with a job:** it shows where something came from or went. Short, smooth, and still when Reduce Motion is on.
+- **Touch:** targets at least 44×44, main actions within thumb reach, feedback on every press.
+- **Both themes and both languages designed,** not just inverted or translated.
+- **Generic signs to avoid:** default cards with a grey border and shadow, every gap the same size, centred text everywhere, rainbow accents, emoji as icons, a copy of the website's buttons and inputs (the app has its own design), or anything that looks like a starter template.
+
 ## Known limit
 
 Light/dark variables are applied on the root view. A native screen drawn outside it (some modals) does not get them; wrap it in a `View` with the same variables if one is added.
