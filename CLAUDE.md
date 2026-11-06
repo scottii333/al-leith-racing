@@ -59,6 +59,16 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Database changes:** only as migration files in `supabase/migrations/`, applied locally first, then to deployed. Never edit deployed data or tables by hand. `supabase/CLAUDE.md`.
 - **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/` on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
 - **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
+- **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: every push to it deploys the website on Vercel. So changes never go straight to `main`:
+  1. **Branch** from an up-to-date `main`, named by kind and topic: `feature/sign-in`, `fix/search-warning`, `docs/…`, `ci/…`.
+  2. **Commits** on the branch, one topic each.
+  3. **Pull request** to `main`, written in plain words: what changed, why, and how it was checked.
+  4. **Checks:** wait until every check is green (Mobile check, Vercel preview). Red means fix on the branch, never merge.
+  5. **Squash merge** into `main` (one tidy commit per pull request).
+  6. **Delete the branch** and pull `main`.
+  - The owner is the only developer for now, so green checks are the approval. Add "1 reviewer required" when a second developer joins.
+  - When the owner asks for a change, Claude runs all six steps; commits, pull requests and merges carry the owner's name only.
+  - Dependabot updates arrive as their own pull requests: merge them only when green and after checking that a major version does not break another tool.
 - **Releases:** the app through EAS Build, Submit and Update (`mobile/docs/releasing.md`). Every release is tagged in git and can be rolled back. Over-the-air updates only for screen code, words and images.
 - **Updates:** Dependabot weekly, `npm run deps:check` monthly (`mobile/docs/maintenance.md`).
 - **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring, database backups and restore tests, AWS setup written as code. Ask the owner before adding any of them.
