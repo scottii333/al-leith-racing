@@ -14,6 +14,7 @@
 ## Rules
 
 - **Expo-managed packages** (`expo`, `react`, `react-native` and their partners) are only updated together, with `npx expo install --fix`. Dependabot ignores them on purpose, because versions that do not match break the app.
+- **Major versions** (the first number, for example Tailwind 3 → 4 or TypeScript 6 → 7) are not proposed by Dependabot for the app or its docs. They often break other tools (Tailwind 4 breaks NativeWind 4; mermaid 12 breaks the docs' diagram plugin), so they are done by hand, together, with each Expo upgrade, after checking that every tool supports them. Decided 2026-11-06 after Dependabot proposed exactly those.
 - **Never run `npm audit fix --force` blindly.** It can swap major versions (it once suggested downgrading Expo). Read each finding first.
 - **Keep the lock files** (`package-lock.json`) saved in the repository, so everyone gets exactly the same versions.
 - **Do not add abandoned tools.** If a tool has had no release for over a year and has no active maintainer, choose another.
