@@ -1,10 +1,21 @@
 # The Search tab: the hint shows first, typing finds wins, and a word that matches nothing says so.
 #
 # Run (Maestro installed, the app open in a simulator):
-#   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/search.yaml
-appId: host.exp.Exponent
+#   maestro --device <simulator-id> test .maestro/search.yaml
+appId: com.alleithracing.app
+env:
+  DEV_SERVER: http://localhost:8081
 ---
-- openLink: ${EXPO_URL}/--/
+# Opens our development build and points it at the dev server on this computer.
+- openLink: alleithracing://expo-development-client/?url=${DEV_SERVER}
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
 # The first load can take a while while the app bundles, so wait instead of checking at once.
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'

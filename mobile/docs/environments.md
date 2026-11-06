@@ -8,7 +8,7 @@
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and a Supabase copy on this computer (Supabase CLI + Docker) with fake sample data | The Expo dev server or a development build |
+| **Development** | Daily work | Our API and a Supabase copy on this computer (Supabase CLI + Docker) with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`) |
 | **Preview** (optional) | Testing with other people | Our API on AWS (preview) and a separate hosted Supabase project with fake or cleaned data | EAS `preview` profile |
 | **Production** | The real app | Our API on AWS (live) and the live hosted Supabase project | EAS `production` profile |
 

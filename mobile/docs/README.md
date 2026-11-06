@@ -87,7 +87,8 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 
 | Command | Does |
 |---|---|
-| `npm run start` | Start the app (scan the QR code with Expo Go, or press `i` / `a` / `w`) |
+| `npm run start` | Start the dev server, then press `i` (iPhone simulator) or `a` (Android) to open our development build |
+| `npx expo run:ios` | Build and install the development build. Only the first time, after adding a library with native code, or after changing native settings in `app.json` |
 | `npm run check` | Types, lint rules, formatting, the automatic tests and "is the generated map current". Run before saying "done". |
 | `npm test` | Only the automatic logic tests |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |

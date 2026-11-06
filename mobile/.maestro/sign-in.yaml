@@ -1,14 +1,23 @@
 # Sign-in sheet: what the user can see and do (English). No sign-in logic yet.
 #
 # Run (Maestro must be installed, the app open in a simulator):
-#   maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml
-# EXPO_URL is the "Metro:" address printed by `npx expo start`. Find the simulator id with
+#   maestro --device <simulator-id> test .maestro/sign-in.yaml
+# The development build must be installed and `npx expo start` running. Find the simulator id with
 # `xcrun simctl list devices booted`; without --device, Maestro may pick an Android emulator.
-#
-# appId is Expo Go for now. Change it to the app's bundle ID once it has one.
-appId: host.exp.Exponent
+appId: com.alleithracing.app
+env:
+  DEV_SERVER: http://localhost:8081
 ---
-- openLink: ${EXPO_URL}/--/
+# Opens our development build and points it at the dev server on this computer.
+- openLink: alleithracing://expo-development-client/?url=${DEV_SERVER}
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
 # The first load can take a while while the app bundles, so wait instead of checking at once.
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'

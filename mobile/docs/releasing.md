@@ -46,4 +46,4 @@ When the app has its own ID, the website's pages (a race, a horse, news) should 
 
 ## Before the first release
 
-The app needs its own bundle ID (iOS) and package name (Android), a real icon and launch picture, and the Maestro flows pointed at that ID instead of Expo Go. Also decide tablet rotation: see [responsive.md](./responsive.md).
+Done 2026-11-06: the app has its own ID (`com.alleithracing.app`), name and scheme, and the Maestro flows use it. Still needed: a real icon and launch picture (the current ones are Expo's defaults, with a blue that is not in the brand). Also decide tablet rotation: see [responsive.md](./responsive.md).

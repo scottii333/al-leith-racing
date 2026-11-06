@@ -89,4 +89,4 @@ Development never touches live data. See [environments](./environments).
 - **Where the facts live** (horses, wins, race days): they will be served by our API from the database so the app and website share one source. **The owner will say how the website and the app differ.**
 - **Realtime details:** which exact events are live, and whether the app listens to Supabase directly (read only) or through our API.
 - **Apple Developer account:** needed for a real iPhone and for release. Not needed for development.
-- **App name, bundle ID and scheme:** chosen when we switch to a development build. See [decision 0011](./decisions/0011-expo-go-until-needed).
+- **App name, ID and scheme:** Al Leith Racing, `com.alleithracing.app`, `alleithracing` (development build since 2026-11-06). See [decision 0011](./decisions/0011-expo-go-until-needed.md).

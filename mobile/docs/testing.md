@@ -10,7 +10,7 @@
 | Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 52 tests |
 | Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request, so nobody can forget | Runs by itself (`.github/workflows/mobile-check.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md)) |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
-| Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test --env EXPO_URL=exp://localhost:8081 .maestro/sign-in.yaml` | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. A third, `.maestro/search.yaml`, checks the Search hint, finding a horse and the "no results" message, and **passed on 2026-11-06**. |
+| Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test .maestro/` (development build installed, `npx expo start` running) | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. A third, `.maestro/search.yaml`, checks the Search hint, finding a horse and the "no results" message, and **passed on 2026-11-06**. On 2026-11-06 all three flows passed again on the development build (`com.alleithracing.app`). |
 | Look on devices | Layout on small phone and tablet, light/dark, Arabic | Simulators and emulators. See [responsive.md](./responsive.md). | Manual |
 
 ## What the logic tests check today
@@ -76,5 +76,5 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 
 ## Notes
 
-- Expo Go cannot show the real right-to-left switch. Arabic layout must be rechecked in a development build.
-- Maestro flows use `appId: host.exp.Exponent` (Expo Go) until the app has its own bundle ID.
+- The app now runs as a development build, so the real right-to-left Arabic layout can be checked. Screens built before 2026-11-06 were made in Expo Go and still need that check.
+- Maestro flows use the app's own ID, `appId: com.alleithracing.app`, and open the development build pointed at the dev server on this computer (`DEV_SERVER`, default `http://localhost:8081`).

@@ -29,4 +29,4 @@
 - **Next.js and Lighthouse skills:** the website is reference-only for now.
 
 ## Reconsider when
-`backend/` is created (look again for an official NestJS skill), the website becomes active again, or the app moves to a development build (Maestro then points at the app's own ID).
+`backend/` is created (look again for an official NestJS skill), the website becomes active again, or the app ships to a store.

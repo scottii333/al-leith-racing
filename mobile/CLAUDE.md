@@ -42,7 +42,7 @@ The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, Nati
 - **Store and links:** store listing in both languages, facts only (ASO). Website pages open the matching app screen once the app has its own ID. `docs/releasing.md`.
 - **Native feel:** Expo Router, native components where they exist, safe areas on every screen (top, bottom, left and right, using `useSafeAreaInsets`, never fixed numbers for notches), touch targets at least 44×44, long lists with `FlatList`/`FlashList`.
 - **Motion:** Reanimated, only `transform` and `opacity`, purposeful. Honour reduced motion with a still state.
-- **Expo Go until needed:** stay on Expo Go. Move to a development build (`expo-dev-client`) only when push, real Arabic right-to-left checks, a native library, the app's own ID or the launch orientation check requires it, and tell the owner first. `docs/decisions/0011-expo-go-until-needed.md`.
+- **Development build:** the app runs as our own development build (`expo-dev-client`, ID `com.alleithracing.app`), not Expo Go. Daily: `npx expo start`, then `i`. Rebuild with `npx expo run:ios` only after adding a library with native code or changing native settings in `app.json`. Never edit `ios/` or `android/`: they are generated and not committed. `docs/decisions/0011-expo-go-until-needed.md`.
 - **Dependencies:** `npx expo install <package>` only. Prefer Expo modules. No second animation, icon or styling library. Check `npm audit` impact before adding.
 
 ## Definition of done

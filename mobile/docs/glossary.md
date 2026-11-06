@@ -14,7 +14,7 @@
 | **CI** | A robot that runs the checks automatically every time code is saved to the shared repository. |
 | **Component** | A reusable piece of screen, such as a button. |
 | **Dependency** | Someone else's code that our app uses, such as a library. It needs to be kept up to date. |
-| **Development build** | A special version of the app for developers that can use more phone features than the Expo Go app can. |
+| **Development build** | Our own developer version of the app, installed on the simulator or phone. It can use every phone feature, unlike the Expo Go app. We use it since 2026-11-06. |
 | **Diagram** | A picture of how things connect. Ours are written as text (Mermaid) so they stay in the docs and can be updated like any other file. |
 | **EAS** | Expo's online service that builds the app and sends it to the App Store and Google Play. |
 | **Environment** | A separate copy of the whole setup: development (our own computers, fake data), preview (testers) and production (the real app with real data). |

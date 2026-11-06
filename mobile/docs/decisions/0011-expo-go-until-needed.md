@@ -1,10 +1,21 @@
-# 0011 — Use Expo Go until a development build is needed
+# 0011 — Use Expo Go until a development build is needed (switched 2026-11-06)
 
-**State:** Accepted (approved by the project owner, 2026-11-05)   **Date:** 2026-11-05
+**State:** Replaced on 2026-11-06: the app now runs as a development build (see "The switch" below). First accepted 2026-11-05.   **Date:** 2026-11-05
 
 **In plain words:** for now we test the app inside Expo Go, a ready-made app from the App Store. We switch to our own developer version of the app (a "development build", using `expo-dev-client`) only when something we are building truly cannot work in Expo Go.
 
-## What we decided
+## The switch (2026-11-06)
+
+The owner approved moving to a development build now, before sign-in is built, because most triggers below were close: Face ID for sign-in (6), the app's own name and ID (4), real Arabic checks (2), EAS Observe (7) and push (1). Expo's own advice is a development build for any app headed to the stores. Waiting longer would leave more screens unchecked in the real setup.
+
+- **Name:** Al Leith Racing. **ID (iOS and Android):** `com.alleithracing.app`, from the website `al-leithracing.com` (Android does not allow `-`, so it is left out on both). **Link name (scheme):** `alleithracing`. These are permanent once the app is in a store.
+- The Apple and Google developer accounts belong to the parent company, Midline Investment (it01@midline-investment.com), so the stores will show Midline Investment as the seller. That does not change the ID.
+- Built on this Mac with `npx expo run:ios` (needs Xcode and CocoaPods, both installed). No Expo account is needed for this. Cloud builds with EAS come with the first preview build.
+- Daily work is unchanged: `npx expo start`, then `i`. Instant reload still works. A rebuild is needed only after adding a library with native code, changing native settings in `app.json`, or upgrading Expo.
+- `ios/` and `android/` are generated from `app.json` (Continuous Native Generation), never edited by hand and never committed.
+- Maestro flows now open `com.alleithracing.app` instead of Expo Go.
+
+## What we first decided (2026-11-05)
 - Stay on **Expo Go** by default.
 - Move to a **development build** (`expo-dev-client`, built on this Mac with `npx expo run:ios`) only when one of these happens:
   1. We build **push notifications** (`expo-notifications`).
