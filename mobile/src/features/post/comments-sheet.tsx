@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { size, spacing } from '@/constants/theme';
@@ -75,7 +76,8 @@ function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
   const author = getMember(comment.author);
   const ago = timeAgo(comment.at, now);
   return (
-    <View className="flex-row gap-compact">
+    // Each comment rises gently into place as the sheet opens or when it is added.
+    <Animated.View entering={FadeInDown.duration(280)} className="flex-row gap-compact">
       {author ? <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} /> : null}
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">
@@ -86,7 +88,7 @@ function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
         </Text>
         <Text className="text-body text-foreground">{comment.text}</Text>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

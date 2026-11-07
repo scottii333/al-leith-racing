@@ -17,22 +17,29 @@ import { HorsePhoto } from './horse-photo';
 
 type HorseCardProps = { horse: StableHorse; height: number };
 
-/** A big photo card for one horse, with its name on a glass bar. Opens the horse's page. */
+/** A big photo card for one horse, with its name on a glass bar. Opens the horse's page (decision 0025). */
 export function HorseCard({ horse, height }: HorseCardProps) {
   const { t } = useTranslation();
   return (
     <Link href={`/members/horse/${horse.key}`} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('horses.open', { horse: horse.name })}
-        className="overflow-hidden rounded-hero bg-tint active:opacity-70"
-        style={{ height }}
-      >
-        <HorsePhoto horse={horse} logoSize={height * 0.3} bottomSpace={size.thumbLarge} />
-        <View className="absolute inset-x-0 bottom-0 p-sm">
-          <CardBar horse={horse} onPhoto={horsePhoto(horse) !== undefined} />
-        </View>
-      </Pressable>
+      {/* On iPhone (iOS 18+) the card grows into the horse's page; elsewhere the page slides in. */}
+      <Link.Trigger>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('horses.open', { horse: horse.name })}
+          className="active:opacity-70"
+        >
+          {/* The zoom wraps the card's insides, not the button, so screen readers still find it. */}
+          <Link.AppleZoom>
+            <View className="overflow-hidden rounded-hero bg-tint" style={{ height }}>
+              <HorsePhoto horse={horse} logoSize={height * 0.3} bottomSpace={size.thumbLarge} />
+              <View className="absolute inset-x-0 bottom-0 p-sm">
+                <CardBar horse={horse} onPhoto={horsePhoto(horse) !== undefined} />
+              </View>
+            </View>
+          </Link.AppleZoom>
+        </Pressable>
+      </Link.Trigger>
     </Link>
   );
 }

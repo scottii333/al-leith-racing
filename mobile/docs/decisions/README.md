@@ -28,6 +28,7 @@
 | [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted |
 | [0023](./0023-in-app-language-switch.md) | English / Arabic switch inside the app, saved with `expo-sqlite`, restart with `reloadAppAsync` | Accepted |
 | [0024](./0024-launch-animation.md) | Launch: brand launch screen, then the crest glides into the Welcome screen (2 s, a tap skips) | Accepted |
+| [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses and posts, heart pop, double-tap like, comments and Home rise in | Accepted |
 
 ## Template for a new decision
 
