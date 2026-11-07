@@ -29,8 +29,8 @@
 - The **cover photo** runs from edge to edge, under the clock, with no rounded corners. For now it is the person's newest post photo; later the member chooses it.
 - The **profile photo** sits on top of the cover, never under it.
 - Counts ("4 posts", "4 horses"), name, role and bio.
-- Tabs **Posts** (every post as a square photo, three to a row) and **Horses** (two to a row; each opens the horse's page).
-- **Your own profile:** Edit profile, and a Settings button (Sign out).
+- Tabs **Posts** (every post as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
+- **Your own profile:** Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
 - **Back:** every profile opened from another page (the Community, Home, a post) has Back, even your own, so you return to where you were. Only the Account tab has no Back.
 - **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say so instead of pretending to work.
 

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { themeVariables } from '@/constants/theme';
+import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
@@ -23,6 +24,7 @@ export default function RootLayout() {
   const scheme = useScheme();
   const { t } = useTranslation();
   useOrientationLock();
+  useLanguageDirection();
   const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
   const ready = fontsLoaded || fontError !== null;
 

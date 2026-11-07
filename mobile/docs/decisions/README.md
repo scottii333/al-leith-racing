@@ -26,6 +26,7 @@
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
 | [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted |
+| [0023](./0023-in-app-language-switch.md) | English / Arabic switch inside the app, saved with `expo-sqlite`, restart with `reloadAppAsync` | Accepted |
 
 ## Template for a new decision
 

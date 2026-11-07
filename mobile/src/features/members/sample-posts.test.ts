@@ -1,7 +1,7 @@
 import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
-import { buildSamplePosts, photoIndex } from './sample-posts';
+import { buildSamplePosts, findPost, photoIndex } from './sample-posts';
 
 describe('buildSamplePosts', () => {
   const posts = buildSamplePosts(getAllWins(), getMember, 6);
@@ -46,5 +46,18 @@ describe('photoIndex', () => {
   it('is safe before the width is known', () => {
     expect(photoIndex(100, 0, 3)).toBe(0);
     expect(photoIndex(100, 390, 0)).toBe(0);
+  });
+});
+
+describe('findPost', () => {
+  const posts = buildSamplePosts(getAllWins(), getMember, 50);
+
+  it('finds a post only by a real key (keys come from links)', () => {
+    const first = posts[0];
+    if (!first) throw new Error('no sample posts');
+    expect(findPost(posts, first.key)).toBe(first);
+    expect(findPost(posts, 'not-a-post')).toBeUndefined();
+    expect(findPost(posts, [first.key])).toBeUndefined();
+    expect(findPost(posts, undefined)).toBeUndefined();
   });
 });

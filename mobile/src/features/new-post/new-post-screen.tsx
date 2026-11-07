@@ -1,0 +1,166 @@
+import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { useState } from 'react';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { size, spacing } from '@/constants/theme';
+import { useScreenSize } from '@/hooks/use-screen-size';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { stableHorsesOf } from '@/lib/data/stable-horses';
+import type { PickedMedia } from '@/lib/pick-photo';
+
+import { MediaPicker } from './media-picker';
+
+/** The longest description, as on Instagram. Our server checks the same limit. */
+export const DESCRIPTION_MAX = 2200;
+
+/**
+ * The + on Home: photos or a video, an optional horse, and a description. Only members see posts.
+ * Sending needs our server, so for now Post says so.
+ */
+export function NewPostScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { isTablet } = useScreenSize();
+  const [media, setMedia] = useState<PickedMedia[]>([]);
+  const [horse, setHorse] = useState<string>();
+  const [description, setDescription] = useState('');
+  const ready = media.length > 0 || description.trim().length > 0;
+  const post = () =>
+    Alert.alert(t('newPost.notSaved'), undefined, [
+      { text: t('newPost.ok'), onPress: () => router.back() },
+    ]);
+
+  return (
+    <KeyboardAvoidingView
+      className="flex-1 bg-background"
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View className="flex-row items-center px-sm py-sm">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          className="min-h-touch min-w-touch justify-center px-sm active:opacity-70"
+        >
+          <Text className="text-label text-primary">{t('newPost.cancel')}</Text>
+        </Pressable>
+        <Text
+          accessibilityRole="header"
+          className="flex-1 text-center text-label font-semibold text-foreground"
+        >
+          {t('newPost.title')}
+        </Text>
+        <Pressable
+          testID="new-post-submit"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !ready }}
+          disabled={!ready}
+          onPress={post}
+          className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${ready ? 'opacity-100' : 'opacity-40'}`}
+        >
+          <Text className="text-label font-semibold text-on-primary">{t('newPost.post')}</Text>
+        </Pressable>
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="gap-lg self-center px-md pt-sm tablet:max-w-form"
+        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+      >
+        <MediaPicker
+          media={media}
+          onChange={setMedia}
+          previewHeight={isTablet ? size.sheetPhoto : size.storyPhoto + spacing.xl}
+        />
+        <HorseChoice value={horse} onChange={setHorse} />
+        <DescriptionField value={description} onChange={setDescription} />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+/** Optional: which of your horses the post is about. Tap again to untag. */
+function HorseChoice({
+  value,
+  onChange,
+}: {
+  value: string | undefined;
+  onChange: (key: string | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const horses = stableHorsesOf(SAMPLE_SIGNED_IN);
+  if (horses.length === 0) return null;
+  return (
+    <View className="gap-sm">
+      <Text className="text-label text-muted">
+        {t('newPost.horse')} <Text className="font-normal">{t('newPost.optional')}</Text>
+      </Text>
+      <View className="flex-row flex-wrap gap-sm">
+        {horses.map((horse) => {
+          const on = horse.key === value;
+          return (
+            <Pressable
+              key={horse.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => onChange(on ? undefined : horse.key)}
+              className={`min-h-touch justify-center rounded-full px-md active:opacity-70 ${on ? 'bg-foreground' : 'border border-hairline bg-surface'}`}
+            >
+              <Text className={`text-label ${on ? 'text-background' : 'text-foreground'}`}>
+                {horse.name}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function DescriptionField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <View className="gap-sm">
+      <Text className="text-label text-muted">{t('newPost.description')}</Text>
+      <TextInput
+        testID="new-post-description"
+        accessibilityLabel={t('newPost.description')}
+        placeholder={t('newPost.placeholder')}
+        placeholderTextColor={theme.muted}
+        value={value}
+        onChangeText={onChange}
+        maxLength={DESCRIPTION_MAX}
+        multiline
+        className="rounded-card border border-hairline bg-surface px-md py-compact text-body text-foreground"
+        style={{ minHeight: size.thumbLarge + spacing.lg, textAlignVertical: 'top' }}
+      />
+      <View className="flex-row items-center gap-xs">
+        <SymbolView
+          name={{ ios: 'lock.fill', android: 'lock' }}
+          size={12}
+          tintColor={theme.muted}
+        />
+        <Text className="text-caption text-muted">{t('newPost.membersOnly')}</Text>
+      </View>
+    </View>
+  );
+}

@@ -1,5 +1,9 @@
 import { Stack } from 'expo-router';
 
+// The phone's page sheet: it slides up over the post and is swiped down to close. (A half-height
+// "form sheet" pushed its list up out of view, so it is not used here.)
+const POST_SHEET = { presentation: 'modal' as const };
+
 // Each of the three tabs keeps its own history and starts on its own page.
 export const unstable_settings = {
   home: { anchor: 'home' },
@@ -16,8 +20,12 @@ export default function MembersTabStack({ segment }: { segment: string }) {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name={screen} />
-      {/* Edit profile slides up as a sheet, like the phone's own settings pages. */}
+      {/* Edit profile and New post slide up and cover the page, like the phone's own forms. */}
       <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="new-post" options={{ presentation: 'modal' }} />
+      {/* Comments and likes slide up as a sheet over the post, as on Instagram. */}
+      <Stack.Screen name="comments/[key]" options={POST_SHEET} />
+      <Stack.Screen name="likes/[key]" options={POST_SHEET} />
     </Stack>
   );
 }

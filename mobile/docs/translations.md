@@ -13,10 +13,10 @@ No word is typed inside a screen or piece. The exception is the brand name "Al L
 
 ## How it works
 
-1. The app asks the phone which language it uses (`src/i18n/index.ts`).
-2. Arabic phones get Arabic. **Every other language gets English.**
+1. **The member's choice comes first.** In the members' area, Settings › Language offers "Same as my phone", English or العربية. The choice is saved on the phone (`src/lib/language-choice.ts`) and the app restarts once, because the phone only turns the layout right to left (for Arabic) when the app starts ([decision 0023](./decisions/0023-in-app-language-switch.md)).
+2. With no choice (the default), the app asks the phone which language it uses (`src/i18n/index.ts`). Arabic phones get Arabic. **Every other language gets English.**
 3. If a word is missing in Arabic, the English one shows instead of a blank.
-4. If the user changes language in the phone's settings, the app updates.
+4. If the user changes language in the phone's settings, the app updates (unless they chose a language in the app).
 
 The words are grouped by screen: `home.…`, `signIn.…`. A screen asks for a word by name, for example `signIn.email.label`.
 

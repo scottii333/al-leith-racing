@@ -6,23 +6,24 @@
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
-1. **Header:** the stable's logo and name, a **New post** button and a **Notifications** button (looks only for now).
+1. **Header:** the stable's logo and name, **New post** (+) and **Notifications** (the bell). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Community:** everyone in the club as photo cards that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **Next race:** the club's next race, the same for every member. Only the system admin adds races. None are added yet, so the card says "The next race will appear here once it is added." over the latest win's photo.
 4. **The feed:** the club's internal updates. Each post shows:
    - who posted it (photo, name, role and date); tapping it opens their profile,
    - the photo from edge to edge, or two photos that swipe sideways with "1/2" and dots,
    - a label on the photo: "Won", or "Group 1 · Won" for a Group race,
-   - **Like** and **Comment**. There is no Share and no link out: updates stay inside the club,
+   - **Like** and **Comment**, "Liked by…" and "View all comments". There is no Share and no link out: updates stay inside the club,
+   - tapping the photo opens the post on its own page,
    - the words, with the horse's name in bold.
 
-**Sample posts for now:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Like turns red on the phone but is not saved; Comment does nothing yet.
+**Sample posts for now:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Likes and comments are kept on the phone while the app is open; our server will save them.
 
 ## Races, Horses, Account
 
 - **Races:** the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
-- **Account:** the member's own profile (cover, photo, bio, Posts and Horses), Edit profile, and Sign out under Settings.
+- **Account:** the member's own profile (cover, photo, bio, Posts and Horses), Edit profile, and the gear for Settings (Sign out is there).
 
 ## Flow (what a tap does)
 
