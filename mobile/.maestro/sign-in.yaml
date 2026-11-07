@@ -1,4 +1,4 @@
-# Sign-in sheet: what the user can see and do (English). No sign-in logic yet.
+# Sign in (full screen over the latest win's photo): what the user can see and do (English). No sign-in logic yet.
 #
 # Run (Maestro must be installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/sign-in.yaml
@@ -34,12 +34,13 @@ env:
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000
-# Sign in is a sheet that slides up over Home.
+# Sign in slides up and covers the whole screen.
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Email'
     timeout: 10000
 - assertVisible: 'Welcome back'
+- assertVisible: 'Sign in to Al Leith Racing'
 - assertVisible: 'Password'
 - assertVisible: 'Forgot password?'
 
@@ -54,3 +55,11 @@ env:
 - assertVisible: 'Hide password'
 - tapOn: 'Hide password'
 - assertVisible: 'Show password'
+
+# Close puts Sign in away and Home is back.
+- hideKeyboard
+- tapOn: 'Close'
+- extendedWaitUntil:
+    notVisible: 'Welcome back'
+    timeout: 5000
+- assertVisible: 'Team'
