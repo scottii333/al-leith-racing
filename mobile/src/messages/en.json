@@ -276,9 +276,15 @@
     }
   },
   "search": {
-    "hint": "Search wins by horse, race or place.",
+    "hint": "Search wins and the team by horse, trainer, race or place.",
     "noResultsTitle": "No Search Results",
-    "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term."
+    "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term.",
+    "filters": {
+      "label": "Show",
+      "all": "All {count}",
+      "wins": "Wins {count}",
+      "team": "Team {count}"
+    }
   },
   "team": {
     "title": "Team",
