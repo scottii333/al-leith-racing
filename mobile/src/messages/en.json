@@ -464,7 +464,29 @@
       "like": "Like",
       "unlike": "Remove like",
       "comment": "Comment",
-      "photoCount": "{index}/{total}"
+      "photoCount": "{index}/{total}",
+      "open": "Open post",
+      "title": "Post",
+      "likedBy": "Liked by {name}",
+      "likedByOthers": {
+        "zero": "Liked by {name}",
+        "one": "Liked by {name} and 1 other",
+        "two": "Liked by {name} and {count} others",
+        "few": "Liked by {name} and {count} others",
+        "many": "Liked by {name} and {count} others",
+        "other": "Liked by {name} and {count} others"
+      },
+      "viewComments": {
+        "one": "View 1 comment",
+        "two": "View all {count} comments",
+        "few": "View all {count} comments",
+        "many": "View all {count} comments",
+        "other": "View all {count} comments",
+        "zero": "View all {count} comments"
+      },
+      "notFound": "This post could not be found.",
+      "back": "Back",
+      "addComment": "Add a comment…"
     }
   },
   "races": {
@@ -642,5 +664,120 @@
     "empty": "No one matches your search.",
     "open": "Open {name}'s profile",
     "back": "Back"
+  },
+  "comments": {
+    "title": "Comments",
+    "empty": "No comments yet. Start the conversation.",
+    "placeholder": "Add a comment as {name}…",
+    "send": "Post comment",
+    "notSaved": "Kept on this phone until our server is ready.",
+    "time": {
+      "now": "now",
+      "minutes": "{count}m",
+      "hours": "{count}h",
+      "days": "{count}d"
+    }
+  },
+  "likes": {
+    "title": "Likes",
+    "empty": "No likes yet.",
+    "search": "Search"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "back": "Back",
+    "new": "New",
+    "earlier": "Earlier",
+    "club": "Al Leith Racing",
+    "raceDay": "added a race day: {venue}, {date}.",
+    "horseAdded": "added {horse} to your horses.",
+    "newPost": "posted an update about {horse}.",
+    "empty": "Nothing new yet.",
+    "unread": "Unread"
+  },
+  "newPost": {
+    "title": "New post",
+    "cancel": "Cancel",
+    "post": "Post",
+    "addMedia": "Add photos or a video",
+    "addMore": "Add more",
+    "remove": "Remove",
+    "video": "Video",
+    "horse": "Which horse is it about?",
+    "optional": "(optional)",
+    "description": "Description",
+    "placeholder": "Write a description for the club…",
+    "membersOnly": "Only Al Leith Racing members can see it.",
+    "notSaved": "Posting needs our server, which is being built. Your post was not sent.",
+    "ok": "OK",
+    "tooLarge": "A photo must be under 10 MB and a video under 100 MB.",
+    "wrongType": "Please choose photos (JPEG, PNG or HEIC) or a video (MP4 or MOV).",
+    "pickFailed": "The photos could not be opened. Please try again."
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "signIn": "Sign-in",
+    "changePassword": "Change password",
+    "faceId": "Sign in with Face ID",
+    "faceIdSub": "No need to type your password",
+    "faceIdNote": "On Android this uses your fingerprint or face, whichever the phone has.",
+    "app": "App",
+    "notifications": "Notifications",
+    "notificationsSub": "Opens your phone's settings for this app",
+    "language": "Language",
+    "help": "Help",
+    "contact": "Contact us",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "signOut": "Sign out",
+    "signOutConfirm": "Sign out of Al Leith Racing?",
+    "deleteAccount": "Delete account",
+    "deleteConfirm": "Delete your account? Your profile, posts and comments will be removed. This cannot be undone.",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "needsServer": "This needs our server, which is being built. Nothing was changed.",
+    "editProfile": "Edit profile",
+    "version": "Al Leith Racing · Version {version}",
+    "opensWebsite": "Opens the website"
+  },
+  "language": {
+    "title": "Language",
+    "back": "Back",
+    "phone": "Same as my phone",
+    "phoneSub": "Now: {language}",
+    "en": "English",
+    "ar": "العربية",
+    "note": "The app restarts once to change the language.",
+    "restart": "Change",
+    "confirm": "Restart the app in {language}?",
+    "cancel": "Cancel"
+  },
+  "contact": {
+    "title": "Contact us",
+    "back": "Back",
+    "intro": "Questions about our horses, our trainers or a race day? We usually reply within a day.",
+    "whatsapp": "WhatsApp",
+    "whatsappSub": "{number} · the quickest way",
+    "email": "Email",
+    "instagram": "Instagram"
+  },
+  "password": {
+    "title": "Change password",
+    "back": "Back",
+    "intro": "Enter your current password, then the new one twice.",
+    "current": "Current password",
+    "new": "New password",
+    "repeat": "Type the new password again",
+    "save": "Save new password",
+    "tooShort": "The new password needs at least {min} characters.",
+    "mismatch": "The two new passwords are not the same.",
+    "same": "The new password must be different from the current one.",
+    "missing": "Enter your current password.",
+    "rule": "At least {min} characters.",
+    "show": "Show",
+    "hide": "Hide",
+    "showLabel": "Show password",
+    "hideLabel": "Hide password"
   }
 }

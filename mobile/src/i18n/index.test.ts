@@ -1,4 +1,6 @@
-import { translateIfPresent, translate, type MessageKey } from './index';
+import { resolveLanguage, translateIfPresent, translate, type MessageKey } from './index';
+
+jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: jest.fn(), setItemSync: jest.fn() }));
 
 describe('translate', () => {
   it('returns English words for English', () => {
@@ -35,5 +37,18 @@ describe('translateIfPresent', () => {
 
   it('gives nothing for a word an item does not have', () => {
     expect(translateIfPresent('en', 'wins.thunder.facts.odds')).toBeUndefined();
+  });
+});
+
+describe('resolveLanguage', () => {
+  it("uses the member's choice over the phone's language", () => {
+    expect(resolveLanguage('ar', 'en')).toBe('ar');
+    expect(resolveLanguage('en', 'ar')).toBe('en');
+  });
+
+  it("follows the phone when the choice is 'phone', with English for every language but Arabic", () => {
+    expect(resolveLanguage('phone', 'ar')).toBe('ar');
+    expect(resolveLanguage('phone', 'fr')).toBe('en');
+    expect(resolveLanguage('phone', undefined)).toBe('en');
   });
 });

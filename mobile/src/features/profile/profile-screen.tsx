@@ -96,16 +96,7 @@ function TopButtons({ own, opened, onPhoto, name }: TopButtonsProps) {
           label={t('profile.settings')}
           icon={{ ios: 'gearshape', android: 'settings' }}
           onPhoto={onPhoto}
-          onPress={() =>
-            Alert.alert(t('profile.settings'), undefined, [
-              {
-                text: t('profile.signOut'),
-                style: 'destructive',
-                onPress: () => router.replace('/home'),
-              },
-              { text: t('profile.cancel'), style: 'cancel' },
-            ])
-          }
+          onPress={() => router.push('/members/settings')}
         />
       ) : (
         <GlassPill

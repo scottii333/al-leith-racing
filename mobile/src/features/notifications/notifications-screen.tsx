@@ -1,0 +1,173 @@
+import { Image } from 'expo-image';
+import { type Href, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, SectionList, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Logo } from '@/components/ui/logo';
+import { PageHeader } from '@/components/ui/page-header';
+import { size, spacing } from '@/constants/theme';
+import { getAllPosts } from '@/features/post/all-posts';
+import { raceDayDate } from '@/features/races/race-text';
+import { TrainerPhoto } from '@/features/team/trainer-photo';
+import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useScreenSize } from '@/hooks/use-screen-size';
+import { useTranslation } from '@/i18n';
+import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
+import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
+
+import { buildNotices, type Notice } from './notifications';
+
+const AVATAR = size.avatar;
+// The newest few start as unread, until our server keeps track of what each member has seen.
+const UNREAD_AT_START = 3;
+
+/** The bell on Home: what is new for this member, newest first. Tapping one opens it. */
+export function NotificationsScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { isTablet } = useScreenSize();
+  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const notices = useMemo(
+    () =>
+      buildNotices({
+        raceDays: getUpcomingRaceDays(todayIso()),
+        myHorses: stableHorsesOf(SAMPLE_SIGNED_IN),
+        posts: getAllPosts(),
+        me: SAMPLE_SIGNED_IN,
+      }),
+    [],
+  );
+  const [read, setRead] = useState<ReadonlySet<string>>(
+    () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
+  );
+  const sections = [
+    { title: t('notifications.new'), data: notices.filter((notice) => !read.has(notice.key)) },
+    { title: t('notifications.earlier'), data: notices.filter((notice) => read.has(notice.key)) },
+  ].filter((section) => section.data.length > 0);
+
+  return (
+    <SectionList
+      className="bg-background"
+      sections={sections}
+      keyExtractor={(notice) => notice.key}
+      renderItem={({ item }) => (
+        <NoticeRow
+          notice={item}
+          unread={!read.has(item.key)}
+          onSeen={() => setRead((before) => new Set(before).add(item.key))}
+        />
+      )}
+      renderSectionHeader={({ section }) => (
+        <Text className="bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted">
+          {section.title}
+        </Text>
+      )}
+      ListHeaderComponent={
+        <PageHeader
+          title={t('notifications.title')}
+          backLabel={t('notifications.back')}
+          fallback="/members/home"
+        />
+      }
+      ListEmptyComponent={
+        <Text className="pt-md text-body text-muted">{t('notifications.empty')}</Text>
+      }
+      stickySectionHeadersEnabled={false}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerClassName="self-center tablet:max-w-form"
+      contentContainerStyle={{
+        width: '100%',
+        paddingTop: edges.paddingTop,
+        paddingLeft: edges.paddingLeft,
+        paddingRight: edges.paddingRight,
+        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+      }}
+    />
+  );
+}
+
+/** Who did it, what happened, and a small photo. A dot marks one not opened yet. */
+function NoticeRow({
+  notice,
+  unread,
+  onSeen,
+}: {
+  notice: Notice;
+  unread: boolean;
+  onSeen: () => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { who, text, href } = useNoticeText(notice);
+  const thumb =
+    notice.kind === 'newPost'
+      ? notice.post.media[0]
+      : notice.kind === 'horseAdded'
+        ? horsePhoto(notice.horse)
+        : undefined;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${who} ${text}${unread ? `, ${t('notifications.unread')}` : ''}`}
+      onPress={() => {
+        onSeen();
+        router.push(href);
+      }}
+      className={`-mx-compact min-h-touch flex-row items-center gap-compact rounded-card px-compact py-sm active:opacity-70 ${unread ? 'bg-tint' : ''}`}
+    >
+      {notice.kind === 'newPost' ? (
+        <TrainerPhoto member={notice.post.author} size={AVATAR} corner={AVATAR / 2} />
+      ) : (
+        <View
+          className="items-center justify-center rounded-full bg-hero-logo-tile"
+          style={{ width: AVATAR, height: AVATAR }}
+        >
+          <Logo size={AVATAR * 0.7} alt="" />
+        </View>
+      )}
+      <Text className="flex-1 text-label font-normal text-foreground">
+        <Text className="font-semibold">{who}</Text> {text}
+      </Text>
+      {thumb ? (
+        <Image
+          source={thumb}
+          contentFit="cover"
+          style={{ width: AVATAR, height: AVATAR, borderRadius: spacing.sm }}
+        />
+      ) : null}
+      {unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
+    </Pressable>
+  );
+}
+
+/** The words of a notice and the page it opens. */
+function useNoticeText(notice: Notice): { who: string; text: string; href: Href } {
+  const { t, language } = useTranslation();
+  const club = t('notifications.club');
+  switch (notice.kind) {
+    case 'raceDay':
+      return {
+        who: club,
+        text: t('notifications.raceDay', {
+          venue: t(`races.venueNames.${notice.day.venue}`),
+          date: raceDayDate(notice.day, language, true),
+        }),
+        href: '/members/races',
+      };
+    case 'horseAdded':
+      return {
+        who: club,
+        text: t('notifications.horseAdded', { horse: notice.horse.name }),
+        href: `/members/horse/${notice.horse.key}`,
+      };
+    case 'newPost':
+      return {
+        who: t(`team.members.${notice.post.author.key}.name`),
+        text: t('notifications.newPost', { horse: notice.post.win.horse }),
+        href: `/members/post/${notice.post.key}`,
+      };
+  }
+}

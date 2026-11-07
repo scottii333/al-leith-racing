@@ -1,0 +1,91 @@
+# Posts, notifications, New post and Settings
+
+**In plain words:** in the members' area, a post opens on its own page with its likes and comments, as on Instagram. The bell on Home shows what is new, the + on Home makes a new post, and the gear on Account opens Settings. The owner chose these designs on 2026-11-07 (previews: https://claude.ai/artifact/WDYhwNxj3rU45c65Ku7aBz). **The screens work, but saving needs our server**: until then they say so honestly.
+
+## A post, its likes and its comments
+
+- **In the feed and on a profile:** tapping a post's photo (or a tile in a profile's Posts) opens the post on its own page. The tab bar stays.
+- **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
+- **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom. Send appears once something is typed; a comment can be up to 500 characters.
+- **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.
+- **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
+
+## Notifications (the bell on Home)
+
+- Built only from real data until our server sends them:
+  - the next two race days the club added (from the Races tab's data);
+  - the newest posts by other people;
+  - the horses the admin gave you.
+- **New** and **Earlier**. The newest three start unread (a red dot and a tinted row); opening one marks it read.
+- Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
+
+## New post (the + on Home)
+
+- **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. Tap a small one to remove it.
+- **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
+- **Description:** up to 2,200 characters.
+- "Only Al Leith Racing members can see it."
+- **Post** is ready once there is a photo, a video or words. Sending needs our server, so it says the post was not sent.
+
+## Settings (the gear on Account)
+
+| Row | What it does now |
+|---|---|
+| Your photo and name | Opens Edit profile |
+| Change password | The current password, then the new one twice. Checked on the phone (at least 8 characters, the OWASP ASVS and NIST minimum; the two must match; it must differ from the current one). Changing it needs our server. |
+| Sign in with Face ID | An on/off switch. On Android it uses the fingerprint or face. It works once sign-in is built (decision 0013). |
+| Notifications | Opens the phone's own settings for this app |
+| Language | Same as my phone, English or العربية. The app restarts once ([decision 0023](./decisions/0023-in-app-language-switch.md)). |
+| Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |
+| Privacy policy, Terms of use | Open the website's pages in the app's language |
+| Sign out | Asks first, then returns to the public app |
+| Delete account | Asks first. Required by the App Store (rule 5.1.1). Needs our server, so it says so. |
+| At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
+
+There are no passkeys and no "Blocked members" list (the owner's choice). Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
+
+## Flow (what a tap does)
+
+```mermaid
+flowchart LR
+  feed["Home feed"] -->|"a photo"| post["Post page"]
+  profile["A profile's Posts"] -->|"a tile"| post
+  post -->|"Comment, View all comments"| comments["Comments sheet"]
+  post -->|"Liked by"| likes["Likes sheet"]
+  likes -->|"a person"| person["Their profile"]
+  home["Home header"] -->|"bell"| notifications["Notifications"]
+  home -->|"+"| newpost["New post"]
+  notifications --> races["Races"]
+  notifications --> post
+  notifications --> horse["Horse page"]
+  account["Account"] -->|"gear"| settings["Settings"]
+  settings --> password["Change password"]
+  settings --> language["Language (restarts the app)"]
+  settings --> contact["Contact us"]
+  settings -->|"Sign out"| public["Public Home"]
+```
+
+## Parts and where they live
+
+| Part | File |
+|---|---|
+| Routes (inside the Home, Horses and Account stacks) | `src/app/members/(home,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
+| Post page, the footer under a post, comments, likes, the store (with tests) | `src/features/post/` |
+| Notifications and how they are built (with tests) | `src/features/notifications/` |
+| New post and the photo/video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
+| Settings, its rows, password check (with tests), language, contact | `src/features/settings/` |
+| Back and title at the top of a page | `src/components/ui/page-header.tsx` |
+| Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |
+| "How long ago" | `src/lib/time-ago.ts` (with tests) |
+| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `settings.*`, `language.*`, `contact.*`, `password.*`) |
+
+## What was checked, and what was not
+
+- **Checked (2026-11-07):** `npm run check` (160 tests, 22 new), `npx expo-doctor` 20/20. iPhone 18 Pro simulator, English, light: every screen above opened and screenshotted. Switching to العربية restarts the app in Arabic with the layout right to left, and switching back works. Maestro `.maestro/posts-and-settings.yaml` (new), `members-home.yaml` and `horses-and-profiles.yaml` pass.
+- **Found and fixed while checking:** the half-height sheet pushed its list out of view, so Comments and Likes use the phone's page sheet instead; icon names were read out by VoiceOver on several buttons, so they now have plain labels.
+- **Known:** after a language change the development build restarts on the welcome screen (there is no saved sign-in yet).
+- **Not checked yet:** dark mode, Arabic on every new screen, larger text, Android, tablets, and choosing real photos or a video.
+
+## Planned (needs our server)
+
+Saving likes, comments and posts and sending them live; real notifications (push); changing the password; Face ID sign-in; deleting an account; video upload and playback.

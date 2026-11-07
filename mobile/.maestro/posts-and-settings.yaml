@@ -1,0 +1,129 @@
+# Posts, notifications, New post and Settings (development build only, signed in as Karl Burke):
+# open a post, like it, see who liked it, comment, make a new post, open the bell, and Settings.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/posts-and-settings.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# Open the members' area: Sign in with empty boxes (development build only), unless it is already open.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 15000
+      - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Welcome back'
+          timeout: 10000
+      - tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# A post: open it from Account's Posts, like it, see who liked it, comment.
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000
+- tapOn:
+    text: 'Open post'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Post'
+    timeout: 5000
+- tapOn: 'Like'
+- tapOn: 'Liked by Karl Burke'
+- extendedWaitUntil:
+    visible: 'Likes'
+    timeout: 5000
+- tapOn: "Open Karl Burke's profile"
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000
+- tapOn: 'Back'
+- tapOn: 'Add a comment…'
+- extendedWaitUntil:
+    visible: 'No comments yet. Start the conversation.'
+    timeout: 5000
+- tapOn: 'Add a comment as Karl Burke.*'
+- inputText: 'Congratulations to the team'
+- tapOn: 'Post comment'
+- assertVisible: 'Congratulations to the team'
+# Swipe the sheet down to close it.
+- swipe:
+    start: 50%, 25%
+    end: 50%, 95%
+- extendedWaitUntil:
+    visible: 'View 1 comment'
+    timeout: 5000
+- tapOn: 'Back'
+- tapOn: 'Home'
+
+# New post: an optional horse, a description, and Post says it needs our server.
+- tapOn: 'New post'
+- extendedWaitUntil:
+    visible: 'Add photos or a video'
+    timeout: 5000
+- tapOn: 'Miss Yechance'
+- tapOn:
+    id: 'new-post-description'
+- inputText: 'Morning work at Newmarket'
+- tapOn:
+    id: 'new-post-submit'
+- extendedWaitUntil:
+    visible: 'Posting needs our server.*'
+    timeout: 5000
+- tapOn: 'OK'
+
+# The bell.
+- tapOn: 'Notifications'
+- extendedWaitUntil:
+    visible: 'New'
+    timeout: 5000
+- assertVisible: '.*added a race day.*'
+- tapOn: 'Back'
+
+# Settings from the gear on Account.
+- tapOn: 'Account'
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Change password'
+    timeout: 5000
+- tapOn: 'Change password'
+- tapOn: 'Save new password'
+- assertVisible: 'Enter your current password.'
+- tapOn: 'Back'
+- tapOn: 'Contact us'
+- assertVisible: '.*\+971 55 734 7459.*'
+- tapOn: 'Back'
+- tapOn: 'Language, .*'
+- assertVisible: 'Same as my phone, .*'
+- assertVisible: 'العربية'
+- tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Al Leith Racing · Version.*'
+    direction: DOWN
+- assertVisible: 'Delete account'

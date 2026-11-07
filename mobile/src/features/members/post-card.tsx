@@ -1,26 +1,29 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
-import type { IconName } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
+import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
-import { useTheme } from '@/hooks/use-theme';
-import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import { formatDate } from '@/lib/format-date';
 
 import { type FeedPost, photoIndex } from './sample-posts';
 
 const AVATAR = 36;
-const ICON = 24;
 
-type PostCardProps = { post: FeedPost; width: number; photoHeight: number; edge: number };
+type PostCardProps = {
+  post: FeedPost;
+  width: number;
+  photoHeight: number;
+  edge: number;
+  /** Opens the post's own page. Left out on that page itself. */
+  onOpen?: () => void;
+};
 
 /** One post: who posted it, the photo (or photos) from edge to edge, the actions and the words. */
-export function PostCard({ post, width, photoHeight, edge }: PostCardProps) {
+export function PostCard({ post, width, photoHeight, edge, onOpen }: PostCardProps) {
   const { t, language } = useTranslation();
   const { author, win } = post;
   const meta = `${t(`team.members.${author.key}.role`)} · ${formatDate(win.isoDate, language)}`;
@@ -47,8 +50,17 @@ export function PostCard({ post, width, photoHeight, edge }: PostCardProps) {
         </Pressable>
       </Link>
 
-      <PostMedia post={post} width={width} height={photoHeight} />
-      <PostActions post={post} edge={edge} />
+      {/* Tapping the photo opens the post on its own page, unless it already is that page. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('members.post.open')}
+        disabled={!onOpen}
+        onPress={onOpen}
+      >
+        <PostMedia post={post} width={width} height={photoHeight} />
+      </Pressable>
+      <PostActions postKey={post.key} edge={edge} />
+      <LikedBy postKey={post.key} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
         <Text className="font-semibold">{win.horse}</Text>
@@ -57,6 +69,7 @@ export function PostCard({ post, width, photoHeight, edge }: PostCardProps) {
           venue: t(`wins.${win.key}.venue`),
         })}`}
       </Text>
+      <CommentsLink postKey={post.key} edge={edge} />
     </View>
   );
 }
@@ -124,57 +137,5 @@ function PostMedia({ post, width, height }: { post: FeedPost; width: number; hei
         </View>
       ) : null}
     </View>
-  );
-}
-
-/** Like and Comment. No Share and no links out: these are the club's internal updates. */
-function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  // Kept on this phone only until likes are saved on our server.
-  const [liked, setLiked] = useState(false);
-
-  return (
-    <View
-      className="flex-row items-center" // The icons sit in 44-point boxes, so the row starts a little early to line the icons up with the words.
-      style={{ paddingHorizontal: edge - spacing.compact }}
-    >
-      <IconButton
-        label={liked ? t('members.post.unlike') : t('members.post.like')}
-        icon={
-          liked
-            ? { ios: 'heart.fill', android: 'favorite' }
-            : { ios: 'heart', android: 'favorite_border' }
-        }
-        color={liked ? theme.error : theme.foreground}
-        onPress={() => setLiked((value) => !value)}
-      />
-      {/* Looks only for now: comments need our server. */}
-      <IconButton
-        label={t('members.post.comment')}
-        icon={{ ios: 'bubble.left', android: 'chat_bubble_outline' }}
-        color={theme.foreground}
-      />
-    </View>
-  );
-}
-
-type IconButtonProps = {
-  label: string;
-  icon: IconName;
-  color: string;
-  onPress?: () => void;
-};
-
-function IconButton({ label, icon, color, onPress }: IconButtonProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
-    >
-      <SymbolView name={icon} size={ICON} weight="regular" tintColor={color} />
-    </Pressable>
   );
 }

@@ -73,23 +73,30 @@ export function PostsGrid({ profile }: { profile: Profile }) {
       style={{ gap: GAP, width: tile * 3 + GAP * 2 }}
     >
       {profile.posts.map((post) => (
-        <View key={post.key} className="bg-tint" style={{ width: tile, height: tile }}>
-          <Image
-            source={post.media[0]}
-            alt={t(`wins.${post.win.key}.alt`)}
-            contentFit="cover"
+        <Link key={post.key} href={`/members/post/${post.key}`} asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('members.post.open')}
+            className="bg-tint active:opacity-70"
             style={{ width: tile, height: tile }}
-          />
-          {post.media.length > 1 ? (
-            <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
-              <SymbolView
-                name={{ ios: 'square.fill.on.square.fill', android: 'collections' }}
-                size={16}
-                tintColor={theme['hero-text']}
-              />
-            </View>
-          ) : null}
-        </View>
+          >
+            <Image
+              source={post.media[0]}
+              alt={t(`wins.${post.win.key}.alt`)}
+              contentFit="cover"
+              style={{ width: tile, height: tile }}
+            />
+            {post.media.length > 1 ? (
+              <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
+                <SymbolView
+                  name={{ ios: 'square.fill.on.square.fill', android: 'collections' }}
+                  size={16}
+                  tintColor={theme['hero-text']}
+                />
+              </View>
+            ) : null}
+          </Pressable>
+        </Link>
       ))}
     </View>
   );

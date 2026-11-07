@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +26,7 @@ const FEED_MAX = size.form;
 /** Home for signed-in members: the header, the Community, the club's next race, then the feed. */
 export function MembersHome() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
@@ -41,6 +43,7 @@ export function MembersHome() {
         <View className="self-center" style={{ width: feedWidth }}>
           <PostCard
             post={item}
+            onOpen={() => router.push(`/members/post/${item.key}`)}
             width={feedWidth}
             photoHeight={Math.round(feedWidth * 0.92)}
             edge={paddingLeft}
@@ -67,9 +70,10 @@ function PostGap() {
   return <View style={{ height: spacing.lg }} />;
 }
 
-/** The stable's logo and name, with New post and Notifications (looks only until our server is built). */
+/** The stable's logo and name, with New post and Notifications. */
 function MembersHeader({ edge }: { edge: number }) {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <View className="min-h-touch flex-row items-center gap-sm" style={{ paddingHorizontal: edge }}>
       <View className="rounded-sm bg-hero-logo-tile p-hair">
@@ -85,12 +89,12 @@ function MembersHeader({ edge }: { edge: number }) {
       <GlassPill
         label={t('members.newPost')}
         icon={{ ios: 'plus', android: 'add' }}
-        onPress={() => undefined}
+        onPress={() => router.push('/members/new-post')}
       />
       <GlassPill
         label={t('members.notifications')}
         icon={{ ios: 'bell', android: 'notifications' }}
-        onPress={() => undefined}
+        onPress={() => router.push('/members/notifications')}
       />
     </View>
   );

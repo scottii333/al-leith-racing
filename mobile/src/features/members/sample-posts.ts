@@ -42,3 +42,15 @@ export function photoIndex(offset: number, width: number, count: number): number
   if (width <= 0 || count <= 0) return 0;
   return Math.min(count - 1, Math.max(0, Math.round(offset / width)));
 }
+
+/**
+ * One post by its key, or nothing. The key comes from a link (untrusted), so only a key that is
+ * really in the list finds a post.
+ */
+export function findPost(
+  posts: readonly FeedPost[],
+  key: string | string[] | undefined,
+): FeedPost | undefined {
+  if (typeof key !== 'string') return undefined;
+  return posts.find((post) => post.key === key);
+}

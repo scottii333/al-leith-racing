@@ -1,5 +1,6 @@
 import { useLocales } from 'expo-localization';
 
+import { getLanguageChoice, type LanguageChoice } from '@/lib/language-choice';
 import arMessages from '@/messages/ar.json';
 import enMessages from '@/messages/en.json';
 
@@ -47,12 +48,21 @@ export function translateIfPresent(language: Language, key: string): string | un
   return find(catalogs[language], key) ?? find(catalogs.en, key);
 }
 
+/** The language to show: the member's choice in Settings, or else the phone's (Arabic or English). */
+export function resolveLanguage(
+  choice: LanguageChoice,
+  phoneLanguage: string | null | undefined,
+): Language {
+  if (choice !== 'phone') return choice;
+  return phoneLanguage === 'ar' ? 'ar' : 'en';
+}
+
 /**
- * Gives the words in the phone's language: Arabic for Arabic phones, English for
+ * Gives the words in the chosen language, or the phone's: Arabic for Arabic phones, English for
  * all others. It updates if the person changes the language in settings.
  */
 export function useTranslation() {
-  const language: Language = useLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en';
+  const language = resolveLanguage(getLanguageChoice(), useLocales()[0]?.languageCode);
   return {
     language,
     t: (key: MessageKey, values?: Record<string, string>) => translate(language, key, values),
