@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. Right now only Home is designed; the other three say "This page is being built". Real sign-in needs our server, so for now **only the development build** can open this area: tap Sign in, even with empty boxes ([decision 0021](./decisions/0021-members-area-before-backend.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. Home and Races are built; Horses and Account say "This page is being built" (Account has Sign out). Real sign-in needs our server, so for now **only the development build** can open this area: tap Sign in, even with empty boxes ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
 ## Home
 
@@ -19,7 +19,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ## Races, Horses, Account
 
-- **Races:** the list of upcoming races, added by the system admin. Being designed.
+- **Races:** the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
 - **Horses:** each member's own horses (members can add their horses). Being designed.
 - **Account:** for now only **Sign out**, which returns to the public app.
 
@@ -28,7 +28,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 ```mermaid
 flowchart LR
   signin["Sign in (development build only)"] --> home["Members' Home"]
-  home --> races["Races (being built)"]
+  home --> races["Races: upcoming race days"]
   home --> horses["Horses (being built)"]
   home --> account["Account"]
   account -->|"Sign out"| public["Public Home"]

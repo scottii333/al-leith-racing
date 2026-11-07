@@ -28,12 +28,12 @@ export default function MembersLayout() {
         labelVisibilityMode="labeled"
         {...androidColors}
       >
-        {/* Home draws its own header and handles the notch itself. */}
+        {/* Home and Races draw their own header and handle the notch themselves. */}
         <NativeTabs.Trigger name="home" disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf="house" md="home" />
           <NativeTabs.Trigger.Label>{t('members.tabs.home')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="races">
+        <NativeTabs.Trigger name="races" disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf="calendar" md="event" />
           <NativeTabs.Trigger.Label>{t('members.tabs.races')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

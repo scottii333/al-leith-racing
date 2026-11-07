@@ -35,6 +35,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `tint` | warm sand | deep navy | Small pills (country tags) and photo placeholders |
 | `hairline` | light sand | navy line | Thin 1-point lines between boxes |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
+| `venue-meydan`, `venue-abudhabi`, `venue-alain`, `venue-jebelali`, `venue-sharjah` | navy, deep red, light blue, olive, light red | the same | Each racecourse's colour on the Races tab, copied from the website's calendar so both match |
 
 Used as `bg-primary`, `text-foreground`, `border-border`, and so on. The logo's own colours (dark red, black, green) are for the logo and artwork only and are not tokens.
 
