@@ -126,4 +126,5 @@ env:
 - scrollUntilVisible:
     element: 'Al Leith Racing · Version.*'
     direction: DOWN
-- assertVisible: 'Delete account'
+- assertVisible: 'Sign out'
+- assertNotVisible: 'Delete account'
