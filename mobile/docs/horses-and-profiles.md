@@ -1,0 +1,98 @@
+# Horses, profiles and the Community
+
+**In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. **Account** is your profile, like Instagram: a cover photo, your photo, your bio, then your **Posts** and your **Horses**. On Home, the **Community** row shows everyone in the club; tap a person to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
+
+## Who may change what
+
+| Thing | Who sets it | Can a member change it? |
+|---|---|---|
+| Which horses a member has, and each horse's details | The system admin | No. The Horses tab says so with a lock line: "4 horses · Added by Al Leith Racing". |
+| Name | The system admin | No. Edit profile says so. |
+| Profile photo, cover photo, bio | The member | Yes, in Edit profile. |
+
+## Horses tab
+
+- Big photo cards, one per row on a phone, two on a tablet. Each card has the horse's name on a glass bar, with the trainer and the number of wins.
+- **No photo yet:** the card shows the Al Leith logo on a cream circle. (The logo has black parts, so it always sits on cream, also in dark mode.)
+- The photo is the horse's newest win photo, from the wins list. Later, the admin uploads photos.
+
+## A horse's page
+
+- A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button.
+- Two tabs:
+  - **Overview:** Age, Sex, Breed, Sire, Dam always show; until the admin enters them they read **"Not added yet"**. Colour shows once it is entered. **Bred in** comes from the country code in the owner's horse list (for example "(IRE)" is Ireland). **Trainer** comes from the same list.
+  - **Record:** wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
+- There is no Pedigree tab (the owner's choice).
+
+## Profiles (Account, and other people's)
+
+- The **cover photo** runs from edge to edge, under the clock, with no rounded corners. For now it is the person's newest post photo; later the member chooses it.
+- The **profile photo** sits on top of the cover, never under it.
+- Counts ("4 posts", "4 horses"), name, role and bio.
+- Tabs **Posts** (every post as a square photo, three to a row) and **Horses** (two to a row; each opens the horse's page).
+- **Your own profile:** Edit profile, and a Settings button (Sign out).
+- **Back:** every profile opened from another page (the Community, Home, a post) has Back, even your own, so you return to where you were. Only the Account tab has no Back.
+- **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say so instead of pretending to work.
+
+## Edit profile
+
+- Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)), and edit the bio (up to 150 letters).
+- A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
+- **Save needs our server.** For now it says the changes are not saved yet.
+
+## Community
+
+- **On Home:** a row of photo cards (cards, not circles, so they are not mistaken for stories) and "See all".
+- **The Community page:** a search box (name or role), chips **All / Trainers / Members** (a chip with nobody in it is hidden), and everyone as a list with their photo, role and number of horses.
+- Every user is in the Community. Until our server lists the members, the sample users are the real trainers, and the development build is signed in as **Karl Burke**.
+
+## Flow (what a tap does)
+
+```mermaid
+flowchart LR
+  home["Members' Home"] -->|"Community card"| profile["Someone's profile"]
+  home -->|"See all"| community["Community page"]
+  community -->|"a person"| profile
+  home -->|"who posted"| profile
+  horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
+  profile -->|"Horses tab, a horse"| horse
+  account["Account (your profile)"] -->|"Horses tab, a horse"| horse
+  account -->|"Edit profile"| edit["Edit profile (photo, cover, bio)"]
+  account -->|"Settings, Sign out"| public["Public Home"]
+  horse -->|"a win"| report["Race report"]
+  profile -->|"•••"| more["Report / Block (needs our server)"]
+```
+
+Home, Horses and Account each keep their own history, so a horse or a profile opens **inside** the tab and the tab bar stays.
+
+## Where the data comes from
+
+| Data | From | Later |
+|---|---|---|
+| The stable's horses and their trainers | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server, entered by the admin |
+| A horse's record and photo | The wins list (`src/lib/data/wins-list.ts`) | Our server |
+| Who is in the Community, who is signed in | `src/lib/data/community.ts` (the trainers; signed in as Karl Burke) | Our server and real sign-in |
+| A person's posts and cover | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
+| Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
+
+## Parts and where they live
+
+| Part | File | Job |
+|---|---|---|
+| The tab stacks (Home, Horses, Account) | `src/app/members/(home,horses,account)/_layout.tsx` | Lets a horse or profile open inside its tab |
+| Routes | `.../horses.tsx`, `horse/[key].tsx`, `account.tsx`, `member/[key].tsx`, `community.tsx`, `edit-profile.tsx` | Show the screens. Nothing else. |
+| Horses tab, card, photo-or-logo | `src/features/horses/horses-screen.tsx`, `horse-card.tsx`, `horse-photo.tsx` | |
+| Horse page, Overview and Record | `src/features/horses/horse-screen.tsx`, `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
+| Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
+| Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
+| Community row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
+| Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
+
+## What was checked, and what was not
+
+- **Checked (2026-11-07):** `npm run check` (all tests pass, 23 new). iPhone 18 Pro simulator, English, light and dark: Horses tab, a horse with a photo and one without, Overview and Record, the Community row and page with search, Antonio Cintra's profile with Back and More (Report, Block), Karl Burke's Account, Edit profile. Maestro `.maestro/horses-and-profiles.yaml` and `.maestro/members-home.yaml` pass.
+- **Not checked yet:** Arabic, larger text, Android, tablets, and choosing a real photo in the picker (the simulator has only Apple's sample photos).
+
+## Planned (needs our server)
+
+Saving Edit profile, the admin entering horses and their details and photos, real members in the Community, Report and Block, and opening a post from the Posts grid.

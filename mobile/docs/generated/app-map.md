@@ -21,8 +21,26 @@ flowchart LR
   n_ --> n_home
   n_members_account["/members/account"]
   n_members_account --> n_home
+  n_members_account --> n_members_edit_profile
+  n_members_account --> n_members_home
+  n_members_account --> n_members_horse__key_
+  n_members_community["/members/community"]
+  n_members_community --> n_members_home
+  n_members_community --> n_members_member__key_
+  n_members_edit_profile["/members/edit-profile"]
   n_members_home["/members/home"]
+  n_members_home --> n_members_community
+  n_members_home --> n_members_member__key_
+  n_members_horse__key_["/members/horse/[key]"]
+  n_members_horse__key_ --> n_members_horses
+  n_members_horse__key_ --> n_win__key_
   n_members_horses["/members/horses"]
+  n_members_horses --> n_members_horse__key_
+  n_members_member__key_["/members/member/[key]"]
+  n_members_member__key_ --> n_home
+  n_members_member__key_ --> n_members_edit_profile
+  n_members_member__key_ --> n_members_home
+  n_members_member__key_ --> n_members_horse__key_
   n_members_races["/members/races"]
   n_sign_in["/sign-in"]
   n_sign_in --> n_members_home
@@ -38,9 +56,13 @@ flowchart LR
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
-| `/members/account` | `src/app/members/account.tsx` | `/home` |
-| `/members/home` | `src/app/members/home.tsx` | — |
-| `/members/horses` | `src/app/members/horses.tsx` | — |
+| `/members/account` | `src/app/members/(home,horses,account)/account.tsx` | `/home`, `/members/edit-profile`, `/members/home`, `/members/horse/[key]` |
+| `/members/community` | `src/app/members/(home,horses,account)/community.tsx` | `/members/home`, `/members/member/[key]` |
+| `/members/edit-profile` | `src/app/members/(home,horses,account)/edit-profile.tsx` | — |
+| `/members/home` | `src/app/members/(home,horses,account)/home.tsx` | `/members/community`, `/members/member/[key]` |
+| `/members/horse/[key]` | `src/app/members/(home,horses,account)/horse/[key].tsx` | `/members/horses`, `/win/[key]` |
+| `/members/horses` | `src/app/members/(home,horses,account)/horses.tsx` | `/members/horse/[key]` |
+| `/members/member/[key]` | `src/app/members/(home,horses,account)/member/[key].tsx` | `/home`, `/members/edit-profile`, `/members/home`, `/members/horse/[key]` |
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
@@ -52,10 +74,12 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 
 ```mermaid
 flowchart TD
-  napp["app"] --> ncomponents_ui["components/ui"]
   napp["app"] --> nconstants["constants"]
+  napp["app"] --> nfeatures_community["features/community"]
   napp["app"] --> nfeatures_home["features/home"]
+  napp["app"] --> nfeatures_horses["features/horses"]
   napp["app"] --> nfeatures_members["features/members"]
+  napp["app"] --> nfeatures_profile["features/profile"]
   napp["app"] --> nfeatures_races["features/races"]
   napp["app"] --> nfeatures_search["features/search"]
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
@@ -63,24 +87,49 @@ flowchart TD
   napp["app"] --> nfeatures_wins["features/wins"]
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
+  napp["app"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nconstants["constants"]
   ncomponents_ui["components/ui"] --> nhooks["hooks"]
   ncomponents_wins["components/wins"] --> nconstants["constants"]
   ncomponents_wins["components/wins"] --> ni18n["i18n"]
   ncomponents_wins["components/wins"] --> nlib["lib"]
+  nfeatures_community["features/community"] --> ncomponents_ui["components/ui"]
+  nfeatures_community["features/community"] --> nconstants["constants"]
+  nfeatures_community["features/community"] --> nfeatures_races["features/races"]
+  nfeatures_community["features/community"] --> nfeatures_team["features/team"]
+  nfeatures_community["features/community"] --> nhooks["hooks"]
+  nfeatures_community["features/community"] --> ni18n["i18n"]
+  nfeatures_community["features/community"] --> nlib["lib"]
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
   nfeatures_home["features/home"] --> nlib["lib"]
+  nfeatures_horses["features/horses"] --> ncomponents_ui["components/ui"]
+  nfeatures_horses["features/horses"] --> nconstants["constants"]
+  nfeatures_horses["features/horses"] --> nfeatures_home["features/home"]
+  nfeatures_horses["features/horses"] --> nfeatures_races["features/races"]
+  nfeatures_horses["features/horses"] --> nhooks["hooks"]
+  nfeatures_horses["features/horses"] --> ni18n["i18n"]
+  nfeatures_horses["features/horses"] --> nlib["lib"]
   nfeatures_members["features/members"] --> ncomponents_ui["components/ui"]
   nfeatures_members["features/members"] --> nconstants["constants"]
+  nfeatures_members["features/members"] --> nfeatures_community["features/community"]
   nfeatures_members["features/members"] --> nfeatures_home["features/home"]
   nfeatures_members["features/members"] --> nfeatures_team["features/team"]
   nfeatures_members["features/members"] --> nhooks["hooks"]
   nfeatures_members["features/members"] --> ni18n["i18n"]
   nfeatures_members["features/members"] --> nlib["lib"]
+  nfeatures_profile["features/profile"] --> ncomponents_ui["components/ui"]
+  nfeatures_profile["features/profile"] --> nconstants["constants"]
+  nfeatures_profile["features/profile"] --> nfeatures_horses["features/horses"]
+  nfeatures_profile["features/profile"] --> nfeatures_members["features/members"]
+  nfeatures_profile["features/profile"] --> nfeatures_races["features/races"]
+  nfeatures_profile["features/profile"] --> nfeatures_team["features/team"]
+  nfeatures_profile["features/profile"] --> nhooks["hooks"]
+  nfeatures_profile["features/profile"] --> ni18n["i18n"]
+  nfeatures_profile["features/profile"] --> nlib["lib"]
   nfeatures_races["features/races"] --> ncomponents_ui["components/ui"]
   nfeatures_races["features/races"] --> nconstants["constants"]
   nfeatures_races["features/races"] --> nfeatures_home["features/home"]

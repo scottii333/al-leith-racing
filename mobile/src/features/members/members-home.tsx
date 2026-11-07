@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
 import { radius, size, spacing } from '@/constants/theme';
+import { CommunityRow } from '@/features/community/community-row';
 import { FADE_AT_BOTTOM } from '@/features/home/photo-fade';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -21,7 +22,7 @@ const LOGO = 32;
 // The feed stops growing on a tablet, so a photo never stretches across a wide screen.
 const FEED_MAX = size.form;
 
-/** Home for signed-in members: the header, the club's next race, then the feed of posts. */
+/** Home for signed-in members: the header, the Community, the club's next race, then the feed. */
 export function MembersHome() {
   const insets = useSafeAreaInsets();
   const { width } = useScreenSize();
@@ -50,6 +51,7 @@ export function MembersHome() {
       ListHeaderComponent={
         <View className="gap-lg self-center pb-lg" style={{ width: feedWidth }}>
           <MembersHeader edge={paddingLeft} />
+          <CommunityRow edge={paddingLeft} />
           <View style={{ paddingHorizontal: paddingLeft }}>
             <NextRaceCard />
           </View>

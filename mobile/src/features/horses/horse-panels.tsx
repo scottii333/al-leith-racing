@@ -1,0 +1,102 @@
+import { Link } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import { Fragment } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { arrowForward } from '@/components/ui/arrow-icons';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+import { horseRecord, type StableHorse } from '@/lib/data/stable-horses';
+import type { Win } from '@/lib/data/wins';
+
+import { horseFacts } from './horse-facts';
+
+/** The Overview: one line per detail. A detail the admin has not entered reads "Not added yet". */
+export function HorseOverview({ horse }: { horse: StableHorse }) {
+  const { t } = useTranslation();
+  const facts = horseFacts(horse, {
+    trainer: (key) => t(`team.members.${key}.name`),
+    bredIn: (code) => t(`horses.countries.${code}`),
+  });
+
+  return (
+    <View className="overflow-hidden rounded-card border border-hairline bg-surface">
+      {facts.map((fact, index) => (
+        <Fragment key={fact.key}>
+          {index > 0 ? <View className="h-hair bg-hairline" /> : null}
+          <View className="min-h-touch flex-row items-center gap-md px-md py-compact">
+            <Text className="flex-1 text-label text-muted">{t(`horses.facts.${fact.key}`)}</Text>
+            <Text className={`shrink text-label ${fact.value ? 'text-foreground' : 'text-muted'}`}>
+              {fact.value ?? t('horses.notAdded')}
+            </Text>
+          </View>
+        </Fragment>
+      ))}
+    </View>
+  );
+}
+
+/** The Record: wins and Group wins from the wins list, the best win, then every win. */
+export function HorseRecordPanel({ horse }: { horse: StableHorse }) {
+  const { t } = useTranslation();
+  const record = horseRecord(horse);
+  if (record.wins === 0) return <Text className="text-body text-muted">{t('horses.noWins')}</Text>;
+
+  return (
+    <View className="gap-md">
+      <View className="flex-row gap-sm">
+        <Stat value={record.wins} label={t('horses.winsLabel')} />
+        <Stat value={record.groupWins} label={t('horses.groupWinsLabel')} />
+      </View>
+      {record.best ? (
+        <View className="gap-sm">
+          <Text className="text-eyebrow uppercase tracking-widest text-muted">
+            {t('horses.bestWin')}
+          </Text>
+          <WinRow win={record.best} />
+        </View>
+      ) : null}
+      <View className="gap-sm">
+        <Text className="text-eyebrow uppercase tracking-widest text-muted">
+          {t('horses.everyWin')}
+        </Text>
+        {horse.wins.map((win) => (
+          <WinRow key={win.key} win={win} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View className="flex-1 rounded-card border border-hairline bg-surface px-md py-compact">
+      <Text className="font-display text-number text-foreground">{value}</Text>
+      <Text className="text-caption text-muted">{label}</Text>
+    </View>
+  );
+}
+
+/** One win; tapping it opens its race report. */
+function WinRow({ win }: { win: Win }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const grade = win.grade ? `${t(`report.grades.${win.grade}`)} · ` : '';
+  const line = t('horses.winLine', {
+    race: t(`wins.${win.key}.race`),
+    year: win.isoDate.slice(0, 4),
+  });
+
+  return (
+    <Link href={`/win/${win.key}`} asChild>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${grade}${line}`}
+        className="min-h-touch flex-row items-center gap-compact rounded-card border border-hairline bg-surface px-md py-compact active:opacity-70"
+      >
+        <Text className="flex-1 text-label text-foreground">{`${grade}${line}`}</Text>
+        <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
+      </Pressable>
+    </Link>
+  );
+}

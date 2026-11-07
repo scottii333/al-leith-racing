@@ -525,5 +525,122 @@
       "alain": "Al Ain",
       "sharjah": "Sharjah"
     }
+  },
+  "horses": {
+    "title": "Your horses",
+    "addedBy": "{count} · Added by Al Leith Racing",
+    "count": {
+      "zero": "No horses",
+      "one": "1 horse",
+      "two": "{count} horses",
+      "few": "{count} horses",
+      "many": "{count} horses",
+      "other": "{count} horses"
+    },
+    "wins": {
+      "zero": "No wins",
+      "one": "1 win",
+      "two": "{count} wins",
+      "few": "{count} wins",
+      "many": "{count} wins",
+      "other": "{count} wins"
+    },
+    "empty": "No horses have been added to this account yet.",
+    "logoAlt": "Al Leith Racing logo: no photo of {horse} yet",
+    "photoAlt": "{horse} after a win",
+    "open": "Open {horse}",
+    "back": "Back",
+    "trainer": "Trainer {names}",
+    "tabs": {
+      "label": "Horse details",
+      "overview": "Overview",
+      "record": "Record"
+    },
+    "facts": {
+      "age": "Age",
+      "sex": "Sex",
+      "breed": "Breed",
+      "sire": "Sire",
+      "dam": "Dam",
+      "colour": "Colour",
+      "bredIn": "Bred in",
+      "trainer": "Trainer"
+    },
+    "notAdded": "Not added yet",
+    "winsLabel": "Wins",
+    "groupWinsLabel": "Group wins",
+    "bestWin": "Best win",
+    "everyWin": "Every win",
+    "noWins": "No wins on record yet.",
+    "winLine": "{race}, {year}",
+    "notFound": "This horse could not be found.",
+    "countries": {
+      "AE": "United Arab Emirates",
+      "CHI": "Chile",
+      "FR": "France",
+      "GB": "Great Britain",
+      "IRE": "Ireland",
+      "USA": "United States"
+    }
+  },
+  "profile": {
+    "posts": "Posts",
+    "horses": "Horses",
+    "tabsLabel": "Profile",
+    "postCount": {
+      "zero": "No posts",
+      "one": "1 post",
+      "two": "{count} posts",
+      "few": "{count} posts",
+      "many": "{count} posts",
+      "other": "{count} posts"
+    },
+    "noPosts": "No posts yet.",
+    "coverAlt": "{name}'s cover photo",
+    "back": "Back",
+    "settings": "Settings",
+    "more": "More",
+    "editProfile": "Edit profile",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "report": "Report",
+    "block": "Block",
+    "moreTitle": "{name}",
+    "needsServer": "This needs our server, which is being built. Nothing was sent.",
+    "notFound": "This profile could not be found.",
+    "edit": {
+      "title": "Edit profile",
+      "save": "Save",
+      "cancel": "Cancel",
+      "changePhoto": "Change profile photo",
+      "changeCover": "Change cover photo",
+      "bio": "Bio",
+      "bioCount": "{used}/{max}",
+      "name": "Name",
+      "nameLocked": "Your name and your horses are set by Al Leith Racing.",
+      "notSaved": "Saving needs our server, which is being built. Your changes are not saved yet.",
+      "tooLarge": "Please choose a photo smaller than 10 MB.",
+      "wrongType": "Please choose a JPEG, PNG or HEIC photo.",
+      "pickFailed": "The photo could not be opened. Please try again.",
+      "ok": "OK"
+    }
+  },
+  "community": {
+    "title": "Community",
+    "seeAll": "See all {count}",
+    "search": "Search the Community",
+    "filters": {
+      "label": "Show",
+      "all": "All ({count})",
+      "trainer": "Trainers ({count})",
+      "member": "Members ({count})"
+    },
+    "roles": {
+      "trainer": "Trainer",
+      "member": "Member"
+    },
+    "empty": "No one matches your search.",
+    "open": "Open {name}'s profile",
+    "back": "Back"
   }
 }

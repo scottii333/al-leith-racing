@@ -1,0 +1,60 @@
+import { getHorse, type StableHorse } from '@/lib/data/stable-horses';
+
+import { horseFacts, trainerNames } from './horse-facts';
+
+const names = {
+  trainer: (key: string) => `Name of ${key}`,
+  bredIn: (code: string) => `Country ${code}`,
+};
+const vercors = getHorse('vercors');
+if (!vercors) throw new Error('Vercors is missing');
+
+describe('horseFacts', () => {
+  it('always shows age, sex, breed, sire and dam, empty until the admin enters them', () => {
+    const facts = horseFacts(vercors, names);
+    expect(facts.slice(0, 5)).toEqual([
+      { key: 'age', value: undefined },
+      { key: 'sex', value: undefined },
+      { key: 'breed', value: undefined },
+      { key: 'sire', value: undefined },
+      { key: 'dam', value: undefined },
+    ]);
+  });
+
+  it("adds where the horse was bred and both trainers from the owner's list", () => {
+    const facts = horseFacts(vercors, names);
+    expect(facts.find((fact) => fact.key === 'bredIn')?.value).toBe('Country IRE');
+    expect(facts.find((fact) => fact.key === 'trainer')?.value).toBe(
+      'Name of cintra, Name of olascoaga',
+    );
+    expect(facts.some((fact) => fact.key === 'colour')).toBe(false);
+  });
+
+  it('shows entered details, and colour only once it is entered', () => {
+    const entered: StableHorse = {
+      ...vercors,
+      bredIn: undefined,
+      details: {
+        age: 5,
+        sex: 'Gelding',
+        breed: 'Thoroughbred',
+        sire: 'A',
+        dam: 'B',
+        colour: 'Bay',
+      },
+    };
+    expect(horseFacts(entered, names).map((fact) => [fact.key, fact.value])).toEqual([
+      ['age', '5'],
+      ['sex', 'Gelding'],
+      ['breed', 'Thoroughbred'],
+      ['sire', 'A'],
+      ['dam', 'B'],
+      ['colour', 'Bay'],
+      ['trainer', 'Name of cintra, Name of olascoaga'],
+    ]);
+  });
+
+  it('joins trainer names with commas', () => {
+    expect(trainerNames(['burke'], names.trainer)).toBe('Name of burke');
+  });
+});

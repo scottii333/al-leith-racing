@@ -32,6 +32,7 @@ env:
       visible: 'Account'
     commands:
       - tapOn: 'Account'
+      - tapOn: 'Settings'
       - tapOn: 'Sign out'
 - runFlow:
     when:
@@ -52,7 +53,7 @@ env:
     visible: 'Next race'
     timeout: 10000
 - assertVisible: 'The next race will appear here once it is added.'
-- assertVisible: 'Jérôme Reynier'
+- assertVisible: "Open Jérôme Reynier's profile"
 - scrollUntilVisible:
     element: 'Comment'
     direction: DOWN
@@ -77,11 +78,16 @@ env:
     visible: 'Bani Yas'
     timeout: 5000
 - tapOn: 'Horses'
-- assertVisible: 'This page is being built.'
+- extendedWaitUntil:
+    visible: 'Your horses'
+    timeout: 5000
 - tapOn: 'Account'
-- assertVisible: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000
 
-# Sign out returns to the public app.
+# Sign out (under Settings) returns to the public app.
+- tapOn: 'Settings'
 - tapOn: 'Sign out'
 - extendedWaitUntil:
     visible: 'Team'
