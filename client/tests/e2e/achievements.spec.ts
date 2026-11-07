@@ -154,10 +154,16 @@ test("the pinned image changes to match the win being read", async ({
   await expect(section(page).getByRole("img", { name: winner })).toHaveCount(0);
 });
 
-test("the wins have no path, dots or knight beside them", async ({ page }) => {
-  await expect(wins(page).locator("svg path[stroke-dasharray]")).toHaveCount(0);
-  await expect(page.locator("[data-roadmap-node]")).toHaveCount(0);
-  await expect(page.locator("[data-achievements-marker]")).toHaveCount(0);
+test("the path between wins winds side to side instead of running straight", async ({
+  page,
+}) => {
+  const d = await section(page)
+    .locator("svg path[stroke-dasharray]")
+    .getAttribute("d");
+  const xs = new Set(
+    [...d!.matchAll(/[ML]([\d.]+) /g)].map((m) => Math.round(Number(m[1]))),
+  );
+  expect(xs.size).toBeGreaterThan(10);
 });
 
 const cardOpacity = (page: Page, name: string) =>
@@ -182,12 +188,41 @@ test("wins fade in as they scroll into view instead of all showing at once", asy
     .toBe(1);
 });
 
+const markerTranslateY = (page: Page) =>
+  page
+    .locator("[data-achievements-marker]")
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+
+test("the knight indicator moves down the roadmap as you scroll", async ({
+  page,
+}) => {
+  await page
+    .getByRole("heading", { level: 2, name: "Featured Wins" })
+    .scrollIntoViewIfNeeded();
+  const start = await markerTranslateY(page);
+
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => markerTranslateY(page)).toBeGreaterThan(start);
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("wins are shown right away without fading", async ({ page }) => {
     await page.goto("/en");
     expect(await cardOpacity(page, "UAE Breeders' Cup")).toBe(1);
+  });
+
+  test("the knight indicator stays put", async ({ page }) => {
+    await page.goto("/en");
+    await page
+      .getByRole("heading", { level: 2, name: "Featured Wins" })
+      .scrollIntoViewIfNeeded();
+    const start = await markerTranslateY(page);
+
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(300);
+    expect(await markerTranslateY(page)).toBe(start);
   });
 });
 
