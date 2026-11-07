@@ -466,5 +466,64 @@
       "comment": "Comment",
       "photoCount": "{index}/{total}"
     }
+  },
+  "races": {
+    "title": "Upcoming races",
+    "intro": "The next race days in the UAE. Pick a day to see its races.",
+    "showCalendar": "Show season calendar",
+    "showDays": "Show race days",
+    "empty": "No race days are on the calendar yet.",
+    "daysLabel": "Race days",
+    "seasonCalendar": "Season calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noRuns": "No race days this month.",
+    "count": {
+      "zero": "{count} races",
+      "one": "1 race",
+      "two": "{count} races",
+      "few": "{count} races",
+      "many": "{count} races",
+      "other": "{count} races"
+    },
+    "breeds": {
+      "thoroughbred": "Thoroughbred",
+      "arabian": "Purebred Arabian"
+    },
+    "classes": {
+      "G1": "Group 1",
+      "G2": "Group 2",
+      "G3": "Group 3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap ({band})"
+    },
+    "ages": {
+      "plus": "For {age}YO+",
+      "only": "For {age}YO",
+      "hemispheres": "For NH {nh}YO, SH {sh}YO"
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt"
+    },
+    "distance": "{metres}m",
+    "prize": "AED {amount}",
+    "raceNumber": "Race {number}",
+    "venues": {
+      "meydan": "Meydan",
+      "jebelali": "Jebel Ali",
+      "abudhabi": "Abu Dhabi",
+      "alain": "Al Ain",
+      "sharjah": "Sharjah"
+    },
+    "venueNames": {
+      "meydan": "Meydan",
+      "jebelali": "Jebel Ali",
+      "abudhabi": "Abu Dhabi Turf Club",
+      "alain": "Al Ain",
+      "sharjah": "Sharjah"
+    }
   }
 }

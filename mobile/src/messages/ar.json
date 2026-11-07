@@ -466,5 +466,64 @@
       "comment": "تعليق",
       "photoCount": "{index}/{total}"
     }
+  },
+  "races": {
+    "title": "السباقات القادمة",
+    "intro": "أيام السباق القادمة في الإمارات. اختر يومًا لرؤية سباقاته.",
+    "showCalendar": "عرض تقويم الموسم",
+    "showDays": "عرض أيام السباق",
+    "empty": "لا توجد أيام سباق في التقويم بعد.",
+    "daysLabel": "أيام السباق",
+    "seasonCalendar": "تقويم الموسم",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "noRuns": "لا أيام سباق هذا الشهر.",
+    "count": {
+      "zero": "لا سباقات",
+      "one": "سباق واحد",
+      "two": "سباقان",
+      "few": "{count} سباقات",
+      "many": "{count} سباقًا",
+      "other": "{count} سباق"
+    },
+    "breeds": {
+      "thoroughbred": "خيل أصيلة",
+      "arabian": "خيل عربية أصيلة"
+    },
+    "classes": {
+      "G1": "المجموعة الأولى",
+      "G2": "المجموعة الثانية",
+      "G3": "المجموعة الثالثة",
+      "listed": "ليستد",
+      "maiden": "للمبتدئين",
+      "conditions": "شروط",
+      "handicap": "هاندكاب ({band})"
+    },
+    "ages": {
+      "plus": "لعمر {age} سنوات فأكثر",
+      "only": "لعمر {age} سنوات",
+      "hemispheres": "بعمر {nh} (نصف الكرة الشمالي) و{sh} (نصف الكرة الجنوبي)"
+    },
+    "surfaces": {
+      "turf": "عشب",
+      "dirt": "رملي"
+    },
+    "distance": "{metres} متر",
+    "prize": "{amount} درهم",
+    "raceNumber": "السباق {number}",
+    "venues": {
+      "meydan": "ميدان",
+      "jebelali": "جبل علي",
+      "abudhabi": "أبوظبي",
+      "alain": "العين",
+      "sharjah": "الشارقة"
+    },
+    "venueNames": {
+      "meydan": "ميدان",
+      "jebelali": "جبل علي",
+      "abudhabi": "مضمار أبوظبي",
+      "alain": "العين",
+      "sharjah": "الشارقة"
+    }
   }
 }

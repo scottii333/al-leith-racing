@@ -1,0 +1,311 @@
+[
+  {
+    "date": "2026-11-12",
+    "venue": "abudhabi",
+    "races": [
+      {
+        "name": "HH The President Cup Prep",
+        "breed": "arabian",
+        "class": "G3",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 2200,
+        "surface": "turf",
+        "prize": 111000
+      }
+    ]
+  },
+  {
+    "date": "2026-11-20",
+    "venue": "meydan",
+    "races": [
+      {
+        "name": "The Dubai Creek Mile",
+        "breed": "thoroughbred",
+        "class": "listed",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "dirt",
+        "prize": 500000
+      },
+      {
+        "name": "Bani Yas",
+        "breed": "arabian",
+        "class": "G2",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 1400,
+        "surface": "dirt",
+        "prize": 300000
+      }
+    ]
+  },
+  {
+    "date": "2026-11-26",
+    "venue": "abudhabi",
+    "races": [
+      {
+        "name": "Pride Of The Nation Stakes (National Day Cup)",
+        "breed": "arabian",
+        "class": "G3",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "turf",
+        "prize": 500000
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "venue": "meydan",
+    "races": [
+      {
+        "name": "Al Garhoud Sprint",
+        "breed": "thoroughbred",
+        "class": "listed",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1200,
+        "surface": "dirt",
+        "prize": 500000
+      },
+      {
+        "number": 2,
+        "breed": "thoroughbred",
+        "class": "maiden",
+        "ages": {
+          "nh": 2,
+          "sh": 3
+        },
+        "metres": 1200,
+        "surface": "dirt",
+        "prize": 165000
+      },
+      {
+        "number": 3,
+        "breed": "thoroughbred",
+        "class": "conditions",
+        "ages": {
+          "nh": 2,
+          "sh": 3
+        },
+        "metres": 1400,
+        "surface": "dirt",
+        "prize": 210000
+      },
+      {
+        "number": 4,
+        "breed": "thoroughbred",
+        "class": "handicap",
+        "band": "85-105",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1400,
+        "surface": "dirt",
+        "prize": 300000
+      },
+      {
+        "number": 5,
+        "breed": "thoroughbred",
+        "class": "handicap",
+        "band": "70-90",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "dirt",
+        "prize": 190000
+      },
+      {
+        "number": 6,
+        "breed": "thoroughbred",
+        "class": "maiden",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "dirt",
+        "prize": 165000
+      },
+      {
+        "number": 7,
+        "breed": "thoroughbred",
+        "class": "handicap",
+        "band": "75-95",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 2000,
+        "surface": "dirt",
+        "prize": 190000
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "venue": "alain",
+    "races": [
+      {
+        "number": 5,
+        "breed": "arabian",
+        "class": "listed",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 1800,
+        "surface": "dirt",
+        "prize": 150000
+      }
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "venue": "abudhabi",
+    "races": [
+      {
+        "name": "Yas Sprint",
+        "breed": "arabian",
+        "class": "G3",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 1400,
+        "surface": "turf",
+        "prize": 400000
+      },
+      {
+        "name": "Abu Dhabi Derby",
+        "breed": "arabian",
+        "class": "G3",
+        "ages": {
+          "age": 4,
+          "plus": false
+        },
+        "metres": 2200,
+        "surface": "turf",
+        "prize": 400000
+      },
+      {
+        "name": "HH The President Cup",
+        "breed": "arabian",
+        "class": "G1",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 2200,
+        "surface": "turf",
+        "prize": 8000000
+      },
+      {
+        "name": "HH The President Cup",
+        "breed": "thoroughbred",
+        "class": "G3",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1400,
+        "surface": "turf",
+        "prize": 1000000
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "venue": "meydan",
+    "races": [
+      {
+        "name": "Ertijaal Dubai Dash",
+        "breed": "thoroughbred",
+        "class": "listed",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1000,
+        "surface": "turf",
+        "prize": 500000
+      },
+      {
+        "name": "Business Bay Challenge",
+        "breed": "thoroughbred",
+        "class": "listed",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1400,
+        "surface": "turf",
+        "prize": 500000
+      },
+      {
+        "name": "Al Maktoum Mile",
+        "breed": "thoroughbred",
+        "class": "G2",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "dirt",
+        "prize": 1000000
+      },
+      {
+        "name": "Al Rashidiya",
+        "breed": "thoroughbred",
+        "class": "G2",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1800,
+        "surface": "turf",
+        "prize": 850000
+      },
+      {
+        "name": "The Entisar",
+        "breed": "thoroughbred",
+        "class": "listed",
+        "ages": {
+          "age": 3,
+          "plus": true
+        },
+        "metres": 1900,
+        "surface": "dirt",
+        "prize": 500000
+      },
+      {
+        "name": "Al Maktoum Challenge R1",
+        "breed": "arabian",
+        "class": "G1",
+        "ages": {
+          "age": 4,
+          "plus": true
+        },
+        "metres": 1600,
+        "surface": "dirt",
+        "prize": 500000
+      }
+    ]
+  }
+]

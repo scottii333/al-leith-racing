@@ -1,5 +1,5 @@
 # The members' area (development build only): Sign in with empty boxes opens the members' Home,
-# its four tabs work, and Sign out on Account returns to the public app.
+# Races shows the upcoming race days, the other tabs work, and Sign out returns to the public app.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/members-home.yaml
@@ -63,8 +63,19 @@ env:
 - assertNotVisible: 'Race report'
 
 # The four tabs.
+# Races: the website's upcoming race days, a day's races, and the season calendar.
 - tapOn: 'Races'
-- assertVisible: 'This page is being built.'
+- extendedWaitUntil:
+    visible: 'Upcoming races'
+    timeout: 5000
+- tapOn: 'Show season calendar'
+- extendedWaitUntil:
+    visible: 'November 2026'
+    timeout: 5000
+- tapOn: 'Friday 20 November 2026, Meydan'
+- extendedWaitUntil:
+    visible: 'Bani Yas'
+    timeout: 5000
 - tapOn: 'Horses'
 - assertVisible: 'This page is being built.'
 - tapOn: 'Account'

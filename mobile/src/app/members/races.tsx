@@ -1,8 +1,6 @@
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
-import { useTranslation } from '@/i18n';
+import { RacesScreen } from '@/features/races/races-screen';
 
-/** Members' Races tab. A temporary page until its screen is designed and built. */
+/** Members' Races tab. The screen lives in src/features/races. */
 export default function MembersRacesRoute() {
-  const { t } = useTranslation();
-  return <ScreenPlaceholder title={t('members.tabs.races')} message={t('members.soon')} />;
+  return <RacesScreen />;
 }
