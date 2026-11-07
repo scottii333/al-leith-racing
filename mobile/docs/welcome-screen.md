@@ -2,6 +2,16 @@
 
 **In plain words:** the first screen people see after the app opens. Full-screen photos of Al Leith Racing change by themselves, with a short headline and one button, "Explore Al Leith Racing", that opens the app. It uses the same three photos and the same words as the website's front page. Why it is built this way, with pros and cons: [decisions/0015-welcome-screen.md](./decisions/0015-welcome-screen.md).
 
+## Before it: the launch (about 2 seconds)
+
+Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifact/GSLsh43mtji31UaZYa4Vb8). Why, with pros and cons: [decisions/0024-launch-animation.md](./decisions/0024-launch-animation.md).
+
+1. **The phone's own launch screen** (still, shown while the app loads): the crest on a cream tile, in the middle of a cream screen (navy in dark mode). It is set in `app.json` (`expo-splash-screen`) with the picture `assets/images/splash-icon.png`.
+2. **0 to 1 second:** the app takes over with exactly the same picture, so there is no flash, and "Al Leith Racing" fades in under the crest.
+3. **1 to 2 seconds:** the name fades, the crest glides and shrinks into the logo tile at the top of the Welcome screen, and the cream fades away to show the photo.
+- **A tap skips it.** It plays once each time the app starts.
+- **Less motion or a screen reader:** no animation; the Welcome screen shows straight away.
+
 ## What the person sees
 
 - A photo that fills the screen, with a dark fade at the top and bottom so white words can be read on any photo.
@@ -30,12 +40,15 @@
 | The timer that picks the photo (with tests) | `src/features/home/slide-show.ts` |
 | The photos (copies from the website, made smaller) | `src/assets/hero/` |
 | The address `/` | `src/app/index.tsx` |
+| The launch animation, and where the crest lands (with tests) | `src/features/launch/launch-overlay.tsx`, `launch-motion.ts`, shown from `src/app/_layout.tsx` |
+| The phone's still launch screen | `app.json` (`expo-splash-screen`), `assets/images/splash-icon.png` |
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  open["App opens"] --> welcome["Welcome screen"]
+  open["App opens"] --> launch["Launch: crest, name, glide (2 s, a tap skips)"]
+  launch --> welcome["Welcome screen"]
   welcome -->|"every 4.5 s"| next["Next photo and words"]
   next --> welcome
   welcome -->|"Explore Al Leith Racing"| home["Home tab (with the bottom bar)"]
@@ -49,6 +62,8 @@ flowchart LR
 | Change a headline or sentence | Edit `welcome.slides.*` in `src/messages/en.json` and `ar.json` |
 | Change or add a photo | Put the file in `src/assets/hero/` (a tall and a wide version), then edit `hero-slides.ts` |
 | Change how long each photo stays | Edit `SLIDE_DURATION_MS` in `slide-show.ts` |
+| Change the launch's timing | Edit `TIMING` in `src/features/launch/launch-motion.ts` (the test checks it stays within 2 seconds) |
+| Change the launch picture | Replace `assets/images/splash-icon.png` (360 × 360, the crest on a cream tile with 72-pixel corners), then rebuild the app |
 | Change the button or text colours | Edit the `hero-*` colours in `src/constants/tokens.json` |
 
 ## Checked on 2026-11-05

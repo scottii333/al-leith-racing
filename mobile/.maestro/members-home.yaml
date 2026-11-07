@@ -21,6 +21,9 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     when:
       visible: 'Runtime version.*'
@@ -33,7 +36,15 @@ env:
     commands:
       - tapOn: 'Account'
       - tapOn: 'Settings'
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
       - tapOn: 'Sign out'
+      # Sign out asks first.
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
 - runFlow:
     when:
       visible: 'Explore Al Leith Racing'
@@ -86,9 +97,19 @@ env:
     visible: 'Edit profile'
     timeout: 5000
 
-# Sign out (under Settings) returns to the public app.
+# Sign out (in Settings, after asking) returns to the public app.
 - tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
 - tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Sign out of Al Leith Racing?'
+    timeout: 5000
+- tapOn:
+    text: 'Sign out'
+    rightOf:
+      text: 'Cancel'
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 10000

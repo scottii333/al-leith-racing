@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { themeVariables } from '@/constants/theme';
+import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
@@ -68,6 +69,8 @@ export default function RootLayout() {
             }}
           />
         </Stack>
+        {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
+        <LaunchOverlay />
       </View>
     </ThemeProvider>
   );

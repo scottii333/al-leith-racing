@@ -22,6 +22,9 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'
     timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
 # The development build may open its developer menu over the app on first load. Close it if so.
 - runFlow:
     when:
@@ -61,6 +64,6 @@ env:
 # Last, because the bar turns into a search box that has no tab words until it is closed.
 # Search is its own round button beside the bar on newer iPhones; the bar becomes a search box.
 - tapOn: 'Search'
-- assertVisible: 'Search wins by horse, race or place.'
+- assertVisible: 'Search wins and the team by horse, trainer, race or place.'
 - inputText: 'yechance'
 - assertVisible: 'Miss Yechance.*'
