@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
@@ -19,6 +20,14 @@ import { PostCard } from './post-card';
 import { buildSamplePosts } from './sample-posts';
 
 const POST_COUNT = 6;
+// Only the first posts rise in; later ones are already on screen when scrolled to.
+const RISING_POSTS = 2;
+const RISE_STEP_MS = 70;
+
+/** The gentle "rise in" for the n-th part of Home. Reanimated skips it when Reduce Motion is on. */
+function rise(order: number) {
+  return FadeInDown.delay(order * RISE_STEP_MS).duration(360);
+}
 const LOGO = 32;
 // The feed stops growing on a tablet, so a photo never stretches across a wide screen.
 const FEED_MAX = size.form;
@@ -26,7 +35,6 @@ const FEED_MAX = size.form;
 /** Home for signed-in members: the header, the Community, the club's next race, then the feed. */
 export function MembersHome() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
@@ -39,25 +47,34 @@ export function MembersHome() {
       className="bg-background"
       data={posts}
       keyExtractor={(post) => post.key}
-      renderItem={({ item }) => (
-        <View className="self-center" style={{ width: feedWidth }}>
+      renderItem={({ item, index }) => (
+        <Animated.View
+          entering={index < RISING_POSTS ? rise(3 + index) : undefined}
+          className="self-center"
+          style={{ width: feedWidth }}
+        >
           <PostCard
             post={item}
-            onOpen={() => router.push(`/members/post/${item.key}`)}
+            openHref={`/members/post/${item.key}`}
             width={feedWidth}
             photoHeight={Math.round(feedWidth * 0.92)}
             edge={paddingLeft}
           />
-        </View>
+        </Animated.View>
       )}
       ItemSeparatorComponent={PostGap}
       ListHeaderComponent={
         <View className="gap-lg self-center pb-lg" style={{ width: feedWidth }}>
-          <MembersHeader edge={paddingLeft} />
-          <CommunityRow edge={paddingLeft} />
-          <View style={{ paddingHorizontal: paddingLeft }}>
+          {/* The parts rise in one after another when Home opens. */}
+          <Animated.View entering={rise(0)}>
+            <MembersHeader edge={paddingLeft} />
+          </Animated.View>
+          <Animated.View entering={rise(1)}>
+            <CommunityRow edge={paddingLeft} />
+          </Animated.View>
+          <Animated.View entering={rise(2)} style={{ paddingHorizontal: paddingLeft }}>
             <NextRaceCard />
-          </View>
+          </Animated.View>
         </View>
       }
       contentInsetAdjustmentBehavior="never"

@@ -4,7 +4,7 @@
 
 ## A post, its likes and its comments
 
-- **In the feed and on a profile:** tapping a post's photo (or a tile in a profile's Posts) opens the post on its own page. The tab bar stays.
+- **In the feed and on a profile:** tapping a post's photo (or a tile in a profile's Posts) opens the post on its own page. On iPhone the photo grows into the page; on Android the page slides in. The tab bar stays. On the post's page, a **double-tap on the photo** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
 - **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom. Send appears once something is typed; a comment can be up to 500 characters.
 - **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.

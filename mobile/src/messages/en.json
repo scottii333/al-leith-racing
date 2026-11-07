@@ -486,7 +486,8 @@
       },
       "notFound": "This post could not be found.",
       "back": "Back",
-      "addComment": "Add a comment…"
+      "addComment": "Add a comment…",
+      "doubleTapHint": "Double-tap the photo to like it."
     }
   },
   "races": {

@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { type Href, Link } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { DoubleTapLike } from '@/features/post/double-tap-like';
 import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
@@ -18,12 +19,12 @@ type PostCardProps = {
   width: number;
   photoHeight: number;
   edge: number;
-  /** Opens the post's own page. Left out on that page itself. */
-  onOpen?: () => void;
+  /** The post's own page, opened by tapping the photo. Left out on that page itself. */
+  openHref?: Href;
 };
 
 /** One post: who posted it, the photo (or photos) from edge to edge, the actions and the words. */
-export function PostCard({ post, width, photoHeight, edge, onOpen }: PostCardProps) {
+export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardProps) {
   const { t, language } = useTranslation();
   const { author, win } = post;
   const meta = `${t(`team.members.${author.key}.role`)} · ${formatDate(win.isoDate, language)}`;
@@ -50,15 +51,29 @@ export function PostCard({ post, width, photoHeight, edge, onOpen }: PostCardPro
         </Pressable>
       </Link>
 
-      {/* Tapping the photo opens the post on its own page, unless it already is that page. */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('members.post.open')}
-        disabled={!onOpen}
-        onPress={onOpen}
-      >
-        <PostMedia post={post} width={width} height={photoHeight} />
-      </Pressable>
+      {openHref ? (
+        // In the feed the photo opens the post; on iPhone it grows into the post's page.
+        <Link href={openHref} asChild>
+          <Link.Trigger>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('members.post.open')}>
+              <Link.AppleZoom>
+                <View>
+                  <PostMedia post={post} width={width} height={photoHeight} />
+                </View>
+              </Link.AppleZoom>
+            </Pressable>
+          </Link.Trigger>
+        </Link>
+      ) : (
+        // On the post's own page a double-tap likes the post.
+        <>
+          <View>
+            <DoubleTapLike postKey={post.key}>
+              <PostMedia post={post} width={width} height={photoHeight} />
+            </DoubleTapLike>
+          </View>
+        </>
+      )}
       <PostActions postKey={post.key} edge={edge} />
       <LikedBy postKey={post.key} edge={edge} />
 

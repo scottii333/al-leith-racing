@@ -1,6 +1,13 @@
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import type { IconName } from '@/components/ui/arrow-icons';
 import { spacing } from '@/constants/theme';
@@ -24,16 +31,7 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
   return (
     // The icons sit in 44-point boxes, so the row starts a little early to line them up with the words.
     <View className="flex-row items-center" style={{ paddingHorizontal: edge - spacing.compact }}>
-      <IconButton
-        label={liked ? t('members.post.unlike') : t('members.post.like')}
-        icon={
-          liked
-            ? { ios: 'heart.fill', android: 'favorite' }
-            : { ios: 'heart', android: 'favorite_border' }
-        }
-        color={liked ? theme.error : theme.foreground}
-        onPress={() => toggleLike(postKey, SAMPLE_SIGNED_IN)}
-      />
+      <LikeButton postKey={postKey} liked={liked} />
       <IconButton
         label={t('members.post.comment')}
         icon={{ ios: 'bubble.left', android: 'chat_bubble_outline' }}
@@ -41,6 +39,46 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
         onPress={() => router.push(`/members/comments/${postKey}`)}
       />
     </View>
+  );
+}
+
+/** The heart: it pops (grows, then settles) when it turns red. Reduce Motion keeps it still. */
+function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const scale = useSharedValue(1);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const press = () => {
+    if (!liked) {
+      scale.set(
+        withSequence(
+          withTiming(1.3, { duration: 110 }),
+          withSpring(1, { damping: 8, stiffness: 300 }),
+        ),
+      );
+    }
+    toggleLike(postKey, SAMPLE_SIGNED_IN);
+  };
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={liked ? t('members.post.unlike') : t('members.post.like')}
+      onPress={press}
+      className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
+    >
+      <Animated.View style={popStyle}>
+        <SymbolView
+          name={
+            liked
+              ? { ios: 'heart.fill', android: 'favorite' }
+              : { ios: 'heart', android: 'favorite_border' }
+          }
+          size={ICON}
+          weight="regular"
+          tintColor={liked ? theme.error : theme.foreground}
+        />
+      </Animated.View>
+    </Pressable>
   );
 }
 

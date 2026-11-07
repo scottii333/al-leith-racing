@@ -12,7 +12,7 @@
 
 ## Horses tab
 
-- Big photo cards, one per row on a phone, two on a tablet. Each card has the horse's name on a glass bar, with the trainer and the number of wins.
+- Big photo cards, one per row on a phone, two on a tablet. Tapping one opens the horse: on iPhone the card grows into the page, on Android the page slides in ([decision 0025](./decisions/0025-in-app-motion.md)). Each card has the horse's name on a glass bar, with the trainer and the number of wins.
 - **No photo yet:** the card shows the Al Leith logo on a cream circle. (The logo has black parts, so it always sits on cream, also in dark mode.)
 - The photo is the horse's newest win photo, from the wins list. Later, the admin uploads photos.
 

@@ -74,28 +74,34 @@ export function PostsGrid({ profile }: { profile: Profile }) {
     >
       {profile.posts.map((post) => (
         <Link key={post.key} href={`/members/post/${post.key}`} asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('members.post.open')}
-            className="bg-tint active:opacity-70"
-            style={{ width: tile, height: tile }}
-          >
-            <Image
-              source={post.media[0]}
-              alt={t(`wins.${post.win.key}.alt`)}
-              contentFit="cover"
-              style={{ width: tile, height: tile }}
-            />
-            {post.media.length > 1 ? (
-              <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
-                <SymbolView
-                  name={{ ios: 'square.fill.on.square.fill', android: 'collections' }}
-                  size={16}
-                  tintColor={theme['hero-text']}
-                />
-              </View>
-            ) : null}
-          </Pressable>
+          <Link.Trigger>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('members.post.open')}
+              className="active:opacity-70"
+            >
+              {/* The zoom wraps the tile's insides, not the button, so screen readers still find it. */}
+              <Link.AppleZoom>
+                <View className="bg-tint" style={{ width: tile, height: tile }}>
+                  <Image
+                    source={post.media[0]}
+                    alt={t(`wins.${post.win.key}.alt`)}
+                    contentFit="cover"
+                    style={{ width: tile, height: tile }}
+                  />
+                  {post.media.length > 1 ? (
+                    <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
+                      <SymbolView
+                        name={{ ios: 'square.fill.on.square.fill', android: 'collections' }}
+                        size={16}
+                        tintColor={theme['hero-text']}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              </Link.AppleZoom>
+            </Pressable>
+          </Link.Trigger>
         </Link>
       ))}
     </View>
@@ -123,22 +129,27 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
     >
       {profile.horses.map((horse) => (
         <Link key={horse.key} href={`/members/horse/${horse.key}`} asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('horses.open', { horse: horse.name })}
-            className="gap-xs active:opacity-70"
-            style={{ width: tile }}
-          >
-            <View
-              className="overflow-hidden rounded-card bg-tint"
-              style={{ width: tile, height: tile }}
+          <Link.Trigger>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('horses.open', { horse: horse.name })}
+              className="gap-xs active:opacity-70"
+              style={{ width: tile }}
             >
-              <HorsePhoto horse={horse} logoSize={tile * 0.32} />
-            </View>
-            <Text className="text-label text-foreground" numberOfLines={1}>
-              {horse.name}
-            </Text>
-          </Pressable>
+              {/* Only the photo grows into the horse's page; the name stays. */}
+              <Link.AppleZoom>
+                <View
+                  className="overflow-hidden rounded-card bg-tint"
+                  style={{ width: tile, height: tile }}
+                >
+                  <HorsePhoto horse={horse} logoSize={tile * 0.32} />
+                </View>
+              </Link.AppleZoom>
+              <Text className="text-label text-foreground" numberOfLines={1}>
+                {horse.name}
+              </Text>
+            </Pressable>
+          </Link.Trigger>
         </Link>
       ))}
     </View>
