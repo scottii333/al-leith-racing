@@ -39,10 +39,9 @@
 | Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |
 | Privacy policy, Terms of use | Open the website's pages in the app's language |
 | Sign out | Asks first, then returns to the public app |
-| Delete account | Asks first. Required by the App Store (rule 5.1.1). Needs our server, so it says so. |
 | At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
 
-There are no passkeys and no "Blocked members" list (the owner's choice). Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
+There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
 
 ## Flow (what a tap does)
 
@@ -88,4 +87,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Saving likes, comments and posts and sending them live; real notifications (push); changing the password; Face ID sign-in; deleting an account; video upload and playback.
+Saving likes, comments and posts and sending them live; real notifications (push); changing the password; Face ID sign-in; video upload and playback.

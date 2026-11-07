@@ -19,8 +19,8 @@ import { getMember } from '@/lib/data/team';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
 
 /**
- * Settings, from the gear on Account: sign-in, the app, help, then Sign out and Delete account
- * (the App Store requires a way to delete an account, rule 5.1.1). The version is at the bottom.
+ * Settings, from the gear on Account: sign-in, the app, help, then Sign out. There is no Delete
+ * account: the system admin creates and removes accounts. The version is at the bottom.
  */
 export function SettingsScreen() {
   const { t, language } = useTranslation();
@@ -129,7 +129,7 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Sign out and Delete account, each asking first. Deleting needs our server, so it says so. */
+/** Sign out, after asking first. */
 function AccountActions() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -138,15 +138,6 @@ function AccountActions() {
       { text: t('settings.cancel'), style: 'cancel' },
       { text: t('settings.signOut'), style: 'destructive', onPress: () => router.replace('/home') },
     ]);
-  const deleteAccount = () =>
-    Alert.alert(t('settings.deleteAccount'), t('settings.deleteConfirm'), [
-      { text: t('settings.cancel'), style: 'cancel' },
-      {
-        text: t('settings.delete'),
-        style: 'destructive',
-        onPress: () => Alert.alert(t('settings.needsServer')),
-      },
-    ]);
   return (
     <SettingsGroup>
       <SettingsRow
@@ -154,13 +145,6 @@ function AccountActions() {
         icon={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout' }}
         kind="action"
         onPress={signOut}
-      />
-      <SettingsRow
-        label={t('settings.deleteAccount')}
-        icon={{ ios: 'trash', android: 'delete' }}
-        kind="action"
-        danger
-        onPress={deleteAccount}
       />
     </SettingsGroup>
   );
