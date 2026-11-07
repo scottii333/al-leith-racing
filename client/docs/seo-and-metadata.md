@@ -26,7 +26,7 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 
 | Page | What it says |
 |---|---|
-| Home | The organization (name, "Al Leith Racing Club", logo, Instagram, description) and the website |
+| Home | The organization (name, its other spellings, logo, Instagram, description) and the website (name and the same other spellings) |
 | About | An "About" page for the same organization, and a breadcrumb trail |
 | Team | Every person (name, role, description, photo) as part of the organization |
 | Achievements | Every win as a race (name, date, racecourse, country, horse, its own link `#win-<key>`, and a description that starts with the same category a visitor reads — "Group 3 · France" — then the result note) |
@@ -38,6 +38,8 @@ Search engines and AI answers read a hidden, machine-friendly copy of the facts.
 A win's description is written once (`raceDescription` in `src/lib/structured-data.ts`) so the grade and country in the hidden facts can never differ from the card. The News can show its own photo for a win (`newsPhoto`); its article names that photo, while Achievements and Calendar name the race photo.
 
 The organization is written once, in `src/lib/structured-data.ts`, so every page describes Al Leith Racing identically and the references between them (for example "published by Al Leith Racing") always point at the same entry. That entry has **one address (id) for both languages** — `…/en#organization`, the English homepage — so search engines see one organization, not an English one and an Arabic one. Only its description changes with the language. (The "website" entry stays one per language.)
+
+**Other spellings of the name.** People search for the stable in different ways: "alleithracing", "Al-Leith Racing", "Alleith Racing", "Al Laith Racing", or the Arabic "الليث للسباقات". The list lives in one place, `SITE_ALTERNATE_NAMES` in `src/lib/seo.ts`, and both the organization and the website entries use it, so search engines know every spelling means this site ([Google's guide to site names](https://developers.google.com/search/docs/appearance/site-names)). Every spelling has a source: the web address, the Instagram and TikTok handles, the name used in Europe ("Al Leith Racing Club") and the Arabic name the Arabic pages use. The spellings are only in this hidden data, never added as visible words, because repeating names on the page counts as keyword stuffing for Google. To add a spelling, add it to that list, but only if the stable really uses it somewhere.
 
 ## Kept out of search on purpose
 

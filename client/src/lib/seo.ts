@@ -8,6 +8,27 @@ export const SITE_URL = new URL(
 
 export const SITE_NAME = "Al Leith Racing";
 
+/**
+ * Other ways people write the name when they search for it. Search engines
+ * read these only from the structured data (never shown as visible words,
+ * which Google treats as keyword stuffing), so "alleithracing", "Al-Leith"
+ * or the Arabic name still lead to this site. Each one is sourced: the web
+ * address (al-leithracing.com), the Instagram handle (alleithracing), the
+ * TikTok handle (al.laith.stables), and the Arabic name the site's own
+ * Arabic pages use (الليث للسباقات).
+ * Google's guide: https://developers.google.com/search/docs/appearance/site-names
+ */
+export const SITE_ALTERNATE_NAMES = [
+  "Al Leith Racing Club",
+  "Al-Leith Racing",
+  "AlLeith Racing",
+  "Alleith Racing",
+  "alleithracing",
+  "Al Leith",
+  "Al Laith Racing",
+  "الليث للسباقات",
+];
+
 export function localeAlternates(
   locale: string,
   path = "",

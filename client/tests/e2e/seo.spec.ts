@@ -151,6 +151,20 @@ test("the homepage describes the stable with its real numbers, and states who it
     "WebSite",
   ]);
   expect(graph[0].logo).toMatch(/\/leith-logo\.png$/);
+  // The other spellings people search for lead to this site, for the stable
+  // and for the website alike.
+  for (const node of graph) {
+    expect(node.name).toBe("Al Leith Racing");
+    expect(node.alternateName).toEqual(
+      expect.arrayContaining([
+        "Alleith Racing",
+        "alleithracing",
+        "Al-Leith Racing",
+        "Al Laith Racing",
+        "الليث للسباقات",
+      ]),
+    );
+  }
   expect((graph[1].publisher as { "@id": string })["@id"]).toBe(
     graph[0]["@id"],
   );

@@ -8,7 +8,7 @@ import {
   INSTAGRAM_URL,
   TIKTOK_URL,
 } from "./contact";
-import { SITE_NAME, SITE_URL } from "./seo";
+import { SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL } from "./seo";
 import { HORSES_TEXT, STABLE_STATS } from "./stable-stats";
 
 /** A full web address on this site (for structured data and social images). */
@@ -32,7 +32,7 @@ export function organizationNode(description: string) {
     "@type": "SportsOrganization",
     "@id": ORGANIZATION_ID,
     name: SITE_NAME,
-    alternateName: "Al Leith Racing Club",
+    alternateName: SITE_ALTERNATE_NAMES,
     sport: "Horse racing",
     url: ORGANIZATION_URL,
     logo: absoluteUrl("/leith-logo.png"),
