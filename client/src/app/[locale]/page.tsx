@@ -22,7 +22,7 @@ import {
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, SITE_ALTERNATE_NAMES, SITE_NAME } from "@/lib/seo";
 import { withFlags } from "@/lib/racecourses";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays } from "@/lib/race-days";
@@ -160,7 +160,8 @@ export default async function Home({
         "@type": "WebSite",
         "@id": `${absoluteUrl(`/${locale}`)}#website`,
         url: absoluteUrl(`/${locale}`),
-        name: "Al Leith Racing",
+        name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         inLanguage: locale,
         publisher: { "@id": organization["@id"] },
       },
