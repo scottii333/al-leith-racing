@@ -10,27 +10,31 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestWins, type Win } from '@/lib/data/wins';
 
-type Props = { onClose: () => void };
+type Props = {
+  onClose: () => void;
+  /** What the Sign in button does. Left out, the button does nothing yet. */
+  onSubmit?: () => void;
+};
 
 /**
  * Sign in, full screen: the photo of the latest win, with the form in a solid card.
  * A tablet held sideways shows the photo on one side and the form on the other.
  */
-export function SignInScreen({ onClose }: Props) {
+export function SignInScreen({ onClose, onSubmit }: Props) {
   const { width, height } = useWindowDimensions();
   const { isWide } = useScreenSize();
   const win = getLatestWins(1)[0];
 
   if (!win) return null;
   return isWide && width > height ? (
-    <SideBySide win={win} onClose={onClose} />
+    <SideBySide win={win} onClose={onClose} onSubmit={onSubmit} />
   ) : (
-    <OverPhoto win={win} onClose={onClose} />
+    <OverPhoto win={win} onClose={onClose} onSubmit={onSubmit} />
   );
 }
 
 /** Phones and upright tablets: the form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose }: Props & { win: Win }) {
+function OverPhoto({ win, onClose, onSubmit }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
@@ -64,7 +68,7 @@ function OverPhoto({ win, onClose }: Props & { win: Win }) {
             <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
           </View>
           <View className="rounded-hero bg-surface p-edge">
-            <SignInForm />
+            <SignInForm onSubmit={onSubmit} />
           </View>
         </View>
       </ScrollView>
@@ -87,7 +91,7 @@ function OverPhoto({ win, onClose }: Props & { win: Win }) {
 }
 
 /** A tablet held sideways: the photo on one side, the form on a plain page beside it. */
-function SideBySide({ win, onClose }: Props & { win: Win }) {
+function SideBySide({ win, onClose, onSubmit }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const photoPad = useSafePadding({ top: spacing.xl, bottom: spacing.xl, side: spacing.xl });
@@ -124,7 +128,7 @@ function SideBySide({ win, onClose }: Props & { win: Win }) {
               </Text>
               <Text className="text-body text-muted">{t('signIn.subtitle')}</Text>
             </View>
-            <SignInForm />
+            <SignInForm onSubmit={onSubmit} />
           </View>
         </ScrollView>
       </View>

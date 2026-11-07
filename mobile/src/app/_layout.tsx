@@ -52,6 +52,8 @@ export default function RootLayout() {
           {/* A race report opens on top of the tabs, from Home or Wins. */}
           <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
+          {/* The members' area replaces the public app after sign-in, so Back does not return to Sign in. */}
+          <Stack.Screen name="members" options={{ headerShown: false, gestureEnabled: false }} />
           {/* Sign in slides up and covers the whole screen, so the photo can fill it. Close dismisses it. */}
           <Stack.Screen
             name="sign-in"

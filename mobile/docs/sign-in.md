@@ -9,7 +9,7 @@
 1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Karama Al Leith at Marseille. When a newer win is added to the app's data, the photo changes by itself.
 2. At the top: the stable's **logo** on a light tile and a **Close** button (Liquid Glass on newer iPhones, a solid white pill elsewhere).
 3. Lower down, over the photo: a small line saying **which win the photo shows** (horse · place · date), the **"Welcome back"** heading and **"Sign in to Al Leith Racing"**.
-4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button (no action yet).
+4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button. In the development build only, Sign in opens the [members' area](./members-area.md), even with empty boxes, so its screens can be reviewed; in a released app it does nothing yet ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
 **Keyboard behaviour:**
 
@@ -32,7 +32,7 @@ flowchart LR
   screen --> photo["Latest win photo (from the wins data)"]
   screen --> form["Card: Email, Password, Sign in"]
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
-  form -->|"tap Sign in"| nothing["Nothing yet (planned)"]
+  form -->|"tap Sign in (development build only)"| members["Members' area /members/home"]
   screen -->|"Close"| home
 ```
 

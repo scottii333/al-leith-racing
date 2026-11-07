@@ -443,5 +443,28 @@
     "season": "{year} season",
     "seasonCount": "{count} wins",
     "empty": "No wins match this choice."
+  },
+  "members": {
+    "tabs": {
+      "home": "Home",
+      "races": "Races",
+      "horses": "Horses",
+      "account": "Account"
+    },
+    "newPost": "New post",
+    "notifications": "Notifications",
+    "nextRace": "Next race",
+    "nextRaceEmpty": "The next race will appear here once it is added.",
+    "soon": "This page is being built.",
+    "signOut": "Sign out",
+    "post": {
+      "wins": "wins the {race} at {venue}.",
+      "won": "Won",
+      "wonGrade": "{grade} · Won",
+      "like": "Like",
+      "unlike": "Remove like",
+      "comment": "Comment",
+      "photoCount": "{index}/{total}"
+    }
   }
 }

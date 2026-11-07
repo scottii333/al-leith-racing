@@ -1,0 +1,77 @@
+# The members' area (development build only): Sign in with empty boxes opens the members' Home,
+# its four tabs work, and Sign out on Account returns to the public app.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/members-home.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      - tapOn: 'Sign out'
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+
+# Sign in with nothing typed opens the members' Home (development build only).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Next race'
+    timeout: 10000
+- assertVisible: 'The next race will appear here once it is added.'
+- assertVisible: 'Jérôme Reynier'
+- scrollUntilVisible:
+    element: 'Comment'
+    direction: DOWN
+    timeout: 20000
+- assertVisible: 'Like'
+# Updates stay inside the club, so there is no Share button and no link out.
+- assertNotVisible: 'Share'
+- assertNotVisible: 'Race report'
+
+# The four tabs.
+- tapOn: 'Races'
+- assertVisible: 'This page is being built.'
+- tapOn: 'Horses'
+- assertVisible: 'This page is being built.'
+- tapOn: 'Account'
+- assertVisible: 'Sign out'
+
+# Sign out returns to the public app.
+- tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000

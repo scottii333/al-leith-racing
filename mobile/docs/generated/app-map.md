@@ -19,7 +19,13 @@ flowchart LR
   n_team --> n_sign_in
   n_["/"]
   n_ --> n_home
+  n_members_account["/members/account"]
+  n_members_account --> n_home
+  n_members_home["/members/home"]
+  n_members_horses["/members/horses"]
+  n_members_races["/members/races"]
   n_sign_in["/sign-in"]
+  n_sign_in --> n_members_home
   n_trainer__key_["/trainer/[key]"]
   n_win__key_["/win/[key]"]
   n_win__key_ --> n_home
@@ -32,7 +38,11 @@ flowchart LR
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
-| `/sign-in` | `src/app/sign-in.tsx` | — |
+| `/members/account` | `src/app/members/account.tsx` | `/home` |
+| `/members/home` | `src/app/members/home.tsx` | — |
+| `/members/horses` | `src/app/members/horses.tsx` | — |
+| `/members/races` | `src/app/members/races.tsx` | — |
+| `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
 | `/win/[key]` | `src/app/win/[key].tsx` | `/home` |
 
@@ -42,8 +52,10 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 
 ```mermaid
 flowchart TD
+  napp["app"] --> ncomponents_ui["components/ui"]
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_home["features/home"]
+  napp["app"] --> nfeatures_members["features/members"]
   napp["app"] --> nfeatures_search["features/search"]
   napp["app"] --> nfeatures_sign_in["features/sign-in"]
   napp["app"] --> nfeatures_team["features/team"]
@@ -61,6 +73,13 @@ flowchart TD
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
   nfeatures_home["features/home"] --> nlib["lib"]
+  nfeatures_members["features/members"] --> ncomponents_ui["components/ui"]
+  nfeatures_members["features/members"] --> nconstants["constants"]
+  nfeatures_members["features/members"] --> nfeatures_home["features/home"]
+  nfeatures_members["features/members"] --> nfeatures_team["features/team"]
+  nfeatures_members["features/members"] --> nhooks["hooks"]
+  nfeatures_members["features/members"] --> ni18n["i18n"]
+  nfeatures_members["features/members"] --> nlib["lib"]
   nfeatures_search["features/search"] --> ncomponents_ui["components/ui"]
   nfeatures_search["features/search"] --> ncomponents_wins["components/wins"]
   nfeatures_search["features/search"] --> nconstants["constants"]

@@ -1,0 +1,57 @@
+# Members' area (after sign-in)
+
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. Right now only Home is designed; the other three say "This page is being built". Real sign-in needs our server, so for now **only the development build** can open this area: tap Sign in, even with empty boxes ([decision 0021](./decisions/0021-members-area-before-backend.md)).
+
+## Home
+
+The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
+
+1. **Header:** the stable's logo and name, a **New post** button and a **Notifications** button (looks only for now).
+2. **Next race:** the club's next race, the same for every member. Only the system admin adds races. None are added yet, so the card says "The next race will appear here once it is added." over the latest win's photo.
+3. **The feed:** the club's internal updates. Each post shows:
+   - who posted it (photo, name, role and date),
+   - the photo from edge to edge, or two photos that swipe sideways with "1/2" and dots,
+   - a label on the photo: "Won", or "Group 1 · Won" for a Group race,
+   - **Like** and **Comment**. There is no Share and no link out: updates stay inside the club,
+   - the words, with the horse's name in bold.
+
+**Sample posts for now:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Like turns red on the phone but is not saved; Comment does nothing yet.
+
+## Races, Horses, Account
+
+- **Races:** the list of upcoming races, added by the system admin. Being designed.
+- **Horses:** each member's own horses (members can add their horses). Being designed.
+- **Account:** for now only **Sign out**, which returns to the public app.
+
+## Flow (what a tap does)
+
+```mermaid
+flowchart LR
+  signin["Sign in (development build only)"] --> home["Members' Home"]
+  home --> races["Races (being built)"]
+  home --> horses["Horses (being built)"]
+  home --> account["Account"]
+  account -->|"Sign out"| public["Public Home"]
+  released["A released app, or a link to /members/..."] -->|"sent back"| public
+```
+
+## Parts and where they live
+
+| Part | File | Job |
+|---|---|---|
+| The four tabs, and the "development build only" gate | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
+| The tab pages | `src/app/members/home.tsx`, `races.tsx`, `horses.tsx`, `account.tsx` | Show the screens. Nothing else. |
+| Home | `src/features/members/members-home.tsx` | Header, Next race card, the feed |
+| One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
+| Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
+| Android bar colours, shared with the public tabs | `src/hooks/use-android-tab-colors.ts` | Brand colours instead of Android's default |
+| Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
+
+## What was checked, and what was not
+
+- **Checked (2026-11-07):** `npm run check` (100 tests, 7 new). iPhone 18 Pro simulator, English, light: Sign in with empty boxes opens Home, posts show Like and Comment only, the four tabs work, Sign out returns to the public app. Maestro `.maestro/members-home.yaml` passes.
+- **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.
+
+## Planned (needs our server)
+
+Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2), the admin adding races, and members adding their horses.

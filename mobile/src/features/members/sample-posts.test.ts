@@ -1,0 +1,50 @@
+import { getMember } from '@/lib/data/team';
+import { getAllWins } from '@/lib/data/wins';
+
+import { buildSamplePosts, photoIndex } from './sample-posts';
+
+describe('buildSamplePosts', () => {
+  const posts = buildSamplePosts(getAllWins(), getMember, 6);
+
+  it('gives at most the number asked for, newest win first', () => {
+    expect(posts.length).toBeLessThanOrEqual(6);
+    expect(posts[0]?.win.key).toBe('karama');
+  });
+
+  it('only uses wins whose trainer is on the team, and that trainer is the author', () => {
+    for (const post of posts) {
+      expect(post.win.trainers[0]).toBe(post.author.key);
+    }
+    expect(posts.map((post) => post.win.trainers.length > 0).every(Boolean)).toBe(true);
+  });
+
+  it('shows two photos when the win has a race-day photo, otherwise one', () => {
+    const karama = posts.find((post) => post.win.key === 'karama');
+    expect(karama?.media).toHaveLength(2);
+    const single = posts.find((post) => !post.win.newsPhoto);
+    expect(single?.media).toHaveLength(1);
+  });
+
+  it('gives every post its own key', () => {
+    const keys = posts.map((post) => post.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('skips a win whose trainer cannot be found', () => {
+    expect(buildSamplePosts(getAllWins(), () => undefined, 6)).toEqual([]);
+  });
+});
+
+describe('photoIndex', () => {
+  it('rounds to the nearest photo and stays inside the list', () => {
+    expect(photoIndex(0, 390, 2)).toBe(0);
+    expect(photoIndex(250, 390, 2)).toBe(1);
+    expect(photoIndex(5000, 390, 2)).toBe(1);
+    expect(photoIndex(-40, 390, 2)).toBe(0);
+  });
+
+  it('is safe before the width is known', () => {
+    expect(photoIndex(100, 0, 3)).toBe(0);
+    expect(photoIndex(100, 390, 0)).toBe(0);
+  });
+});
