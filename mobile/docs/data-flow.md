@@ -25,7 +25,8 @@ flowchart TD
 flowchart LR
   tap["Tap the Sign in link"] --> router["Expo Router opens /sign-in"]
   router --> screen["sign-in.tsx"]
-  screen --> form["SignInForm shows Email, Password, Sign in"]
+  screen --> layout["SignInScreen: latest win photo from src/lib/data/wins"]
+  layout --> form["SignInForm shows Email, Password, Sign in"]
 ```
 
 Typing, the "next" key and Show/Hide password work on the phone. The Sign in button does nothing yet.

@@ -2,66 +2,74 @@
 
 **In plain words:** the screen where a user will type their email and password to sign in. **Right now it is the look and feel only.** It does not check what was typed and it does not sign anyone in.
 
-**Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" button in the top corner. It opens this screen as a **sheet that slides up from the bottom**, over Home. The person can tap Close or swipe down to put it away.
+**Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" button in the top corner. It opens this screen, which **slides up from the bottom and covers the whole screen**. The Close button in the top corner puts it away. (Before 2026-11-07 it was a smaller sheet; the owner chose this "Race Day" design from three previews.)
 
 ## What the user sees and can do
 
-1. The stable's **logo**, a **"Welcome back"** heading and a short line under it, so the sheet never looks empty.
-2. An **Email** box and a **Password** box with rounded ends, each with its label above it.
-3. A **Show / Hide** word at the end of the password box, to reveal what was typed.
-4. A **"Forgot password?"** line (looks only, no action yet).
-5. A wide, rounded **Sign in** button (no action yet).
-6. A **Close** button in the top corner.
+1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Karama Al Leith at Marseille. When a newer win is added to the app's data, the photo changes by itself.
+2. At the top: the stable's **logo** on a light tile and a **Close** button (Liquid Glass on newer iPhones, a solid white pill elsewhere).
+3. Lower down, over the photo: a small line saying **which win the photo shows** (horse · place · date), the **"Welcome back"** heading and **"Sign in to Al Leith Racing"**.
+4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button (no action yet).
 
-**Keyboard behavior:**
+**Keyboard behaviour:**
 
 - The email box brings up the email keyboard (with `@`), with no automatic capital letters and no autocorrect.
 - The "next" key moves from email to password. The "done" key on the password box closes the keyboard.
 - The phone can offer to fill in a saved email or password.
-- The form scrolls and lifts above the keyboard, so the button is never hidden.
+- When the keyboard opens, the words and card move up so the boxes and the button stay above it, even on the smallest phone. The words never slide under the logo and Close.
 - Tapping outside a box while the keyboard is up closes it, and a tap on a button still works the first time.
+
+## Tablets
+
+- **Upright tablet:** the same as a phone. The card stops growing at 480 points wide and sits in the middle.
+- **Tablet held sideways (1024 points wide and more):** the photo fills the left half, with the logo and the win line on it. The form sits on the plain page on the right, with Close in its top corner. In Arabic the two halves swap sides.
 
 ## Flow (what a tap does)
 
 ```mermaid
 flowchart LR
-  home["Home: tap Sign in"] --> sheet["Sign-in sheet slides up"]
-  sheet --> form["Form: Email, Password, Sign in"]
+  home["Home: tap Sign in"] --> screen["Sign in slides up, full screen"]
+  screen --> photo["Latest win photo (from the wins data)"]
+  screen --> form["Card: Email, Password, Sign in"]
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
   form -->|"tap Sign in"| nothing["Nothing yet (planned)"]
-  sheet -->|"Close or swipe down"| home
+  screen -->|"Close"| home
 ```
 
-The planned full flow (check, send, store the token, open the signed-in area) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
+The planned full flow (check, send, store the pass, open the signed-in area) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
 ## Why it works this way
 
+- **A real photo, not a blank form:** the app's rule is real photos in every section. Using the latest win keeps the screen fresh and true, with no one having to pick a photo.
+- **Full screen instead of a sheet:** a full photo makes the screen feel like Al Leith Racing rather than a generic form. The cost: people can no longer swipe it down, so Close must always be visible (it is).
+- **A solid card for the form:** writing on see-through glass is hard to read, so the boxes sit on a solid card ([decision 0009](./decisions/0009-liquid-glass.md)).
 - The Show/Hide word lets people check what they typed on a small keyboard, which prevents sign-in mistakes.
-- The email box brings up the email keyboard and turns off auto-capital letters and auto-correct, because those would change an email address.
-- The form scrolls and lifts above the keyboard so the button is never hidden, even on the smallest phone.
 
 ## Parts and where they live
 
 | Part | File | Job |
 |---|---|---|
-| The screen | `src/app/sign-in.tsx` | Shows the form and closes the sheet. Nothing else. The sheet look (slides up, two heights) is set in `src/app/_layout.tsx`. |
-| The form | `src/features/sign-in/sign-in-form.tsx` | The heading, the two boxes, the buttons and the keyboard behavior |
+| The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up, white clock) is set in `src/app/_layout.tsx`. |
+| The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout |
+| The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
+| The form | `src/features/sign-in/sign-in-form.tsx` | The two boxes, "Forgot password?", the button and the keyboard behaviour |
+| The logo tile | `src/features/home/brand-mark.tsx` | Shared with the welcome screen |
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
-| Every word | `src/messages/en.json`, `ar.json` | See [translations.md](./translations.md) |
+| Every word | `src/messages/en.json`, `ar.json` (`signIn.*`) | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |
 
 ## Looks right for everyone
 
-- Light and dark modes both have their own designed colors, including the title bar.
-- Screen readers read each box's label and describe the Show / Hide control as "Show password" / "Hide password".
+- The photo has a description for screen readers (from the win's data). Screen readers read the heading as a heading, each box's label, and the Show / Hide control as "Show password" / "Hide password".
+- The card uses the light or dark theme's own colours. The photo part looks the same in both, because it is a photo.
 - Every box and button is at least 48 points tall (the minimum for a thumb is 44).
-- On a tablet the form stops growing at 480 points wide instead of stretching across the screen.
+- Logo, Close and words stay clear of the notch, camera hole and home bar on every phone.
 
 ## What was checked, and what was not
 
-- **Checked (2026-11-05, after the move to NativeWind):** typecheck, lint and format pass, and the screen was opened in the iPhone simulator in light and dark mode with the right colours.
-- **Not checked yet:** typing and tapping through it, Arabic on screen, Android, and the automatic test (`.maestro/sign-in.yaml` is written, but Maestro is not installed on this computer).
+- **Checked (2026-11-07):** `npm run check` passes. On the iPhone 18 Pro simulator, in English and light mode: the screen opens full screen with a white clock, the photo fills it, typing works, Show/Hide works, and Close returns to Home. The Maestro flow `.maestro/sign-in.yaml` passes.
+- **Not checked yet:** dark mode, Arabic, larger text, the keyboard on the smallest phone, Android, and tablets (upright and sideways) on a simulator. These are part of the full device check before a release.
 
 ## Not built yet (on purpose)
 
-Checking the email and password, error messages, signing in, "Forgot password", "Create account", and sign in with Apple or Google.
+Checking the email and password, error messages, signing in, "Forgot password", "Create account", the "Use Face ID next time?" question, and sign in with Apple or Google.

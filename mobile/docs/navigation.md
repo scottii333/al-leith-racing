@@ -15,7 +15,7 @@ Horses, Calendar and News are not tabs. They will be pages opened from Home (for
 
 ## The top of Home
 
-The header (`src/features/home/home-header.tsx`) has, from the start side: a **Back** arrow (returns to the [welcome screen](./welcome-screen.md)), the name, a **bell** and a **profile** button. The profile button opens the [sign-in sheet](./sign-in.md), which slides up from the bottom over Home; later, when people can sign in, it becomes their picture. The bell looks only for now.
+The header (`src/features/home/home-header.tsx`) has, from the start side: a **Back** arrow (returns to the [welcome screen](./welcome-screen.md)), the name, a **bell** and a **profile** button. The profile button opens [Sign in](./sign-in.md), which slides up from the bottom and covers the whole screen; later, when people can sign in, it becomes their picture. The bell looks only for now.
 
 The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined circles elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
@@ -28,7 +28,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
-- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in is a sheet instead of a page.
+- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
 
 ## Flow
 
@@ -41,7 +41,7 @@ flowchart LR
   bar --> team["Team"]
   bar --> achievements["Wins"]
   bar --> search["Search"]
-  home -->|"Sign in pill"| signin["Sign-in sheet<br/>(slides up over Home)"]
+  home -->|"Sign in pill"| signin["Sign in<br/>(full screen, slides up)"]
   signin -->|"Back"| home
 ```
 

@@ -52,14 +52,15 @@ export default function RootLayout() {
           {/* A race report opens on top of the tabs, from Home or Wins. */}
           <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
-          {/* Sign in slides up from the bottom as a sheet; swipe down or tap Close to dismiss it. */}
+          {/* Sign in slides up and covers the whole screen, so the photo can fill it. Close dismisses it. */}
           <Stack.Screen
             name="sign-in"
             options={{
-              presentation: 'formSheet',
+              presentation: 'fullScreenModal',
+              animation: 'slide_from_bottom',
               headerShown: false,
-              sheetGrabberVisible: true,
-              sheetAllowedDetents: [0.75, 1],
+              // White clock and battery, because the screen starts with a dark photo.
+              statusBarStyle: 'light',
             }}
           />
         </Stack>
