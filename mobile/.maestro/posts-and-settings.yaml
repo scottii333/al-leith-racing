@@ -20,6 +20,9 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
 - runFlow:
     when:
       visible: 'Runtime version.*'

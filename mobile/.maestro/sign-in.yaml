@@ -24,6 +24,9 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'
     timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
 # The development build may open its developer menu over the app on first load. Close it if so.
 - runFlow:
     when:
