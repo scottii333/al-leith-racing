@@ -525,5 +525,122 @@
       "alain": "العين",
       "sharjah": "الشارقة"
     }
+  },
+  "horses": {
+    "title": "خيولك",
+    "addedBy": "{count} · أضافتها Al Leith Racing",
+    "count": {
+      "zero": "لا خيول",
+      "one": "حصان واحد",
+      "two": "حصانان",
+      "few": "{count} خيول",
+      "many": "{count} حصانًا",
+      "other": "{count} حصان"
+    },
+    "wins": {
+      "zero": "لا انتصارات",
+      "one": "فوز واحد",
+      "two": "فوزان",
+      "few": "{count} انتصارات",
+      "many": "{count} فوزًا",
+      "other": "{count} فوز"
+    },
+    "empty": "لم تُضف أي خيول إلى هذا الحساب بعد.",
+    "logoAlt": "شعار Al Leith Racing: لا توجد صورة لـ {horse} بعد",
+    "photoAlt": "{horse} بعد الفوز",
+    "open": "افتح {horse}",
+    "back": "رجوع",
+    "trainer": "المدرب {names}",
+    "tabs": {
+      "label": "تفاصيل الحصان",
+      "overview": "نظرة عامة",
+      "record": "السجل"
+    },
+    "facts": {
+      "age": "العمر",
+      "sex": "الجنس",
+      "breed": "السلالة",
+      "sire": "الأب",
+      "dam": "الأم",
+      "colour": "اللون",
+      "bredIn": "مكان الولادة",
+      "trainer": "المدرب"
+    },
+    "notAdded": "لم يُضف بعد",
+    "winsLabel": "الانتصارات",
+    "groupWinsLabel": "انتصارات الفئة",
+    "bestWin": "أفضل فوز",
+    "everyWin": "كل الانتصارات",
+    "noWins": "لا انتصارات مسجلة بعد.",
+    "winLine": "{race}، {year}",
+    "notFound": "تعذر العثور على هذا الحصان.",
+    "countries": {
+      "AE": "الإمارات العربية المتحدة",
+      "CHI": "تشيلي",
+      "FR": "فرنسا",
+      "GB": "بريطانيا العظمى",
+      "IRE": "أيرلندا",
+      "USA": "الولايات المتحدة"
+    }
+  },
+  "profile": {
+    "posts": "المنشورات",
+    "horses": "الخيول",
+    "tabsLabel": "الملف الشخصي",
+    "postCount": {
+      "zero": "لا منشورات",
+      "one": "منشور واحد",
+      "two": "منشوران",
+      "few": "{count} منشورات",
+      "many": "{count} منشورًا",
+      "other": "{count} منشور"
+    },
+    "noPosts": "لا منشورات بعد.",
+    "coverAlt": "صورة الغلاف لـ {name}",
+    "back": "رجوع",
+    "settings": "الإعدادات",
+    "more": "المزيد",
+    "editProfile": "تعديل الملف الشخصي",
+    "signOut": "تسجيل الخروج",
+    "cancel": "إلغاء",
+    "report": "إبلاغ",
+    "block": "حظر",
+    "moreTitle": "{name}",
+    "needsServer": "يتطلب هذا خادمنا، وهو قيد الإنشاء. لم يُرسل أي شيء.",
+    "notFound": "تعذر العثور على هذا الملف الشخصي.",
+    "edit": {
+      "title": "تعديل الملف الشخصي",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "changePhoto": "تغيير صورة الملف الشخصي",
+      "changeCover": "تغيير صورة الغلاف",
+      "bio": "نبذة",
+      "bioCount": "{used}/{max}",
+      "name": "الاسم",
+      "nameLocked": "تحدد Al Leith Racing اسمك وخيولك.",
+      "notSaved": "يتطلب الحفظ خادمنا، وهو قيد الإنشاء. لم تُحفظ تغييراتك بعد.",
+      "tooLarge": "يُرجى اختيار صورة أصغر من 10 ميغابايت.",
+      "wrongType": "يُرجى اختيار صورة بصيغة JPEG أو PNG أو HEIC.",
+      "pickFailed": "تعذر فتح الصورة. يُرجى المحاولة مرة أخرى.",
+      "ok": "حسنًا"
+    }
+  },
+  "community": {
+    "title": "المجتمع",
+    "seeAll": "عرض الكل ({count})",
+    "search": "ابحث في المجتمع",
+    "filters": {
+      "label": "عرض",
+      "all": "الكل ({count})",
+      "trainer": "المدربون ({count})",
+      "member": "الأعضاء ({count})"
+    },
+    "roles": {
+      "trainer": "مدرب",
+      "member": "عضو"
+    },
+    "empty": "لا أحد يطابق بحثك.",
+    "open": "افتح الملف الشخصي لـ {name}",
+    "back": "رجوع"
   }
 }

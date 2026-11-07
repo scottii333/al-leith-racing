@@ -55,6 +55,7 @@ Two kinds of diagrams, both kept current by rule:
 | The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
 | Members' Races tab: the upcoming UAE race days, a day's races, the season calendar | `src/features/races/`, `src/lib/data/race-days.json` | [races-screen.md](./races-screen.md) |
 | The members' area after sign-in: Home feed, Races, Horses, Account | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
+| Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Community | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
 | The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |

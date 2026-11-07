@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
@@ -26,17 +27,25 @@ export function PostCard({ post, width, photoHeight, edge }: PostCardProps) {
 
   return (
     <View className="gap-sm">
-      <View className="flex-row items-center gap-compact" style={{ paddingHorizontal: edge }}>
-        <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} />
-        <View className="flex-1">
-          <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
-            {t(`team.members.${author.key}.name`)}
-          </Text>
-          <Text className="text-caption text-muted" numberOfLines={1}>
-            {meta}
-          </Text>
-        </View>
-      </View>
+      {/* Tapping who posted opens their profile. */}
+      <Link href={`/members/member/${author.key}`} asChild>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('community.open', { name: t(`team.members.${author.key}.name`) })}
+          className="flex-row items-center gap-compact active:opacity-70"
+          style={{ paddingHorizontal: edge }}
+        >
+          <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} />
+          <View className="flex-1">
+            <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
+              {t(`team.members.${author.key}.name`)}
+            </Text>
+            <Text className="text-caption text-muted" numberOfLines={1}>
+              {meta}
+            </Text>
+          </View>
+        </Pressable>
+      </Link>
 
       <PostMedia post={post} width={width} height={photoHeight} />
       <PostActions post={post} edge={edge} />

@@ -28,8 +28,8 @@ export default function MembersLayout() {
         labelVisibilityMode="labeled"
         {...androidColors}
       >
-        {/* Home and Races draw their own header and handle the notch themselves. */}
-        <NativeTabs.Trigger name="home" disableAutomaticContentInsets>
+        {/* Every tab draws its own header and handles the notch itself. */}
+        <NativeTabs.Trigger name="(home)" disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf="house" md="home" />
           <NativeTabs.Trigger.Label>{t('members.tabs.home')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
@@ -37,11 +37,11 @@ export default function MembersLayout() {
           <NativeTabs.Trigger.Icon sf="calendar" md="event" />
           <NativeTabs.Trigger.Label>{t('members.tabs.races')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="horses">
+        <NativeTabs.Trigger name="(horses)" disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf="figure.equestrian.sports" md="pets" />
           <NativeTabs.Trigger.Label>{t('members.tabs.horses')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger name="(account)" disableAutomaticContentInsets>
           <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
           <NativeTabs.Trigger.Label>{t('members.tabs.account')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

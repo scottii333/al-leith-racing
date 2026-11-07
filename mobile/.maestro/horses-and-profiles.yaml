@@ -1,0 +1,127 @@
+# Horses, profiles and the Community (development build only, signed in as Karl Burke):
+# the Horses tab and a horse's page, someone else's profile from the Community, and Edit profile.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# Open the members' area: Sign in with empty boxes (development build only), unless it is already open.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 15000
+      - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Welcome back'
+          timeout: 10000
+      - tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# Horses tab: the admin's horses with the lock line; a horse with wins and one without.
+- tapOn: 'Horses'
+- extendedWaitUntil:
+    visible: 'Your horses'
+    timeout: 5000
+- assertVisible: '4 horses · Added by Al Leith Racing'
+- tapOn: 'Open Miss Yechance'
+- extendedWaitUntil:
+    visible: 'Overview'
+    timeout: 5000
+- assertVisible: 'Not added yet'
+- assertVisible: 'Karl Burke'
+- tapOn: 'Record'
+- assertVisible: 'Group wins'
+- assertVisible: 'Every win'
+- tapOn: 'Back'
+- tapOn: 'Open Ezz Al Leith'
+- tapOn: 'Record'
+- assertVisible: 'No wins on record yet.'
+- tapOn: 'Back'
+
+# Home: the Community, search, and someone else's profile with Back and More, not Edit profile.
+- tapOn: 'Home'
+- tapOn: 'See all 14'
+- extendedWaitUntil:
+    visible: 'Search the Community'
+    timeout: 5000
+- tapOn: 'Search the Community'
+- inputText: 'Cintra'
+- tapOn: "Open Antonio Cintra's profile"
+- extendedWaitUntil:
+    visible: 'Antonio Cintra'
+    timeout: 5000
+- assertNotVisible: 'Edit profile'
+- assertVisible: 'Back'
+- tapOn: 'More'
+- assertVisible: 'Report'
+- assertVisible: 'Block'
+- tapOn: 'Cancel'
+# The profile's Horses tab sits next to Posts (the tab bar also has "Horses").
+- tapOn:
+    text: 'Horses'
+    rightOf:
+      text: 'Posts'
+- tapOn: 'Open Vercors'
+- extendedWaitUntil:
+    visible: 'Ireland'
+    timeout: 5000
+- assertVisible: 'Antonio Cintra, Julio Olascoaga'
+
+# Back returns to the Community search, also from your own profile opened there.
+- tapOn: 'Back'
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Search the Community'
+    timeout: 5000
+- tapOn: 'Search the Community'
+- eraseText
+- tapOn: "Open Karl Burke's profile"
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Search the Community'
+    timeout: 5000
+
+# Account: your own profile with Edit profile; Edit profile opens and closes.
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000
+- tapOn: 'Edit profile'
+- extendedWaitUntil:
+    visible: 'Change cover photo'
+    timeout: 5000
+- assertVisible: 'Change profile photo'
+- assertVisible: 'Your name and your horses are set by Al Leith Racing.'
+- tapOn: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 5000

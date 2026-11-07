@@ -43,6 +43,14 @@
           "forcesRTL": false,
           "supportedLocales": ["en", "ar"]
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Al Leith Racing opens your photos only when you choose a new profile or cover photo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
