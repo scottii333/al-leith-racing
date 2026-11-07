@@ -6,5 +6,9 @@ import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 export default function SignInRoute() {
   const router = useRouter();
 
-  return <SignInScreen onClose={() => router.back()} />;
+  // Development build only: until real sign-in exists, Sign in opens the members' area so its
+  // screens can be reviewed. A released app keeps the button inactive (docs/members-area.md).
+  const onSubmit = __DEV__ ? () => router.replace('/members/home') : undefined;
+
+  return <SignInScreen onClose={() => router.back()} onSubmit={onSubmit} />;
 }

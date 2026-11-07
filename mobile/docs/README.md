@@ -53,6 +53,7 @@ Two kinds of diagrams, both kept current by rule:
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
+| The members' area after sign-in: Home feed, Races, Horses, Account | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
 | The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |

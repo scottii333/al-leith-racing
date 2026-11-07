@@ -7,9 +7,9 @@ import { useTranslation } from '@/i18n';
 
 /**
  * The two boxes, "Forgot password?" and the Sign in button, with their keyboard behaviour.
- * It does not check or send anything yet; that comes with the backend.
+ * It does not check or send anything yet; that comes with the backend. `onSubmit` is what Sign in does.
  */
-export function SignInForm() {
+export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
 
@@ -44,7 +44,7 @@ export function SignInForm() {
       />
       {/* Looks only for now: it does nothing until password reset is built. */}
       <Text className="self-end text-label text-primary">{t('signIn.forgot')}</Text>
-      <Button title={t('signIn.submit')} />
+      <Button title={t('signIn.submit')} onPress={onSubmit} />
     </View>
   );
 }

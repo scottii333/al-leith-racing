@@ -1,30 +1,9 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
 
-import { type Palette, type ThemeScheme, withAlpha } from '@/constants/theme';
+import { useAndroidTabColors } from '@/hooks/use-android-tab-colors';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-
-/**
- * Brand colours for Android's Material bar, replacing its default light-blue pill.
- * iPhone gets nothing here, so it keeps the system's Liquid Glass colours.
- */
-function androidBarColors(theme: Palette, scheme: ThemeScheme) {
-  if (Platform.OS !== 'android') return {};
-  // Unselected tabs are a soft version of the text colour, so nothing on the bar reads as blue.
-  const idle = withAlpha(theme.foreground, 0.6);
-  return {
-    backgroundColor: theme.background,
-    indicatorColor: withAlpha(theme.primary, scheme === 'dark' ? 0.18 : 0.12),
-    rippleColor: withAlpha(theme.primary, 0.12),
-    iconColor: { default: idle, selected: theme.primary },
-    labelStyle: {
-      default: { color: idle },
-      selected: { color: theme.primary, fontWeight: '600' as const },
-    },
-  };
-}
 
 /**
  * The bar at the bottom. The phone draws it, so on iPhone it is the real Liquid Glass
@@ -34,6 +13,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const theme = useTheme();
   const scheme = useScheme();
+  const androidColors = useAndroidTabColors();
 
   return (
     <>
@@ -43,7 +23,7 @@ export default function TabsLayout() {
         tintColor={theme.primary}
         minimizeBehavior="never"
         labelVisibilityMode="labeled"
-        {...androidBarColors(theme, scheme)}
+        {...androidColors}
       >
         {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
         <NativeTabs.Trigger name="home" disableAutomaticContentInsets>

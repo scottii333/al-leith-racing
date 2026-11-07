@@ -443,5 +443,28 @@
     "season": "موسم {year}",
     "seasonCount": "{count} انتصارات",
     "empty": "لا توجد انتصارات تطابق هذا الاختيار."
+  },
+  "members": {
+    "tabs": {
+      "home": "الرئيسية",
+      "races": "السباقات",
+      "horses": "الخيول",
+      "account": "الحساب"
+    },
+    "newPost": "منشور جديد",
+    "notifications": "الإشعارات",
+    "nextRace": "السباق القادم",
+    "nextRaceEmpty": "سيظهر السباق القادم هنا عند إضافته.",
+    "soon": "هذه الصفحة قيد الإنشاء.",
+    "signOut": "تسجيل الخروج",
+    "post": {
+      "wins": "يفوز بسباق {race} في {venue}.",
+      "won": "فاز",
+      "wonGrade": "{grade} · فاز",
+      "like": "إعجاب",
+      "unlike": "إلغاء الإعجاب",
+      "comment": "تعليق",
+      "photoCount": "{index}/{total}"
+    }
   }
 }

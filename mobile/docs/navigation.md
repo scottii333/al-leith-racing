@@ -28,6 +28,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
+- **Members' area:** after sign-in, members and owners get their own bar with four tabs: Home, Races, Horses and Account. See [members-area.md](./members-area.md).
 - **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
 
 ## Flow
@@ -42,6 +43,7 @@ flowchart LR
   bar --> achievements["Wins"]
   bar --> search["Search"]
   home -->|"Sign in pill"| signin["Sign in<br/>(full screen, slides up)"]
+  signin -->|"Sign in (development build only)"| members["Members' area: Home, Races, Horses, Account"]
   signin -->|"Back"| home
 ```
 
