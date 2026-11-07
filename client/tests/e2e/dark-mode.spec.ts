@@ -244,6 +244,7 @@ test.skip("on the Team page a table row turns a soft burgundy on hover in dark m
 });
 
 for (const [url, heading] of [
+  ["/en", "Featured Wins"],
   ["/en/achievements", "Every win, race by race"],
 ] as const) {
   test(`the roadmap path behind the knight turns old-money white in dark mode (${url})`, async ({

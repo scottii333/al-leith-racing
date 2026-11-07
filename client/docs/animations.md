@@ -2,18 +2,18 @@
 
 [← back to the guide](./README.md)
 
-Most of the site's animations are defined in one place, `src/app/globals.css`. One is different — the Achievements page's knight marker — because it has to track the scroll position, not just play on a timer; that one uses GSAP's ScrollTrigger instead of a CSS keyframe. Here's what each one does and where it's used:
+Most of the site's animations are defined in one place, `src/app/globals.css`. One is different — the achievements knight marker — because it has to track the scroll position, not just play on a timer; that one uses GSAP's ScrollTrigger instead of a CSS keyframe. Here's what each one does and where it's used:
 
 | Animation | Used by | What it does |
 |---|---|---|
 | `marquee` | The scrolling text strip on the homepage and the partners strip ([homepage.md](./homepage.md)), and the strips on the [About](./about-page.md), [Team](./team-page.md) and [Achievements](./achievements-page.md) pages | Slides text sideways in a continuous, seamless loop. Direction flips automatically for Arabic |
 | `hero-progress` | The hero slideshow ([homepage.md](./homepage.md)) | Fills a thin progress bar left-to-right, timed to match how long each slide stays on screen |
 | `gate-fade`, `gate-root-end`, `gate-logo`, `gate-panel-left`, `gate-panel-right` | The starting-gate loading screen ([loading-screen.md](./loading-screen.md)) | The logo fading in/out and the two panels sliding apart |
-| Win boxes fade in (a small CSS transition triggered by scrolling) | Featured Wins on the homepage ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) once it is well into the screen; the big left-hand photo swaps to the win at the middle of the screen |
+| Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |
 | About-section fade-in (`src/components/shared/Reveal.tsx`) | The homepage About section ([homepage.md](./homepage.md)) | Each block fades and rises into place the first time it scrolls into view |
 | Number count-up (`src/components/shared/CountUp.tsx`) | The About section's four numbers ([homepage.md](./homepage.md)) | Counts from 0 up to the final number when it scrolls into view |
 | `whatsapp-pulse` | The floating WhatsApp button ([shared-pieces.md](./shared-pieces.md)) | Two soft green rings swell out from the button and fade, one after the other, like a heartbeat — a gentle "tap me" nudge |
-| Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The [Achievements page](./achievements-page.md) (the homepage's Featured Wins no longer has a path or knight) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list, turning it to face the way the path is heading and leaning it into each bend. The path behind it turns solid (navy, or old-money white in dark mode). On the Achievements page the path sways beside each card and sweeps across to the next, and each card and its photo appear once the knight crosses over to it |
+| Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap on the homepage and the [Achievements page](./achievements-page.md) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list, turning it to face the way the path is heading and leaning it into each bend. The path behind it turns solid (navy, or old-money white in dark mode). On the Achievements page the path sways beside each card and sweeps across to the next, and each card and its photo appear once the knight crosses over to it |
 | Pinned country panel (`src/components/about/AboutCountries.tsx`) | The [About page](./about-page.md) | While the countries scroll past on the right, the panel on the left fades to the country being read and its numbers count up |
 | Team stage (`src/components/team/TeamStage.tsx`) | The [Team page](./team-page.md) | Each stable card waits until it is well into the screen, then rises and fades in like the Featured Wins cards (frame settling from slightly smaller, text a beat later); the pinned portrait fades to the stable being read, the country being read is marked in the navigation, and the card in the middle of the screen gets a solid border |
 | Soft fade-in on scroll (`src/components/shared/Reveal.tsx`) | Homepage sections, the About page's signposts and contact block | Each block fades and rises slightly the first time it scrolls into view |
@@ -27,7 +27,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The hero slideshow stops auto-advancing (but still shows a photo)
 - The scrolling marquee (and the partners strip) stops scrolling and sits still
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
-- The achievements knight marker stops travelling along the path and sits still at the start of it (on the Achievements page), the About page's pinned country panel switches without fading and shows its numbers straight away, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
+- The achievements knight marker stops travelling along the path and sits still at the start of it (on the homepage and the Achievements page), the About page's pinned country panel switches without fading and shows its numbers straight away, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
 - The About section appears immediately instead of fading in, and its numbers show their final values with no counting
 - The WhatsApp button's pulsing rings are removed (the button itself stays)
 - Page changes swap instantly instead of fading
