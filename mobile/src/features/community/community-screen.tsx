@@ -146,6 +146,8 @@ function PersonRow({ person }: { person: CommunityPerson }) {
   return (
     <Link href={`/members/member/${key}`} asChild>
       <Pressable
+        // Home has rows with the same label underneath, so screen tests tap this unique id.
+        testID={`community-person-${key}`}
         accessibilityRole="button"
         accessibilityLabel={t('community.open', { name })}
         className="min-h-touch flex-row items-center gap-compact py-compact active:opacity-70"
