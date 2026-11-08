@@ -10,6 +10,8 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
+import { type FeedPost, firstPhoto } from '@/features/members/sample-posts';
+
 import type { Profile } from './profile-data';
 
 export type ProfileTab = 'posts' | 'horses';
@@ -62,7 +64,6 @@ export function ProfileTabs({
 /** Every post as a square photo, three to a row, from edge to edge like Instagram. */
 export function PostsGrid({ profile }: { profile: Profile }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const { width, isTablet } = useScreenSize();
   const tile = Math.floor(((isTablet ? Math.min(width, size.form) : width) - GAP * 2) / 3);
   if (profile.posts.length === 0) return <Empty text={t('profile.noPosts')} />;
@@ -80,30 +81,46 @@ export function PostsGrid({ profile }: { profile: Profile }) {
               accessibilityLabel={t('members.post.open')}
               className="active:opacity-70"
             >
-              {/* The zoom wraps the tile's insides, not the button, so screen readers still find it. */}
-              <Link.AppleZoom>
-                <View className="bg-tint" style={{ width: tile, height: tile }}>
-                  <Image
-                    source={post.media[0]}
-                    alt={t(`wins.${post.win.key}.alt`)}
-                    contentFit="cover"
-                    style={{ width: tile, height: tile }}
-                  />
-                  {post.media.length > 1 ? (
-                    <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
-                      <SymbolView
-                        name={{ ios: 'square.fill.on.square.fill', android: 'collections' }}
-                        size={16}
-                        tintColor={theme['hero-text']}
-                      />
-                    </View>
-                  ) : null}
-                </View>
-              </Link.AppleZoom>
+              <PostTile post={post} tile={tile} />
             </Pressable>
           </Link.Trigger>
         </Link>
       ))}
+    </View>
+  );
+}
+
+/** A post's square: its first photo, or a play mark when it starts with a video. */
+function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const photo = firstPhoto(post);
+  const startsWithVideo = post.media[0]?.kind === 'video';
+  const corner =
+    post.media.length > 1
+      ? ({ ios: 'square.fill.on.square.fill', android: 'collections' } as const)
+      : startsWithVideo
+        ? ({ ios: 'play.fill', android: 'play_arrow' } as const)
+        : undefined;
+
+  return (
+    <View className="bg-tint" style={{ width: tile, height: tile }}>
+      {photo && !startsWithVideo ? (
+        <Image
+          source={photo}
+          alt={t(`wins.${post.win.key}.alt`)}
+          contentFit="cover"
+          transition={200}
+          style={{ width: tile, height: tile }}
+        />
+      ) : (
+        <View className="flex-1 bg-hero-scrim" />
+      )}
+      {corner ? (
+        <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
+          <SymbolView name={corner} size={16} tintColor={theme['hero-text']} />
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -44,6 +44,10 @@ A label, a box to type in, and a message line under it.
 
 The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy when the user is typing in it, and red on error.
 
+## Looping video — `src/components/ui/looping-video.tsx`
+
+A silent video that repeats, as in a social feed (used in posts and in New post's preview). Give it the video's address, a width and a height, a description for screen readers, and `active`: it only plays while `active` is on (the item showing) and the screen is open. With "Reduce Motion" on, it never plays by itself and shows the phone's own play button. Built on `expo-video` ([decision 0026](./decisions/0026-videos-in-posts.md)).
+
 ## Logo — `src/components/ui/logo.tsx`
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).

@@ -3,14 +3,23 @@ import type { ImageSource } from 'expo-image';
 import type { TeamMember } from '@/lib/data/team';
 import type { Win } from '@/lib/data/wins';
 
-/** One post in the members' feed: who posted it, which win it is about, and its photos. */
+/** One photo or one video in a post. A video's address comes from our server once posting is live. */
+export type PostMediaItem = { kind: 'photo'; source: ImageSource } | { kind: 'video'; uri: string };
+
+/** One post in the members' feed: who posted it, which win it is about, and its photos or videos. */
 export type FeedPost = {
   key: string;
   author: TeamMember;
   win: Win;
-  /** One photo, or several that swipe sideways. */
-  media: ImageSource[];
+  /** One item, or several that swipe sideways. */
+  media: PostMediaItem[];
 };
+
+/** The first photo of a post, for small previews (a profile tile, a notification). */
+export function firstPhoto(post: FeedPost): ImageSource | undefined {
+  const photo = post.media.find((item) => item.kind === 'photo');
+  return photo?.kind === 'photo' ? photo.source : undefined;
+}
 
 /**
  * Sample posts until members can post for real (that needs our server). Each one is by a real
@@ -30,7 +39,10 @@ export function buildSamplePosts(
       key: `${author.key}-${win.key}`,
       author,
       win,
-      media: win.newsPhoto ? [win.photo, win.newsPhoto] : [win.photo],
+      media: (win.newsPhoto ? [win.photo, win.newsPhoto] : [win.photo]).map((source) => ({
+        kind: 'photo' as const,
+        source,
+      })),
     });
     if (posts.length === limit) break;
   }

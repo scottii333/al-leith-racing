@@ -5,7 +5,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -42,11 +41,13 @@ export function DoubleTapLike({ postKey, children }: { postKey: string; children
     lastTap.current = 0;
     if (!likers.includes(SAMPLE_SIGNED_IN)) toggleLike(postKey, SAMPLE_SIGNED_IN);
     heart.set(
+      // Two quick bounces, then it fades: about half a second in all.
       withSequence(
-        withSpring(1.1, { damping: 9, stiffness: 260 }),
-        withTiming(1, { duration: 120 }),
-        withTiming(1, { duration: 380 }),
-        withTiming(0, { duration: 220 }),
+        withTiming(1.2, { duration: 90 }),
+        withTiming(0.9, { duration: 70 }),
+        withTiming(1.1, { duration: 70 }),
+        withTiming(1, { duration: 60 }),
+        withTiming(0, { duration: 160 }),
       ),
     );
   };

@@ -4,9 +4,10 @@
 
 ## A post, its likes and its comments
 
-- **In the feed and on a profile:** tapping a post's photo (or a tile in a profile's Posts) opens the post on its own page. On iPhone the photo grows into the page; on Android the page slides in. The tab bar stays. On the post's page, a **double-tap on the photo** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
+- **In the feed and on a profile:** tapping a post's photo (or a square in a profile's Posts) opens the post on its own page, which slides in. The tab bar stays.
+- **Several photos or videos:** swipe sideways, in the feed and on the post's page. "1/2" and dots show where you are. A video plays silently and on repeat while it is the one showing, and stops when you leave the screen. With "Reduce Motion" on, it does not play by itself: the phone's own play button is shown ([decision 0026](./decisions/0026-videos-in-posts.md)). The sample posts have photos only, because we have no real race videos yet. On the post's page, a **double-tap on the photo** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
 - **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
-- **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom. Send appears once something is typed; a comment can be up to 500 characters.
+- **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
 - **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.
 - **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
 
@@ -21,7 +22,7 @@
 
 ## New post (the + on Home)
 
-- **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. Tap a small one to remove it.
+- **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview plays a chosen video. Tap a small one to remove it.
 - **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
 - **Description:** up to 2,200 characters.
 - "Only Al Leith Racing members can see it."

@@ -99,7 +99,6 @@ function CommentBox({ postKey }: { postKey: string }) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
   const me = getMember(SAMPLE_SIGNED_IN);
-  const name = t(`team.members.${SAMPLE_SIGNED_IN}.name`);
   const send = () => {
     if (addComment(postKey, SAMPLE_SIGNED_IN, text)) setText('');
   };
@@ -111,8 +110,9 @@ function CommentBox({ postKey }: { postKey: string }) {
     >
       {me ? <TrainerPhoto member={me} size={AVATAR} corner={AVATAR / 2} /> : null}
       <TextInput
-        accessibilityLabel={t('comments.placeholder', { name })}
-        placeholder={t('comments.placeholder', { name })}
+        testID="comment-input"
+        accessibilityLabel={t('comments.placeholder')}
+        placeholder={t('comments.placeholder')}
         placeholderTextColor={theme.muted}
         value={text}
         onChangeText={setText}
