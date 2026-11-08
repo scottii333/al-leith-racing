@@ -1,7 +1,7 @@
 import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
-import { buildSamplePosts, findPost, photoIndex } from './sample-posts';
+import { buildSamplePosts, findPost, firstPhoto, photoIndex } from './sample-posts';
 
 describe('buildSamplePosts', () => {
   const posts = buildSamplePosts(getAllWins(), getMember, 6);
@@ -32,6 +32,24 @@ describe('buildSamplePosts', () => {
 
   it('skips a win whose trainer cannot be found', () => {
     expect(buildSamplePosts(getAllWins(), () => undefined, 6)).toEqual([]);
+  });
+});
+
+describe('firstPhoto', () => {
+  const [post] = buildSamplePosts(getAllWins(), getMember, 1);
+
+  it('gives the first photo, skipping a video before it', () => {
+    if (!post) throw new Error('no sample post');
+    const photo = { kind: 'photo' as const, source: { uri: 'file:///win.jpg' } };
+    const video = { kind: 'video' as const, uri: 'file:///race.mp4' };
+    expect(firstPhoto({ ...post, media: [video, photo] })).toBe(photo.source);
+  });
+
+  it('gives nothing when the post only has videos', () => {
+    if (!post) throw new Error('no sample post');
+    expect(firstPhoto({ ...post, media: [{ kind: 'video', uri: 'file:///race.mp4' }] })).toBe(
+      undefined,
+    );
   });
 });
 

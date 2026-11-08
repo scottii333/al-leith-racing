@@ -71,7 +71,8 @@ env:
 - extendedWaitUntil:
     visible: 'No comments yet. Start the conversation.'
     timeout: 5000
-- tapOn: 'Add a comment as Karl Burke.*'
+- tapOn:
+    id: 'comment-input'
 - inputText: 'Congratulations to the team'
 - tapOn: 'Post comment'
 - assertVisible: 'Congratulations to the team'

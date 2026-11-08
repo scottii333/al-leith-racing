@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Logo } from '@/components/ui/logo';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
+import { firstPhoto } from '@/features/members/sample-posts';
 import { getAllPosts } from '@/features/post/all-posts';
 import { raceDayDate } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
@@ -103,7 +104,7 @@ function NoticeRow({
   const { who, text, href } = useNoticeText(notice);
   const thumb =
     notice.kind === 'newPost'
-      ? notice.post.media[0]
+      ? firstPhoto(notice.post)
       : notice.kind === 'horseAdded'
         ? horsePhoto(notice.horse)
         : undefined;

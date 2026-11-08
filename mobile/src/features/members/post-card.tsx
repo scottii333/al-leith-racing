@@ -1,16 +1,13 @@
-import { Image } from 'expo-image';
-import { type Href, Link } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { type Href, Link, useRouter } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 
-import { GlassChip } from '@/components/ui/glass-chip';
-import { DoubleTapLike } from '@/features/post/double-tap-like';
 import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
+import { PostMedia } from '@/features/post/post-media';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
 import { formatDate } from '@/lib/format-date';
 
-import { type FeedPost, photoIndex } from './sample-posts';
+import type { FeedPost } from './sample-posts';
 
 const AVATAR = 36;
 
@@ -26,6 +23,7 @@ type PostCardProps = {
 /** One post: who posted it, the photo (or photos) from edge to edge, the actions and the words. */
 export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardProps) {
   const { t, language } = useTranslation();
+  const router = useRouter();
   const { author, win } = post;
   const meta = `${t(`team.members.${author.key}.role`)} · ${formatDate(win.isoDate, language)}`;
 
@@ -51,29 +49,13 @@ export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardP
         </Pressable>
       </Link>
 
-      {openHref ? (
-        // In the feed the photo opens the post; on iPhone it grows into the post's page.
-        <Link href={openHref} asChild>
-          <Link.Trigger>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('members.post.open')}>
-              <Link.AppleZoom>
-                <View>
-                  <PostMedia post={post} width={width} height={photoHeight} />
-                </View>
-              </Link.AppleZoom>
-            </Pressable>
-          </Link.Trigger>
-        </Link>
-      ) : (
-        // On the post's own page a double-tap likes the post.
-        <>
-          <View>
-            <DoubleTapLike postKey={post.key}>
-              <PostMedia post={post} width={width} height={photoHeight} />
-            </DoubleTapLike>
-          </View>
-        </>
-      )}
+      {/* In the feed a tap opens the post; on the post's own page a double-tap likes it. */}
+      <PostMedia
+        post={post}
+        width={width}
+        height={photoHeight}
+        onOpen={openHref ? () => router.push(openHref) : undefined}
+      />
       <PostActions postKey={post.key} edge={edge} />
       <LikedBy postKey={post.key} edge={edge} />
 
@@ -85,72 +67,6 @@ export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardP
         })}`}
       </Text>
       <CommentsLink postKey={post.key} edge={edge} />
-    </View>
-  );
-}
-
-/** The photo, or a sideways strip of photos with "1/2" and dots. The win's label sits on it. */
-function PostMedia({ post, width, height }: { post: FeedPost; width: number; height: number }) {
-  const { t } = useTranslation();
-  const [index, setIndex] = useState(0);
-  const { win, media } = post;
-  const badge = win.grade
-    ? t('members.post.wonGrade', { grade: t(`report.grades.${win.grade}`) })
-    : t('members.post.won');
-  const several = media.length > 1;
-
-  return (
-    <View>
-      <View style={{ width, height }}>
-        <FlatList
-          data={media}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(_, position) => String(position)}
-          onMomentumScrollEnd={(event) =>
-            setIndex(photoIndex(event.nativeEvent.contentOffset.x, width, media.length))
-          }
-          renderItem={({ item }) => (
-            <Image
-              source={item}
-              alt={t(`wins.${win.key}.alt`)}
-              contentFit="cover"
-              transition={200}
-              style={{ width, height }}
-            />
-          )}
-        />
-        <View pointerEvents="none" className="absolute bottom-0 start-0 p-compact">
-          <View className="rounded-full bg-primary px-compact py-xs">
-            <Text className="text-caption font-semibold text-on-primary">{badge}</Text>
-          </View>
-        </View>
-        {several ? (
-          <View pointerEvents="none" className="absolute end-0 top-0 p-compact">
-            <GlassChip
-              label={t('members.post.photoCount', {
-                index: String(index + 1),
-                total: String(media.length),
-              })}
-            />
-          </View>
-        ) : null}
-      </View>
-      {several ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className="flex-row justify-center gap-xs pt-sm"
-        >
-          {media.map((_, position) => (
-            <View
-              key={String(position)}
-              className={`h-xs w-xs rounded-full ${position === index ? 'bg-primary' : 'bg-hairline'}`}
-            />
-          ))}
-        </View>
-      ) : null}
     </View>
   );
 }

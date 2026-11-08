@@ -164,6 +164,7 @@ flowchart TD
   nfeatures_members["features/members"] --> nhooks["hooks"]
   nfeatures_members["features/members"] --> ni18n["i18n"]
   nfeatures_members["features/members"] --> nlib["lib"]
+  nfeatures_new_post["features/new-post"] --> ncomponents_ui["components/ui"]
   nfeatures_new_post["features/new-post"] --> nconstants["constants"]
   nfeatures_new_post["features/new-post"] --> nhooks["hooks"]
   nfeatures_new_post["features/new-post"] --> ni18n["i18n"]
