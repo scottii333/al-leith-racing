@@ -75,7 +75,9 @@ env:
     timeout: 5000
 - tapOn: 'Search the Community'
 - inputText: 'Cintra'
-- tapOn: "Open Antonio Cintra's profile"
+# By id: Home, underneath, has rows with the same label.
+- tapOn:
+    id: 'community-person-cintra'
 - extendedWaitUntil:
     visible: 'Antonio Cintra'
     timeout: 5000
@@ -102,9 +104,15 @@ env:
 - extendedWaitUntil:
     visible: 'Search the Community'
     timeout: 5000
+# The phone ignores taps while a page slides back, so wait for it to finish.
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn: 'Search the Community'
 - eraseText
-- tapOn: "Open Karl Burke's profile"
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: 'community-person-burke'
 - extendedWaitUntil:
     visible: 'Edit profile'
     timeout: 5000
@@ -112,6 +120,10 @@ env:
 - extendedWaitUntil:
     visible: 'Search the Community'
     timeout: 5000
+# Coming back, the phone reopens the search keyboard over the tab bar: close it first.
+- waitForAnimationToEnd:
+    timeout: 3000
+- hideKeyboard
 
 # Account: your own profile with Edit profile; Edit profile opens and closes.
 - tapOn: 'Account'
