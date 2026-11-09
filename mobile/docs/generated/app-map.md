@@ -190,6 +190,7 @@ flowchart TD
   nfeatures_profile["features/profile"] --> nconstants["constants"]
   nfeatures_profile["features/profile"] --> nfeatures_horses["features/horses"]
   nfeatures_profile["features/profile"] --> nfeatures_members["features/members"]
+  nfeatures_profile["features/profile"] --> nfeatures_post["features/post"]
   nfeatures_profile["features/profile"] --> nfeatures_races["features/races"]
   nfeatures_profile["features/profile"] --> nfeatures_team["features/team"]
   nfeatures_profile["features/profile"] --> nhooks["hooks"]
