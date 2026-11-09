@@ -1,4 +1,12 @@
-import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  Keyboard,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
@@ -12,31 +20,57 @@ import { getLatestWins, type Win } from '@/lib/data/wins';
 
 type Props = {
   onClose: () => void;
-  /** What the Sign in button does. Left out, the button does nothing yet. */
-  onSubmit?: () => void;
+  /** What Sign in does with the typed details. Left out, the button does nothing. */
+  onSubmit?: (email: string, password: string) => void;
+  busy?: boolean;
+  /** Why the last try did not work, already translated. */
+  error?: string;
 };
 
 /**
  * Sign in, full screen: the photo of the latest win, with the form in a solid card.
  * A tablet held sideways shows the photo on one side and the form on the other.
  */
-export function SignInScreen({ onClose, onSubmit }: Props) {
+export function SignInScreen(props: Props) {
   const { width, height } = useWindowDimensions();
   const { isWide } = useScreenSize();
   const win = getLatestWins(1)[0];
 
   if (!win) return null;
   return isWide && width > height ? (
-    <SideBySide win={win} onClose={onClose} onSubmit={onSubmit} />
+    <SideBySide win={win} {...props} />
   ) : (
-    <OverPhoto win={win} onClose={onClose} onSubmit={onSubmit} />
+    <OverPhoto win={win} {...props} />
   );
 }
 
+/**
+ * While the keyboard is open, the form slides up so the password box and Sign in stay in view.
+ * iPhone only makes room under the form; it does not move a form that already fits on screen.
+ */
+function useKeepFormAboveKeyboard() {
+  const ref = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () =>
+      ref.current?.scrollToEnd({ animated: true }),
+    );
+    // When the keyboard closes, the form goes back to its place under the photo's words.
+    const hidden = Keyboard.addListener('keyboardDidHide', () =>
+      ref.current?.scrollTo({ y: 0, animated: true }),
+    );
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  return ref;
+}
+
 /** Phones and upright tablets: the form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose, onSubmit }: Props & { win: Win }) {
+function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
+  const scrollRef = useKeepFormAboveKeyboard();
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
   // The words scroll up under the top bar when the keyboard opens, never over its buttons.
   const scroll = useSafePadding({
@@ -49,6 +83,7 @@ function OverPhoto({ win, onClose, onSubmit }: Props & { win: Win }) {
     <View className="flex-1 bg-hero-scrim">
       <SignInPhoto win={win} />
       <ScrollView
+        ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
         contentContainerClassName="grow justify-end items-center"
@@ -68,7 +103,7 @@ function OverPhoto({ win, onClose, onSubmit }: Props & { win: Win }) {
             <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
           </View>
           <View className="rounded-hero bg-surface p-edge">
-            <SignInForm onSubmit={onSubmit} />
+            <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
           </View>
         </View>
       </ScrollView>
@@ -91,7 +126,7 @@ function OverPhoto({ win, onClose, onSubmit }: Props & { win: Win }) {
 }
 
 /** A tablet held sideways: the photo on one side, the form on a plain page beside it. */
-function SideBySide({ win, onClose, onSubmit }: Props & { win: Win }) {
+function SideBySide({ win, onClose, onSubmit, busy, error }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const photoPad = useSafePadding({ top: spacing.xl, bottom: spacing.xl, side: spacing.xl });
@@ -128,7 +163,7 @@ function SideBySide({ win, onClose, onSubmit }: Props & { win: Win }) {
               </Text>
               <Text className="text-body text-muted">{t('signIn.subtitle')}</Text>
             </View>
-            <SignInForm onSubmit={onSubmit} />
+            <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
           </View>
         </ScrollView>
       </View>

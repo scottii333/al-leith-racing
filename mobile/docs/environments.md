@@ -2,7 +2,7 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State:** planned. Nothing is installed yet. Supabase and our own NestJS API on AWS are approved: see [decisions/0002-backend-provider.md](./decisions/0002-backend-provider.md) and [decisions/0012-nestjs-api-on-aws.md](./decisions/0012-nestjs-api-on-aws.md). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State:** development is set up (local Supabase and real sign-in, 2026-11-09). Preview and production are planned. Supabase and our own NestJS API on AWS are approved: see [decisions/0002-backend-provider.md](./decisions/0002-backend-provider.md) and [decisions/0012-nestjs-api-on-aws.md](./decisions/0012-nestjs-api-on-aws.md). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
@@ -49,7 +49,8 @@ The `supabase/` and `backend/` folders live at the **repository root** (decided 
 ## Rules
 
 - A development build never holds production keys, and production never holds development keys.
-- The server address and public key come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start and stops with a clear message if one is missing.
+- The server address and public key come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start; if one is missing, Sign in says it is not available instead of crashing.
+- After changing `.env.development.local`, restart the dev server (`npx expo start`) so it reads the new values.
 - Settings that start with `EXPO_PUBLIC_` are public. Only the server address and the public key go there. See [security.md](./security.md).
 - Every database change is a numbered instruction file (a "migration") in `supabase/migrations/`. It runs on the local copy first, then preview, then production. Nobody edits live tables by hand.
 - Development has sample data, so the app is fully usable with no real person involved.
@@ -64,7 +65,7 @@ On a phone, `localhost` means the phone itself, not this computer. Use this comp
 | File | Purpose | Saved to the repository? |
 |---|---|---|
 | `.env.example` | Names of the settings, no values | Yes |
-| `.env.development.local` | Development values | No |
+| `.env.development.local` | Development values: the local address `http://127.0.0.1:57321` and the local publishable key from `supabase status` | No |
 | `eas.json` | The three build types and their settings | Yes (no secrets) |
 | `supabase/migrations/` | Database changes in order | Yes |
 | `supabase/seed.sql` | Fake sample data | Yes |

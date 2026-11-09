@@ -15,15 +15,15 @@ flowchart TB
     screens["Screens<br/>src/app"]
     features["Features<br/>src/features"]
     shared["Shared pieces<br/>components, hooks"]
-    lib["Boundary layer<br/>(planned)<br/>src/lib"]
-    secure[("Secure storage<br/>(planned)")]
+    lib["Boundary layer<br/>src/lib (auth built)"]
+    secure[("Secure storage")]
   end
 
   subgraph aws["AWS (planned)"]
     api["Our NestJS API<br/>backend/"]
   end
 
-  subgraph supa["Supabase (planned)"]
+  subgraph supa["Supabase (on this computer; online planned)"]
     auth["Sign-in service"]
     db[("Postgres database")]
     files[("File storage")]
@@ -34,9 +34,10 @@ flowchart TB
   person --> screens
   screens --> features
   features --> shared
-  features -.-> lib
-  lib -.-> secure
-  lib -.->|"sign in only"| auth
+  features --> lib
+  lib --> secure
+  lib -->|"sign in only"| auth
+  auth --> db
   lib -.->|"HTTPS + sign-in pass"| api
   visitor -.-> api
   api -.-> auth
@@ -63,11 +64,11 @@ Development never touches live data. See [environments](./environments).
 | Part | State |
 |---|---|
 | Screens, navigation, styling, English and Arabic words | Built |
-| Sign-in screen (look and feel only) | Built |
+| Sign-in screen with real sign-in (email and password, role from the pass) | Built on the local database (2026-11-09) |
 | Phone and tablet layouts, light and dark, tablet rotation | Built (rotation lock only logic-tested) |
-| Boundary layer `src/lib` (auth, storage, data, realtime, config) | Planned |
+| Boundary layer `src/lib`: auth and config built; data and realtime planned | Partly built |
 | NestJS API (`backend/`) | Planned (approved) |
-| Supabase on this computer: database, sign-in, storage, realtime (`supabase/`) | **Running locally** (2026-11-05), no tables yet |
+| Supabase on this computer: database, sign-in, storage, realtime (`supabase/`) | **Running locally** (2026-11-05): `profiles` with roles, the sign-in hook, practice accounts |
 | Supabase online (preview and live projects) | Planned |
 | Biometric unlock (Face ID or fingerprint) | Planned (approved) |
 | Push notifications | Planned |

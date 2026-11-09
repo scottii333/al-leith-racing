@@ -13,6 +13,7 @@ import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { restoreSignIn } from '@/lib/auth';
 
 // Keep the launch picture up until the title font is ready, so titles never flash in another font.
 void SplashScreen.preventAutoHideAsync();
@@ -32,6 +33,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  // Signs the person back in from the pass kept on the phone, if it is still good.
+  useEffect(() => {
+    void restoreSignIn();
+  }, []);
 
   // If the font fails to load, the app still opens with the phone's own font.
   if (!ready) return null;

@@ -12,8 +12,8 @@ import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { endSession } from '@/lib/session';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { signOut as endSignIn } from '@/lib/auth';
+import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
 import { getMember } from '@/lib/data/team';
 
@@ -105,10 +105,25 @@ export function SettingsScreen() {
   );
 }
 
+/** The photo, name and role line of whoever is signed in: a trainer from the team, or an owner. */
+function signedInLabels(session: Session | undefined, t: ReturnType<typeof useTranslation>['t']) {
+  if (!session) return { me: undefined, name: '', role: '' };
+  if (session.role === 'trainer') {
+    const me = getMember(session.trainerKey);
+    return {
+      me,
+      name: t(`team.members.${session.trainerKey}.name`),
+      role: t(`team.members.${session.trainerKey}.role`),
+    };
+  }
+  const role = t(`members.roles.${session.role}`);
+  return { me: undefined, name: session.fullName ?? role, role };
+}
+
 /** Your photo and name, opening Edit profile. */
 function ProfileCard({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
-  const me = getMember(SAMPLE_SIGNED_IN);
+  const { me, name, role } = signedInLabels(useSession(), t);
   return (
     <Pressable
       accessibilityRole="button"
@@ -118,12 +133,8 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
     >
       {me ? <TrainerPhoto member={me} size={size.avatar} corner={size.avatar / 2} /> : null}
       <View className="flex-1">
-        <Text className="text-label text-foreground">
-          {t(`team.members.${SAMPLE_SIGNED_IN}.name`)}
-        </Text>
-        <Text className="text-caption text-muted">
-          {t(`team.members.${SAMPLE_SIGNED_IN}.role`)}
-        </Text>
+        <Text className="text-label text-foreground">{name}</Text>
+        <Text className="text-caption text-muted">{role}</Text>
       </View>
       <Text className="text-label text-primary">{t('settings.editProfile')}</Text>
     </Pressable>
@@ -142,7 +153,7 @@ function AccountActions() {
         style: 'destructive',
         onPress: () => {
           router.replace('/home');
-          endSession();
+          void endSignIn();
         },
       },
     ]);

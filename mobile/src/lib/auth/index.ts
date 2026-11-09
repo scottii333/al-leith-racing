@@ -1,0 +1,92 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
+import { AppState } from 'react-native';
+
+import { sessionFromClaims } from '@/lib/auth/claims';
+import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
+import { supabaseConfig } from '@/lib/config';
+import { endSession, startSession } from '@/lib/session';
+
+/**
+ * Sign-in, sign-out and keeping the pass fresh: the only things the app asks Supabase directly
+ * (root CLAUDE.md). Everything else will go through our API, which checks the role again.
+ */
+
+/** Why sign-in did not work, in words the screen turns into a message. */
+export type SignInError = 'wrong-details' | 'no-access' | 'unavailable' | 'network';
+
+let client: SupabaseClient | undefined;
+
+function getClient(): SupabaseClient | undefined {
+  if (!supabaseConfig) return undefined;
+  client ??= createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
+    auth: {
+      storage: createChunkedSecureStore(SecureStore),
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    },
+  });
+  return client;
+}
+
+/** Reads the checked pass and fills the session, or signs out when the account has no access. */
+async function applyPass(supabase: SupabaseClient): Promise<SignInError | undefined> {
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data) return 'network';
+  const result = sessionFromClaims(data.claims);
+  if (result.kind === 'no-access') {
+    await supabase.auth.signOut({ scope: 'local' });
+    endSession();
+    return 'no-access';
+  }
+  startSession(result.session);
+  return undefined;
+}
+
+/** Signs in with email and password. Nothing is returned on success. */
+export async function signIn(email: string, password: string): Promise<SignInError | undefined> {
+  const supabase = getClient();
+  if (!supabase) return 'unavailable';
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    // The same message for a wrong email and a wrong password, so nobody can test which emails exist.
+    if (error) return error.status === 400 ? 'wrong-details' : 'network';
+    const problem = await applyPass(supabase);
+    // Never leave a half sign-in behind: a pass the app could not read is thrown away.
+    if (problem) await supabase.auth.signOut({ scope: 'local' });
+    return problem;
+  } catch {
+    return 'network';
+  }
+}
+
+/** Signs out on this phone and forgets the pass. */
+export async function signOut(): Promise<void> {
+  endSession();
+  await getClient()
+    ?.auth.signOut({ scope: 'local' })
+    .catch(() => undefined);
+}
+
+/**
+ * When the app opens, signs the person back in from the pass kept on the phone, if it is still
+ * good. Also refreshes the pass only while the app is on screen, as Supabase advises for phones.
+ */
+export async function restoreSignIn(): Promise<void> {
+  const supabase = getClient();
+  if (!supabase) return;
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') endSession();
+  });
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) await applyPass(supabase);
+  } catch {
+    endSession();
+  }
+}

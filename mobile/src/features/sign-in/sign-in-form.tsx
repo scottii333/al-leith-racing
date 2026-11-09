@@ -1,23 +1,43 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Text, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
+import { checkSignInDetails } from '@/features/sign-in/sign-in-check';
 import { useTranslation } from '@/i18n';
 
-/**
- * The two boxes, "Forgot password?" and the Sign in button, with their keyboard behaviour.
- * It does not check or send anything yet; that comes with the backend. `onSubmit` is what Sign in does.
- */
-export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
+type Props = {
+  /** What Sign in does with the typed details. Left out, the button does nothing. */
+  onSubmit?: (email: string, password: string) => void;
+  /** True while the details are being checked: the button shows a spinner. */
+  busy?: boolean;
+  /** Why the last try did not work, already translated. */
+  error?: string;
+};
+
+/** The two boxes, "Forgot password?" and the Sign in button, with their keyboard behaviour. */
+export function SignInForm({ onSubmit, busy = false, error }: Props) {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [problem, setProblem] = useState<'email' | 'password'>();
+
+  const submit = () => {
+    if (!onSubmit || busy) return;
+    const check = checkSignInDetails(email, password);
+    setProblem(check.ok ? undefined : check.problem);
+    if (check.ok) onSubmit(check.email, password);
+  };
 
   return (
     <View className="gap-md">
       <TextField
         label={t('signIn.email.label')}
         placeholder={t('signIn.email.placeholder')}
+        value={email}
+        onChangeText={setEmail}
+        error={problem === 'email' ? t('signIn.errors.email') : undefined}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -30,6 +50,9 @@ export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
       <TextField
         ref={passwordRef}
         label={t('signIn.password.label')}
+        value={password}
+        onChangeText={setPassword}
+        error={problem === 'password' ? t('signIn.errors.password') : undefined}
         passwordToggle={{
           show: t('signIn.password.show'),
           hide: t('signIn.password.hide'),
@@ -41,10 +64,20 @@ export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
         autoCorrect={false}
         textContentType="password"
         returnKeyType="done"
+        onSubmitEditing={submit}
       />
       {/* Looks only for now: it does nothing until password reset is built. */}
       <Text className="self-end text-label text-primary">{t('signIn.forgot')}</Text>
-      <Button title={t('signIn.submit')} onPress={onSubmit} />
+      {error && !problem ? (
+        <Text
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          className="text-label text-error"
+        >
+          {error}
+        </Text>
+      ) : null}
+      <Button title={t('signIn.submit')} onPress={submit} loading={busy} />
     </View>
   );
 }

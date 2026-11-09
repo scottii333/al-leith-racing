@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Real sign-in needs our server, so for now **only the development build** can open this area: tap Sign in, even with empty boxes ([decision 0021](./decisions/0021-members-area-before-backend.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
 ## Who sees what (roles)
 
@@ -12,7 +12,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
 | **System admin** | The same as an owner for now | Planned |
 
-**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), and the rule that nobody enters this area without signing in. **Next:** real sign-in against the local database, so the role comes from the account itself (the system admin invites each person and gives the role; nobody chooses it). The screens below are still the same for every role.
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Next:** the trainer screens, then the owner screens and filters. Until then Home, Races, likes and comments are the same for everyone.
 
 ## Home
 
@@ -41,7 +41,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ```mermaid
 flowchart LR
-  signin["Sign in (development build only, sample trainer until real sign-in)"] -->|"starts the session"| home["Members' Home"]
+  signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Members' Home"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: your profile"]
@@ -55,7 +55,7 @@ flowchart LR
 | Part | File | Job |
 |---|---|---|
 | Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
-| The four tabs, and the gate (development build and signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
+| The four tabs, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
 | One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, Next race card, the feed |

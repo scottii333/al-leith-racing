@@ -29,9 +29,9 @@ flowchart LR
   layout --> form["SignInForm shows Email, Password, Sign in"]
 ```
 
-Typing, the "next" key and Show/Hide password work on the phone. The Sign in button does nothing yet.
+Typing, the "next" key and Show/Hide password work on the phone. Sign in checks the details for real (picture 3).
 
-## 3. Signing in with email and password (planned)
+## 3. Signing in with email and password (built, local database; 2026-11-09)
 
 ```mermaid
 sequenceDiagram
@@ -40,6 +40,7 @@ sequenceDiagram
   participant V as Validation
   participant A as lib/auth
   participant S as Supabase sign-in
+  participant H as Database hook
   participant K as Secure storage
   participant R as Router
 
@@ -51,11 +52,16 @@ sequenceDiagram
   else Valid
     F->>A: signIn(email, password)
     A->>S: Sends over HTTPS
+    S->>H: custom_access_token_hook adds role, trainer, name
     S-->>A: Sign-in pass, or "wrong details"
-    alt Success
-      A->>K: Saves the pass (never plain storage)
+    alt Success and the account has a role
+      A->>K: Saves the pass in small pieces (Keychain / Keystore)
+      A->>A: Reads role from the checked pass (getClaims), starts the session
       A-->>F: Signed in
-      F->>R: Open the signed-in area
+      F->>R: Open the members' area (what it shows depends on the role)
+    else Account has no role yet ("user")
+      A->>S: Signs out on this phone
+      F-->>P: Shows "This account does not have access yet" 
     else Failure
       A-->>F: Safe error kind (no details leaked)
       F-->>P: Shows "wrong email or password"
@@ -63,7 +69,7 @@ sequenceDiagram
   end
 ```
 
-Supabase checks the password. Our API later checks the pass on every request. The app never decides who is allowed in.
+Supabase checks the password. The database adds the role to the pass, and nobody can change it from an app. Our API will check the pass on every request too. The app only uses the role to choose what to show. When the app opens again, it signs the person back in from the pass on the phone if it is still good. See [decision 0028](./decisions/0028-real-sign-in.md).
 
 ## 4. Opening the app with Face ID or fingerprint (planned)
 
@@ -150,8 +156,8 @@ Realtime is for when the app is open. Push is for when it is closed.
 
 | Data | Where | Who can read it | State |
 |---|---|---|---|
-| Sign-in pass | Phone, secure storage | This app only (and unlocked by Face ID or fingerprint if turned on) | Planned |
-| Accounts | Supabase sign-in service | The person, by policy | Planned |
+| Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock planned) | Built (2026-11-09) |
+| Accounts, roles and the trainer link | Supabase sign-in service and `profiles` | The person (own profile only); roles set only by the server | Built on the local database |
 | User and racing data | Supabase database, reached only through our API | By permission, checked in our API | Planned |
 | Photos | Supabase file storage, reached through our API | By permission | Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
