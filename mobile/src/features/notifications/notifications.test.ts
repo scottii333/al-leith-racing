@@ -1,15 +1,13 @@
-import { buildSamplePosts } from '@/features/members/sample-posts';
+import { getAllPosts } from '@/features/post/all-posts';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
-import { getMember } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
 
 import { buildNotices } from './notifications';
 
 const sources = {
   raceDays: getUpcomingRaceDays('2026-11-01'),
   myHorses: stableHorsesOf('burke'),
-  posts: buildSamplePosts(getAllWins(), getMember, 50),
+  posts: getAllPosts(),
   me: 'burke' as const,
 };
 

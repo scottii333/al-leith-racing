@@ -167,7 +167,7 @@ function useNoticeText(notice: Notice): { who: string; text: string; href: Href 
     case 'newPost':
       return {
         who: t(`team.members.${notice.post.author.key}.name`),
-        text: t('notifications.newPost', { horse: notice.post.win.horse }),
+        text: t('notifications.newPost', { horse: notice.post.horse }),
         href: `/members/post/${notice.post.key}`,
       };
   }

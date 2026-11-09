@@ -8,9 +8,9 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTheme } from '@/hooks/use-theme';
+import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson, SAMPLE_SIGNED_IN } from '@/lib/data/community';
-import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 import { type PickedPhoto, pickPhoto } from '@/lib/pick-photo';
 
@@ -86,7 +86,7 @@ function CoverPicker({
 }) {
   const { t } = useTranslation();
   const person = getPerson(personKey);
-  const current = person ? buildProfile(person, getAllWins(), getMember).cover : undefined;
+  const current = person ? buildProfile(person, getAllPosts(), getAllWins()).cover : undefined;
   const source = picked ? { uri: picked.uri } : current;
   return (
     <View

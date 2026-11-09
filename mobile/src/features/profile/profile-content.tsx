@@ -93,7 +93,6 @@ export function PostsGrid({ profile }: { profile: Profile }) {
 
 /** A post's square: its first photo, or a play mark when it starts with a video. */
 function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
-  const { t } = useTranslation();
   const theme = useTheme();
   const photo = firstPhoto(post);
   const startsWithVideo = post.media[0]?.kind === 'video';
@@ -109,7 +108,7 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
       {photo && !startsWithVideo ? (
         <Image
           source={photo}
-          alt={t(`wins.${post.win.key}.alt`)}
+          alt={post.horse}
           contentFit="cover"
           transition={200}
           style={{ width: tile, height: tile }}

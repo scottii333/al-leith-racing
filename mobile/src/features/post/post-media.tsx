@@ -18,16 +18,14 @@ type PostMediaProps = {
 };
 
 /**
- * The photo or video, or a sideways strip of them with "1/2" and dots. The win's label sits on it.
+ * The video or photo, or a sideways strip of them with "1/2" and dots. A sample says so on it.
  * Each item handles its own tap, so a sideways swipe always reaches the strip.
  */
 export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
-  const { win, media } = post;
-  const badge = win.grade
-    ? t('members.post.wonGrade', { grade: t(`report.grades.${win.grade}`) })
-    : t('members.post.won');
+  const { media } = post;
+  const badge = post.sample ? t('members.post.sample') : undefined;
   const several = media.length > 1;
 
   return (
@@ -47,7 +45,7 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
               <MediaItem
                 item={item}
                 active={position === index}
-                alt={t(`wins.${win.key}.alt`)}
+                alt={post.horse}
                 width={width}
                 height={height}
               />
@@ -65,11 +63,13 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
             );
           }}
         />
-        <View pointerEvents="none" className="absolute bottom-0 start-0 p-compact">
-          <View className="rounded-full bg-primary px-compact py-xs">
-            <Text className="text-caption font-semibold text-on-primary">{badge}</Text>
+        {badge ? (
+          <View pointerEvents="none" className="absolute bottom-0 start-0 p-compact">
+            <View className="rounded-full bg-primary px-compact py-xs">
+              <Text className="text-caption font-semibold text-on-primary">{badge}</Text>
+            </View>
           </View>
-        </View>
+        ) : null}
         {several ? (
           <View pointerEvents="none" className="absolute end-0 top-0 p-compact">
             <GlassChip

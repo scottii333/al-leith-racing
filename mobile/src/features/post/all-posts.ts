@@ -1,16 +1,25 @@
-import { buildSamplePosts, type FeedPost, findPost } from '@/features/members/sample-posts';
-import { getMember } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
+import { buildSampleUpdates, type FeedPost, findPost } from '@/features/members/sample-posts';
+import { SAMPLE_VIDEOS } from '@/lib/data/sample-videos';
+import { getTeam } from '@/lib/data/team';
+import { TEAM_HORSES } from '@/lib/data/team-horses';
 
-// Every sample post, newest first. Built once: the list does not change while the app is open.
-const ALL_POSTS = buildSamplePosts(getAllWins(), getMember, getAllWins().length);
+/** Each trainer gets this many sample updates, one per horse. */
+const SAMPLE_PER_TRAINER = 2;
 
-/** One sample post by its key (from a link), or nothing. Later the post comes from our server. */
+// Every sample update. Built once: the list does not change while the app is open.
+const ALL_POSTS = buildSampleUpdates({
+  team: getTeam(),
+  horsesOf: (trainer) => TEAM_HORSES[trainer],
+  videos: SAMPLE_VIDEOS,
+  perTrainer: SAMPLE_PER_TRAINER,
+});
+
+/** One sample update by its key (from a link), or nothing. Later the update comes from our server. */
 export function getPost(key: string | string[] | undefined): FeedPost | undefined {
   return findPost(ALL_POSTS, key);
 }
 
-/** Every sample post, newest first. */
+/** Every sample update. */
 export function getAllPosts(): readonly FeedPost[] {
   return ALL_POSTS;
 }

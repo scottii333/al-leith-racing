@@ -5,7 +5,6 @@ import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer'
 import { PostMedia } from '@/features/post/post-media';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
-import { formatDate } from '@/lib/format-date';
 
 import type { FeedPost } from './sample-posts';
 
@@ -20,12 +19,13 @@ type PostCardProps = {
   openHref?: Href;
 };
 
-/** One post: who posted it, the photo (or photos) from edge to edge, the actions and the words. */
+/** One update: who posted it, the video (or videos) from edge to edge, the actions and the words. */
 export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardProps) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const router = useRouter();
-  const { author, win } = post;
-  const meta = `${t(`team.members.${author.key}.role`)} · ${formatDate(win.isoDate, language)}`;
+  const { author } = post;
+  // A sample update has no date of its own, so it says "Sample video" instead of inventing one.
+  const meta = `${t(`team.members.${author.key}.role`)} · ${t('members.post.sample')}`;
 
   return (
     <View className="gap-sm">
@@ -60,11 +60,8 @@ export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardP
       <LikedBy postKey={post.key} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
-        <Text className="font-semibold">{win.horse}</Text>
-        {` ${t('members.post.wins', {
-          race: t(`wins.${win.key}.race`),
-          venue: t(`wins.${win.key}.venue`),
-        })}`}
+        <Text className="font-semibold">{post.horse}</Text>
+        {post.sample ? ` ${t('members.post.sampleCaption')}` : null}
       </Text>
       <CommentsLink postKey={post.key} edge={edge} />
     </View>

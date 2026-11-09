@@ -10,9 +10,9 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScheme } from '@/hooks/use-theme';
+import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
-import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 import { ownTrainerKey, useSession } from '@/lib/session';
 
@@ -38,7 +38,7 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   const session = useSession();
   const person = getPerson(personKey);
   // Quick to build: a few dozen wins and horses at most.
-  const profile = person ? buildProfile(person, getAllWins(), getMember) : undefined;
+  const profile = person ? buildProfile(person, getAllPosts(), getAllWins()) : undefined;
   if (!profile)
     return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
   const own = session !== undefined && profile.person.member.key === ownTrainerKey(session);
