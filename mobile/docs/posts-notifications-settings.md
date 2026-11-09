@@ -1,4 +1,4 @@
-# Posts, notifications, New post and Settings
+# Updates (posts), notifications, New update and Settings
 
 **In plain words:** in the members' area, a post opens on its own page with its likes and comments, as on Instagram. The bell on Home shows what is new, the + on Home makes a new post, and the gear on Account opens Settings. The owner chose these designs on 2026-11-07 (previews: https://claude.ai/artifact/WDYhwNxj3rU45c65Ku7aBz). **The screens work, but saving needs our server**: until then they say so honestly.
 
@@ -20,7 +20,7 @@
 - **New** and **Earlier**. The newest three start unread (a red dot and a tinted row); opening one marks it read.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
 
-## New post (the + on Home)
+## New update (the + on Updates, trainers only)
 
 - **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview plays a chosen video. Tap a small one to remove it.
 - **Which horse is it about? (optional):** your horses as chips. Tap again to untag.

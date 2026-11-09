@@ -454,12 +454,12 @@
   },
   "members": {
     "tabs": {
-      "home": "Home",
+      "home": "Updates",
       "races": "Races",
       "horses": "Horses",
       "account": "Account"
     },
-    "newPost": "New post",
+    "newPost": "New update",
     "notifications": "Notifications",
     "nextRace": "Next race",
     "nextRaceEmpty": "The next race will appear here once it is added.",
@@ -473,8 +473,8 @@
       "unlike": "Remove like",
       "comment": "Comment",
       "photoCount": "{index}/{total}",
-      "open": "Open post",
-      "title": "Post",
+      "open": "Open update",
+      "title": "Update",
       "likedBy": "Liked by {name}",
       "likedByOthers": {
         "zero": "Liked by {name}",
@@ -492,7 +492,7 @@
         "other": "View all {count} comments",
         "zero": "View all {count} comments"
       },
-      "notFound": "This post could not be found.",
+      "notFound": "This update could not be found.",
       "back": "Back",
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it."
@@ -501,7 +501,8 @@
       "trainer": "Trainer",
       "owner": "Al Leith Racing Member",
       "system_admin": "System admin"
-    }
+    },
+    "noUpdates": "You have not posted an update yet. Tap + to post your first video."
   },
   "races": {
     "title": "Upcoming races",
@@ -620,18 +621,18 @@
     }
   },
   "profile": {
-    "posts": "Posts",
+    "posts": "Updates",
     "horses": "Horses",
     "tabsLabel": "Profile",
     "postCount": {
-      "zero": "No posts",
-      "one": "1 post",
-      "two": "{count} posts",
-      "few": "{count} posts",
-      "many": "{count} posts",
-      "other": "{count} posts"
+      "zero": "No updates",
+      "one": "1 update",
+      "two": "{count} updates",
+      "few": "{count} updates",
+      "many": "{count} updates",
+      "other": "{count} updates"
     },
-    "noPosts": "No posts yet.",
+    "noPosts": "No updates yet.",
     "coverAlt": "{name}'s cover photo",
     "back": "Back",
     "settings": "Settings",

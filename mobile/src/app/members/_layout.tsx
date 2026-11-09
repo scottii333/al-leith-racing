@@ -32,7 +32,7 @@ export default function MembersLayout() {
       >
         {/* Every tab draws its own header and handles the notch itself. */}
         <NativeTabs.Trigger name="(home)" disableAutomaticContentInsets>
-          <NativeTabs.Trigger.Icon sf="house" md="home" />
+          <NativeTabs.Trigger.Icon sf="play.rectangle.on.rectangle" md="video_library" />
           <NativeTabs.Trigger.Label>{t('members.tabs.home')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="races" disableAutomaticContentInsets>

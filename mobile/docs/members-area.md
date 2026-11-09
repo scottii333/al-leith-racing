@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**. (Updates was called Home; posts are now called updates, 2026-11-09.) All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
 ## Who sees what (roles)
 
@@ -14,11 +14,16 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 **Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Next:** the trainer screens, then the owner screens and filters. Until then Home, Races, likes and comments are the same for everyone.
 
-## Home
+## Updates (was Home)
+
+**A trainer (built 2026-11-09):** only their own updates, newest first, and **New update** (+) in the header. No Community row and no Next race: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
+
+**An owner or the admin (until the owner view):** the design below.
+
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
-1. **Header:** the stable's logo and name, **New post** (+) and **Notifications** (the bell). See [posts-notifications-settings.md](./posts-notifications-settings.md).
+1. **Header:** the stable's logo and name, **New update** (+, trainers only) and **Notifications** (the bell). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Community:** everyone in the club as photo cards that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **Next race:** the club's next race, the same for every member. Only the system admin adds races. None are added yet, so the card says "The next race will appear here once it is added." over the latest win's photo.
 4. **The feed:** the club's internal updates. Each post shows:
@@ -35,13 +40,14 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 - **Races:** the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
-- **Account:** the member's own profile (cover, photo, bio, Posts and Horses), Edit profile, and the gear for Settings (Sign out is there).
+- **Account:** the member's own profile (cover, photo, bio, Updates and Horses), Edit profile, and the gear for Settings (Sign out is there).
 
 ## Flow (what a tap does)
 
 ```mermaid
 flowchart LR
-  signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Members' Home"]
+  signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Updates tab"]
+  home -->|"trainer"| own["Only their own updates, and New update"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: your profile"]

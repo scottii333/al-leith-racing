@@ -44,6 +44,7 @@ export function ProfileTabs({
           <Pressable
             key={tab}
             accessibilityRole="tab"
+            testID={`profile-tab-${tab}`}
             // Only the word is read out, not the icon's name.
             accessibilityLabel={t(`profile.${tab}`)}
             accessibilityState={{ selected: on }}

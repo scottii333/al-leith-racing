@@ -73,16 +73,16 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# A post: open it from Account's Posts, like it, see who liked it, comment.
+# A post: open it from Account's Updates, like it, see who liked it, comment.
 - tapOn: 'Account'
 - extendedWaitUntil:
     visible: 'Edit profile'
     timeout: 5000
 - tapOn:
-    text: 'Open post'
+    text: 'Open update'
     index: 0
 - extendedWaitUntil:
-    visible: 'Post'
+    visible: 'Update'
     timeout: 5000
 - tapOn: 'Like'
 - tapOn: 'Liked by Karl Burke'
@@ -111,10 +111,16 @@ env:
     visible: 'View 1 comment'
     timeout: 5000
 - tapOn: 'Back'
-- tapOn: 'Home'
+# The profile also has an "Updates" tab, so pick the one in the bottom bar (not the profile's, by id).
+- tapOn:
+    text: 'Updates'
+    index: 1
+- extendedWaitUntil:
+    visible: 'New update'
+    timeout: 5000
 
-# New post: an optional horse, a description, and Post says it needs our server.
-- tapOn: 'New post'
+# New update: an optional horse, a description, and Post says it needs our server.
+- tapOn: 'New update'
 - extendedWaitUntil:
     visible: 'Add photos or a video'
     timeout: 5000

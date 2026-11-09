@@ -87,11 +87,14 @@ env:
       visible: 'Save Password\?'
     commands:
       - tapOn: 'Not Now'
+# A trainer's Updates: only his own updates, with New update; no Community and no Next race.
 - extendedWaitUntil:
-    visible: 'Next race'
+    visible: 'New update'
     timeout: 10000
-- assertVisible: 'The next race will appear here once it is added.'
-- assertVisible: "Open Jérôme Reynier's profile"
+- assertVisible: "Open Karl Burke's profile"
+- assertNotVisible: 'Next race'
+- assertNotVisible: "Open Jérôme Reynier's profile"
+- assertNotVisible: 'See all 14'
 - scrollUntilVisible:
     element: 'Comment'
     direction: DOWN
