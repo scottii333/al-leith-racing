@@ -501,7 +501,17 @@
       "owner": "Al Leith Racing Member",
       "system_admin": "System admin"
     },
-    "noUpdates": "You have not posted an update yet. Tap + to post your first video."
+    "noUpdates": "You have not posted an update yet. Tap + to post your first video.",
+    "video": {
+      "play": "Play video",
+      "pause": "Pause video",
+      "mute": "Turn sound off",
+      "unmute": "Turn sound on",
+      "fullScreen": "Full screen",
+      "about": "Video about {horse}",
+      "plain": "Video",
+      "position": "Where the video is"
+    }
   },
   "races": {
     "title": "Upcoming races",

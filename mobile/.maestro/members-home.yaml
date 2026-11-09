@@ -95,6 +95,27 @@ env:
 - assertNotVisible: 'Next race'
 - assertNotVisible: "Open Jérôme Reynier's profile"
 - assertNotVisible: 'See all 14'
+# Videos never play by themselves: tap Play, sound and full screen appear; tap the video to pause.
+- assertVisible:
+    text: 'Play video'
+    index: 0
+- assertNotVisible: 'Turn sound off'
+- tapOn:
+    text: 'Play video'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Turn sound off'
+    timeout: 15000
+- assertVisible:
+    text: 'Full screen'
+    index: 0
+- tapOn:
+    point: '70%,40%'
+- extendedWaitUntil:
+    visible:
+      text: 'Play video'
+      index: 0
+    timeout: 5000
 - scrollUntilVisible:
     element: 'Comment'
     direction: DOWN

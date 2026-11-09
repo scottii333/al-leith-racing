@@ -95,7 +95,11 @@ export function PostsGrid({ profile }: { profile: Profile }) {
 function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   const theme = useTheme();
   const photo = firstPhoto(post);
-  const startsWithVideo = post.media[0]?.kind === 'video';
+  const first = post.media[0];
+  const startsWithVideo = first?.kind === 'video';
+  // A video shows its still; a photo shows itself.
+  const still =
+    first?.kind === 'video' ? (first.poster ? { uri: first.poster } : undefined) : photo;
   const corner =
     post.media.length > 1
       ? ({ ios: 'square.fill.on.square.fill', android: 'collections' } as const)
@@ -105,9 +109,9 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
 
   return (
     <View className="bg-tint" style={{ width: tile, height: tile }}>
-      {photo && !startsWithVideo ? (
+      {still ? (
         <Image
-          source={photo}
+          source={still}
           alt={post.horse}
           contentFit="cover"
           transition={200}

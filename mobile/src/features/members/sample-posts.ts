@@ -5,7 +5,10 @@ import { horseKey, splitName } from '@/lib/data/stable-horses';
 import type { TeamMember } from '@/lib/data/team';
 
 /** One photo or one video in a post. A video's address comes from our server once posting is live. */
-export type PostMediaItem = { kind: 'photo'; source: ImageSource } | { kind: 'video'; uri: string };
+export type PostMediaItem =
+  | { kind: 'photo'; source: ImageSource }
+  /** A video, with a still to show before it plays and its length in seconds when known. */
+  | { kind: 'video'; uri: string; poster?: string; seconds?: number };
 
 /**
  * One update in the members' feed: the trainer who posted it, which of their horses it is about,
@@ -62,7 +65,7 @@ export function buildSampleUpdates({
         author,
         horse,
         sample: true,
-        media: [{ kind: 'video', uri: video.uri }],
+        media: [{ kind: 'video', uri: video.uri, poster: video.poster, seconds: video.seconds }],
       });
     }
   }

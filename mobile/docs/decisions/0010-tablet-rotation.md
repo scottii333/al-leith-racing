@@ -26,5 +26,9 @@
 - **Portrait only everywhere:** simplest, but poor on tablets and against Apple's expectations for iPad apps.
 - **Per-device native settings in `ios.infoPlist`:** Expo's docs mention the key but give no example; skipped to avoid guessing.
 
+## Update
+
+One exception (2026-11-09): a video in full screen may turn sideways on a phone, then the app goes back upright. See [0030](./0030-tap-to-play-videos.md).
+
 ## Reconsider when
 A development build shows a launch flash on phones, or iOS 27 / Android 16 ignore the lock on tablets in a way that breaks layouts.
