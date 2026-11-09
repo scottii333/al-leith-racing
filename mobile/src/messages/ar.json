@@ -43,7 +43,8 @@
     "close": "إغلاق",
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجّل الدخول إلى Al Leith Racing",
-    "forgot": "نسيت كلمة المرور؟"
+    "forgot": "نسيت كلمة المرور؟",
+    "devAs": "نسخة التطوير: الدخول باسم"
   },
   "tabs": {
     "home": "الرئيسية",
@@ -488,6 +489,11 @@
       "back": "رجوع",
       "addComment": "أضف تعليقًا…",
       "doubleTapHint": "انقر نقرًا مزدوجًا على الصورة للإعجاب بها."
+    },
+    "roles": {
+      "trainer": "مدرّب",
+      "owner": "عضو Al Leith Racing",
+      "system_admin": "مسؤول النظام"
     }
   },
   "races": {

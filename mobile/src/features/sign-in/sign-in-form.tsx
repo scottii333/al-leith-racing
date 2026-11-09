@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Text, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { useTranslation } from '@/i18n';
  * The two boxes, "Forgot password?" and the Sign in button, with their keyboard behaviour.
  * It does not check or send anything yet; that comes with the backend. `onSubmit` is what Sign in does.
  */
-export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
+export function SignInForm({ onSubmit, extra }: { onSubmit?: () => void; extra?: ReactNode }) {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
 
@@ -44,6 +44,7 @@ export function SignInForm({ onSubmit }: { onSubmit?: () => void }) {
       />
       {/* Looks only for now: it does nothing until password reset is built. */}
       <Text className="self-end text-label text-primary">{t('signIn.forgot')}</Text>
+      {extra}
       <Button title={t('signIn.submit')} onPress={onSubmit} />
     </View>
   );

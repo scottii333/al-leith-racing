@@ -1,0 +1,57 @@
+import { useSyncExternalStore } from 'react';
+
+import type { TeamKey } from '@/lib/data/team';
+
+/**
+ * The roles that may open the members' area, the same names as the database (decision 0027).
+ * The database's fourth role, "user", means no access yet, so it never signs in here.
+ */
+export type MemberRole = 'trainer' | 'owner' | 'system_admin';
+
+/** Who is signed in. A trainer is linked to their place on the team, so they see only their own things. */
+export type Session = { role: 'trainer'; trainerKey: TeamKey } | { role: 'owner' | 'system_admin' };
+
+/** True when the person sees every trainer (owners, and the system admin for now). */
+export function seesAllTrainers(session: Session): boolean {
+  return session.role !== 'trainer';
+}
+
+/** The trainer whose things this person manages, or nothing for owners and the admin. */
+export function ownTrainerKey(session: Session): TeamKey | undefined {
+  return session.role === 'trainer' ? session.trainerKey : undefined;
+}
+
+/**
+ * Kept on this phone while the app is open. Real sign-in (our server) replaces how it is filled,
+ * not the screens that read it. The server still checks the role on every request: this is for display.
+ */
+let current: Session | undefined;
+const listeners = new Set<() => void>();
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function startSession(session: Session) {
+  current = session;
+  emit();
+}
+
+export function endSession() {
+  current = undefined;
+  emit();
+}
+
+export function getSession(): Session | undefined {
+  return current;
+}
+
+/** Who is signed in, updated on screen when it changes. */
+export function useSession(): Session | undefined {
+  return useSyncExternalStore(subscribe, getSession);
+}

@@ -12,6 +12,7 @@ import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
+import { endSession } from '@/lib/session';
 import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
 import { websitePage } from '@/lib/data/contact';
 import { getMember } from '@/lib/data/team';
@@ -136,7 +137,14 @@ function AccountActions() {
   const signOut = () =>
     Alert.alert(t('settings.signOutConfirm'), undefined, [
       { text: t('settings.cancel'), style: 'cancel' },
-      { text: t('settings.signOut'), style: 'destructive', onPress: () => router.replace('/home') },
+      {
+        text: t('settings.signOut'),
+        style: 'destructive',
+        onPress: () => {
+          router.replace('/home');
+          endSession();
+        },
+      },
     ]);
   return (
     <SettingsGroup>

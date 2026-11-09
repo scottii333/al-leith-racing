@@ -29,6 +29,10 @@
 - **Creating the admin with a script and the secret key:** safer against Supabase table changes, but needs a key and a script to keep. The plain seed file is simpler for practice data.
 - **Many roles now (editor, trainer, owner…):** guessing future needs. Added only when a screen needs them.
 
+## Update (2026-11-09)
+
+The third and fourth roles arrived: `trainer` and `owner`, in a new migration. See [0027](./0027-trainer-and-owner-roles.md).
+
 ## Reconsider when
 
 A screen or API call needs a third role, or when the deployed project needs its first real admin (do that by hand, with a strong password, and never through the seed).

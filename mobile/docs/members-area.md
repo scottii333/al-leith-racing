@@ -2,6 +2,18 @@
 
 **In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Home, Races, Horses, Account**. All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Real sign-in needs our server, so for now **only the development build** can open this area: tap Sign in, even with empty boxes ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
+## Who sees what (roles)
+
+Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/0027-trainer-and-owner-roles.md), preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay):
+
+| Role | Sees | Status |
+|---|---|---|
+| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Planned (next change) |
+| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
+| **System admin** | The same as an owner for now | Planned |
+
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the development build's "sign in as" choice, and the rule that nobody enters this area without signing in. The screens below are still the same for every role.
+
 ## Home
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
@@ -29,20 +41,21 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ```mermaid
 flowchart LR
-  signin["Sign in (development build only)"] --> home["Members' Home"]
+  signin["Sign in as Trainer or Member (development build only)"] -->|"starts the session"| home["Members' Home"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: your profile"]
   home -->|"Community"| profile["Someone's profile"]
   account -->|"Settings, Sign out"| public["Public Home"]
-  released["A released app, or a link to /members/..."] -->|"sent back"| public
+  released["A released app, or a link to /members/... while signed out"] -->|"sent back"| public
 ```
 
 ## Parts and where they live
 
 | Part | File | Job |
 |---|---|---|
-| The four tabs, and the "development build only" gate | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
+| Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
+| The four tabs, and the gate (development build and signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
 | One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, Next race card, the feed |

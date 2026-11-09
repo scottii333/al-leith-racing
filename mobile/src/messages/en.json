@@ -43,7 +43,8 @@
     "close": "Close",
     "welcome": "Welcome back",
     "subtitle": "Sign in to Al Leith Racing",
-    "forgot": "Forgot password?"
+    "forgot": "Forgot password?",
+    "devAs": "Development build: sign in as"
   },
   "tabs": {
     "home": "Home",
@@ -488,6 +489,11 @@
       "back": "Back",
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it."
+    },
+    "roles": {
+      "trainer": "Trainer",
+      "owner": "Al Leith Racing Member",
+      "system_admin": "System admin"
     }
   },
   "races": {
