@@ -9,7 +9,7 @@
 1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Karama Al Leith at Marseille. When a newer win is added to the app's data, the photo changes by itself.
 2. At the top: the stable's **logo** on a light tile and a **Close** button (Liquid Glass on newer iPhones, a solid white pill elsewhere).
 3. Lower down, over the photo: a small line saying **which win the photo shows** (horse · place · date), the **"Welcome back"** heading and **"Sign in to Al Leith Racing"**.
-4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button. In the development build only, Sign in opens the [members' area](./members-area.md), even with empty boxes, so its screens can be reviewed; in a released app it does nothing yet ([decision 0021](./decisions/0021-members-area-before-backend.md)).
+4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button. In the development build only, Sign in opens the [members' area](./members-area.md) as the sample trainer (Karl Burke), even with empty boxes, so its screens can be reviewed. There is no role choice on this screen: the role always comes from the account, given by the system admin ([decision 0027](./decisions/0027-trainer-and-owner-roles.md)); in a released app it does nothing yet ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
 **Keyboard behaviour:**
 

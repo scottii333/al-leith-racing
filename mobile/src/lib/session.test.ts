@@ -1,0 +1,49 @@
+import {
+  endSession,
+  getSession,
+  ownTrainerKey,
+  seesAllTrainers,
+  startSession,
+  type Session,
+} from '@/lib/session';
+
+const trainer: Session = { role: 'trainer', trainerKey: 'burke' };
+const owner: Session = { role: 'owner' };
+const admin: Session = { role: 'system_admin' };
+
+describe('seesAllTrainers', () => {
+  it('lets owners and the admin see every trainer', () => {
+    expect(seesAllTrainers(owner)).toBe(true);
+    expect(seesAllTrainers(admin)).toBe(true);
+  });
+
+  it('keeps a trainer to their own things', () => {
+    expect(seesAllTrainers(trainer)).toBe(false);
+  });
+});
+
+describe('ownTrainerKey', () => {
+  it('gives the trainer their own place on the team', () => {
+    expect(ownTrainerKey(trainer)).toBe('burke');
+  });
+
+  it('gives nothing to owners and the admin', () => {
+    expect(ownTrainerKey(owner)).toBeUndefined();
+    expect(ownTrainerKey(admin)).toBeUndefined();
+  });
+});
+
+describe('the session store', () => {
+  afterEach(endSession);
+
+  it('starts signed out', () => {
+    expect(getSession()).toBeUndefined();
+  });
+
+  it('remembers who signed in, and forgets them on sign out', () => {
+    startSession(owner);
+    expect(getSession()).toEqual(owner);
+    endSession();
+    expect(getSession()).toBeUndefined();
+  });
+});

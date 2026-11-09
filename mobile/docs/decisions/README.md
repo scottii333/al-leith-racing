@@ -30,6 +30,7 @@
 | [0024](./0024-launch-animation.md) | Launch: brand launch screen, then the crest glides into the Welcome screen (2 s, a tap skips) | Accepted |
 | [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses (posts slide in), heart pop, double-tap like, comments and Home rise in | Accepted |
 | [0026](./0026-videos-in-posts.md) | Videos in posts with `expo-video`: silent, on repeat, only while on screen | Accepted |
+| [0027](./0027-trainer-and-owner-roles.md) | Trainer and owner roles: trainers see their own things, owners see every trainer; development sign-in chooses one | Accepted |
 
 ## Template for a new decision
 

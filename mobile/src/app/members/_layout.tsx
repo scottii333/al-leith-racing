@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useAndroidTabColors } from '@/hooks/use-android-tab-colors';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useSession } from '@/lib/session';
 
 /**
  * The signed-in area for members and owners: Home, Races, Horses and Account. See docs/members-area.md.
@@ -15,9 +16,11 @@ export default function MembersLayout() {
   const theme = useTheme();
   const scheme = useScheme();
   const androidColors = useAndroidTabColors();
+  const session = useSession();
 
-  // A released app has no way in yet, so a link to this area goes back to the public app.
-  if (!__DEV__) return <Redirect href="/home" />;
+  // A released app has no way in yet, and nobody gets in without signing in first, so a link to
+  // this area goes back to the public app.
+  if (!__DEV__ || !session) return <Redirect href="/home" />;
 
   return (
     <>

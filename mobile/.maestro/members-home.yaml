@@ -54,7 +54,7 @@ env:
     visible: 'Team'
     timeout: 15000
 
-# Sign in with nothing typed opens the members' Home (development build only).
+# Sign in with nothing typed opens the members' Home as the sample trainer (development build only).
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
@@ -113,3 +113,10 @@ env:
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 10000
+
+# Signed out, a link into the members' area goes back to the public app.
+- openLink: alleithracing://members/home
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
+- assertNotVisible: 'Next race'
