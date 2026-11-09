@@ -29,5 +29,9 @@
 
 Updates are now videos only, and the sample updates use free-licence stock clips. See [0029](./0029-sample-video-updates.md).
 
+## Update
+
+Later (2026-11-09): videos no longer play by themselves; they play when tapped, with sound. See [0030](./0030-tap-to-play-videos.md).
+
 ## Reconsider when
 Our server's video service is built (add still frames and play only when on screen), or members ask for sound in the feed.

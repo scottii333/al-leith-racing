@@ -33,6 +33,7 @@
 | [0027](./0027-trainer-and-owner-roles.md) | Trainer and owner roles: trainers see their own things, owners see every trainer; development sign-in chooses one | Accepted |
 | [0028](./0028-real-sign-in.md) | Real sign-in: the database puts the role, trainer and name in the sign-in pass; the pass is kept in secure storage | Accepted |
 | [0029](./0029-sample-video-updates.md) | Sample video updates: every trainer, free-licence Mixkit clips only, clearly marked | Accepted |
+| [0030](./0030-tap-to-play-videos.md) | Update videos play only when tapped, with sound; full screen with the phone's player, which may turn sideways | Accepted |
 
 ## Template for a new decision
 

@@ -2,9 +2,10 @@ import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, Text, View } from 'react-native';
 
-import { LoopingVideo } from '@/components/ui/looping-video';
+import { UpdateVideo } from '@/components/ui/update-video';
 import { size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useVideoWords } from '@/features/post/video-words';
 import { useTranslation } from '@/i18n';
 import { type PickedMedia, pickMedia } from '@/lib/pick-photo';
 
@@ -97,6 +98,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
 /** A photo, the playing video (big preview), or a dark square with a play mark (small squares). */
 function MediaTile({ item, size: side }: { item: PickedMedia; size: number | undefined }) {
   const { t } = useTranslation();
+  const words = useVideoWords();
   const theme = useTheme();
   const box = side
     ? { width: side, height: side }
@@ -107,13 +109,7 @@ function MediaTile({ item, size: side }: { item: PickedMedia; size: number | und
   // The big preview plays the video itself; the small squares show a play mark.
   if (!side) {
     return (
-      <LoopingVideo
-        uri={item.uri}
-        active
-        label={t('newPost.video')}
-        width={box.width}
-        height={box.height}
-      />
+      <UpdateVideo uri={item.uri} active width={box.width} height={box.height} words={words} />
     );
   }
   return (

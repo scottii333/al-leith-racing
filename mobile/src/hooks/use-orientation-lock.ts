@@ -19,3 +19,15 @@ export function useOrientationLock() {
     });
   }, []);
 }
+
+/**
+ * A full-screen video may turn sideways on a phone (decision 0030). Call with true when it opens
+ * and false when it closes: phones then go back upright.
+ */
+export function allowRotationForVideo(allow: boolean) {
+  if (Platform.OS === 'web' || !shouldLockToPortrait(Device.deviceType)) return;
+  const change = allow
+    ? ScreenOrientation.unlockAsync()
+    : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
+  change.catch((error) => console.warn('Could not change the screen rotation', error));
+}

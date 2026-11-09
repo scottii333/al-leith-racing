@@ -1,13 +1,14 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
-import { LoopingVideo } from '@/components/ui/looping-video';
+import { UpdateVideo, type UpdateVideoHandle } from '@/components/ui/update-video';
 import { type FeedPost, photoIndex, type PostMediaItem } from '@/features/members/sample-posts';
 import { useTranslation } from '@/i18n';
 
 import { DoubleTapLike } from './double-tap-like';
+import { useVideoWords } from './video-words';
 
 type PostMediaProps = {
   post: FeedPost;
@@ -40,28 +41,17 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
           onMomentumScrollEnd={(event) =>
             setIndex(photoIndex(event.nativeEvent.contentOffset.x, width, media.length))
           }
-          renderItem={({ item, index: position }) => {
-            const shown = (
-              <MediaItem
-                item={item}
-                active={position === index}
-                alt={post.horse}
-                width={width}
-                height={height}
-              />
-            );
-            return onOpen ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('members.post.open')}
-                onPress={onOpen}
-              >
-                {shown}
-              </Pressable>
-            ) : (
-              <DoubleTapLike postKey={post.key}>{shown}</DoubleTapLike>
-            );
-          }}
+          renderItem={({ item, index: position }) => (
+            <MediaItem
+              item={item}
+              postKey={post.key}
+              horse={post.horse}
+              active={position === index}
+              width={width}
+              height={height}
+              onOpen={onOpen}
+            />
+          )}
         />
         {badge ? (
           <View pointerEvents="none" className="absolute bottom-0 start-0 p-compact">
@@ -101,32 +91,70 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
 
 type MediaItemProps = {
   item: PostMediaItem;
+  postKey: string;
+  horse: string;
   active: boolean;
-  alt: string;
   width: number;
   height: number;
+  /** In the feed: a tap opens the update. Left out on its own page, where a double-tap likes it. */
+  onOpen?: () => void;
 };
 
-function MediaItem({ item, active, alt, width, height }: MediaItemProps) {
+/**
+ * One photo or video. In the feed a tap on a playing video pauses it, otherwise it opens the
+ * update; on the update's page one tap plays or pauses and a double-tap likes it.
+ */
+function MediaItem({ item, postKey, horse, active, width, height, onOpen }: MediaItemProps) {
   const { t } = useTranslation();
-  if (item.kind === 'video') {
-    return (
-      <LoopingVideo
+  const words = useVideoWords(horse);
+  const video = useRef<UpdateVideoHandle>(null);
+  const shown =
+    item.kind === 'video' ? (
+      <UpdateVideo
+        ref={video}
         uri={item.uri}
+        poster={item.poster}
+        seconds={item.seconds}
         active={active}
-        label={t('newPost.video')}
         width={width}
         height={height}
+        words={words}
+        withPositionBar={!onOpen}
       />
+    ) : (
+      <Image
+        source={item.source}
+        alt={horse}
+        contentFit="cover"
+        transition={200}
+        style={{ width, height }}
+      />
+    );
+  if (!onOpen) {
+    return (
+      <DoubleTapLike
+        postKey={postKey}
+        accessible={item.kind !== 'video'}
+        onSingleTap={() => video.current?.toggle()}
+      >
+        {shown}
+      </DoubleTapLike>
     );
   }
   return (
-    <Image
-      source={item.source}
-      alt={alt}
-      contentFit="cover"
-      transition={200}
-      style={{ width, height }}
-    />
+    <Pressable
+      // A video has its own buttons inside, so screen readers reach those and open the update
+      // with the "Open update" action instead of one big button that hides them.
+      accessible={item.kind !== 'video'}
+      accessibilityRole="button"
+      accessibilityLabel={t('members.post.open')}
+      accessibilityActions={
+        item.kind === 'video' ? [{ name: 'activate', label: t('members.post.open') }] : undefined
+      }
+      onAccessibilityAction={() => onOpen()}
+      onPress={() => (video.current?.isPlaying() ? video.current.toggle() : onOpen())}
+    >
+      {shown}
+    </Pressable>
   );
 }
