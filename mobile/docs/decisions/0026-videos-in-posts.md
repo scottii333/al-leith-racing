@@ -25,5 +25,9 @@
 - **`expo-av`:** Expo's older player, replaced by `expo-video`.
 - **`react-native-video`:** popular, but a second, non-Expo library to keep in step with Expo releases.
 
+## Update (2026-11-09)
+
+Updates are now videos only, and the sample updates use free-licence stock clips. See [0029](./0029-sample-video-updates.md).
+
 ## Reconsider when
 Our server's video service is built (add still frames and play only when on screen), or members ask for sound in the feed.

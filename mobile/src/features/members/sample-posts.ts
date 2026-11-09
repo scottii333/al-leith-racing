@@ -1,16 +1,23 @@
 import type { ImageSource } from 'expo-image';
 
+import type { SampleVideo } from '@/lib/data/sample-videos';
+import { horseKey, splitName } from '@/lib/data/stable-horses';
 import type { TeamMember } from '@/lib/data/team';
-import type { Win } from '@/lib/data/wins';
 
 /** One photo or one video in a post. A video's address comes from our server once posting is live. */
 export type PostMediaItem = { kind: 'photo'; source: ImageSource } | { kind: 'video'; uri: string };
 
-/** One post in the members' feed: who posted it, which win it is about, and its photos or videos. */
+/**
+ * One update in the members' feed: the trainer who posted it, which of their horses it is about,
+ * and its videos. Updates are videos only (decision 0027).
+ */
 export type FeedPost = {
   key: string;
   author: TeamMember;
-  win: Win;
+  /** The horse's name as the owner's list writes it, without the country it was bred in. */
+  horse: string;
+  /** True for the sample updates shown until trainers post their own. */
+  sample: boolean;
   /** One item, or several that swipe sideways. */
   media: PostMediaItem[];
 };
@@ -21,30 +28,43 @@ export function firstPhoto(post: FeedPost): ImageSource | undefined {
   return photo?.kind === 'photo' ? photo.source : undefined;
 }
 
+type SampleSources = {
+  team: readonly TeamMember[];
+  /** The horses a trainer has, from the owner's lists. */
+  horsesOf: (trainer: TeamMember['key']) => readonly string[];
+  videos: readonly SampleVideo[];
+  /** How many sample updates each trainer gets (one per horse, at most). */
+  perTrainer: number;
+};
+
 /**
- * Sample posts until members can post for real (that needs our server). Each one is by a real
- * trainer from the team, about a real win of a horse they train, so every word stays true.
+ * Sample updates until trainers post for real (that needs our server): every trainer on the team
+ * gets a few, each about one of their own horses, with a licensed stock video marked as a sample.
+ * Trainers take turns, so the feed is not one trainer after another.
  */
-export function buildSamplePosts(
-  wins: readonly Win[],
-  findMember: (key: string) => TeamMember | undefined,
-  limit: number,
-): FeedPost[] {
+export function buildSampleUpdates({
+  team,
+  horsesOf,
+  videos,
+  perTrainer,
+}: SampleSources): FeedPost[] {
   const posts: FeedPost[] = [];
-  for (const win of wins) {
-    const trainerKey = win.trainers[0];
-    const author = trainerKey ? findMember(trainerKey) : undefined;
-    if (!author) continue;
-    posts.push({
-      key: `${author.key}-${win.key}`,
-      author,
-      win,
-      media: (win.newsPhoto ? [win.photo, win.newsPhoto] : [win.photo]).map((source) => ({
-        kind: 'photo' as const,
-        source,
-      })),
-    });
-    if (posts.length === limit) break;
+  let clip = 0;
+  for (let round = 0; round < perTrainer; round += 1) {
+    for (const author of team) {
+      const listed = horsesOf(author.key)[round];
+      const video = videos.length ? videos[clip % videos.length] : undefined;
+      if (!listed || !video) continue;
+      clip += 1;
+      const horse = splitName(listed).name;
+      posts.push({
+        key: `${author.key}-${horseKey(horse)}`,
+        author,
+        horse,
+        sample: true,
+        media: [{ kind: 'video', uri: video.uri }],
+      });
+    }
   }
   return posts;
 }

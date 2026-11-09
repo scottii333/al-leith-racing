@@ -10,17 +10,16 @@ import { Logo } from '@/components/ui/logo';
 import { radius, size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
 import { FADE_AT_BOTTOM } from '@/features/home/photo-fade';
+import { getAllPosts } from '@/features/post/all-posts';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getMember } from '@/lib/data/team';
-import { getAllWins, getLatestWins } from '@/lib/data/wins';
+import { getLatestWins } from '@/lib/data/wins';
 import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { PostCard } from './post-card';
-import { buildSamplePosts, postsBy } from './sample-posts';
+import { postsBy } from './sample-posts';
 
-const POST_COUNT = 6;
 // Only the first posts rise in; later ones are already on screen when scrolled to.
 const RISING_POSTS = 2;
 const RISE_STEP_MS = 70;
@@ -45,12 +44,10 @@ export function MembersHome() {
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const session = useSession();
   const trainer = session ? ownTrainerKey(session) : undefined;
-  const posts = useMemo(() => {
-    const wins = getAllWins();
-    return trainer
-      ? postsBy(buildSamplePosts(wins, getMember, wins.length), trainer)
-      : buildSamplePosts(wins, getMember, POST_COUNT);
-  }, [trainer]);
+  const posts = useMemo(
+    () => (trainer ? postsBy(getAllPosts(), trainer) : [...getAllPosts()]),
+    [trainer],
+  );
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 

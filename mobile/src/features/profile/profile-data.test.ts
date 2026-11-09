@@ -1,5 +1,5 @@
+import { getAllPosts } from '@/features/post/all-posts';
 import { getPerson } from '@/lib/data/community';
-import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
 import { buildProfile } from './profile-data';
@@ -7,17 +7,15 @@ import { buildProfile } from './profile-data';
 const profileOf = (key: string) => {
   const person = getPerson(key);
   if (!person) throw new Error(`${key} is missing`);
-  return buildProfile(person, getAllWins(), getMember);
+  return buildProfile(person, getAllPosts(), getAllWins());
 };
 
 describe('buildProfile', () => {
-  it("shows only the person's own posts, newest first, with the newest photo as the cover", () => {
+  it("shows only the person's own updates, with their newest win's photo as the cover", () => {
     const burke = profileOf('burke');
     expect(burke.posts.length).toBeGreaterThan(0);
     expect(burke.posts.every((post) => post.author.key === 'burke')).toBe(true);
-    const dates = burke.posts.map((post) => post.win.isoDate);
-    expect([...dates].sort().reverse()).toEqual(dates);
-    const newest = burke.posts[0]?.win;
+    const newest = getAllWins().find((win) => win.trainers.includes('burke'));
     expect(burke.cover).toBe(newest?.newsPhoto ?? newest?.photo);
   });
 
@@ -26,9 +24,9 @@ describe('buildProfile', () => {
     expect(profileOf('cintra').horses).toHaveLength(15);
   });
 
-  it('has no cover for someone who has not posted', () => {
+  it('has no cover for a trainer with no wins on record', () => {
     const watson = profileOf('watson');
-    expect(watson.posts).toEqual([]);
+    expect(watson.posts.length).toBeGreaterThan(0);
     expect(watson.cover).toBeUndefined();
   });
 });

@@ -1,42 +1,76 @@
-import { getMember } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
+import { SAMPLE_VIDEOS } from '@/lib/data/sample-videos';
+import { getMember, getTeam } from '@/lib/data/team';
+import { TEAM_HORSES } from '@/lib/data/team-horses';
 
-import { buildSamplePosts, findPost, firstPhoto, photoIndex, postsBy } from './sample-posts';
+import { buildSampleUpdates, findPost, firstPhoto, photoIndex, postsBy } from './sample-posts';
 
-describe('buildSamplePosts', () => {
-  const posts = buildSamplePosts(getAllWins(), getMember, 6);
-
-  it('gives at most the number asked for, newest win first', () => {
-    expect(posts.length).toBeLessThanOrEqual(6);
-    expect(posts[0]?.win.key).toBe('karama');
+const build = (perTrainer = 2) =>
+  buildSampleUpdates({
+    team: getTeam(),
+    horsesOf: (trainer) => TEAM_HORSES[trainer],
+    videos: SAMPLE_VIDEOS,
+    perTrainer,
   });
 
-  it('only uses wins whose trainer is on the team, and that trainer is the author', () => {
-    for (const post of posts) {
-      expect(post.win.trainers[0]).toBe(post.author.key);
+describe('buildSampleUpdates', () => {
+  const posts = build();
+
+  it('gives every trainer on the team their own sample updates', () => {
+    for (const member of getTeam()) {
+      expect(postsBy(posts, member.key).length).toBeGreaterThan(0);
     }
-    expect(posts.map((post) => post.win.trainers.length > 0).every(Boolean)).toBe(true);
   });
 
-  it('shows two photos when the win has a race-day photo, otherwise one', () => {
-    const karama = posts.find((post) => post.win.key === 'karama');
-    expect(karama?.media).toHaveLength(2);
-    const single = posts.find((post) => !post.win.newsPhoto);
-    expect(single?.media).toHaveLength(1);
+  it("is about one of the trainer's own horses, named without the country", () => {
+    for (const post of posts) {
+      const names = TEAM_HORSES[post.author.key].map((listed) =>
+        listed.replace(/ \([A-Z]+\)$/, ''),
+      );
+      expect(names).toContain(post.horse);
+    }
+    expect(posts.some((post) => post.horse === 'Lamar')).toBe(true);
   });
 
-  it('gives every post its own key', () => {
+  it('is video only, marked as a sample, with a clip from the licensed list', () => {
+    const clips = SAMPLE_VIDEOS.map((video) => video.uri);
+    for (const post of posts) {
+      expect(post.sample).toBe(true);
+      expect(post.media.every((item) => item.kind === 'video' && clips.includes(item.uri))).toBe(
+        true,
+      );
+    }
+  });
+
+  it('lets trainers take turns, and gives every update its own key', () => {
+    expect(posts[0]?.author.key).not.toBe(posts[1]?.author.key);
     const keys = posts.map((post) => post.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('skips a win whose trainer cannot be found', () => {
-    expect(buildSamplePosts(getAllWins(), () => undefined, 6)).toEqual([]);
+  it('gives at most the number asked for per trainer, and nothing without clips', () => {
+    expect(postsBy(build(1), 'cintra')).toHaveLength(1);
+    expect(
+      buildSampleUpdates({
+        team: getTeam(),
+        horsesOf: (trainer) => TEAM_HORSES[trainer],
+        videos: [],
+        perTrainer: 2,
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('the sample video list', () => {
+  it('only streams clips over a secure connection from Mixkit', () => {
+    for (const video of SAMPLE_VIDEOS) {
+      expect(video.uri).toMatch(/^https:\/\/assets\.mixkit\.co\/.+\.mp4$/);
+      expect(video.page).toMatch(/^https:\/\/mixkit\.co\/free-stock-video\//);
+    }
   });
 });
 
 describe('firstPhoto', () => {
-  const [post] = buildSamplePosts(getAllWins(), getMember, 1);
+  const [post] = build();
 
   it('gives the first photo, skipping a video before it', () => {
     if (!post) throw new Error('no sample post');
@@ -45,11 +79,9 @@ describe('firstPhoto', () => {
     expect(firstPhoto({ ...post, media: [video, photo] })).toBe(photo.source);
   });
 
-  it('gives nothing when the post only has videos', () => {
+  it('gives nothing when the update only has videos', () => {
     if (!post) throw new Error('no sample post');
-    expect(firstPhoto({ ...post, media: [{ kind: 'video', uri: 'file:///race.mp4' }] })).toBe(
-      undefined,
-    );
+    expect(firstPhoto(post)).toBeUndefined();
   });
 });
 
@@ -68,9 +100,9 @@ describe('photoIndex', () => {
 });
 
 describe('findPost', () => {
-  const posts = buildSamplePosts(getAllWins(), getMember, 50);
+  const posts = build();
 
-  it('finds a post only by a real key (keys come from links)', () => {
+  it('finds an update only by a real key (keys come from links)', () => {
     const first = posts[0];
     if (!first) throw new Error('no sample posts');
     expect(findPost(posts, first.key)).toBe(first);
@@ -81,15 +113,16 @@ describe('findPost', () => {
 });
 
 describe('postsBy', () => {
-  const all = buildSamplePosts(getAllWins(), getMember, getAllWins().length);
+  const all = build();
 
-  it("keeps only one trainer's own posts", () => {
+  it("keeps only one trainer's own updates", () => {
     const burke = postsBy(all, 'burke');
-    expect(burke.length).toBeGreaterThan(0);
+    expect(burke).toHaveLength(2);
     expect(burke.every((post) => post.author.key === 'burke')).toBe(true);
+    expect(getMember('burke')).toBeDefined();
   });
 
-  it('gives nothing for a trainer who has not posted', () => {
+  it('gives nothing for someone who has not posted', () => {
     expect(postsBy(all, 'nobody')).toEqual([]);
   });
 });

@@ -16,7 +16,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 ## Updates (was Home)
 
-**A trainer (built 2026-11-09):** only their own updates, newest first, and **New update** (+) in the header. No Community row and no Next race: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
+**A trainer (built 2026-11-09):** only their own updates (videos only), newest first, and **New update** (+) in the header. No Community row and no Next race: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
 
 **An owner or the admin (until the owner view):** the design below.
 
@@ -34,7 +34,9 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
    - tapping the photo opens the post on its own page,
    - the words, with the horse's name in bold.
 
-**Sample posts for now:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Likes and comments are kept on the phone while the app is open; our server will save them.
+**Sample updates for now (2026-11-09):** every trainer has two sample video updates, each about one of their own horses, with a free stock clip marked "Sample video" ([decision 0029](./decisions/0029-sample-video-updates.md)). The older note below described the photo posts that came before.
+
+**Sample posts before 2026-11-09:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Likes and comments are kept on the phone while the app is open; our server will save them.
 
 ## Races, Horses, Account
 
