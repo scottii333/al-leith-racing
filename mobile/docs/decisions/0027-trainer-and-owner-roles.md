@@ -2,22 +2,22 @@
 
 **State:** Accepted (asked for and approved by the owner, 2026-11-09)   **Date:** 2026-11-09
 
-**In plain words:** the members' area now has three kinds of people. A **trainer** posts video updates and adds their own races and horses, and sees only their own. An **owner** (shown as "Al Leith Racing Member") sees every trainer's updates, races and horses. The **system admin** sees what an owner sees for now. This first step adds the roles and lets the development build sign in as a trainer or an owner. The screens for each role follow in the next changes. Design preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay
+**In plain words:** the members' area now has three kinds of people. A **trainer** posts video updates and adds their own races and horses, and sees only their own. An **owner** (shown as "Al Leith Racing Member") sees every trainer's updates, races and horses. The **system admin** sees what an owner sees for now. This first step adds the roles, practice accounts and the session that remembers who is signed in. The screens for each role follow in the next changes. Design preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay
 
 ## What we decided
 
 - **Database:** a migration adds `trainer` and `owner` to the roles, next to `user` and `system_admin` (`supabase/migrations/20261109091607_add_trainer_and_owner_roles.sql`).
 - **`user` stays the default** for a new account and means "no access yet". The system admin gives each person their role. Nobody can change a role from an app (the safety rules of [0017](./0017-profiles-roles-and-dev-admin.md) are unchanged and were tried again).
-- **Practice accounts** on this computer only: `trainer@example.com` and `owner@example.com` (see [local-accounts.md](../local-accounts.md)).
+- **Practice accounts** on this computer only: `trainer1@example.com` to `trainer14@example.com` (one per trainer on the team, A to Z) and the owner `khadija@example.com`, all with the practice password `1234567890` (see [local-accounts.md](../local-accounts.md)).
 - **In the app:** a small session (`src/lib/session.ts`) remembers who is signed in and their role while the app is open. A trainer is linked to their place on the team (Karl Burke for practice), so their screens show only their own things.
-- **Development build:** Sign in shows "Development build: sign in as" with **Trainer · Karl Burke** or **Al Leith Racing Member**. A released app still has no way in.
+- **Nobody chooses their role.** The system admin invites each person and gives the role; after sign-in the app reads it from the account. There is no role choice on the Sign in screen (the owner's rule, 2026-11-09). Until real sign-in is built (next change), the development build signs in as the sample trainer, Karl Burke. A released app still has no way in.
 - **Signed out means no way in:** the members' area sends anyone without a session back to the public app, even in the development build. Sign out clears the session.
 
 ## Pros (what we gain)
 
 - Each role sees only what it should, which is simpler for people and safer for the club's information.
 - The screens read the role from one place. When real sign-in arrives, only how the session is filled changes.
-- Both views can be tried today without our server.
+- Every role can be tried on the local database with the practice accounts.
 
 ## Cons and risks (what it costs)
 
@@ -28,6 +28,7 @@
 ## Other options we turned down, and why
 
 - **Renaming `user` to `owner`:** every new account would then see every trainer before anyone checked who they are. Keeping `user` as "no access yet" is the safer default.
+- **A role choice on the Sign in screen (development build):** built first, then removed at the owner's request. A person must never pick their own role, even for testing; testing uses the practice accounts.
 - **One role with on/off permissions:** more flexible, but more to build and check. Three clear roles cover what the owner asked for.
 - **A separate trainer app:** two apps to build, release and keep in step for a handful of trainers.
 

@@ -54,15 +54,11 @@ env:
     visible: 'Team'
     timeout: 15000
 
-# Sign in with nothing typed opens the members' Home as the chosen account (development build only).
+# Sign in with nothing typed opens the members' Home as the sample trainer (development build only).
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
     timeout: 10000
-# The development build chooses which practice account to sign in as (decision 0027).
-- assertVisible: 'Development build: sign in as'
-- assertVisible: 'Trainer · Karl Burke'
-- assertVisible: 'Al Leith Racing Member'
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Next race'

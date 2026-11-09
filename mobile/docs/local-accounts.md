@@ -13,14 +13,29 @@
 
 The password is weak on purpose. It is safe only because the account is fake and local. **Never use it, or this seed, on the deployed project.**
 
-## Practice trainer and owner
+## Practice trainers and owner
 
-| Email | Password | Role |
+Password for all of them: `1234567890` (practice only). `example.com` is reserved for examples, so these addresses can never reach a real person. Same rule as above: this computer only. In real life the system admin invites each person and gives the role.
+
+| Email | Role | Trainer on the team |
 |---|---|---|
-| `trainer@example.com` | `123456` (practice only) | `trainer` |
-| `owner@example.com` | `123456` (practice only) | `owner` |
+| `trainer1@example.com` | `trainer` | Ahmad Bin Harmash |
+| `trainer2@example.com` | `trainer` | Ahmed Al Mehairbi |
+| `trainer3@example.com` | `trainer` | Antonio Cintra |
+| `trainer4@example.com` | `trainer` | Damien de Watrigant |
+| `trainer5@example.com` | `trainer` | Doug Watson |
+| `trainer6@example.com` | `trainer` | François Monfort |
+| `trainer7@example.com` | `trainer` | Gianluca Bietolini |
+| `trainer8@example.com` | `trainer` | Ibrahim Al Hadhrami |
+| `trainer9@example.com` | `trainer` | Jérôme Reynier |
+| `trainer10@example.com` | `trainer` | Julio Olascoaga |
+| `trainer11@example.com` | `trainer` | Karl Burke |
+| `trainer12@example.com` | `trainer` | Tahnon Alaoui |
+| `trainer13@example.com` | `trainer` | Thomas Fourcy |
+| `trainer14@example.com` | `trainer` | Xavier Thomas-Demeaulte |
+| `khadija@example.com` | `owner` (shown as "Al Leith Racing Member") | |
 
-`example.com` is reserved for examples, so these addresses can never reach a real person. Same rule as above: this computer only.
+The link between each trainer account and its trainer is added with real sign-in (next change). Until then the table above is the plan.
 
 ## Roles
 
@@ -49,7 +64,7 @@ flowchart LR
   signup["Any new account"] --> auth
   auth -->|"automatic"| profile["profiles row<br/>role: user"]
   seed -->|"promotes one account"| admin["it01@...<br/>role: system_admin"]
-  seed -->|"practice accounts"| roles["trainer@example.com: trainer<br/>owner@example.com: owner"]
+  seed -->|"practice accounts"| roles["trainer1 to trainer14@example.com: trainer<br/>khadija@example.com: owner"]
   profile --> admin
   profile --> roles
   deployed["Deployed project"] -.->|"migrations only, no seed"| profile
@@ -65,7 +80,7 @@ flowchart LR
 
 ## Checked on 2026-11-09
 
-After the trainer and owner roles: `supabase db reset` and `supabase db lint` pass. The practice trainer signs in and reads only their own profile, changing their role to admin is refused (`permission denied`), and a signed-out visitor cannot read profiles.
+After the trainer and owner roles: `supabase db reset` and `supabase db lint` pass. `trainer11@example.com` and `khadija@example.com` sign in with `1234567890` and each reads only their own profile (`trainer`, `owner`). Changing their role to admin is refused (403, `permission denied`), a wrong password is refused, and a signed-out visitor cannot read profiles.
 
 ## Checked on 2026-11-05
 

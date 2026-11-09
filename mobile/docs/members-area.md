@@ -12,7 +12,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
 | **System admin** | The same as an owner for now | Planned |
 
-**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the development build's "sign in as" choice, and the rule that nobody enters this area without signing in. The screens below are still the same for every role.
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), and the rule that nobody enters this area without signing in. **Next:** real sign-in against the local database, so the role comes from the account itself (the system admin invites each person and gives the role; nobody chooses it). The screens below are still the same for every role.
 
 ## Home
 
@@ -41,7 +41,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ```mermaid
 flowchart LR
-  signin["Sign in as Trainer or Member (development build only)"] -->|"starts the session"| home["Members' Home"]
+  signin["Sign in (development build only, sample trainer until real sign-in)"] -->|"starts the session"| home["Members' Home"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: your profile"]
