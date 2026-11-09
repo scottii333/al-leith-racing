@@ -35,7 +35,7 @@ Password for all of them: `1234567890` (practice only). `example.com` is reserve
 | `trainer14@example.com` | `trainer` | Xavier Thomas-Demeaulte |
 | `khadija@example.com` | `owner` (shown as "Al Leith Racing Member") | |
 
-The link between each trainer account and its trainer is added with real sign-in (next change). Until then the table above is the plan.
+Each trainer account is linked to its trainer in the database (`profiles.trainer_key`), and the owner and admin have a `full_name`. Signing in with one of these accounts opens that person's view: `trainer11@example.com` opens as Karl Burke, `khadija@example.com` as an owner named Khadija ([decision 0028](./decisions/0028-real-sign-in.md)). The local database must be running (`supabase start`).
 
 ## Roles
 

@@ -11,9 +11,10 @@ import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { getPerson, SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { getPerson } from '@/lib/data/community';
 import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
+import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { HorsesGrid, PostsGrid, type ProfileTab, ProfileTabs } from './profile-content';
 import { buildProfile } from './profile-data';
@@ -34,12 +35,13 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   const insets = useSafeAreaInsets();
   const scheme = useScheme();
   const [tab, setTab] = useState<ProfileTab>('posts');
+  const session = useSession();
   const person = getPerson(personKey);
   // Quick to build: a few dozen wins and horses at most.
   const profile = person ? buildProfile(person, getAllWins(), getMember) : undefined;
   if (!profile)
     return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
-  const own = profile.person.member.key === SAMPLE_SIGNED_IN;
+  const own = session !== undefined && profile.person.member.key === ownTrainerKey(session);
 
   return (
     <View className="flex-1 bg-background">

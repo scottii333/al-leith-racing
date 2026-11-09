@@ -9,7 +9,8 @@ import type { TeamKey } from '@/lib/data/team';
 export type MemberRole = 'trainer' | 'owner' | 'system_admin';
 
 /** Who is signed in. A trainer is linked to their place on the team, so they see only their own things. */
-export type Session = { role: 'trainer'; trainerKey: TeamKey } | { role: 'owner' | 'system_admin' };
+export type Session =
+  { role: 'trainer'; trainerKey: TeamKey } | { role: 'owner' | 'system_admin'; fullName?: string };
 
 /** True when the person sees every trainer (owners, and the system admin for now). */
 export function seesAllTrainers(session: Session): boolean {

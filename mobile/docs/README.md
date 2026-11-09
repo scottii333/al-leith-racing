@@ -52,7 +52,7 @@ Two kinds of diagrams, both kept current by rule:
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/features/search/` | [search-screen.md](./search-screen.md) |
-| The sign-in screen | `/sign-in` | [sign-in.md](./sign-in.md) |
+| The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
 | Members' Races tab: the upcoming UAE race days, a day's races, the season calendar | `src/features/races/`, `src/lib/data/race-days.json` | [races-screen.md](./races-screen.md) |
 | The members' area after sign-in: Home feed, Races, Horses, Account | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
 | Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Community | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
@@ -89,6 +89,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | **Change any wording** | `src/messages/en.json` and `ar.json` together |
 | **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here |
 | **Change the app's name, icon or launch colour** | `app.json` and `assets/images/`. See [config-files.md](./config-files.md). |
+| **Point the app at a different Supabase** | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
 | **Add a package** | `npx expo install <package>`, never plain `npm install`. Read [security.md](./security.md) first. |
 
 ## Commands (from `mobile/`)

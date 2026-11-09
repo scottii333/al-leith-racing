@@ -77,11 +77,32 @@ select
   now(), now(), now()
 from new_users;
 
--- Each profile was created automatically as "user" (no access). Give the practice accounts their role.
-update public.profiles
-set role = 'trainer'
-where id between '00000000-0000-4000-8000-000000000101' and '00000000-0000-4000-8000-000000000114';
+-- Each profile was created automatically as "user" (no access). Give the practice accounts their
+-- role, and link each trainer account to its trainer on the team (A to Z by full name).
+update public.profiles as p
+set role = 'trainer', trainer_key = t.trainer_key
+from (values
+  ('00000000-0000-4000-8000-000000000101'::uuid, 'harmash'),  -- trainer1: Ahmad Bin Harmash
+  ('00000000-0000-4000-8000-000000000102'::uuid, 'mehairbi'),  -- trainer2: Ahmed Al Mehairbi
+  ('00000000-0000-4000-8000-000000000103'::uuid, 'cintra'),  -- trainer3: Antonio Cintra
+  ('00000000-0000-4000-8000-000000000104'::uuid, 'watrigant'),  -- trainer4: Damien de Watrigant
+  ('00000000-0000-4000-8000-000000000105'::uuid, 'watson'),  -- trainer5: Doug Watson
+  ('00000000-0000-4000-8000-000000000106'::uuid, 'monfort'),  -- trainer6: François Monfort
+  ('00000000-0000-4000-8000-000000000107'::uuid, 'bietolini'),  -- trainer7: Gianluca Bietolini
+  ('00000000-0000-4000-8000-000000000108'::uuid, 'hadhrami'),  -- trainer8: Ibrahim Al Hadhrami
+  ('00000000-0000-4000-8000-000000000109'::uuid, 'reynier'),  -- trainer9: Jérôme Reynier
+  ('00000000-0000-4000-8000-000000000110'::uuid, 'olascoaga'),  -- trainer10: Julio Olascoaga
+  ('00000000-0000-4000-8000-000000000111'::uuid, 'burke'),  -- trainer11: Karl Burke
+  ('00000000-0000-4000-8000-000000000112'::uuid, 'alaoui'),  -- trainer12: Tahnon Alaoui
+  ('00000000-0000-4000-8000-000000000113'::uuid, 'fourcy'),  -- trainer13: Thomas Fourcy
+  ('00000000-0000-4000-8000-000000000114'::uuid, 'demeaulte')  -- trainer14: Xavier Thomas-Demeaulte
+) as t (id, trainer_key)
+where p.id = t.id;
 
 update public.profiles
-set role = 'owner'
+set role = 'owner', full_name = 'Khadija'
 where id = '00000000-0000-4000-8000-000000000200';
+
+update public.profiles
+set full_name = 'Practice System Admin'
+where id = '00000000-0000-4000-8000-000000000001';

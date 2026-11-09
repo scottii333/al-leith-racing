@@ -43,7 +43,15 @@
     "close": "Close",
     "welcome": "Welcome back",
     "subtitle": "Sign in to Al Leith Racing",
-    "forgot": "Forgot password?"
+    "forgot": "Forgot password?",
+    "errors": {
+      "email": "Enter your email address, for example name@example.com.",
+      "password": "Enter your password.",
+      "wrongDetails": "The email or password is not right. Check them and try again.",
+      "noAccess": "This account does not have access yet. The stable gives each person access.",
+      "unavailable": "Sign-in is not available in this version of the app yet.",
+      "network": "Could not reach Al Leith Racing. Check your connection and try again."
+    }
   },
   "tabs": {
     "home": "Home",
@@ -488,6 +496,11 @@
       "back": "Back",
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it."
+    },
+    "roles": {
+      "trainer": "Trainer",
+      "owner": "Al Leith Racing Member",
+      "system_admin": "System admin"
     }
   },
   "races": {

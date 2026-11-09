@@ -9,7 +9,7 @@ import { useSession } from '@/lib/session';
 
 /**
  * The signed-in area for members and owners: Home, Races, Horses and Account. See docs/members-area.md.
- * Real sign-in needs our server, so until then only the development build can open it.
+ * Only a signed-in account with a role gets in; the role decides what each tab shows (decision 0027).
  */
 export default function MembersLayout() {
   const { t } = useTranslation();
@@ -18,9 +18,8 @@ export default function MembersLayout() {
   const androidColors = useAndroidTabColors();
   const session = useSession();
 
-  // A released app has no way in yet, and nobody gets in without signing in first, so a link to
-  // this area goes back to the public app.
-  if (!__DEV__ || !session) return <Redirect href="/home" />;
+  // Nobody gets in without signing in first, so a link to this area goes back to the public app.
+  if (!session) return <Redirect href="/home" />;
 
   return (
     <>

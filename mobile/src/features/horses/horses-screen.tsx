@@ -9,8 +9,8 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
-import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { getStableHorses, stableHorsesOf } from '@/lib/data/stable-horses';
+import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { HorseCard } from './horse-card';
 
@@ -24,7 +24,13 @@ export function HorsesScreen() {
   const insets = useSafeAreaInsets();
   const { width, isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
-  const horses = useMemo(() => stableHorsesOf(SAMPLE_SIGNED_IN), []);
+  const session = useSession();
+  const trainer = session ? ownTrainerKey(session) : undefined;
+  // A trainer sees their own horses; an owner or the admin sees every horse (decision 0027).
+  const horses = useMemo(
+    () => (trainer ? stableHorsesOf(trainer) : [...getStableHorses()]),
+    [trainer],
+  );
   const columns = isTablet ? 2 : 1;
   const cardHeight = isTablet ? size.featureCard + size.thumbLarge : Math.round(width * PHONE_CARD);
 

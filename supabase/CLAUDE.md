@@ -13,7 +13,7 @@ Lead roles here: system architect, security engineer, DevOps. Read the root `CLA
 | `seed.sql` | **Fake** development data, loaded only by `supabase db reset` on this computer. |
 | `snippets/` | Saved queries from the local dashboard. Never used by the apps. |
 
-Built so far: `profiles` (one per account, with a role `user`, `owner`, `trainer` or `system_admin`), a practice admin, and a practice trainer and owner. Why: `mobile/docs/decisions/0017-profiles-roles-and-dev-admin.md` and `0027-trainer-and-owner-roles.md`. Local addresses and accounts: `mobile/docs/environments.md`, `mobile/docs/local-accounts.md`.
+Built so far: `profiles` (one per account, with a role `user`, `owner`, `trainer` or `system_admin`, a `full_name` and, for trainers, a `trainer_key`), the sign-in hook that puts these in the sign-in pass (`custom_access_token_hook`, turned on in `config.toml`), a practice admin, 14 practice trainers and a practice owner. Why: `mobile/docs/decisions/0017-profiles-roles-and-dev-admin.md`, `0027-trainer-and-owner-roles.md` and `0028-real-sign-in.md`. Local addresses and accounts: `mobile/docs/environments.md`, `mobile/docs/local-accounts.md`.
 
 ## Rules
 

@@ -1,4 +1,4 @@
-# The members' area (development build only): Sign in with empty boxes opens the members' Home,
+# The members' area: signing in with a practice account (local database running) opens the members' Home,
 # Races shows the upcoming race days, the other tabs work, and Sign out returns to the public app.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -18,6 +18,12 @@ env:
 - tapOn:
     text: 'Open'
     optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
@@ -54,12 +60,33 @@ env:
     visible: 'Team'
     timeout: 15000
 
-# Sign in with nothing typed opens the members' Home as the sample trainer (development build only).
+# Sign in as the practice trainer Karl Burke (trainer11 on the local database, docs/local-accounts.md).
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
     timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'trainer11@example.com'
+# Let the form slide up above the keyboard, then tap the password box (the second "Password").
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
 - tapOn: 'Sign in'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
 - extendedWaitUntil:
     visible: 'Next race'
     timeout: 10000

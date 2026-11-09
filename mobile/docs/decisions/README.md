@@ -31,6 +31,7 @@
 | [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses (posts slide in), heart pop, double-tap like, comments and Home rise in | Accepted |
 | [0026](./0026-videos-in-posts.md) | Videos in posts with `expo-video`: silent, on repeat, only while on screen | Accepted |
 | [0027](./0027-trainer-and-owner-roles.md) | Trainer and owner roles: trainers see their own things, owners see every trainer; development sign-in chooses one | Accepted |
+| [0028](./0028-real-sign-in.md) | Real sign-in: the database puts the role, trainer and name in the sign-in pass; the pass is kept in secure storage | Accepted |
 
 ## Template for a new decision
 

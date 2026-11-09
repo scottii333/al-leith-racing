@@ -1,4 +1,4 @@
-# Sign in (full screen over the latest win's photo): what the user can see and do (English). No sign-in logic yet.
+# Sign in (full screen over the latest win's photo): what the user can see and do (English). Needs the local database running (supabase start) for the real sign-in steps.
 #
 # Run (Maestro must be installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/sign-in.yaml
@@ -21,6 +21,12 @@ env:
     text: 'Open'
     optional: true
 # The first load can take a while while the app bundles, so wait instead of checking at once.
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing'
     timeout: 90000
@@ -48,9 +54,18 @@ env:
 - assertVisible: 'Forgot password?'
 
 # Typing works in both boxes.
-- tapOn: 'Email'
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
 - inputText: 'name@example.com'
-- tapOn: 'Password'
+# Let the form slide up above the keyboard, then tap the password box (the second "Password").
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
 - inputText: 'secret'
 
 # Show / hide the password.
@@ -60,9 +75,98 @@ env:
 - assertVisible: 'Show password'
 
 # Close puts Sign in away and Home is back.
-- hideKeyboard
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
 - tapOn: 'Close'
 - extendedWaitUntil:
     notVisible: 'Welcome back'
     timeout: 5000
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
 - assertVisible: 'Team'
+
+# A quick check on the phone: an empty email is refused before anything is sent.
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Email'
+    timeout: 10000
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn:
+    text: 'Sign in'
+    below:
+      text: 'Forgot password?'
+- assertVisible: 'Enter your email address, for example name@example.com.'
+
+# A wrong password gets one message that does not say which part was wrong.
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'khadija@example.com'
+# Let the form slide up above the keyboard, then tap the password box (the second "Password").
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: 'wrong-password'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn:
+    text: 'Sign in'
+    below:
+      text: 'Forgot password?'
+- extendedWaitUntil:
+    visible: 'The email or password is not right. Check them and try again.'
+    timeout: 10000
+
+# The right password signs Khadija in. Her account's role (owner) decides what she sees.
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Password'
+    index: 1
+- eraseText: 30
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn:
+    text: 'Sign in'
+    below:
+      text: 'Forgot password?'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Khadija'
+    timeout: 5000
+- assertVisible: 'Al Leith Racing Member'
+
+# Sign out returns to the public app.
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
+- tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Sign out of Al Leith Racing?'
+    timeout: 5000
+- tapOn:
+    text: 'Sign out'
+    rightOf:
+      text: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
