@@ -15,9 +15,10 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getMember } from '@/lib/data/team';
 import { getAllWins, getLatestWins } from '@/lib/data/wins';
+import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { PostCard } from './post-card';
-import { buildSamplePosts } from './sample-posts';
+import { buildSamplePosts, postsBy } from './sample-posts';
 
 const POST_COUNT = 6;
 // Only the first posts rise in; later ones are already on screen when scrolled to.
@@ -32,13 +33,24 @@ const LOGO = 32;
 // The feed stops growing on a tablet, so a photo never stretches across a wide screen.
 const FEED_MAX = size.form;
 
-/** Home for signed-in members: the header, the Community, the club's next race, then the feed. */
+/**
+ * The Updates tab. A trainer sees only their own updates, with New update (decision 0027). Owners
+ * and the admin see every trainer's updates, the Community and the next race (until the owner view).
+ */
 export function MembersHome() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
-  const posts = useMemo(() => buildSamplePosts(getAllWins(), getMember, POST_COUNT), []);
+  const session = useSession();
+  const trainer = session ? ownTrainerKey(session) : undefined;
+  const posts = useMemo(() => {
+    const wins = getAllWins();
+    return trainer
+      ? postsBy(buildSamplePosts(wins, getMember, wins.length), trainer)
+      : buildSamplePosts(wins, getMember, POST_COUNT);
+  }, [trainer]);
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
@@ -63,18 +75,28 @@ export function MembersHome() {
         </Animated.View>
       )}
       ItemSeparatorComponent={PostGap}
+      ListEmptyComponent={
+        <View className="self-center" style={{ width: feedWidth, paddingHorizontal: paddingLeft }}>
+          <PhotoNote text={t('members.noUpdates')} />
+        </View>
+      }
       ListHeaderComponent={
         <View className="gap-lg self-center pb-lg" style={{ width: feedWidth }}>
           {/* The parts rise in one after another when Home opens. */}
           <Animated.View entering={rise(0)}>
-            <MembersHeader edge={paddingLeft} />
+            <MembersHeader edge={paddingLeft} canPost={trainer !== undefined} />
           </Animated.View>
-          <Animated.View entering={rise(1)}>
-            <CommunityRow edge={paddingLeft} />
-          </Animated.View>
-          <Animated.View entering={rise(2)} style={{ paddingHorizontal: paddingLeft }}>
-            <NextRaceCard />
-          </Animated.View>
+          {/* A trainer sees only their own things, so not the other trainers or the club's race. */}
+          {trainer ? null : (
+            <>
+              <Animated.View entering={rise(1)}>
+                <CommunityRow edge={paddingLeft} />
+              </Animated.View>
+              <Animated.View entering={rise(2)} style={{ paddingHorizontal: paddingLeft }}>
+                <NextRaceCard />
+              </Animated.View>
+            </>
+          )}
         </View>
       }
       contentInsetAdjustmentBehavior="never"
@@ -87,8 +109,8 @@ function PostGap() {
   return <View style={{ height: spacing.lg }} />;
 }
 
-/** The stable's logo and name, with New post and Notifications. */
-function MembersHeader({ edge }: { edge: number }) {
+/** The stable's logo and name, with New update (trainers only) and Notifications. */
+function MembersHeader({ edge, canPost }: { edge: number; canPost: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
@@ -103,11 +125,13 @@ function MembersHeader({ edge }: { edge: number }) {
       >
         {t('home.title')}
       </Text>
-      <GlassPill
-        label={t('members.newPost')}
-        icon={{ ios: 'plus', android: 'add' }}
-        onPress={() => router.push('/members/new-post')}
-      />
+      {canPost ? (
+        <GlassPill
+          label={t('members.newPost')}
+          icon={{ ios: 'plus', android: 'add' }}
+          onPress={() => router.push('/members/new-post')}
+        />
+      ) : null}
       <GlassPill
         label={t('members.notifications')}
         icon={{ ios: 'bell', android: 'notifications' }}
@@ -123,31 +147,38 @@ function MembersHeader({ edge }: { edge: number }) {
  */
 function NextRaceCard() {
   const { t } = useTranslation();
-  const latest = getLatestWins(1)[0];
-
   return (
     <View className="gap-sm">
       <Text className="text-eyebrow uppercase tracking-widest text-muted">
         {t('members.nextRace')}
       </Text>
-      <View
-        className="justify-end overflow-hidden bg-tint p-md"
-        style={{ minHeight: size.thumbLarge * 1.75, borderRadius: radius.card }}
-      >
-        {latest ? (
-          <Image
-            source={latest.newsPhoto ?? latest.photo}
-            alt={t(`wins.${latest.key}.alt`)}
-            contentFit="cover"
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_AT_BOTTOM }]}
+      <PhotoNote text={t('members.nextRaceEmpty')} />
+    </View>
+  );
+}
+
+/** A short note over the latest win's photo, so an empty place is never a bare line of text. */
+function PhotoNote({ text }: { text: string }) {
+  const { t } = useTranslation();
+  const latest = getLatestWins(1)[0];
+  return (
+    <View
+      className="justify-end overflow-hidden bg-tint p-md"
+      style={{ minHeight: size.thumbLarge * 1.75, borderRadius: radius.card }}
+    >
+      {latest ? (
+        <Image
+          source={latest.newsPhoto ?? latest.photo}
+          alt={t(`wins.${latest.key}.alt`)}
+          contentFit="cover"
+          style={StyleSheet.absoluteFill}
         />
-        <Text className="text-body text-hero-text">{t('members.nextRaceEmpty')}</Text>
-      </View>
+      ) : null}
+      <View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_AT_BOTTOM }]}
+      />
+      <Text className="text-body text-hero-text">{text}</Text>
     </View>
   );
 }

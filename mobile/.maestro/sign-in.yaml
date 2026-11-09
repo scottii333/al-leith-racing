@@ -28,8 +28,26 @@ env:
     commands:
       - tapOn: 'Not Now'
 - extendedWaitUntil:
-    visible: 'Explore Al Leith Racing'
+    visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      - tapOn: 'Settings'
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+      - tapOn: 'Sign out'
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+      - extendedWaitUntil:
+          visible: 'Explore Al Leith Racing|Team'
+          timeout: 10000
 # The launch animation (about 2 seconds) plays first; let it end before tapping.
 - waitForAnimationToEnd:
     timeout: 4000
@@ -39,7 +57,9 @@ env:
       visible: 'Runtime version.*'
     commands:
       - tapOn: 'Close'
-- tapOn: 'Explore Al Leith Racing'
+- tapOn:
+    text: 'Explore Al Leith Racing'
+    optional: true
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000

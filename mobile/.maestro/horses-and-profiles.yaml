@@ -1,5 +1,5 @@
-# Horses, profiles and the Community (development build only, signed in as Karl Burke):
-# the Horses tab and a horse's page, someone else's profile from the Community, and Edit profile.
+# Horses, profiles and the Community (local database): as the trainer Karl Burke, his Horses tab, a
+# horse's page and Edit profile; then as the owner Khadija, the Community and a trainer's profile.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
@@ -94,64 +94,6 @@ env:
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'
 
-# Home: the Community, search, and someone else's profile with Back and More, not Edit profile.
-- tapOn: 'Home'
-- tapOn: 'See all 14'
-- extendedWaitUntil:
-    visible: 'Search the Community'
-    timeout: 5000
-- tapOn: 'Search the Community'
-- inputText: 'Cintra'
-# By id: Home, underneath, has rows with the same label.
-- tapOn:
-    id: 'community-person-cintra'
-- extendedWaitUntil:
-    visible: 'Antonio Cintra'
-    timeout: 5000
-- assertNotVisible: 'Edit profile'
-- assertVisible: 'Back'
-- tapOn: 'More'
-- assertVisible: 'Report'
-- assertVisible: 'Block'
-- tapOn: 'Cancel'
-# The profile's Horses tab sits next to Posts (the tab bar also has "Horses").
-- tapOn:
-    text: 'Horses'
-    rightOf:
-      text: 'Posts'
-- tapOn: 'Open Vercors'
-- extendedWaitUntil:
-    visible: 'Ireland'
-    timeout: 5000
-- assertVisible: 'Antonio Cintra, Julio Olascoaga'
-
-# Back returns to the Community search, also from your own profile opened there.
-- tapOn: 'Back'
-- tapOn: 'Back'
-- extendedWaitUntil:
-    visible: 'Search the Community'
-    timeout: 5000
-# The phone ignores taps while a page slides back, so wait for it to finish.
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn: 'Search the Community'
-- eraseText
-- waitForAnimationToEnd:
-    timeout: 3000
-- tapOn:
-    id: 'community-person-burke'
-- extendedWaitUntil:
-    visible: 'Edit profile'
-    timeout: 5000
-- tapOn: 'Back'
-- extendedWaitUntil:
-    visible: 'Search the Community'
-    timeout: 5000
-# Coming back, the phone reopens the search keyboard over the tab bar: close it first.
-- waitForAnimationToEnd:
-    timeout: 3000
-- hideKeyboard
-
 # Account: your own profile with Edit profile; Edit profile opens and closes.
 - tapOn: 'Account'
 - extendedWaitUntil:
@@ -166,4 +108,85 @@ env:
 - tapOn: 'Cancel'
 - extendedWaitUntil:
     visible: 'Edit profile'
+    timeout: 5000
+
+# Sign out, then sign in as the owner Khadija: owners see the Community; trainers see only their own things.
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
+- tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'Sign out of Al Leith Racing?'
+    timeout: 5000
+- tapOn:
+    text: 'Sign out'
+    rightOf:
+      text: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'khadija@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+- tapOn: 'Forgot password\?'
+- tapOn:
+    text: 'Sign in'
+    below:
+      text: 'Forgot password\?'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# Updates (owner): the Community, search, and a trainer's profile with Back and More, not Edit profile.
+- tapOn: 'Updates'
+- tapOn: 'See all 14'
+- extendedWaitUntil:
+    visible: 'Search the Community'
+    timeout: 5000
+- tapOn: 'Search the Community'
+- inputText: 'Cintra'
+# By id: Updates, underneath, has rows with the same label.
+- tapOn:
+    id: 'community-person-cintra'
+- extendedWaitUntil:
+    visible: 'Antonio Cintra'
+    timeout: 5000
+- assertNotVisible: 'Edit profile'
+- assertVisible: 'Back'
+- tapOn: 'More'
+- assertVisible: 'Report'
+- assertVisible: 'Block'
+- tapOn: 'Cancel'
+# The profile's Horses tab (the tab bar also has "Horses", so by id).
+- tapOn:
+    id: 'profile-tab-horses'
+- tapOn: 'Open Vercors'
+- extendedWaitUntil:
+    visible: 'Ireland'
+    timeout: 5000
+- assertVisible: 'Antonio Cintra, Julio Olascoaga'
+
+# Back returns to the Community search.
+- tapOn: 'Back'
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Search the Community'
     timeout: 5000

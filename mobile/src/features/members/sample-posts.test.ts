@@ -1,7 +1,7 @@
 import { getMember } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
-import { buildSamplePosts, findPost, firstPhoto, photoIndex } from './sample-posts';
+import { buildSamplePosts, findPost, firstPhoto, photoIndex, postsBy } from './sample-posts';
 
 describe('buildSamplePosts', () => {
   const posts = buildSamplePosts(getAllWins(), getMember, 6);
@@ -77,5 +77,19 @@ describe('findPost', () => {
     expect(findPost(posts, 'not-a-post')).toBeUndefined();
     expect(findPost(posts, [first.key])).toBeUndefined();
     expect(findPost(posts, undefined)).toBeUndefined();
+  });
+});
+
+describe('postsBy', () => {
+  const all = buildSamplePosts(getAllWins(), getMember, getAllWins().length);
+
+  it("keeps only one trainer's own posts", () => {
+    const burke = postsBy(all, 'burke');
+    expect(burke.length).toBeGreaterThan(0);
+    expect(burke.every((post) => post.author.key === 'burke')).toBe(true);
+  });
+
+  it('gives nothing for a trainer who has not posted', () => {
+    expect(postsBy(all, 'nobody')).toEqual([]);
   });
 });

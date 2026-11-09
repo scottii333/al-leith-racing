@@ -66,3 +66,8 @@ export function findPost(
   if (typeof key !== 'string') return undefined;
   return posts.find((post) => post.key === key);
 }
+
+/** Only the posts one trainer made, newest first as given. A trainer's Updates shows just these. */
+export function postsBy(posts: readonly FeedPost[], trainerKey: string): FeedPost[] {
+  return posts.filter((post) => post.author.key === trainerKey);
+}
