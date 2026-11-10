@@ -1,4 +1,5 @@
 import type { ImageSource } from 'expo-image';
+import { useSyncExternalStore } from 'react';
 
 import type { TeamKey } from '@/lib/data/team';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
@@ -19,6 +20,8 @@ export type HorseDetails = {
   sire?: string;
   dam?: string;
   colour?: string;
+  /** The year the horse was born, when a trainer gives it. */
+  foaled?: number;
 };
 
 /** One of the stable's horses, with the trainers who have it and its wins on record. */
@@ -32,6 +35,8 @@ export type StableHorse = {
   details: HorseDetails;
   /** Newest first. */
   wins: Win[];
+  /** A photo the trainer chose when adding the horse. Otherwise the newest win's photo is used. */
+  photo?: ImageSource;
 };
 
 /** "Vercors (IRE)" becomes the name "Vercors" and the code "IRE". */
@@ -82,16 +87,42 @@ function addHorse(
   }
 }
 
-const ALL_HORSES = buildStableHorses(TEAM_HORSES, getAllWins());
+const LISTED_HORSES = buildStableHorses(TEAM_HORSES, getAllWins());
+
+// The owner's list, then the horses trainers add (decision 0033). Added horses are kept on this
+// phone while the app is open, until our server stores them.
+let allHorses: readonly StableHorse[] = LISTED_HORSES;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Adds a checked horse that a trainer entered. */
+export function addStableHorse(horse: StableHorse) {
+  allHorses = [...allHorses, horse];
+  listeners.forEach((listener) => listener());
+}
+
+/** For tests only: back to the owner's list. */
+export function resetAddedHorses() {
+  allHorses = LISTED_HORSES;
+}
 
 /** Every horse of the stable. */
 export function getStableHorses(): readonly StableHorse[] {
-  return ALL_HORSES;
+  return allHorses;
 }
 
-/** The horses one trainer has, in the order of the owner's list. */
-export function stableHorsesOf(trainer: TeamKey): StableHorse[] {
-  return ALL_HORSES.filter((horse) => horse.trainers.includes(trainer));
+/** Every horse of the stable, updated on screen when a trainer adds one. */
+export function useStableHorses(): readonly StableHorse[] {
+  return useSyncExternalStore(subscribe, getStableHorses);
+}
+
+/** The horses one trainer has: the owner's list first, then the ones they added. */
+export function stableHorsesOf(trainer: TeamKey, horses = allHorses): StableHorse[] {
+  return horses.filter((horse) => horse.trainers.includes(trainer));
 }
 
 /**
@@ -100,12 +131,12 @@ export function stableHorsesOf(trainer: TeamKey): StableHorse[] {
  */
 export function getHorse(key: string | string[] | undefined): StableHorse | undefined {
   if (typeof key !== 'string') return undefined;
-  return ALL_HORSES.find((horse) => horse.key === key);
+  return allHorses.find((horse) => horse.key === key);
 }
 
-/** The newest win's photo, or nothing: then the screen shows the Al Leith logo. */
+/** The trainer's photo, else the newest win's photo, or nothing: then the screen shows the logo. */
 export function horsePhoto(horse: StableHorse): ImageSource | undefined {
-  return horse.wins[0]?.photo;
+  return horse.photo ?? horse.wins[0]?.photo;
 }
 
 export type HorseRecord = { wins: number; groupWins: number; best?: Win };

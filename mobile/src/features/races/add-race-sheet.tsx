@@ -71,7 +71,7 @@ export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheet
           />
           <ScrollView
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
+            keyboardDismissMode="on-drag"
             contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
             contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
           >

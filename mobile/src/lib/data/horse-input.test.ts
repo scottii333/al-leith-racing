@@ -1,0 +1,60 @@
+import { checkHorse, NAME_MAX } from './horse-input';
+import { getStableHorses } from './stable-horses';
+
+const existing = getStableHorses();
+
+describe('checkHorse', () => {
+  it('makes a horse for the trainer from a clean name', () => {
+    const result = checkHorse(
+      { name: '  New   Star ', bredIn: 'GB', sex: 'colt', foaled: '2023' },
+      'burke',
+      existing,
+      2026,
+    );
+    expect(result).toEqual({
+      ok: true,
+      horse: {
+        key: 'new-star',
+        name: 'New Star',
+        bredIn: 'GB',
+        trainers: ['burke'],
+        details: { sex: 'colt', foaled: 2023 },
+        wins: [],
+        photo: undefined,
+      },
+    });
+  });
+
+  it('needs a name of letters only, within the limit', () => {
+    for (const name of ['', '   ', 'Star<script>', 'x'.repeat(NAME_MAX + 1), '123']) {
+      expect(checkHorse({ name }, 'burke', existing, 2026)).toEqual({
+        ok: false,
+        problems: ['name'],
+      });
+    }
+  });
+
+  it('takes the registered name in Latin letters, with accents and the marks horse names use', () => {
+    expect(checkHorse({ name: "N. Au D'ssus-Éclair" }, 'burke', existing, 2026).ok).toBe(true);
+    expect(checkHorse({ name: 'عز الليث' }, 'burke', existing, 2026)).toEqual({
+      ok: false,
+      problems: ['name'],
+    });
+  });
+
+  it('refuses a horse already in the stable', () => {
+    expect(checkHorse({ name: 'miss yechance' }, 'burke', existing, 2026)).toEqual({
+      ok: false,
+      problems: ['duplicate'],
+    });
+  });
+
+  it('checks the year foaled', () => {
+    for (const foaled of ['2027', '1990', '20x3']) {
+      expect(checkHorse({ name: 'New Star', foaled }, 'burke', existing, 2026)).toEqual({
+        ok: false,
+        problems: ['foaled'],
+      });
+    }
+  });
+});

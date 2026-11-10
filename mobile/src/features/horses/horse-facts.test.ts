@@ -54,6 +54,21 @@ describe('horseFacts', () => {
     ]);
   });
 
+  it("works out a trainer's horse's age from the year foaled, and translates the sex", () => {
+    const added: StableHorse = {
+      key: 'sample-star',
+      name: 'Sample Star',
+      trainers: ['burke'],
+      details: { sex: 'colt', foaled: 2023 },
+      wins: [],
+    };
+    const facts = horseFacts(added, { ...names, sex: (value) => `Sex ${value}`, year: 2026 });
+    expect(facts.slice(0, 2).map((fact) => [fact.key, fact.value])).toEqual([
+      ['age', '3'],
+      ['sex', 'Sex colt'],
+    ]);
+  });
+
   it('joins trainer names with commas', () => {
     expect(trainerNames(['burke'], names.trainer)).toBe('Name of burke');
   });

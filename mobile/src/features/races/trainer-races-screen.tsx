@@ -8,7 +8,7 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { todayIso } from '@/lib/data/race-days';
-import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { stableHorsesOf, useStableHorses } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
 import { upcomingRacesOf, useTrainerRaces } from '@/lib/data/trainer-races';
 
@@ -26,7 +26,9 @@ export function TrainerRacesScreen({ trainer }: { trainer: TeamKey }) {
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
   const all = useTrainerRaces();
   const races = useMemo(() => upcomingRacesOf(all, trainer, todayIso()), [all, trainer]);
-  const horses = useMemo(() => stableHorsesOf(trainer), [trainer]);
+  const everyHorse = useStableHorses();
+  // Includes horses the trainer added, so a new horse can be entered in a race straight away.
+  const horses = useMemo(() => stableHorsesOf(trainer, everyHorse), [everyHorse, trainer]);
   const [adding, setAdding] = useState(false);
 
   return (

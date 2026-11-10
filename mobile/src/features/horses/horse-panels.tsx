@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { isHorseSex } from '@/lib/data/horse-input';
 import { horseRecord, type StableHorse } from '@/lib/data/stable-horses';
 import type { Win } from '@/lib/data/wins';
 
@@ -17,6 +18,8 @@ export function HorseOverview({ horse }: { horse: StableHorse }) {
   const facts = horseFacts(horse, {
     trainer: (key) => t(`team.members.${key}.name`),
     bredIn: (code) => t(`horses.countries.${code}`),
+    sex: (value) => (isHorseSex(value) ? t(`horses.sexes.${value}`) : value),
+    year: new Date().getFullYear(),
   });
 
   return (

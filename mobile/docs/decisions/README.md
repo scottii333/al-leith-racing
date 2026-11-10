@@ -36,6 +36,7 @@
 | [0030](./0030-tap-to-play-videos.md) | Update videos play only when tapped, with sound; full screen with the phone's player, which may turn sideways | Accepted |
 | [0031](./0031-page-dots.md) | Page lines that follow the finger on Latest results and post photos (width change allowed as an exception) | Accepted |
 | [0032](./0032-trainers-add-their-races.md) | Trainers add their own races (own horse sheet, the phone's date picker from `@expo/ui`); kept on the phone until our server | Accepted |
+| [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; photo, country, year foaled, sex optional); kept on the phone until our server | Accepted |
 
 ## Template for a new decision
 

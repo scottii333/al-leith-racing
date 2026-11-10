@@ -7,18 +7,26 @@ export type HorseFactKey =
 /** One line of the Overview. No value means the admin has not entered it yet. */
 export type HorseFact = { key: HorseFactKey; value?: string };
 
-/** The words for names the screen translates: a trainer's name and a country. */
-export type FactNames = { trainer: (key: TeamKey) => string; bredIn: (code: BredIn) => string };
+/** The words the screen translates (a trainer's name, a country, a sex), and this year for the age. */
+export type FactNames = {
+  trainer: (key: TeamKey) => string;
+  bredIn: (code: BredIn) => string;
+  /** "colt" becomes "Colt" (or the Arabic word); other words show as they are. */
+  sex?: (value: string) => string;
+  /** For the age of a horse whose trainer gave the year foaled. */
+  year?: number;
+};
 
 /**
  * The Overview lines. Age, sex, breed, sire and dam always show, so a missing one reads
  * "Not added yet"; colour shows only once it is entered. Bred in and trainer come from the owner's list.
  */
 export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
-  const { age, sex, breed, sire, dam, colour } = horse.details;
+  const { sex, breed, sire, dam, colour } = horse.details;
+  const age = ageOf(horse, names.year);
   const facts: HorseFact[] = [
     { key: 'age', value: age === undefined ? undefined : String(age) },
-    { key: 'sex', value: sex },
+    { key: 'sex', value: sex && names.sex ? names.sex(sex) : sex },
     { key: 'breed', value: breed },
     { key: 'sire', value: sire },
     { key: 'dam', value: dam },
@@ -27,6 +35,13 @@ export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   if (horse.bredIn) facts.push({ key: 'bredIn', value: names.bredIn(horse.bredIn) });
   facts.push({ key: 'trainer', value: trainerNames(horse.trainers, names.trainer) });
   return facts;
+}
+
+/** The age the admin entered, or (in racing's way) this year minus the year foaled. */
+function ageOf(horse: StableHorse, year: number | undefined): number | undefined {
+  const { age, foaled } = horse.details;
+  if (age !== undefined) return age;
+  return foaled !== undefined && year !== undefined ? year - foaled : undefined;
 }
 
 /** "Antonio Cintra, Julio Olascoaga". */
