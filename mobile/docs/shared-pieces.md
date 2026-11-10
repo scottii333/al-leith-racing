@@ -48,6 +48,10 @@ The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy wh
 
 A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).
 
+## Page dots — `src/components/ui/page-dots.tsx`
+
+The lines under a sideways list (Home's Latest results, a post's photos). The open page's dot is a long line that stretches to the next dot while the finger moves. Give it the `count`, the `progress` from `usePageProgress`, and the sizes (`dot`, `long`, `gap`). Hidden from screen readers: the list around it says "1 of 3" instead ([decision 0031](./decisions/0031-page-dots.md)).
+
 ## Logo — `src/components/ui/logo.tsx`
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).
@@ -55,6 +59,7 @@ The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `
 ## Helpers — `src/hooks/`
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
+- **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.
 
 ## Adding a new piece

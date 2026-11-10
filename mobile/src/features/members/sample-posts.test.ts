@@ -2,7 +2,7 @@ import { SAMPLE_VIDEOS } from '@/lib/data/sample-videos';
 import { getMember, getTeam } from '@/lib/data/team';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
 
-import { buildSampleUpdates, findPost, firstPhoto, photoIndex, postsBy } from './sample-posts';
+import { buildSampleUpdates, findPost, firstPhoto, postsBy } from './sample-posts';
 
 const build = (perTrainer = 2) =>
   buildSampleUpdates({
@@ -82,20 +82,6 @@ describe('firstPhoto', () => {
   it('gives nothing when the update only has videos', () => {
     if (!post) throw new Error('no sample post');
     expect(firstPhoto(post)).toBeUndefined();
-  });
-});
-
-describe('photoIndex', () => {
-  it('rounds to the nearest photo and stays inside the list', () => {
-    expect(photoIndex(0, 390, 2)).toBe(0);
-    expect(photoIndex(250, 390, 2)).toBe(1);
-    expect(photoIndex(5000, 390, 2)).toBe(1);
-    expect(photoIndex(-40, 390, 2)).toBe(0);
-  });
-
-  it('is safe before the width is known', () => {
-    expect(photoIndex(100, 0, 3)).toBe(0);
-    expect(photoIndex(100, 390, 0)).toBe(0);
   });
 });
 

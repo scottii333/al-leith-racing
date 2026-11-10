@@ -34,6 +34,7 @@
 | [0028](./0028-real-sign-in.md) | Real sign-in: the database puts the role, trainer and name in the sign-in pass; the pass is kept in secure storage | Accepted |
 | [0029](./0029-sample-video-updates.md) | Sample video updates: every trainer, free-licence Mixkit clips only, clearly marked | Accepted |
 | [0030](./0030-tap-to-play-videos.md) | Update videos play only when tapped, with sound; full screen with the phone's player, which may turn sideways | Accepted |
+| [0031](./0031-page-dots.md) | Page lines that follow the finger on Latest results and post photos (width change allowed as an exception) | Accepted |
 
 ## Template for a new decision
 
