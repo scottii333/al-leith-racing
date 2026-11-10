@@ -3,8 +3,6 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { arrowForward } from '@/components/ui/arrow-icons';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { FADE_OVER_PHOTO } from '@/features/home/photo-fade';
@@ -12,6 +10,7 @@ import { HeroWords } from '@/features/home/hero-words';
 import { heroSlides } from '@/features/home/hero-slides';
 import { HeroPhoto } from '@/features/home/hero-photo';
 import { useSlideShow } from '@/features/home/slide-show';
+import { SlideToStart } from '@/features/home/slide-to-start';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTranslation } from '@/i18n';
@@ -83,14 +82,7 @@ export function WelcomeScreen() {
           </View>
 
           {/* Replace, not push, so Back from the app does not return to this screen. */}
-          <GlassPill
-            large
-            onPhoto
-            label={t('welcome.explore')}
-            title={t('welcome.explore')}
-            icon={arrowForward()}
-            onPress={() => router.replace('/home')}
-          />
+          <SlideToStart title={t('welcome.explore')} onComplete={() => router.replace('/home')} />
         </View>
       </View>
     </View>
