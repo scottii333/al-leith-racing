@@ -13,6 +13,7 @@ flowchart LR
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
+  n_home --> n_notifications
   n_home --> n_sign_in
   n_search["/search"]
   n_team["/team"]
@@ -66,6 +67,7 @@ flowchart LR
   n_members_settings --> n_members_edit_profile
   n_members_settings --> n_members_language
   n_members_races["/members/races"]
+  n_notifications["/notifications"]
   n_sign_in["/sign-in"]
   n_sign_in --> n_members_home
   n_trainer__key_["/trainer/[key]"]
@@ -76,7 +78,7 @@ flowchart LR
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | `/sign-in` |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/sign-in` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
@@ -97,6 +99,7 @@ flowchart LR
 | `/members/post/[key]` | `src/app/members/(home,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]` |
 | `/members/settings` | `src/app/members/(home,horses,account)/settings.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language` |
 | `/members/races` | `src/app/members/races.tsx` | — |
+| `/notifications` | `src/app/notifications.tsx` | — |
 | `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
 | `/win/[key]` | `src/app/win/[key].tsx` | `/home` |

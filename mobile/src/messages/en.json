@@ -716,6 +716,7 @@
     "raceDay": "added a race day: {venue}, {date}.",
     "horseAdded": "added {horse} to your horses.",
     "newPost": "posted an update about {horse}.",
+    "newWin": "won the {race} at {venue} with {horse}.",
     "empty": "Nothing new yet.",
     "unread": "Unread"
   },

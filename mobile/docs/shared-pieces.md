@@ -52,6 +52,10 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 The lines under a sideways list (Home's Latest results, a post's photos). The open page's dot is a long line that stretches to the next dot while the finger moves. Give it the `count`, the `progress` from `usePageProgress`, and the sizes (`dot`, `long`, `gap`). Hidden from screen readers: the list around it says "1 of 3" instead ([decision 0031](./decisions/0031-page-dots.md)).
 
+## Country flag — `src/components/ui/country-flag.tsx`
+
+A country's flag, using the phone's own flag emoji (Libya, UAE, UK, France, Morocco), so no images are needed. Hidden from screen readers, because the country's name sits next to it. Used in Home's Our story.
+
 ## Logo — `src/components/ui/logo.tsx`
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).

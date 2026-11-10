@@ -18,6 +18,7 @@
   - the newest posts by other people;
   - the horses the admin gave you.
 - **New** and **Earlier**. The newest three start unread (a red dot and a tinted row); opening one marks it read.
+- **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
 
 ## New update (the + on Updates, trainers only)
