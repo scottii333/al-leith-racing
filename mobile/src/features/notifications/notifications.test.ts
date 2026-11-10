@@ -1,8 +1,9 @@
 import { getAllPosts } from '@/features/post/all-posts';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices } from './notifications';
+import { buildNotices, buildVisitorNotices } from './notifications';
 
 const sources = {
   raceDays: getUpcomingRaceDays('2026-11-01'),
@@ -24,6 +25,25 @@ describe('buildNotices', () => {
     const posts = notices.flatMap((notice) => (notice.kind === 'newPost' ? [notice.post] : []));
     expect(posts.length).toBeGreaterThan(0);
     expect(posts.every((post) => post.author.key !== 'burke')).toBe(true);
+  });
+
+  it('gives every notice its own key', () => {
+    const keys = notices.map((notice) => notice.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('buildVisitorNotices', () => {
+  const wins = getLatestWins(5);
+  const notices = buildVisitorNotices(wins);
+
+  it('shows only wins, so members-only posts and horses never reach visitors', () => {
+    expect(notices).toHaveLength(5);
+    expect(notices.every((notice) => notice.kind === 'newWin')).toBe(true);
+  });
+
+  it('keeps the newest win first', () => {
+    expect(notices[0]).toMatchObject({ kind: 'newWin', win: wins[0] });
   });
 
   it('gives every notice its own key', () => {

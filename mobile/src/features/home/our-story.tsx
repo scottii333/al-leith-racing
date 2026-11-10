@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
 
+import { CountryFlag } from '@/components/ui/country-flag';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -8,7 +9,7 @@ import { useTranslation } from '@/i18n';
 
 const COUNTRIES = ['libya', 'uae', 'uk', 'france'] as const;
 
-/** One photo, one sentence and the four countries. Read only: there is no About page yet. */
+/** One photo, one sentence and the four countries, each with its flag. Read only: there is no About page yet. */
 export function OurStory() {
   const { t } = useTranslation();
   const { isTablet } = useScreenSize();
@@ -34,7 +35,11 @@ export function OurStory() {
           </Text>
           <View className="flex-row flex-wrap gap-sm pt-xs">
             {COUNTRIES.map((country) => (
-              <View key={country} className="rounded-full bg-tint px-compact py-xs">
+              <View
+                key={country}
+                className="flex-row items-center gap-xs rounded-full bg-tint px-compact py-xs"
+              >
+                <CountryFlag country={country} />
                 <Text className="text-caption text-foreground">{t(`countries.${country}`)}</Text>
               </View>
             ))}

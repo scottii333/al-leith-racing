@@ -716,6 +716,7 @@
     "raceDay": "أضافت يوم سباق: {venue}، {date}.",
     "horseAdded": "أضافت {horse} إلى خيولك.",
     "newPost": "نشر تحديثًا عن {horse}.",
+    "newWin": "فازت بسباق {race} في {venue} مع {horse}.",
     "empty": "لا جديد بعد.",
     "unread": "غير مقروء"
   },

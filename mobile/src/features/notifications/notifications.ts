@@ -2,12 +2,14 @@ import type { FeedPost } from '@/features/members/sample-posts';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
+import type { Win } from '@/lib/data/wins';
 
 /** One line in Notifications. Each kind opens its own page. */
 export type Notice =
   | { key: string; kind: 'raceDay'; day: RaceDay }
   | { key: string; kind: 'horseAdded'; horse: StableHorse }
-  | { key: string; kind: 'newPost'; post: FeedPost };
+  | { key: string; kind: 'newPost'; post: FeedPost }
+  | { key: string; kind: 'newWin'; win: Win };
 
 type NoticeSources = {
   raceDays: readonly RaceDay[];
@@ -37,4 +39,12 @@ export function buildNotices({ raceDays, myHorses, posts, me }: NoticeSources): 
     horse,
   }));
   return [...races, ...others, ...horses];
+}
+
+/**
+ * Notifications for visitors who are not signed in: only the stable's wins, which are public.
+ * Members' posts and horses never appear here. Pass the wins newest first.
+ */
+export function buildVisitorNotices(wins: readonly Win[]): Notice[] {
+  return wins.map((win): Notice => ({ key: `win-${win.key}`, kind: 'newWin', win }));
 }

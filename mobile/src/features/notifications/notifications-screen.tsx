@@ -17,29 +17,42 @@ import { useTranslation } from '@/i18n';
 import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
 import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
+import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices, type Notice } from './notifications';
+import { buildNotices, buildVisitorNotices, type Notice } from './notifications';
 
 const AVATAR = size.avatar;
 // The newest few start as unread, until our server keeps track of what each member has seen.
 const UNREAD_AT_START = 3;
+/** How many of the newest wins a visitor sees. */
+const VISITOR_WINS = 5;
 
-/** The bell on Home: what is new for this member, newest first. Tapping one opens it. */
-export function NotificationsScreen() {
+/** Members see the club's news for them; visitors see only public wins. */
+function useNotices(visitor: boolean): Notice[] {
+  return useMemo(
+    () =>
+      visitor
+        ? buildVisitorNotices(getLatestWins(VISITOR_WINS))
+        : buildNotices({
+            raceDays: getUpcomingRaceDays(todayIso()),
+            myHorses: stableHorsesOf(SAMPLE_SIGNED_IN),
+            posts: getAllPosts(),
+            me: SAMPLE_SIGNED_IN,
+          }),
+    [visitor],
+  );
+}
+
+/**
+ * The bell on Home: what is new, newest first. Tapping one opens it. `visitor` is for people
+ * who are not signed in: they see only public wins.
+ */
+export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  const notices = useMemo(
-    () =>
-      buildNotices({
-        raceDays: getUpcomingRaceDays(todayIso()),
-        myHorses: stableHorsesOf(SAMPLE_SIGNED_IN),
-        posts: getAllPosts(),
-        me: SAMPLE_SIGNED_IN,
-      }),
-    [],
-  );
+  const notices = useNotices(visitor);
   const [read, setRead] = useState<ReadonlySet<string>>(
     () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
   );
@@ -69,7 +82,7 @@ export function NotificationsScreen() {
         <PageHeader
           title={t('notifications.title')}
           backLabel={t('notifications.back')}
-          fallback="/members/home"
+          fallback={visitor ? '/home' : '/members/home'}
         />
       }
       ListEmptyComponent={
@@ -169,6 +182,16 @@ function useNoticeText(notice: Notice): { who: string; text: string; href: Href 
         who: t(`team.members.${notice.post.author.key}.name`),
         text: t('notifications.newPost', { horse: notice.post.horse }),
         href: `/members/post/${notice.post.key}`,
+      };
+    case 'newWin':
+      return {
+        who: club,
+        text: t('notifications.newWin', {
+          race: t(`wins.${notice.win.key}.race`),
+          venue: t(`wins.${notice.win.key}.venue`),
+          horse: notice.win.horse,
+        }),
+        href: `/win/${notice.win.key}`,
       };
   }
 }
