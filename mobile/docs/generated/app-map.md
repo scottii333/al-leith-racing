@@ -21,11 +21,10 @@ flowchart LR
   n_["/"]
   n_ --> n_home
   n_members_account["/members/account"]
-  n_members_account --> n_members_edit_profile
   n_members_account --> n_members_home
-  n_members_account --> n_members_horse__key_
-  n_members_account --> n_members_post__key_
+  n_members_account --> n_members_horses
   n_members_account --> n_members_settings
+  n_members_account --> n_members_races
   n_members_change_password["/members/change-password"]
   n_members_comments__key_["/members/comments/[key]"]
   n_members_community["/members/community"]
@@ -82,7 +81,7 @@ flowchart LR
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
-| `/members/account` | `src/app/members/(home,horses,account)/account.tsx` | `/members/edit-profile`, `/members/home`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
+| `/members/account` | `src/app/members/(home,horses,account)/account.tsx` | `/members/home`, `/members/horses`, `/members/settings`, `/members/races` |
 | `/members/change-password` | `src/app/members/(home,horses,account)/change-password.tsx` | — |
 | `/members/comments/[key]` | `src/app/members/(home,horses,account)/comments/[key].tsx` | — |
 | `/members/community` | `src/app/members/(home,horses,account)/community.tsx` | `/members/home`, `/members/member/[key]` |

@@ -8,7 +8,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 | Role | Sees | Status |
 |---|---|---|
-| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races and Horses built; Account and "Seen by" next |
+| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses and Account built; "Seen by" next |
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
 | **System admin** | The same as an owner for now | Planned |
 

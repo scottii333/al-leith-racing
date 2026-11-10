@@ -1,36 +1,38 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
-import { useTheme } from '@/hooks/use-theme';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
-import { getPerson, SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { getPerson } from '@/lib/data/community';
 import { getAllWins } from '@/lib/data/wins';
 import { type PickedPhoto, pickPhoto } from '@/lib/pick-photo';
+import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { buildProfile } from './profile-data';
+import { useSignedInName } from './use-signed-in-name';
 
-/** A bio stays short, as on Instagram (150 letters). The server checks the same limit. */
-export const BIO_MAX = 150;
 const AVATAR = size.thumbLarge;
 
 /**
- * Edit profile: a member may change their own profile photo, cover photo and bio. Their name and
- * horses are set by Al Leith Racing. Saving needs our server, so for now Save says so.
+ * Edit profile, for whoever is signed in: their profile photo and cover photo. Their name is set
+ * by Al Leith Racing, and there is no bio (decision 0027). Saving needs our server, so Save says so.
  */
 export function EditProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const person = getPerson(SAMPLE_SIGNED_IN);
-  const key = person?.member.key ?? SAMPLE_SIGNED_IN;
-  const [bio, setBio] = useState(() => t(`team.members.${key}.bio`).slice(0, BIO_MAX));
+  const session = useSession();
+  const trainer = session ? ownTrainerKey(session) : undefined;
+  // A trainer is on the team; an owner or the admin has only the name the admin gave them.
+  const person = trainer ? getPerson(trainer) : undefined;
+  const key = person?.member.key ?? '';
+  const name = useSignedInName();
   const [photo, setPhoto] = useState<PickedPhoto>();
   const [cover, setCover] = useState<PickedPhoto>();
   const save = () =>
@@ -67,8 +69,7 @@ export function EditProfileScreen() {
           <PickButton label={t('profile.edit.changePhoto')} aspect={[1, 1]} onPicked={setPhoto} />
         </View>
         <View className="gap-lg self-center px-md tablet:max-w-form" style={{ width: '100%' }}>
-          <NameLine personKey={key} />
-          <BioField value={bio} onChange={setBio} />
+          <NameLine name={name} />
         </View>
       </ScrollView>
     </View>
@@ -128,38 +129,13 @@ function PickButton({ label, aspect, onPicked, onPhoto = false }: PickButtonProp
 }
 
 /** The name, which only Al Leith Racing can change, with a note that says so. */
-function NameLine({ personKey }: { personKey: string }) {
-  const { t, tIfPresent } = useTranslation();
+function NameLine({ name }: { name: string }) {
+  const { t } = useTranslation();
   return (
     <View className="gap-xs">
       <Text className="text-label text-muted">{t('profile.edit.name')}</Text>
-      <Text className="text-body text-foreground">
-        {tIfPresent(`team.members.${personKey}.name`)}
-      </Text>
+      <Text className="text-body text-foreground">{name}</Text>
       <Text className="text-caption text-muted">{t('profile.edit.nameLocked')}</Text>
-    </View>
-  );
-}
-
-function BioField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  return (
-    <View className="gap-xs">
-      <Text className="text-label text-foreground">{t('profile.edit.bio')}</Text>
-      <TextInput
-        accessibilityLabel={t('profile.edit.bio')}
-        value={value}
-        onChangeText={onChange}
-        maxLength={BIO_MAX}
-        multiline
-        placeholderTextColor={theme.muted}
-        className="min-h-control rounded-card border border-border px-md py-compact text-body text-foreground"
-        style={{ minHeight: size.thumbLarge, textAlignVertical: 'top' }}
-      />
-      <Text className="self-end text-caption text-muted">
-        {t('profile.edit.bioCount', { used: String(value.length), max: String(BIO_MAX) })}
-      </Text>
     </View>
   );
 }

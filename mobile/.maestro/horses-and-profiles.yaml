@@ -78,7 +78,7 @@ env:
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-- assertVisible: '4 horses · Added by Al Leith Racing'
+- assertVisible: '4 horses · Add more with \+'
 - tapOn: 'Open Miss Yechance'
 - extendedWaitUntil:
     visible: 'Overview'
@@ -94,21 +94,24 @@ env:
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'
 
-# Account: your own profile with Edit profile; Edit profile opens and closes.
+# Account: photo, name and "Trainer"; Edit profile is in Settings, opens and closes.
 - tapOn: 'Account'
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    visible: 'Trainer'
     timeout: 5000
+- tapOn: 'Settings'
 - tapOn: 'Edit profile'
 - extendedWaitUntil:
     visible: 'Change cover photo'
     timeout: 5000
 - assertVisible: 'Change profile photo'
 - assertVisible: 'Your name and your horses are set by Al Leith Racing.'
+- assertNotVisible: 'Bio'
 - tapOn: 'Cancel'
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    visible: 'Change password'
     timeout: 5000
+- tapOn: 'Account'
 
 # Sign out, then sign in as the owner Khadija: owners see the Community; trainers see only their own things.
 - tapOn: 'Settings'
