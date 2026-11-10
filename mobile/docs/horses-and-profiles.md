@@ -6,7 +6,8 @@
 
 | Thing | Who sets it | Can a member change it? |
 |---|---|---|
-| Which horses a member has, and each horse's details | The system admin | No. The Horses tab says so with a lock line: "4 horses · Added by Al Leith Racing". |
+| A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with + ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, the Horses tab says so with a lock line: "(number of horses) · Added by Al Leith Racing". |
+| Each horse's details (sire, dam, breed…) | The system admin (with our server) | No. A trainer gives country, year foaled and sex when adding a horse. |
 | Name | The system admin | No. Edit profile says so. |
 | Profile photo, cover photo, bio | The member | Yes, in Edit profile. |
 
@@ -14,7 +15,8 @@
 
 - Big photo cards, one per row on a phone, two on a tablet. Tapping one opens the horse: on iPhone the card grows into the page, on Android the page slides in ([decision 0025](./decisions/0025-in-app-motion.md)). Each card has the horse's name on a glass bar, with the trainer and the number of wins.
 - **No photo yet:** the card shows the Al Leith logo on a cream circle. (The logo has black parts, so it always sits on cream, also in dark mode.)
-- The photo is the horse's newest win photo, from the wins list. Later, the admin uploads photos.
+- The photo is the one the trainer chose when adding the horse, otherwise the horse's newest win photo, from the wins list.
+- **A trainer** sees "4 horses · Add more with +", a **+** at the top and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. The horse then shows in Horses, on its own page (with its age worked out from the year foaled) and in Add a race. Until our server is ready, added horses are kept on this phone while the app is open. Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
 
 ## A horse's page
 
@@ -92,6 +94,8 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 
 - **Checked (2026-11-07):** `npm run check` (all tests pass, 23 new). iPhone 18 Pro simulator, English, light and dark: Horses tab, a horse with a photo and one without, Overview and Record, the Community row and page with search, Antonio Cintra's profile with Back and More (Report, Block), Karl Burke's Account, Edit profile. Maestro `.maestro/horses-and-profiles.yaml` and `.maestro/members-home.yaml` pass.
 - **Not checked yet:** Arabic, larger text, Android, tablets, and choosing a real photo in the picker (the simulator has only Apple's sample photos).
+
+- **Checked (2026-11-10), a trainer adding horses:** `npm run check`. iPhone 18 Pro simulator as Karl Burke: "4 horses · Add more with +", Add with no name, a name already in the stable, a new horse with Great Britain and Colt, its page (Trainer Karl Burke, Colt, Great Britain, logo without a photo), and the horse offered in Add a race. Maestro `.maestro/trainer-horses.yaml` (new) and `trainer-races.yaml` pass. **Not checked yet:** choosing a photo (the simulator has no library photos set up for tests), Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 

@@ -1,0 +1,58 @@
+import { useState } from 'react';
+
+import { checkHorse, type HorseInput, type HorseProblem } from '@/lib/data/horse-input';
+import { addStableHorse, getStableHorses } from '@/lib/data/stable-horses';
+import type { TeamKey } from '@/lib/data/team';
+import { pickPhoto } from '@/lib/pick-photo';
+
+const EMPTY: HorseInput = { name: '', foaled: '' };
+
+/** Which problems belong to which box. */
+const PROBLEMS_OF: Partial<Record<keyof HorseInput, readonly HorseProblem[]>> = {
+  name: ['name', 'duplicate'],
+  foaled: ['foaled'],
+};
+
+/** Add a horse's boxes, its problems, the photo, and Add (which checks, saves and starts again). */
+export function useHorseForm(trainer: TeamKey, onDone: () => void) {
+  const [form, setForm] = useState<HorseInput>(EMPTY);
+  const [problems, setProblems] = useState<readonly HorseProblem[]>([]);
+  const [photoProblem, setPhotoProblem] = useState<'tooLarge' | 'wrongType'>();
+
+  // Changing a box clears its own problem, so the red goes away as soon as it is fixed.
+  const set = <K extends keyof HorseInput>(key: K, value: HorseInput[K]) => {
+    setForm((before) => ({ ...before, [key]: value }));
+    const own: readonly HorseProblem[] = PROBLEMS_OF[key] ?? [];
+    setProblems((before) => before.filter((problem) => !own.includes(problem)));
+  };
+
+  const choosePhoto = async () => {
+    const picked = await pickPhoto([4, 3]);
+    if (!picked) return;
+    if (!picked.ok) {
+      setPhotoProblem(picked.problem);
+      return;
+    }
+    setPhotoProblem(undefined);
+    set('photo', { uri: picked.photo.uri });
+  };
+
+  const cancel = () => {
+    setForm(EMPTY);
+    setProblems([]);
+    setPhotoProblem(undefined);
+    onDone();
+  };
+
+  const save = () => {
+    const result = checkHorse(form, trainer, getStableHorses(), new Date().getFullYear());
+    if (!result.ok) {
+      setProblems(result.problems);
+      return;
+    }
+    addStableHorse(result.horse);
+    cancel();
+  };
+
+  return { form, set, problems, photoProblem, choosePhoto, save, cancel };
+}

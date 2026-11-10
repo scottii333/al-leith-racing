@@ -627,6 +627,13 @@
       "GB": "Great Britain",
       "IRE": "Ireland",
       "USA": "United States"
+    },
+    "sexes": {
+      "colt": "Colt",
+      "filly": "Filly",
+      "gelding": "Gelding",
+      "mare": "Mare",
+      "horse": "Horse"
     }
   },
   "profile": {
@@ -842,5 +849,26 @@
     "use": "Use {horse}",
     "none": "No horse has that name.",
     "back": "Back"
+  },
+  "addHorse": {
+    "title": "Add a horse",
+    "cancel": "Cancel",
+    "save": "Add",
+    "intro": "{count} · Add more with +",
+    "name": "Name",
+    "bredIn": "Country bred",
+    "foaled": "Year foaled",
+    "sex": "Sex",
+    "optional": "(optional)",
+    "addPhoto": "Photo",
+    "changePhoto": "Change the photo",
+    "onThisPhone": "Until our server is ready, horses you add are kept on this phone while the app is open.",
+    "errors": {
+      "name": "Write the horse's registered name in English letters (up to 30).",
+      "duplicate": "This horse is already in the stable.",
+      "foaled": "Write the year it was born, for example 2023.",
+      "tooLarge": "This photo is larger than 10 MB. Choose a smaller one.",
+      "wrongType": "Choose a JPEG, PNG or HEIC photo."
+    }
   }
 }

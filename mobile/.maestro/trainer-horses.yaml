@@ -1,0 +1,122 @@
+# A trainer's Horses (development build only, signed in as Karl Burke, local database running):
+# their own horses, Add a horse with nothing filled in, a name already in the stable, then a new horse
+# with country and sex, and its page.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/trainer-horses.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), unless it is already open.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 15000
+      - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Welcome back'
+          timeout: 10000
+      # The label and the box share the name; the second one is the box.
+      - tapOn:
+          text: 'Email'
+          index: 1
+      - eraseText: 40
+      - inputText: 'trainer11@example.com'
+      # Let the form slide up above the keyboard, then tap the password box (the second "Password").
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: 'Password'
+          index: 1
+      - inputText: '1234567890'
+      # Tapping plain words closes the keyboard.
+      - tapOn: 'Forgot password\?'
+      - tapOn: 'Sign in'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+- tapOn: 'Horses'
+- extendedWaitUntil:
+    visible: '4 horses · Add more with \+'
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: 'horses-add'
+    direction: DOWN
+- tapOn:
+    id: 'horses-add'
+- extendedWaitUntil:
+    visible: 'Country bred \(optional\)'
+    timeout: 5000
+# Add with nothing filled in: the name says what is missing.
+- tapOn:
+    id: 'add-horse-save'
+- assertVisible: '.*registered name in English letters.*'
+- tapOn:
+    text: 'Name'
+    index: 1
+- inputText: 'Miss Yechance'
+- tapOn:
+    id: 'add-horse-save'
+- assertVisible: 'This horse is already in the stable.'
+- eraseText: 20
+- inputText: 'Sample Star'
+# A drag on the form closes the keyboard.
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn: 'Great Britain'
+- tapOn: 'Colt'
+- tapOn:
+    id: 'add-horse-save'
+- scrollUntilVisible:
+    element: '.*5 horses.*'
+    direction: UP
+- scrollUntilVisible:
+    element: '.*Sample Star.*'
+    direction: DOWN
+- tapOn: '.*Sample Star.*'
+- extendedWaitUntil:
+    visible: 'Overview'
+    timeout: 5000
+- assertVisible: 'Colt'
+- assertVisible: 'Great Britain'
