@@ -1,0 +1,193 @@
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { DateField } from '@/components/ui/date-field';
+import { SheetHeader } from '@/components/ui/sheet-header';
+import { TextField } from '@/components/ui/text-field';
+import { spacing } from '@/constants/theme';
+import { HorsePicker } from '@/features/horses/horse-picker';
+import { useTranslation } from '@/i18n';
+import type { StableHorse } from '@/lib/data/stable-horses';
+import type { TeamKey } from '@/lib/data/team';
+import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
+
+import { type RaceForm, useRaceForm } from './use-race-form';
+
+type AddRaceSheetProps = {
+  visible: boolean;
+  trainer: TeamKey;
+  horses: readonly StableHorse[];
+  onClose: () => void;
+};
+
+/**
+ * Add a race: one of your own horses, the race name, racecourse and date (required), and the
+ * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
+ */
+export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheetProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { form, set, problems, save, cancel } = useRaceForm(trainer, horses, onClose);
+  const [picking, setPicking] = useState(false);
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={cancel}
+    >
+      {picking ? (
+        <HorsePicker
+          horses={horses}
+          value={form.horseKey}
+          onPick={(key) => {
+            set('horseKey', key);
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      ) : (
+        <KeyboardAvoidingView
+          className="flex-1 bg-background"
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <SheetHeader
+            title={t('trainerRaces.form.title')}
+            cancel={t('trainerRaces.form.cancel')}
+            onCancel={cancel}
+            action={t('trainerRaces.form.save')}
+            onAction={save}
+            actionTestID="add-race-save"
+          />
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
+            contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+          >
+            <HorseField
+              name={horses.find((horse) => horse.key === form.horseKey)?.name}
+              error={problems.includes('horse') ? t('trainerRaces.errors.horse') : undefined}
+              onPress={() => setPicking(true)}
+            />
+            <RaceFields form={form} set={set} problems={problems} />
+            <Text className="text-caption text-muted">{t('trainerRaces.onThisPhone')}</Text>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      )}
+    </Modal>
+  );
+}
+
+/** The Horse row: it opens our own horse sheet instead of a dropdown. */
+function HorseField({
+  name,
+  error,
+  onPress,
+}: {
+  name?: string;
+  error?: string;
+  onPress: () => void;
+}) {
+  const { t } = useTranslation();
+  const shown = name ?? t('horsePicker.title');
+  return (
+    <View className="gap-xs">
+      <Text className="text-label text-foreground">{t('trainerRaces.form.horse')}</Text>
+      <Pressable
+        testID="add-race-horse"
+        accessibilityRole="button"
+        accessibilityLabel={`${t('trainerRaces.form.horse')}: ${shown}`}
+        accessibilityHint={error}
+        onPress={onPress}
+        className={`min-h-control flex-row items-center rounded-full border px-lg active:opacity-70 ${error ? 'border-error' : 'border-border'}`}
+      >
+        <Text className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}>
+          {shown}
+        </Text>
+        <Text className="text-label text-primary">›</Text>
+      </Pressable>
+      {error ? (
+        <Text accessibilityRole="alert" className="text-caption text-error">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+type RaceFieldsProps = {
+  form: RaceForm;
+  set: <K extends keyof RaceForm>(key: K, value: RaceForm[K]) => void;
+  problems: readonly RaceProblem[];
+};
+
+/** The race's own boxes: name, racecourse, date, then the optional time, distance and class. */
+function RaceFields({ form, set, problems }: RaceFieldsProps) {
+  const { t } = useTranslation();
+  const error = (problem: RaceProblem) =>
+    problems.includes(problem) ? t(`trainerRaces.errors.${problem}`) : undefined;
+  const optional = (key: 'time' | 'distance' | 'raceClass') =>
+    `${t(`trainerRaces.form.${key}`)} ${t('trainerRaces.form.optional')}`;
+
+  return (
+    <>
+      <TextField
+        label={t('trainerRaces.form.race')}
+        value={form.race}
+        onChangeText={(text) => set('race', text)}
+        maxLength={RACE_LIMITS.race}
+        error={error('race')}
+      />
+      <TextField
+        label={t('trainerRaces.form.racecourse')}
+        value={form.racecourse}
+        onChangeText={(text) => set('racecourse', text)}
+        maxLength={RACE_LIMITS.racecourse}
+        error={error('racecourse')}
+      />
+      <DateField
+        label={t('trainerRaces.form.date')}
+        mode="date"
+        value={form.date}
+        onChange={(date) => set('date', date)}
+        placeholder={t('trainerRaces.form.chooseDate')}
+        minimumDate={new Date()}
+        error={error('date') ?? error('past')}
+      />
+      <DateField
+        label={optional('time')}
+        mode="time"
+        value={form.time}
+        onChange={(time) => set('time', time)}
+        placeholder={t('trainerRaces.form.chooseTime')}
+        onClear={{ label: t('trainerRaces.form.remove'), onPress: () => set('time', undefined) }}
+      />
+      <TextField
+        label={optional('distance')}
+        value={form.metres}
+        onChangeText={(text) => set('metres', text.replace(/[^0-9]/g, ''))}
+        keyboardType="number-pad"
+        maxLength={4}
+        error={error('metres')}
+      />
+      <TextField
+        label={optional('raceClass')}
+        value={form.raceClass}
+        onChangeText={(text) => set('raceClass', text)}
+        maxLength={RACE_LIMITS.raceClass}
+        error={error('raceClass')}
+      />
+    </>
+  );
+}

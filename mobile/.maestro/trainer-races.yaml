@@ -1,0 +1,122 @@
+# A trainer's Races (development build only, signed in as Karl Burke, local database running):
+# see only your own races, try Add with nothing filled in, pick a horse, add a race, see it in the list.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/trainer-races.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), unless it is already open.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 15000
+      - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Welcome back'
+          timeout: 10000
+      # The label and the box share the name; the second one is the box.
+      - tapOn:
+          text: 'Email'
+          index: 1
+      - eraseText: 40
+      - inputText: 'trainer11@example.com'
+      # Let the form slide up above the keyboard, then tap the password box (the second "Password").
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: 'Password'
+          index: 1
+      - inputText: '1234567890'
+      # Tapping plain words closes the keyboard.
+      - tapOn: 'Forgot password\?'
+      - tapOn: 'Sign in'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+- tapOn: 'Races'
+- extendedWaitUntil:
+    visible: 'Your races'
+    timeout: 8000
+# Add with nothing filled in: each required box says what is missing.
+- tapOn:
+    id: 'trainer-races-add'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+- tapOn:
+    id: 'add-race-save'
+- assertVisible: 'Choose one of your horses.'
+- assertVisible: 'Choose the race day.'
+# Our own horse page: only Karl Burke's four horses.
+- tapOn:
+    id: 'add-race-horse'
+- extendedWaitUntil:
+    visible: 'Search a horse'
+    timeout: 5000
+- assertVisible: '4 horses'
+- tapOn: 'Miss Yechance'
+- tapOn: 'Use Miss Yechance'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+# Fixing a box clears its message.
+- assertNotVisible: 'Choose one of your horses.'
+- tapOn:
+    text: 'Race name'
+    index: 1
+- inputText: 'Sample race name'
+- tapOn:
+    text: 'Racecourse'
+    index: 1
+- inputText: 'Newbury'
+# A drag on the form closes the keyboard.
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn: 'Date: Choose the race day'
+- tapOn:
+    id: 'add-race-save'
+- extendedWaitUntil:
+    visible: 'Your races'
+    timeout: 5000
+- assertVisible: '.*Miss Yechance.*Sample race name.*Newbury.*'
