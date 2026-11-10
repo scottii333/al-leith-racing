@@ -1,5 +1,7 @@
 # Races screen (members)
 
+> **Trainers see a different Races tab** (2026-11-10, [decision 0032](./decisions/0032-trainers-add-their-races.md)): only the races they add for their own horses. See "A trainer's Races" below. Everything else on this page is what owners and the admin see until the owner screens are built.
+
 **In plain words:** the members' **Races** tab. It shows the upcoming race days in the UAE, **the same days and races as the website's calendar**, with the app's own look. Tap a day to see its races, or open the **season calendar** to see the race days of a month, each coloured by its racecourse. The owner chose this design ("option G") on 2026-11-07.
 
 ## What the person sees and can do
@@ -45,12 +47,46 @@ flowchart LR
 | Month squares (with tests) | `src/lib/month-grid.ts` | Which day goes in which square, weeks starting on Monday |
 | Every word | `src/messages/en.json`, `ar.json` (`races.*`) | Copied from the website's `calendar` words |
 
+## A trainer's Races
+
+1. **"Your races"** and one line: "Only the races you add for your horses. A race leaves the list after its day."
+2. **The races, soonest first** (earlier time first on the same day). Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence.
+3. **The + at the top, and "+ Add a race" under the list,** open **Add a race**: a sheet that slides up, with Cancel and Add.
+   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back.
+   - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
+   - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
+   - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." Only when all is right is the race added and the sheet closed.
+4. With no races yet: "No races yet. Add your horses' next races with +."
+5. A small line says that, until our server is ready, races are kept on this phone while the app is open.
+
+| Part | File |
+|---|---|
+| Which Races tab (trainer or not) | `src/app/members/races.tsx` |
+| The trainer's list | `src/features/races/trainer-races-screen.tsx` |
+| One race card (with tests) | `src/features/races/trainer-race-card.tsx` |
+| Add a race | `src/features/races/add-race-sheet.tsx`, `use-race-form.ts` |
+| Choosing a horse | `src/features/horses/horse-picker.tsx` |
+| Date and time box | `src/components/ui/date-field.tsx` |
+| Races, checks and the list kept on the phone (with tests) | `src/lib/data/trainer-races.ts` |
+| Words | `src/messages/en.json`, `ar.json` (`trainerRaces.*`, `horsePicker.*`) |
+
+```mermaid
+flowchart LR
+  tab["Trainer taps Races"] --> list["Your races (soonest first)"]
+  list -->|"+"| form["Add a race"]
+  form -->|"Horse"| picker["Choose a horse (own horses only)"] --> form
+  form -->|"Add, all correct"| list
+  form -->|"Add, a problem"| fix["Red box + what to fix"] --> form
+```
+
 ## Good to know
 
 - The phone's JavaScript engine (Hermes) has no `Intl.PluralRules`, so the Arabic plural words ("سباقان", "7 سباقات") are chosen by our own small rule in `race-text.ts`, with tests.
 - Dates are read as written, with no time-zone shift, so a race day never moves to the day before.
 
 ## What was checked, and what was not
+
+- **Checked (2026-11-10), a trainer's Races:** `npm run check` (213 tests, 13 new for races). iPhone 18 Pro simulator, English, light, signed in as Karl Burke: empty list, Add with nothing filled in (every required box says what is missing), the horse page (his 4 horses), a message clears once its box is fixed, the phone's date picker, a race added and shown in the list. Maestro `.maestro/trainer-races.yaml` (new) passes. **Not checked yet:** Arabic, dark mode, Android's date dialog, tablets.
 
 - **Checked (2026-11-07):** `npm run check` (115 tests, 15 for races). iPhone 18 Pro simulator, English, light: the day cards, a day with one race and a day with two, the season calendar, tapping a coloured day. Maestro `.maestro/members-home.yaml` covers Races.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.

@@ -801,5 +801,46 @@
     "hide": "Hide",
     "showLabel": "Show password",
     "hideLabel": "Hide password"
+  },
+  "trainerRaces": {
+    "title": "Your races",
+    "intro": "Only the races you add for your horses. A race leaves the list after its day.",
+    "add": "Add a race",
+    "empty": "No races yet. Add your horses' next races with +.",
+    "onThisPhone": "Until our server is ready, races are kept on this phone while the app is open.",
+    "cardLabel": "{horse}, {race} at {racecourse}, {date}",
+    "form": {
+      "title": "Add a race",
+      "cancel": "Cancel",
+      "save": "Add",
+      "horse": "Horse",
+      "race": "Race name",
+      "racecourse": "Racecourse",
+      "date": "Date",
+      "chooseDate": "Choose the race day",
+      "time": "Time",
+      "chooseTime": "Choose a time",
+      "distance": "Distance in metres",
+      "raceClass": "Class",
+      "optional": "(optional)",
+      "remove": "Remove"
+    },
+    "errors": {
+      "horse": "Choose one of your horses.",
+      "race": "Write the race name (up to 120 letters).",
+      "racecourse": "Write the racecourse (up to 80 letters).",
+      "date": "Choose the race day.",
+      "past": "The race day cannot be in the past.",
+      "metres": "Write the distance in metres, from 800 to 7,200.",
+      "time": "Choose a time.",
+      "raceClass": "Write the class in up to 40 letters."
+    }
+  },
+  "horsePicker": {
+    "title": "Choose a horse",
+    "search": "Search a horse",
+    "use": "Use {horse}",
+    "none": "No horse has that name.",
+    "back": "Back"
   }
 }

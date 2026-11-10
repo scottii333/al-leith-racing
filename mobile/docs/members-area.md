@@ -8,7 +8,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 | Role | Sees | Status |
 |---|---|---|
-| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Planned (next change) |
+| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates and Races built; Horses, Account and "Seen by" next |
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
 | **System admin** | The same as an owner for now | Planned |
 
@@ -40,7 +40,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ## Races, Horses, Account
 
-- **Races:** the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
+- **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); others see the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Account:** the member's own profile (cover, photo, bio, Updates and Horses), Edit profile, and the gear for Settings (Sign out is there).
 
