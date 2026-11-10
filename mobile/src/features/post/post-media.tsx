@@ -1,10 +1,14 @@
 import { Image } from 'expo-image';
-import { useRef, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { PageDots } from '@/components/ui/page-dots';
 import { UpdateVideo, type UpdateVideoHandle } from '@/components/ui/update-video';
-import { type FeedPost, photoIndex, type PostMediaItem } from '@/features/members/sample-posts';
+import { spacing } from '@/constants/theme';
+import { type FeedPost, type PostMediaItem } from '@/features/members/sample-posts';
+import { usePageProgress } from '@/hooks/use-page-progress';
 import { useTranslation } from '@/i18n';
 
 import { DoubleTapLike } from './double-tap-like';
@@ -24,23 +28,22 @@ type PostMediaProps = {
  */
 export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
   const { t } = useTranslation();
-  const [index, setIndex] = useState(0);
   const { media } = post;
+  const { progress, index, onScroll } = usePageProgress(width, media.length);
   const badge = post.sample ? t('members.post.sample') : undefined;
   const several = media.length > 1;
 
   return (
     <View>
       <View style={{ width, height }}>
-        <FlatList
+        <Animated.FlatList
           data={media}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           keyExtractor={(_, position) => String(position)}
-          onMomentumScrollEnd={(event) =>
-            setIndex(photoIndex(event.nativeEvent.contentOffset.x, width, media.length))
-          }
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           renderItem={({ item, index: position }) => (
             <MediaItem
               item={item}
@@ -72,17 +75,14 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
         ) : null}
       </View>
       {several ? (
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          className="flex-row justify-center gap-xs pt-sm"
-        >
-          {media.map((_, position) => (
-            <View
-              key={String(position)}
-              className={`h-xs w-xs rounded-full ${position === index ? 'bg-primary' : 'bg-hairline'}`}
-            />
-          ))}
+        <View className="pt-sm">
+          <PageDots
+            count={media.length}
+            progress={progress}
+            dot={spacing.xs}
+            long={spacing.compact}
+            gap={spacing.xs}
+          />
         </View>
       ) : null}
     </View>

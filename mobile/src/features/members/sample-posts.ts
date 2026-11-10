@@ -72,12 +72,6 @@ export function buildSampleUpdates({
   return posts;
 }
 
-/** Which photo is showing after a sideways swipe, kept inside the list of photos. */
-export function photoIndex(offset: number, width: number, count: number): number {
-  if (width <= 0 || count <= 0) return 0;
-  return Math.min(count - 1, Math.max(0, Math.round(offset / width)));
-}
-
 /**
  * One post by its key, or nothing. The key comes from a link (untrusted), so only a key that is
  * really in the list finds a post.
