@@ -58,7 +58,11 @@ env:
     when:
       visible: 'Explore Al Leith Racing'
     commands:
-      - tapOn: 'Explore Al Leith Racing'
+      # The welcome slide only starts with a slide: drag the handle along the track to the end.
+      - swipe:
+          start: 12%, 90%
+          end: 95%, 90%
+          duration: 500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000

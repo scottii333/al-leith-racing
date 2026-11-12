@@ -18,7 +18,7 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 - The stable's logo and name at the top. The logo has black parts, so it sits on a light tile, as on the website. On iPhone with iOS 26 or newer the tile is Liquid Glass; elsewhere it is solid cream.
 - Then, lower down,  a small label, a big headline and one sentence. They change with each photo.
 - Three small dots show which photo is on.
-- **Slide to start** at the bottom: a black track with a round cream handle showing a horse (an arrow on Android, whose icon set has no horse) and the words "Explore Al Leith Racing". Dragging the handle most of the way (70%) and letting go opens the Home tab; letting go earlier sends it back. **A tap does the same** (the handle slides across by itself), so people who cannot drag are never stuck (WCAG 2.5.1). Screen readers read it as a button. In Arabic the handle slides the other way. On Home, the Back arrow in the top corner brings the person back here.
+- **Slide to start** at the bottom: a black track with a round cream handle showing a horse (an arrow on Android, whose icon set has no horse) and the words "Explore Al Leith Racing". **It only starts by sliding** (owner's choice, 2026-11-12): dragging the handle most of the way (70%), or a quick flick past a third, opens the Home tab; letting go earlier springs it back. The handle follows the finger on the UI thread (Gesture Handler and Reanimated), so it stays smooth on slower phones. **A tap does not start it:** the handle nudges forward and back to show that it slides. Screen readers still start it with their own double-tap. Note: people who can neither drag nor use a screen reader cannot start it (WCAG 2.5.1); the owner accepted this. In Arabic the handle slides the other way. On Home, the Back arrow in the top corner brings the person back here.
 
 ## How it moves
 
@@ -35,7 +35,7 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 | The screen | `src/features/home/welcome-screen.tsx` |
 | One photo that fades and zooms | `src/features/home/hero-photo.tsx` |
 | The logo tile (glass or solid) | `src/features/home/brand-mark.tsx` (the logo file is a copy of the website's, in `src/assets/brand/`) |
-| Slide to start (drag or tap) | `src/features/home/slide-to-start.tsx` |
+| Slide to start (drag or flick; a tap nudges it) | `src/features/home/slide-to-start.tsx` |
 | The list of the three photos and their words | `src/features/home/hero-slides.ts` |
 | The timer that picks the photo (with tests) | `src/features/home/slide-show.ts` |
 | The photos (copies from the website, made smaller) | `src/assets/hero/` |
