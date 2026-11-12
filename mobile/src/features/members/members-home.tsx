@@ -1,21 +1,19 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
-import { radius, size, spacing } from '@/constants/theme';
+import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
-import { FADE_AT_BOTTOM } from '@/features/home/photo-fade';
 import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getLatestWins } from '@/lib/data/wins';
 
 import { OwnerFeedControls } from './owner-feed-controls';
+import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
 import { useOwnerFeed } from './use-owner-feed';
 
@@ -167,32 +165,6 @@ function MembersHeader({ edge, canPost }: { edge: number; canPost: boolean }) {
         icon={{ ios: 'bell', android: 'notifications' }}
         onPress={() => router.push('/members/notifications')}
       />
-    </View>
-  );
-}
-
-/** A short note over the latest win's photo, so an empty place is never a bare line of text. */
-function PhotoNote({ text }: { text: string }) {
-  const { t } = useTranslation();
-  const latest = getLatestWins(1)[0];
-  return (
-    <View
-      className="justify-end overflow-hidden bg-tint p-md"
-      style={{ minHeight: size.thumbLarge * 1.75, borderRadius: radius.card }}
-    >
-      {latest ? (
-        <Image
-          source={latest.newsPhoto ?? latest.photo}
-          alt={t(`wins.${latest.key}.alt`)}
-          contentFit="cover"
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
-      <View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_AT_BOTTOM }]}
-      />
-      <Text className="text-body text-hero-text">{text}</Text>
     </View>
   );
 }

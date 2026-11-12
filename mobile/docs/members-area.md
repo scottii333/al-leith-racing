@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**. (Updates was called Home; posts are now called updates, 2026-11-09.) All four are built. Horses, Account (your profile) and the Community are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**. (Updates was called Home; posts are now called updates, 2026-11-09.) All four are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
 ## Who sees what (roles)
 
@@ -8,11 +8,11 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 | Role | Sees | Status |
 |---|---|---|
-| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses and Account built; "Seen by" next |
-| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Planned |
-| **System admin** | The same as an owner for now | Planned |
+| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
+| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, chips, filter, Unseen) and Races built; Horses search and sort next |
+| **System admin** | The same as an owner for now | As the owner |
 
-**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Next:** the trainer screens, then the owner screens and filters. Until then Home, Races, likes and comments are the same for everyone.
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** the owner's Horses search and sort, then likes, comments and notifications for whoever is signed in.
 
 ## Updates (was Home)
 
@@ -39,7 +39,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ## Races, Horses, Account
 
-- **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); others see the upcoming UAE race days, the same as the website's calendar. See [races-screen.md](./races-screen.md).
+- **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin choose one trainer and see their races, read only, with no calendar ([decision 0037](./decisions/0037-owner-races.md)). See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Account:** the member's own profile (cover, photo, bio, Updates and Horses), Edit profile, and the gear for Settings (Sign out is there).
 

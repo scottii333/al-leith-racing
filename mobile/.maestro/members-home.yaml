@@ -1,5 +1,5 @@
 # The members' area: signing in with a practice account (local database running) opens the members' Home,
-# Races shows the upcoming race days, the other tabs work, and Sign out returns to the public app.
+# Races shows only the trainer's own races, the other tabs work, and Sign out returns to the public app.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/members-home.yaml
