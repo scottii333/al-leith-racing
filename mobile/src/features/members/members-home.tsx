@@ -1,6 +1,5 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,15 +9,15 @@ import { Logo } from '@/components/ui/logo';
 import { radius, size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
 import { FADE_AT_BOTTOM } from '@/features/home/photo-fade';
-import { getAllPosts } from '@/features/post/all-posts';
+import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestWins } from '@/lib/data/wins';
-import { ownTrainerKey, useSession } from '@/lib/session';
 
+import { OwnerFeedControls } from './owner-feed-controls';
 import { PostCard } from './post-card';
-import { postsBy } from './sample-posts';
+import { useOwnerFeed } from './use-owner-feed';
 
 // Only the first posts rise in; later ones are already on screen when scrolled to.
 const RISING_POSTS = 2;
@@ -42,58 +41,97 @@ export function MembersHome() {
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
-  const session = useSession();
-  const trainer = session ? ownTrainerKey(session) : undefined;
-  const posts = useMemo(
-    () => (trainer ? postsBy(getAllPosts(), trainer) : [...getAllPosts()]),
-    [trainer],
-  );
+  const feed = useOwnerFeed();
+  const { trainer, filtering } = feed;
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
   return (
-    <FlatList
-      className="bg-background"
-      data={posts}
-      keyExtractor={(post) => post.key}
-      renderItem={({ item, index }) => (
-        <Animated.View
-          entering={index < RISING_POSTS ? rise(2 + index) : undefined}
-          className="self-center"
-          style={{ width: feedWidth }}
-        >
-          <PostCard
-            post={item}
-            openHref={`/members/post/${item.key}`}
-            width={feedWidth}
-            photoHeight={Math.round(feedWidth * 0.92)}
-            edge={paddingLeft}
-          />
-        </Animated.View>
-      )}
-      ItemSeparatorComponent={PostGap}
-      ListEmptyComponent={
-        <View className="self-center" style={{ width: feedWidth, paddingHorizontal: paddingLeft }}>
-          <PhotoNote text={t('members.noUpdates')} />
-        </View>
-      }
-      ListHeaderComponent={
-        <View className="gap-lg self-center pb-lg" style={{ width: feedWidth }}>
-          {/* The parts rise in one after another when Home opens. */}
-          <Animated.View entering={rise(0)}>
-            <MembersHeader edge={paddingLeft} canPost={trainer !== undefined} />
+    <>
+      <FlatList
+        className="bg-background"
+        data={feed.posts}
+        keyExtractor={(post) => post.key}
+        renderItem={({ item, index }) => (
+          <Animated.View
+            entering={index < RISING_POSTS ? rise(2 + index) : undefined}
+            className="self-center"
+            style={{ width: feedWidth }}
+          >
+            <PostCard
+              post={item}
+              openHref={`/members/post/${item.key}`}
+              width={feedWidth}
+              photoHeight={Math.round(feedWidth * 0.92)}
+              edge={paddingLeft}
+            />
           </Animated.View>
-          {/* A trainer sees only their own things, so not the other trainers. */}
-          {trainer ? null : (
-            <Animated.View entering={rise(1)}>
-              <CommunityRow edge={paddingLeft} />
+        )}
+        ItemSeparatorComponent={PostGap}
+        ListEmptyComponent={
+          <View
+            className="self-center"
+            style={{ width: feedWidth, paddingHorizontal: paddingLeft }}
+          >
+            {filtering ? (
+              <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
+            ) : (
+              <PhotoNote text={t('members.noUpdates')} />
+            )}
+          </View>
+        }
+        ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      />
+      {trainer ? null : (
+        <TrainerPicker
+          visible={feed.picking}
+          mode="many"
+          chosen={feed.filter.trainers}
+          onlyUnseen={feed.filter.hidden !== undefined}
+          onClose={() => feed.setPicking(false)}
+          onApply={feed.apply}
+        />
+      )}
+    </>
+  );
+}
+
+type UpdatesHeaderProps = { feed: ReturnType<typeof useOwnerFeed>; width: number; edge: number };
+
+/** The header, then for owners the search, chips and the Trainers row (hidden while filtering). */
+function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
+  return (
+    <View className="gap-lg self-center pb-lg" style={{ width }}>
+      {/* The parts rise in one after another when Home opens. */}
+      <Animated.View entering={rise(0)}>
+        <MembersHeader edge={edge} canPost={feed.trainer !== undefined} />
+      </Animated.View>
+      {/* A trainer sees only their own things, so not the other trainers or the filter. */}
+      {feed.trainer ? null : (
+        <>
+          <Animated.View entering={rise(1)}>
+            <OwnerFeedControls
+              query={feed.query}
+              onQuery={feed.setQuery}
+              filter={feed.filter}
+              onFilter={feed.setFilter}
+              onUnseen={feed.turnOnUnseen}
+              onOpenFilter={() => feed.setPicking(true)}
+              edge={edge}
+            />
+          </Animated.View>
+          {feed.filtering ? null : (
+            <Animated.View entering={rise(2)}>
+              <CommunityRow edge={edge} />
             </Animated.View>
           )}
-        </View>
-      }
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom }}
-    />
+        </>
+      )}
+    </View>
   );
 }
 

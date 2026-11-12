@@ -1,0 +1,32 @@
+import { getAllPosts } from '@/features/post/all-posts';
+
+import { EVERY_UPDATE, filterCount, filterFeed } from './feed-filter';
+
+const posts = getAllPosts();
+const textsOf = (post: (typeof posts)[number]) => [post.author.key, post.horse];
+const burke = posts.filter((post) => post.author.key === 'burke');
+
+describe('the owner feed filter', () => {
+  it('shows every update with nothing chosen', () => {
+    expect(filterFeed(posts, EVERY_UPDATE, '', textsOf)).toHaveLength(posts.length);
+    expect(filterCount(EVERY_UPDATE)).toBe(0);
+  });
+
+  it('shows only the chosen trainers', () => {
+    const shown = filterFeed(posts, { trainers: ['burke'] }, '', textsOf);
+    expect(shown).toEqual(burke);
+  });
+
+  it('hides the updates already watched when Unseen was turned on', () => {
+    const first = burke[0];
+    if (!first) throw new Error('Karl Burke has no sample update');
+    const filter = { trainers: ['burke' as const], hidden: new Set([first.key]) };
+    expect(filterFeed(posts, filter, '', textsOf)).toEqual(burke.slice(1));
+    expect(filterCount(filter)).toBe(2);
+  });
+
+  it('searches the trainer and the horse', () => {
+    const shown = filterFeed(posts, EVERY_UPDATE, 'ezz', textsOf);
+    expect(shown.map((post) => post.horse)).toEqual(['Ezz Al Leith']);
+  });
+});

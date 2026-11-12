@@ -1,4 +1,4 @@
-import { getViews, recordView, resetViews, viewerOf, withView } from './update-views';
+import { getViews, recordView, resetViews, viewerOf, watchedBy, withView } from './update-views';
 
 const khadija = { id: 'u-1', name: 'Khadija' };
 const admin = { id: 'u-2' };
@@ -39,5 +39,16 @@ describe('recordView', () => {
     recordView('update-a', undefined, 2);
     expect(getViews('update-a')).toEqual([{ ...khadija, at: 1 }]);
     expect(getViews('update-b')).toEqual([]);
+  });
+});
+
+describe('watchedBy', () => {
+  beforeEach(resetViews);
+
+  it('lists only the updates this person pressed Play on', () => {
+    recordView('update-a', khadija, 1);
+    recordView('update-b', admin, 2);
+    expect([...watchedBy('u-1')]).toEqual(['update-a']);
+    expect(watchedBy(undefined).size).toBe(0);
   });
 });
