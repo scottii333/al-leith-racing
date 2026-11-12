@@ -18,6 +18,16 @@
 - The photo is the one the trainer chose when adding the horse, otherwise the horse's newest win photo, from the wins list.
 - **A trainer** sees "4 horses · Add more with +", a **+** at the top and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. The horse then shows in Horses, on its own page (with its age worked out from the year foaled) and in Add a race. Until our server is ready, added horses are kept on this phone while the app is open. Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
 
+### An owner's Horses: search, filter and sort (built 2026-11-12)
+
+Owners and the admin see every horse, read only. Above the cards (approved owner preview, screens 4 and 4b, [decision 0036](./decisions/0036-owner-filters.md)):
+
+- **"Search horses or trainers"** finds a horse by its name or its trainers' names as you type. The filter button inside opens the trainer list to tick (the same page as Updates, without "Only unseen").
+- **Chips:** **All** and the three trainers chosen most recently. Tap one to add or remove it.
+- **Sort** (at the end of the chips, "A–Z"): a small menu with **Name A–Z**, **Name Z–A**, **By trainer** and **Recently added**. One tap chooses and closes it.
+- "No horse matches your choice." when nothing matches.
+- **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now takes equal widths only on a tablet, where there are two columns.
+
 ## A horse's page
 
 - A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button.
@@ -96,6 +106,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx`, `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
+| Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `owner-horses-controls.tsx` | |
 | Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
 
@@ -105,6 +116,8 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 - **Not checked yet:** Arabic, larger text, Android, tablets, and choosing a real photo in the picker (the simulator has only Apple's sample photos).
 
 - **Checked (2026-11-10), a trainer adding horses:** `npm run check`. iPhone 18 Pro simulator as Karl Burke: "4 horses · Add more with +", Add with no name, a name already in the stable, a new horse with Great Britain and Colt, its page (Trainer Karl Burke, Colt, Great Britain, logo without a photo), and the horse offered in Add a race. Maestro `.maestro/trainer-horses.yaml` (new) and `trainer-races.yaml` pass. **Not checked yet:** choosing a photo (the simulator has no library photos set up for tests), Arabic, dark mode, Android, tablets.
+
+- **Checked (2026-11-12), an owner's Horses:** `npm run check`. iPhone 18 Pro simulator, English, light, as the owner Khadija: the cards no longer pile up on the first open, sort Name Z–A from the menu, the filter with Karl Burke only ("Filter, 1 on", his horses, his chip), All, search for Vercors. Maestro `.maestro/owner-horses.yaml` (new), `trainer-horses.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 

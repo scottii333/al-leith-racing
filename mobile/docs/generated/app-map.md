@@ -156,6 +156,7 @@ flowchart TD
   nfeatures_horses["features/horses"] --> nconstants["constants"]
   nfeatures_horses["features/horses"] --> nfeatures_home["features/home"]
   nfeatures_horses["features/horses"] --> nfeatures_races["features/races"]
+  nfeatures_horses["features/horses"] --> nfeatures_trainer_filter["features/trainer-filter"]
   nfeatures_horses["features/horses"] --> nhooks["hooks"]
   nfeatures_horses["features/horses"] --> ni18n["i18n"]
   nfeatures_horses["features/horses"] --> nlib["lib"]

@@ -851,5 +851,25 @@
     "racesOf": "{name}'s races",
     "empty": "{name} has no upcoming races yet.",
     "choose": "Choose a trainer to see their upcoming races."
+  },
+  "ownerHorses": {
+    "search": "Search horses or trainers",
+    "chips": "Show",
+    "all": "All",
+    "sortTitle": "Sort horses",
+    "sortLabel": "Sort: {choice}",
+    "sorts": {
+      "az": "Name A–Z",
+      "za": "Name Z–A",
+      "trainer": "By trainer",
+      "recent": "Recently added"
+    },
+    "short": {
+      "az": "A–Z",
+      "za": "Z–A",
+      "trainer": "Trainer",
+      "recent": "Newest"
+    },
+    "empty": "No horse matches your choice."
   }
 }

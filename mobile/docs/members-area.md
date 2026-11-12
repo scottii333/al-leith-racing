@@ -9,10 +9,10 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 | Role | Sees | Status |
 |---|---|---|
 | **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
-| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, chips, filter, Unseen) and Races built; Horses search and sort next |
+| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, chips, filter, Unseen), Races and Horses (search, filter, sort) built |
 | **System admin** | The same as an owner for now | As the owner |
 
-**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** the owner's Horses search and sort, then likes, comments and notifications for whoever is signed in.
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** likes, comments, notifications and new updates for whoever is signed in (they still act as Karl Burke).
 
 ## Updates (was Home)
 
