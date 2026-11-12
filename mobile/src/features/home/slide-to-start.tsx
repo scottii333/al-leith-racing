@@ -1,12 +1,20 @@
 import { SymbolView } from 'expo-symbols';
-import { useMemo, useState } from 'react';
-import { I18nManager, PanResponder, Text, View } from 'react-native';
+import { useState } from 'react';
+import { I18nManager, Text, View } from 'react-native';
+import {
+  GestureDetector,
+  useExclusiveGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import type { LayoutChangeEvent } from 'react-native';
 import Animated, {
+  Easing,
   interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSequence,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -19,7 +27,7 @@ import { palette, size } from '@/constants/theme';
 type SlideToStartProps = {
   /** Words in the middle of the track. Also what a screen reader says. */
   title: string;
-  /** Runs once the round handle reaches the end (by sliding or by tapping). */
+  /** Runs once the round handle is slid to the end (or a screen reader activates it). */
   onComplete: () => void;
 };
 
@@ -29,12 +37,18 @@ const INSET = 6;
 const KNOB = TRACK - INSET * 2;
 /** How far (as a share of the track) the handle must be dragged before letting go counts. */
 const DONE_AT = 0.7;
-/** A finger that moves less than this (in points) is a tap, not a drag. */
-const TAP_SLOP = 6;
+/** A sideways move this long (in points) starts the drag. */
+const ACTIVATE = 8;
+/** A quick flick (points per second) past this share of the track also counts. */
+const FLICK_SPEED = 800;
+const FLICK_AT = 0.35;
+/** How far a tap nudges the handle, to show that it slides. */
+const NUDGE = 36;
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 /** A horse with a rider on iPhone. Android's icon set has no horse, so it shows the arrow. */
 const HORSE_ICON = { ios: 'figure.equestrian.sports', android: arrowForward().android } as const;
 
-/** The handle's position and what dragging, letting go and tapping do to it. */
+/** The handle's position, and what dragging, flicking, letting go and tapping do to it. */
 function useSlide(onComplete: () => void) {
   const reduceMotion = useReducedMotion();
   const [travel, setTravel] = useState(0);
@@ -42,58 +56,70 @@ function useSlide(onComplete: () => void) {
   const done = useSharedValue(false);
   // Positive = towards the end of the track in the reading direction.
   const direction = I18nManager.isRTL ? -1 : 1;
-  const clamp = (dx: number) => Math.min(Math.max(dx * direction, 0), travel);
 
-  const finish = () => {
-    if (done.value) return;
-    done.value = true;
-    onComplete();
+  const finish = () => onComplete();
+
+  // The handle follows the finger on the UI thread, so it never lags behind it.
+  const pan = usePanGesture({
+    // Only a sideways drag starts it, so scrolling the page up or down still works.
+    activeOffsetX: [-ACTIVATE, ACTIVATE],
+    failOffsetY: [-ACTIVATE * 2, ACTIVATE * 2],
+    onUpdate: (event) => {
+      'worklet';
+      if (done.get()) return;
+      offset.set(Math.min(Math.max(event.translationX * direction, 0), travel));
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      if (done.get()) return;
+      const far = travel > 0 && offset.get() >= travel * DONE_AT;
+      const flicked =
+        event.velocityX * direction > FLICK_SPEED && offset.get() >= travel * FLICK_AT;
+      if (far || flicked) {
+        done.set(true);
+        offset.set(
+          reduceMotion
+            ? travel
+            : withTiming(travel, { duration: 180, easing: EASE_OUT }, () => scheduleOnRN(finish)),
+        );
+        if (reduceMotion) scheduleOnRN(finish);
+      } else {
+        offset.set(
+          reduceMotion
+            ? 0
+            : withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: event.velocityX }),
+        );
+      }
+    },
+  });
+
+  // A tap does not start: the handle nudges forward and back, to show that it slides.
+  const tap = useTapGesture({
+    onDeactivate: (_event) => {
+      'worklet';
+      if (done.get() || reduceMotion) return;
+      offset.set(
+        withSequence(
+          withTiming(Math.min(NUDGE, travel), { duration: 160, easing: EASE_OUT }),
+          withSpring(0, { duration: 400, dampingRatio: 0.6 }),
+        ),
+      );
+    },
+  });
+
+  // Screen readers have no drag, so their "activate" still starts (WCAG 2.5.1 for them).
+  const activate = () => {
+    if (done.get()) return;
+    done.set(true);
+    offset.set(travel);
+    finish();
   };
-
-  const slideToEnd = () => {
-    if (done.value) return;
-    if (reduceMotion || travel === 0) {
-      offset.value = travel;
-      finish();
-      return;
-    }
-    offset.value = withTiming(travel, { duration: 220 }, (ended) => {
-      if (ended) scheduleOnRN(finish);
-    });
-  };
-
-  const goBack = () => {
-    offset.value = reduceMotion ? 0 : withSpring(0, { damping: 18, stiffness: 220 });
-  };
-
-  // One touch handler for both: a drag moves the handle, a tap (finger barely moved) slides it
-  // across. A Pressable around it would take the touch first, so dragging would never start.
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        // Keep the touch once a sideways drag starts, so the page does not take it.
-        onPanResponderTerminationRequest: (_, { dx, dy }) =>
-          Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP,
-        onPanResponderMove: (_, { dx }) => {
-          offset.value = clamp(dx);
-        },
-        onPanResponderRelease: (_, { dx, dy }) => {
-          if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP) slideToEnd();
-          else if (travel > 0 && clamp(dx) >= travel * DONE_AT) slideToEnd();
-          else goBack();
-        },
-        onPanResponderTerminate: goBack,
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt when the track size or motion setting changes
-    [travel, reduceMotion],
-  );
 
   const onLayout = (event: LayoutChangeEvent) => {
     setTravel(Math.max(event.nativeEvent.layout.width - KNOB - INSET * 2, 0));
   };
 
-  return { offset, travel, direction, slideToEnd, onLayout, panHandlers: responder.panHandlers };
+  return { offset, travel, direction, activate, onLayout, gesture: useExclusiveGestures(pan, tap) };
 }
 
 /** The words and the double arrow. They fade out as the handle passes over them. */
@@ -158,28 +184,29 @@ function Knob({ offset, direction }: { offset: SharedValue<number>; direction: n
 }
 
 /**
- * A "slide to start" button: a black track with a round cream handle showing a horse. Dragging
- * the handle to the other end runs the action. Tapping it does the same (the handle slides across by itself), so
- * people who cannot drag, and screen-reader users, are never stuck (WCAG 2.5.1).
+ * "Slide to start": a black track with a round cream handle showing a horse. Only sliding the
+ * handle to the other end (or a quick flick) runs the action; a tap just nudges it to show it
+ * slides. Screen readers activate it with their own double-tap.
  */
 export function SlideToStart({ title, onComplete }: SlideToStartProps) {
   const slide = useSlide(onComplete);
 
   return (
-    <View
-      accessible
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      // Screen readers "double-tap to activate" instead of dragging.
-      accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={slide.slideToEnd}
-      onLayout={slide.onLayout}
-      className="w-full justify-center rounded-full bg-hero-scrim"
-      style={{ height: TRACK, padding: INSET }}
-      {...slide.panHandlers}
-    >
-      <TrackLabel title={title} offset={slide.offset} travel={slide.travel} />
-      <Knob offset={slide.offset} direction={slide.direction} />
-    </View>
+    <GestureDetector gesture={slide.gesture}>
+      <View
+        testID="slide-to-start"
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityActions={[{ name: 'activate' }]}
+        onAccessibilityAction={slide.activate}
+        onLayout={slide.onLayout}
+        className="w-full justify-center rounded-full bg-hero-scrim"
+        style={{ height: TRACK, padding: INSET }}
+      >
+        <TrackLabel title={title} offset={slide.offset} travel={slide.travel} />
+        <Knob offset={slide.offset} direction={slide.direction} />
+      </View>
+    </GestureDetector>
   );
 }
