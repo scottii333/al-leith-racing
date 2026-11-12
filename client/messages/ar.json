@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Al Leith Racing | إسطبلات سباق الخيل الأصيلة",
+    "title": "Al Leith Racing: إسطبلات سباق الخيل الأصيلة المملوكة لليبيين",
     "description": "Al Leith Racing — إسطبلات سباق الخيل الأصيلة، النتائج والأخبار.",
     "homeDescription": "إسطبل سباق خيل مملوك لليبيين لديه {horses} من الخيول في {stables} إسطبلًا في {countries} دول، و{wins} انتصارًا منذ يوليو 2025، منها سباق من المجموعة الأولى في لونشان."
   },
@@ -51,8 +51,8 @@
       }
     },
     "cta": {
-      "primary": "جدول السباقات",
-      "secondary": "قصتنا"
+      "primary": "قصتنا",
+      "secondary": "جدول السباقات"
     },
     "controls": {
       "region": "مميز",

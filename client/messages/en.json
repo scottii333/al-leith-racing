@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Al Leith Racing | Thoroughbred Racing Stables",
+    "title": "Al Leith Racing: Libyan-owned Thoroughbred Racing Stables",
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
     "homeDescription": "Libyan-owned racing stable with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and {wins} wins since July 2025, including a Group 1 at Longchamp."
   },
@@ -51,8 +51,8 @@
       }
     },
     "cta": {
-      "primary": "View race calendar",
-      "secondary": "Our story"
+      "primary": "Our story",
+      "secondary": "View race calendar"
     },
     "controls": {
       "region": "Featured",

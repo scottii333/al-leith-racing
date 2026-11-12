@@ -167,7 +167,9 @@ test("team cards, news cards and the calendar panels stay light", async ({
 test("buttons on the page are light, not dark", async ({ page }) => {
   await page.goto("/en");
   for (const name of ["View the team", "View all news", "View race calendar"]) {
-    const button = page.getByRole("link", { name }).first();
+    // The section buttons, not the hero's outlined "View race calendar",
+    // which sits see-through on the dark photo by design.
+    const button = page.getByRole("link", { name }).last();
     await button.scrollIntoViewIfNeeded();
     expect(await surfaceBrightness(button), name).toBeGreaterThan(0.9);
   }

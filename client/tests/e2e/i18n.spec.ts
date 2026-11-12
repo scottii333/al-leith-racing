@@ -13,7 +13,9 @@ test("Arabic renders right-to-left with translated metadata", async ({
   await page.goto("/ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page).toHaveTitle(/إسطبلات سباق الخيل الأصيلة/);
+  await expect(page).toHaveTitle(
+    "Al Leith Racing: إسطبلات سباق الخيل الأصيلة المملوكة لليبيين",
+  );
 });
 
 test("hreflang alternates are absolute and point at the same page", async ({
