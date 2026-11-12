@@ -28,13 +28,21 @@
 | **NativeWind / Tailwind** | A way of styling the app using short class names such as `bg-primary` (the main colour as background). |
 | **Over-the-air update** | Sending a small fix to phones without going through the App Store again. Only for words, images and screen code, never for new phone features. |
 | **Postgres** | A very common, trusted database. The same database can be hosted by many companies. |
-| **Provider** | A company that hosts our backend (for example Supabase or Amazon's AWS). |
+| **Provider** | A company that hosts our backend. Ours is Amazon's AWS ([decision 0035](./decisions/0035-aws-only.md)). |
+| **AWS** | Amazon Web Services: the company that runs our server, database, sign-in, files and notifications. |
+| **Cognito** | AWS's sign-in service: keeps the accounts and passwords and gives out the sign-in pass. |
+| **ECS Fargate** | AWS's way of running our server in a sealed box (container) without managing computers. |
+| **RDS** | AWS's managed database. Ours is PostgreSQL. |
+| **S3 / CloudFront** | S3 keeps files (photos, videos). CloudFront sends them quickly to phones. |
+| **AppSync Events** | AWS's live channels: our server sends a message and open apps receive it at once. |
+| **SNS** | AWS's service that hands push notifications to Apple and Google. |
+| **CDK** | A way to write the whole AWS setup as code, so it can be rebuilt and reviewed. |
 | **Row-level security (RLS)** | Rules inside the database that decide which rows each person may see, so even a bug in the app cannot leak other people's data. |
 | **Screen** | One page of the app. |
 | **Seed data** | Fake sample data used in development so the app is usable without real people's information. |
 | **Secure storage** | The phone's locked box for sensitive things such as the sign-in token. |
 | **Simulator** | A pretend phone that runs on a computer. |
-| **Supabase** | A hosting company that provides a Postgres database, sign-in and file storage in one place. Proposed, not confirmed. |
+| **Supabase** | A hosting company that provides a Postgres database, sign-in and file storage in one place. Used only as a practice copy on this computer until the switch to AWS; then removed. |
 | **Token (sign-in)** | A temporary pass the server gives the app after sign-in, so the person need not type the password again. |
 | **Token (design)** | A named design value, such as "the main colour". All design values live in one file. |
 | **TypeScript** | A stricter version of JavaScript that catches many mistakes before the app runs. |

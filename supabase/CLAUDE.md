@@ -1,6 +1,8 @@
 # Al Leith Racing Database (Supabase) — Rules
 
-**In plain words:** this folder holds the database's design (migrations), fake practice data (seed) and the settings for the copy that runs on this computer. The same database will serve the phone app and the website, through our own API.
+**In plain words:** this folder holds the sign-in practice copy that runs on this computer: the database design so far (migrations), fake practice data (seed) and its settings.
+
+**Temporary (owner, 2026-11-12):** the backend is now AWS only ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)). This folder stays only so development sign-in keeps working until the app moves to Amazon Cognito. **Add nothing new here.** The tables and practice accounts move to RDS PostgreSQL (`backend/`) and the development Cognito pool, then this folder is deleted.
 
 Lead roles here: system architect, security engineer, DevOps. Read the root `CLAUDE.md` first.
 
@@ -25,7 +27,7 @@ Built so far: `profiles` (one per account, with a role `user`, `owner`, `trainer
 6. **Seed is fake.** No real names, emails, photos or passwords, except the practice accounts listed in `local-accounts.md`. It never runs on a deployed project.
 7. **Plain comments.** Every table, rule and function has a short comment saying why, readable by a non-programmer.
 8. **Realtime** only on tables that change while people watch, and only with RLS on (`mobile/docs/decisions/0008-realtime.md`).
-9. **No keys in this folder.** The deployed project's keys live in AWS secret storage and in EAS settings, never in the repository.
+9. **No keys in this folder.** It is never deployed: no hosted Supabase project is created.
 10. **Docs in the same change.** A new or changed table updates `mobile/docs/data-flow.md` and `mobile/docs/system-overview.md`, and gets a decision record if it adds a new idea (roles, sharing, payments).
 
 ## Before a migration is done

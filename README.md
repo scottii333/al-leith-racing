@@ -1,6 +1,6 @@
 # Al Leith Racing
 
-**In plain words:** this repository holds everything for Al Leith Racing: the phone app, the website, and the database. The app and the website will share one database through our own server (API).
+**In plain words:** this repository holds everything for Al Leith Racing: the phone app, the website, and the database. The app and the website will share one database through our own server (API). Everything behind them runs on Amazon's AWS ([decision 0035](./mobile/docs/decisions/0035-aws-only.md)).
 
 ## What is in each folder
 
@@ -8,18 +8,31 @@
 |---|---|---|---|
 | [`mobile/`](./mobile/) | The phone and tablet app (iPhone, iPad, Android) | Expo, React Native | Being built (current focus) |
 | [`client/`](./client/) | The website | Next.js | Reference for brand and facts |
-| [`supabase/`](./supabase/) | Database design, fake practice data, local settings | Supabase (Postgres) | Started: profiles and roles |
-| `backend/` | Our server (API) between the apps and the database | NestJS on AWS | Approved, not built |
+| [`supabase/`](./supabase/) | Temporary: the local sign-in practice copy, until the switch to AWS | Supabase (Postgres) | Leaving ([decision 0035](./mobile/docs/decisions/0035-aws-only.md)) |
+| `backend/` | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Approved, not built |
+| `infra/` | The AWS setup written as code | AWS CDK | Approved, not built |
 | [`.github/`](./.github/) | Automatic checks on every push and pull request, weekly update proposals | GitHub Actions, Dependabot | Mobile check built |
 
 ## How the parts connect
 
 ```mermaid
 flowchart LR
-  app[Phone app] -->|sign in only| auth[Supabase sign-in]
-  app -->|everything else| api[Our API on AWS - planned]
+  subgraph aws["AWS (planned)"]
+    auth[Cognito sign-in]
+    api[Our NestJS API - ECS Fargate]
+    db[(RDS PostgreSQL)]
+    files[(S3 + CloudFront: photos, videos)]
+    live[AppSync Events: live updates]
+    push[SNS: push notifications]
+  end
+  app[Phone app] -->|sign in only| auth
+  app -->|everything else| api
+  app -.->|listens| live
   web[Website] -.->|later| api
-  api --> db[(Supabase database)]
+  api --> db
+  api --> files
+  api --> live
+  api --> push
 ```
 
 ## Run it on this computer
@@ -29,7 +42,7 @@ flowchart LR
 | The app | `mobile/` | `npm install`, then `npx expo start` |
 | All fast checks (types, rules, format, tests, docs) | `mobile/` | `npm run check` |
 | The app's docs as a website, with diagrams | `mobile/` | `npm run docs` |
-| The local database (needs Docker running) | repository root | `supabase start`, then `supabase db reset` for a clean copy with fake data |
+| The local sign-in practice copy, until the switch to AWS (needs Docker running) | repository root | `supabase start`, then `supabase db reset` for a clean copy with fake data |
 | The website | `client/` | `npm install`, then `npm run dev` |
 
 First-time setup for a new computer (Docker, Supabase CLI, Maestro): [mobile/docs/environments.md](./mobile/docs/environments.md).

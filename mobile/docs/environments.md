@@ -2,19 +2,21 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State:** development is set up (local Supabase and real sign-in, 2026-11-09). Preview and production are planned. Supabase and our own NestJS API on AWS are approved: see [decisions/0002-backend-provider.md](./decisions/0002-backend-provider.md) and [decisions/0012-nestjs-api-on-aws.md](./decisions/0012-nestjs-api-on-aws.md). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State:** development is set up (local Supabase practice copy and real sign-in, 2026-11-09). Preview and production are planned. **Since 2026-11-12 the backend is AWS only** ([decision 0035](./decisions/0035-aws-only.md)): the Supabase parts below stay only until the switch. Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and a Supabase copy on this computer (Supabase CLI + Docker) with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`) |
-| **Preview** (optional) | Testing with other people | Our API on AWS (preview) and a separate hosted Supabase project with fake or cleaned data | EAS `preview` profile |
-| **Production** | The real app | Our API on AWS (live) and the live hosted Supabase project | EAS `production` profile |
+| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data. Today: the Supabase practice copy | The Expo dev server and our development build (`com.alleithracing.app`) |
+| **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile |
+| **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile |
+
+Each AWS account has its own keys and data and a monthly budget alarm. Development never holds production keys. Cognito has no official local copy, which is why development uses its own AWS account.
 
 ## What Docker is for
 
-Docker runs small, sealed "boxes" on this computer. The Supabase command-line tool (`supabase start`) uses it to start a private copy of everything Supabase offers: database, sign-in, file storage, realtime updates and a dashboard. Docker is needed **only** for this practice copy. It is not needed to run the app, the tests or the docs website. A hosted development project is a possible alternative without Docker, but it needs the internet and is easier to mix up with live data, so local Docker is the default.
+Docker runs small, sealed "boxes" on this computer. The Supabase command-line tool (`supabase start`) uses it to start a private copy of everything Supabase offers: database, sign-in, file storage, realtime updates and a dashboard. Docker is needed **only** for this practice copy (and, after the switch, for the local Postgres). It is not needed to run the app, the tests or the docs website. A hosted development project is a possible alternative without Docker, but it needs the internet and is easier to mix up with live data, so local Docker is the default.
 
 ## Setting up development on a Mac (once)
 
@@ -52,9 +54,10 @@ The `supabase/` and `backend/` folders live at the **repository root** (decided 
 - The server address and public key come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start; if one is missing, Sign in says it is not available instead of crashing.
 - After changing `.env.development.local`, restart the dev server (`npx expo start`) so it reads the new values.
 - Settings that start with `EXPO_PUBLIC_` are public. Only the server address and the public key go there. See [security.md](./security.md).
-- Every database change is a numbered instruction file (a "migration") in `supabase/migrations/`. It runs on the local copy first, then preview, then production. Nobody edits live tables by hand.
+- Every database change is a numbered instruction file (a "migration"): today in `supabase/migrations/`, in `backend/` once it exists. It runs on the local copy first, then preview, then production. Nobody edits live tables by hand.
 - Development has sample data, so the app is fully usable with no real person involved.
-- On AWS, secrets (including the Supabase service key) are kept in AWS's secret storage, never in files in the repository and never in the app.
+- On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in the app.
+- After the switch, the app reads the Cognito pool and app client IDs and our API address from `EXPO_PUBLIC_` settings: public values only.
 
 ## Using a real phone with the database on this computer
 

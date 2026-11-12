@@ -22,8 +22,9 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 |---|---|---|---|
 | `mobile/` | The phone app (Expo, React Native) | `mobile/CLAUDE.md`, `mobile/AGENTS.md` | **Current focus** |
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
-| `supabase/` | Local database setup, migrations, fake seed data | `supabase/CLAUDE.md` | Started |
-| `backend/` | Our NestJS API on AWS | `backend/CLAUDE.md`, written when the folder is created | Approved, not built |
+| `supabase/` | Temporary: the local sign-in practice copy, until the switch to AWS (decision 0035) | `supabase/CLAUDE.md` | Leaving |
+| `infra/` | The AWS setup written as code (AWS CDK) | Written when the folder is created | Approved, not built |
+| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, written when the folder is created | Approved, not built |
 | `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile check built |
 
 - All new work goes in `mobile/` unless the owner asks for the website.
@@ -43,20 +44,22 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 ## Security (all projects)
 
 - No secrets in an app or website bundle. Only public values may ship.
-- **The Supabase service key lives only on the server (AWS secret storage), never in an app or in the repository.**
-- The apps never read the database directly. The phone app talks to Supabase only to sign in, sign out and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API, which decides who may do what and validates every input.
+- **Every secret (database password, AWS keys, signing keys) lives only in AWS secret storage (Secrets Manager or SSM Parameter Store), never in an app or in the repository.** No AWS access key ever ships in an app.
+- The apps never read the database directly. The phone app talks to Amazon Cognito only to sign in, sign out and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API, which decides who may do what and validates every input. Files are reached only through short-lived signed links from our API.
+- Each AWS part gets only the permissions it needs (least privilege). Open sign-up stays off: the system admin invites every account.
 - Development and deployed data are always separate. Development never holds deployed keys.
 
-## Backend and database (approved 2026-11-05)
+## Backend and database (AWS only, approved 2026-11-12)
 
-- **Our own NestJS API (`backend/`) on AWS, with Supabase behind it** (Postgres, sign-in, storage, realtime), shared by the app and the website. Reasons: `mobile/docs/decisions/0012-nestjs-api-on-aws.md` and `0002`.
+- **Everything behind the apps runs on AWS. No Supabase.** Our own NestJS API (`backend/`) on **ECS Fargate** behind a load balancer, **RDS for PostgreSQL**, **Cognito** for sign-in, **S3 + CloudFront** for photos and videos, **AppSync Events** for live updates, **SNS** for push notifications, **SES** for email, **CloudWatch** for logs and alarms, **WAF** on production, set up as code with the **AWS CDK** (`infra/`). Region: UAE (`me-central-1`), after checking each service is offered there. Shared by the app and the website. Reasons, costs and the switch plan: `mobile/docs/decisions/0035-aws-only.md` (replaces `0002`, updates `0012`).
+- **Cost:** estimate in the AWS Pricing Calculator and set a budget alarm before creating anything. No NAT Gateway by default.
 - Sign-in is email and password first, then optional Face ID or fingerprint (`mobile/docs/decisions/0013-sign-in-and-biometrics.md`).
-- `supabase/` exists (local setup, seed, first migration: profiles and roles). `backend/` does not exist yet. Ask the owner before creating or installing anything for either.
+- Until the switch, `supabase/` keeps the local sign-in practice copy working. Add nothing new to it. `backend/` and `infra/` do not exist yet. Ask the owner before creating or installing anything for them, and before creating anything in an AWS account.
 
 ## DevOps
 
-- **Environments:** development (everything on this computer, fake data), preview (optional, for testers), production (live). Each has its own keys and its own database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
-- **Database changes:** only as migration files in `supabase/migrations/`, applied locally first, then to deployed. Never edit deployed data or tables by hand. `supabase/CLAUDE.md`.
+- **Environments:** development (this computer plus a development AWS account, fake data), preview (optional, for testers), production (live). Each has its own AWS account, keys and database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
+- **Database changes:** only as migration files (today `supabase/migrations/`; in `backend/` once it exists), applied locally first, then to deployed. Never edit deployed data or tables by hand.
 - **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/` on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
 - **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
 - **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: every push to it deploys the website on Vercel. So changes never go straight to `main`:
@@ -71,7 +74,8 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
   - Dependabot updates arrive as their own pull requests: merge them only when green and after checking that a major version does not break another tool.
 - **Releases:** the app through EAS Build, Submit and Update (`mobile/docs/releasing.md`). Every release is tagged in git and can be rolled back. Over-the-air updates only for screen code, words and images.
 - **Updates:** Dependabot weekly, `npm run deps:check` monthly (`mobile/docs/maintenance.md`).
-- **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring, database backups and restore tests, AWS setup written as code. Ask the owner before adding any of them.
+- **AWS access from CI:** GitHub Actions reaches AWS with OIDC (short-lived access), never with stored AWS keys.
+- **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring (CloudWatch), database backups and restore tests (RDS backups), AWS setup as code (CDK). Ask the owner before adding any of them.
 
 ## AI tools (shared with the team in `.claude/settings.json` and `.mcp.json`)
 
@@ -80,9 +84,10 @@ Use the matching skill before working in its area: it holds the tool maker's cur
 | Area | Tool | From |
 |---|---|---|
 | Expo, EAS, React Native | `expo` plugin (skills + docs MCP) | Expo, official |
-| Database, sign-in, storage, realtime | `supabase` and `postgres-best-practices` skills, Supabase docs MCP (docs only, no database access) | Supabase, official |
+| Database (Postgres) | `postgres-best-practices` skill | Supabase, official (general Postgres rules, fits RDS) |
+| Local sign-in practice copy (until the switch) | `supabase` skill, Supabase docs MCP (docs only) | Supabase, official. Removed with Supabase (decision 0035) |
 | Screen tests | Maestro MCP (drives the simulator to write and check `.maestro/` flows) | Maestro, official |
 | Design | `ui-ux-pro-max`, `frontend-design` (on the owner's computer) | — |
 | Security | `/security-review` before any sign-in, data or key change is merged | Built into Claude Code |
 
-Never connect an AI tool to a deployed database or deployed keys. NestJS has no official skill yet: decide when `backend/` is created.
+Never connect an AI tool to a deployed database, a deployed AWS account or deployed keys. NestJS has no official skill yet, and AWS tools are chosen and asked for when `backend/` and `infra/` are created.

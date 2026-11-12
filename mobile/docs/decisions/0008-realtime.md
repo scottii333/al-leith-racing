@@ -1,6 +1,6 @@
 # 0008 — Live things use realtime
 
-**State:** Accepted   **Date:** 2026-11-05
+**State:** Accepted. **The provider is replaced by [0035](./0035-aws-only.md)** (2026-11-12): live updates come from AWS AppSync Events instead of Supabase Realtime. The rule (live things are live) stays.   **Date:** 2026-11-05
 
 **In plain words:** when something changes while people are looking at the app (for example a race result), the screen should update by itself, instantly, without anyone pulling to refresh. Things that almost never change (a horse's profile) are simply loaded when needed.
 

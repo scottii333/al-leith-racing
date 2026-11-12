@@ -46,8 +46,11 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - The standard for the API is the **OWASP API Security Top 10**.
 - The API checks the sign-in pass on every request and decides, per person and per item, what is allowed. A missing or wrong pass is always refused.
 - Check every input with a schema, set limits on how often one person may call (rate limits), and send back safe errors without technical details.
-- The Supabase **service key** and every other secret live only in AWS's secret storage, never in files in the repository and never in an app.
-- Give the API the smallest AWS permissions it needs (least privilege).
+- Every secret (the database password, signing keys) lives only in AWS secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in an app. **No AWS access key ever ships in an app.**
+- Give the API and every AWS part the smallest permissions they need (least privilege, IAM roles, no shared users).
+- The database is in a private network: only our API can reach it. Photos and videos sit in a private S3 bucket and are reached only through short-lived signed links.
+- Production sits behind AWS WAF (request limits, known attacks). Cognito open sign-up is off: the system admin invites every account.
+- GitHub Actions reaches AWS with OIDC (short-lived access), never with stored keys.
 - Log what happened, never passwords, tokens or personal data.
 - The API's own packages are audited and updated on the same schedule as the app's ([maintenance.md](./maintenance.md)).
 
@@ -73,7 +76,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 |---|---|---|
 | STORAGE | Sensitive data kept safely on the phone | Planned (secure storage when sign-in exists) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Planned (Supabase does sign-in, our API checks every request, optional Face ID or fingerprint unlock) |
+| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy. Planned: Amazon Cognito does sign-in, our API checks every request, optional Face ID or fingerprint unlock ([0035](./decisions/0035-aws-only.md)) |
 | NETWORK | Secure connections only | Planned |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |
@@ -84,7 +87,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 - `npm audit` read, no new high findings.
 - Search the built app for keys and secrets: none.
-- Row-level security rules reviewed, every table covered.
+- Our API's permission checks reviewed and tested for every route (trainer, owner, admin, signed out). The database user has only the rights it needs.
 - Link handling reviewed.
 - Privacy answers for the stores match what is really collected.
 - See [releasing.md](./releasing.md).

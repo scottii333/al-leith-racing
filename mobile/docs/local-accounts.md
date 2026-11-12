@@ -2,6 +2,8 @@
 
 **In plain words:** on this computer there is a private practice copy of the database. It holds a practice system admin so we can sign in and try things without touching real data. This account does not exist anywhere else.
 
+**After the switch to AWS** ([decision 0035](./decisions/0035-aws-only.md)): the same practice accounts and passwords are created in the development Cognito pool instead, and never in preview or production. Until then, everything below uses the Supabase practice copy.
+
 ## The practice admin
 
 | | |
