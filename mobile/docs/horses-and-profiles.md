@@ -1,4 +1,4 @@
-# Horses, profiles and the Community
+# Horses, profiles and the Trainers list
 
 **In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. **Account** is your profile, like Instagram: a cover photo, your photo, your bio, then your **Updates** (called Posts until 2026-11-09) and your **Horses**. On Updates, owners see the **Community** row with everyone in the club (trainers do not); tap a person to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
 
@@ -51,18 +51,18 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
 - **Save needs our server.** For now it says the changes are not saved yet.
 
-## Community
+## Trainers (was "Community", renamed 2026-11-12)
 
-- **On Home:** a row of photo cards (cards, not circles, so they are not mistaken for stories) and "See all".
-- **The Community page:** a search box (name or role), chips **All / Trainers / Members** (a chip with nobody in it is hidden), and everyone as a list with their photo, role and number of horses.
-- Every user is in the Community. Until our server lists the members, the sample users are the real trainers, and the development build is signed in as **Karl Burke**.
+- **On Updates (owners and the admin):** a **Trainers** row of photo cards with each trainer's name (cards, not circles, so they are not mistaken for stories) and "See all". Trainers do not see it.
+- **The Trainers page ("See all"):** a search box ("Search trainers", by name or place) and every trainer as a list with their photo, place and number of horses. No chips: everyone on it is a trainer.
+- The code and the page address keep the old name (`src/features/community/`, `/members/community`); only the words changed.
 
 ## Flow (what a tap does)
 
 ```mermaid
 flowchart LR
-  home["Members' Home"] -->|"Community card"| profile["Someone's profile"]
-  home -->|"See all"| community["Community page"]
+  home["Updates (owners)"] -->|"Trainers card"| profile["Someone's profile"]
+  home -->|"See all"| community["Trainers page"]
   community -->|"a person"| profile
   home -->|"who posted"| profile
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
@@ -82,7 +82,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 |---|---|---|
 | The stable's horses and their trainers | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server, entered by the admin |
 | A horse's record and photo | The wins list (`src/lib/data/wins-list.ts`) | Our server |
-| Who is in the Community, who is signed in | `src/lib/data/community.ts` (the trainers; signed in as Karl Burke) | Our server and real sign-in |
+| Who is in the Trainers list, who is signed in | `src/lib/data/community.ts` (the trainers; signed in as Karl Burke) | Our server and real sign-in |
 | A person's posts and cover | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
 
@@ -96,7 +96,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx`, `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
-| Community row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
+| Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
 
 ## What was checked, and what was not
@@ -108,4 +108,4 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 
 ## Planned (needs our server)
 
-Saving Edit profile, the admin entering horses and their details and photos, real members in the Community, Report and Block, and opening a post from the Posts grid.
+Saving Edit profile, the admin entering horses and their details and photos, real members, Report and Block, and opening a post from the Posts grid.

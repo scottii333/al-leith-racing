@@ -55,7 +55,7 @@ Two kinds of diagrams, both kept current by rule:
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
 | Members' Races tab: the upcoming UAE race days, a day's races, the season calendar | `src/features/races/`, `src/lib/data/race-days.json` | [races-screen.md](./races-screen.md) |
 | The members' area after sign-in: Home feed, Races, Horses, Account | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
-| Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Community | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
+| Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Trainers row and page | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
 | A post's own page, comments and likes, Notifications, New post, Settings (password, Face ID, language, contact, sign out, delete account) | `src/features/post/`, `src/features/notifications/`, `src/features/new-post/`, `src/features/settings/` | [posts-notifications-settings.md](./posts-notifications-settings.md) |
 | The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
