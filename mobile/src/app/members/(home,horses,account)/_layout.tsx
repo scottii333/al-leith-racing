@@ -26,6 +26,7 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       {/* Comments and likes slide up as a sheet over the post, as on Instagram. */}
       <Stack.Screen name="comments/[key]" options={POST_SHEET} />
       <Stack.Screen name="likes/[key]" options={POST_SHEET} />
+      <Stack.Screen name="seen/[key]" options={POST_SHEET} />
     </Stack>
   );
 }

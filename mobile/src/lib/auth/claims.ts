@@ -17,9 +17,11 @@ export function sessionFromClaims(claims: unknown): PassResult {
   const values = claims as Record<string, unknown>;
   const role = values.app_role;
   const fullName = text(values.full_name);
+  // The account's id. Not secret: it only tells our own screens who is who.
+  const userId = text(values.sub);
 
   if (role === 'owner' || role === 'system_admin') {
-    return { kind: 'member', session: { role, fullName } };
+    return { kind: 'member', session: { role, fullName, userId } };
   }
   if (role === 'trainer') {
     // Only a trainer who is really on the team gets in; the key must match one we know.

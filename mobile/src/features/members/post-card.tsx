@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
+import { SeenBy } from '@/features/post/seen-by';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
 
@@ -57,6 +58,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardP
         onOpen={openHref ? () => router.push(openHref) : undefined}
       />
       <PostActions postKey={post.key} edge={edge} />
+      <SeenBy postKey={post.key} author={post.author.key} edge={edge} />
       <LikedBy postKey={post.key} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>

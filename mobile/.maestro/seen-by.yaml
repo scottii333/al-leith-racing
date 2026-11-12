@@ -1,0 +1,175 @@
+# Seen by (decision 0034): an owner presses Play on Karl Burke's update; then Karl Burke signs in on
+# the same phone and sees "Seen by 1 member", and the sheet lists the owner. Owners never see it.
+# Views are kept on the phone while the app is open, so both sign-ins happen in one run.
+#
+# Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/seen-by.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      - tapOn: 'Settings'
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+      - tapOn: 'Sign out'
+      # Sign out asks first.
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+
+# Sign in as the practice owner Khadija (khadija@example.com on the local database, docs/local-accounts.md).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'khadija@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# The owner opens Karl Burke's update and presses Play. Owners do not see who watched.
+- openLink: alleithracing://members/post/burke-ezz-al-leith
+- extendedWaitUntil:
+    visible:
+      text: 'Play video'
+      index: 0
+    timeout: 10000
+- assertNotVisible: 'No one has watched yet'
+- tapOn:
+    text: 'Play video'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Turn sound off'
+    timeout: 15000
+- assertNotVisible: 'Seen by.*'
+# Pause, then sign out.
+- tapOn:
+    point: '50%,35%'
+# Sign out (in Settings, after asking) returns to the public app.
+- tapOn: 'Account'
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
+- tapOn: 'Sign out'
+- tapOn:
+    text: 'Sign out'
+    rightOf:
+      text: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
+
+# Sign in as the practice trainer Karl Burke (trainer11@example.com on the local database, docs/local-accounts.md).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'trainer11@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# Karl Burke opens the same update: one member watched, and the sheet names the owner.
+- openLink: alleithracing://members/post/burke-ezz-al-leith
+- extendedWaitUntil:
+    visible:
+      text: 'Play video'
+      index: 0
+    timeout: 10000
+- scrollUntilVisible:
+    element: 'Seen by 1 member'
+    direction: DOWN
+    timeout: 10000
+- tapOn: 'Seen by 1 member'
+- extendedWaitUntil:
+    visible: 'Khadija.*'
+    timeout: 5000
+- assertVisible: 'Seen by 1 member'
+- swipe:
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible: 'Khadija.*'
+    timeout: 5000

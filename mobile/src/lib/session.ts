@@ -10,7 +10,13 @@ export type MemberRole = 'trainer' | 'owner' | 'system_admin';
 
 /** Who is signed in. A trainer is linked to their place on the team, so they see only their own things. */
 export type Session =
-  { role: 'trainer'; trainerKey: TeamKey } | { role: 'owner' | 'system_admin'; fullName?: string };
+  | { role: 'trainer'; trainerKey: TeamKey }
+  | {
+      role: 'owner' | 'system_admin';
+      fullName?: string;
+      /** The account's id from the sign-in pass (`sub`), so the trainer can see who watched. */
+      userId?: string;
+    };
 
 /** True when the person sees every trainer (owners, and the system admin for now). */
 export function seesAllTrainers(session: Session): boolean {

@@ -870,5 +870,17 @@
       "tooLarge": "This photo is larger than 10 MB. Choose a smaller one.",
       "wrongType": "Choose a JPEG, PNG or HEIC photo."
     }
+  },
+  "seenBy": {
+    "title": "Seen by",
+    "none": "No one has watched yet",
+    "count": {
+      "zero": "Seen by {count} members",
+      "one": "Seen by 1 member",
+      "two": "Seen by {count} members",
+      "few": "Seen by {count} members",
+      "many": "Seen by {count} members",
+      "other": "Seen by {count} members"
+    }
   }
 }

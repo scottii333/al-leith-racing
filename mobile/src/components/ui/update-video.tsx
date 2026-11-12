@@ -34,6 +34,8 @@ type UpdateVideoProps = {
   words: UpdateVideoWords;
   /** On the update's own page: a bar to drag through the video. */
   withPositionBar?: boolean;
+  /** Runs each time the video starts playing (to record who watched, decision 0034). */
+  onPlay?: () => void;
   ref?: Ref<UpdateVideoHandle>;
 };
 
@@ -91,6 +93,17 @@ function useTapToPlay(
   return { player, isPlaying, hasPlayed, play, toggle };
 }
 
+/** Calls `onPlay` once each time playing starts (not on every frame while it plays). */
+function usePlayStarted(isPlaying: boolean, onPlay: (() => void) | undefined) {
+  const latest = useRef(onPlay);
+  useEffect(() => {
+    latest.current = onPlay;
+  });
+  useEffect(() => {
+    if (isPlaying) latest.current?.();
+  }, [isPlaying]);
+}
+
 /**
  * A trainer's update video (decision 0030). It never plays by itself: tap Play, tap again to
  * pause. Sound is on (the speaker mutes it). Full screen uses the phone's own player, which may
@@ -106,6 +119,7 @@ export function UpdateVideo(props: UpdateVideoProps) {
     height,
     words,
     withPositionBar = false,
+    onPlay,
     ref,
   } = props;
   const view = useRef<VideoView>(null);
@@ -117,6 +131,7 @@ export function UpdateVideo(props: UpdateVideoProps) {
     fullScreen,
   );
   useImperativeHandle(ref, () => ({ toggle, isPlaying: () => isPlaying }));
+  usePlayStarted(isPlaying, onPlay);
 
   const openFullScreen = async () => {
     await play();
