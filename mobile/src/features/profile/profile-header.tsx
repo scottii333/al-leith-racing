@@ -20,7 +20,8 @@ const COVER_FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0.5)} 0%, ${wi
 
 /**
  * The top of a profile: the cover photo from edge to edge (under the clock), the profile photo
- * on top of it, the counts, the name, role and bio, and Edit profile on your own profile.
+ * on top of it, the counts, the name and role (no bio, decision 0027), and Edit profile on your own
+ * profile.
  */
 export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean }) {
   const { t } = useTranslation();
@@ -66,7 +67,6 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
             {name}
           </Text>
           <Text className="text-label text-muted">{t(`team.members.${member.key}.role`)}</Text>
-          <Text className="text-body text-foreground">{t(`team.members.${member.key}.bio`)}</Text>
         </View>
         {own ? (
           <GlassPill

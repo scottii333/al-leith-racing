@@ -1,13 +1,14 @@
 import { getAllPosts } from '@/features/post/all-posts';
 import { getPerson } from '@/lib/data/community';
 import { getAllWins } from '@/lib/data/wins';
+import { getStableHorses } from '@/lib/data/stable-horses';
 
 import { buildProfile } from './profile-data';
 
 const profileOf = (key: string) => {
   const person = getPerson(key);
   if (!person) throw new Error(`${key} is missing`);
-  return buildProfile(person, getAllPosts(), getAllWins());
+  return buildProfile(person, getAllPosts(), getAllWins(), getStableHorses());
 };
 
 describe('buildProfile', () => {

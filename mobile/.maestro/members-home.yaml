@@ -138,14 +138,16 @@ env:
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-# Account: photo, name, "Trainer", no bio, and how many updates, races and horses.
+# Account: his own profile, the same page owners see: counts, name, role, no bio, then Updates
+# and Horses; Edit profile because it is his own.
 - tapOn: 'Account'
 - extendedWaitUntil:
-    visible: 'Karl Burke'
+    visible: 'Edit profile'
     timeout: 5000
-- assertVisible: 'Trainer'
-- assertVisible: 'Horses, 4'
-- assertVisible: 'Races, 0'
+- assertVisible: 'Trainer · UK'
+- assertVisible: '2 updates'
+- assertVisible: '4 horses'
+- assertNotVisible: 'Trains Al Leith Racing Club.*'
 
 # Sign out (in Settings, after asking) returns to the public app.
 - tapOn: 'Settings'
