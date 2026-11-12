@@ -9,12 +9,16 @@ import { pluralForm } from '@/features/races/race-text';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
+import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
 import { useTranslation } from '@/i18n';
 import { stableHorsesOf, useStableHorses } from '@/lib/data/stable-horses';
+import type { TeamKey } from '@/lib/data/team';
 import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { AddHorseSheet } from './add-horse-sheet';
 import { HorseCard } from './horse-card';
+import { OwnerHorsesControls } from './owner-horses-controls';
+import { useOwnerHorses } from './use-owner-horses';
 
 const PHONE_CARD = 0.52;
 
@@ -31,6 +35,9 @@ export function HorsesScreen() {
   const all = useStableHorses();
   // A trainer sees their own horses; an owner or the admin sees every horse (decision 0027).
   const horses = useMemo(() => (trainer ? stableHorsesOf(trainer, all) : [...all]), [all, trainer]);
+  const owner = useOwnerHorses(horses);
+  // Owners and the admin search, filter and sort; a trainer sees their own list as it is.
+  const shown = trainer ? horses : owner.shown;
   const [adding, setAdding] = useState(false);
   const columns = isTablet ? 2 : 1;
   const cardHeight = isTablet ? size.featureCard + size.thumbLarge : Math.round(width * PHONE_CARD);
@@ -40,20 +47,29 @@ export function HorsesScreen() {
       <FlatList
         key={columns}
         className="bg-background"
-        data={horses}
+        data={shown}
         numColumns={columns}
         keyExtractor={(horse) => horse.key}
         columnWrapperClassName={columns > 1 ? 'gap-compact' : undefined}
         contentContainerClassName="gap-compact"
         renderItem={({ item }) => (
-          <View className="flex-1">
+          // Equal widths side by side on a tablet. On a phone (one column) `flex-1` would squash the
+          // card's height to nothing and the cards would pile on top of each other.
+          <View className={columns > 1 ? 'flex-1' : undefined}>
             <HorseCard horse={item} height={cardHeight} />
           </View>
         )}
         ListHeaderComponent={
-          <HorsesHeader count={horses.length} onAdd={trainer ? () => setAdding(true) : undefined} />
+          <HorsesTop
+            count={horses.length}
+            onAdd={trainer ? () => setAdding(true) : undefined}
+            owner={trainer ? undefined : owner}
+            edge={edges.paddingRight}
+          />
         }
-        ListEmptyComponent={<EmptyHorses />}
+        ListEmptyComponent={<EmptyHorses filtered={horses.length > 0} />}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         ListFooterComponent={
           trainer ? <AddHorseButton onPress={() => setAdding(true)} /> : undefined
         }
@@ -65,10 +81,51 @@ export function HorsesScreen() {
           paddingRight: edges.paddingRight,
         }}
       />
-      {trainer ? (
-        <AddHorseSheet visible={adding} trainer={trainer} onClose={() => setAdding(false)} />
-      ) : null}
+      <HorsesSheets
+        trainer={trainer}
+        adding={adding}
+        onCloseAdd={() => setAdding(false)}
+        owner={owner}
+      />
     </>
+  );
+}
+
+type HorsesSheetsProps = {
+  trainer: TeamKey | undefined;
+  adding: boolean;
+  onCloseAdd: () => void;
+  owner: ReturnType<typeof useOwnerHorses>;
+};
+
+/** Add a horse for a trainer; the trainer filter page for owners and the admin. */
+function HorsesSheets({ trainer, adding, onCloseAdd, owner }: HorsesSheetsProps) {
+  if (trainer) return <AddHorseSheet visible={adding} trainer={trainer} onClose={onCloseAdd} />;
+  return (
+    <TrainerPicker
+      visible={owner.picking}
+      mode="many"
+      chosen={owner.trainers}
+      onClose={() => owner.setPicking(false)}
+      onApply={owner.apply}
+    />
+  );
+}
+
+type HorsesTopProps = {
+  count: number;
+  onAdd?: () => void;
+  /** Owners and the admin get the search, chips, filter and sort. */
+  owner?: ReturnType<typeof useOwnerHorses>;
+  edge: number;
+};
+
+function HorsesTop({ count, onAdd, owner, edge }: HorsesTopProps) {
+  return (
+    <View className="gap-sm pb-sm">
+      <HorsesHeader count={count} onAdd={onAdd} />
+      {owner ? <OwnerHorsesControls horses={owner} edge={edge} /> : null}
+    </View>
   );
 }
 
@@ -99,7 +156,7 @@ function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
   const counted = t(`horses.count.${pluralForm(count, language)}`, { count: String(count) });
   if (onAdd) {
     return (
-      <View className="flex-row items-center gap-sm pb-sm">
+      <View className="flex-row items-center gap-sm">
         <View className="flex-1 gap-xs">
           <Text accessibilityRole="header" className="font-display text-hero text-foreground">
             {t('horses.title')}
@@ -115,7 +172,7 @@ function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
     );
   }
   return (
-    <View className="gap-xs pb-sm">
+    <View className="gap-xs">
       <Text accessibilityRole="header" className="font-display text-hero text-foreground">
         {t('horses.title')}
       </Text>
@@ -133,7 +190,12 @@ function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
   );
 }
 
-function EmptyHorses() {
+/** Nothing to show: no horses at all, or none that match the owner's search and filter. */
+function EmptyHorses({ filtered }: { filtered: boolean }) {
   const { t } = useTranslation();
-  return <Text className="text-body text-muted">{t('horses.empty')}</Text>;
+  return (
+    <Text className="text-body text-muted">
+      {t(filtered ? 'ownerHorses.empty' : 'horses.empty')}
+    </Text>
+  );
 }

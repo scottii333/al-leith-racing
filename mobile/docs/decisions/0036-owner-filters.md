@@ -10,6 +10,7 @@
 - **The trainer list** (`src/features/trainer-filter/`): opens full screen with Close and Apply, a search box, "Only unseen updates" on top, **All trainers** (ticked, a dash when only some are, or empty), then every trainer A to Z with a tick box. Nothing changes until Apply. Ticking every trainer, or none, means "every trainer". Races will use the same page with round buttons for one trainer.
 - **Unseen** hides the updates this person had already pressed Play on **when Unseen was turned on**. An update watched afterwards stays until Unseen is turned on again, so a video never disappears while it plays.
 - **While a filter or a search is on**, the Trainers row hides so the matching updates come first. A message says when nothing matches.
+- **Horses** uses the same search bar, chips (All and recent trainers) and trainer list (without Unseen), plus a **Sort** button with a small menu of our own: Name A–Z, Name Z–A, By trainer, Recently added (`src/components/ui/choice-menu.tsx`, `src/features/horses/horse-filter.ts`).
 - **Kept on the phone while the app is open:** the choices and the recent trainers (`src/lib/trainer-choice.ts`, `src/features/members/feed-filter.ts`, with tests). Our server will not need to store them.
 
 ## Pros (what we gain)
