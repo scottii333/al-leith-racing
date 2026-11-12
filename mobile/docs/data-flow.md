@@ -39,7 +39,7 @@ sequenceDiagram
   participant F as SignInForm (features/sign-in)
   participant V as Validation
   participant A as lib/auth
-  participant S as Supabase sign-in
+  participant S as Sign-in service (Supabase practice copy today, Cognito later)
   participant H as Database hook
   participant K as Secure storage
   participant R as Router
@@ -52,7 +52,7 @@ sequenceDiagram
   else Valid
     F->>A: signIn(email, password)
     A->>S: Sends over HTTPS
-    S->>H: custom_access_token_hook adds role, trainer, name
+    S->>H: Hook adds role, trainer, name (custom_access_token_hook today; Cognito pre token generation later)
     S-->>A: Sign-in pass, or "wrong details"
     alt Success and the account has a role
       A->>K: Saves the pass in small pieces (Keychain / Keystore)
@@ -69,7 +69,7 @@ sequenceDiagram
   end
 ```
 
-Supabase checks the password. The database adds the role to the pass, and nobody can change it from an app. Our API will check the pass on every request too. The app only uses the role to choose what to show. When the app opens again, it signs the person back in from the pass on the phone if it is still good. See [decision 0028](./decisions/0028-real-sign-in.md).
+The sign-in service checks the password (today the Supabase practice copy on this computer, Amazon Cognito after the switch, [decision 0035](./decisions/0035-aws-only.md)). The role is added to the pass, and nobody can change it from an app. Our API will check the pass on every request too. The app only uses the role to choose what to show. When the app opens again, it signs the person back in from the pass on the phone if it is still good. See [decision 0028](./decisions/0028-real-sign-in.md).
 
 ## 4. Opening the app with Face ID or fingerprint (planned)
 
@@ -81,7 +81,7 @@ flowchart TD
   ask -- Success --> read["Read the pass from secure storage"]
   read --> fresh{"Pass still valid?"}
   fresh -- Yes --> inside["Open the signed-in area"]
-  fresh -- No --> refresh["Ask Supabase for a fresh pass"]
+  fresh -- No --> refresh["Ask the sign-in service for a fresh pass"]
   refresh --> inside
   ask -- "Failed or cancelled" --> pw
 ```
@@ -96,8 +96,8 @@ sequenceDiagram
   participant Sc as Screen (src/app)
   participant H as Feature hook
   participant D as lib/data
-  participant N as Our NestJS API (AWS)
-  participant B as Supabase database
+  participant N as Our NestJS API (AWS, ECS Fargate)
+  participant B as RDS PostgreSQL
   P->>Sc: Opens the screen
   Sc->>H: Ask for horses
   H->>D: getHorses()
@@ -118,12 +118,12 @@ Every screen must draw all four situations: loading, empty, error and data.
 ```mermaid
 sequenceDiagram
   participant N as Our API
-  participant B as Supabase database
-  participant R as Supabase Realtime
+  participant B as RDS PostgreSQL
+  participant R as AppSync Events
   participant A as lib/realtime
   participant S as Screen
   N->>B: Saves a new race result
-  B->>R: Announces the change
+  N->>R: Publishes on the race channel
   R-->>A: Live message (read only, permission applies)
   A-->>S: Update the list on screen
   Note over A,S: App goes to the background: hang up.<br/>App returns: reload the latest data first.
@@ -137,7 +137,7 @@ See [decision 0008](./decisions/0008-realtime.md).
 sequenceDiagram
   participant N as Our API
   participant T as Token table
-  participant E as Expo push service
+  participant E as Amazon SNS (mobile push)
   participant O as Apple or Google
   participant Ph as Phone
   participant App as App
@@ -157,9 +157,9 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Data | Where | Who can read it | State |
 |---|---|---|---|
 | Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock planned) | Built (2026-11-09) |
-| Accounts, roles and the trainer link | Supabase sign-in service and `profiles` | The person (own profile only); roles set only by the server | Built on the local database |
-| User and racing data | Supabase database, reached only through our API | By permission, checked in our API | Planned |
-| Photos | Supabase file storage, reached through our API | By permission | Planned |
+| Accounts, roles and the trainer link | Today: Supabase practice copy and `profiles` on this computer. After the switch: Amazon Cognito and `profiles` in RDS PostgreSQL | The person (own profile only); roles set only by the server | Built on the local practice copy |
+| User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
+| Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
 | Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |
 | Words | `src/messages/en.json`, `ar.json` | Everyone | Built |

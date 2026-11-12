@@ -17,7 +17,7 @@ src/components/ and src/hooks/   Shared building blocks and helpers
    ↓
 src/lib/               Facts, sign-in, storage, data, settings    (bottom floor)
    ↓
-Our NestJS API (on AWS) and the Supabase sign-in. Only src/lib talks to them.
+Our NestJS API and Amazon Cognito sign-in, both on AWS. Only src/lib talks to them.
 ```
 
 | Floor | May use | Must not use |
@@ -45,7 +45,7 @@ The code checker (ESLint) **fails the build** when a rule above is broken, so th
 | `.maestro/` | Automatic checks that tap through the app |
 | `docs/` | This guide |
 
-**Outside this app, at the repository root:** `backend/` (our NestJS API) and `supabase/` (local database setup and database change files). They are shared by the phone app and the website, and are not created yet.
+**Outside this app, at the repository root:** `backend/` (our NestJS API, with the database change files) and `infra/` (the AWS setup as code). They are shared by the phone app and the website, and are not created yet. `supabase/` holds only the sign-in practice copy until the switch to AWS ([decision 0035](./decisions/0035-aws-only.md)).
 
 **Moving rule:** code starts inside the feature that needs it. It moves to `components/` or `hooks/` when a **second** feature needs it, not before.
 
@@ -59,13 +59,13 @@ These are the only places we add a thin layer on purpose, so the backend company
 
 | Door | Lives in | Screens call |
 |---|---|---|
-| Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to Supabase sign-in, and only for signing in, out and refreshing the pass. |
+| Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to the sign-in service (today the Supabase practice copy, Amazon Cognito after the switch), and only for signing in, out and refreshing the pass. |
 | File storage (photos) | `src/lib/storage/` | `getImageUrl()`, `uploadImage()`. Asks our API for safe upload and download links. |
 | Data | `src/lib/data/` | `getHorses()`, `getRaceDays()` (our own names and shapes). Calls our NestJS API. |
-| Live updates | `src/lib/realtime/` | `subscribeToRaceUpdates()` (our own names; read only; connects only while a screen needs it) |
+| Live updates | `src/lib/realtime/` | `subscribeToRaceUpdates()` (our own names; read only; connects only while a screen needs it). Listens to AWS AppSync Events channels. |
 | Settings | `src/lib/config.ts` | `config.apiUrl`. Reads the environment variables once at start and stops with a clear message if one is missing. |
 
-**Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0002](./decisions/0002-backend-provider.md) and [decision 0012](./decisions/0012-nestjs-api-on-aws.md).
+**Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0012](./decisions/0012-nestjs-api-on-aws.md) and [decision 0035](./decisions/0035-aws-only.md). This is also why the switch from Supabase to AWS touches only `src/lib`.
 
 ## Every screen handles four situations
 

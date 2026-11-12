@@ -1,6 +1,6 @@
 # 0002 — Backend: Postgres on Supabase, easy to swap
 
-**State:** **Accepted** (approved by the project owner, 2026-11-05). Narrowed by [0012](./0012-nestjs-api-on-aws.md): Supabase keeps the database, sign-in and files, but the apps reach data through our own API. Nothing is installed yet.   **Date:** 2026-11-05
+**State:** **Replaced by [0035](./0035-aws-only.md)** (2026-11-12: AWS only, no Supabase). Was accepted 2026-11-05 and narrowed by [0012](./0012-nestjs-api-on-aws.md). Kept for the history.   **Date:** 2026-11-05
 
 **In plain words:** the app needs a place to keep accounts, data and photos. We chose a very common database (Postgres) hosted by Supabase, because it gives us sign-in, storage and a safe practice copy on our own computer in one package. We also build the app so we could move to AWS or another company later by changing one folder.
 

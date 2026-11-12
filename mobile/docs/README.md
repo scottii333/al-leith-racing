@@ -6,7 +6,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 
 > **In plain words:** this folder explains the phone app so that anyone, including non-technical readers, can understand it. New to a word? See the [glossary](./glossary.md).
 >
-> **Where things stand (2026-11-05):** an early app with a Home screen and a Sign-in screen (look and feel only, no real sign-in yet). It works on small phones and tablets, in light and dark. No backend or database is installed yet; Supabase is proposed and waiting for approval.
+> **Where things stand (2026-11-05):** an early app with a Home screen and a Sign-in screen (look and feel only, no real sign-in yet). It works on small phones and tablets, in light and dark. The backend will run entirely on AWS ([decision 0035](./decisions/0035-aws-only.md)); until then, sign-in uses a Supabase practice copy on this computer.
 
 ## Start here (rules and decisions)
 
@@ -89,7 +89,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | **Change any wording** | `src/messages/en.json` and `ar.json` together |
 | **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here |
 | **Change the app's name, icon or launch colour** | `app.json` and `assets/images/`. See [config-files.md](./config-files.md). |
-| **Point the app at a different Supabase** | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
+| **Point the app at a different sign-in practice copy** (until the switch to AWS) | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
 | **Add a package** | `npx expo install <package>`, never plain `npm install`. Read [security.md](./security.md) first. |
 
 ## Commands (from `mobile/`)

@@ -1,6 +1,6 @@
 # 0017 — Profiles with two roles, and a practice admin account
 
-**State:** Accepted (approved by the project owner, 2026-11-05)   **Date:** 2026-11-05
+**State:** Accepted (approved by the project owner, 2026-11-05). **Where it lives changes with [0035](./0035-aws-only.md)**: the profiles and roles move to RDS PostgreSQL and the practice accounts to the development Cognito pool. The rules (roles set only by the server, practice accounts never on a deployed system) stay.   **Date:** 2026-11-05
 
 **In plain words:** every person who signs in gets a small "profile" row that says what they may do. For now there are only two roles: `user` and `system_admin`. To work on the app without touching real data, a practice system admin account is created on this computer only.
 

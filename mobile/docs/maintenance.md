@@ -34,6 +34,6 @@
 | VitePress and Mermaid | The documentation website | No. Separate small package in `docs/`, never in the app. |
 | Dependabot | Weekly update proposals, for packages and for the GitHub Actions | No (repository robot) |
 | GitHub Actions | Runs `npm run check` on every push to `main` and every pull request ([0018](./decisions/0018-automatic-checks-on-github.md)) | No (repository robot) |
-| Docker, Supabase CLI, Maestro | Practice backend and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. |
+| Docker, Supabase CLI (until the switch to AWS), Maestro | Practice database and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. The AWS CLI and CDK join this list when `infra/` is created. |
 
 See the full why behind each tool in [decisions/](./decisions/README.md). Exact versions are always in `package.json`.

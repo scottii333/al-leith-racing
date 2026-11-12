@@ -1,0 +1,67 @@
+# 0035 — AWS only: the whole backend runs on Amazon's AWS, no Supabase
+
+**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
+
+**In plain words:** everything behind the app (sign-in, our server, the database, photos and videos, live updates, notifications, email) now comes from one company: Amazon Web Services (AWS). We no longer use Supabase. The phone app and the website still never touch the database: they talk to our own NestJS server, which runs on AWS. Until the switch is built, the sign-in practice copy on this computer still uses the local Supabase, only for development.
+
+## What we decided
+
+| What the app needs | AWS service | What it does for us |
+|---|---|---|
+| Sign-in | **Amazon Cognito** (user pool) | Email and password. Open sign-up is **off**: the system admin invites each person. The role (trainer, owner, system admin), the trainer link and the name go into the sign-in pass through a small "pre token generation" function, as the Supabase hook did. Face ID or fingerprint stays on the phone ([0013](./0013-sign-in-and-biometrics.md)). |
+| Our server (NestJS API) | **Amazon ECS on AWS Fargate**, behind an **Application Load Balancer** | Runs our server in a container that is always on. No slow first request. Starts with one small task; more are added when needed. |
+| Database | **Amazon RDS for PostgreSQL** | Still Postgres, so the tables we designed (profiles, roles, trainers) carry over. Not reachable from the internet: only our server can reach it. Automatic backups. |
+| Photos and videos | **Amazon S3** (private) + **Amazon CloudFront** | Files are locked. Our server hands out short-lived signed links, so only members see them. The phone uploads straight to S3 with a one-time link from our server. |
+| Video for phones | **AWS Elemental MediaConvert** (later) | Turns a video into versions that play smoothly on mobile data (HLS). Not at the start: short update clips are shrunk on the phone and served as MP4 first. |
+| Live updates | **AWS AppSync Events** | Live channels. Our server publishes (a new update, a "seen by", a race result) and the app listens while the screen is open. Works the same with one or many server tasks ([0008](./0008-realtime.md)). |
+| Push notifications | **Amazon SNS** (mobile push) | Our server sends through SNS to Apple (APNs) and Google (FCM). Every phone notification passes through Apple or Google, whichever company we use. The app keeps using `expo-notifications` to ask permission and get the phone's address. |
+| Email (invites, password reset) | **Amazon SES** | Sends Cognito's and our server's emails. |
+| Secrets | **SSM Parameter Store** (SecureString), Secrets Manager only where rotation is needed | Database password and other keys. Never in the repository, never in an app. |
+| Protection | **AWS WAF** (production) | Blocks floods of requests and known attacks before they reach our server. |
+| Watching | **Amazon CloudWatch** | Logs, alarms when something breaks. |
+| Setup written as code | **AWS CDK** (TypeScript) | The whole AWS setup lives in the repository, can be rebuilt and reviewed like any code. |
+| Separate environments | Separate **AWS accounts** for development, preview and production | Real and fake data never mix, and each has its own keys. |
+| Region | **Middle East (UAE), `me-central-1`** | Data stays in the UAE. Before creating anything, check each service above is offered there; if one is not, use the nearest region (Middle East, Bahrain, `me-south-1`) for that service only. |
+
+**Stays as it is (not backend):** Expo and EAS build the app and send it to the App Store and Google Play. GitHub Actions runs our checks and will reach AWS without stored keys (OIDC). The website stays on Vercel for now.
+
+**Keeping the cost down with Fargate:**
+- One small task to start, more only when the numbers say so.
+- **No NAT Gateway** (an hourly charge that is easy to miss): reach AWS services through VPC endpoints or another design chosen when `backend/` is built.
+- WAF only on production. Everywhere, our server also limits how often one person may call it (rate limits inside NestJS), which costs nothing.
+- A small RDS PostgreSQL for production. Development and preview use **Aurora Serverless v2**, which pauses when nobody uses it (it takes about 15 seconds to wake, so never for live).
+- **SSM Parameter Store** (SecureString, free standard tier) for secrets first; Secrets Manager only where automatic password rotation is needed.
+- Videos start as MP4 shrunk on the phone; MediaConvert is added when longer videos need it.
+- A cost estimate in the AWS Pricing Calculator and a monthly **budget alarm** before anything is created.
+
+## The switch, in order (each step is its own pull request, each asked first)
+1. These docs and rules (this decision).
+2. The AWS accounts for Midline Investment (the owner creates or grants access). Note: joining an AWS Organization ends the new-account Free Tier credits at once, so plan when to do it.
+3. `infra/` with the AWS CDK: Cognito, the database, S3, AppSync Events, SNS, in the development account first.
+4. The app's sign-in moves from Supabase to Cognito inside `src/lib/auth`. Screens do not change. The library is chosen and recorded then.
+5. `backend/` (NestJS on Fargate): the data the app now keeps on the phone (updates, races, horses, who watched) moves to the server.
+6. Then the `supabase/` folder, the Supabase package and the Supabase AI tools are removed.
+
+## Pros (what we gain)
+- One company, one bill, one place for security settings and access rules.
+- The data stays in the UAE.
+- Every part can grow with the club, and AWS meets the usual security and compliance standards.
+- Our server was already going to run on AWS ([0012](./0012-nestjs-api-on-aws.md)), so the extra delay and settings of a second company go away.
+- Cognito is free up to 10,000 active people a month, and SNS up to one million notifications a month (AWS pricing pages, checked 2026-11-12).
+
+## Cons and risks (what it costs)
+- **A monthly bill even with few users:** the database, the load balancer and the Fargate task run day and night.
+- **More parts to set up and look after** than one Supabase project: this is our DevOps work now.
+- **Development is no longer all on this computer.** The database still runs here (Postgres in Docker), but Cognito has no official local copy, so development signs in against a Cognito pool in the **development AWS account**, with practice accounts and fake data only.
+- **Work already done is redone:** the sign-in code (`src/lib/auth`), the Supabase sign-in hook and the seed move to Cognito and RDS.
+- Database "row-level security" in Supabase's style goes away. Who may do what is enforced in our server and tested carefully, and the server's database user has only the rights it needs.
+
+## Other options we turned down, and why
+- **Keep Supabase behind our server ([0012](./0012-nestjs-api-on-aws.md)):** works, but two companies, two bills and data outside AWS. The owner chose AWS only.
+- **AWS Lambda instead of Fargate:** cheaper with very few users, but a slow first request after a quiet time and a different way of writing the server. The owner chose Fargate.
+- **Amazon Pinpoint for push:** AWS ended its support on 2026-10-30.
+- **Expo's push service:** free and simple, but outside AWS. SNS is also free at our size.
+- **DynamoDB instead of Postgres:** free up to 25 GB, but our data is linked (trainers, horses, races, updates, views), which Postgres handles better.
+
+## Reconsider when
+Costs grow past the budget alarm, a needed service is not offered in the UAE region, or the club grows enough that the server needs a different setup.

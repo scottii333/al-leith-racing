@@ -5,24 +5,24 @@
 | # | Decision | State |
 |---|---|---|
 | [0001](./0001-styling-nativewind.md) | Style the app with NativeWind (Tailwind classes), one file for design values | Accepted |
-| [0002](./0002-backend-provider.md) | Postgres on Supabase (Docker for local development). Narrowed by 0012. | Accepted |
+| [0002](./0002-backend-provider.md) | Postgres on Supabase (Docker for local development). Narrowed by 0012. | Replaced by 0035 |
 | [0003](./0003-feature-folders.md) | Group code by feature; layers only use the layers below | Accepted |
 | [0004](./0004-testing.md) | Jest for logic, Maestro for screens, checks on every change | Accepted |
 | [0005](./0005-docs-website.md) | Documentation website with diagrams (VitePress + Mermaid), local only | Accepted |
 | [0006](./0006-quality-tooling.md) | TypeScript strict, ESLint rules, Prettier | Accepted |
 | [0007](./0007-dependency-maintenance.md) | Keep tools updated with locked versions, audits and Dependabot | Accepted |
-| [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted |
+| [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted (provider replaced by 0035) |
 | [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted |
 | [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Accepted |
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
-| [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Accepted |
+| [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Partly replaced by 0035 |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
 | [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted |
 | [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
-| [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted |
+| [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted (moves to AWS with 0035) |
 | [0018](./0018-automatic-checks-on-github.md) | Automatic checks on GitHub (GitHub Actions) on every push and pull request | Accepted |
-| [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted |
+| [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted (Supabase tools leave with 0035) |
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
 | [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted |
@@ -31,12 +31,13 @@
 | [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses (posts slide in), heart pop, double-tap like, comments and Home rise in | Accepted |
 | [0026](./0026-videos-in-posts.md) | Videos in posts with `expo-video`: silent, on repeat, only while on screen | Accepted |
 | [0027](./0027-trainer-and-owner-roles.md) | Trainer and owner roles: trainers see their own things, owners see every trainer; development sign-in chooses one | Accepted |
-| [0028](./0028-real-sign-in.md) | Real sign-in: the database puts the role, trainer and name in the sign-in pass; the pass is kept in secure storage | Accepted |
+| [0028](./0028-real-sign-in.md) | Real sign-in: the database puts the role, trainer and name in the sign-in pass; the pass is kept in secure storage | Accepted (sign-in moves to Cognito with 0035) |
 | [0029](./0029-sample-video-updates.md) | Sample video updates: every trainer, free-licence Mixkit clips only, clearly marked | Accepted |
 | [0030](./0030-tap-to-play-videos.md) | Update videos play only when tapped, with sound; full screen with the phone's player, which may turn sideways | Accepted |
 | [0031](./0031-page-dots.md) | Page lines that follow the finger on Latest results and post photos (width change allowed as an exception) | Accepted |
 | [0032](./0032-trainers-add-their-races.md) | Trainers add their own races (own horse sheet, the phone's date picker from `@expo/ui`); kept on the phone until our server | Accepted |
 | [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; photo, country, year foaled, sex optional); kept on the phone until our server | Accepted |
+| [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision
 
