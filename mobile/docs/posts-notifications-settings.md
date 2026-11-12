@@ -7,6 +7,7 @@
 - **In the feed and on a profile:** tapping a post's photo (or a square in a profile's Posts) opens the post on its own page, which slides in. The tab bar stays.
 - **Several photos or videos:** swipe sideways, in the feed and on the post's page. "1/2" and dots show where you are, and they change while you swipe ([decision 0031](./decisions/0031-page-dots.md)). A video never plays by itself: a still and a Play button show first. Tap Play to watch with sound (the speaker mutes it), tap the video to pause, tap ⤢ for full screen with the phone's own player, where the phone may turn sideways. Only one video plays at a time, and it pauses when you swipe or leave. On the update's page a bar lets you jump in the video ([decision 0030](./decisions/0030-tap-to-play-videos.md)). Updates are videos only: the sample updates use free-licence stock clips marked "Sample video" ([decision 0029](./decisions/0029-sample-video-updates.md)). On the update's page, one tap plays or pauses a video and a **double-tap** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
 - **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
+- **Seen by (the trainer's own updates only):** "Seen by 2 members" with their initials, or "No one has watched yet". It counts owners and the admin who pressed Play, each once. Tapping it opens a sheet with each member and how long ago, newest first. Nobody else sees it ([decision 0034](./decisions/0034-seen-by.md)). For now views are kept on the phone while the app is open (`src/lib/data/update-views.ts`).
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
 - **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.
 - **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
@@ -53,6 +54,7 @@ flowchart LR
   profile["A profile's Posts"] -->|"a tile"| post
   post -->|"Comment, View all comments"| comments["Comments sheet"]
   post -->|"Liked by"| likes["Likes sheet"]
+  post -->|"Seen by (its trainer only)"| seen["Seen by sheet"]
   likes -->|"a person"| person["Their profile"]
   home["Home header"] -->|"bell"| notifications["Notifications"]
   home -->|"+"| newpost["New post"]
@@ -70,8 +72,9 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Routes (inside the Home, Horses and Account stacks) | `src/app/members/(home,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
-| Post page, the footer under a post, comments, likes, the store (with tests) | `src/features/post/` |
+| Routes (inside the Home, Horses and Account stacks) | `src/app/members/(home,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
+| Post page, the footer under a post, comments, likes, Seen by, the store (with tests) | `src/features/post/` |
+| Who watched each update (with tests) | `src/lib/data/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
 | New post and the photo/video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
 | Settings, its rows, password check (with tests), language, contact | `src/features/settings/` |
@@ -86,6 +89,7 @@ flowchart LR
 - **Found and fixed while checking:** the half-height sheet pushed its list out of view, so Comments and Likes use the phone's page sheet instead; icon names were read out by VoiceOver on several buttons, so they now have plain labels.
 - **Known:** after a language change the development build restarts on the welcome screen (there is no saved sign-in yet).
 - **Not checked yet:** dark mode, Arabic on every new screen, larger text, Android, tablets, and choosing real photos or a video.
+- **Checked (2026-11-12), Seen by:** `npm run check` (224 tests, 5 new). iPhone 18 Pro simulator, English, light: as the owner Khadija, Play on Karl Burke's update records a view and shows no "Seen by"; signed in as Karl Burke on the same phone, the update shows "Seen by 1 member" with "K", and the sheet lists Khadija, "now". Maestro `.maestro/seen-by.yaml` (new), `members-home.yaml` and `posts-and-settings.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 

@@ -39,6 +39,7 @@ flowchart LR
   n_members_home --> n_members_member__key_
   n_members_home --> n_members_new_post
   n_members_home --> n_members_notifications
+  n_members_home --> n_members_seen__key_
   n_members_horse__key_["/members/horse/[key]"]
   n_members_horse__key_ --> n_members_horses
   n_members_horse__key_ --> n_win__key_
@@ -59,6 +60,8 @@ flowchart LR
   n_members_post__key_ --> n_members_comments__key_
   n_members_post__key_ --> n_members_likes__key_
   n_members_post__key_ --> n_members_member__key_
+  n_members_post__key_ --> n_members_seen__key_
+  n_members_seen__key_["/members/seen/[key]"]
   n_members_settings["/members/settings"]
   n_members_settings --> n_home
   n_members_settings --> n_members_change_password
@@ -87,7 +90,7 @@ flowchart LR
 | `/members/community` | `src/app/members/(home,horses,account)/community.tsx` | `/members/home`, `/members/member/[key]` |
 | `/members/contact` | `src/app/members/(home,horses,account)/contact.tsx` | — |
 | `/members/edit-profile` | `src/app/members/(home,horses,account)/edit-profile.tsx` | — |
-| `/members/home` | `src/app/members/(home,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/community`, `/members/likes/[key]`, `/members/member/[key]`, `/members/new-post`, `/members/notifications` |
+| `/members/home` | `src/app/members/(home,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/community`, `/members/likes/[key]`, `/members/member/[key]`, `/members/new-post`, `/members/notifications`, `/members/seen/[key]` |
 | `/members/horse/[key]` | `src/app/members/(home,horses,account)/horse/[key].tsx` | `/members/horses`, `/win/[key]` |
 | `/members/horses` | `src/app/members/(home,horses,account)/horses.tsx` | `/members/horse/[key]` |
 | `/members/language` | `src/app/members/(home,horses,account)/language.tsx` | — |
@@ -95,7 +98,8 @@ flowchart LR
 | `/members/member/[key]` | `src/app/members/(home,horses,account)/member/[key].tsx` | `/members/edit-profile`, `/members/home`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
 | `/members/new-post` | `src/app/members/(home,horses,account)/new-post.tsx` | — |
 | `/members/notifications` | `src/app/members/(home,horses,account)/notifications.tsx` | — |
-| `/members/post/[key]` | `src/app/members/(home,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]` |
+| `/members/post/[key]` | `src/app/members/(home,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
+| `/members/seen/[key]` | `src/app/members/(home,horses,account)/seen/[key].tsx` | — |
 | `/members/settings` | `src/app/members/(home,horses,account)/settings.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language` |
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |

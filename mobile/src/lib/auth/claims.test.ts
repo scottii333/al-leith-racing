@@ -4,14 +4,22 @@ describe('sessionFromClaims', () => {
   it('lets an owner in with their name', () => {
     expect(sessionFromClaims({ app_role: 'owner', full_name: 'Khadija' })).toEqual({
       kind: 'member',
-      session: { role: 'owner', fullName: 'Khadija' },
+      session: { role: 'owner', fullName: 'Khadija', userId: undefined },
+    });
+  });
+
+  it("keeps an owner's account id, so a trainer can see who watched", () => {
+    const sub = '6f1c2a0e-1111-4222-8333-944455556666';
+    expect(sessionFromClaims({ app_role: 'owner', full_name: 'Khadija', sub })).toEqual({
+      kind: 'member',
+      session: { role: 'owner', fullName: 'Khadija', userId: sub },
     });
   });
 
   it('lets the system admin in', () => {
     expect(sessionFromClaims({ app_role: 'system_admin', full_name: null })).toEqual({
       kind: 'member',
-      session: { role: 'system_admin', fullName: undefined },
+      session: { role: 'system_admin', fullName: undefined, userId: undefined },
     });
   });
 

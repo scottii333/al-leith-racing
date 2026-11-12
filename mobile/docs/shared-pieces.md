@@ -46,7 +46,7 @@ The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy wh
 
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 
-A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).
+A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. `onPlay` runs each time playing starts (used to record who watched, [decision 0034](./decisions/0034-seen-by.md)). Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).
 
 ## Page dots — `src/components/ui/page-dots.tsx`
 

@@ -10,6 +10,8 @@ import { spacing } from '@/constants/theme';
 import { type FeedPost, type PostMediaItem } from '@/features/members/sample-posts';
 import { usePageProgress } from '@/hooks/use-page-progress';
 import { useTranslation } from '@/i18n';
+import { recordView, viewerOf } from '@/lib/data/update-views';
+import { useSession } from '@/lib/session';
 
 import { DoubleTapLike } from './double-tap-like';
 import { useVideoWords } from './video-words';
@@ -107,6 +109,7 @@ type MediaItemProps = {
 function MediaItem({ item, postKey, horse, active, width, height, onOpen }: MediaItemProps) {
   const { t } = useTranslation();
   const words = useVideoWords(horse);
+  const viewer = viewerOf(useSession());
   const video = useRef<UpdateVideoHandle>(null);
   const shown =
     item.kind === 'video' ? (
@@ -120,6 +123,7 @@ function MediaItem({ item, postKey, horse, active, width, height, onOpen }: Medi
         height={height}
         words={words}
         withPositionBar={!onOpen}
+        onPlay={() => recordView(postKey, viewer)}
       />
     ) : (
       <Image

@@ -160,6 +160,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Accounts, roles and the trainer link | Today: Supabase practice copy and `profiles` on this computer. After the switch: Amazon Cognito and `profiles` in RDS PostgreSQL | The person (own profile only); roles set only by the server | Built on the local practice copy |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
+| Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
 | Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |
 | Words | `src/messages/en.json`, `ar.json` | Everyone | Built |
