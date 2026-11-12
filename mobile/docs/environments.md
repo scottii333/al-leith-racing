@@ -63,6 +63,10 @@ The `supabase/` and `backend/` folders live at the **repository root** (decided 
 
 On a phone, `localhost` means the phone itself, not this computer. Use this computer's address on the Wi-Fi (for example `http://192.168.x.x:54321`) as the development server address. A simulator can use `localhost`.
 
+## The Android emulator with the database on this computer
+
+On the emulator too, `127.0.0.1` means the emulator itself. Run `adb reverse tcp:57321 tcp:57321` (the database) and `adb reverse tcp:8081 tcp:8081` (the dev server) once after the emulator starts, and sign-in works with the same `.env.development.local`.
+
 ## Files (when set up)
 
 | File | Purpose | Saved to the repository? |

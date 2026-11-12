@@ -1,18 +1,12 @@
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { size, spacing } from '@/constants/theme';
+import { useSheetTop } from '@/hooks/use-sheet-top';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useMe } from '@/lib/person';
@@ -32,10 +26,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const [openedAt] = useState(() => Date.now());
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-surface"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView className="flex-1 bg-surface" behavior="padding">
       <FlatList
         // In an iPhone sheet the list fills the sheet from the top, so the title is part of the list.
         contentInsetAdjustmentBehavior="never"
@@ -60,8 +51,12 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
 
 /** The sheet's title, with a short note under it. Also used by the Likes sheet. */
 export function SheetTitle({ title, note }: { title: string; note?: string }) {
+  const top = useSheetTop(spacing.lg);
   return (
-    <View className="-mx-md items-center gap-xs border-b border-hairline bg-surface px-md pb-compact pt-lg">
+    <View
+      className="-mx-md items-center gap-xs border-b border-hairline bg-surface px-md pb-compact pt-lg"
+      style={top}
+    >
       <Text accessibilityRole="header" className="text-label font-semibold text-foreground">
         {title}
       </Text>
@@ -94,6 +89,8 @@ function CommentBox({ postKey }: { postKey: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  // On Android the tab bar stays over the sheet, so the box sits above it.
+  const tabBar = useTabBarSpace();
   const [text, setText] = useState('');
   const me = useMe();
   const send = () => {
@@ -103,7 +100,7 @@ function CommentBox({ postKey }: { postKey: string }) {
   return (
     <View
       className="flex-row items-center gap-compact border-t border-hairline px-md pt-compact"
-      style={{ paddingBottom: Math.max(insets.bottom, spacing.compact) }}
+      style={{ paddingBottom: Math.max(insets.bottom, spacing.compact) + tabBar }}
     >
       {me ? <PersonAvatar person={me} size={AVATAR} /> : null}
       <TextInput

@@ -1,11 +1,12 @@
 import { Stack, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Platform, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { getTeam } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
@@ -27,8 +28,10 @@ export function SearchScreen() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SearchFilter>('all');
-  // The header is see-through, so the page keeps clear of the notch itself.
-  const padding = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.edge });
+  // On iPhone the header is see-through, so the page keeps clear of the notch itself. On Android
+  // the header is solid and already below the notch, so only the gap is added.
+  const safe = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.edge });
+  const padding = Platform.OS === 'ios' ? safe : { ...safe, paddingTop: spacing.md };
   const { width, isTablet } = useScreenSize();
   const columns = isTablet ? 3 : 2;
   const cardWidth =
@@ -63,11 +66,7 @@ export function SearchScreen() {
 
   return (
     <>
-      <Stack.SearchBar
-        placeholder={t('tabs.search')}
-        onChangeText={(event) => onType(event.nativeEvent.text)}
-        onCancelButtonPress={() => onType('')}
-      />
+      <SystemSearchBar onType={onType} />
       {/* A list draws only the cards on screen, so it stays fast as wins and trainers grow. */}
       <FlatList
         key={columns}
@@ -130,5 +129,24 @@ function Message({ title, body }: { title: string; body: string }) {
       </Text>
       <Text className="text-center text-body text-muted">{body}</Text>
     </View>
+  );
+}
+
+/** The phone's own search bar in the header. */
+function SystemSearchBar({ onType }: { onType: (text: string) => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <Stack.SearchBar
+      placeholder={t('tabs.search')}
+      // Android folds the search bar into a header icon; on the Search tab it opens at once,
+      // so people can type straight away as on iPhone.
+      autoFocus={Platform.OS === 'android'}
+      textColor={theme.foreground}
+      hintTextColor={theme.muted}
+      headerIconColor={theme.foreground}
+      onChangeText={(event) => onType(event.nativeEvent.text)}
+      onCancelButtonPress={() => onType('')}
+    />
   );
 }

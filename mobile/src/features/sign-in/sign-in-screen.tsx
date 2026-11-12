@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import {
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   type ScrollViewInstance,
   Text,
@@ -82,31 +84,38 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
   return (
     <View className="flex-1 bg-hero-scrim">
       <SignInPhoto win={win} />
-      <ScrollView
-        ref={scrollRef}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerClassName="grow justify-end items-center"
-        contentContainerStyle={scroll}
+      {/* iPhone makes room under the form by itself; Android draws under the keyboard, so the
+          page shrinks above it there. */}
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'android' ? 'padding' : undefined}
       >
-        <View className="w-full max-w-form gap-lg">
-          <View className="gap-sm px-xs">
-            <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
-              {caption}
-            </Text>
-            <Text
-              accessibilityRole="header"
-              className="font-display text-hero text-hero-text tablet:text-hero-lg"
-            >
-              {t('signIn.welcome')}
-            </Text>
-            <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
+        <ScrollView
+          ref={scrollRef}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          contentContainerClassName="grow justify-end items-center"
+          contentContainerStyle={scroll}
+        >
+          <View className="w-full max-w-form gap-lg">
+            <View className="gap-sm px-xs">
+              <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
+                {caption}
+              </Text>
+              <Text
+                accessibilityRole="header"
+                className="font-display text-hero text-hero-text tablet:text-hero-lg"
+              >
+                {t('signIn.welcome')}
+              </Text>
+              <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
+            </View>
+            <View className="rounded-hero bg-surface p-edge">
+              <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
+            </View>
           </View>
-          <View className="rounded-hero bg-surface p-edge">
-            <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
-          </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
       <View
         pointerEvents="box-none"
         className="absolute flex-row items-center justify-between"

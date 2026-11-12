@@ -5,6 +5,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTranslation } from '@/i18n';
 import { type Person, personKey } from '@/lib/person';
 
@@ -17,6 +18,8 @@ const AVATAR = size.avatar;
 /** Who liked a post, in a sheet. Tapping a person closes the sheet and opens their profile. */
 export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
+  // On Android the tab bar stays over the sheet, so the last row stays above it.
+  const tabBar = useTabBarSpace();
   const { likers } = usePostReactions(postKey ?? '');
 
   return (
@@ -31,6 +34,7 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
         keyExtractor={personKey}
         renderItem={({ item }) => <LikerRow person={item} />}
         contentContainerClassName="px-md pb-sm"
+        contentContainerStyle={{ paddingBottom: tabBar }}
         ListEmptyComponent={
           <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>
         }

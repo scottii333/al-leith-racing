@@ -1,5 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { spacing } from '@/constants/theme';
+import { useSheetTop } from '@/hooks/use-sheet-top';
+
 type SheetHeaderProps = {
   title: string;
   cancel: string;
@@ -19,8 +22,9 @@ export function SheetHeader({
   onAction,
   actionTestID,
 }: SheetHeaderProps) {
+  const top = useSheetTop(spacing.sm);
   return (
-    <View className="flex-row items-center gap-xs px-md py-sm">
+    <View className="flex-row items-center gap-xs px-md py-sm" style={top}>
       <Pressable
         accessibilityRole="button"
         onPress={onCancel}

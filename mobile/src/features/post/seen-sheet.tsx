@@ -5,6 +5,7 @@ import { size } from '@/constants/theme';
 import { findPost } from '@/features/members/sample-posts';
 import { getAllPosts } from '@/features/post/all-posts';
 import { pluralForm } from '@/features/races/race-text';
+import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTranslation } from '@/i18n';
 import { type UpdateView, useViews } from '@/lib/data/update-views';
 import { initials } from '@/lib/initials';
@@ -21,6 +22,8 @@ const AVATAR = size.avatar;
  */
 export function SeenSheet({ postKey }: { postKey: string | undefined }) {
   const { t, language } = useTranslation();
+  // On Android the tab bar stays over the sheet, so the last row stays above it.
+  const tabBar = useTabBarSpace();
   const session = useSession();
   const post = findPost(getAllPosts(), postKey);
   const allViews = useViews(post?.key ?? '');
@@ -45,6 +48,7 @@ export function SeenSheet({ postKey }: { postKey: string | undefined }) {
         keyExtractor={(view) => view.id}
         renderItem={({ item }) => <ViewerRow view={item} now={now} />}
         contentContainerClassName="px-md pb-sm"
+        contentContainerStyle={{ paddingBottom: tabBar }}
         ListEmptyComponent={
           <Text className="pt-lg text-center text-body text-muted">{t('seenBy.none')}</Text>
         }
