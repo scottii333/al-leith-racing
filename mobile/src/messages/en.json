@@ -509,6 +509,13 @@
       "about": "Video about {horse}",
       "plain": "Video",
       "position": "Where the video is"
+    },
+    "feed": {
+      "search": "Search trainers or horses",
+      "chips": "Show",
+      "all": "All",
+      "unseen": "Unseen",
+      "empty": "No updates match your choice."
     }
   },
   "races": {
@@ -870,5 +877,18 @@
       "many": "Seen by {count} members",
       "other": "Seen by {count} members"
     }
+  },
+  "trainerFilter": {
+    "title": "Filter",
+    "oneTitle": "Trainer",
+    "close": "Close",
+    "apply": "Apply",
+    "search": "Search a trainer",
+    "onlyUnseen": "Only unseen updates",
+    "onlyUnseenHint": "Hide videos you have watched",
+    "all": "All trainers",
+    "empty": "No trainer matches your search.",
+    "open": "Filter",
+    "openWithCount": "Filter, {count} on"
   }
 }

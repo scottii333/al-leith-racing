@@ -50,6 +50,16 @@ export function getViews(updateKey: string): readonly UpdateView[] {
   return byUpdate.get(updateKey) ?? NONE;
 }
 
+/** The updates one person has already pressed Play on, at this moment. */
+export function watchedBy(viewerId: string | undefined): ReadonlySet<string> {
+  const watched = new Set<string>();
+  if (!viewerId) return watched;
+  byUpdate.forEach((views, updateKey) => {
+    if (views.some((view) => view.id === viewerId)) watched.add(updateKey);
+  });
+  return watched;
+}
+
 /** Who watched an update, newest first, updated on screen when someone presses Play. */
 export function useViews(updateKey: string): readonly UpdateView[] {
   return useSyncExternalStore(subscribe, () => getViews(updateKey));

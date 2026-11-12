@@ -1,0 +1,156 @@
+# The owner's Updates (approved owner preview, screens 1 and 2): the search bar with the filter
+# button, the All and Unseen chips, the full-screen trainer filter, a recent-trainer chip, Unseen
+# hiding a watched video, and search by horse.
+#
+# Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/owner-feed.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      - tapOn: 'Settings'
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+      - tapOn: 'Sign out'
+      # Sign out asks first.
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - tapOn: 'Explore Al Leith Racing'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+
+# Sign in as the practice owner Khadija (khadija@example.com on the local database, docs/local-accounts.md).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'khadija@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# The search bar and quick chips sit above the Trainers row.
+- assertVisible: 'Search trainers or horses'
+- assertVisible: 'Unseen'
+- assertVisible: 'Trainers'
+
+# The filter: clear every trainer, tick Karl Burke, Apply.
+- tapOn: 'Filter'
+- extendedWaitUntil:
+    visible: 'All trainers.*'
+    timeout: 5000
+- assertVisible: 'Only unseen updates.*'
+- tapOn: 'All trainers.*'
+# Karl Burke is under K, further down the list.
+- scrollUntilVisible:
+    element:
+      id: 'pick-trainer-burke'
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: 'pick-trainer-burke'
+- tapOn: 'Apply'
+- extendedWaitUntil:
+    visible: 'Filter, 1 on'
+    timeout: 5000
+# Only Karl Burke's updates; the Trainers row hides while a filter is on.
+- assertVisible: "Open Karl Burke's profile"
+- assertNotVisible: "Open Antonio Cintra's profile"
+- assertNotVisible: 'See all 14'
+
+# Unseen: watch the first update, then Unseen hides it.
+- tapOn:
+    text: 'Play video'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Turn sound off'
+    timeout: 15000
+- tapOn:
+    point: '50%,60%'
+- tapOn: 'Unseen'
+- extendedWaitUntil:
+    notVisible: 'Ezz Al Leith.*'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'Shoumokh Al Leith.*'
+    direction: DOWN
+    timeout: 10000
+
+# All clears every choice; the Trainers row comes back.
+- scrollUntilVisible:
+    element: 'All'
+    direction: UP
+    timeout: 10000
+- tapOn: 'All'
+- extendedWaitUntil:
+    visible: 'See all 14'
+    timeout: 5000
+
+# Search by horse.
+- tapOn: 'Search trainers or horses'
+- inputText: 'Rakaan'
+- extendedWaitUntil:
+    visible: 'Rakaan.*'
+    timeout: 5000
+- assertNotVisible: "Open Karl Burke's profile"

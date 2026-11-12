@@ -48,6 +48,18 @@ The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy wh
 
 A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. `onPlay` runs each time playing starts (used to record who watched, [decision 0034](./decisions/0034-seen-by.md)). Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).
 
+## Search bar — `src/components/ui/search-bar.tsx`
+
+A rounded search bar. Give it `value` and `onChangeText` to type in it, or `onPress` to make the whole bar open a page. `filter` adds the filter button inside, with how many choices are on ([decision 0036](./decisions/0036-owner-filters.md)).
+
+## Choice chips — `src/components/ui/choice-chips.tsx`
+
+A row of round quick-choice chips that scrolls sideways; the chosen ones are dark. Give it the chips (`key`, `label`, `selected`), what a tap does, a name for screen readers and the page's side gap.
+
+## Choice mark — `src/components/ui/choice-mark.tsx`
+
+The tick box (`box`) or round button (`round`) at the end of a choice row: ticked, empty, or a dash (`mixed`) for "All" when only some are ticked. Only a picture; the row tells screen readers whether it is ticked.
+
 ## Page dots — `src/components/ui/page-dots.tsx`
 
 The lines under a sideways list (Home's Latest results, a post's photos). The open page's dot is a long line that stretches to the next dot while the finger moves. Give it the `count`, the `progress` from `usePageProgress`, and the sizes (`dot`, `long`, `gap`). Hidden from screen readers: the list around it says "1 of 3" instead ([decision 0031](./decisions/0031-page-dots.md)).
