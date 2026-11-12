@@ -49,6 +49,7 @@ export function SearchBar({ placeholder, value, onChangeText, onPress, filter }:
       ) : (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={placeholder}
           onPress={onPress}
           className="min-h-touch flex-1 flex-row items-center gap-sm active:opacity-70"
         >

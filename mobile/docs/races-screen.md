@@ -1,51 +1,33 @@
 # Races screen (members)
 
-> **Trainers see a different Races tab** (2026-11-10, [decision 0032](./decisions/0032-trainers-add-their-races.md)): only the races they add for their own horses. See "A trainer's Races" below. Everything else on this page is what owners and the admin see until the owner screens are built.
+**In plain words:** the members' **Races** tab. **There is no calendar any more** (owner, 2026-11-09). A **trainer** sees and adds only their own races. An **owner or the admin** chooses one trainer and sees every upcoming race that trainer added, read only ([decision 0037](./decisions/0037-owner-races.md)). Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (owner screens 2b and 3).
 
-**In plain words:** the members' **Races** tab. It shows the upcoming race days in the UAE, **the same days and races as the website's calendar**, with the app's own look. Tap a day to see its races, or open the **season calendar** to see the race days of a month, each coloured by its racecourse. The owner chose this design ("option G") on 2026-11-07.
+## An owner's Races
 
-## What the person sees and can do
+1. **"Races"** and one line: "Choose a trainer to see their upcoming races. Read only."
+2. **"Search a trainer"**, a bar with the list button inside. Both open the full trainer list with **round buttons** (one trainer at a time), Close and Apply.
+3. **Quick chips:** the trainers chosen most recently (on any tab), never every trainer. Tap one to see their races.
+4. **"Karl Burke's races":** the chosen trainer's races, soonest first, with the same cards as the trainer sees. No + and no Add.
+5. Before a trainer is chosen, or when they have none: a note over the latest win's photo, "Choose a trainer to see their upcoming races." or "Karl Burke has no upcoming races yet."
+6. Until a trainer is chosen here, the one chosen most recently on another tab is shown.
 
-1. **"Upcoming races"** and the website's line: "The next race days in the UAE. Pick a day to see its races."
-2. **The race days, side by side** (swipe sideways): the racecourse with its colour dot, the date ("Thu 12 Nov"), and the day's best class ("Group 3"; a Group 1 day is gold). If a day has no Group or Listed race, it says how many races there are.
-3. **The chosen day:** a photo of the racecourse (the same photos as the website), its full name, the full date ("Thursday 12 November 2026"), how many races, and each race:
-   - its official name, or "Race 4" when it has none. Group and Listed races are in bold, and a Group 1 has a gold **G1**,
-   - one line of facts, worded exactly like the website: *Purebred Arabian • Group 3 • For 4YO+ • 2,200m • Turf • AED 111,000*.
-4. **The calendar button** (top corner, glass on iPhone): shows the **season calendar**. Race days are filled with their racecourse's colour; arrows move between the months that have race days; a legend says which colour is which racecourse. Tapping a race day shows its races. The button then switches back to the list.
-5. **On a tablet** the day and the calendar sit side by side, so there is no button.
-
-Race days that have passed are left out automatically. When none are left, the screen says "No race days are on the calendar yet."
-
-## Where the races come from
-
-- Today: `src/lib/data/race-days.json`, a copy of the website's list (`client/src/lib/race-calendar.ts`), given by the stable from the racing calendar. **When the website's list changes, copy it here too**, as we do for wins.
-- Planned: only the **system admin** adds race days, on our server, and both the app and the website read the same list. Then this file goes away.
-- The racecourse colours are tokens (`venue-…` in `src/constants/tokens.json`), copied from the website.
-
-## Flow (what a tap does)
+| Part | File |
+|---|---|
+| Which Races tab (trainer, or owner and admin) | `src/app/members/races.tsx` |
+| The owner's screen | `src/features/races/owner-races-screen.tsx` |
+| The trainer list (round buttons) | `src/features/trainer-filter/trainer-picker.tsx` |
+| The note over a photo | `src/features/members/photo-note.tsx` |
+| Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `trainerFilter.*`) |
 
 ```mermaid
 flowchart LR
-  tab["Tap Races"] --> list["Race days (from race-days.json)"]
-  list -->|"tap a day"| day["That day's races"]
-  list -->|"calendar button"| month["Season calendar"]
-  month -->|"tap a coloured day"| day
-  month -->|"arrows"| other["Previous / next month with race days"]
+  tab["Owner taps Races"] --> choose["Search a trainer, or a recent chip"]
+  choose -->|"bar or list button"| list["Trainer list, round buttons"]
+  list -->|"Apply"| races["That trainer's races, read only"]
+  choose -->|"chip"| races
 ```
 
-## Parts and where they live
-
-| Part | File | Job |
-|---|---|---|
-| The route | `src/app/members/races.tsx` | Shows the screen. Nothing else. |
-| The screen | `src/features/races/races-screen.tsx` | Title, the day cards, the chosen day or the calendar (both on a tablet) |
-| Day cards | `src/features/races/race-day-strip.tsx` | Racecourse, date, best class |
-| The chosen day | `src/features/races/race-day-card.tsx` | Photo, date, each race and its facts |
-| Season calendar | `src/features/races/season-calendar.tsx` | Month, coloured race days, legend |
-| Wording (with tests) | `src/features/races/race-text.ts` | Race facts line, dates, "1 race / 7 races" in English and Arabic |
-| The race days (with tests) | `src/lib/data/race-days.ts`, `race-days.json` | The list, which days are still to come, a day's best class |
-| Month squares (with tests) | `src/lib/month-grid.ts` | Which day goes in which square, weeks starting on Monday |
-| Every word | `src/messages/en.json`, `ar.json` (`races.*`) | Copied from the website's `calendar` words |
+**The website's race days** (`src/lib/data/race-days.json`, a copy of `client/src/lib/race-calendar.ts`) are no longer shown on Races. The Notifications screen still uses them for "the next race days". The calendar screen, its day cards and the month squares were removed on 2026-11-12.
 
 ## A trainer's Races
 
@@ -81,12 +63,12 @@ flowchart LR
 
 ## Good to know
 
-- The phone's JavaScript engine (Hermes) has no `Intl.PluralRules`, so the Arabic plural words ("سباقان", "7 سباقات") are chosen by our own small rule in `race-text.ts`, with tests.
+- The phone's JavaScript engine (Hermes) has no `Intl.PluralRules`, so Arabic plural words are chosen by our own small rule, `pluralForm` in `race-text.ts`, with tests.
 - Dates are read as written, with no time-zone shift, so a race day never moves to the day before.
 
 ## What was checked, and what was not
 
 - **Checked (2026-11-10), a trainer's Races:** `npm run check` (213 tests, 13 new for races). iPhone 18 Pro simulator, English, light, signed in as Karl Burke: empty list, Add with nothing filled in (every required box says what is missing), the horse page (his 4 horses), a message clears once its box is fixed, the phone's date picker, a race added and shown in the list. Maestro `.maestro/trainer-races.yaml` (new) passes. **Not checked yet:** Arabic, dark mode, Android's date dialog, tablets.
 
-- **Checked (2026-11-07):** `npm run check` (115 tests, 15 for races). iPhone 18 Pro simulator, English, light: the day cards, a day with one race and a day with two, the season calendar, tapping a coloured day. Maestro `.maestro/members-home.yaml` covers Races.
+- **Checked (2026-11-12), an owner's Races:** `npm run check`. iPhone 18 Pro simulator, English, light: Karl Burke adds a race, then the owner Khadija sees "Choose a trainer", opens the list (round buttons, no All trainers), chooses Karl Burke, Apply, and sees "Karl Burke's races" with his race and no Add. Maestro `.maestro/owner-races.yaml` (new, runs `trainer-races.yaml` first) passes.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.

@@ -1,0 +1,79 @@
+# The owner's Races (approved owner preview, screens 2b and 3): Karl Burke adds a race
+# (trainer-races.yaml), then the owner Khadija chooses him with the round buttons and sees it, read only.
+#
+# Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/owner-races.yaml
+appId: com.alleithracing.app
+---
+- runFlow: trainer-races.yaml
+
+# Sign out (in Settings, after asking) returns to the public app.
+- tapOn: 'Account'
+- tapOn: 'Settings'
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
+- tapOn: 'Sign out'
+- tapOn:
+    text: 'Sign out'
+    rightOf:
+      text: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 10000
+
+# Sign in as the practice owner Khadija (khadija@example.com on the local database, docs/local-accounts.md).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'khadija@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# Races: no calendar; choose a trainer first.
+- tapOn: 'Races'
+- extendedWaitUntil:
+    visible: 'Choose a trainer to see their upcoming races.*'
+    timeout: 5000
+- assertNotVisible: 'Upcoming races'
+- assertNotVisible: 'Add a race'
+- tapOn: 'Search a trainer'
+- extendedWaitUntil:
+    visible: 'Trainer'
+    timeout: 5000
+- assertNotVisible: 'All trainers.*'
+- scrollUntilVisible:
+    element:
+      id: 'pick-trainer-burke'
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: 'pick-trainer-burke'
+- tapOn: 'Apply'
+# His race shows, read only, and his name is now a quick chip.
+- extendedWaitUntil:
+    visible: "Karl Burke's races"
+    timeout: 5000
+- assertVisible: '.*Miss Yechance.*Sample race name.*Newbury.*'
+- assertNotVisible: 'Add a race'

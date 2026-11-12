@@ -53,7 +53,7 @@ Two kinds of diagrams, both kept current by rule:
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
-| Members' Races tab: the upcoming UAE race days, a day's races, the season calendar | `src/features/races/`, `src/lib/data/race-days.json` | [races-screen.md](./races-screen.md) |
+| Members' Races tab: a trainer's own races and Add a race; an owner chooses a trainer | `src/features/races/`, `src/lib/data/trainer-races.ts` | [races-screen.md](./races-screen.md) |
 | The members' area after sign-in: Home feed, Races, Horses, Account | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
 | Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Trainers row and page | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
 | A post's own page, comments and likes, Notifications, New post, Settings (password, Face ID, language, contact, sign out, delete account) | `src/features/post/`, `src/features/notifications/`, `src/features/new-post/`, `src/features/settings/` | [posts-notifications-settings.md](./posts-notifications-settings.md) |
