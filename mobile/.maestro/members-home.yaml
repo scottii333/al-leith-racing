@@ -126,27 +126,24 @@ env:
 - assertNotVisible: 'Race report'
 
 # The four tabs.
-# Races: the website's upcoming race days, a day's races, and the season calendar.
+# Races: a trainer sees only the races they add (decision 0032); trainer-races.yaml adds one.
 - tapOn: 'Races'
 - extendedWaitUntil:
-    visible: 'Upcoming races'
+    visible: 'Your races'
     timeout: 5000
-- tapOn: 'Show season calendar'
-- extendedWaitUntil:
-    visible: 'November 2026'
-    timeout: 5000
-- tapOn: 'Friday 20 November 2026, Meydan'
-- extendedWaitUntil:
-    visible: 'Bani Yas'
-    timeout: 5000
+- assertNotVisible: 'Upcoming races'
 - tapOn: 'Horses'
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
+# Account: photo, name, "Trainer", no bio, and how many updates, races and horses.
 - tapOn: 'Account'
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    visible: 'Karl Burke'
     timeout: 5000
+- assertVisible: 'Trainer'
+- assertVisible: 'Horses, 4'
+- assertVisible: 'Races, 0'
 
 # Sign out (in Settings, after asking) returns to the public app.
 - tapOn: 'Settings'

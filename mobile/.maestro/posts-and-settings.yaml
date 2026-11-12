@@ -73,8 +73,11 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# A post: open it from Account's Updates, like it, see who liked it, comment.
-- tapOn: 'Account'
+# A post: open it from Karl Burke's profile (his name in Updates), like it, see who liked it, comment.
+- tapOn: 'Updates'
+- tapOn:
+    text: "Open Karl Burke's profile"
+    index: 0
 - extendedWaitUntil:
     visible: 'Edit profile'
     timeout: 5000

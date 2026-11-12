@@ -26,7 +26,16 @@
   - **Record:** wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
 - There is no Pedigree tab (the owner's choice).
 
-## Profiles (Account, and other people's)
+## Account tab (every role)
+
+Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-10:
+
+- The stable's latest win as the cover, the person's photo (a trainer's portrait, or initials), their **name** and the **role's label**: "Trainer", "Al Leith Racing Member" or "System admin". **No bio** (owner's choice, [decision 0027](./decisions/0027-trainer-and-owner-roles.md)).
+- **A trainer** also sees three rows, **Updates**, **Races** and **Horses**, each with how many (upcoming races only, and horses they added count too). Tapping one opens that tab.
+- The gear opens **Settings**; **Edit profile** is there (your photo card at the top).
+- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/member-account-screen.tsx`, `use-trainer-rows.ts`.
+
+## Profiles (other people's, and yours from a post)
 
 - The **cover photo** runs from edge to edge, under the clock, with no rounded corners. For now it is the person's newest post photo; later the member chooses it.
 - The **profile photo** sits on top of the cover, never under it.
@@ -38,7 +47,7 @@
 
 ## Edit profile
 
-- Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)), and edit the bio (up to 150 letters).
+- Opens from Settings. It is for **whoever is signed in** (no longer always the sample trainer). Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is **no bio** any more. The name shows with a note that only Al Leith Racing can change it.
 - A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
 - **Save needs our server.** For now it says the changes are not saved yet.
 
