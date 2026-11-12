@@ -11,7 +11,7 @@ The homepage is currently the only page on the site with real content. It's made
 
 **File:** `src/components/home/Hero.tsx`
 
-This is the big, full-width image area at the top of the homepage with a headline, a short description, and two buttons ("View race calendar" and "Our story"). It automatically cycles through three photos every 4.5 seconds:
+This is the big, full-width image area at the top of the homepage with a headline, a short description, and two buttons ("Our story", which opens the [About page](./about-page.md), then "View race calendar"). "Our story" comes first on purpose: the first link on the homepage tells search engines which page matters most, and when it was the calendar, Google showed the Calendar page for a search of the name (see [seo-and-metadata.md](./seo-and-metadata.md)). It automatically cycles through three photos every 4.5 seconds:
 
 1. **Racing** — horses on the track
 2. **Trainer** — training/care

@@ -142,6 +142,26 @@ test("the race calendar call to action opens the Calendar page", async ({
   await expect(page).toHaveURL(/\/en\/calendar$/);
 });
 
+test("the first button is Our story and opens the About page", async ({
+  page,
+}) => {
+  // The homepage's first link points at About, not the calendar, so search
+  // engines read the homepage (not the Calendar page) as the main answer for
+  // the name. See docs/seo-and-metadata.md.
+  const links = page
+    .getByRole("region", { name: "Featured" })
+    .getByRole("link");
+  await expect(links.first()).toHaveAccessibleName("Our story");
+  await links.first().click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+});
+
+test("the homepage title starts with the name", async ({ page }) => {
+  await expect(page).toHaveTitle(
+    "Al Leith Racing: Libyan-owned Thoroughbred Racing Stables",
+  );
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

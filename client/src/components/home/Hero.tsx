@@ -228,13 +228,13 @@ export function Hero({
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <SiteLink
-            href="/calendar"
+            href="/about"
             className="inline-flex h-12 items-center justify-center bg-beige-50 px-7 text-sm font-semibold text-navy-900 transition-colors hover:bg-white"
           >
             {ctas.primary}
           </SiteLink>
           <SiteLink
-            href="/about"
+            href="/calendar"
             className="inline-flex h-12 items-center justify-center border border-beige-50/60 px-7 text-sm font-semibold text-beige-50 transition-colors hover:border-beige-50 hover:bg-beige-50/10"
           >
             {ctas.secondary}
