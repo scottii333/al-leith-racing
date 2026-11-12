@@ -14,9 +14,10 @@ import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { useMe } from '@/lib/person';
 
-import { toggleLike, usePostReactions } from './post-reactions';
+import { usePersonName } from './person-avatar';
+import { hasLiked, toggleLike, usePostReactions } from './post-reactions';
 
 const ICON = 24;
 
@@ -26,7 +27,7 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
   const theme = useTheme();
   const router = useRouter();
   const { likers } = usePostReactions(postKey);
-  const liked = likers.includes(SAMPLE_SIGNED_IN);
+  const liked = hasLiked(likers, useMe());
 
   return (
     // The icons sit in 44-point boxes, so the row starts a little early to line them up with the words.
@@ -46,6 +47,7 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
 function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const me = useMe();
   const scale = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const press = () => {
@@ -57,7 +59,7 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
         ),
       );
     }
-    toggleLike(postKey, SAMPLE_SIGNED_IN);
+    if (me) toggleLike(postKey, me);
   };
   return (
     <Pressable
@@ -87,9 +89,10 @@ export function LikedBy({ postKey, edge }: { postKey: string; edge: number }) {
   const { t, language } = useTranslation();
   const router = useRouter();
   const { likers } = usePostReactions(postKey);
+  const nameOf = usePersonName();
   const first = likers[0];
   if (!first) return null;
-  const name = t(`team.members.${first}.name`);
+  const name = nameOf(first);
   const others = likers.length - 1;
   const text =
     others === 0

@@ -17,7 +17,7 @@ import { size, spacing } from '@/constants/theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { ownTrainerKey, useSession } from '@/lib/session';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
 import type { PickedMedia } from '@/lib/pick-photo';
 
@@ -100,7 +100,10 @@ function HorseChoice({
   onChange: (key: string | undefined) => void;
 }) {
   const { t } = useTranslation();
-  const horses = stableHorsesOf(SAMPLE_SIGNED_IN);
+  const session = useSession();
+  // Only trainers post; their own horses are offered.
+  const trainer = session ? ownTrainerKey(session) : undefined;
+  const horses = trainer ? stableHorsesOf(trainer) : [];
   if (horses.length === 0) return null;
   return (
     <View className="gap-sm">
