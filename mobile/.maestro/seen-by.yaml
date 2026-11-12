@@ -46,6 +46,8 @@ env:
       - scrollUntilVisible:
           element: 'Sign out'
           direction: DOWN
+          # Bring it to the middle: on Android the bottom bar can sit over it.
+          centerElement: true
       - tapOn: 'Sign out'
       # Sign out asks first.
       - tapOn:
@@ -114,6 +116,8 @@ env:
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN
+    # Bring it to the middle: on Android the bottom bar can sit over it.
+    centerElement: true
 - tapOn: 'Sign out'
 - tapOn:
     text: 'Sign out'
@@ -168,8 +172,18 @@ env:
     visible: 'Khadija.*'
     timeout: 5000
 - assertVisible: 'Seen by 1 member'
-- swipe:
-    direction: DOWN
+# Close the sheet: swipe down on iPhone, the Back button on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          direction: DOWN
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
 - extendedWaitUntil:
     notVisible: 'Khadija.*'
     timeout: 5000

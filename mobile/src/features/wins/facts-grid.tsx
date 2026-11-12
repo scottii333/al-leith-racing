@@ -25,10 +25,13 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
           borderBottomWidth: index < facts.length - 2 + (facts.length % 2) ? 1 : 0,
         };
         const { trainerKey } = fact;
+        // One clear name per box, so iPhone and Android read the same "Racecourse, Marseille".
+        const label = `${fact.label}, ${fact.value}`;
         return trainerKey ? (
           <Pressable
             key={fact.label}
             accessibilityRole="link"
+            accessibilityLabel={label}
             onPress={() => router.push({ pathname: '/trainer/[key]', params: { key: trainerKey } })}
             className={`${box} active:opacity-70`}
             style={lines}
@@ -36,7 +39,13 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
             {body}
           </Pressable>
         ) : (
-          <View key={fact.label} accessible className={box} style={lines}>
+          <View
+            key={fact.label}
+            accessible
+            accessibilityLabel={label}
+            className={box}
+            style={lines}
+          >
             {body}
           </View>
         );

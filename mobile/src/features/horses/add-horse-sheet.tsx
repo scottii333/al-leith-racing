@@ -1,13 +1,5 @@
 import { Image } from 'expo-image';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SheetHeader } from '@/components/ui/sheet-header';
@@ -41,10 +33,7 @@ export function AddHorseSheet({ visible, trainer, onClose }: AddHorseSheetProps)
       presentationStyle="pageSheet"
       onRequestClose={cancel}
     >
-      <KeyboardAvoidingView
-        className="flex-1 bg-background"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
         <SheetHeader
           title={t('addHorse.title')}
           cancel={t('addHorse.cancel')}

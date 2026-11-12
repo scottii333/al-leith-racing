@@ -38,7 +38,7 @@
 |---|---|
 | Your photo and name | Opens Edit profile |
 | Change password | The current password, then the new one twice. Checked on the phone (at least 8 characters, the OWASP ASVS and NIST minimum; the two must match; it must differ from the current one). Changing it needs our server. |
-| Sign in with Face ID | An on/off switch. On Android it uses the fingerprint or face. It works once sign-in is built (decision 0013). |
+| Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. It works once Face ID and fingerprint unlock are built (decision 0013). |
 | Notifications | Opens the phone's own settings for this app |
 | Language | Same as my phone, English or العربية. The app restarts once ([decision 0023](./decisions/0023-in-app-language-switch.md)). |
 | Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |

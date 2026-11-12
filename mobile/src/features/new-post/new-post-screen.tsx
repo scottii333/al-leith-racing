@@ -4,7 +4,6 @@ import { useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -16,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { size, spacing } from '@/constants/theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
+import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import { ownTrainerKey, useSession } from '@/lib/session';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
@@ -34,6 +34,7 @@ export function NewPostScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const top = useSheetTop(spacing.sm);
   const { isTablet } = useScreenSize();
   const [media, setMedia] = useState<PickedMedia[]>([]);
   const [horse, setHorse] = useState<string>();
@@ -45,11 +46,8 @@ export function NewPostScreen() {
     ]);
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-background"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View className="flex-row items-center px-sm py-sm">
+    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+      <View className="flex-row items-center px-sm py-sm" style={top}>
         <Pressable
           accessibilityRole="button"
           onPress={() => router.back()}

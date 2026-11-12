@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/ui/logo';
@@ -51,14 +51,15 @@ export function SettingsScreen() {
         fallback="/members/account"
       />
       <ProfileCard onPress={() => router.push('/members/edit-profile')} />
-      <SettingsGroup title={t('settings.signIn')} footnote={t('settings.faceIdNote')}>
+      <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
           label={t('settings.changePassword')}
           icon={{ ios: 'lock', android: 'lock' }}
           onPress={() => router.push('/members/change-password')}
         />
         <SettingsSwitchRow
-          label={t('settings.faceId')}
+          // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
+          label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
           sub={t('settings.faceIdSub')}
           icon={{ ios: 'faceid', android: 'fingerprint' }}
           value={faceId}

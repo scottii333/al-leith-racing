@@ -106,10 +106,20 @@ env:
 - inputText: 'Congratulations to the team'
 - tapOn: 'Post comment'
 - assertVisible: 'Congratulations to the team'
-# Swipe the sheet down to close it.
-- swipe:
-    start: 50%, 25%
-    end: 50%, 95%
+# Close the sheet: swipe it down on iPhone, the Back button on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 25%
+          end: 50%, 95%
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - back
 - extendedWaitUntil:
     visible: 'View 1 comment'
     timeout: 5000

@@ -9,6 +9,9 @@ env:
   # The dev server address, URL-encoded (http://localhost:8081).
   DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
 ---
+# Start fresh: on Android, opening the dev server link while the app runs crashes Expo's
+# development launcher.
+- stopApp
 # Opens our development build on the dev server, without Expo's floating tools button
 # (it sits over the Sign in button) and without its first-time menu.
 - openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
@@ -40,6 +43,8 @@ env:
       - scrollUntilVisible:
           element: 'Sign out'
           direction: DOWN
+          # Bring it to the middle: on Android the bottom bar can sit over it.
+          centerElement: true
       - tapOn: 'Sign out'
       - tapOn:
           text: 'Sign out'
@@ -179,6 +184,8 @@ env:
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN
+    # Bring it to the middle: on Android the bottom bar can sit over it.
+    centerElement: true
 - tapOn: 'Sign out'
 - extendedWaitUntil:
     visible: 'Sign out of Al Leith Racing?'

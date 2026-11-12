@@ -13,6 +13,8 @@ appId: com.alleithracing.app
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN
+    # Bring it to the middle: on Android the bottom bar can sit over it.
+    centerElement: true
 - tapOn: 'Sign out'
 - tapOn:
     text: 'Sign out'

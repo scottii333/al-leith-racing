@@ -8,6 +8,7 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { getAllPosts } from '@/features/post/all-posts';
+import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
 import { getAllWins } from '@/lib/data/wins';
@@ -27,6 +28,7 @@ export function EditProfileScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const top = useSheetTop(spacing.sm);
   const session = useSession();
   const trainer = session ? ownTrainerKey(session) : undefined;
   // A trainer is on the team; an owner or the admin has only the name the admin gave them.
@@ -42,7 +44,7 @@ export function EditProfileScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-row items-center justify-between px-sm py-sm">
+      <View className="flex-row items-center justify-between px-sm py-sm" style={top}>
         <TextButton label={t('profile.edit.cancel')} onPress={() => router.back()} />
         <Text accessibilityRole="header" className="text-label font-semibold text-foreground">
           {t('profile.edit.title')}

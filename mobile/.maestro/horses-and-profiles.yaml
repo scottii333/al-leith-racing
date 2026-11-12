@@ -79,6 +79,11 @@ env:
     visible: 'Your horses'
     timeout: 5000
 - assertVisible: '4 horses · Add more with \+'
+# Bring the card to the middle first: on Android the bottom bar can sit over the last card.
+- scrollUntilVisible:
+    element: 'Open Miss Yechance'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'Open Miss Yechance'
 - extendedWaitUntil:
     visible: 'Overview'
@@ -89,6 +94,10 @@ env:
 - assertVisible: 'Group wins'
 - assertVisible: 'Every win'
 - tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Open Ezz Al Leith'
+    direction: UP
+    centerElement: true
 - tapOn: 'Open Ezz Al Leith'
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'
@@ -118,6 +127,8 @@ env:
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN
+    # Bring it to the middle: on Android the bottom bar can sit over it.
+    centerElement: true
 - tapOn: 'Sign out'
 - extendedWaitUntil:
     visible: 'Sign out of Al Leith Racing?'
@@ -187,6 +198,10 @@ env:
 # The profile's Horses tab (the tab bar also has "Horses", so by id).
 - tapOn:
     id: 'profile-tab-horses'
+- scrollUntilVisible:
+    element: 'Open Vercors'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'Open Vercors'
 - extendedWaitUntil:
     visible: 'Ireland'

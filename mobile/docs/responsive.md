@@ -13,6 +13,20 @@
 7. **Right-to-left.** Use start/end classes (`ms-`, `ps-`…), never left/right, so Arabic mirrors. Lint enforces it.
 8. **Both light and dark** are checked at every size.
 
+## Android rules (learned on the Pixel 8 emulator, 2026-11-12)
+
+Android draws the app edge to edge, under the status bar and under the keyboard, and does not move pages out of the way the way iPhone does. So:
+
+- **Forms move above the keyboard on both phones.** Every `KeyboardAvoidingView` uses `behavior="padding"` on iPhone and Android. The sign-in page, which relies on the iPhone's own keyboard spacing, gets a `KeyboardAvoidingView` on Android only. Before the fix the keyboard covered the email and password boxes.
+- **Sheets keep clear of the status bar.** Sheets and slide-up pages (Likes, Comments, Seen by, Add a horse, Add a race, New update, Edit profile) open as full pages on Android, so their top adds the status bar's height there (`src/hooks/use-sheet-top.ts`). Before the fix, Cancel and Add sat under the clock and could not be tapped.
+- **Sheets keep clear of the tab bar.** On Android the tab bar stays over a sheet opened from a tab, so the comment box and the last rows of Likes and Seen by sit above it (`src/hooks/use-tab-bar-space.ts`, 80dp, Material 3), except while the keyboard covers it. Before the fix the comment box was hidden and nobody on Android could comment.
+- **Close a sheet with the Back button** on Android; swiping down is the iPhone way.
+- **See-through headers are iPhone only.** On Android the Search header is solid and the page starts below it. Before the fix the result chips sat over the search box.
+- **The Search tab opens its search box at once** on Android, where it is otherwise folded into a header icon.
+- **Name things the way each phone does:** "Face ID" on iPhone, "fingerprint or face" on Android.
+- **Boxes with a label and a value get one spoken name** ("Racecourse, Marseille"). iPhone joins them by itself; Android's TalkBack does not.
+- **Rebuild the Android development build** (`npx expo run:android`) after any package with native code is added, as for iPhone. An old build crashes with "Cannot find native module".
+
 ## Devices we check (before a release, at a milestone, or when the owner asks)
 
 The app is for iPhone, iPad and Android only. The web build is not a product, so it is not part of this set. While building, each change is seen on one simulator (iPhone 18 Pro) and must follow the rules above so other phones do not break. The whole set below is checked before a release, at a milestone, or when the owner asks, so a phone with a different shape never ships a defect we missed. Anything not checked is named in the report. See [testing.md](./testing.md), "When each check runs".
