@@ -1,6 +1,6 @@
 # Horses, profiles and the Trainers list
 
-**In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. **Account** is your profile, like Instagram: a cover photo, your photo, your bio, then your **Updates** (called Posts until 2026-11-09) and your **Horses**. On Updates, owners see the **Community** row with everyone in the club (trainers do not); tap a person to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
+**In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. For a **trainer**, **Account** is their own profile, like Instagram and the same page owners see: a cover photo, their photo, the counts, name and role (no bio), then their **Updates** and **Horses**. For owners and the admin, Account shows their name and label. On Updates, owners see the **Trainers** row; tap a trainer to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
 
 ## Who may change what
 
@@ -40,16 +40,15 @@ Owners and the admin see every horse, read only. Above the cards (approved owner
 
 Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-10:
 
-- The stable's latest win as the cover, the person's photo (a trainer's portrait, or initials), their **name** and the **role's label**: "Trainer", "Al Leith Racing Member" or "System admin". **No bio** (owner's choice, [decision 0027](./decisions/0027-trainer-and-owner-roles.md)).
-- **A trainer** also sees three rows, **Updates**, **Races** and **Horses**, each with how many (upcoming races only, and horses they added count too). Tapping one opens that tab.
-- The gear opens **Settings**; **Edit profile** is there (your photo card at the top).
-- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/member-account-screen.tsx`, `use-trainer-rows.ts`.
+- **A trainer (changed 2026-11-12, owner's choice):** their own **profile**, the same page owners see when they open that trainer: cover, photo, "2 updates · 4 horses", name, "Trainer · UK", then the **Updates** and **Horses** tabs. **No bio.** **Edit profile** on the page and the gear for **Settings**. A horse the trainer adds shows at once. (Until 2026-11-12 it was name, label and three rows: Updates, Races, Horses.)
+- **An owner or the admin:** the stable's latest win as the cover, initials, their **name** and the **role's label**, "Al Leith Racing Member" or "System admin". No bio ([decision 0027](./decisions/0027-trainer-and-owner-roles.md)). The gear opens **Settings**, where Edit profile is.
+- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/profile-screen.tsx` (trainers), `member-account-screen.tsx` (owners and the admin).
 
 ## Profiles (other people's, and yours from a post)
 
 - The **cover photo** runs from edge to edge, under the clock, with no rounded corners. For now it is the person's newest post photo; later the member chooses it.
 - The **profile photo** sits on top of the cover, never under it.
-- Counts ("4 posts", "4 horses"), name, role and bio.
+- Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
 - **Your own profile:** Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
 - **Back:** every profile opened from another page (the Community, Home, a post) has Back, even your own, so you return to where you were. Only the Account tab has no Back.
@@ -57,7 +56,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 ## Edit profile
 
-- Opens from Settings. It is for **whoever is signed in** (no longer always the sample trainer). Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is **no bio** any more. The name shows with a note that only Al Leith Racing can change it.
+- Opens from a trainer's own profile, or from Settings. It is for **whoever is signed in** (no longer always the sample trainer). Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is **no bio** any more. The name shows with a note that only Al Leith Racing can change it.
 - A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
 - **Save needs our server.** For now it says the changes are not saved yet.
 
@@ -78,7 +77,7 @@ flowchart LR
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
   profile -->|"Horses tab, a horse"| horse
   account["Account (your profile)"] -->|"Horses tab, a horse"| horse
-  account -->|"Edit profile"| edit["Edit profile (photo, cover, bio)"]
+  account -->|"Edit profile"| edit["Edit profile (photo, cover)"]
   account -->|"Settings, Sign out"| public["Public Home"]
   horse -->|"a win"| report["Race report"]
   profile -->|"•••"| more["Report / Block (needs our server)"]

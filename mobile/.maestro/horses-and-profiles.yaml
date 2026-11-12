@@ -103,12 +103,11 @@ env:
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'
 
-# Account: photo, name and "Trainer"; Edit profile is in Settings, opens and closes.
+# Account: his own profile (Updates and Horses, no bio); Edit profile on the page opens and closes.
 - tapOn: 'Account'
 - extendedWaitUntil:
-    visible: 'Trainer'
+    visible: 'Edit profile'
     timeout: 5000
-- tapOn: 'Settings'
 - tapOn: 'Edit profile'
 - extendedWaitUntil:
     visible: 'Change cover photo'
@@ -118,9 +117,8 @@ env:
 - assertNotVisible: 'Bio'
 - tapOn: 'Cancel'
 - extendedWaitUntil:
-    visible: 'Change password'
+    visible: 'Edit profile'
     timeout: 5000
-- tapOn: 'Account'
 
 # Sign out, then sign in as the owner Khadija: owners see the Trainers row; trainers see only their own things.
 - tapOn: 'Settings'

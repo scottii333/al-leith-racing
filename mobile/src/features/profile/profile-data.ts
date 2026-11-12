@@ -22,13 +22,15 @@ export function buildProfile(
   person: CommunityPerson,
   posts: readonly FeedPost[],
   wins: readonly Win[],
+  /** Every horse of the stable, including the ones trainers added. */
+  allHorses: readonly StableHorse[],
 ): Profile {
   const key = person.member.key;
   const newest = wins.find((win) => win.trainers.includes(key));
   return {
     person,
     posts: postsBy(posts, key),
-    horses: stableHorsesOf(key),
+    horses: stableHorsesOf(key, allHorses),
     cover: newest ? (newest.newsPhoto ?? newest.photo) : undefined,
   };
 }

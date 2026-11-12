@@ -11,6 +11,7 @@ import { getAllPosts } from '@/features/post/all-posts';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
+import { getStableHorses } from '@/lib/data/stable-horses';
 import { getAllWins } from '@/lib/data/wins';
 import { type PickedPhoto, pickPhoto } from '@/lib/pick-photo';
 import { ownTrainerKey, useSession } from '@/lib/session';
@@ -89,7 +90,9 @@ function CoverPicker({
 }) {
   const { t } = useTranslation();
   const person = getPerson(personKey);
-  const current = person ? buildProfile(person, getAllPosts(), getAllWins()).cover : undefined;
+  const current = person
+    ? buildProfile(person, getAllPosts(), getAllWins(), getStableHorses()).cover
+    : undefined;
   const source = picked ? { uri: picked.uri } : current;
   return (
     <View
