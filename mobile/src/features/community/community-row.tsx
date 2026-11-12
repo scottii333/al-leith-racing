@@ -10,8 +10,8 @@ const CARD_WIDTH = size.thumbLarge + spacing.sm;
 const CARD_PHOTO = size.thumbLarge + spacing.xl;
 
 /**
- * Home's Community row: everyone in the club as photo cards that swipe sideways, and "See all".
- * Cards, not circles, so they are not mistaken for stories.
+ * The owner's Trainers row on Updates: every trainer as photo cards that swipe sideways, and
+ * "See all". Cards, not circles, so they are not mistaken for stories.
  */
 export function CommunityRow({ edge }: { edge: number }) {
   const { t } = useTranslation();
@@ -66,9 +66,6 @@ function PersonCard({ person }: { person: CommunityPerson }) {
         />
         <Text className="text-label text-foreground" numberOfLines={1}>
           {name}
-        </Text>
-        <Text className="text-caption text-muted" numberOfLines={1}>
-          {t(`community.roles.${person.role}`)}
         </Text>
       </Pressable>
     </Link>

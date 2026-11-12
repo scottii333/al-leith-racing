@@ -1,5 +1,5 @@
-# Horses, profiles and the Community (local database): as the trainer Karl Burke, his Horses tab, a
-# horse's page and Edit profile; then as the owner Khadija, the Community and a trainer's profile.
+# Horses, profiles and the Trainers list (local database): as the trainer Karl Burke, his Horses tab, a
+# horse's page and Edit profile; then as the owner Khadija, the Trainers row and a trainer's profile.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
@@ -113,7 +113,7 @@ env:
     timeout: 5000
 - tapOn: 'Account'
 
-# Sign out, then sign in as the owner Khadija: owners see the Community; trainers see only their own things.
+# Sign out, then sign in as the owner Khadija: owners see the Trainers row; trainers see only their own things.
 - tapOn: 'Settings'
 - scrollUntilVisible:
     element: 'Sign out'
@@ -158,13 +158,19 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# Updates (owner): the Community, search, and a trainer's profile with Back and More, not Edit profile.
+# Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
+# with Back and More, not Edit profile.
 - tapOn: 'Updates'
+- extendedWaitUntil:
+    visible: 'Trainers'
+    timeout: 5000
+- assertNotVisible: 'Next race'
+- assertNotVisible: 'Community'
 - tapOn: 'See all 14'
 - extendedWaitUntil:
-    visible: 'Search the Community'
+    visible: 'Search trainers'
     timeout: 5000
-- tapOn: 'Search the Community'
+- tapOn: 'Search trainers'
 - inputText: 'Cintra'
 # By id: Updates, underneath, has rows with the same label.
 - tapOn:
@@ -187,9 +193,9 @@ env:
     timeout: 5000
 - assertVisible: 'Antonio Cintra, Julio Olascoaga'
 
-# Back returns to the Community search.
+# Back returns to the Trainers search.
 - tapOn: 'Back'
 - tapOn: 'Back'
 - extendedWaitUntil:
-    visible: 'Search the Community'
+    visible: 'Search trainers'
     timeout: 5000

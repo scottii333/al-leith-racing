@@ -34,7 +34,7 @@ const FEED_MAX = size.form;
 
 /**
  * The Updates tab. A trainer sees only their own updates, with New update (decision 0027). Owners
- * and the admin see every trainer's updates, the Community and the next race (until the owner view).
+ * and the admin see every trainer's updates and the Trainers row (the approved owner view).
  */
 export function MembersHome() {
   const { t } = useTranslation();
@@ -58,7 +58,7 @@ export function MembersHome() {
       keyExtractor={(post) => post.key}
       renderItem={({ item, index }) => (
         <Animated.View
-          entering={index < RISING_POSTS ? rise(3 + index) : undefined}
+          entering={index < RISING_POSTS ? rise(2 + index) : undefined}
           className="self-center"
           style={{ width: feedWidth }}
         >
@@ -83,16 +83,11 @@ export function MembersHome() {
           <Animated.View entering={rise(0)}>
             <MembersHeader edge={paddingLeft} canPost={trainer !== undefined} />
           </Animated.View>
-          {/* A trainer sees only their own things, so not the other trainers or the club's race. */}
+          {/* A trainer sees only their own things, so not the other trainers. */}
           {trainer ? null : (
-            <>
-              <Animated.View entering={rise(1)}>
-                <CommunityRow edge={paddingLeft} />
-              </Animated.View>
-              <Animated.View entering={rise(2)} style={{ paddingHorizontal: paddingLeft }}>
-                <NextRaceCard />
-              </Animated.View>
-            </>
+            <Animated.View entering={rise(1)}>
+              <CommunityRow edge={paddingLeft} />
+            </Animated.View>
           )}
         </View>
       }
@@ -134,22 +129,6 @@ function MembersHeader({ edge, canPost }: { edge: number; canPost: boolean }) {
         icon={{ ios: 'bell', android: 'notifications' }}
         onPress={() => router.push('/members/notifications')}
       />
-    </View>
-  );
-}
-
-/**
- * The club's next race, the same for every member. Races are added by the system admin;
- * until there is one, the card says so over the latest win's photo instead of inventing one.
- */
-function NextRaceCard() {
-  const { t } = useTranslation();
-  return (
-    <View className="gap-sm">
-      <Text className="text-eyebrow uppercase tracking-widest text-muted">
-        {t('members.nextRace')}
-      </Text>
-      <PhotoNote text={t('members.nextRaceEmpty')} />
     </View>
   );
 }

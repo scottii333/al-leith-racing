@@ -16,17 +16,16 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 ## Updates (was Home)
 
-**A trainer (built 2026-11-09):** only their own updates (videos only), newest first, and **New update** (+) in the header. No Community row and no Next race: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
+**A trainer (built 2026-11-09):** only their own updates (videos only), newest first, and **New update** (+) in the header. No Trainers row: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
 
-**An owner or the admin (until the owner view):** the design below.
+**An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). The search bar, chips and filter come next. The rest of the design below still applies.
 
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
 1. **Header:** the stable's logo and name, **New update** (+, trainers only) and **Notifications** (the bell). See [posts-notifications-settings.md](./posts-notifications-settings.md).
-2. **Community:** everyone in the club as photo cards that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
-3. **Next race:** the club's next race, the same for every member. Only the system admin adds races. None are added yet, so the card says "The next race will appear here once it is added." over the latest win's photo.
-4. **The feed:** the club's internal updates. Each post shows:
+2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
+3. **The feed:** the club's internal updates. Each post shows:
    - who posted it (photo, name, role and date); tapping it opens their profile,
    - the photo from edge to edge, or two photos that swipe sideways with "1/2" and dots,
    - a label on the photo: "Won", or "Group 1 · Won" for a Group race,
@@ -53,7 +52,7 @@ flowchart LR
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: your profile"]
-  home -->|"Community"| profile["Someone's profile"]
+  home -->|"Trainers card"| profile["Someone's profile"]
   account -->|"Settings, Sign out"| public["Public Home"]
   released["A released app, or a link to /members/... while signed out"] -->|"sent back"| public
 ```
@@ -66,7 +65,7 @@ flowchart LR
 | The four tabs, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
 | One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
-| Home | `src/features/members/members-home.tsx` | Header, Next race card, the feed |
+| Home | `src/features/members/members-home.tsx` | Header, Trainers row (owners), the feed |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
 | Android bar colours, shared with the public tabs | `src/hooks/use-android-tab-colors.ts` | Brand colours instead of Android's default |

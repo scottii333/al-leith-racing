@@ -461,8 +461,6 @@
     },
     "newPost": "New update",
     "notifications": "Notifications",
-    "nextRace": "Next race",
-    "nextRaceEmpty": "The next race will appear here once it is added.",
     "soon": "This page is being built.",
     "signOut": "Sign out",
     "post": {
@@ -679,20 +677,10 @@
     }
   },
   "community": {
-    "title": "Community",
+    "title": "Trainers",
     "seeAll": "See all {count}",
-    "search": "Search the Community",
-    "filters": {
-      "label": "Show",
-      "all": "All ({count})",
-      "trainer": "Trainers ({count})",
-      "member": "Members ({count})"
-    },
-    "roles": {
-      "trainer": "Trainer",
-      "member": "Member"
-    },
-    "empty": "No one matches your search.",
+    "search": "Search trainers",
+    "empty": "No trainer matches your search.",
     "open": "Open {name}'s profile",
     "back": "Back"
   },

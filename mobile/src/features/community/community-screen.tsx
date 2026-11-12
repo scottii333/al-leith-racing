@@ -1,7 +1,7 @@
 import { Link, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack, arrowForward } from '@/components/ui/arrow-icons';
@@ -16,24 +16,23 @@ import { useTranslation } from '@/i18n';
 import { type CommunityPerson, getCommunity } from '@/lib/data/community';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
 
-import { type CommunityFilter, communityChips, filterPeople } from './community-people';
+import { filterPeople } from './community-people';
 
 const AVATAR = size.avatar;
 
-/** Everyone in the club: search by name or role, filter by chip, tap a person to open their profile. */
+/** Every trainer (the owner's "See all"): search by name or place, tap one to open their profile. */
 export function CommunityScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<CommunityFilter>('all');
   const people = getCommunity();
   const textsOf = (person: CommunityPerson) => [
     t(`team.members.${person.member.key}.name`),
     t(`team.members.${person.member.key}.role`),
   ];
-  const shown = filterPeople(people, filter, query, textsOf);
+  const shown = filterPeople(people, query, textsOf);
 
   return (
     <FlatList
@@ -42,15 +41,7 @@ export function CommunityScreen() {
       keyExtractor={(person) => person.member.key}
       renderItem={({ item }) => <PersonRow person={item} />}
       ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
-      ListHeaderComponent={
-        <CommunityHeader
-          query={query}
-          onQuery={setQuery}
-          filter={filter}
-          onFilter={setFilter}
-          people={people}
-        />
-      }
+      ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} />}
       ListEmptyComponent={
         <Text className="pt-md text-body text-muted">{t('community.empty')}</Text>
       }
@@ -69,15 +60,9 @@ export function CommunityScreen() {
   );
 }
 
-type HeaderProps = {
-  query: string;
-  onQuery: (text: string) => void;
-  filter: CommunityFilter;
-  onFilter: (filter: CommunityFilter) => void;
-  people: readonly CommunityPerson[];
-};
+type HeaderProps = { query: string; onQuery: (text: string) => void };
 
-function CommunityHeader({ query, onQuery, filter, onFilter, people }: HeaderProps) {
+function CommunityHeader({ query, onQuery }: HeaderProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const theme = useTheme();
@@ -108,29 +93,6 @@ function CommunityHeader({ query, onQuery, filter, onFilter, people }: HeaderPro
           className="flex-1 py-sm text-body text-foreground"
         />
       </View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        accessibilityLabel={t('community.filters.label')}
-        contentContainerClassName="gap-sm"
-      >
-        {communityChips(people).map(({ filter: chip, count }) => {
-          const on = chip === filter;
-          return (
-            <Pressable
-              key={chip}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              onPress={() => onFilter(chip)}
-              className={`min-h-touch justify-center rounded-full px-md active:opacity-70 ${on ? 'bg-foreground' : 'border border-hairline bg-surface'}`}
-            >
-              <Text className={`text-label ${on ? 'text-background' : 'text-foreground'}`}>
-                {t(`community.filters.${chip}`, { count: String(count) })}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
     </View>
   );
 }
