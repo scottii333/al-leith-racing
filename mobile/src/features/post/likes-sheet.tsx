@@ -4,12 +4,12 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { size } from '@/constants/theme';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { getMember, type TeamKey } from '@/lib/data/team';
+import { type Person, personKey } from '@/lib/person';
 
 import { SheetTitle } from './comments-sheet';
+import { PersonAvatar, usePersonName } from './person-avatar';
 import { usePostReactions } from './post-reactions';
 
 const AVATAR = size.avatar;
@@ -28,8 +28,8 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
         ListHeaderComponent={<SheetTitle title={t('likes.title')} />}
         stickyHeaderIndices={[0]}
         data={likers}
-        keyExtractor={(key) => key}
-        renderItem={({ item }) => <LikerRow personKey={item} />}
+        keyExtractor={personKey}
+        renderItem={({ item }) => <LikerRow person={item} />}
         contentContainerClassName="px-md pb-sm"
         ListEmptyComponent={
           <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>
@@ -39,17 +39,50 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   );
 }
 
-function LikerRow({ personKey }: { personKey: TeamKey }) {
+function LikerRow({ person }: { person: Person }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const member = getMember(personKey);
-  const name = t(`team.members.${personKey}.name`);
+  const nameOf = usePersonName();
+  const name = nameOf(person);
+  const caption =
+    person.kind === 'trainer' ? t(`team.members.${person.key}.role`) : t('members.roles.owner');
+  const avatar = (
+    <View>
+      <PersonAvatar person={person} size={AVATAR} />
+      <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
+        <SymbolView
+          name={{ ios: 'heart.fill', android: 'favorite' }}
+          size={9}
+          tintColor={theme['hero-text']}
+        />
+      </View>
+    </View>
+  );
+  const words = (
+    <View className="flex-1">
+      <Text className="text-label text-foreground">{name}</Text>
+      <Text className="text-caption text-muted">{caption}</Text>
+    </View>
+  );
+
+  // Members have no profile page in the app, so only a trainer's row opens one.
+  if (person.kind !== 'trainer') {
+    return (
+      <View
+        accessible
+        accessibilityLabel={`${name}, ${caption}`}
+        className="min-h-touch flex-row items-center gap-compact py-sm"
+      >
+        {avatar}
+        {words}
+      </View>
+    );
+  }
   const open = () => {
     router.back();
-    router.push(`/members/member/${personKey}`);
+    router.push(`/members/member/${person.key}`);
   };
-
   return (
     <Pressable
       accessibilityRole="button"
@@ -57,22 +90,8 @@ function LikerRow({ personKey }: { personKey: TeamKey }) {
       onPress={open}
       className="min-h-touch flex-row items-center gap-compact py-sm active:opacity-70"
     >
-      {member ? (
-        <View>
-          <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
-          <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
-            <SymbolView
-              name={{ ios: 'heart.fill', android: 'favorite' }}
-              size={9}
-              tintColor={theme['hero-text']}
-            />
-          </View>
-        </View>
-      ) : null}
-      <View className="flex-1">
-        <Text className="text-label text-foreground">{name}</Text>
-        <Text className="text-caption text-muted">{t(`team.members.${personKey}.role`)}</Text>
-      </View>
+      {avatar}
+      {words}
       <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
     </Pressable>
   );

@@ -15,7 +15,8 @@ type NoticeSources = {
   raceDays: readonly RaceDay[];
   myHorses: readonly StableHorse[];
   posts: readonly FeedPost[];
-  me: TeamKey;
+  /** The signed-in trainer, so their own updates are left out. Owners and the admin have none. */
+  me?: TeamKey;
 };
 
 const RACE_DAYS = 2;

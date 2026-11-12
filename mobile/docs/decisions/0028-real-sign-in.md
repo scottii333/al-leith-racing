@@ -25,7 +25,7 @@
 
 - A role change reaches the phone only when the pass is next refreshed (within the hour) or the person signs in again. Our API will read the role from the database on every request, so access is still checked right away there.
 - The development build had to be rebuilt once for `expo-secure-store`.
-- Likes, comments, notifications and new posts still use the sample trainer (Karl Burke) as "me". They move to the signed-in person with the trainer and owner screens.
+- Likes, comments, notifications and new posts used the sample trainer (Karl Burke) as "me" at first. Since 2026-11-12 they use whoever is signed in (`src/lib/person.ts`).
 
 ## Other options we turned down, and why
 

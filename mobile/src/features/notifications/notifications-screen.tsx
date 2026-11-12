@@ -14,9 +14,9 @@ import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
 import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
+import { ownTrainerKey, useSession } from '@/lib/session';
 import { getLatestWins } from '@/lib/data/wins';
 
 import { buildNotices, buildVisitorNotices, type Notice } from './notifications';
@@ -29,17 +29,20 @@ const VISITOR_WINS = 5;
 
 /** Members see the club's news for them; visitors see only public wins. */
 function useNotices(visitor: boolean): Notice[] {
+  const session = useSession();
+  // A trainer hears about their own horses and others' updates; owners and the admin have no horses of their own.
+  const trainer = session ? ownTrainerKey(session) : undefined;
   return useMemo(
     () =>
       visitor
         ? buildVisitorNotices(getLatestWins(VISITOR_WINS))
         : buildNotices({
             raceDays: getUpcomingRaceDays(todayIso()),
-            myHorses: stableHorsesOf(SAMPLE_SIGNED_IN),
+            myHorses: trainer ? stableHorsesOf(trainer) : [],
             posts: getAllPosts(),
-            me: SAMPLE_SIGNED_IN,
+            me: trainer,
           }),
-    [visitor],
+    [visitor, trainer],
   );
 }
 

@@ -1,4 +1,4 @@
-import { getCommunity, getPerson, SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { getCommunity, getPerson } from '@/lib/data/community';
 import type { CommunityPerson } from '@/lib/data/community';
 
 import { filterPeople } from './community-people';
@@ -11,9 +11,8 @@ const textsOf = (person: CommunityPerson) =>
   person.member.key === 'burke' ? ['Karl Burke', 'Trainer'] : ['Doug Watson', 'Trainer'];
 
 describe('the Community', () => {
-  it('holds every sample user, and starts signed in as Karl Burke', () => {
+  it('holds every trainer', () => {
     expect(getCommunity()).toHaveLength(14);
-    expect(SAMPLE_SIGNED_IN).toBe('burke');
   });
 
   it('finds a person only by a real key (keys come from links)', () => {

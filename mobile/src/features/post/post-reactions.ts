@@ -1,14 +1,14 @@
 import { useSyncExternalStore } from 'react';
 
-import type { TeamKey } from '@/lib/data/team';
+import { type Person, personKey, samePerson } from '@/lib/person';
 
 /** One comment under a post. */
-export type PostComment = { id: string; author: TeamKey; text: string; at: number };
+export type PostComment = { id: string; author: Person; text: string; at: number };
 
 /** The longest comment a member may write, the same limit our server will check. */
 export const COMMENT_MAX = 500;
 
-type Reactions = { likers: TeamKey[]; comments: PostComment[] };
+type Reactions = { likers: Person[]; comments: PostComment[] };
 const EMPTY: Reactions = { likers: [], comments: [] };
 
 /** The comment text to keep, or nothing when it is empty after trimming. Cut to the limit. */
@@ -18,8 +18,15 @@ export function cleanComment(text: string): string | undefined {
 }
 
 /** Adds the person to the likers, or takes them out if they had already liked it. */
-export function toggleLiker(likers: readonly TeamKey[], who: TeamKey): TeamKey[] {
-  return likers.includes(who) ? likers.filter((key) => key !== who) : [...likers, who];
+export function toggleLiker(likers: readonly Person[], who: Person): Person[] {
+  return likers.some((liker) => samePerson(liker, who))
+    ? likers.filter((liker) => !samePerson(liker, who))
+    : [...likers, who];
+}
+
+/** True when this person has liked the post. */
+export function hasLiked(likers: readonly Person[], who: Person | undefined): boolean {
+  return likers.some((liker) => samePerson(liker, who));
 }
 
 /**
@@ -39,18 +46,21 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function toggleLike(postKey: string, who: TeamKey) {
+export function toggleLike(postKey: string, who: Person) {
   update(postKey, (current) => ({ ...current, likers: toggleLiker(current.likers, who) }));
 }
 
 /** Adds a comment and says whether it was added (an empty one is not). */
-export function addComment(postKey: string, who: TeamKey, text: string): boolean {
+export function addComment(postKey: string, who: Person, text: string): boolean {
   const clean = cleanComment(text);
   if (!clean) return false;
   const at = Date.now();
   update(postKey, (current) => ({
     ...current,
-    comments: [...current.comments, { id: `${who}-${at}`, author: who, text: clean, at }],
+    comments: [
+      ...current.comments,
+      { id: `${personKey(who)}-${at}`, author: who, text: clean, at },
+    ],
   }));
   return true;
 }

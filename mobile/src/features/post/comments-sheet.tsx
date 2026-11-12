@@ -13,13 +13,12 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { size, spacing } from '@/constants/theme';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
-import { getMember } from '@/lib/data/team';
+import { useMe } from '@/lib/person';
 import { timeAgo } from '@/lib/time-ago';
 
+import { PersonAvatar, usePersonName } from './person-avatar';
 import { addComment, COMMENT_MAX, type PostComment, usePostReactions } from './post-reactions';
 
 const AVATAR = size.thumb / 2;
@@ -73,17 +72,15 @@ export function SheetTitle({ title, note }: { title: string; note?: string }) {
 
 function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
   const { t } = useTranslation();
-  const author = getMember(comment.author);
+  const nameOf = usePersonName();
   const ago = timeAgo(comment.at, now);
   return (
     // Each comment rises gently into place as the sheet opens or when it is added.
     <Animated.View entering={FadeInDown.duration(280)} className="flex-row gap-compact">
-      {author ? <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} /> : null}
+      <PersonAvatar person={comment.author} size={AVATAR} />
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">
-          <Text className="font-semibold text-foreground">
-            {t(`team.members.${comment.author}.name`)}
-          </Text>
+          <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
           {`  ${t(`comments.time.${ago.unit}`, { count: String(ago.count) })}`}
         </Text>
         <Text className="text-body text-foreground">{comment.text}</Text>
@@ -98,9 +95,9 @@ function CommentBox({ postKey }: { postKey: string }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
-  const me = getMember(SAMPLE_SIGNED_IN);
+  const me = useMe();
   const send = () => {
-    if (addComment(postKey, SAMPLE_SIGNED_IN, text)) setText('');
+    if (me && addComment(postKey, me, text)) setText('');
   };
 
   return (
@@ -108,7 +105,7 @@ function CommentBox({ postKey }: { postKey: string }) {
       className="flex-row items-center gap-compact border-t border-hairline px-md pt-compact"
       style={{ paddingBottom: Math.max(insets.bottom, spacing.compact) }}
     >
-      {me ? <TrainerPhoto member={me} size={AVATAR} corner={AVATAR / 2} /> : null}
+      {me ? <PersonAvatar person={me} size={AVATAR} /> : null}
       <TextInput
         testID="comment-input"
         accessibilityLabel={t('comments.placeholder')}

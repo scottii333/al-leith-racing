@@ -10,6 +10,7 @@
 - **Seen by (the trainer's own updates only):** "Seen by 2 members" with their initials, or "No one has watched yet". It counts owners and the admin who pressed Play, each once. Tapping it opens a sheet with each member and how long ago, newest first. Nobody else sees it ([decision 0034](./decisions/0034-seen-by.md)). For now views are kept on the phone while the app is open (`src/lib/data/update-views.ts`).
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
 - **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.
+- **Who likes and comments is whoever is signed in** (`src/lib/person.ts`, 2026-11-12): a trainer shows with their portrait and opens their profile; an owner or the admin shows with their initials, their name and "Al Leith Racing Member", and has no profile to open.
 - **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
 
 ## Notifications (the bell on Home)
@@ -17,7 +18,8 @@
 - Built only from real data until our server sends them:
   - the next two race days the club added (from the Races tab's data);
   - the newest posts by other people;
-  - the horses the admin gave you.
+  - the horses you have, for a trainer (owners and the admin have no horses of their own),
+  - a trainer never hears about their own updates.
 - **New** and **Earlier**. The newest three start unread (a red dot and a tinted row); opening one marks it read.
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
@@ -90,6 +92,7 @@ flowchart LR
 - **Known:** after a language change the development build restarts on the welcome screen (there is no saved sign-in yet).
 - **Not checked yet:** dark mode, Arabic on every new screen, larger text, Android, tablets, and choosing real photos or a video.
 - **Checked (2026-11-12), Seen by:** `npm run check` (224 tests, 5 new). iPhone 18 Pro simulator, English, light: as the owner Khadija, Play on Karl Burke's update records a view and shows no "Seen by"; signed in as Karl Burke on the same phone, the update shows "Seen by 1 member" with "K", and the sheet lists Khadija, "now". Maestro `.maestro/seen-by.yaml` (new), `members-home.yaml` and `posts-and-settings.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
+- **Checked (2026-11-12), likes and comments by whoever is signed in:** `npm run check` (232 tests). iPhone 18 Pro simulator, English, light: the owner Khadija likes Karl Burke's update ("Liked by Khadija") and comments as herself; then Karl Burke, on the same phone, opens Likes and sees "Khadija, Al Leith Racing Member" with no profile to open. Maestro `.maestro/owner-reactions.yaml` (new) and `posts-and-settings.yaml` pass.
 
 ## Planned (needs our server)
 

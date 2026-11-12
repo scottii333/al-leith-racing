@@ -10,10 +10,10 @@ import Animated, {
 
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { SAMPLE_SIGNED_IN } from '@/lib/data/community';
+import { useMe } from '@/lib/person';
 
 import { DOUBLE_TAP_MS, isDoubleTap } from './double-tap';
-import { toggleLike, usePostReactions } from './post-reactions';
+import { hasLiked, toggleLike, usePostReactions } from './post-reactions';
 
 const BIG_HEART = 96;
 
@@ -45,6 +45,7 @@ export function DoubleTapLike({
   const single = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(single.current), []);
   const { likers } = usePostReactions(postKey);
+  const me = useMe();
   const heart = useSharedValue(0);
   const heartStyle = useAnimatedStyle(() => ({
     opacity: heart.value > 0 ? Math.min(1, heart.value * 2) : 0,
@@ -60,7 +61,7 @@ export function DoubleTapLike({
     }
     clearTimeout(single.current);
     lastTap.current = 0;
-    if (!likers.includes(SAMPLE_SIGNED_IN)) toggleLike(postKey, SAMPLE_SIGNED_IN);
+    if (me && !hasLiked(likers, me)) toggleLike(postKey, me);
     heart.set(
       // Two quick bounces, then it fades: about half a second in all.
       withSequence(
