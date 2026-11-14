@@ -41,7 +41,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 - **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin choose one trainer and see their races, read only, with no calendar ([decision 0037](./decisions/0037-owner-races.md)). See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
-- **Account:** the member's own profile (cover, photo, bio, Updates and Horses), Edit profile, and the gear for Settings (Sign out is there).
+- **Account:** a trainer sees their own profile (the Al Leith background, photo, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
 
 ## Flow (what a tap does)
 
@@ -51,7 +51,7 @@ flowchart LR
   home -->|"trainer"| own["Only their own updates, and New update"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
-  home --> account["Account: your profile"]
+  home --> account["Account: a trainer's profile; owners and the admin, the settings"]
   home -->|"Trainers card"| profile["Someone's profile"]
   home -->|"filter button (owners)"| picker["Trainer list: tick, Only unseen, Apply"]
   picker -->|"Apply"| home

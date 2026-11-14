@@ -1,10 +1,9 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
-import { palette, size, spacing, withAlpha } from '@/constants/theme';
+import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -14,14 +13,13 @@ import { useTranslation } from '@/i18n';
 import type { Profile } from './profile-data';
 
 const AVATAR = size.thumbLarge;
-const scrim = palette.dark['hero-scrim'];
-// Darker at the top, so the clock and the buttons stay readable on a bright photo.
-const COVER_FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0.5)} 0%, ${withAlpha(scrim, 0)} 45%)`;
+// Brand navy in both themes: the dark theme's "primary" is cream, which would hide the white buttons.
+const BRAND_BACKGROUND = palette.light.primary;
 
 /**
- * The top of a profile: the cover photo from edge to edge (under the clock), the profile photo
- * on top of it, the counts, the name and role (no bio, decision 0027), and Edit profile on your own
- * profile.
+ * The top of a profile: the Al Leith background from edge to edge (under the clock), the same for
+ * everyone and never changed by anyone (decision 0038), the profile photo on top of it, the counts,
+ * the name and role (no bio, decision 0027), and Edit profile on your own profile.
  */
 export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean }) {
   const { t } = useTranslation();
@@ -37,20 +35,8 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
 
   return (
     <View>
-      <View className="w-full bg-tint" style={{ height: coverHeight }}>
-        {profile.cover ? (
-          <Image
-            source={profile.cover}
-            alt={t('profile.coverAlt', { name })}
-            contentFit="cover"
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
-        <View
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { experimental_backgroundImage: COVER_FADE }]}
-        />
-      </View>
+      {/* A plain placeholder until the real Al Leith artwork is ready. */}
+      <View className="w-full" style={{ height: coverHeight, backgroundColor: BRAND_BACKGROUND }} />
       <View
         className="gap-compact self-center tablet:max-w-form"
         style={{ paddingLeft, paddingRight, width: '100%' }}

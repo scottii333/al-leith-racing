@@ -60,9 +60,10 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 - Horse page, Built: overview and record.
 
 **Account:**
-- Trainer, Built: their own profile (photo, updates, horses) and Settings.
-- Owner and admin: Approved to show Settings directly. Today it is a profile page with a Settings button.
+- Trainer, Built: their own profile (the Al Leith brand background, photo, updates, horses) and a Settings button.
+- Owner and admin, Built: the Account tab is Settings, shown directly, with the profile card on top that opens Edit profile ([decision 0038](./decisions/0038-account-is-settings.md)).
 - Settings, Built: change password, sign-in with Face ID or fingerprint, language, contact us, sign out.
+- Edit profile, Built: the profile photo only; the name is read only and there is no cover to change.
 
 **Admin tools, Proposal:** see members, invite a member, add a horse for a trainer, add a race for a trainer.
 
@@ -84,7 +85,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R10 | People never get notified about their own posts. Visitors are notified only about public wins, never members-only posts or horses. | Built | `src/features/notifications/notifications.test.ts` |
 | R11 | Sign-in needs a real-looking email and a password. A new password needs the current one, at least 8 characters, typed twice the same, and different from the current one. | Built | `src/features/sign-in/sign-in-check.test.ts`, `src/features/settings/password-check.test.ts` |
 | R12 | The signed-in pass is kept only in the phone's secure storage, and a damaged pass counts as signed out. | Built | `src/lib/auth/secure-storage.test.ts` |
-| R13 | Names and horses are set by Al Leith Racing: members cannot change their name. Trainers cannot change their cover; every profile uses the one Al Leith brand background. | Approved (name rule Built; cover rule Approved) | Name: Built screen text. Cover: no test yet |
+| R13 | Names and horses are set by Al Leith Racing: members cannot change their name. Nobody can change a cover; every profile uses the one Al Leith brand background. | Built | Name: Edit profile shows it read only (Maestro `horses-and-profiles.yaml`). Cover: `src/features/profile/profile-data.test.ts` (a profile has no cover of its own) |
 | R14 | Only the system admin invites accounts; people cannot sign up by themselves. | Built (sign-up off) · admin invite screens are a Proposal | Server rule: Planned |
 | R15 | Copy is fact only: no opinions, no invented numbers, full names (never initials). The brand name is never translated. | Built | `src/lib/data/wins.test.ts`, `team.test.ts`, `stable-stats.test.ts` (data checks); review |
 | R16 | Every word on screen exists in English and Arabic. | Built | `src/i18n/index.test.ts` |
@@ -107,7 +108,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | See horses | No | Own | All | All |
 | Change own name | No | No | No | No (set by Al Leith Racing) |
 | Change own profile photo | No | Yes | Yes | Yes |
-| Change own cover | No | No (Approved: brand background) | No | No |
+| Change own cover | No | No (one brand background) | No | No |
 | Invite or remove accounts | No | No | No | Yes (Proposal) |
 
 ## 6. How well it must work (quality targets)

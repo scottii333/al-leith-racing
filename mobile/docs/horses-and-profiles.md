@@ -1,6 +1,6 @@
 # Horses, profiles and the Trainers list
 
-**In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. For a **trainer**, **Account** is their own profile, like Instagram and the same page owners see: a cover photo, their photo, the counts, name and role (no bio), then their **Updates** and **Horses**. For owners and the admin, Account shows their name and label. On Updates, owners see the **Trainers** row; tap a trainer to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
+**In plain words:** in the members' area, **Horses** shows the horses the stable gave you, each with its own page. For a **trainer**, **Account** is their own profile, like Instagram and the same page owners see: the Al Leith brand background, their photo, the counts, name and role (no bio), then their **Updates** and **Horses**. For owners and the admin, Account is their **settings**, shown directly, with their profile card on top. On Updates, owners see the **Trainers** row; tap a trainer to see their profile. Designs chosen by the owner on 2026-11-07 (previews: https://claude.ai/artifact/Dg5pCDRza9mhYwXYZtNouc).
 
 ## Who may change what
 
@@ -9,7 +9,9 @@
 | A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with + ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, the Horses tab says so with a lock line: "(number of horses) · Added by Al Leith Racing". |
 | Each horse's details (sire, dam, breed…) | The system admin (with our server) | No. A trainer gives country, year foaled and sex when adding a horse. |
 | Name | The system admin | No. Edit profile says so. |
-| Profile photo, cover photo, bio | The member | Yes, in Edit profile. |
+| Profile photo | The member | Yes, in Edit profile. |
+| Cover (the top background of a profile) | Al Leith Racing | No. Everyone has the same Al Leith brand background ([decision 0038](./decisions/0038-account-is-settings.md)). |
+| Bio | Nobody | There is no bio ([decision 0027](./decisions/0027-trainer-and-owner-roles.md)). |
 
 ## Horses tab
 
@@ -40,13 +42,13 @@ Owners and the admin see every horse, read only. Above the cards (approved owner
 
 Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-10:
 
-- **A trainer (changed 2026-11-12, owner's choice):** their own **profile**, the same page owners see when they open that trainer: cover, photo, "2 updates · 4 horses", name, "Trainer · UK", then the **Updates** and **Horses** tabs. **No bio.** **Edit profile** on the page and the gear for **Settings**. A horse the trainer adds shows at once. (Until 2026-11-12 it was name, label and three rows: Updates, Races, Horses.)
-- **An owner or the admin:** the stable's latest win as the cover, initials, their **name** and the **role's label**, "Al Leith Racing Member" or "System admin". No bio ([decision 0027](./decisions/0027-trainer-and-owner-roles.md)). The gear opens **Settings**, where Edit profile is.
-- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/profile-screen.tsx` (trainers), `member-account-screen.tsx` (owners and the admin).
+- **A trainer (changed 2026-11-12, owner's choice):** their own **profile**, the same page owners see when they open that trainer: the brand background, photo, "2 updates · 4 horses", name, "Trainer · UK", then the **Updates** and **Horses** tabs. **No bio.** **Edit profile** on the page and the gear for **Settings**. A horse the trainer adds shows at once. (Until 2026-11-12 it was name, label and three rows: Updates, Races, Horses.)
+- **An owner or the admin (changed 2026-11-14, owner's choice, [decision 0038](./decisions/0038-account-is-settings.md)):** the **settings, shown directly**. No cover, no gear, no profile page. At the top the title "Account", then the **profile card**: their photo (or their initials on navy), their name, "Al Leith Racing Member · Edit profile" (or "System admin · Edit profile") and an arrow. The whole card opens Edit profile. Below it the Sign-in, App and Help groups, Sign out, the logo and the version. (Until 2026-11-14 it was the stable's latest win as a cover, initials, name and label, and a gear for Settings.)
+- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/profile-screen.tsx` (trainers), `src/features/settings/settings-screen.tsx` (owners and the admin, the same screen as Settings without Back).
 
 ## Profiles (other people's, and yours from a post)
 
-- The **cover photo** runs from edge to edge, under the clock, with no rounded corners. For now it is the person's newest post photo; later the member chooses it.
+- The **cover** runs from edge to edge, under the clock, with no rounded corners. It is **one Al Leith brand background, the same for everyone**, and nobody can change it ([decision 0038](./decisions/0038-account-is-settings.md)). The real artwork comes later; for now it is plain brand navy (in light and dark), with no photo.
 - The **profile photo** sits on top of the cover, never under it.
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
@@ -56,7 +58,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 ## Edit profile
 
-- Opens from a trainer's own profile, or from Settings. It is for **whoever is signed in** (no longer always the sample trainer). Change the profile photo or the cover photo with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is **no bio** any more. The name shows with a note that only Al Leith Racing can change it.
+- Opens from a trainer's own profile, or from the profile card at the top of Settings (for owners and the admin, the top of Account). It is for **whoever is signed in**. Only the **profile photo** can be changed, with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is no bio and no cover to change (since 2026-11-14). The name is read only, with a note that only Al Leith Racing can change it. An owner or the admin without a photo sees their initials, never an empty circle.
 - A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
 - **Save needs our server.** For now it says the changes are not saved yet.
 
@@ -76,9 +78,11 @@ flowchart LR
   home -->|"who posted"| profile
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
   profile -->|"Horses tab, a horse"| horse
-  account["Account (your profile)"] -->|"Horses tab, a horse"| horse
-  account -->|"Edit profile"| edit["Edit profile (photo, cover)"]
+  account["Account (trainer: your profile)"] -->|"Horses tab, a horse"| horse
+  account -->|"Edit profile"| edit["Edit profile (photo only)"]
   account -->|"Settings, Sign out"| public["Public Home"]
+  ownerAccount["Account (owner, admin: the settings)"] -->|"profile card"| edit
+  ownerAccount -->|"Sign out"| public
   horse -->|"a win"| report["Race report"]
   profile -->|"•••"| more["Report / Block (needs our server)"]
 ```
@@ -92,7 +96,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 | The stable's horses and their trainers | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server, entered by the admin |
 | A horse's record and photo | The wins list (`src/lib/data/wins-list.ts`) | Our server |
 | Who is in the Trainers list | `src/lib/data/community.ts` (the trainers) | Our server |
-| A person's posts and cover | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
+| A person's posts | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
 
 ## Parts and where they live
@@ -105,6 +109,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx`, `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
+| The signed-in person's round photo (or initials) | `src/features/profile/signed-in-avatar.tsx` | Used by Edit profile and the profile card in Settings |
 | Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `owner-horses-controls.tsx` | |
 | Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
