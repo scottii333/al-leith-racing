@@ -134,7 +134,8 @@ env:
 - assertNotVisible: 'Share'
 - assertNotVisible: 'Race report'
 
-# The four tabs.
+# The other tabs. A trainer has the + in the middle of the menu, not the owners' Trainers tab.
+- assertNotVisible: 'Trainers'
 # Races: a trainer sees only the races they add (decision 0032); trainer-races.yaml adds one.
 - tapOn: 'Races'
 - extendedWaitUntil:

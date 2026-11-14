@@ -1,6 +1,6 @@
 # Horses, profiles and the Trainers list (local database): as the trainer Karl Burke, his Horses tab, a
 # horse's page and Edit profile; then as the owner Khadija, her Account (the settings), the Trainers row
-# and a trainer's profile.
+# and a trainer's profile, opened from "See all" and from the Trainers tab.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
@@ -199,10 +199,12 @@ env:
     timeout: 5000
 - assertNotVisible: 'Next race'
 - assertNotVisible: 'Community'
+# "See all" switches to the Trainers tab, which is a tab's first page, so it has no Back.
 - tapOn: 'See all 14'
 - extendedWaitUntil:
     visible: 'Search trainers'
     timeout: 5000
+- assertNotVisible: 'Back'
 - tapOn: 'Search trainers'
 - inputText: 'Cintra'
 # By id: Updates, underneath, has rows with the same label.
@@ -230,9 +232,20 @@ env:
     timeout: 5000
 - assertVisible: 'Antonio Cintra, Julio Olascoaga'
 
-# Back returns to the Trainers search.
+# Back returns to the Trainers list, still inside the Trainers tab (no Back there).
 - tapOn: 'Back'
 - tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Search trainers'
+    timeout: 5000
+- assertNotVisible: 'Back'
+
+# The menu's Trainers tab (owners and the admin, in the middle) opens the same list.
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Change password'
+    timeout: 5000
+- tapOn: 'Trainers'
 - extendedWaitUntil:
     visible: 'Search trainers'
     timeout: 5000

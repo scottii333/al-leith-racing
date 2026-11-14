@@ -82,7 +82,7 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Routes (inside the Home, Horses and Account stacks) | `src/app/members/(home,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
+| Routes (inside the Home, Trainers, Horses and Account stacks) | `src/app/members/(home,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
 | Post page, the footer under a post, comments, likes, Seen by, the store (with tests) | `src/features/post/` |
 | Who watched each update (with tests) | `src/lib/data/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |

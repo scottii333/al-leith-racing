@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**, shown as icons only (screen readers still say each name). A trainer's bar has a fifth item in the middle, **+**, that opens New update (built 2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). (Updates was called Home; posts are now called updates, 2026-11-09.) All four tabs are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with five items, shown as icons only (screen readers still say each name). Owners and the admin: **Updates, Races, Trainers, Horses, Account** (Trainers built 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md)). A trainer: **Updates, Races, +, Horses, Account**, where the + opens New update (built 2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). (Updates was called Home; posts are now called updates, 2026-11-09.) All tabs are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
 ## Who sees what (roles)
 
@@ -24,7 +24,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
 1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
-2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
+2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all", which switches to the Trainers tab (2026-11-14). See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it (photo, name, role and date); tapping it opens their profile,
    - the photo from edge to edge, or two photos that swipe sideways with "1/2" and dots,
@@ -37,8 +37,9 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 **Sample posts before 2026-11-09:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Likes and comments are kept on the phone while the app is open; our server will save them.
 
-## Races, Horses, Account
+## Races, Trainers, Horses, Account
 
+- **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin see every trainer's upcoming races in one list, soonest first, read only, with no calendar, and narrow it with the search and the Filter and sort sheet ([decision 0037](./decisions/0037-owner-races.md), [decision 0043](./decisions/0043-owner-races-all-trainers.md)). See [races-screen.md](./races-screen.md).
 - **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Account:** a trainer sees their own profile (the Al Leith background, photo, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
@@ -50,6 +51,9 @@ flowchart LR
   signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Updates tab"]
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
+  bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer, search"]
+  home -->|"See all (owners)"| trainers
+  trainers -->|"a trainer"| tprofile["Their profile, inside the Trainers tab; Back returns"]
   home --> races["Races: every trainer's races (owners) or your races (trainers)"]
   home --> horses["Horses: every horse (owners) or your horses (trainers)"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
@@ -65,12 +69,12 @@ flowchart LR
 | Part | File | Job |
 |---|---|---|
 | Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
-| The four tabs, the trainer's +, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only |
+| The tabs, the trainer's +, the owners' Trainers, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
-| Who gets the + (with tests) | `postsUpdates` in `src/lib/session.ts` | Trainers only |
+| Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
 | Android's Horses icon | `src/assets/icons/horse-tab*.png` | Google's icons have no horse |
-| One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
-| The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
+| One history for each of Home, Trainers, Horses and Account | `src/app/members/(home,trainers,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
+| The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `(home,trainers,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, search and Filter (owners), Trainers row (owners), the feed |
 | Owner feed: choices, search, Unseen (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
@@ -85,6 +89,7 @@ flowchart LR
 - **Checked (2026-11-07):** `npm run check` (100 tests, 7 new). iPhone 18 Pro simulator, English, light: Sign in with empty boxes opens Home, posts show Like and Comment only, the four tabs work, Sign out returns to the public app. Maestro `.maestro/members-home.yaml` passes.
 - **Checked (2026-11-12), owner search and filter:** `npm run check` (234 tests, 11 new). iPhone 18 Pro simulator, English, light, as the owner Khadija: the search bar and chips, the filter page (All trainers, Karl Burke ticked, Apply, "Filter, 1 on", only his updates, Trainers row hidden), a Karl Burke chip, Unseen hiding the update just watched, All bringing everything back, search for Rakaan. Maestro `.maestro/owner-feed.yaml` (new), `members-home.yaml`, `seen-by.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets, larger text.
 - **Built (2026-11-14), design C:** one Filter button beside the search bar and one sheet replace the chips and the full-screen trainer list; the line under the bar says what is shown. `npm run check` passes; `owner-feed.yaml` is updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets, larger text.
+- **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes (new `member-tabs.test.ts`); `horses-and-profiles.yaml` and `members-home.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.
 
 ## Planned (needs our server)
