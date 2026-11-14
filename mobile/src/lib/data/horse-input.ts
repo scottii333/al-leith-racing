@@ -52,8 +52,8 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
 }
 
 /**
- * Checks Add a horse. The name is required, in Latin letters with the marks horse names use,
- * and must not already be in the stable. The year foaled is optional and must be a real one.
+ * Checks Add a horse: a name in Latin letters with the marks horse names use, not already in the
+ * stable. The year foaled is optional but must be a real one.
  */
 export function checkHorse(
   input: HorseInput,

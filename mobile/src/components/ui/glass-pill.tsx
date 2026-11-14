@@ -21,8 +21,8 @@ type GlassPillProps = {
 };
 
 /**
- * Colours for the words and icon. On a photo the glass version is white and the solid version
- * is a white pill with dark blue words. On a plain page both use the theme's colours.
+ * Colours for the words and icon: on a photo, white glass or a white pill with dark blue words. On
+ * a plain page both use the theme's colours.
  */
 function pillLook(glass: boolean, onPhoto: boolean, foreground: string) {
   if (!onPhoto) {
@@ -42,8 +42,8 @@ function pillLook(glass: boolean, onPhoto: boolean, foreground: string) {
 }
 
 /**
- * A pill-shaped button. On iPhones with iOS 26 or newer it is real Liquid Glass. Elsewhere
- * (Android, older iPhones, or "Reduce Transparency" on) it is a solid pill.
+ * A pill-shaped button: real Liquid Glass on iOS 26 or newer. Elsewhere (Android, older iPhones, or
+ * "Reduce Transparency" on) it is a solid pill.
  */
 export function GlassPill({
   label,

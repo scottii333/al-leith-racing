@@ -7,9 +7,8 @@ import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useTranslation } from '@/i18n';
 
 /**
- * The stable's logo on a light tile. The logo has black parts, so it needs a light
- * background to be seen over a photo. The tile is Liquid Glass where the phone has it,
- * and a solid cream tile elsewhere, like the website.
+ * The stable's logo on a light tile, because its black parts would vanish over a photo. The tile is
+ * Liquid Glass where the phone has it, and solid cream elsewhere.
  */
 export function BrandMark() {
   const { t } = useTranslation();

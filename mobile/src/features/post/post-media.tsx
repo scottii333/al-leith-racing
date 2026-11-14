@@ -25,7 +25,7 @@ type PostMediaProps = {
 };
 
 /**
- * The video or photo, or a sideways strip of them with "1/2" and dots. A sample says so on it.
+ * The video or photo, or a sideways strip of them with "1/2" and dots, and a sample says so on it.
  * Each item handles its own tap, so a sideways swipe always reaches the strip.
  */
 export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {

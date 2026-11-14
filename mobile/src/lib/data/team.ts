@@ -1,8 +1,8 @@
 import type { ImageSource } from 'expo-image';
 
 /**
- * The trainers, in the website's order (client/src/lib/team.ts), with their country and portrait.
- * Names, roles and bios are in src/messages under `team.members.<key>`. Later from our server.
+ * The trainers in the website's order (client/src/lib/team.ts), with country and portrait; later
+ * from our server. Names, roles and bios are in src/messages under `team.members.<key>`.
  */
 export type TeamKey =
   | 'burke'

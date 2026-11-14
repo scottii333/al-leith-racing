@@ -18,8 +18,8 @@ export type FactNames = {
 };
 
 /**
- * The Overview lines. Age, sex, breed, sire and dam always show, so a missing one reads
- * "Not added yet"; colour shows only once it is entered. Bred in and trainer come from the owner's list.
+ * The Overview lines: age, sex, breed, sire and dam always show ("Not added yet" when missing),
+ * colour only once entered. Bred in and trainer come from the owner's list.
  */
 export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   const { sex, breed, sire, dam, colour } = horse.details;

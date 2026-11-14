@@ -13,6 +13,7 @@
 
 - At most **2 sentences**, in plain words. Say *why* the code is like this, not what it does.
 - If you need more than 2 sentences, the code is too complicated: simplify it, or move the explanation to a doc.
+- Checked automatically: `npm run comments:check` (part of `npm run check`) fails with the file and line of any longer comment. Dots in numbers, file names, `code` and short forms such as e.g. do not count as sentence ends ([decision 0041](./decisions/0041-comment-length-check.md)).
 - No commented-out code. Git remembers the old version.
 
 ## 3. TypeScript always

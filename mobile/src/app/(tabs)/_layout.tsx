@@ -6,8 +6,8 @@ import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /**
- * The bar at the bottom. The phone draws it, so on iPhone it is the real Liquid Glass
- * and on Android it is the Material bar. Icons only; screen readers still say each name. See docs/navigation.md.
+ * The bottom bar is drawn by the phone, so it is real Liquid Glass on iPhone and the Material bar
+ * on Android. Icons only, but screen readers still say each name (docs/navigation.md).
  */
 export default function TabsLayout() {
   const { t } = useTranslation();

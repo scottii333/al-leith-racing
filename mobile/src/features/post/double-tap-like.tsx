@@ -18,8 +18,8 @@ import { hasLiked, toggleLike, usePostReactions } from './post-reactions';
 const BIG_HEART = 96;
 
 /**
- * Double-tap the photo to like the post, as on Instagram: a big white heart pops up and fades.
- * A second double-tap never takes the like away. Reduce Motion shows no heart animation.
+ * Double-tap the photo to like the post, as on Instagram; a second double-tap never takes the like
+ * away. Reduce Motion shows no heart animation.
  */
 type DoubleTapLikeProps = {
   postKey: string;

@@ -3,9 +3,9 @@ import type { ImageContentPosition, ImageSource } from 'expo-image';
 import type { TeamKey } from '@/lib/data/team';
 
 /**
- * Every Al Leith Racing win confirmed in public race records, oldest first: the same list,
- * dates, trainers and photos as the website (client/src/lib/achievements.ts). The words for each
- * win are in src/messages under `wins.<key>`. Later this list comes from our own server.
+ * Every win confirmed in public race records, oldest first, as on the website
+ * (client/src/lib/achievements.ts); later from our server. The words for each win are in
+ * src/messages under `wins.<key>`.
  */
 export type WinKey =
   | 'yechanceCatterick'

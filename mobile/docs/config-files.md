@@ -5,7 +5,7 @@
 | File | What it controls |
 |---|---|
 | **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, portrait-only, automatic light/dark, the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
-| **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`). |
+| **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`). |
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |
 | **tsconfig.json** | The strict code checker's settings, plus a shortcut: `@/` means the `src/` folder. |
 | **tailwind.config.js** | Turns `src/constants/tokens.json` into style classes. Holds no values itself. See [design-system.md](./design-system.md). |
@@ -19,8 +19,9 @@
 | **CLAUDE.md** | The project rules and priorities. |
 | **.claude/settings.json** | Turns on the official Expo helper plugin. |
 | **scripts/generate-docs.mjs** | Builds `docs/generated/app-map.md` (screen map and layer map) from the code. See [README.md](./README.md). |
+| **scripts/check-comments.mjs**, **scripts/comment-rules.js** | `npm run comments:check`: fails when a code comment in `src/` has more than 2 sentences ([conventions.md](./conventions.md) rule 2, [decision 0041](./decisions/0041-comment-length-check.md)). `comment-rules.js` holds the sentence counter and its test sits next to it. |
 | **docs/package.json**, **docs/.vitepress/** | The documentation website (VitePress with diagrams). Its own small package, never part of the app. It opens only at `http://localhost:5173`. The sidebar builds itself from the files. |
-| **jest settings (in package.json)**, `*.test.ts` files | The automatic logic tests. See [testing.md](./testing.md). |
+| **jest settings (in package.json)**, `*.test.ts` files (and `scripts/*.test.js`) | The automatic logic tests. See [testing.md](./testing.md). |
 | **../.github/dependabot.yml** | The weekly robot that proposes tool updates. See [maintenance.md](./maintenance.md). |
 | **.maestro/** | The automatic end-to-end checks (see [testing.md](./testing.md)). |
 | **LICENSE**, **README.md** | Starter license; the short project intro. |

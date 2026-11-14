@@ -22,8 +22,8 @@ import { websitePage } from '@/lib/data/contact';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
 
 /**
- * Settings: sign-in, the app, help, then Sign out. There is no Delete account: the system admin
- * creates and removes accounts. The version is at the bottom.
+ * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
+ * account, because the system admin creates and removes accounts.
  */
 type SettingsScreenProps = {
   /** True when it is the Account tab itself (owners and the admin, decision 0038): no Back. */

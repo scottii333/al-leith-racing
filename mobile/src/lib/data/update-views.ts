@@ -16,8 +16,8 @@ export function viewerOf(session: Session | undefined): Viewer | undefined {
 }
 
 /**
- * Adds a view to an update's list. Each person counts once; watching again moves them to the
- * top with the new time. Newest first.
+ * Adds a view to an update's list, newest first. Each person counts once; watching again moves them
+ * to the top with the new time.
  */
 export function withView(
   views: readonly UpdateView[],

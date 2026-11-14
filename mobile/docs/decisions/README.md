@@ -43,6 +43,7 @@
 | [0038](./0038-account-is-settings.md) | Owners' and the admin's Account is Settings, shown directly; nobody changes a cover (one Al Leith background); Edit profile is the photo only | Accepted |
 | [0039](./0039-one-filter-sheet.md) | Owner filters: a search bar, one round Filter button beside it, one sheet (trainers in team order) and a line saying what is on | Accepted |
 | [0040](./0040-icon-menus-and-trainer-plus.md) | Menus show icons only (names kept for screen readers); trainers get a + in the middle that opens New update; Android horse icon | Accepted |
+| [0041](./0041-comment-length-check.md) | Comment length is checked automatically: `npm run comments:check` fails on any code comment over 2 sentences | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

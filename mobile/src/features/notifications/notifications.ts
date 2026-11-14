@@ -43,8 +43,8 @@ export function buildNotices({ raceDays, myHorses, posts, me }: NoticeSources): 
 }
 
 /**
- * Notifications for visitors who are not signed in: only the stable's wins, which are public.
- * Members' posts and horses never appear here. Pass the wins newest first.
+ * Notifications for visitors: only the stable's wins, which are public, so members' posts and
+ * horses never appear. Pass the wins newest first.
  */
 export function buildVisitorNotices(wins: readonly Win[]): Notice[] {
   return wins.map((win): Notice => ({ key: `win-${win.key}`, kind: 'newWin', win }));

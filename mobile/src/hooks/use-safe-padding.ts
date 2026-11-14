@@ -15,9 +15,8 @@ export function safePadding(insets: EdgeInsets, { top, bottom, side }: Gaps) {
 }
 
 /**
- * Padding that keeps content clear of the notch, camera hole, home bar and rounded
- * corners. Each phone reports its own sizes, so they are read, never typed in. The gap
- * given is the space wanted beyond that.
+ * Padding that keeps content clear of the notch, camera hole, home bar and rounded corners, read
+ * from each phone, never typed in. The gap given is the space wanted beyond that.
  */
 export function useSafePadding(gaps: Gaps) {
   return safePadding(useSafeAreaInsets(), gaps);

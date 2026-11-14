@@ -16,9 +16,9 @@ export type HeroSlide = {
 };
 
 /**
- * The same three photos and words as the website's front page, in the same order.
- * The photos are copies of the website's, made smaller for phones (see src/assets/hero).
- * Image paths must be written out here: the `@/` shortcut does not work inside `require`.
+ * The website's front-page photos and words in the same order, with smaller copies of the photos
+ * for phones (src/assets/hero). Paths are written out because the `@/` shortcut does not work
+ * inside `require`.
  */
 export const heroSlides: HeroSlide[] = [
   {
