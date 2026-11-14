@@ -1,5 +1,5 @@
-# The owner's Races (approved owner preview, screens 2b and 3): Karl Burke adds a race
-# (trainer-races.yaml), then the owner Khadija chooses him with the round buttons and sees it, read only.
+# The owner's Races (design C, approved 2026-11-14): Karl Burke adds a race (trainer-races.yaml),
+# then the owner Khadija sees it, read only, and switches trainer in the Filter sheet.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/owner-races.yaml
@@ -56,29 +56,36 @@ appId: com.alleithracing.app
     visible: 'Account'
     timeout: 10000
 
-# Races: no calendar; choose a trainer first.
+# Races: no calendar; Karl Burke (first in team order) is chosen to begin with.
 - tapOn: 'Races'
 - extendedWaitUntil:
     visible: 'Choose a trainer to see their upcoming races.*'
     timeout: 5000
 - assertNotVisible: 'Upcoming races'
-- assertNotVisible: 'Add a race'
-- tapOn: 'Search a trainer'
+- assertNotVisible: 'Add race'
+- assertVisible: '.* · Karl Burke'
+- assertVisible: '.*Miss Yechance.*Sample race name.*Newbury.*'
+
+# The Filter sheet: round buttons, one trainer always chosen, so no Clear all.
+- tapOn: 'Filter, 1 on'
 - extendedWaitUntil:
-    visible: 'Trainer'
+    visible: 'Show \d+ races?'
     timeout: 5000
-- assertNotVisible: 'All trainers.*'
-- scrollUntilVisible:
-    element:
-      id: 'pick-trainer-burke'
-    direction: DOWN
-    timeout: 10000
+- assertNotVisible: 'Clear all'
+- tapOn:
+    id: 'pick-trainer-cintra'
+- tapOn: 'Show \d+ races?'
+- extendedWaitUntil:
+    visible: '.* · Antonio Cintra'
+    timeout: 5000
+- assertNotVisible: '.*Miss Yechance.*Sample race name.*'
+
+# Back to Karl Burke through the search bar: his race shows again, read only.
+- tapOn: 'Search a trainer'
 - tapOn:
     id: 'pick-trainer-burke'
-- tapOn: 'Apply'
-# His race shows, read only, and his name is now a quick chip.
+- tapOn: 'Show \d+ races?'
 - extendedWaitUntil:
-    visible: "Karl Burke's races"
+    visible: '.*Miss Yechance.*Sample race name.*Newbury.*'
     timeout: 5000
-- assertVisible: '.*Miss Yechance.*Sample race name.*Newbury.*'
-- assertNotVisible: 'Add a race'
+- assertNotVisible: 'Add race'

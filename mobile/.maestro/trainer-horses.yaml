@@ -1,5 +1,5 @@
 # A trainer's Horses (development build only, signed in as Karl Burke, local database running):
-# their own horses, Add a horse with nothing filled in, a name already in the stable, then a new horse
+# their own horses, "+ Add horse", Add a horse with nothing filled in, a name already in the stable, then a new horse
 # with country and sex, and its page.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -82,6 +82,13 @@ env:
 - extendedWaitUntil:
     visible: '4 horses · Add more with \+'
     timeout: 8000
+- assertVisible: 'Your horses'
+# "+ Add horse" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
+- tapOn: 'Add horse'
+- extendedWaitUntil:
+    visible: 'Country bred \(optional\)'
+    timeout: 5000
+- tapOn: 'Cancel'
 - scrollUntilVisible:
     element:
       id: 'horses-add'

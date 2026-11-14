@@ -38,9 +38,10 @@
 | [0032](./0032-trainers-add-their-races.md) | Trainers add their own races (own horse sheet, the phone's date picker from `@expo/ui`); kept on the phone until our server | Accepted |
 | [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; photo, country, year foaled, sex optional); kept on the phone until our server | Accepted |
 | [0034](./0034-seen-by.md) | "Seen by": only the trainer who posted sees which members pressed Play, and when; kept on the phone until our server | Accepted |
-| [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Accepted |
-| [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted |
+| [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Superseded by 0039 |
+| [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted, updated by 0039 |
 | [0038](./0038-account-is-settings.md) | Owners' and the admin's Account is Settings, shown directly; nobody changes a cover (one Al Leith background); Edit profile is the photo only | Accepted |
+| [0039](./0039-one-filter-sheet.md) | Owner filters: a search bar, one round Filter button beside it, one sheet (trainers in team order) and a line saying what is on | Accepted |
 | [0040](./0040-icon-menus-and-trainer-plus.md) | Menus show icons only (names kept for screen readers); trainers get a + in the middle that opens New update; Android horse icon | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 

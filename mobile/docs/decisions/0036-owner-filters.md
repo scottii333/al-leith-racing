@@ -1,6 +1,6 @@
 # 0036 — Owner filters: a search bar, quick chips and a full-screen trainer list
 
-**State:** Accepted (owner's preview approved, 2026-11-09)   **Date:** 2026-11-12
+**State:** Superseded by [0039](./0039-one-filter-sheet.md) (one Filter button and one sheet, 2026-11-14). Was accepted (owner's preview approved, 2026-11-09)   **Date:** 2026-11-12
 
 **In plain words:** owners and the admin see every trainer's updates, so they need to narrow the list quickly. Updates now has a search bar with a filter button inside, a few quick chips, and a full-screen list of trainers to tick. The same pieces will serve Races (one trainer at a time) and Horses. Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (owner screens 1, 2 and 2b).
 

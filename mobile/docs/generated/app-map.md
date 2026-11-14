@@ -175,6 +175,7 @@ flowchart TD
   nfeatures_members["features/members"] --> nfeatures_community["features/community"]
   nfeatures_members["features/members"] --> nfeatures_home["features/home"]
   nfeatures_members["features/members"] --> nfeatures_post["features/post"]
+  nfeatures_members["features/members"] --> nfeatures_races["features/races"]
   nfeatures_members["features/members"] --> nfeatures_team["features/team"]
   nfeatures_members["features/members"] --> nfeatures_trainer_filter["features/trainer-filter"]
   nfeatures_members["features/members"] --> nhooks["hooks"]

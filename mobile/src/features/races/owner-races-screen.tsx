@@ -2,41 +2,39 @@ import { useMemo, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ChoiceChips } from '@/components/ui/choice-chips';
-import { SearchBar } from '@/components/ui/search-bar';
 import { size, spacing } from '@/constants/theme';
 import { PhotoNote } from '@/features/members/photo-note';
-import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
+import { FilterBar } from '@/features/trainer-filter/filter-bar';
+import { TrainerSection } from '@/features/trainer-filter/filter-rows';
+import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
+import { summaryLine } from '@/features/trainer-filter/filter-summary';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { todayIso } from '@/lib/data/race-days';
-import type { TeamKey } from '@/lib/data/team';
-import { upcomingRacesOf, useTrainerRaces } from '@/lib/data/trainer-races';
-import { useRecentTrainers } from '@/lib/trainer-choice';
+import { getTeam, type TeamKey } from '@/lib/data/team';
+import { type TrainerRace, upcomingRacesOf, useTrainerRaces } from '@/lib/data/trainer-races';
 
+import { pluralForm } from './race-text';
 import { TrainerRaceCard } from './trainer-race-card';
 
+// One trainer always stays chosen; the list opens on the first in team order (Karl Burke).
+const FIRST_TRAINER: TeamKey = getTeam()[0]?.key ?? 'burke';
+
 /**
- * Races for owners and the admin: choose one trainer (search, a recent chip, or the full list
- * with round buttons), then every upcoming race they added, read only. No calendar (decision 0037).
+ * Races for owners and the admin: one trainer at a time, chosen in the Filter sheet, then every
+ * upcoming race they added, read only. No calendar (decision 0037).
  */
 export function OwnerRacesScreen() {
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
-  const recent = useRecentTrainers();
-  const [picked, setChosen] = useState<TeamKey | undefined>();
-  // Until the owner picks here, the trainer they chose most recently anywhere is shown.
-  const chosen = picked ?? recent[0];
+  const [chosen, setChosen] = useState<TeamKey>(FIRST_TRAINER);
   const [picking, setPicking] = useState(false);
   const all = useTrainerRaces();
-  const races = useMemo(
-    () => (chosen ? upcomingRacesOf(all, chosen, todayIso()) : []),
-    [all, chosen],
-  );
-  const name = chosen ? t(`team.members.${chosen}.name`) : undefined;
+  const today = todayIso();
+  const races = useMemo(() => upcomingRacesOf(all, chosen, today), [all, chosen, today]);
+  const { t } = useTranslation();
 
   return (
     <>
@@ -56,48 +54,36 @@ export function OwnerRacesScreen() {
           paddingRight: edges.paddingRight,
         }}
         ListHeaderComponent={
-          <OwnerRacesHeader
-            chosen={chosen}
-            recent={recent}
-            onChoose={setChosen}
-            onOpen={() => setPicking(true)}
-          />
+          <OwnerRacesHeader chosen={chosen} races={races} onOpen={() => setPicking(true)} />
         }
         ListEmptyComponent={
-          <PhotoNote text={name ? t('ownerRaces.empty', { name }) : t('ownerRaces.choose')} />
+          <PhotoNote text={t('ownerRaces.empty', { name: t(`team.members.${chosen}.name`) })} />
         }
       />
-      <TrainerPicker
+      <RacesFilterSheet
         visible={picking}
-        mode="one"
-        chosen={chosen ? [chosen] : []}
-        onClose={() => setPicking(false)}
-        onApply={({ trainers }) => {
-          setChosen(trainers[0]);
+        chosen={chosen}
+        countFor={(key) => upcomingRacesOf(all, key, today).length}
+        onApply={(key) => {
+          setChosen(key);
           setPicking(false);
         }}
+        onClose={() => setPicking(false)}
       />
     </>
   );
 }
 
-type HeaderProps = {
-  chosen: TeamKey | undefined;
-  recent: readonly TeamKey[];
-  onChoose: (key: TeamKey) => void;
-  onOpen: () => void;
-};
+type HeaderProps = { chosen: TeamKey; races: readonly TrainerRace[]; onOpen: () => void };
 
-/** The title, the trainer search bar that opens the list, the recent trainers and whose races these are. */
-function OwnerRacesHeader({ chosen, recent, onChoose, onOpen }: HeaderProps) {
-  const { t } = useTranslation();
-  // The chosen trainer always has a chip, even before the recent list has caught up.
-  const keys = chosen && !recent.includes(chosen) ? [chosen, ...recent] : recent;
-  const chips = keys.map((key) => ({
-    key,
-    label: t(`team.members.${key}.name`),
-    selected: key === chosen,
-  }));
+/** The title, the trainer bar that opens the sheet, and "5 races · Antonio Cintra". */
+function OwnerRacesHeader({ chosen, races, onOpen }: HeaderProps) {
+  const { t, language } = useTranslation();
+  const count = races.length;
+  const summary = summaryLine([
+    t(`trainerFilter.races.${pluralForm(count, language)}`, { count: String(count) }),
+    t(`team.members.${chosen}.name`),
+  ]);
   return (
     <View className="gap-sm pb-sm">
       <View className="gap-xs">
@@ -106,24 +92,44 @@ function OwnerRacesHeader({ chosen, recent, onChoose, onOpen }: HeaderProps) {
         </Text>
         <Text className="text-caption text-muted">{t('ownerRaces.intro')}</Text>
       </View>
-      <SearchBar
+      <FilterBar
         placeholder={t('ownerRaces.search')}
         onPress={onOpen}
-        filter={{ label: t('ownerRaces.openList'), count: 0, onPress: onOpen }}
+        filterTitle={t('trainerFilter.title')}
+        count={1}
+        onFilter={onOpen}
+        summary={summary}
       />
-      {chips.length > 0 ? (
-        <ChoiceChips
-          chips={chips}
-          onPress={(key) => onChoose(key as TeamKey)}
-          label={t('ownerRaces.recent')}
-          edge={0}
-        />
-      ) : null}
-      {chosen ? (
-        <Text className="pt-xs text-eyebrow uppercase tracking-widest text-muted">
-          {t('ownerRaces.racesOf', { name: t(`team.members.${chosen}.name`) })}
-        </Text>
-      ) : null}
     </View>
+  );
+}
+
+type RacesFilterSheetProps = {
+  visible: boolean;
+  chosen: TeamKey;
+  countFor: (key: TeamKey) => number;
+  onApply: (key: TeamKey) => void;
+  onClose: () => void;
+};
+
+/** The Filter sheet on Races: pick one trainer. One must stay chosen, so there is no Clear all. */
+function RacesFilterSheet({ visible, chosen, countFor, onApply, onClose }: RacesFilterSheetProps) {
+  const { t, language } = useTranslation();
+  return (
+    <FilterSheet
+      visible={visible}
+      title={t('trainerFilter.title')}
+      applied={chosen}
+      showLabel={(key) => {
+        const count = countFor(key);
+        return t(`trainerFilter.showRaces.${pluralForm(count, language)}`, {
+          count: String(count),
+        });
+      }}
+      onApply={onApply}
+      onClose={onClose}
+    >
+      {(key, setKey) => <TrainerSection mode="one" chosen={[key]} onPick={setKey} />}
+    </FilterSheet>
   );
 }

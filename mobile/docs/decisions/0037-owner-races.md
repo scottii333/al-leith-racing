@@ -1,6 +1,6 @@
 # 0037 — Owners see Races one trainer at a time; the calendar is removed
 
-**State:** Accepted (owner's preview approved, 2026-11-09)   **Date:** 2026-11-12
+**State:** Accepted (owner's preview approved, 2026-11-09). Updated by [0039](./0039-one-filter-sheet.md): the trainer is chosen in the Filter sheet, the recent chips are gone, and Races start on Karl Burke   **Date:** 2026-11-12
 
 **In plain words:** owners and the admin no longer see the website's race calendar on Races. They choose one trainer and see that trainer's upcoming races, the ones the trainer added. Nobody sees the calendar now, so its screen was removed. Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (owner screens 2b and 3).
 

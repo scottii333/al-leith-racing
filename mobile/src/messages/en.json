@@ -512,9 +512,6 @@
     },
     "feed": {
       "search": "Search trainers or horses",
-      "chips": "Show",
-      "all": "All",
-      "unseen": "Unseen",
       "empty": "No updates match your choice."
     }
   },
@@ -786,7 +783,8 @@
       "metres": "Write the distance in metres, from 800 to 7,200.",
       "time": "Choose a time.",
       "raceClass": "Write the class in up to 40 letters."
-    }
+    },
+    "addShort": "Add race"
   },
   "horsePicker": {
     "title": "Choose a horse",
@@ -814,7 +812,8 @@
       "foaled": "Write the year it was born, for example 2023.",
       "tooLarge": "This photo is larger than 10 MB. Choose a smaller one.",
       "wrongType": "Choose a JPEG, PNG or HEIC photo."
-    }
+    },
+    "short": "Add horse"
   },
   "seenBy": {
     "title": "Seen by",
@@ -830,33 +829,73 @@
   },
   "trainerFilter": {
     "title": "Filter",
-    "oneTitle": "Trainer",
+    "sortTitle": "Filter and sort",
+    "clearAll": "Clear all",
     "close": "Close",
-    "apply": "Apply",
-    "search": "Search a trainer",
-    "onlyUnseen": "Only unseen updates",
-    "onlyUnseenHint": "Hide videos you have watched",
-    "all": "All trainers",
-    "empty": "No trainer matches your search.",
-    "open": "Filter",
-    "openWithCount": "Filter, {count} on"
+    "show": "Show",
+    "all": "All",
+    "unseen": "Unseen",
+    "unseenHint": "Hide videos you have watched",
+    "sort": "Sort",
+    "trainer": "Trainer",
+    "withCount": "{label}, {count} on",
+    "showUpdates": {
+      "zero": "Show {count} updates",
+      "one": "Show 1 update",
+      "two": "Show {count} updates",
+      "few": "Show {count} updates",
+      "many": "Show {count} updates",
+      "other": "Show {count} updates"
+    },
+    "showRaces": {
+      "zero": "Show {count} races",
+      "one": "Show 1 race",
+      "two": "Show {count} races",
+      "few": "Show {count} races",
+      "many": "Show {count} races",
+      "other": "Show {count} races"
+    },
+    "showHorses": {
+      "zero": "Show {count} horses",
+      "one": "Show 1 horse",
+      "two": "Show {count} horses",
+      "few": "Show {count} horses",
+      "many": "Show {count} horses",
+      "other": "Show {count} horses"
+    },
+    "updates": {
+      "zero": "No updates",
+      "one": "1 update",
+      "two": "{count} updates",
+      "few": "{count} updates",
+      "many": "{count} updates",
+      "other": "{count} updates"
+    },
+    "races": {
+      "zero": "No races",
+      "one": "1 race",
+      "two": "{count} races",
+      "few": "{count} races",
+      "many": "{count} races",
+      "other": "{count} races"
+    },
+    "trainers": {
+      "zero": "No trainers",
+      "one": "1 trainer",
+      "two": "{count} trainers",
+      "few": "{count} trainers",
+      "many": "{count} trainers",
+      "other": "{count} trainers"
+    }
   },
   "ownerRaces": {
     "title": "Races",
     "intro": "Choose a trainer to see their upcoming races. Read only.",
     "search": "Search a trainer",
-    "openList": "Choose a trainer",
-    "recent": "Recent trainers",
-    "racesOf": "{name}'s races",
-    "empty": "{name} has no upcoming races yet.",
-    "choose": "Choose a trainer to see their upcoming races."
+    "empty": "{name} has no upcoming races yet."
   },
   "ownerHorses": {
     "search": "Search horses or trainers",
-    "chips": "Show",
-    "all": "All",
-    "sortTitle": "Sort horses",
-    "sortLabel": "Sort: {choice}",
     "sorts": {
       "az": "Name A–Z",
       "za": "Name Z–A",
@@ -869,6 +908,7 @@
       "trainer": "Trainer",
       "recent": "Newest"
     },
-    "empty": "No horse matches your choice."
+    "empty": "No horse matches your choice.",
+    "title": "Horses"
   }
 }
