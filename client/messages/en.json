@@ -2,7 +2,7 @@
   "metadata": {
     "title": "Al Leith Racing: Libyan-owned Thoroughbred Racing Stables",
     "description": "Al Leith Racing — thoroughbred racing stables, results, and news.",
-    "homeDescription": "Libyan-owned racing stable with {horses} horses at {stables} stables in Libya, the UAE, the UK and France, and {wins} wins since July 2025, including a Group 1 at Longchamp."
+    "homeDescription": "Al Leith Racing is a Libyan-owned stable with {horses} horses in Libya, the UAE, the UK and France and {wins} wins since July 2025, including a Group 1 at Longchamp."
   },
   "header": {
     "homeLabel": "Al Leith Racing — home",
@@ -851,8 +851,8 @@
     }
   },
   "calendarPage": {
-    "metaTitle": "Race calendar",
-    "metaDescription": "Every day an Al Leith Racing horse won since July 2025, month by month — {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
+    "metaTitle": "Race calendar: upcoming UAE races",
+    "metaDescription": "The next race days in the UAE, each race with its class, distance, surface and prize money, and every win since July 2025: {wins} wins at {courses} racecourses.",
     "heading": "Race calendar",
     "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
     "marquee": "Race days",

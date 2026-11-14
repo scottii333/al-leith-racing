@@ -28,8 +28,8 @@ Every race day has its own address (for example `/en/calendar#day-yechance`), wh
 
 ## For search engines and AI answers
 
-The page has its own title and description (with the live totals), and lists every race day in structured data as a race (name, date, racecourse, country, and the horse and note), plus a breadcrumb trail. See [seo-and-metadata.md](./seo-and-metadata.md).
+The page has its own title, "Race calendar: upcoming UAE races", and a description about the upcoming races (with the live win totals). Its structured data lists **only the upcoming races**, one event per race (name, day, racecourse, the details a visitor reads), plus a breadcrumb trail. The past wins further down are still shown to visitors, but their structured data lives only on the Achievements page, so the two pages never compete for the same search results (November 2026). The page is rebuilt once a day (`revalidate` in the page file), so a race day leaves the list, and the structured data, the day after it is run. See [seo-and-metadata.md](./seo-and-metadata.md).
 
 ## Tests
 
-`tests/e2e/calendar-page.spec.ts` checks the single main heading and the totals, the marquee, that the season strip is gone, the "Previous events" heading with 9 months and 16 race days in date order and the "Won" stamp, the race report link, the upcoming races section (8 date cards, month arrows, no link back to the page), the structured data, the Arabic version and reduced motion. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.
+`tests/e2e/calendar-page.spec.ts` checks the single main heading and the totals, the marquee, that the season strip is gone, the "Previous events" heading with 9 months and 16 race days in date order and the "Won" stamp, the race report link, the upcoming races section (8 date cards, month arrows, no link back to the page), that the structured data holds only upcoming races and no past win, the Arabic version and reduced motion. `tests/e2e/inner-pages.mobile.spec.ts` checks it fits a phone screen.

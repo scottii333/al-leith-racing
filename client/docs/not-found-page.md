@@ -12,7 +12,7 @@ It shows a large outlined "404" behind the text, the line "This page has left th
 
 ## How unknown addresses end up here
 
-- `/en/anything-unknown` and `/en/team/nobody` (a missing page inside a section) show it, with the proper "not found" status (404), so Google doesn't treat it as a real page. It also carries a "don't list this" instruction for search engines.
+- `/en/anything-unknown` and `/en/team/nobody` (a missing page inside a section) show it, with the proper "not found" status (404), so Google doesn't treat it as a real page. It also carries a "don't list this" instruction for search engines, and no canonical address or language links, so it never claims the homepage address as its own.
 - An address with no language at all, like `/anything-unknown`, is first sent to the English version, then shows the 404.
 
 ## Tests

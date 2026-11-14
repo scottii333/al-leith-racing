@@ -34,6 +34,12 @@ import jumpingSecond from "../../../public/images/leith-jumping/head-on.jpg";
 import jumpingThird from "../../../public/images/leith-jumping/crest-banner.jpg";
 import visitImage from "../../../public/images/stable/dirt-track-close-finish.jpg";
 
+/**
+ * Rebuilt once a day, so the upcoming races section drops a race day the day
+ * after it is run, without waiting for the next deploy (same as the Calendar).
+ */
+export const revalidate = 86400;
+
 const SLIDE_KEYS: HeroSlideKey[] = ["racing", "trainer", "champion"];
 const COUNTRY_CODES: CountryCode[] = ["libya", "uae", "uk", "france"];
 

@@ -13,15 +13,15 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { getRaceCalendar } from "@/lib/race-calendar";
 import { buildRaceDays, groupByMonth } from "@/lib/race-days";
 import { pageMetadata, SITE_URL, titleWithBrand } from "@/lib/seo";
-import { raceDescription, raceEventFields } from "@/lib/structured-data";
+import { upcomingRaceEvents } from "@/lib/structured-data";
 import { STABLE_STATS } from "@/lib/stable-stats";
 
-const COUNTRY_CODES = {
-  uae: "AE",
-  uk: "GB",
-  france: "FR",
-  morocco: "MA",
-} as const;
+/**
+ * Rebuilt once a day, so a race day drops off the upcoming list (and out of
+ * the events search engines read) the day after it is run, without waiting
+ * for the next deploy.
+ */
+export const revalidate = 86400;
 
 async function pageNumbers(locale: string) {
   const tWins = await getTranslations({ locale, namespace: "achievements" });
@@ -79,6 +79,10 @@ export default async function CalendarPage({
 
   const pageUrl = new URL(`/${locale}/calendar`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  // Search engines read this page as the upcoming races only. The past wins
+  // further down are described once, on the Achievements page, so the two
+  // pages never compete for the same results.
+  const events = upcomingRaceEvents(calendar.entries, pageUrl);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -88,30 +92,16 @@ export default async function CalendarPage({
         url: pageUrl,
         description: t("metaDescription", numbers),
         inLanguage: locale,
-        mainEntity: {
-          "@type": "ItemList",
-          itemListElement: days.map((day, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            item: {
-              "@type": "SportsEvent",
-              name: day.race,
-              url: `${pageUrl}#day-${day.key}`,
-              startDate: day.isoDate,
-              ...raceEventFields(day),
-              sport: "Horse racing",
-              description: raceDescription(day),
-              location: {
-                "@type": "Place",
-                name: day.venue,
-                address: {
-                  "@type": "PostalAddress",
-                  addressCountry: COUNTRY_CODES[day.country],
-                },
-              },
-            },
-          })),
-        },
+        ...(events.length > 0 && {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: events.map((item, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item,
+            })),
+          },
+        }),
       },
       {
         "@type": "BreadcrumbList",

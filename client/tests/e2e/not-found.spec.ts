@@ -20,6 +20,9 @@ test("an unknown address shows the custom 404 inside the site layout", async ({
     "content",
     /noindex/,
   );
+  // …and it never claims the homepage (or any page) as its own address.
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
 });
 
 test("a missing page deeper in a section also shows it", async ({ page }) => {
