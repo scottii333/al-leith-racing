@@ -1,5 +1,5 @@
-# The owner's Races (design C, approved 2026-11-14): Karl Burke adds a race (trainer-races.yaml),
-# then the owner Khadija sees it, read only, and switches trainer in the Filter sheet.
+# The owner's Races (all trainers, decision 0043): Karl Burke adds a race (trainer-races.yaml), then
+# the owner Khadija sees it among every trainer's races, read only, searches, filters and sorts.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/owner-races.yaml
@@ -56,36 +56,53 @@ appId: com.alleithracing.app
     visible: 'Account'
     timeout: 10000
 
-# Races: no calendar; Karl Burke (first in team order) is chosen to begin with.
+# Races: no calendar; every trainer's races in one list, soonest first, each card naming its trainer.
 - tapOn: 'Races'
 - extendedWaitUntil:
-    visible: 'Choose a trainer to see their upcoming races.*'
+    visible: 'Every trainer.*upcoming races.*'
     timeout: 5000
 - assertNotVisible: 'Upcoming races'
 - assertNotVisible: 'Add race'
-- assertVisible: '.* · Karl Burke'
-- assertVisible: '.*Miss Yechance.*Sample race name.*Newbury.*'
+- assertVisible: '\d+ races? · Soonest first'
+- assertVisible: 'Karl Burke.*Miss Yechance.*Sample race name.*Newbury.*'
 
-# The Filter sheet: round buttons, one trainer always chosen, so no Clear all.
-- tapOn: 'Filter, 1 on'
+# The search looks at the racecourse too; nothing matching shows the empty note.
+- tapOn: 'Search races, horses or trainers'
+- inputText: 'Newbury'
+- extendedWaitUntil:
+    visible: '.*Miss Yechance.*Sample race name.*Newbury.*'
+    timeout: 5000
+- eraseText: 20
+- inputText: 'zzzz'
+- extendedWaitUntil:
+    visible: 'No race matches your choice.*'
+    timeout: 5000
+- eraseText: 20
+- hideKeyboard
+
+# The Filter and sort sheet: Clear all, the sorts and trainer tick boxes; Antonio Cintra only.
+- tapOn: 'Filter and sort'
 - extendedWaitUntil:
     visible: 'Show \d+ races?'
     timeout: 5000
-- assertNotVisible: 'Clear all'
+- assertVisible: 'Clear all'
+- assertVisible: 'Latest first'
 - tapOn:
     id: 'pick-trainer-cintra'
 - tapOn: 'Show \d+ races?'
 - extendedWaitUntil:
-    visible: '.* · Antonio Cintra'
+    visible: 'Filter and sort, 1 on'
     timeout: 5000
+- assertVisible: '.* · Antonio Cintra · Soonest first'
 - assertNotVisible: '.*Miss Yechance.*Sample race name.*'
 
-# Back to Karl Burke through the search bar: his race shows again, read only.
-- tapOn: 'Search a trainer'
-- tapOn:
-    id: 'pick-trainer-burke'
+# Clear all and Latest first: every trainer again, and Karl Burke's race shows, read only.
+- tapOn: 'Filter and sort, 1 on'
+- tapOn: 'Clear all'
+- tapOn: 'Latest first'
 - tapOn: 'Show \d+ races?'
 - extendedWaitUntil:
-    visible: '.*Miss Yechance.*Sample race name.*Newbury.*'
+    visible: '\d+ races? · Latest first'
     timeout: 5000
+- assertVisible: 'Karl Burke.*Miss Yechance.*Sample race name.*Newbury.*'
 - assertNotVisible: 'Add race'

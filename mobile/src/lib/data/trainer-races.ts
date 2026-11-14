@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 import type { TeamKey } from '@/lib/data/team';
 
 /**
- * A race a trainer adds for one of their own horses (decision 0032); owners pick a trainer to see
- * theirs. Until our server exists, races stay on this phone while the app is open and are not
+ * A race a trainer adds for one of their own horses (decision 0032); owners and the admin see
+ * every trainer's. Until our server exists, races stay on this phone while the app is open and are not
  * shared.
  */
 export type TrainerRace = {
@@ -121,18 +121,18 @@ export function checkRace(
   };
 }
 
-/** One trainer's races from today on, soonest first (earlier time first on the same day). */
+/** Soonest first: the earlier day, then the earlier time; a race without a time ends its day. */
+export function bySoonest(a: TrainerRace, b: TrainerRace): number {
+  return a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99');
+}
+
+/** One trainer's races from today on, soonest first. */
 export function upcomingRacesOf(
   races: readonly TrainerRace[],
   trainer: TeamKey,
   today: string,
 ): TrainerRace[] {
-  return races
-    .filter((race) => race.trainer === trainer && race.date >= today)
-    .sort(
-      (a, b) =>
-        a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99'),
-    );
+  return races.filter((race) => race.trainer === trainer && race.date >= today).sort(bySoonest);
 }
 
 // Kept on this phone while the app is open, until our server stores races.

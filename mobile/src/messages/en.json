@@ -890,9 +890,15 @@
   },
   "ownerRaces": {
     "title": "Races",
-    "intro": "Choose a trainer to see their upcoming races. Read only.",
-    "search": "Search a trainer",
-    "empty": "{name} has no upcoming races yet."
+    "intro": "Every trainer's upcoming races. Read only.",
+    "search": "Search races, horses or trainers",
+    "empty": "No upcoming races yet.",
+    "noMatch": "No race matches your choice.",
+    "sorts": {
+      "soonest": "Soonest first",
+      "latest": "Latest first",
+      "trainer": "By trainer"
+    }
   },
   "ownerHorses": {
     "search": "Search horses or trainers",

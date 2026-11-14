@@ -1,6 +1,6 @@
 # 0039 — Owner filters: a search bar, one Filter button beside it, and one sheet
 
-**State:** Accepted (owner approved design C, 2026-11-14). Replaces [0036](./0036-owner-filters.md) and updates [0037](./0037-owner-races.md).   **Date:** 2026-11-14
+**State:** Accepted (owner approved design C, 2026-11-14). Replaces [0036](./0036-owner-filters.md) and updates [0037](./0037-owner-races.md). The Races part is updated by [0043](./0043-owner-races-all-trainers.md): all trainers by default, "Filter and sort" with Clear all.   **Date:** 2026-11-14
 
 **In plain words:** owners and the admin narrowed Updates, Races and Horses with quick chips, a filter button inside the search bar, a separate sort button and a full-screen trainer list. That was many controls in a small space. Now each of those tabs has a search bar, **one round Filter button beside it**, and **one line saying what is on**. The button opens **one sheet** with everything in it. Design files: `Owner-iPhone-01, 02, 09, 10, 11, 12` and the Android versions on the UI canvas, plus `Decide-1B-Words` and `Decide-2-Order`.
 

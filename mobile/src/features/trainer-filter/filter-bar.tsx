@@ -5,10 +5,8 @@ import { useTranslation } from '@/i18n';
 
 type FilterBarProps = {
   placeholder: string;
-  /** Typing mode (Updates, Horses). Leave out with `onPress` for a bar that opens the sheet (Races). */
-  value?: string;
-  onChangeText?: (text: string) => void;
-  onPress?: () => void;
+  value: string;
+  onChangeText: (text: string) => void;
   /** The sheet's title, which is also what a screen reader says for the round button. */
   filterTitle: string;
   /** How many choices are on, shown as a small number on the button. */
@@ -20,8 +18,7 @@ type FilterBarProps = {
 
 /** The owner's search bar, the round Filter button beside it, and the line saying what is on. */
 export function FilterBar(props: FilterBarProps) {
-  const { placeholder, value, onChangeText, onPress, filterTitle, count, onFilter, summary } =
-    props;
+  const { placeholder, value, onChangeText, filterTitle, count, onFilter, summary } = props;
   const { t } = useTranslation();
   const label =
     count > 0
@@ -33,7 +30,6 @@ export function FilterBar(props: FilterBarProps) {
         placeholder={placeholder}
         value={value}
         onChangeText={onChangeText}
-        onPress={onPress}
         filter={{ label, count, onPress: onFilter }}
       />
       <Text

@@ -13,8 +13,8 @@ type FilterSheetProps<Choice> = {
   title: string;
   /** What is on now. Each opening starts from it, and nothing changes until the Show button. */
   applied: Choice;
-  /** What "Clear all" goes back to. Left out where one choice must stay (Races). */
-  cleared?: Choice;
+  /** What "Clear all" goes back to. */
+  cleared: Choice;
   /** The words on the bottom button for the current choice, for example "Show 2 updates". */
   showLabel: (choice: Choice) => string;
   onApply: (choice: Choice) => void;
@@ -52,11 +52,7 @@ function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
   const [choice, setChoice] = useState(applied);
   return (
     <View className="flex-1 bg-background">
-      <SheetTop
-        title={title}
-        onClear={cleared === undefined ? undefined : () => setChoice(cleared)}
-        onClose={onClose}
-      />
+      <SheetTop title={title} onClear={() => setChoice(cleared)} onClose={onClose} />
       <ScrollView
         className="flex-1"
         contentContainerClassName="self-center px-edge pb-md tablet:max-w-form"
@@ -74,7 +70,7 @@ function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
   );
 }
 
-type SheetTopProps = { title: string; onClear?: () => void; onClose: () => void };
+type SheetTopProps = { title: string; onClear: () => void; onClose: () => void };
 
 /**
  * iPhone: Clear all, the title in the middle, and Close. Android (as drawn): the title at the start
@@ -83,7 +79,7 @@ type SheetTopProps = { title: string; onClear?: () => void; onClose: () => void 
 function SheetTop({ title, onClear, onClose }: SheetTopProps) {
   const { t } = useTranslation();
   const top = useSheetTop(spacing.sm);
-  const clear = onClear ? (
+  const clear = (
     <Pressable
       accessibilityRole="button"
       onPress={onClear}
@@ -91,7 +87,7 @@ function SheetTop({ title, onClear, onClose }: SheetTopProps) {
     >
       <Text className="text-body text-primary">{t('trainerFilter.clearAll')}</Text>
     </Pressable>
-  ) : null;
+  );
   const heading = (
     <Text accessibilityRole="header" className="text-label font-semibold text-foreground">
       {title}

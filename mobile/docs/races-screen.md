@@ -1,27 +1,32 @@
 # Races screen (members)
 
-**In plain words:** the members' **Races** tab. **There is no calendar any more** (owner, 2026-11-09). A **trainer** sees and adds only their own races. An **owner or the admin** chooses one trainer in the Filter sheet and sees every upcoming race that trainer added, read only ([decision 0037](./decisions/0037-owner-races.md), [decision 0039](./decisions/0039-one-filter-sheet.md)). Design: `Owner-iPhone-09-Races` and `10-RacesFilter` on the UI canvas.
+**In plain words:** the members' **Races** tab. **There is no calendar any more** (owner, 2026-11-09). A **trainer** sees and adds only their own races. An **owner or the admin** sees every trainer's upcoming races in one list, read only, and narrows it with the search and the Filter and sort sheet ([decision 0043](./decisions/0043-owner-races-all-trainers.md), which updates [0037](./decisions/0037-owner-races.md) and [0039](./decisions/0039-one-filter-sheet.md)).
 
 ## An owner's Races
 
-1. **"Races"** and one line: "Choose a trainer to see their upcoming races. Read only."
-2. **"Search a trainer"** and the round **Filter** button beside it (with a small 1: one trainer is always chosen). Both open the **Filter** sheet: **Trainer**, every trainer in team order (Karl Burke first) with **round buttons**, and **"Show 5 races"** at the bottom, which applies and closes. One trainer must stay chosen, so there is no Clear all. Swipe down (or Back on Android) closes it unchanged.
-3. **One line under the bar** says what is shown: "5 races · Antonio Cintra".
-4. **The chosen trainer's races**, soonest first, with the same cards as the trainer sees. No Add.
-5. Races open on **Karl Burke**, the first trainer in team order. When the chosen trainer has no races: a note over the latest win's photo, "Karl Burke has no upcoming races yet."
+1. **"Races"** and one line: "Every trainer's upcoming races. Read only."
+2. **"Search races, horses or trainers"**: typing narrows the list at once. It looks at the trainer, the horse, the race and the racecourse.
+3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer in team order), **Trainer** (tick several, in team order, Karl Burke first), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged.
+4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first".
+5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's name above the horse. No Add.
+6. **Empty:** a note over the latest win's photo, "No upcoming races yet." when no trainer has added one, or "No race matches your choice." when the search or filter leaves nothing.
 
 | Part | File |
 |---|---|
 | Which Races tab (trainer, or owner and admin) | `src/app/members/races.tsx` |
 | The owner's screen | `src/features/races/owner-races-screen.tsx` |
-| The bar, the Filter sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
+| The owner's choices (sort, trainers, search) | `src/features/races/use-owner-races.ts` |
+| The search, filter and sort rules (with tests) | `src/features/races/race-filter.ts` |
+| The owner's bar and the Filter and sort sheet | `src/features/races/races-filter.tsx` |
+| The bar, the sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
 | The note over a photo | `src/features/members/photo-note.tsx` |
 | Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `trainerFilter.*`) |
 
 ```mermaid
 flowchart LR
-  tab["Owner taps Races"] --> races["Karl Burke's races, read only (built)"]
-  races -->|"Search a trainer, or Filter"| sheet["Filter sheet: one trainer, round buttons (built)"]
+  tab["Owner taps Races"] --> races["Every trainer's races, soonest first, read only (built)"]
+  races -->|"type in Search"| races
+  races -->|"Filter"| sheet["Filter and sort sheet: Sort, Trainer (tick several), Clear all (built)"]
   sheet -->|"Show N races"| races
   sheet -->|"swipe down or Back"| races
 ```
@@ -72,4 +77,5 @@ flowchart LR
 
 - **Checked (2026-11-12), an owner's Races:** `npm run check`. iPhone 18 Pro simulator, English, light: Karl Burke adds a race, then the owner Khadija sees "Choose a trainer", opens the list (round buttons, no All trainers), chooses Karl Burke, Apply, and sees "Karl Burke's races" with his race and no Add. Maestro `.maestro/owner-races.yaml` (new, runs `trainer-races.yaml` first) passes.
 - **Built (2026-11-14), design C:** the Filter sheet replaces the chips and the full-screen list; Races start on Karl Burke; "+ Add race" replaces the small +. `npm run check` passes and `owner-races.yaml` and `trainer-races.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next).
+- **Built (2026-11-14), all trainers ([decision 0043](./decisions/0043-owner-races-all-trainers.md)):** Races open on every trainer's races; typed search; "Filter and sort" with Clear all, sorts and trainer ticks. `npm run check` passes (new `race-filter.test.ts`) and `owner-races.yaml` is updated. **Not checked yet:** the simulator run and the Maestro flow (the lead runs them next).
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.

@@ -29,8 +29,14 @@ export function raceExtras(
   return [metres, race.time, race.raceClass].filter(Boolean).join(' · ');
 }
 
+type TrainerRaceCardProps = {
+  race: TrainerRace;
+  /** The trainer's full name, shown above the horse where every trainer's races are listed. */
+  trainer?: string;
+};
+
 /** One race a trainer added: a date tile, the horse, the race and racecourse, then the extras. */
-export function TrainerRaceCard({ race }: { race: TrainerRace }) {
+export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
   const { t, language } = useTranslation();
   const { month, day, long } = dateParts(race.date, language);
   const extras = raceExtras(race, (metres) => t('races.distance', { metres }), language);
@@ -39,6 +45,7 @@ export function TrainerRaceCard({ race }: { race: TrainerRace }) {
     <View
       accessible
       accessibilityLabel={[
+        trainer,
         t('trainerRaces.cardLabel', {
           horse: race.horse,
           race: race.race,
@@ -56,6 +63,11 @@ export function TrainerRaceCard({ race }: { race: TrainerRace }) {
         <Text className="font-display text-section text-foreground">{day}</Text>
       </View>
       <View className="flex-1 gap-hair">
+        {trainer ? (
+          <Text className="text-caption font-semibold text-primary" numberOfLines={1}>
+            {trainer}
+          </Text>
+        ) : null}
         <Text className="text-label font-semibold text-foreground">{race.horse}</Text>
         <Text className="text-caption text-muted">
           {race.race} · {race.racecourse}
