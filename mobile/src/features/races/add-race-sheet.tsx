@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/ui/date-field';
 import { SheetHeader } from '@/components/ui/sheet-header';
@@ -26,11 +26,7 @@ type AddRaceSheetProps = {
  * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
  */
 export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheetProps) {
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const { form, set, problems, save, cancel } = useRaceForm(trainer, horses, onClose);
-  const [picking, setPicking] = useState(false);
-
   return (
     <Modal
       visible={visible}
@@ -38,43 +34,71 @@ export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheet
       presentationStyle="pageSheet"
       onRequestClose={cancel}
     >
-      {picking ? (
-        <HorsePicker
+      {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
+      <SafeAreaProvider>
+        <SheetBody
           horses={horses}
-          value={form.horseKey}
-          onPick={(key) => {
-            set('horseKey', key);
-            setPicking(false);
-          }}
-          onClose={() => setPicking(false)}
+          form={form}
+          set={set}
+          problems={problems}
+          save={save}
+          cancel={cancel}
         />
-      ) : (
-        <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
-          <SheetHeader
-            title={t('trainerRaces.form.title')}
-            cancel={t('trainerRaces.form.cancel')}
-            onCancel={cancel}
-            action={t('trainerRaces.form.save')}
-            onAction={save}
-            actionTestID="add-race-save"
-          />
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
-            contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
-          >
-            <HorseField
-              name={horses.find((horse) => horse.key === form.horseKey)?.name}
-              error={problems.includes('horse') ? t('trainerRaces.errors.horse') : undefined}
-              onPress={() => setPicking(true)}
-            />
-            <RaceFields form={form} set={set} problems={problems} />
-            <Text className="text-caption text-muted">{t('trainerRaces.onThisPhone')}</Text>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      )}
+      </SafeAreaProvider>
     </Modal>
+  );
+}
+
+type SheetBodyProps = RaceFieldsProps & {
+  horses: readonly StableHorse[];
+  save: () => void;
+  cancel: () => void;
+};
+
+/** The form, or the horse page while a horse is being chosen. */
+function SheetBody({ horses, form, set, problems, save, cancel }: SheetBodyProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [picking, setPicking] = useState(false);
+
+  if (picking) {
+    return (
+      <HorsePicker
+        horses={horses}
+        value={form.horseKey}
+        onPick={(key) => {
+          set('horseKey', key);
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
+    );
+  }
+  return (
+    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+      <SheetHeader
+        title={t('trainerRaces.form.title')}
+        cancel={t('trainerRaces.form.cancel')}
+        onCancel={cancel}
+        action={t('trainerRaces.form.save')}
+        onAction={save}
+        actionTestID="add-race-save"
+      />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
+        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+      >
+        <HorseField
+          name={horses.find((horse) => horse.key === form.horseKey)?.name}
+          error={problems.includes('horse') ? t('trainerRaces.errors.horse') : undefined}
+          onPress={() => setPicking(true)}
+        />
+        <RaceFields form={form} set={set} problems={problems} />
+        <Text className="text-caption text-muted">{t('trainerRaces.onThisPhone')}</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
