@@ -24,6 +24,18 @@
 - **Flat rows, like a phone's own list:** no rounded cards and no gap at the sides. An unread row has a sand tint that reaches both edges of the screen, with square corners, and a red dot. A read row is plain. A thin line (`hairline`) sits under every row.
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
+- The words and the page of each row come from one place, `noticeWords` (`src/features/notifications/notifications.ts`, with tests), which the test notifications below use too. It also has the words for "liked your update about …" and "commented on your update about …", which appear once our server sends likes and comments.
+
+## Test notifications (development builds only)
+
+Since 2026-11-14 ([decision 0046](./decisions/0046-local-test-notifications.md)). It lets the owner see on his own phone what each notification looks like on the lock screen and as a banner, before our server can send real ones.
+
+- **Where:** Settings › For testing › Test notifications, at the bottom of Settings, just above the version. It shows only in a development build (`__DEV__`); a store build has no row, and its address goes back to Settings.
+- **What it does:** the first tap asks for permission. Then one row per kind shows that notification at once: a new win, a race day added, a trainer's new update, a horse added to your horses, someone liked your update, a new comment. Each row shows the exact title and words underneath. **Send all (5 seconds apart)** sends all six, the first after 5 seconds, so you can lock the phone and watch them arrive.
+- **The words:** the title is who it is from ("Al Leith Racing", or the trainer's full name), the body is the Notifications list's sentence starting with a capital, for example "Posted an update about Ezz Al Leith." It follows the app's language, Arabic too. The data is real (the newest win, the next race day, a real horse and update).
+- **Tapping one** opens the same page as its row in the list: Races, the update, the horse, the race report, or the update's likes or comments. The page is checked first (`src/lib/notifications/in-app-path.ts`): only a page of this app is opened.
+- **Nothing leaves the phone:** these are local notifications. The app does not ask Apple for push and collects no push token. If notifications are turned off, it says so and offers to open the phone's Settings.
+- **After installing this change**, the development build must be rebuilt and reinstalled, because the library has native code.
 
 ## New update (the + in the middle of the bottom menu, trainers only)
 
@@ -49,6 +61,7 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |
 | Privacy policy, Terms of use | Open the website's pages in the app's language |
 | Sign out | Asks first, then returns to the public app |
+| For testing › Test notifications (development builds only) | Opens Test notifications (above) |
 | At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
 
 There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
@@ -76,6 +89,11 @@ flowchart LR
   language -->|"Back, also after the reload"| settings
   settings --> contact["Contact us"]
   settings -->|"Sign out"| public["Public Home"]
+  settings -->|"Test notifications (development builds only)"| test["Test notifications"]
+  test -->|"one kind, or Send all"| phone["Lock screen or banner (on this phone only)"]
+  phone -->|"tap"| check{"A page of this app?"}
+  check -->|"yes"| page["Same page as the row in Notifications"]
+  check -->|"no"| ignore["Nothing opens"]
 ```
 
 ## Parts and where they live
@@ -86,12 +104,14 @@ flowchart LR
 | Post page, the footer under a post, comments, likes, Seen by, the store (with tests) | `src/features/post/` |
 | Who watched each update (with tests) | `src/lib/data/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
+| Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,trainers,horses,account)/test-notifications.tsx` |
+| Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
 | New post and the photo/video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
 | Settings, its rows, password check (with tests), language, contact, where each person's Settings page is (`settings-href.ts`, with tests) | `src/features/settings/` |
 | Back and title at the top of a page | `src/components/ui/page-header.tsx` |
 | Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |
 | "How long ago" | `src/lib/time-ago.ts` (with tests) |
-| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `settings.*`, `language.*`, `contact.*`, `password.*`) |
+| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `settings.*`, `language.*`, `contact.*`, `password.*`, `testNotifications.*`) |
 
 ## What was checked, and what was not
 
@@ -104,4 +124,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Saving likes, comments and posts and sending them live; real notifications (push); changing the password; Face ID sign-in; video upload and playback.
+Saving likes, comments and posts and sending them live; real notifications (push, through Amazon SNS, with a paid Apple account: decision 0046); changing the password; Face ID sign-in; video upload and playback.

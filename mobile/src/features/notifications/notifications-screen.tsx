@@ -1,5 +1,5 @@
-import { Image } from 'expo-image';
-import { type Href, useRouter } from 'expo-router';
+import { Image, type ImageSource } from 'expo-image';
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,6 @@ import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { firstPhoto } from '@/features/members/sample-posts';
 import { getAllPosts } from '@/features/post/all-posts';
-import { raceDayDate } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -17,9 +16,10 @@ import { useTranslation } from '@/i18n';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
 import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
 import { ownTrainerKey, useSession } from '@/lib/session';
+import type { TeamMember } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices, buildVisitorNotices, type Notice } from './notifications';
+import { buildNotices, buildVisitorNotices, type Notice, noticeWords } from './notifications';
 
 const AVATAR = size.avatar;
 // The newest few start as unread, until our server keeps track of what each member has seen.
@@ -131,16 +131,12 @@ function NoticeRow({
   unread: boolean;
   onSeen: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const router = useRouter();
   const column = useColumnPadding();
-  const { who, text, href } = useNoticeText(notice);
-  const thumb =
-    notice.kind === 'newPost'
-      ? firstPhoto(notice.post)
-      : notice.kind === 'horseAdded'
-        ? horsePhoto(notice.horse)
-        : undefined;
+  const { who, text, href } = noticeWords(notice, language);
+  const person = noticePerson(notice);
+  const photo = noticePhoto(notice);
 
   return (
     <Pressable
@@ -156,8 +152,8 @@ function NoticeRow({
         className={`${COLUMN} min-h-touch flex-row items-center gap-compact py-compact`}
         style={column}
       >
-        {notice.kind === 'newPost' ? (
-          <TrainerPhoto member={notice.post.author} size={AVATAR} corner={AVATAR / 2} />
+        {person ? (
+          <TrainerPhoto member={person} size={AVATAR} corner={AVATAR / 2} />
         ) : (
           <View
             className="items-center justify-center rounded-full bg-hero-logo-tile"
@@ -169,9 +165,9 @@ function NoticeRow({
         <Text className="flex-1 text-label font-normal text-foreground">
           <Text className="font-semibold">{who}</Text> {text}
         </Text>
-        {thumb ? (
+        {photo ? (
           <Image
-            source={thumb}
+            source={photo}
             contentFit="cover"
             style={{ width: AVATAR, height: AVATAR, borderRadius: spacing.sm }}
           />
@@ -184,41 +180,16 @@ function NoticeRow({
   );
 }
 
-/** The words of a notice and the page it opens. */
-function useNoticeText(notice: Notice): { who: string; text: string; href: Href } {
-  const { t, language } = useTranslation();
-  const club = t('notifications.club');
-  switch (notice.kind) {
-    case 'raceDay':
-      return {
-        who: club,
-        text: t('notifications.raceDay', {
-          venue: t(`races.venueNames.${notice.day.venue}`),
-          date: raceDayDate(notice.day, language, true),
-        }),
-        href: '/members/races',
-      };
-    case 'horseAdded':
-      return {
-        who: club,
-        text: t('notifications.horseAdded', { horse: notice.horse.name }),
-        href: `/members/horse/${notice.horse.key}`,
-      };
-    case 'newPost':
-      return {
-        who: t(`team.members.${notice.post.author.key}.name`),
-        text: t('notifications.newPost', { horse: notice.post.horse }),
-        href: `/members/post/${notice.post.key}`,
-      };
-    case 'newWin':
-      return {
-        who: club,
-        text: t('notifications.newWin', {
-          race: t(`wins.${notice.win.key}.race`),
-          venue: t(`wins.${notice.win.key}.venue`),
-          horse: notice.win.horse,
-        }),
-        href: `/win/${notice.win.key}`,
-      };
-  }
+/** The trainer shown at the start of the row, or nothing when the news is from the club. */
+function noticePerson(notice: Notice): TeamMember | undefined {
+  if (notice.kind === 'newPost') return notice.post.author;
+  if (notice.kind === 'postLiked' || notice.kind === 'newComment') return notice.by;
+  return undefined;
+}
+
+/** The small photo at the end of the row: the update's or the horse's. */
+function noticePhoto(notice: Notice): ImageSource | undefined {
+  if (notice.kind === 'horseAdded') return horsePhoto(notice.horse);
+  if (notice.kind === 'raceDay' || notice.kind === 'newWin') return undefined;
+  return firstPhoto(notice.post);
 }

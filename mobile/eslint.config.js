@@ -22,7 +22,14 @@ const forbiddenSyntax = [
 ];
 
 const providerSdks = {
-  group: ['@supabase/*', 'aws-amplify', 'aws-amplify/*', 'firebase', 'firebase/*'],
+  group: [
+    '@supabase/*',
+    'aws-amplify',
+    'aws-amplify/*',
+    'firebase',
+    'firebase/*',
+    'expo-notifications',
+  ],
   message: 'Provider SDKs are only imported inside src/lib, so the provider can be swapped there.',
 };
 

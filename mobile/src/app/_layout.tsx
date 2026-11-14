@@ -1,7 +1,7 @@
 import '../../global.css';
 
 import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from '@expo-google-fonts/fraunces';
-import { Stack, ThemeProvider } from 'expo-router';
+import { type Href, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -15,12 +15,16 @@ import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useNotificationTaps } from '@/lib/notifications';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
+
+/** The page is already checked to be one of the app's own (src/lib/notifications). */
+const openTappedPage = (path: string) => router.push(path as Href);
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
@@ -36,6 +40,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  // Tapping a notification opens its page (members' pages still check sign-in themselves).
+  useNotificationTaps(openTappedPage, ready);
 
   // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {

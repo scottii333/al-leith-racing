@@ -104,8 +104,25 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
         />
       </SettingsGroup>
       <AccountActions />
+      {__DEV__ ? <TestingTools /> : null}
       <Version />
     </ScrollView>
+  );
+}
+
+/** Tools for checking the app on a phone, shown in development builds only (decision 0046). */
+function TestingTools() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <SettingsGroup title={t('settings.testing')}>
+      <SettingsRow
+        label={t('settings.testNotifications')}
+        sub={t('settings.testNotificationsSub')}
+        icon={{ ios: 'bell.badge', android: 'notifications_active' }}
+        onPress={() => router.push('/members/test-notifications')}
+      />
+    </SettingsGroup>
   );
 }
 
