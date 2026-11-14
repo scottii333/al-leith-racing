@@ -20,9 +20,9 @@ type HorsePickerProps = {
 };
 
 /**
- * Our own page for choosing one of your horses (instead of a dropdown or a picker wheel): their
- * photos, a search box, one tap to choose and "Use …" to confirm. Approved in the 2026-11-09
- * preview. It opens inside the form's sheet, because a second sheet on top does not open reliably.
+ * Our own page for choosing one of your horses, with photos, search and "Use …" to confirm
+ * (approved in the 2026-11-09 preview). It opens inside the form's sheet, because a second sheet on
+ * top does not open reliably.
  */
 export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps) {
   const { t, language } = useTranslation();

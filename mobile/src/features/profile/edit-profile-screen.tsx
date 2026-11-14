@@ -16,9 +16,8 @@ import { useSignedInName } from './use-signed-in-name';
 const AVATAR = size.thumbLarge;
 
 /**
- * Edit profile, for whoever is signed in: only their profile photo. Their name is set by Al Leith
- * Racing, there is no bio (decision 0027) and no cover to change (decision 0038). Saving needs our
- * server, so Save says so.
+ * Edit profile changes only the photo: the name is set by Al Leith Racing, there is no bio
+ * (decision 0027) and no cover (decision 0038). Saving needs our server, so Save says so.
  */
 export function EditProfileScreen() {
   const { t } = useTranslation();

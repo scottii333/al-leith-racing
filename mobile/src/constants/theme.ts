@@ -3,8 +3,8 @@ import { vars } from 'nativewind';
 import tokens from './tokens.json';
 
 /**
- * Colours for code that cannot use a style class, such as the loading spinner or
- * the title bar. Screens use classes instead. All values come from tokens.json.
+ * Colours from tokens.json for code that cannot use a style class, such as the loading spinner or
+ * the title bar. Screens use classes instead.
  */
 export const palette = tokens.colors;
 

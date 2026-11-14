@@ -1,7 +1,6 @@
 /**
- * The stable's headline numbers, copied from the website's About page (the owner's figures,
- * October 2026). Later they come from our own server. The horse total is "at least", so it is
- * always shown with a "+".
+ * The stable's headline numbers from the website's About page (the owner's figures, October 2026),
+ * later from our server. The horse total is "at least", so it always shows with a "+".
  */
 export const STABLE_STATS = {
   horses: 103,

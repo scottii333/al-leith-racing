@@ -6,9 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const ANDROID_TAB_BAR = 80;
 
 /**
- * Room to leave at the bottom of a sheet so the tab bar does not cover it. On Android the sheets
- * open as pages inside the tabs and the tab bar stays on top; on iPhone they cover it. While the
- * keyboard is open it covers the tab bar, so no room is needed then.
+ * Room at the bottom of a sheet so the tab bar does not cover it, since on Android sheets open
+ * inside the tabs and the bar stays on top. While the keyboard is open it covers the bar, so no
+ * room is needed then.
  */
 export function useTabBarSpace(): number {
   const insets = useSafeAreaInsets();

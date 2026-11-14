@@ -105,9 +105,8 @@ function usePlayStarted(isPlaying: boolean, onPlay: (() => void) | undefined) {
 }
 
 /**
- * A trainer's update video (decision 0030). It never plays by itself: tap Play, tap again to
- * pause. Sound is on (the speaker mutes it). Full screen uses the phone's own player, which may
- * turn sideways.
+ * A trainer's update video (decision 0030): it never plays by itself, and sound is on until the
+ * speaker mutes it. Full screen uses the phone's own player, which may turn sideways.
  */
 export function UpdateVideo(props: UpdateVideoProps) {
   const {

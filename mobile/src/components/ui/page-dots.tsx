@@ -13,9 +13,8 @@ type PageDotsProps = {
 };
 
 /**
- * Dots under a sideways list. The open page's dot is a long line that stretches from one dot to
- * the next while the finger moves. Stretching changes width, an agreed exception to the
- * "move and fade only" motion rule (docs/decisions/0031-page-dots.md); the colour only fades.
+ * Dots under a sideways list; the open page's dot stretches from one dot to the next while the
+ * finger moves. Stretching changes width, an agreed exception to the motion rule (decision 0031).
  */
 export function PageDots({ count, progress, dot, long, gap }: PageDotsProps) {
   return (

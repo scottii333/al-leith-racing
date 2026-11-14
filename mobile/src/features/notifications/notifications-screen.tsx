@@ -58,8 +58,8 @@ function useNotices(visitor: boolean): Notice[] {
 }
 
 /**
- * The bell on Home: what is new, newest first. Tapping one opens it. `visitor` is for people
- * who are not signed in: they see only public wins.
+ * The bell on Home: what is new, newest first, and tapping one opens it. `visitor` is for people
+ * who are not signed in, who see only public wins.
  */
 export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) {
   const { t } = useTranslation();

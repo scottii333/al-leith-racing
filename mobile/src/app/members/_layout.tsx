@@ -9,8 +9,9 @@ import { useTranslation } from '@/i18n';
 import { postsUpdates, useSession } from '@/lib/session';
 
 /**
- * The signed-in area: Updates, Races, Horses and Account, plus a + for trainers. See docs/members-area.md.
- * The menu shows icons only; each tab keeps its name for screen readers. The role decides what each tab shows (decision 0027).
+ * The signed-in area (Updates, Races, Horses, Account, and a + for trainers); the role decides what
+ * each tab shows (decision 0027). The menu shows icons only, and each tab keeps its name for screen
+ * readers (docs/members-area.md).
  */
 export default function MembersLayout() {
   const { t } = useTranslation();

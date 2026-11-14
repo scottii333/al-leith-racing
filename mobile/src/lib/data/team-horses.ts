@@ -2,10 +2,9 @@ import type { TeamKey } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
 /**
- * The horses each trainer has, from the owner's own lists (the same lists as the website's
- * client/src/lib/horses.ts). A horse shared by two trainers is listed under both. Horse names
- * are proper nouns, so they are not translated; the country code after a name is where the horse
- * was bred, as the owner's list writes it. "Highh Country" is spelt as the owner's list spells it.
+ * Each trainer's horses from the owner's own lists (as in client/src/lib/horses.ts); a horse shared
+ * by two trainers is under both. Names are proper nouns, so not translated, and spellings such as
+ * "Highh Country" follow the owner's list.
  */
 export const TEAM_HORSES: Record<TeamKey, readonly string[]> = {
   burke: ['Ezz Al Leith', 'Shoumokh Al Leith', 'Zaeer Al Leith', 'Miss Yechance'],

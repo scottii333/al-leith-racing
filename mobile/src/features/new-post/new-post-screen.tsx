@@ -27,7 +27,7 @@ import { MediaPicker } from './media-picker';
 export const DESCRIPTION_MAX = 2200;
 
 /**
- * The + on Home: photos or a video, an optional horse, and a description. Only members see posts.
+ * The + on Home: photos or a video, an optional horse, and a description, seen only by members.
  * Sending needs our server, so for now Post says so.
  */
 export function NewPostScreen() {

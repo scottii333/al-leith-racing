@@ -10,9 +10,9 @@ export type Profile = {
 };
 
 /**
- * Builds a profile from the updates and the owner's horse lists. The cover is the same Al Leith
- * background for everyone (decision 0038), so it is not part of a profile. Later all of it comes
- * from our server.
+ * Builds a profile from the updates and the owner's horse lists; later all of it comes from our
+ * server. The cover is the same Al Leith background for everyone (decision 0038), so it is not part
+ * of a profile.
  */
 export function buildProfile(
   person: CommunityPerson,

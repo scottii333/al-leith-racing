@@ -6,7 +6,7 @@
 
 | Layer | What it catches | Command | State |
 |---|---|---|---|
-| Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, stale diagrams | `npm run check` (includes the next row) | Built |
+| Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, comments over 2 sentences, stale diagrams | `npm run check` (includes the next row) | Built |
 | Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, rotation rule, later sign-in checks and data handling | `npm test` | Built: 52 tests |
 | Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request, so nobody can forget | Runs by itself (`.github/workflows/mobile-check.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md)) |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
@@ -33,7 +33,7 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 
 | When | What must pass | About how long |
 |---|---|---|
-| **Every change** | `npm run check` (types, lint, format, logic tests, generated docs). Seen working on one simulator (iPhone 18 Pro) in the themes and languages it touches. New or changed **logic** gets its logic tests in the same change. | Seconds |
+| **Every change** | `npm run check` (types, lint, format, comment length, logic tests, generated docs). Seen working on one simulator (iPhone 18 Pro) in the themes and languages it touches. New or changed **logic** gets its logic tests in the same change. | Seconds |
 | **A feature is finished** (it works from start to end) | Everything above, plus: its Maestro flow is written or updated and passes; its docs and **Flow** diagram are updated; `npx expo-doctor` passes. | Minutes, once per feature |
 | **Before a release, at a milestone, or when the owner asks** | Everything above, plus: all Maestro flows pass and the full device set in [responsive.md](./responsive.md) is checked. | About an hour |
 

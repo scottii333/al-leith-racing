@@ -29,8 +29,8 @@ const LOGO = 32;
 const FEED_MAX = size.form;
 
 /**
- * The Updates tab. A trainer sees only their own updates (decision 0027). Owners
- * and the admin see every trainer's updates and the Trainers row (the approved owner view).
+ * The Updates tab: a trainer sees only their own updates (decision 0027). Owners and the admin see
+ * every trainer's updates and the Trainers row.
  */
 export function MembersHome() {
   const { t } = useTranslation();

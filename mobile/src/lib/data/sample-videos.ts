@@ -12,10 +12,9 @@ export type SampleVideo = {
 };
 
 /**
- * Sample videos for trainers' updates until trainers post their own (decision 0029). Every clip is
- * under the Mixkit Stock Video Free License (commercial use allowed, no attribution needed),
- * checked on each clip's page on 2026-11-09. Clips under Mixkit's Restricted License (personal,
- * non-commercial only) are never used. None of them shows a horse of ours.
+ * Sample videos for trainers' updates until trainers post their own (decision 0029), none showing a
+ * horse of ours. Every clip is under the Mixkit Stock Video Free License (checked 2026-11-09),
+ * never Mixkit's Restricted License.
  */
 export const SAMPLE_VIDEOS: readonly SampleVideo[] = [
   {

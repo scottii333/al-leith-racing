@@ -184,9 +184,8 @@ function Knob({ offset, direction }: { offset: SharedValue<number>; direction: n
 }
 
 /**
- * "Slide to start": a black track with a round cream handle showing a horse. Only sliding the
- * handle to the other end (or a quick flick) runs the action; a tap just nudges it to show it
- * slides. Screen readers activate it with their own double-tap.
+ * "Slide to start": only sliding the cream handle to the end (or a quick flick) runs the action,
+ * and a tap just nudges it to show it slides. Screen readers activate it with their own double-tap.
  */
 export function SlideToStart({ title, onComplete }: SlideToStartProps) {
   const slide = useSlide(onComplete);

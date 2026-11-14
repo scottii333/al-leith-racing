@@ -5,7 +5,7 @@ import { appliedTrainers } from '@/lib/trainer-choice';
 import type { FeedPost } from './sample-posts';
 
 /**
- * What an owner chose for the Updates feed. No trainers means every trainer. `hidden` holds the
+ * What an owner chose for the Updates feed; no trainers means every trainer. `hidden` keeps the
  * updates already watched when "Unseen" was turned on, so a video does not vanish while it plays.
  */
 export type FeedFilter = { trainers: readonly TeamKey[]; hidden?: ReadonlySet<string> };

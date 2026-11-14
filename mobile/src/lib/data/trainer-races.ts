@@ -3,9 +3,9 @@ import { useSyncExternalStore } from 'react';
 import type { TeamKey } from '@/lib/data/team';
 
 /**
- * A race a trainer adds for one of their own horses (decision 0032). Trainers see only their
- * own; owners pick a trainer and see theirs. Until our server exists, races are kept on this
- * phone while the app is open, and nothing is shared between phones.
+ * A race a trainer adds for one of their own horses (decision 0032); owners pick a trainer to see
+ * theirs. Until our server exists, races stay on this phone while the app is open and are not
+ * shared.
  */
 export type TrainerRace = {
   key: string;
@@ -93,8 +93,8 @@ const RULES: readonly [RaceProblem, (race: CleanInput, today: string) => boolean
 ];
 
 /**
- * Checks the form. Only the trainer's own horses are allowed, the date must be today or later,
- * and every box is trimmed and kept within its limit. Returns the problems, or the clean race.
+ * Checks the form: only the trainer's own horses, a date today or later, and every box trimmed and
+ * within its limit. Returns the problems, or the clean race.
  */
 export function checkRace(
   input: RaceInput,

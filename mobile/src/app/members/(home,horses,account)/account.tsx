@@ -3,8 +3,8 @@ import { SettingsScreen } from '@/features/settings/settings-screen';
 import { useSession } from '@/lib/session';
 
 /**
- * Members' Account tab, decided by the signed-in role. A trainer sees their own profile, the same
- * page owners see. Owners and the admin see their settings directly (decision 0038).
+ * Members' Account tab: a trainer sees their own profile, the same page owners see. Owners and the
+ * admin see their settings directly (decision 0038).
  */
 export default function MembersAccountRoute() {
   const session = useSession();

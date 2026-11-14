@@ -16,8 +16,8 @@ import { AddRaceSheet } from './add-race-sheet';
 import { TrainerRaceCard } from './trainer-race-card';
 
 /**
- * A trainer's Races tab: only the races they add for their own horses, soonest first. No calendar
- * and no website race days (decision 0032). A race leaves the list after its day.
+ * A trainer's Races tab: only the races they add for their own horses, soonest first, and a race
+ * leaves after its day. No calendar and no website race days (decision 0032).
  */
 export function TrainerRacesScreen({ trainer }: { trainer: TeamKey }) {
   const { t } = useTranslation();

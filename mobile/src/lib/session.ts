@@ -34,8 +34,9 @@ export function postsUpdates(session: Session): boolean {
 }
 
 /**
- * Kept on this phone while the app is open. Real sign-in (our server) replaces how it is filled,
- * not the screens that read it. The server still checks the role on every request: this is for display.
+ * Kept on this phone while the app is open; real sign-in will change how it is filled, not the
+ * screens that read it. The server still checks the role on every request, so this is only for
+ * display.
  */
 let current: Session | undefined;
 const listeners = new Set<() => void>();

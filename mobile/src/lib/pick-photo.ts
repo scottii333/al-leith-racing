@@ -28,8 +28,9 @@ export function checkPhoto(asset: PickerAsset): PhotoCheck {
 }
 
 /**
- * Opens the phone's own photo picker, cropped to the given shape. It reads only the photo the
- * member picks, so the app never sees the rest of their library. Gives nothing when they cancel.
+ * Opens the phone's own photo picker, cropped to the given shape, and gives nothing when they
+ * cancel. It reads only the photo the member picks, so the app never sees the rest of their
+ * library.
  */
 export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({

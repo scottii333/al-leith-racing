@@ -24,10 +24,9 @@ const GLIDE_EASING = Easing.bezier(0.6, 0, 0.2, 1);
 let played = false;
 
 /**
- * The two seconds after the app opens (decision 0024): the phone's still launch screen (the crest
- * on cream, or navy in dark mode) gains the name "Al Leith Racing", then the crest glides into the
- * Welcome screen's brand mark while the background fades away. A tap skips it. People who asked
- * for less motion, or use a screen reader, go straight to the app.
+ * The two seconds after the app opens (decision 0024): the launch screen gains the name, then the
+ * crest glides into the Welcome screen's brand mark. A tap skips it, and people who asked for less
+ * motion or use a screen reader go straight to the app.
  */
 export function LaunchOverlay() {
   const reduceMotion = useReducedMotion();
