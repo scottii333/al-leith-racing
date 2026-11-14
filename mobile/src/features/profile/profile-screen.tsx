@@ -9,12 +9,10 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScheme } from '@/hooks/use-theme';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
 import { useStableHorses } from '@/lib/data/stable-horses';
-import { getAllWins } from '@/lib/data/wins';
 import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { HorsesGrid, PostsGrid, type ProfileTab, ProfileTabs } from './profile-content';
@@ -22,7 +20,7 @@ import { buildProfile } from './profile-data';
 import { ProfileHeader } from './profile-header';
 
 /**
- * A profile, like Instagram: cover, photo, name and role (no bio, decision 0027), then Updates and
+ * A profile, like Instagram: the Al Leith background, photo, name and role (no bio, decision 0027), then Updates and
  * Horses. It is also a trainer's own Account tab, with Edit profile and Settings; someone else's
  * has Back and More (Report, Block).
  */
@@ -35,21 +33,21 @@ type ProfileScreenProps = {
 export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const scheme = useScheme();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const session = useSession();
   const person = getPerson(personKey);
   // Quick to build: a few dozen wins and horses at most.
   // Follows the horse list, so a horse a trainer adds shows on their profile at once.
   const horses = useStableHorses();
-  const profile = person ? buildProfile(person, getAllPosts(), getAllWins(), horses) : undefined;
+  const profile = person ? buildProfile(person, getAllPosts(), horses) : undefined;
   if (!profile)
     return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
   const own = session !== undefined && profile.person.member.key === ownTrainerKey(session);
 
   return (
     <View className="flex-1 bg-background">
-      <FocusedStatusBar style={profile.cover || scheme === 'dark' ? 'light' : 'dark'} />
+      {/* Light: the clock sits on the navy background in both themes. */}
+      <FocusedStatusBar style="light" />
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-md"
@@ -64,20 +62,19 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
       <TopButtons
         own={own}
         opened={opened}
-        onPhoto={profile.cover !== undefined}
         name={t(`team.members.${profile.person.member.key}.name`)}
       />
     </View>
   );
 }
 
-type TopButtonsProps = { own: boolean; opened: boolean; onPhoto: boolean; name: string };
+type TopButtonsProps = { own: boolean; opened: boolean; name: string };
 
 /**
- * Over the cover: Back whenever the profile was opened from another page (even your own), then
+ * Over the navy background (so the light "on photo" look): Back whenever the profile was opened from another page (even your own), then
  * Settings on your own profile or More on someone else's.
  */
-function TopButtons({ own, opened, onPhoto, name }: TopButtonsProps) {
+function TopButtons({ own, opened, name }: TopButtonsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const padding = useSafePadding({ top: spacing.sm, side: spacing.md });
@@ -93,7 +90,7 @@ function TopButtons({ own, opened, onPhoto, name }: TopButtonsProps) {
       }}
     >
       {opened ? (
-        <GlassPill label={t('profile.back')} icon={arrowBack()} onPhoto={onPhoto} onPress={back} />
+        <GlassPill label={t('profile.back')} icon={arrowBack()} onPhoto onPress={back} />
       ) : (
         <View />
       )}
@@ -101,14 +98,14 @@ function TopButtons({ own, opened, onPhoto, name }: TopButtonsProps) {
         <GlassPill
           label={t('profile.settings')}
           icon={{ ios: 'gearshape', android: 'settings' }}
-          onPhoto={onPhoto}
+          onPhoto
           onPress={() => router.push('/members/settings')}
         />
       ) : (
         <GlassPill
           label={t('profile.more')}
           icon={{ ios: 'ellipsis', android: 'more_horiz' }}
-          onPhoto={onPhoto}
+          onPhoto
           onPress={() => showMore(name, t)}
         />
       )}

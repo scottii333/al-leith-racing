@@ -42,7 +42,10 @@ env:
       visible: 'Account'
     commands:
       - tapOn: 'Account'
-      - tapOn: 'Settings'
+      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+      - tapOn:
+          text: 'Settings'
+          optional: true
       - scrollUntilVisible:
           element: 'Sign out'
           direction: DOWN
@@ -138,7 +141,10 @@ env:
 
 # Sign out (in Settings, after asking) returns to the public app.
 - tapOn: 'Account'
-- tapOn: 'Settings'
+# A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+- tapOn:
+    text: 'Settings'
+    optional: true
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN

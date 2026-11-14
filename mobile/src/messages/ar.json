@@ -605,7 +605,6 @@
       "other": "{count} تحديث"
     },
     "noPosts": "لا تحديثات بعد.",
-    "coverAlt": "صورة الغلاف لـ {name}",
     "back": "رجوع",
     "settings": "الإعدادات",
     "more": "المزيد",
@@ -622,7 +621,6 @@
       "save": "حفظ",
       "cancel": "إلغاء",
       "changePhoto": "تغيير صورة الملف الشخصي",
-      "changeCover": "تغيير صورة الغلاف",
       "bio": "نبذة",
       "bioCount": "{used}/{max}",
       "name": "الاسم",
@@ -713,6 +711,7 @@
     "cancel": "إلغاء",
     "needsServer": "يتطلب هذا خادمنا، وهو قيد الإنشاء. لم يتغير شيء.",
     "editProfile": "تعديل الملف الشخصي",
+    "profileCaption": "{role} · تعديل الملف الشخصي",
     "version": "Al Leith Racing · الإصدار {version}",
     "opensWebsite": "يفتح الموقع"
   },

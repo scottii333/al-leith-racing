@@ -25,7 +25,7 @@
 | [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted (Supabase tools leave with 0035) |
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
-| [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted |
+| [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted (cover part superseded by [0038](./0038-account-is-settings.md)) |
 | [0023](./0023-in-app-language-switch.md) | English / Arabic switch inside the app, saved with `expo-sqlite`, restart with `reloadAppAsync` | Accepted |
 | [0024](./0024-launch-animation.md) | Launch: brand launch screen, then the crest glides into the Welcome screen (2 s, a tap skips) | Accepted |
 | [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses (posts slide in), heart pop, double-tap like, comments and Home rise in | Accepted |
@@ -40,6 +40,7 @@
 | [0034](./0034-seen-by.md) | "Seen by": only the trainer who posted sees which members pressed Play, and when; kept on the phone until our server | Accepted |
 | [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Accepted |
 | [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted |
+| [0038](./0038-account-is-settings.md) | Owners' and the admin's Account is Settings, shown directly; nobody changes a cover (one Al Leith background); Edit profile is the photo only | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

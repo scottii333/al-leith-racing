@@ -39,7 +39,10 @@ env:
       visible: 'Account'
     commands:
       - tapOn: 'Account'
-      - tapOn: 'Settings'
+      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+      - tapOn:
+          text: 'Settings'
+          optional: true
       - scrollUntilVisible:
           element: 'Sign out'
           direction: DOWN
@@ -180,13 +183,17 @@ env:
     visible: 'Account'
     timeout: 10000
 - tapOn: 'Account'
+# Owners see their settings directly, with the profile card (name and role) on top.
 - extendedWaitUntil:
-    visible: 'Khadija'
+    visible: 'Khadija, Al Leith Racing Member · Edit profile'
     timeout: 5000
-- assertVisible: 'Al Leith Racing Member'
+- assertVisible: 'Change password'
 
 # Sign out returns to the public app.
-- tapOn: 'Settings'
+# A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+- tapOn:
+    text: 'Settings'
+    optional: true
 - scrollUntilVisible:
     element: 'Sign out'
     direction: DOWN

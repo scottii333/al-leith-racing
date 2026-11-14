@@ -2,6 +2,8 @@
 
 **State:** Accepted (approved by the owner, 2026-11-07)   **Date:** 2026-11-07
 
+**Superseded in part:** the cover photo part is replaced by [0038](./0038-account-is-settings.md) (2026-11-14): nobody changes a cover now. The picker stays for the profile photo and horse photos.
+
 **In plain words:** members can change their own profile photo and cover photo. To let them choose a photo from their phone, the app uses `expo-image-picker`, the official photo picker from Expo. It opens the phone's own photo screen, so the app only ever sees the one photo the member picks.
 
 ## What we decided

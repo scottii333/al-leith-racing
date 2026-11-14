@@ -605,7 +605,6 @@
       "other": "{count} updates"
     },
     "noPosts": "No updates yet.",
-    "coverAlt": "{name}'s cover photo",
     "back": "Back",
     "settings": "Settings",
     "more": "More",
@@ -622,7 +621,6 @@
       "save": "Save",
       "cancel": "Cancel",
       "changePhoto": "Change profile photo",
-      "changeCover": "Change cover photo",
       "bio": "Bio",
       "bioCount": "{used}/{max}",
       "name": "Name",
@@ -713,6 +711,7 @@
     "cancel": "Cancel",
     "needsServer": "This needs our server, which is being built. Nothing was changed.",
     "editProfile": "Edit profile",
+    "profileCaption": "{role} · Edit profile",
     "version": "Al Leith Racing · Version {version}",
     "opensWebsite": "Opens the website"
   },

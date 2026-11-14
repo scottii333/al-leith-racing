@@ -1,29 +1,36 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { arrowForward } from '@/components/ui/arrow-icons';
 import { Logo } from '@/components/ui/logo';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
+import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { signOut as endSignIn } from '@/lib/auth';
 import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
-import { getMember } from '@/lib/data/team';
 
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
 
 /**
- * Settings, from the gear on Account: sign-in, the app, help, then Sign out. There is no Delete
- * account: the system admin creates and removes accounts. The version is at the bottom.
+ * Settings: sign-in, the app, help, then Sign out. There is no Delete account: the system admin
+ * creates and removes accounts. The version is at the bottom.
  */
-export function SettingsScreen() {
+type SettingsScreenProps = {
+  /** True when it is the Account tab itself (owners and the admin, decision 0038): no Back. */
+  asTab?: boolean;
+};
+
+export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const { t, language } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -45,11 +52,7 @@ export function SettingsScreen() {
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
     >
-      <PageHeader
-        title={t('settings.title')}
-        backLabel={t('settings.back')}
-        fallback="/members/account"
-      />
+      <SettingsTitle asTab={asTab} />
       <ProfileCard onPress={() => router.push('/members/edit-profile')} />
       <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
@@ -106,38 +109,57 @@ export function SettingsScreen() {
   );
 }
 
-/** The photo, name and role line of whoever is signed in: a trainer from the team, or an owner. */
+/** "Account" as the tab's own title, or Back and "Settings" when opened from a trainer's profile. */
+function SettingsTitle({ asTab }: { asTab: boolean }) {
+  const { t } = useTranslation();
+  if (asTab) {
+    return (
+      <Text accessibilityRole="header" className="font-display text-section-lg text-foreground">
+        {t('members.tabs.account')}
+      </Text>
+    );
+  }
+  return (
+    <PageHeader
+      title={t('settings.title')}
+      backLabel={t('settings.back')}
+      fallback="/members/account"
+    />
+  );
+}
+
+/** The name and role line of whoever is signed in: a trainer from the team, or an owner. */
 function signedInLabels(session: Session | undefined, t: ReturnType<typeof useTranslation>['t']) {
-  if (!session) return { me: undefined, name: '', role: '' };
+  if (!session) return { name: '', role: '' };
   if (session.role === 'trainer') {
-    const me = getMember(session.trainerKey);
     return {
-      me,
       name: t(`team.members.${session.trainerKey}.name`),
       role: t(`team.members.${session.trainerKey}.role`),
     };
   }
   const role = t(`members.roles.${session.role}`);
-  return { me: undefined, name: session.fullName ?? role, role };
+  return { name: session.fullName ?? role, role };
 }
 
-/** Your photo and name, opening Edit profile. */
+/** Your photo (or initials), name and role; the whole card opens Edit profile. */
 function ProfileCard({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
-  const { me, name, role } = signedInLabels(useSession(), t);
+  const theme = useTheme();
+  const { name, role } = signedInLabels(useSession(), t);
+  const caption = t('settings.profileCaption', { role });
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('settings.editProfile')}
+      accessibilityLabel={`${name}, ${caption}`}
       onPress={onPress}
-      className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-md active:opacity-70"
+      className="min-h-touch flex-row items-center gap-compact rounded-card border border-hairline bg-surface px-md py-compact active:opacity-70"
     >
-      {me ? <TrainerPhoto member={me} size={size.avatar} corner={size.avatar / 2} /> : null}
-      <View className="flex-1">
-        <Text className="text-label text-foreground">{name}</Text>
-        <Text className="text-caption text-muted">{role}</Text>
+      <SignedInAvatar size={size.avatar} />
+      <View className="flex-1 gap-hair">
+        <Text className="font-display text-heading text-foreground">{name}</Text>
+        <Text className="text-caption text-muted">{caption}</Text>
       </View>
-      <Text className="text-label text-primary">{t('settings.editProfile')}</Text>
+      <SymbolView name={arrowForward()} size={16} weight="semibold" tintColor={theme.muted} />
     </Pressable>
   );
 }

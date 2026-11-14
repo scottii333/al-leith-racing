@@ -1,6 +1,6 @@
 # Updates (posts), notifications, New update and Settings
 
-**In plain words:** in the members' area, a post opens on its own page with its likes and comments, as on Instagram. The bell on Home shows what is new, the + on Home makes a new post, and the gear on Account opens Settings. The owner chose these designs on 2026-11-07 (previews: https://claude.ai/artifact/WDYhwNxj3rU45c65Ku7aBz). **The screens work, but saving needs our server**: until then they say so honestly.
+**In plain words:** in the members' area, a post opens on its own page with its likes and comments, as on Instagram. The bell on Home shows what is new, the + on Home makes a new post, and Settings is the Account tab itself for owners and the admin, or the gear on a trainer's Account. The owner chose these designs on 2026-11-07 (previews: https://claude.ai/artifact/WDYhwNxj3rU45c65Ku7aBz). **The screens work, but saving needs our server**: until then they say so honestly.
 
 ## A post, its likes and its comments
 
@@ -32,11 +32,13 @@
 - "Only Al Leith Racing members can see it."
 - **Post** is ready once there is a photo, a video or words. Sending needs our server, so it says the post was not sent.
 
-## Settings (the gear on Account)
+## Settings (the Account tab for owners and the admin; the gear on a trainer's Account)
+
+For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-account-is-settings.md)) this screen **is** the Account tab: the title "Account" and no Back. For a trainer it opens from the gear on their profile, with Back and the title "Settings". Both use the same screen (`src/features/settings/settings-screen.tsx`).
 
 | Row | What it does now |
 |---|---|
-| Your photo and name | Opens Edit profile |
+| Profile card: your photo (or initials), name, "(your role) · Edit profile" and an arrow | The whole card opens Edit profile |
 | Change password | The current password, then the new one twice. Checked on the phone (at least 8 characters, the OWASP ASVS and NIST minimum; the two must match; it must differ from the current one). Changing it needs our server. |
 | Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. It works once Face ID and fingerprint unlock are built (decision 0013). |
 | Notifications | Opens the phone's own settings for this app |
@@ -63,7 +65,9 @@ flowchart LR
   notifications --> races["Races"]
   notifications --> post
   notifications --> horse["Horse page"]
-  account["Account"] -->|"gear"| settings["Settings"]
+  account["Account (trainer)"] -->|"gear"| settings["Settings"]
+  ownerAccount["Account (owner, admin) = Settings"] -->|"profile card"| edit["Edit profile"]
+  settings -->|"profile card"| edit
   settings --> password["Change password"]
   settings --> language["Language (restarts the app)"]
   settings --> contact["Contact us"]
