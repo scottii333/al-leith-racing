@@ -1,6 +1,6 @@
 # Navigation: the bottom tab bar
 
-**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap an icon to switch. The bars show icons only; screen readers still say each tab's name (2026-11-14, [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)). On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
+**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap an icon to switch. The bars show icons only; screen readers still say each tab's name (2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
 
 ## The tabs
 
@@ -30,7 +30,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
 - **English and Arabic:** the names screen readers say come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
 - **Members' area:** after sign-in, members and owners get their own bar with four tabs: Updates, Races, Horses and Account. A trainer's bar has five: Updates, Races, **+**, Horses, Account. The + opens New update and never stays chosen. See [members-area.md](./members-area.md).
-- **How the + works (and what the phone's bar allows):** the + is a real tab of the system bar, marked `disabled`, so the phone does not switch to it; the tap is reported to the app, which opens New update. The system bar cannot give one item its own colour or size, so the + is grey like the other unchosen icons, using the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), not the canvas's navy button. On iOS 27 and later the + is `prominent`: the system gives it its own glass surface; on iOS 26 and Android it is a normal item in the row. Details in [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md).
+- **How the + works (and what the phone's bar allows):** the + is a real tab of the system bar, marked `disabled`, so the phone does not switch to it; the tap is reported to the app, which opens New update. The system bar cannot give one item its own colour or size, so the + is grey like the other unchosen icons, using the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), not the canvas's navy button. On iOS 27 and later the + is `prominent`: the system gives it its own glass surface; on iOS 26 and Android it is a normal item in the row. Details in [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md).
 - **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
 
 ## Flow

@@ -17,7 +17,7 @@
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Partly replaced by 0035 |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
-| [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted, partly updated by 0038 |
+| [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted, partly updated by 0040 |
 | [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 | [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted (moves to AWS with 0035) |
@@ -41,7 +41,7 @@
 | [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Accepted |
 | [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted |
 | [0038](./0038-account-is-settings.md) | Owners' and the admin's Account is Settings, shown directly; nobody changes a cover (one Al Leith background); Edit profile is the photo only | Accepted |
-| [0038](./0038-icon-menus-and-trainer-plus.md) | Menus show icons only (names kept for screen readers); trainers get a + in the middle that opens New update; Android horse icon | Accepted |
+| [0040](./0040-icon-menus-and-trainer-plus.md) | Menus show icons only (names kept for screen readers); trainers get a + in the middle that opens New update; Android horse icon | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

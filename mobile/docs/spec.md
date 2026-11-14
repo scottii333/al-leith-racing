@@ -44,7 +44,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 **Public (Visitor), Built:** Welcome (slide to start) · Home (latest result, latest wins, the stable in numbers, the team, our story) · Wins (all wins with filters, race reports) · Team (trainers by country, trainer details) · Search (wins and trainers) · Notifications (new wins) · Sign in (email and password).
 
-**Menus, Built (2026-11-14, [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)):** both bottom menus show icons only; screen readers still say each name. Trainer: Updates · Races · **+** · Horses · Account; the + opens New update and never stays chosen. Owner and admin: Updates · Races · Horses · Account.
+**Menus, Built (2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)):** both bottom menus show icons only; screen readers still say each name. Trainer: Updates · Races · **+** · Horses · Account; the + opens New update and never stays chosen. Owner and admin: Updates · Races · Horses · Account.
 
 **Updates:**
 - Trainer, Built: their own video updates, posted with the + in the menu.

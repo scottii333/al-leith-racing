@@ -1,6 +1,6 @@
 # 0014 — Bottom navigation: the system's native tab bar
 
-**State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar). **Partly updated by [0038](./0038-icon-menus-and-trainer-plus.md)** (2026-11-14): icons only, a trainer's +, an Android horse icon.   **Date:** 2026-11-05
+**State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar). **Partly updated by [0040](./0040-icon-menus-and-trainer-plus.md)** (2026-11-14): icons only, a trainer's +, an Android horse icon.   **Date:** 2026-11-05
 
 **In plain words:** the main places of the app (Home, Team, Achievements and Search) sit in a bar at the bottom of the screen, within thumb reach. On new iPhones the bar is drawn by the phone itself as a floating "Liquid Glass" pill, so it looks and behaves like the apps people already know.
 

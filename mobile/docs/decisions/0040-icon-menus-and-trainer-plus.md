@@ -1,4 +1,4 @@
-# 0038 — Menus show icons only; trainers get a + in the middle
+# 0040 — Menus show icons only; trainers get a + in the middle
 
 **State:** Accepted (owner approved, 2026-11-14)   **Date:** 2026-11-14
 

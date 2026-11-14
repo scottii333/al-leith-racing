@@ -27,7 +27,7 @@
 
 ## New update (the + in the middle of the bottom menu, trainers only)
 
-Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)). It opens this page over the tab the trainer is on (over Updates from Races).
+Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). It opens this page over the tab the trainer is on (over Updates from Races).
 
 - **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview plays a chosen video. Tap a small one to remove it.
 - **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
