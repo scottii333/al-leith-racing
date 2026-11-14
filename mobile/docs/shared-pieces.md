@@ -80,6 +80,10 @@ The top of a form sheet, like the phone's own: Cancel, the title, and the main a
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
 
+## Initials avatar — `src/components/ui/initials-avatar.tsx`
+
+A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). Give it the name, the size and the letters' text classes.
+
 ## Logo — `src/components/ui/logo.tsx`
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).

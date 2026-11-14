@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { radius, size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
-import { initials } from '@/lib/initials';
 
 type TeamCardProps = { member: TeamMember; onPress: () => void; width?: number };
 
@@ -31,9 +31,13 @@ export function TeamCard({ member, onPress, width }: TeamCardProps) {
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <View className="items-center justify-center bg-primary" style={photo}>
-          <Text className="font-display text-number text-on-primary">{initials(name)}</Text>
-        </View>
+        <InitialsAvatar
+          name={name}
+          size="100%"
+          height={size.teamPhoto}
+          corner={radius.card}
+          textClassName="font-display text-number"
+        />
       )}
       <View className="gap-xs">
         <Text className="text-label text-foreground" numberOfLines={2}>

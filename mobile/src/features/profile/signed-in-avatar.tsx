@@ -1,8 +1,6 @@
-import { Text, View } from 'react-native';
-
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { size as sizes } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
-import { initials } from '@/lib/initials';
 import { getMember } from '@/lib/data/team';
 import { useSession } from '@/lib/session';
 
@@ -18,16 +16,10 @@ export function SignedInAvatar({ size }: { size: number }) {
   const member = session?.role === 'trainer' ? getMember(session.trainerKey) : undefined;
   if (member) return <TrainerPhoto member={member} size={size} corner={size / 2} />;
   return (
-    <View
-      accessible={false}
-      className="items-center justify-center rounded-full bg-primary"
-      style={{ width: size, height: size }}
-    >
-      <Text
-        className={`font-display text-on-primary ${size >= sizes.thumbLarge ? 'text-number' : 'text-section'}`}
-      >
-        {initials(name)}
-      </Text>
-    </View>
+    <InitialsAvatar
+      name={name}
+      size={size}
+      textClassName={`font-display ${size >= sizes.thumbLarge ? 'text-number' : 'text-section'}`}
+    />
   );
 }

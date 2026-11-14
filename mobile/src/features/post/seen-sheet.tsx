@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { size } from '@/constants/theme';
 import { findPost } from '@/features/members/sample-posts';
 import { getAllPosts } from '@/features/post/all-posts';
@@ -8,7 +9,6 @@ import { pluralForm } from '@/features/races/race-text';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTranslation } from '@/i18n';
 import { type UpdateView, useViews } from '@/lib/data/update-views';
-import { initials } from '@/lib/initials';
 import { ownTrainerKey, useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
@@ -68,12 +68,7 @@ function ViewerRow({ view, now }: { view: UpdateView; now: number }) {
       accessibilityLabel={`${name}, ${when}`}
       className="min-h-touch flex-row items-center gap-compact py-sm"
     >
-      <View
-        className="items-center justify-center rounded-full bg-primary"
-        style={{ width: AVATAR, height: AVATAR }}
-      >
-        <Text className="text-label font-semibold text-on-primary">{initials(name)}</Text>
-      </View>
+      <InitialsAvatar name={name} size={AVATAR} textClassName="text-label font-semibold" />
       <Text className="flex-1 text-label font-semibold text-foreground">{name}</Text>
       <Text className="text-caption text-muted">{when}</Text>
     </View>
