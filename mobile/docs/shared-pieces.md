@@ -42,7 +42,7 @@ A label, a box to type in, and a message line under it.
 | `ref` | Lets the screen move the cursor into this box (used for "next"). |
 | anything a normal text box accepts | Keyboard type, autofill hints, "next/go" key, etc. (not `style` or `className`) |
 
-The box has fully rounded ends. Its edge is a steady blue-grey, a darker navy when the user is typing in it, and red on error.
+The box has fully rounded ends. Its edge is deep navy (warm beige in dark mode), with a slightly thicker outline while the user is typing in it, and red on error.
 
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 

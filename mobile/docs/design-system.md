@@ -27,7 +27,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `background` | warm off-white | very dark navy | The page |
 | `foreground` | near-black navy | warm off-white | Main writing |
 | `muted` | mid navy | pale blue | Hints inside empty boxes |
-| `border` | steady blue-grey | steady blue-grey | Edges of boxes (strong enough to see, as accessibility rules ask) |
+| `border` | deep navy (same as `primary`) | warm beige (same as `primary`) | Edges of boxes such as inputs and pickers. The dark "old money" navy, never light blue; beige on the dark page so the edge stays visible. Both are far above the 3 to 1 that accessibility rules ask for edges |
 | `primary` | deep navy | warm beige | Main button, links, the box you are typing in |
 | `on-primary` | white | deep navy | Writing on top of the main button |
 | `error` | deep red | soft red | Mistake messages |
