@@ -44,7 +44,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 - **A trainer (changed 2026-11-12, owner's choice):** their own **profile**, the same page owners see when they open that trainer: the brand background, photo, "2 updates · 4 horses", name, "Trainer · UK", then the **Updates** and **Horses** tabs. **No bio.** **Edit profile** on the page and the gear for **Settings**. A horse the trainer adds shows at once. (Until 2026-11-12 it was name, label and three rows: Updates, Races, Horses.)
 - **An owner or the admin (changed 2026-11-14, owner's choice, [decision 0038](./decisions/0038-account-is-settings.md)):** the **settings, shown directly**. No cover, no gear, no profile page. At the top the title "Account", then the **profile card**: their photo (or their initials on navy), their name, "Al Leith Racing Member · Edit profile" (or "System admin · Edit profile") and an arrow. The whole card opens Edit profile. Below it the Sign-in, App and Help groups, Sign out, the logo and the version. (Until 2026-11-14 it was the stable's latest win as a cover, initials, name and label, and a gear for Settings.)
-- Files: `src/app/members/(home,horses,account)/account.tsx`, `src/features/profile/profile-screen.tsx` (trainers), `src/features/settings/settings-screen.tsx` (owners and the admin, the same screen as Settings without Back).
+- Files: `src/app/members/(home,trainers,horses,account)/account.tsx`, `src/features/profile/profile-screen.tsx` (trainers), `src/features/settings/settings-screen.tsx` (owners and the admin, the same screen as Settings without Back).
 
 ## Profiles (other people's, and yours from a post)
 
@@ -54,7 +54,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
 - **Your own profile:** Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
-- **Back:** every profile opened from another page (the Community, Home, a post) has Back, even your own, so you return to where you were. Only the Account tab has no Back.
+- **Back:** every profile opened from another page (the Trainers tab, Updates, a post) has Back, even your own, so you return to where you were. Only the Account tab has no Back.
 - **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say so instead of pretending to work.
 
 ## Edit profile
@@ -65,17 +65,18 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 ## Trainers (was "Community", renamed 2026-11-12)
 
-- **On Updates (owners and the admin):** a **Trainers** row of photo cards with each trainer's name (cards, not circles, so they are not mistaken for stories) and "See all". Trainers do not see it.
-- **The Trainers page ("See all"):** a search box ("Search trainers", by name or place) and every trainer as a list with their photo, place and number of horses. No chips: everyone on it is a trainer.
-- The code and the page address keep the old name (`src/features/community/`, `/members/community`); only the words changed.
+- **The Trainers tab (owners and the admin, built 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md)):** the middle item of their menu. The title "Trainers", a search box ("Search trainers", by name or place) and every trainer as a list with their photo, place and number of horses. No Back: it is a tab's first page. No chips: everyone on it is a trainer. A trainer's row opens their profile inside the Trainers tab, and Back returns to the list. Trainers do not get this tab; a link to it sends them to Updates.
+- **On Updates (owners and the admin):** a **Trainers** row of photo cards with each trainer's name (cards, not circles, so they are not mistaken for stories) and "See all", which switches to the Trainers tab. Trainers do not see it.
+- The code keeps the old name (`src/features/community/`). The tab's page is `trainers.tsx`; the old address `/members/community` still works and opens the Trainers tab.
 
 ## Flow (what a tap does)
 
 ```mermaid
 flowchart LR
   home["Updates (owners)"] -->|"Trainers card"| profile["Someone's profile"]
-  home -->|"See all"| community["Trainers page"]
-  community -->|"a person"| profile
+  home -->|"See all (switches tab)"| community["Trainers tab (owners, admin)"]
+  menu["Bottom menu: Trainers"] --> community
+  community -->|"a trainer"| profile
   home -->|"who posted"| profile
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
   horses -->|"Filter (owners)"| sheet["Filter and sort sheet (built)"] -->|"Show N horses"| horses
@@ -90,7 +91,7 @@ flowchart LR
   profile -->|"•••"| more["Report / Block (needs our server)"]
 ```
 
-Home, Horses and Account each keep their own history, so a horse or a profile opens **inside** the tab and the tab bar stays.
+Home, Trainers, Horses and Account each keep their own history, so a horse or a profile opens **inside** the tab and the tab bar stays.
 
 ## Where the data comes from
 
@@ -106,8 +107,8 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 
 | Part | File | Job |
 |---|---|---|
-| The tab stacks (Home, Horses, Account) | `src/app/members/(home,horses,account)/_layout.tsx` | Lets a horse or profile open inside its tab |
-| Routes | `.../horses.tsx`, `horse/[key].tsx`, `account.tsx`, `member/[key].tsx`, `community.tsx`, `edit-profile.tsx` | Show the screens. Nothing else. |
+| The tab stacks (Home, Trainers, Horses, Account) | `src/app/members/(home,trainers,horses,account)/_layout.tsx` | Lets a horse or profile open inside its tab |
+| Routes | `.../horses.tsx`, `horse/[key].tsx`, `account.tsx`, `member/[key].tsx`, `trainers.tsx` (the Trainers tab), `community.tsx` (old address, opens Trainers), `edit-profile.tsx` | Show the screens. Nothing else. |
 | Horses tab, card, photo-or-logo | `src/features/horses/horses-screen.tsx`, `horse-card.tsx`, `horse-photo.tsx` | |
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx`, `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
@@ -127,6 +128,8 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 - **Checked (2026-11-12), an owner's Horses:** `npm run check`. iPhone 18 Pro simulator, English, light, as the owner Khadija: the cards no longer pile up on the first open, sort Name Z–A from the menu, the filter with Karl Burke only ("Filter, 1 on", his horses, his chip), All, search for Vercors. Maestro `.maestro/owner-horses.yaml` (new), `trainer-horses.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
 
 - **Built (2026-11-14), design C:** the Filter and sort sheet replaces the chips and the sort menu, the owner's title is "Horses", and a trainer's "+ Add horse" replaces the small +. `npm run check` passes; `owner-horses.yaml` and `trainer-horses.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
+
+- **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes; `horses-and-profiles.yaml` now checks "See all" switching to the tab (no Back), a profile and Back inside it, and the menu's Trainers item. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 

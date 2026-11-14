@@ -456,6 +456,7 @@
     "tabs": {
       "home": "Updates",
       "races": "Races",
+      "trainers": "Trainers",
       "horses": "Horses",
       "account": "Account"
     },
@@ -634,8 +635,7 @@
     "seeAll": "See all {count}",
     "search": "Search trainers",
     "empty": "No trainer matches your search.",
-    "open": "Open {name}'s profile",
-    "back": "Back"
+    "open": "Open {name}'s profile"
   },
   "comments": {
     "title": "Comments",

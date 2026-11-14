@@ -11,7 +11,7 @@ const CARD_PHOTO = size.thumbLarge + spacing.xl;
 
 /**
  * The owner's Trainers row on Updates: every trainer as photo cards that swipe sideways, and
- * "See all". Cards, not circles, so they are not mistaken for stories.
+ * "See all", which opens the Trainers tab. Cards, not circles, so they are not mistaken for stories.
  */
 export function CommunityRow({ edge }: { edge: number }) {
   const { t } = useTranslation();
@@ -23,7 +23,7 @@ export function CommunityRow({ edge }: { edge: number }) {
         <Text className="flex-1 text-eyebrow uppercase tracking-widest text-muted">
           {t('community.title')}
         </Text>
-        <Link href="/members/community" asChild>
+        <Link href="/members/(trainers)/trainers" asChild>
           <Pressable
             accessibilityRole="link"
             className="min-h-touch justify-center active:opacity-70"

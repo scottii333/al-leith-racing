@@ -1,11 +1,10 @@
-import { Link, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { arrowBack, arrowForward } from '@/components/ui/arrow-icons';
-import { GlassPill } from '@/components/ui/glass-pill';
+import { arrowForward } from '@/components/ui/arrow-icons';
 import { inputText, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
@@ -20,7 +19,10 @@ import { filterPeople } from './community-people';
 
 const AVATAR = size.avatar;
 
-/** Every trainer (the owner's "See all"): search by name or place, tap one to open their profile. */
+/**
+ * The Trainers tab for owners and the admin (also opened by "See all" on Updates): every trainer,
+ * searched by name or place. A tap opens their profile inside the tab.
+ */
 export function CommunityScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -64,18 +66,14 @@ type HeaderProps = { query: string; onQuery: (text: string) => void };
 
 function CommunityHeader({ query, onQuery }: HeaderProps) {
   const { t } = useTranslation();
-  const router = useRouter();
   const theme = useTheme();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/members/home'));
 
   return (
     <View className="gap-md pb-md">
-      <View className="flex-row items-center gap-compact">
-        <GlassPill label={t('community.back')} icon={arrowBack()} onPress={back} />
-        <Text accessibilityRole="header" className="flex-1 font-display text-hero text-foreground">
-          {t('community.title')}
-        </Text>
-      </View>
+      {/* A tab's first page, so no Back. */}
+      <Text accessibilityRole="header" className="font-display text-hero text-foreground">
+        {t('community.title')}
+      </Text>
       <View className="min-h-control flex-row items-center gap-sm rounded-full border border-hairline bg-surface px-md">
         <SymbolView
           name={{ ios: 'magnifyingglass', android: 'search' }}

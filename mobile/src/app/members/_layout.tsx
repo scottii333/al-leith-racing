@@ -2,15 +2,16 @@ import { Redirect, useRouter, useSegments } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 
+import { memberTabs } from '@/features/members/member-tabs';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { postsUpdates, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 
 /**
- * The signed-in area (Updates, Races, Horses, Account, and a + for trainers); the role decides what
- * each tab shows (decision 0027). The menu shows icons only, and each tab keeps its name for screen
+ * The signed-in area: Updates, Races, then a + for trainers or Trainers for owners and the admin,
+ * Horses and Account (decisions 0027 and 0045). Icons only; each tab keeps its name for screen
  * readers (docs/members-area.md).
  */
 export default function MembersLayout() {
@@ -23,6 +24,7 @@ export default function MembersLayout() {
 
   // Nobody gets in without signing in first, so a link to this area goes back to the public app.
   if (!session) return <Redirect href="/home" />;
+  const tabs = memberTabs(session);
 
   return (
     <>
@@ -50,12 +52,22 @@ export default function MembersLayout() {
         {/* Not "prominent": on iOS 27 that moves the + out of the middle, and the owner approved it in the middle. */}
         <NativeTabs.Trigger
           name="new-update"
-          hidden={!postsUpdates(session)}
+          hidden={!tabs.includes('new-update')}
           disabled
           accessibilityLabel={t('members.newPost')}
           listeners={{ tabPress: () => router.push(newUpdateHref(segments)) }}
         >
           <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add_box" />
+          <NativeTabs.Trigger.Label hidden />
+        </NativeTabs.Trigger>
+        {/* Owners and the admin only, in the trainers' + place: every trainer, and their profiles. */}
+        <NativeTabs.Trigger
+          name="(trainers)"
+          hidden={!tabs.includes('trainers')}
+          disableAutomaticContentInsets
+          accessibilityLabel={t('members.tabs.trainers')}
+        >
+          <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger

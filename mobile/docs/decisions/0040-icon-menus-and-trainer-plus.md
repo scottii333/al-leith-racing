@@ -1,8 +1,8 @@
 # 0040 — Menus show icons only; trainers get a + in the middle
 
-**State:** Accepted (owner approved, 2026-11-14)   **Date:** 2026-11-14
+**State:** Accepted (owner approved, 2026-11-14); the owners' menu is updated by [0045](./0045-owner-trainers-tab.md)   **Date:** 2026-11-14
 
-**In plain words:** both bottom menus (the public one and the members' one) now show only icons, no words under them. Screen readers still say each name ("Updates", "Races"…). A trainer's menu has five items: Updates, Races, a **+**, Horses and Account. The **+** opens New update and never stays chosen. Owners and the system admin keep four items. This updates parts of [0014](./0014-bottom-navigation.md) (words under icons, no centre button, phone icons only); the rest of 0014 stands.
+**In plain words:** both bottom menus (the public one and the members' one) now show only icons, no words under them. Screen readers still say each name ("Updates", "Races"…). A trainer's menu has five items: Updates, Races, a **+**, Horses and Account. The **+** opens New update and never stays chosen. Owners and the system admin keep four items (since [0045](./0045-owner-trainers-tab.md), five: Trainers in the middle). This updates parts of [0014](./0014-bottom-navigation.md) (words under icons, no centre button, phone icons only); the rest of 0014 stands.
 
 ## What we decided
 - **Icons only** on iPhone and Android: each tab's word is hidden (`NativeTabs.Trigger.Label hidden`) and given to screen readers instead (`accessibilityLabel`). Android uses `labelVisibilityMode="unlabeled"`, so the icon sits in the middle of the bar instead of above an empty line.
