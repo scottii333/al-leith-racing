@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import { Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
@@ -20,7 +21,7 @@ type InitialsAvatarProps = {
 };
 
 /**
- * A person's initials on navy (light mode) or cream (dark mode), in place of a missing photo.
+ * A person's initials (or a person sign for names without capitals) on navy or cream, in place of a missing photo.
  * The two colours come from the theme in code, because the colour classes left the letters invisible in dark mode on Android.
  */
 export function InitialsAvatar(props: InitialsAvatarProps) {
@@ -28,6 +29,9 @@ export function InitialsAvatar(props: InitialsAvatarProps) {
   const height = props.height ?? size;
   const corner = props.corner ?? (typeof size === 'number' ? size / 2 : 0);
   const theme = useTheme();
+  const letters = initials(name);
+  // Arabic names have no capital letters, so they show a person sign instead of an empty circle.
+  const iconSize = typeof size === 'number' ? Math.round(size * 0.5) : 32;
   return (
     <View
       className={`items-center justify-center ${props.className ?? ''}`}
@@ -36,9 +40,17 @@ export function InitialsAvatar(props: InitialsAvatarProps) {
         props.style,
       ]}
     >
-      <Text className={textClassName} style={[{ color: theme['on-primary'] }, textStyle]}>
-        {initials(name)}
-      </Text>
+      {letters ? (
+        <Text className={textClassName} style={[{ color: theme['on-primary'] }, textStyle]}>
+          {letters}
+        </Text>
+      ) : (
+        <SymbolView
+          name={{ ios: 'person.fill', android: 'person' }}
+          size={iconSize}
+          tintColor={theme['on-primary']}
+        />
+      )}
     </View>
   );
 }

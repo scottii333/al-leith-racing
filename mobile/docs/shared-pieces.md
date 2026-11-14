@@ -82,7 +82,7 @@ Sets the colour of the clock and battery while its screen is showing, and gives 
 
 ## Initials avatar — `src/components/ui/initials-avatar.tsx`
 
-A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). Give it the name, the size and the letters' text classes.
+A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). A name with no capital letters (an Arabic name) shows a person sign instead of an empty circle. Give it the name, the size and the letters' text classes.
 
 ## Logo — `src/components/ui/logo.tsx`
 
