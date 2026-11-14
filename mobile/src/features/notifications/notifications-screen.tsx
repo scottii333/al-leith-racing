@@ -150,7 +150,7 @@ function NoticeRow({
         onSeen();
         router.push(href);
       }}
-      className={`border-b border-hairline active:opacity-70 ${unread ? 'bg-tint' : ''}`}
+      className={`active:opacity-70 ${unread ? 'bg-tint' : ''}`}
     >
       <View
         className={`${COLUMN} min-h-touch flex-row items-center gap-compact py-compact`}
@@ -178,6 +178,8 @@ function NoticeRow({
         ) : null}
         {unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
       </View>
+      {/* A drawn line, not a border, so only the bottom edge shows across the full width. */}
+      <View className="h-hair bg-hairline" />
     </Pressable>
   );
 }
