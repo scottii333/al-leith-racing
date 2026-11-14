@@ -10,8 +10,10 @@ import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
+import { useSession } from '@/lib/session';
 
 import { checkPasswordChange, PASSWORD_MIN, type PasswordProblem } from './password-check';
+import { settingsHref } from './settings-href';
 
 /**
  * Settings › Change password: the current password, then the new one twice. The checks run on the
@@ -20,6 +22,7 @@ import { checkPasswordChange, PASSWORD_MIN, type PasswordProblem } from './passw
 export function ChangePasswordScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const settings = settingsHref(useSession());
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
@@ -33,7 +36,7 @@ export function ChangePasswordScreen() {
     setProblem(found);
     if (!found)
       Alert.alert(t('settings.needsServer'), undefined, [
-        { text: t('newPost.ok'), onPress: () => router.back() },
+        { text: t('newPost.ok'), onPress: () => router.dismissTo(settings) },
       ]);
   };
 
@@ -49,11 +52,7 @@ export function ChangePasswordScreen() {
           paddingBottom: insets.bottom + size.tabBar + spacing.xl,
         }}
       >
-        <PageHeader
-          title={t('password.title')}
-          backLabel={t('password.back')}
-          fallback="/members/settings"
-        />
+        <PageHeader title={t('password.title')} backLabel={t('password.back')} backTo={settings} />
         <Text className="text-body text-muted">{t('password.intro')}</Text>
         <PasswordFields
           values={{ current, next, repeat }}

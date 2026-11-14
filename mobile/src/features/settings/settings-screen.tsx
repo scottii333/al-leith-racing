@@ -140,7 +140,7 @@ function SettingsTitle({ asTab }: { asTab: boolean }) {
     <PageHeader
       title={t('settings.title')}
       backLabel={t('settings.back')}
-      fallback="/members/account"
+      fallback="/members/(account)/account"
     />
   );
 }

@@ -8,6 +8,7 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
+import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
@@ -79,7 +80,7 @@ type TopButtonsProps = { passed: boolean; own: boolean; opened: boolean; name: s
 function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/members/home'));
+  const back = useBack('/members/home');
   const end = own
     ? {
         label: t('profile.settings'),

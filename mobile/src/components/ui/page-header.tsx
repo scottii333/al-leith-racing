@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassPill } from '@/components/ui/glass-pill';
+import { useBack } from '@/hooks/use-back';
 
 type PageHeaderProps = {
   title: string;
@@ -10,7 +11,7 @@ type PageHeaderProps = {
   backLabel: string;
 } & (
   | {
-      /** Where Back goes when nothing is behind this page (it was opened from a link). */
+      /** Where Back goes when no page of its own is behind this one (it was opened from a link). */
       fallback: Href;
       backTo?: never;
     }
@@ -24,12 +25,9 @@ type PageHeaderProps = {
 /** Back and the page's title, for pages opened on top of a tab. */
 export function PageHeader({ title, backLabel, ...target }: PageHeaderProps) {
   const router = useRouter();
-  const back = () => {
-    // Goes back to that page if it is behind this one, otherwise puts it in this page's place.
-    if (target.backTo !== undefined) router.dismissTo(target.backTo);
-    else if (router.canGoBack()) router.back();
-    else router.replace(target.fallback);
-  };
+  const goBack = useBack(target.fallback ?? target.backTo);
+  // dismissTo goes back to that page if it is behind this one, otherwise puts it in this page's place.
+  const back = () => (target.backTo !== undefined ? router.dismissTo(target.backTo) : goBack());
   return (
     <View className="flex-row items-center gap-compact">
       <GlassPill label={backLabel} icon={arrowBack()} onPress={back} />

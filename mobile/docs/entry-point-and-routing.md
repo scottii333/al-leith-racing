@@ -14,6 +14,7 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 | `src/app/(tabs)/search/index.tsx` | `/search` | The Search tab: the system's search bar and the matching wins. See [navigation.md](./navigation.md). |
 | `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |
 | `src/app/_layout.tsx` | — | Not a screen. The frame around all screens. |
+| `src/app/+native-intent.tsx` | — | Not a screen. Every link that opens the app (a notification, the website) passes here first, so a members' page opens in its own tab. See [where Back goes](./navigation.md#where-back-goes). |
 | `src/app/(tabs)/_layout.tsx` | — | Not a screen. The bottom tab bar. Folders in round brackets, such as `(tabs)`, group screens without adding to the address. |
 
 A new screen is a new file. For example, `team.tsx` becomes `/team`. A file in square brackets, like `horse/[id].tsx`, is one screen that serves many horses (the part in brackets is the horse's id).

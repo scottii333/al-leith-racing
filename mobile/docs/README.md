@@ -90,7 +90,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 |---|---|
 | **Change a colour, gap or text size** | `src/constants/tokens.json` (then [design-system.md](./design-system.md)) |
 | **Change any wording** | `src/messages/en.json` and `ar.json` together |
-| **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here |
+| **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here. A members' page that belongs to Trainers, Horses or Account also goes in `src/features/launch/link-tab.ts`, so links open it in its tab |
 | **Change the app's name, icon or launch colour** | `app.json` and `assets/images/`. See [config-files.md](./config-files.md). |
 | **Point the app at a different sign-in practice copy** (until the switch to AWS) | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
 | **Add a package** | `npx expo install <package>`, never plain `npm install`. Read [security.md](./security.md) first. |

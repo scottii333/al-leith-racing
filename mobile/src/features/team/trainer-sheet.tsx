@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { TrainerDetails } from '@/features/team/trainer-details';
+import { useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { getMember } from '@/lib/data/team';
@@ -12,7 +12,8 @@ import { getMember } from '@/lib/data/team';
 /** The sheet that slides up when a trainer is tapped. Swipe down or tap Close to put it away. */
 export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  // Opened from a link, Close goes to Team, where the trainers are, instead of Welcome.
+  const close = useBack('/team');
   const { width } = useWindowDimensions();
   const padding = useSafePadding({ bottom: spacing.xl, side: spacing.edge });
   // The key comes from a link, so only a trainer who is really on the team is shown.
@@ -32,7 +33,7 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
           <GlassPill
             label={t('team.close')}
             icon={{ ios: 'xmark', android: 'close' }}
-            onPress={() => router.back()}
+            onPress={close}
           />
         </View>
         <TrainerDetails member={member} width={contentWidth} />

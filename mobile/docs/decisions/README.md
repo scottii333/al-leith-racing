@@ -49,6 +49,7 @@
 | [0044](./0044-language-switch-keeps-session.md) | Changing the language keeps you signed in: same direction applies at once; English/Arabic reloads once and returns to Language; sign-in is restored before the first screen | Accepted |
 | [0045](./0045-owner-trainers-tab.md) | Owners and the admin get a Trainers tab in the middle of the menu (where trainers have the +); "See all" on Updates switches to it | Accepted |
 | [0046](./0046-local-test-notifications.md) | Test notifications on the phone now (local, development builds only, no push permission); real push later with SNS and a paid Apple account | Accepted |
+| [0047](./0047-back-everywhere.md) | Back everywhere: links open in their own tab (`+native-intent`), Back buttons check their own stack (`useBack`), settings pages return to Settings | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

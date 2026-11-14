@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,12 +10,14 @@ import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-head
 import { palette, size, spacing, withAlpha } from '@/constants/theme';
 import { FactsGrid } from '@/features/wins/facts-grid';
 import { reportFacts } from '@/features/wins/report-facts';
+import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useShareWin } from '@/hooks/use-share-win';
 import { useTranslation } from '@/i18n';
 import { getWin, type Win } from '@/lib/data/wins';
+import { useSession } from '@/lib/session';
 
 const scrim = palette.dark['hero-scrim'];
 // The photo fades to dark at the top (for the buttons) and the bottom (for the title).
@@ -25,10 +26,9 @@ const FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlp
 /** Back and Share, over the photo and then in the bar that appears once the photo has scrolled away. */
 function ReportButtons({ win, passed }: { win: Win; passed: boolean }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const shareWin = useShareWin();
-  // Opened from a link with nothing behind it, Back goes to Home instead of closing the app.
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+  // Opened from a link with nothing behind it, Back goes to the person's Home, not to Welcome.
+  const back = useBack(useSession() ? '/members/home' : '/home');
 
   return (
     <ScrollHeader

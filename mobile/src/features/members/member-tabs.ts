@@ -16,3 +16,11 @@ export function memberTabs(session: Session): MemberTab[] {
     'account',
   ];
 }
+
+/**
+ * True on the members' first page (Updates, nothing opened on top). Back there would leave the
+ * members' area for the public Home or Welcome under it, so it closes the app instead.
+ */
+export function isMembersStart(segments: readonly string[]): boolean {
+  return segments.join('/') === 'members/(home)/home';
+}

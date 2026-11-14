@@ -69,7 +69,7 @@ flowchart LR
 | Part | File | Job |
 |---|---|---|
 | Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
-| The tabs, the trainer's +, the owners' Trainers, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only |
+| The tabs, the trainer's +, the owners' Trainers, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only. Android Back on Updates closes the app ([where Back goes](./navigation.md#where-back-goes)) |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
 | Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
 | Android's Horses icon | `src/assets/icons/horse-tab*.png` | Google's icons have no horse |

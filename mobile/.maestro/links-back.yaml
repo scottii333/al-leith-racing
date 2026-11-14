@@ -1,0 +1,110 @@
+# Pages opened straight from a link (a notification, the website) and their Back (docs/navigation.md,
+# "Where Back goes"): a race report goes to Home, not Welcome; a horse to the Horses list in the Horses
+# tab; Contact us to Settings. Needs the local database running (supabase start) for the sign-in steps.
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/links-back.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# A person still signed in opens in the members' area (decision 0044), so sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      - tapOn:
+          text: 'Settings'
+          optional: true
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+          centerElement: true
+      - tapOn: 'Sign out'
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+
+# Signed out: a race report opened from a link. Back goes to Home, not to the Welcome screen.
+- openLink: alleithracing:///win/karama
+- extendedWaitUntil:
+    visible: 'Prix du Clos Guiot'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Latest wins'
+    timeout: 10000
+- assertNotVisible: 'Explore Al Leith Racing'
+
+# Sign in as the practice trainer Karl Burke (trainer11, local database).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'trainer11@example.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Tapping plain words closes the keyboard.
+- tapOn: 'Forgot password\?'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+# A horse opened from a link: it opens in the Horses tab, and Back shows the Horses list, not Updates.
+- openLink: alleithracing:///members/horse/miss-yechance
+- extendedWaitUntil:
+    visible: 'Overview'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Your horses'
+    timeout: 5000
+
+# Contact us opened from a link: Back goes to the trainer's Settings page.
+- openLink: alleithracing:///members/contact
+- extendedWaitUntil:
+    visible: 'Contact us'
+    timeout: 10000
+- tapOn: 'Back'
+# Settings has a Contact us row too, so check for a row only Settings has.
+- extendedWaitUntil:
+    visible: 'Change password'
+    timeout: 5000

@@ -1,8 +1,9 @@
-import { Redirect, useRouter, useSegments } from 'expo-router';
+import { Redirect, usePreventRemove, useRouter, useSegments } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
+import { BackHandler, Platform } from 'react-native';
 
-import { memberTabs } from '@/features/members/member-tabs';
+import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
@@ -21,6 +22,10 @@ export default function MembersLayout() {
   const session = useSession();
   const router = useRouter();
   const segments = useSegments();
+  // Android's Back on Updates closes the app, as on any tab root, instead of showing the public Home or Welcome.
+  usePreventRemove(session !== undefined && isMembersStart(segments), () => {
+    if (Platform.OS === 'android') BackHandler.exitApp();
+  });
 
   // Nobody gets in without signing in first, so a link to this area goes back to the public app.
   if (!session) return <Redirect href="/home" />;
