@@ -76,6 +76,10 @@ A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Mater
 
 The top of a form sheet, like the phone's own: Cancel, the title, and the main action (Add a race).
 
+## Focused status bar — `src/components/ui/focused-status-bar.tsx`
+
+Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
+
 ## Logo — `src/components/ui/logo.tsx`
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).

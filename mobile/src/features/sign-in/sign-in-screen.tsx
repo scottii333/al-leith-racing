@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
@@ -39,10 +40,16 @@ export function SignInScreen(props: Props) {
   const win = getLatestWins(1)[0];
 
   if (!win) return null;
-  return isWide && width > height ? (
-    <SideBySide win={win} {...props} />
-  ) : (
-    <OverPhoto win={win} {...props} />
+  return (
+    <>
+      {/* White clock and battery over the dark photo. It goes away with Sign in, so the next page sets its own. */}
+      <FocusedStatusBar style="light" />
+      {isWide && width > height ? (
+        <SideBySide win={win} {...props} />
+      ) : (
+        <OverPhoto win={win} {...props} />
+      )}
+    </>
   );
 }
 

@@ -26,6 +26,7 @@ export default function MembersLayout() {
 
   return (
     <>
+      {/* Dark clock on the light pages; a photo or navy top sets white while it shows (FocusedStatusBar). */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
         {/* Every tab draws its own header and handles the notch itself. */}

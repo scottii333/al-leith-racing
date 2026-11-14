@@ -75,8 +75,6 @@ export default function RootLayout() {
                 presentation: 'fullScreenModal',
                 animation: 'slide_from_bottom',
                 headerShown: false,
-                // White clock and battery, because the screen starts with a dark photo.
-                statusBarStyle: 'light',
               }}
             />
           </Stack>
