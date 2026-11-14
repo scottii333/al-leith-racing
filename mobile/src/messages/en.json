@@ -666,7 +666,9 @@
     "newPost": "posted an update about {horse}.",
     "newWin": "won the {race} at {venue} with {horse}.",
     "empty": "Nothing new yet.",
-    "unread": "Unread"
+    "unread": "Unread",
+    "postLiked": "liked your update about {horse}.",
+    "newComment": "commented on your update about {horse}."
   },
   "newPost": {
     "title": "New post",
@@ -710,7 +712,27 @@
     "editProfile": "Edit profile",
     "profileCaption": "{role} · Edit profile",
     "version": "Al Leith Racing · Version {version}",
-    "opensWebsite": "Opens the website"
+    "opensWebsite": "Opens the website",
+    "testing": "For testing",
+    "testNotifications": "Test notifications",
+    "testNotificationsSub": "Development builds only, never in the store app"
+  },
+  "testNotifications": {
+    "title": "Test notifications",
+    "back": "Back",
+    "intro": "Shows each kind of notification on this phone, with the same words as the real ones. Nothing is sent to anyone.",
+    "kinds": "One of each",
+    "newWin": "New win",
+    "raceDay": "Race day added",
+    "newPost": "A trainer's new update",
+    "horseAdded": "Horse added to your horses",
+    "postLiked": "Someone liked your update",
+    "newComment": "New comment",
+    "sendAll": "Send all (5 seconds apart)",
+    "sendAllSub": "Lock the phone after tapping, to watch them arrive.",
+    "denied": "Notifications are turned off for Al Leith Racing. Turn them on in your phone's Settings, then try again.",
+    "openSettings": "Open Settings",
+    "channel": "News"
   },
   "language": {
     "title": "Language",

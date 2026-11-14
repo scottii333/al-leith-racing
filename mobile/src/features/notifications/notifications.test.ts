@@ -1,9 +1,11 @@
 import { getAllPosts } from '@/features/post/all-posts';
+import { translate } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { getTeam } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices, buildVisitorNotices } from './notifications';
+import { buildNotices, buildVisitorNotices, noticeWords } from './notifications';
 
 const sources = {
   raceDays: getUpcomingRaceDays('2026-11-01'),
@@ -30,6 +32,37 @@ describe('buildNotices', () => {
   it('gives every notice its own key', () => {
     const keys = notices.map((notice) => notice.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('noticeWords', () => {
+  const post = getAllPosts()[0]!;
+  const by = getTeam().find((member) => member.key !== post.author.key)!;
+
+  it('names the trainer and the horse, and opens the update', () => {
+    const words = noticeWords({ key: 'p', kind: 'newPost', post }, 'en');
+    expect(words.text).toBe(`posted an update about ${post.horse}.`);
+    expect(words.href).toBe(`/members/post/${post.key}`);
+  });
+
+  it('says who liked your update and opens the likes', () => {
+    const words = noticeWords({ key: 'l', kind: 'postLiked', post, by }, 'en');
+    expect(words.who).toBe(translate('en', `team.members.${by.key}.name`));
+    expect(words.text).toBe(`liked your update about ${post.horse}.`);
+    expect(words.href).toBe(`/members/likes/${post.key}`);
+  });
+
+  it('says who commented and opens the comments', () => {
+    const words = noticeWords({ key: 'c', kind: 'newComment', post, by }, 'ar');
+    expect(words.text).toBe(`علّق على تحديثك عن ${post.horse}.`);
+    expect(words.href).toBe(`/members/comments/${post.key}`);
+  });
+
+  it('signs club news with the club’s name and opens the race day list', () => {
+    const day = getUpcomingRaceDays('')[0]!;
+    const words = noticeWords({ key: 'r', kind: 'raceDay', day }, 'en');
+    expect(words.who).toBe('Al Leith Racing');
+    expect(words.href).toBe('/members/races');
   });
 });
 

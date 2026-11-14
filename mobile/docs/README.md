@@ -58,6 +58,7 @@ Two kinds of diagrams, both kept current by rule:
 | The members' area after sign-in: Home feed, Races, Trainers (owners), Horses, Account, and which menu items each role gets | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |
 | Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Trainers row and page | `src/features/horses/`, `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
 | A post's own page, comments and likes, Notifications, New post, Settings (password, Face ID, language, contact, sign out, delete account) | `src/features/post/`, `src/features/notifications/`, `src/features/new-post/`, `src/features/settings/` | [posts-notifications-settings.md](./posts-notifications-settings.md) |
+| Test notifications (development builds only), showing notifications on the phone and opening a tapped one | `src/features/notifications/test-*`, `src/lib/notifications/` | [posts-notifications-settings.md](./posts-notifications-settings.md), [decision 0046](./decisions/0046-local-test-notifications.md) |
 | The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |

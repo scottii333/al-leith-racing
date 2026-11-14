@@ -1,0 +1,91 @@
+import { getAllPosts } from '@/features/post/all-posts';
+import { getUpcomingRaceDays } from '@/lib/data/race-days';
+import { getStableHorses } from '@/lib/data/stable-horses';
+import { getTeam } from '@/lib/data/team';
+import { getLatestWins } from '@/lib/data/wins';
+import { inAppPath } from '@/lib/notifications/in-app-path';
+
+import { noticeWords } from './notifications';
+import { buildTestNotices, toLocalNotice } from './test-notices';
+
+const sources = {
+  wins: getLatestWins(1),
+  raceDays: getUpcomingRaceDays(''),
+  horses: getStableHorses(),
+  posts: getAllPosts(),
+  team: getTeam(),
+};
+
+describe('buildTestNotices', () => {
+  const notices = buildTestNotices(sources);
+
+  it('makes one notice of each kind, in the order of the test screen', () => {
+    expect(notices.map((notice) => notice.kind)).toEqual([
+      'newWin',
+      'raceDay',
+      'newPost',
+      'horseAdded',
+      'postLiked',
+      'newComment',
+    ]);
+  });
+
+  it('has the like and the comment come from someone other than the update’s trainer', () => {
+    for (const notice of notices) {
+      if (notice.kind === 'postLiked' || notice.kind === 'newComment') {
+        expect(notice.by.key).not.toBe(notice.post.author.key);
+      }
+    }
+  });
+
+  it('leaves out a kind when there is no data for it', () => {
+    const fewer = buildTestNotices({ ...sources, wins: [], posts: [] });
+    expect(fewer.map((notice) => notice.kind)).toEqual(['raceDay', 'horseAdded']);
+  });
+});
+
+describe('toLocalNotice', () => {
+  const notices = buildTestNotices(sources);
+
+  it('is titled with who it is from and says the Notifications list’s sentence, in both languages', () => {
+    for (const language of ['en', 'ar'] as const) {
+      for (const notice of notices) {
+        const { who, text } = noticeWords(notice, language);
+        const local = toLocalNotice(notice, language);
+        expect(local.title).toBe(who);
+        expect(local.body.toLowerCase()).toBe(text.toLowerCase());
+      }
+    }
+  });
+
+  it('starts the sentence with a capital letter', () => {
+    const post = getAllPosts()[0]!;
+    const local = toLocalNotice({ key: 'p', kind: 'newPost', post }, 'en');
+    expect(local.body).toBe(`Posted an update about ${post.horse}.`);
+    const club = toLocalNotice(notices[0]!, 'en');
+    expect(club.title).toBe('Al Leith Racing');
+    expect(club.body).toMatch(/^Won the /);
+  });
+
+  it('keeps Arabic as it is, since Arabic has no capital letters', () => {
+    const post = getAllPosts()[0]!;
+    const local = toLocalNotice({ key: 'p', kind: 'newPost', post }, 'ar');
+    expect(local.body).toBe(noticeWords({ key: 'p', kind: 'newPost', post }, 'ar').text);
+  });
+
+  it('never leaves a {name} unfilled', () => {
+    for (const notice of notices) {
+      for (const language of ['en', 'ar'] as const) {
+        const { title, body } = toLocalNotice(notice, language);
+        expect(`${title} ${body}`).not.toMatch(/[{}]/);
+      }
+    }
+  });
+
+  it('opens a page of the app that a tap is allowed to open', () => {
+    for (const notice of notices) {
+      const { path } = toLocalNotice(notice, 'en');
+      expect(inAppPath(path)).toBe(path);
+    }
+  });
+});

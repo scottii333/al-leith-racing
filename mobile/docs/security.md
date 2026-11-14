@@ -65,6 +65,11 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - Update on schedule: [maintenance.md](./maintenance.md).
 - **Known issues, checked 2026-11-05.** `npm audit` for the app lists 31 findings: 1 low, 30 moderate, **none high**. All are in build and test tools (mostly the `glob` and `minimatch` helpers used by Expo's build tools and by Jest). 5 of them are in packages the app lists as dependencies, but only as build tooling that does not ship inside the app file. The automatic fix (`npm audit fix --force`) would downgrade Expo, so we do **not** run it. They clear when Expo updates its tools: recheck at each Expo upgrade. The documentation website's own packages show 0 findings.
 
+### Notifications
+- **No push tokens are collected yet** (2026-11-14). The app only shows notifications it makes itself, on the development-only test page, and does not ask Apple for the push permission ([decision 0046](./decisions/0046-local-test-notifications.md)).
+- A tapped notification opens a page only after `src/lib/notifications/in-app-path.ts` checks it is a plain page of this app (never a website). Members' pages still need sign-in.
+- When real push comes: the phone's push token goes only to our API after sign-in, is deleted on sign-out, and a notification never carries private details beyond what the lock screen may show.
+
 ### Privacy
 - Collect only what a feature truly needs, and say plainly what and why before collecting it.
 - No personal data in logs, analytics or error reports.

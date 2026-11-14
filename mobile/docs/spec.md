@@ -67,6 +67,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 - Trainer, Built: their own profile (the Al Leith brand background, photo, updates, horses) and a Settings button.
 - Owner and admin, Built: the Account tab is Settings, shown directly, with the profile card on top that opens Edit profile ([decision 0038](./decisions/0038-account-is-settings.md)).
 - Settings, Built: change password, sign-in with Face ID or fingerprint, language, contact us, sign out.
+- Test notifications, Built (development builds only, never in the store app): shows one notification of each kind on the phone itself, with the real words; a tap opens the matching page ([decision 0046](./decisions/0046-local-test-notifications.md)). Real push notifications are Planned (our server and a paid Apple account).
 - Edit profile, Built: the profile photo only; the name is read only and there is no cover to change.
 
 **Admin tools, Proposal:** see members, invite a member, add a horse for a trainer, add a race for a trainer.

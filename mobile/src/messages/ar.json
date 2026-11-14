@@ -666,7 +666,9 @@
     "newPost": "نشر تحديثًا عن {horse}.",
     "newWin": "فازت بسباق {race} في {venue} مع {horse}.",
     "empty": "لا جديد بعد.",
-    "unread": "غير مقروء"
+    "unread": "غير مقروء",
+    "postLiked": "أبدى إعجابه بتحديثك عن {horse}.",
+    "newComment": "علّق على تحديثك عن {horse}."
   },
   "newPost": {
     "title": "منشور جديد",
@@ -710,7 +712,27 @@
     "editProfile": "تعديل الملف الشخصي",
     "profileCaption": "{role} · تعديل الملف الشخصي",
     "version": "Al Leith Racing · الإصدار {version}",
-    "opensWebsite": "يفتح الموقع"
+    "opensWebsite": "يفتح الموقع",
+    "testing": "للاختبار",
+    "testNotifications": "تجربة الإشعارات",
+    "testNotificationsSub": "في نسخ التطوير فقط، وليس في تطبيق المتجر"
+  },
+  "testNotifications": {
+    "title": "تجربة الإشعارات",
+    "back": "رجوع",
+    "intro": "يعرض كل نوع من الإشعارات على هذا الهاتف، بالكلمات نفسها التي تستخدمها الإشعارات الحقيقية. لا يُرسل أي شيء إلى أحد.",
+    "kinds": "واحد من كل نوع",
+    "newWin": "فوز جديد",
+    "raceDay": "إضافة يوم سباق",
+    "newPost": "تحديث جديد من مدرب",
+    "horseAdded": "إضافة حصان إلى خيولك",
+    "postLiked": "إعجاب بتحديثك",
+    "newComment": "تعليق جديد",
+    "sendAll": "إرسال الكل (بفاصل 5 ثوانٍ)",
+    "sendAllSub": "اقفل الهاتف بعد النقر لتشاهد وصولها.",
+    "denied": "الإشعارات متوقفة لتطبيق Al Leith Racing. فعّلها من إعدادات هاتفك، ثم حاول مرة أخرى.",
+    "openSettings": "فتح الإعدادات",
+    "channel": "الأخبار"
   },
   "language": {
     "title": "اللغة",
