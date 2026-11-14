@@ -1,10 +1,8 @@
 import { Image } from 'expo-image';
-import { Text, View } from 'react-native';
-
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { radius } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
-import { initials } from '@/lib/initials';
 
 type TrainerPhotoProps = { member: TeamMember; size: number; height?: number; corner?: number };
 
@@ -21,9 +19,13 @@ export function TrainerPhoto({
 
   if (!member.photo) {
     return (
-      <View className="items-center justify-center bg-primary" style={box}>
-        <Text className="font-display text-section text-on-primary">{initials(name)}</Text>
-      </View>
+      <InitialsAvatar
+        name={name}
+        size={size}
+        height={height}
+        corner={corner}
+        textClassName="font-display text-section"
+      />
     );
   }
   return (

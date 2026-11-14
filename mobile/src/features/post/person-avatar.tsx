@@ -1,9 +1,7 @@
-import { Text, View } from 'react-native';
-
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
 import { getMember } from '@/lib/data/team';
-import { initials } from '@/lib/initials';
 import type { Person } from '@/lib/person';
 
 /** How to write a person's name: a trainer's from the team, a member's from their account. */
@@ -21,11 +19,6 @@ export function PersonAvatar({ person, size }: { person: Person; size: number })
   const member = person.kind === 'trainer' ? getMember(person.key) : undefined;
   if (member) return <TrainerPhoto member={member} size={size} corner={size / 2} />;
   return (
-    <View
-      className="items-center justify-center rounded-full bg-primary"
-      style={{ width: size, height: size }}
-    >
-      <Text className="text-caption font-semibold text-on-primary">{initials(nameOf(person))}</Text>
-    </View>
+    <InitialsAvatar name={nameOf(person)} size={size} textClassName="text-caption font-semibold" />
   );
 }

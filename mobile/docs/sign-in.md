@@ -49,8 +49,8 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 
 | Part | File | Job |
 |---|---|---|
-| The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up, white clock) is set in `src/app/_layout.tsx`. |
-| The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout |
+| The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up) is set in `src/app/_layout.tsx`. |
+| The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout; the white clock while Sign in shows |
 | The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
 | The form | `src/features/sign-in/sign-in-form.tsx` | The two boxes, "Forgot password?", the button and the keyboard behaviour |
 | The logo tile | `src/features/home/brand-mark.tsx` | Shared with the welcome screen |

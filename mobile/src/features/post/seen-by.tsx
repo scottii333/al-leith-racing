@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTranslation } from '@/i18n';
 import type { TeamKey } from '@/lib/data/team';
 import { useViews } from '@/lib/data/update-views';
-import { initials } from '@/lib/initials';
 import { ownTrainerKey, useSession } from '@/lib/session';
 
 const SHOWN_FACES = 3;
@@ -49,15 +50,15 @@ export function SeenBy({
       {views.length > 0 ? (
         <View className="flex-row" accessible={false}>
           {views.slice(0, SHOWN_FACES).map((view, index) => (
-            <View
+            <InitialsAvatar
               key={view.id}
-              className="h-lg w-lg items-center justify-center rounded-full border-2 border-background bg-primary"
+              name={view.name ?? member}
+              size={spacing.lg}
+              className="border-2 border-background"
               style={{ marginStart: index === 0 ? 0 : -8 }}
-            >
-              <Text className="text-caption font-semibold text-on-primary" style={{ fontSize: 9 }}>
-                {initials(view.name ?? member)}
-              </Text>
-            </View>
+              textClassName="text-caption font-semibold"
+              textStyle={{ fontSize: 9 }}
+            />
           ))}
         </View>
       ) : null}

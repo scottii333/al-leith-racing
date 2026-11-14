@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
@@ -18,77 +18,85 @@ type AddHorseSheetProps = { visible: boolean; trainer: TeamKey; onClose: () => v
  * and the sex are optional. Approved in the 2026-11-09 preview (decision 0033).
  */
 export function AddHorseSheet({ visible, trainer, onClose }: AddHorseSheetProps) {
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const { form, set, problems, photoProblem, choosePhoto, save, cancel } = useHorseForm(
-    trainer,
-    onClose,
-  );
-  const nameProblem = problems.find((problem) => problem === 'name' || problem === 'duplicate');
-
+  const horseForm = useHorseForm(trainer, onClose);
   return (
     <Modal
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={cancel}
+      onRequestClose={horseForm.cancel}
     >
-      <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
-        <SheetHeader
-          title={t('addHorse.title')}
-          cancel={t('addHorse.cancel')}
-          onCancel={cancel}
-          action={t('addHorse.save')}
-          onAction={save}
-          actionTestID="add-horse-save"
-        />
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
-          contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
-        >
-          <PhotoBox uri={photoUri(form.photo)} onPress={choosePhoto} />
-          {photoProblem ? (
-            <Text accessibilityRole="alert" className="text-caption text-error">
-              {t(`addHorse.errors.${photoProblem}`)}
-            </Text>
-          ) : null}
-          <TextField
-            label={t('addHorse.name')}
-            value={form.name}
-            onChangeText={(text) => set('name', text)}
-            maxLength={NAME_MAX}
-            autoCapitalize="words"
-            autoCorrect={false}
-            error={nameProblem ? t(`addHorse.errors.${nameProblem}`) : undefined}
-          />
-          <Choices
-            label={t('addHorse.bredIn')}
-            choices={BRED_IN_CHOICES}
-            value={form.bredIn}
-            wordOf={(code) => t(`horses.countries.${code}`)}
-            onChange={(code) => set('bredIn', code)}
-          />
-          <TextField
-            label={`${t('addHorse.foaled')} ${t('addHorse.optional')}`}
-            value={form.foaled}
-            onChangeText={(text) => set('foaled', text.replace(/[^0-9]/g, ''))}
-            keyboardType="number-pad"
-            maxLength={4}
-            error={problems.includes('foaled') ? t('addHorse.errors.foaled') : undefined}
-          />
-          <Choices
-            label={t('addHorse.sex')}
-            choices={SEX_CHOICES}
-            value={form.sex}
-            wordOf={(sex) => t(`horses.sexes.${sex}`)}
-            onChange={(sex) => set('sex', sex)}
-          />
-          <Text className="text-caption text-muted">{t('addHorse.onThisPhone')}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
+      <SafeAreaProvider>
+        <SheetBody {...horseForm} />
+      </SafeAreaProvider>
     </Modal>
+  );
+}
+
+/** The form: Cancel and Add on top, then the photo and the boxes. */
+function SheetBody(props: ReturnType<typeof useHorseForm>) {
+  const { form, set, problems, photoProblem, choosePhoto, save, cancel } = props;
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const nameProblem = problems.find((problem) => problem === 'name' || problem === 'duplicate');
+
+  return (
+    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+      <SheetHeader
+        title={t('addHorse.title')}
+        cancel={t('addHorse.cancel')}
+        onCancel={cancel}
+        action={t('addHorse.save')}
+        onAction={save}
+        actionTestID="add-horse-save"
+      />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
+        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+      >
+        <PhotoBox uri={photoUri(form.photo)} onPress={choosePhoto} />
+        {photoProblem ? (
+          <Text accessibilityRole="alert" className="text-caption text-error">
+            {t(`addHorse.errors.${photoProblem}`)}
+          </Text>
+        ) : null}
+        <TextField
+          label={t('addHorse.name')}
+          value={form.name}
+          onChangeText={(text) => set('name', text)}
+          maxLength={NAME_MAX}
+          autoCapitalize="words"
+          autoCorrect={false}
+          error={nameProblem ? t(`addHorse.errors.${nameProblem}`) : undefined}
+        />
+        <Choices
+          label={t('addHorse.bredIn')}
+          choices={BRED_IN_CHOICES}
+          value={form.bredIn}
+          wordOf={(code) => t(`horses.countries.${code}`)}
+          onChange={(code) => set('bredIn', code)}
+        />
+        <TextField
+          label={`${t('addHorse.foaled')} ${t('addHorse.optional')}`}
+          value={form.foaled}
+          onChangeText={(text) => set('foaled', text.replace(/[^0-9]/g, ''))}
+          keyboardType="number-pad"
+          maxLength={4}
+          error={problems.includes('foaled') ? t('addHorse.errors.foaled') : undefined}
+        />
+        <Choices
+          label={t('addHorse.sex')}
+          choices={SEX_CHOICES}
+          value={form.sex}
+          wordOf={(sex) => t(`horses.sexes.${sex}`)}
+          onChange={(sex) => set('sex', sex)}
+        />
+        <Text className="text-caption text-muted">{t('addHorse.onThisPhone')}</Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
