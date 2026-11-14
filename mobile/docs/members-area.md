@@ -1,6 +1,6 @@
 # Members' area (after sign-in)
 
-**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**. (Updates was called Home; posts are now called updates, 2026-11-09.) All four are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
+**In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with four tabs: **Updates, Races, Horses, Account**, shown as icons only (screen readers still say each name). A trainer's bar has a fifth item in the middle, **+**, that opens New update (built 2026-11-14, [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)). (Updates was called Home; posts are now called updates, 2026-11-09.) All four tabs are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a practice account from [local-accounts.md](./local-accounts.md) while the local database runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
 ## Who sees what (roles)
 
@@ -16,14 +16,14 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 ## Updates (was Home)
 
-**A trainer (built 2026-11-09):** only their own updates (videos only), newest first, and **New update** (+) in the header. No Trainers row: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get New update; only trainers post.
+**A trainer (built 2026-11-09):** only their own updates (videos only), newest first. They post with the **+** in the middle of the bottom menu (it replaced the header's New update button on 2026-11-14); it opens New update over the tab they are on, or over Updates when they are on Races. No Trainers row: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get the +; only trainers post.
 
 **An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search, chips and filter (built 2026-11-12, [decision 0036](./decisions/0036-owner-filters.md)):** a search bar ("Search trainers or horses") with the filter button inside, then the chips **All**, **Unseen** and the three trainers chosen most recently. The filter button opens every trainer A to Z to tick, with "Only unseen updates" on top; nothing changes until **Apply**. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The rest of the design below still applies.
 
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
-1. **Header:** the stable's logo and name, **New update** (+, trainers only) and **Notifications** (the bell). See [posts-notifications-settings.md](./posts-notifications-settings.md).
+1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all". See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it (photo, name, role and date); tapping it opens their profile,
@@ -48,7 +48,8 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 ```mermaid
 flowchart LR
   signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Updates tab"]
-  home -->|"trainer"| own["Only their own updates, and New update"]
+  home -->|"trainer"| own["Only their own updates"]
+  bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
   home --> races["Races: upcoming race days"]
   home --> horses["Horses: your horses"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
@@ -64,7 +65,10 @@ flowchart LR
 | Part | File | Job |
 |---|---|---|
 | Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
-| The four tabs, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android) |
+| The four tabs, the trainer's +, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only |
+| The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
+| Who gets the + (with tests) | `postsUpdates` in `src/lib/session.ts` | Trainers only |
+| Android's Horses icon | `src/assets/icons/horse-tab*.png` | Google's icons have no horse |
 | One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, search and chips and Trainers row (owners), the feed |

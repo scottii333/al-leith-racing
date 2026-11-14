@@ -96,7 +96,7 @@ env:
       visible: 'Save Password\?'
     commands:
       - tapOn: 'Not Now'
-# A trainer's Updates: only his own updates, with New update; no Community and no Next race.
+# A trainer's Updates: only his own updates, with the menu's + (New update); no Community and no Next race.
 - extendedWaitUntil:
     visible: 'New update'
     timeout: 10000

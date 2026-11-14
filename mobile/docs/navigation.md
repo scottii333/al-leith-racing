@@ -1,6 +1,6 @@
 # Navigation: the bottom tab bar
 
-**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap a word and icon to switch. On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
+**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap an icon to switch. The bars show icons only; screen readers still say each tab's name (2026-11-14, [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)). On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
 
 ## The tabs
 
@@ -22,13 +22,14 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 ## How it behaves
 
 - **iPhone (iOS 26 or newer):** the system draws a floating Liquid Glass bar. It stays full size while scrolling. (The system's folding option shrinks the bar to a single icon, which we do not want. A gentle shrink that keeps every icon is only possible with a bar we draw ourselves, and then the glass would no longer be the real one. The owner chose the real glass on 2026-11-05.)
-- **Older iPhones and Android:** a normal bar. Android uses the Material style, with a word under every icon.
-- **Android colours (owner's request, 2026-11-06):** Android's default light-blue pill is replaced with the brand's colours. The bar is the page colour (cream, or dark navy in dark mode), the chosen tab is navy (cream in dark mode) on a soft tinted pill, and the other tabs are a soft grey. Set in `androidBarColors` in `src/app/(tabs)/_layout.tsx`; iPhone is not affected and keeps Liquid Glass. Checked on the Pixel 8 emulator in light and dark.
+- **Older iPhones and Android:** a normal bar. Android uses the Material style, icons only (`labelVisibilityMode="unlabeled"`), so each icon sits in the middle of the bar.
+- **Android colours (owner's request, 2026-11-06):** Android's default light-blue pill is replaced with the brand's colours. The bar is the page colour (cream, or dark navy in dark mode), the chosen tab is navy (cream in dark mode) on a soft tinted pill, and the other tabs are a soft grey. Set in `androidBarColors` in `src/hooks/use-android-tab-colors.ts`; iPhone is not affected and keeps Liquid Glass. Checked on the Pixel 8 emulator in light and dark.
 - **Search tab:** on iPhone with iOS 26 or newer the system draws it as its own round glass button beside the bar (`role="search"` in `src/app/(tabs)/_layout.tsx`). Tapping it turns the bar into a Home button, a search box and a close button, with the keyboard. People type, and the wins and trainers that match appear as photo cards, with All / Wins / Team chips; if none match, it says "No Search Results" ([search-screen.md](./search-screen.md)). On Android it is a normal fourth tab with a search bar in its header. The search bar is the system's (`Stack.SearchBar`); the tab has its own stack in `src/app/(tabs)/search/_layout.tsx`.
-- **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons.
+- **Icons:** each phone uses its own icon family, as the owner approved. iPhone uses Apple's SF Symbols and Android uses Google's Material icons. One exception: Google has no horse, so Android's Horses tab (members' area) uses our own horse head picture (`src/assets/icons/horse-tab*.png`), tinted by the bar like the others.
 - **Light and dark:** both are designed. The selected tab uses the brand colour.
-- **English and Arabic:** the words come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
-- **Members' area:** after sign-in, members and owners get their own bar with four tabs: Home, Races, Horses and Account. See [members-area.md](./members-area.md).
+- **English and Arabic:** the names screen readers say come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
+- **Members' area:** after sign-in, members and owners get their own bar with four tabs: Updates, Races, Horses and Account. A trainer's bar has five: Updates, Races, **+**, Horses, Account. The + opens New update and never stays chosen. See [members-area.md](./members-area.md).
+- **How the + works (and what the phone's bar allows):** the + is a real tab of the system bar, marked `disabled`, so the phone does not switch to it; the tap is reported to the app, which opens New update. The system bar cannot give one item its own colour or size, so the + is grey like the other unchosen icons, using the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), not the canvas's navy button. Details in [decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md).
 - **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
 
 ## Flow
@@ -43,7 +44,8 @@ flowchart LR
   bar --> achievements["Wins"]
   bar --> search["Search"]
   home -->|"Sign in pill"| signin["Sign in<br/>(full screen, slides up)"]
-  signin -->|"Sign in (development build only)"| members["Members' area: Home, Races, Horses, Account"]
+  signin -->|"Sign in (development build only)"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
+  members -->|"+ (trainers, built)"| newpost["New update"]
   signin -->|"Back"| home
 ```
 
@@ -51,7 +53,7 @@ flowchart LR
 
 | To... | Do this |
 |---|---|
-| Rename a tab | Edit its word in `src/messages/en.json` and `ar.json` (`tabs.…`) |
+| Rename a tab | Edit its name in `src/messages/en.json` and `ar.json` (`tabs.…`); screen readers say it, it is not shown |
 | Change an icon | Edit the `sf` (iPhone) and `md` (Android) names in `src/app/(tabs)/_layout.tsx` |
 | Add a tab | Add a screen file in `src/app/(tabs)/`, a trigger in `_layout.tsx`, its words in both language files, a Maestro step, and update this page. Android allows between 3 and 5 tabs. |
 | Give a tab detail screens | Make a folder for that tab with its own `_layout.tsx` holding a stack, so the bar stays visible |

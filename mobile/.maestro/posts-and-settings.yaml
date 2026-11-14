@@ -136,7 +136,7 @@ env:
     visible: 'New update'
     timeout: 5000
 
-# New update: an optional horse, a description, and Post says it needs our server.
+# New update (the + in the menu): an optional horse, a description, and Post says it needs our server.
 - tapOn: 'New update'
 - extendedWaitUntil:
     visible: 'Add photos or a video'

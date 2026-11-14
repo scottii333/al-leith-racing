@@ -25,7 +25,9 @@
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
 
-## New update (the + on Updates, trainers only)
+## New update (the + in the middle of the bottom menu, trainers only)
+
+Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decision 0038](./decisions/0038-icon-menus-and-trainer-plus.md)). It opens this page over the tab the trainer is on (over Updates from Races).
 
 - **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview plays a chosen video. Tap a small one to remove it.
 - **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
@@ -62,7 +64,7 @@ flowchart LR
   post -->|"Seen by (its trainer only)"| seen["Seen by sheet"]
   likes -->|"a person"| person["Their profile"]
   home["Home header"] -->|"bell"| notifications["Notifications"]
-  home -->|"+"| newpost["New post"]
+  menu["Bottom menu (trainers)"] -->|"+"| newpost["New post"]
   notifications --> races["Races"]
   notifications --> post
   notifications --> horse["Horse page"]

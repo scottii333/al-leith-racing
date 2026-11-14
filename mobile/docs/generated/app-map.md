@@ -42,7 +42,6 @@ flowchart LR
   n_members_home --> n_members_community
   n_members_home --> n_members_likes__key_
   n_members_home --> n_members_member__key_
-  n_members_home --> n_members_new_post
   n_members_home --> n_members_notifications
   n_members_home --> n_members_seen__key_
   n_members_horse__key_["/members/horse/[key]"]
@@ -73,6 +72,7 @@ flowchart LR
   n_members_settings --> n_members_contact
   n_members_settings --> n_members_edit_profile
   n_members_settings --> n_members_language
+  n_members_new_update["/members/new-update"]
   n_members_races["/members/races"]
   n_notifications["/notifications"]
   n_sign_in["/sign-in"]
@@ -95,7 +95,7 @@ flowchart LR
 | `/members/community` | `src/app/members/(home,horses,account)/community.tsx` | `/members/home`, `/members/member/[key]` |
 | `/members/contact` | `src/app/members/(home,horses,account)/contact.tsx` | — |
 | `/members/edit-profile` | `src/app/members/(home,horses,account)/edit-profile.tsx` | — |
-| `/members/home` | `src/app/members/(home,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/community`, `/members/likes/[key]`, `/members/member/[key]`, `/members/new-post`, `/members/notifications`, `/members/seen/[key]` |
+| `/members/home` | `src/app/members/(home,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/community`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/seen/[key]` |
 | `/members/horse/[key]` | `src/app/members/(home,horses,account)/horse/[key].tsx` | `/members/horses`, `/win/[key]` |
 | `/members/horses` | `src/app/members/(home,horses,account)/horses.tsx` | `/members/horse/[key]` |
 | `/members/language` | `src/app/members/(home,horses,account)/language.tsx` | — |
@@ -106,6 +106,7 @@ flowchart LR
 | `/members/post/[key]` | `src/app/members/(home,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
 | `/members/seen/[key]` | `src/app/members/(home,horses,account)/seen/[key].tsx` | — |
 | `/members/settings` | `src/app/members/(home,horses,account)/settings.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language` |
+| `/members/new-update` | `src/app/members/new-update.tsx` | — |
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
 | `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
