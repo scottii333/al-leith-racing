@@ -45,12 +45,11 @@ export default function MembersLayout() {
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         {/* Trainers only. "disabled" stops the phone selecting it, so a tap opens New update and the tab they were on stays chosen. */}
-        {/* "prominent" gives it its own glass surface on iOS 27 and later; before that it is a normal tab. */}
+        {/* Not "prominent": on iOS 27 that moves the + out of the middle, and the owner approved it in the middle. */}
         <NativeTabs.Trigger
           name="new-update"
           hidden={!postsUpdates(session)}
           disabled
-          prominent
           accessibilityLabel={t('members.newPost')}
           listeners={{ tabPress: () => router.push(newUpdateHref(segments)) }}
         >
