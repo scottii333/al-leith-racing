@@ -1,5 +1,5 @@
-# The owner's Horses (approved owner preview, screens 4 and 4b): search, the trainer filter, a
-# recent-trainer chip, and the sort menu.
+# The owner's Horses (design C, approved 2026-11-14): the title "Horses", search, and the Filter and
+# sort sheet (a sort and the trainers), then Clear all.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/owner-horses.yaml
@@ -102,43 +102,31 @@ env:
 - extendedWaitUntil:
     visible: 'Search horses or trainers'
     timeout: 5000
-- assertVisible: 'Sort: Name A–Z'
+- assertVisible: '\d+ horses · A–Z'
 
-# Sort: the small menu, one tap, it closes.
-- tapOn: 'Sort: Name A–Z'
+# The Filter and sort sheet: Name Z–A and Karl Burke, then Show.
+- tapOn: 'Filter and sort'
 - extendedWaitUntil:
-    visible: 'Sort horses'
+    visible: 'Clear all'
     timeout: 5000
 - tapOn: 'Name Z–A'
-- extendedWaitUntil:
-    visible: 'Sort: Name Z–A'
-    timeout: 5000
-- assertNotVisible: 'Sort horses'
-
-# Filter: only Karl Burke's horses; his name becomes a quick chip.
-- tapOn: 'Filter'
-- extendedWaitUntil:
-    visible: 'All trainers.*'
-    timeout: 5000
-- assertNotVisible: 'Only unseen updates.*'
-- tapOn: 'All trainers.*'
-- scrollUntilVisible:
-    element:
-      id: 'pick-trainer-burke'
-    direction: DOWN
-    timeout: 10000
 - tapOn:
     id: 'pick-trainer-burke'
-- tapOn: 'Apply'
+- tapOn: 'Show \d+ horses?'
 - extendedWaitUntil:
-    visible: 'Filter, 1 on'
+    visible: 'Filter and sort, 2 on'
     timeout: 5000
+- assertVisible: '.* · Karl Burke · Z–A'
 - assertVisible: 'Open Zaeer Al Leith'
 - assertNotVisible: 'Open Vercors'
-- assertVisible: 'Karl Burke'
 
-# All brings every horse back; search finds a horse by name.
-- tapOn: 'All'
+# Clear all brings every horse back, A to Z; search finds a horse by name.
+- tapOn: 'Filter and sort, 2 on'
+- tapOn: 'Clear all'
+- tapOn: 'Show \d+ horses'
+- extendedWaitUntil:
+    visible: '\d+ horses · A–Z'
+    timeout: 5000
 - tapOn: 'Search horses or trainers'
 - inputText: 'Vercors'
 - extendedWaitUntil:

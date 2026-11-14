@@ -4,8 +4,7 @@ import { View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 
 type ChoiceMarkProps = {
-  /** "mixed" shows a dash, for "All" when only some are ticked. */
-  state: 'on' | 'off' | 'mixed';
+  state: 'on' | 'off';
   /** A square box for "pick any", a round button for "pick one". */
   shape: 'box' | 'round';
 };
@@ -19,7 +18,7 @@ const DOT = 10;
  */
 export function ChoiceMark({ state, shape }: ChoiceMarkProps) {
   const theme = useTheme();
-  const on = state !== 'off';
+  const on = state === 'on';
   if (shape === 'round') {
     return (
       <View
@@ -41,11 +40,7 @@ export function ChoiceMark({ state, shape }: ChoiceMarkProps) {
     >
       {on ? (
         <SymbolView
-          name={
-            state === 'mixed'
-              ? { ios: 'minus', android: 'remove' }
-              : { ios: 'checkmark', android: 'check' }
-          }
+          name={{ ios: 'checkmark', android: 'check' }}
           size={13}
           weight="bold"
           tintColor={theme['on-primary']}

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPill } from '@/components/ui/glass-pill';
+import { AddPill } from '@/components/ui/add-pill';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -56,10 +56,10 @@ export function TrainerRacesScreen({ trainer }: { trainer: TeamKey }) {
               </Text>
               <Text className="text-caption text-muted">{t('trainerRaces.intro')}</Text>
             </View>
-            <GlassPill
-              label={t('trainerRaces.add')}
-              icon={{ ios: 'plus', android: 'add' }}
+            <AddPill
+              title={t('trainerRaces.addShort')}
               onPress={() => setAdding(true)}
+              testID="trainer-races-add-top"
             />
           </View>
         }

@@ -48,17 +48,17 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 **Updates:**
 - Trainer, Built: their own video updates, posted with the + in the menu.
-- Owner and admin, Built: every trainer's updates, with search and filter.
+- Owner and admin, Built: every trainer's updates, with a search bar, one Filter button beside it and one Filter sheet (Show: All or Unseen; trainers in team order) ([decision 0039](./decisions/0039-one-filter-sheet.md)).
 - Everyone signed in, Built: like, comment, and see who liked.
 - Trainer, Built: see who watched each update.
 
 **Races:**
-- Trainer, Built: adds their own horses' races.
-- Owner and admin, Built: choose one trainer and see that trainer's races, read only.
+- Trainer, Built: adds their own horses' races with "+ Add race".
+- Owner and admin, Built: one trainer at a time, chosen in the Filter sheet (Karl Burke to begin with), and that trainer's races, read only.
 
 **Horses:**
-- Trainer, Built: their own horses; they can add a horse.
-- Owner and admin, Built: every horse, with search, filter and sort.
+- Trainer, Built: "Your horses"; they can add a horse with "+ Add horse".
+- Owner and admin, Built: "Horses", every horse, with search and one Filter and sort sheet (sort and trainers).
 - Horse page, Built: overview and record.
 
 **Account:**
@@ -82,7 +82,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R5 | "Seen by" counts only owners and the admin, each person once, and is shown only to the trainer who posted. | Built | `src/lib/data/update-views.test.ts` |
 | R6 | A like is one tap on, a second tap off. A comment is trimmed, has a length limit, and cannot be empty. | Built | `src/features/post/post-reactions.test.ts` |
 | R7 | A trainer adds races only for their own horses. A race needs a name, racecourse and date; the date cannot be in the past. Time and distance are optional and checked. | Built | `src/lib/data/trainer-races.test.ts` |
-| R8 | Owners and the admin must choose one trainer to see races; the races are read only. | Built | Maestro `owner-races.yaml` |
+| R8 | Owners and the admin see races one trainer at a time; one trainer is always chosen (Karl Burke, first in team order, to begin with), and the races are read only. | Built | Maestro `owner-races.yaml` |
 | R9 | A trainer adds a horse with a name of letters only (accents allowed), within the limit, not already in the stable; the year foaled is checked. | Built | `src/lib/data/horse-input.test.ts` |
 | R10 | People never get notified about their own posts. Visitors are notified only about public wins, never members-only posts or horses. | Built | `src/features/notifications/notifications.test.ts` |
 | R11 | Sign-in needs a real-looking email and a password. A new password needs the current one, at least 8 characters, typed twice the same, and different from the current one. | Built | `src/features/sign-in/sign-in-check.test.ts`, `src/features/settings/password-check.test.ts` |

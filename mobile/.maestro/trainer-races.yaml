@@ -1,5 +1,5 @@
 # A trainer's Races (development build only, signed in as Karl Burke, local database running):
-# see only your own races, try Add with nothing filled in, pick a horse, add a race, see it in the list.
+# see only your own races, open "+ Add race", try Add with nothing filled in, pick a horse, add a race, see it in the list.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/trainer-races.yaml
@@ -81,6 +81,12 @@ env:
 - extendedWaitUntil:
     visible: 'Your races'
     timeout: 8000
+# "+ Add race" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
+- tapOn: 'Add race'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+- tapOn: 'Cancel'
 # Add with nothing filled in: each required box says what is missing.
 - tapOn:
     id: 'trainer-races-add'

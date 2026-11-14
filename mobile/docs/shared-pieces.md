@@ -50,19 +50,15 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 ## Search bar — `src/components/ui/search-bar.tsx`
 
-A rounded search bar. Give it `value` and `onChangeText` to type in it, or `onPress` to make the whole bar open a page. `filter` adds the filter button inside, with how many choices are on ([decision 0036](./decisions/0036-owner-filters.md)).
+A rounded search bar. Give it `value` and `onChangeText` to type in it, or `onPress` to make the whole bar open something. `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
 
-## Choice chips — `src/components/ui/choice-chips.tsx`
+## Add pill — `src/components/ui/add-pill.tsx`
 
-A row of round quick-choice chips that scrolls sideways; the chosen ones are dark. Give it the chips (`key`, `label`, `selected`), what a tap does, a name for screen readers and the page's side gap.
-
-## Choice menu — `src/components/ui/choice-menu.tsx`
-
-A small menu of our own just under a button (for example Sort on Horses): a title, a few choices with a tick on the chosen one, and a light dimming behind. One tap chooses and closes it; tapping outside closes it too. Give it where its top sits (measured from the button) and the page's side gap.
+A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)).
 
 ## Choice mark — `src/components/ui/choice-mark.tsx`
 
-The tick box (`box`) or round button (`round`) at the end of a choice row: ticked, empty, or a dash (`mixed`) for "All" when only some are ticked. Only a picture; the row tells screen readers whether it is ticked.
+The tick box (`box`) or round button (`round`) at the end of a choice row: ticked or empty. Only a picture; the row tells screen readers whether it is ticked.
 
 ## Page dots — `src/components/ui/page-dots.tsx`
 

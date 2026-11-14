@@ -6,7 +6,7 @@
 
 | Thing | Who sets it | Can a member change it? |
 |---|---|---|
-| A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with + ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, the Horses tab says so with a lock line: "(number of horses) · Added by Al Leith Racing". |
+| A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, the Horses tab says so with a lock line: "(number of horses) · Added by Al Leith Racing". |
 | Each horse's details (sire, dam, breed…) | The system admin (with our server) | No. A trainer gives country, year foaled and sex when adding a horse. |
 | Name | The system admin | No. Edit profile says so. |
 | Profile photo | The member | Yes, in Edit profile. |
@@ -18,15 +18,15 @@
 - Big photo cards, one per row on a phone, two on a tablet. Tapping one opens the horse: on iPhone the card grows into the page, on Android the page slides in ([decision 0025](./decisions/0025-in-app-motion.md)). Each card has the horse's name on a glass bar, with the trainer and the number of wins.
 - **No photo yet:** the card shows the Al Leith logo on a cream circle. (The logo has black parts, so it always sits on cream, also in dark mode.)
 - The photo is the one the trainer chose when adding the horse, otherwise the horse's newest win photo, from the wins list.
-- **A trainer** sees "4 horses · Add more with +", a **+** at the top and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. The horse then shows in Horses, on its own page (with its age worked out from the year foaled) and in Add a race. Until our server is ready, added horses are kept on this phone while the app is open. Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
+- **A trainer** sees the title **"Your horses"**, "4 horses · Add more with Add horse", an outlined **"+ Add horse"** at the top (it was a small + until 2026-11-14) and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. The horse then shows in Horses, on its own page (with its age worked out from the year foaled) and in Add a race. Until our server is ready, added horses are kept on this phone while the app is open. Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
 
-### An owner's Horses: search, filter and sort (built 2026-11-12)
+### An owner's Horses: search, filter and sort (built 2026-11-12, redesigned 2026-11-14)
 
-Owners and the admin see every horse, read only. Above the cards (approved owner preview, screens 4 and 4b, [decision 0036](./decisions/0036-owner-filters.md)):
+Owners and the admin see the title **"Horses"** and every horse, read only. Above the cards (design C, `Owner-iPhone-11-Horses` and `12-HorsesFilter` on the UI canvas, [decision 0039](./decisions/0039-one-filter-sheet.md)):
 
-- **"Search horses or trainers"** finds a horse by its name or its trainers' names as you type. The filter button inside opens the trainer list to tick (the same page as Updates, without "Only unseen").
-- **Chips:** **All** and the three trainers chosen most recently. Tap one to add or remove it.
-- **Sort** (at the end of the chips, "A–Z"): a small menu with **Name A–Z**, **Name Z–A**, **By trainer** and **Recently added**. One tap chooses and closes it.
+- **"Search horses or trainers"** finds a horse by its name or its trainers' names as you type.
+- **The round Filter button beside it** opens the **Filter and sort** sheet: **Sort** (Name A–Z, Name Z–A, By trainer, Recently added) and **Trainer** (tick several, in team order, Karl Burke first). **Clear all** goes back to A–Z and every trainer; **"Show 4 horses"** applies and closes. The button shows a small number: each trainer ticked, plus 1 for a sort other than A–Z.
+- **One line under the bar** says what is shown: "53 horses · A–Z", or "4 horses · Karl Burke · Z–A".
 - "No horse matches your choice." when nothing matches.
 - **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now takes equal widths only on a tablet, where there are two columns.
 
@@ -77,6 +77,8 @@ flowchart LR
   community -->|"a person"| profile
   home -->|"who posted"| profile
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
+  horses -->|"Filter (owners)"| sheet["Filter and sort sheet (built)"] -->|"Show N horses"| horses
+  horses -->|"+ Add horse (trainers)"| add["Add a horse (built)"] --> horses
   profile -->|"Horses tab, a horse"| horse
   account["Account (trainer: your profile)"] -->|"Horses tab, a horse"| horse
   account -->|"Edit profile"| edit["Edit profile (photo only)"]
@@ -110,7 +112,7 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
 | The signed-in person's round photo (or initials) | `src/features/profile/signed-in-avatar.tsx` | Used by Edit profile and the profile card in Settings |
-| Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `owner-horses-controls.tsx` | |
+| Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `horses-filter.tsx` (the bar and the Filter and sort sheet) | |
 | Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
 
@@ -122,6 +124,8 @@ Home, Horses and Account each keep their own history, so a horse or a profile op
 - **Checked (2026-11-10), a trainer adding horses:** `npm run check`. iPhone 18 Pro simulator as Karl Burke: "4 horses · Add more with +", Add with no name, a name already in the stable, a new horse with Great Britain and Colt, its page (Trainer Karl Burke, Colt, Great Britain, logo without a photo), and the horse offered in Add a race. Maestro `.maestro/trainer-horses.yaml` (new) and `trainer-races.yaml` pass. **Not checked yet:** choosing a photo (the simulator has no library photos set up for tests), Arabic, dark mode, Android, tablets.
 
 - **Checked (2026-11-12), an owner's Horses:** `npm run check`. iPhone 18 Pro simulator, English, light, as the owner Khadija: the cards no longer pile up on the first open, sort Name Z–A from the menu, the filter with Karl Burke only ("Filter, 1 on", his horses, his chip), All, search for Vercors. Maestro `.maestro/owner-horses.yaml` (new), `trainer-horses.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
+
+- **Built (2026-11-14), design C:** the Filter and sort sheet replaces the chips and the sort menu, the owner's title is "Horses", and a trainer's "+ Add horse" replaces the small +. `npm run check` passes; `owner-horses.yaml` and `trainer-horses.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 

@@ -7,14 +7,13 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
-import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
-import { OwnerFeedControls } from './owner-feed-controls';
 import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
+import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
 import { useOwnerFeed } from './use-owner-feed';
 
 // Only the first posts rise in; later ones are already on screen when scrolled to.
@@ -84,23 +83,14 @@ export function MembersHome() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
-      {trainer ? null : (
-        <TrainerPicker
-          visible={feed.picking}
-          mode="many"
-          chosen={feed.filter.trainers}
-          onlyUnseen={feed.filter.hidden !== undefined}
-          onClose={() => feed.setPicking(false)}
-          onApply={feed.apply}
-        />
-      )}
+      {trainer ? null : <UpdatesFilterSheet feed={feed} />}
     </>
   );
 }
 
 type UpdatesHeaderProps = { feed: ReturnType<typeof useOwnerFeed>; width: number; edge: number };
 
-/** The header, then for owners the search, chips and the Trainers row (hidden while filtering). */
+/** The header, then for owners the search and filter, and the Trainers row (hidden while filtering). */
 function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
   return (
     <View className="gap-lg self-center pb-lg" style={{ width }}>
@@ -112,15 +102,7 @@ function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
       {feed.trainer ? null : (
         <>
           <Animated.View entering={rise(1)}>
-            <OwnerFeedControls
-              query={feed.query}
-              onQuery={feed.setQuery}
-              filter={feed.filter}
-              onFilter={feed.setFilter}
-              onUnseen={feed.turnOnUnseen}
-              onOpenFilter={() => feed.setPicking(true)}
-              edge={edge}
-            />
+            <UpdatesFilterBar feed={feed} edge={edge} />
           </Animated.View>
           {feed.filtering ? null : (
             <Animated.View entering={rise(2)}>

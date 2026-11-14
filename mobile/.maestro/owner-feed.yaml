@@ -1,6 +1,6 @@
-# The owner's Updates (approved owner preview, screens 1 and 2): the search bar with the filter
-# button, the All and Unseen chips, the full-screen trainer filter, a recent-trainer chip, Unseen
-# hiding a watched video, and search by horse.
+# The owner's Updates (design C, approved 2026-11-14): the search bar with the round Filter button
+# beside it, the Filter sheet (Show: All or Unseen, and the trainers), Unseen hiding a watched
+# video, Clear all, and search by horse.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/owner-feed.yaml
@@ -99,36 +99,30 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# The search bar and quick chips sit above the Trainers row.
+# The search bar, the round Filter button beside it and the count line sit above the Trainers row.
 - assertVisible: 'Search trainers or horses'
-- assertVisible: 'Unseen'
+- assertVisible: '\d+ updates'
 - assertVisible: 'Trainers'
 
-# The filter: clear every trainer, tick Karl Burke, Apply.
+# The Filter sheet: tick Karl Burke (first, in team order), then Show.
 - tapOn: 'Filter'
 - extendedWaitUntil:
-    visible: 'All trainers.*'
+    visible: 'Clear all'
     timeout: 5000
-- assertVisible: 'Only unseen updates.*'
-- tapOn: 'All trainers.*'
-# Karl Burke is under K, further down the list.
-- scrollUntilVisible:
-    element:
-      id: 'pick-trainer-burke'
-    direction: DOWN
-    timeout: 10000
+- assertVisible: 'Unseen.*'
 - tapOn:
     id: 'pick-trainer-burke'
-- tapOn: 'Apply'
+- tapOn: 'Show \d+ updates?'
 - extendedWaitUntil:
     visible: 'Filter, 1 on'
     timeout: 5000
+- assertVisible: '.* · Karl Burke'
 # Only Karl Burke's updates; the Trainers row hides while a filter is on.
 - assertVisible: "Open Karl Burke's profile"
 - assertNotVisible: "Open Antonio Cintra's profile"
 - assertNotVisible: 'See all 14'
 
-# Unseen: watch the first update, then Unseen hides it.
+# Unseen: watch the first update, then choose Unseen in the sheet; it hides.
 - tapOn:
     text: 'Play video'
     index: 0
@@ -137,21 +131,26 @@ env:
     timeout: 15000
 - tapOn:
     point: '50%,60%'
-- tapOn: 'Unseen'
+- tapOn: 'Filter, 1 on'
+- tapOn: 'Unseen.*'
+- tapOn: 'Show \d+ updates?'
 - extendedWaitUntil:
     notVisible: 'Ezz Al Leith.*'
     timeout: 5000
+- assertVisible: 'Filter, 2 on'
 - scrollUntilVisible:
     element: 'Shoumokh Al Leith.*'
     direction: DOWN
     timeout: 10000
 
-# All clears every choice; the Trainers row comes back.
+# Clear all brings every update back, and the Trainers row with it.
 - scrollUntilVisible:
-    element: 'All'
+    element: 'Filter, 2 on'
     direction: UP
     timeout: 10000
-- tapOn: 'All'
+- tapOn: 'Filter, 2 on'
+- tapOn: 'Clear all'
+- tapOn: 'Show \d+ updates'
 - extendedWaitUntil:
     visible: 'See all 14'
     timeout: 5000

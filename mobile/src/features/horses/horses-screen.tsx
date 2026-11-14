@@ -3,13 +3,12 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPill } from '@/components/ui/glass-pill';
+import { AddPill } from '@/components/ui/add-pill';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
-import { TrainerPicker } from '@/features/trainer-filter/trainer-picker';
 import { useTranslation } from '@/i18n';
 import { stableHorsesOf, useStableHorses } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
@@ -17,14 +16,14 @@ import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { AddHorseSheet } from './add-horse-sheet';
 import { HorseCard } from './horse-card';
-import { OwnerHorsesControls } from './owner-horses-controls';
+import { HorsesFilterBar, HorsesFilterSheet } from './horses-filter';
 import { useOwnerHorses } from './use-owner-horses';
 
 const PHONE_CARD = 0.52;
 
 /**
- * Members' Horses tab, as big photo cards. A trainer sees their own horses and adds more with +
- * (decision 0033); an owner or the admin sees every horse, read only, and the lock line says so.
+ * Members' Horses tab, as big photo cards. A trainer sees "Your horses" and adds more with "+ Add
+ * horse" (decision 0033); an owner or the admin sees "Horses": every horse, read only, with the filter.
  */
 export function HorsesScreen() {
   const insets = useSafeAreaInsets();
@@ -64,7 +63,6 @@ export function HorsesScreen() {
             count={horses.length}
             onAdd={trainer ? () => setAdding(true) : undefined}
             owner={trainer ? undefined : owner}
-            edge={edges.paddingRight}
           />
         }
         ListEmptyComponent={<EmptyHorses filtered={horses.length > 0} />}
@@ -98,33 +96,24 @@ type HorsesSheetsProps = {
   owner: ReturnType<typeof useOwnerHorses>;
 };
 
-/** Add a horse for a trainer; the trainer filter page for owners and the admin. */
+/** Add a horse for a trainer; the Filter and sort sheet for owners and the admin. */
 function HorsesSheets({ trainer, adding, onCloseAdd, owner }: HorsesSheetsProps) {
   if (trainer) return <AddHorseSheet visible={adding} trainer={trainer} onClose={onCloseAdd} />;
-  return (
-    <TrainerPicker
-      visible={owner.picking}
-      mode="many"
-      chosen={owner.trainers}
-      onClose={() => owner.setPicking(false)}
-      onApply={owner.apply}
-    />
-  );
+  return <HorsesFilterSheet horses={owner} />;
 }
 
 type HorsesTopProps = {
   count: number;
   onAdd?: () => void;
-  /** Owners and the admin get the search, chips, filter and sort. */
+  /** Owners and the admin get the search, and the Filter and sort button. */
   owner?: ReturnType<typeof useOwnerHorses>;
-  edge: number;
 };
 
-function HorsesTop({ count, onAdd, owner, edge }: HorsesTopProps) {
+function HorsesTop({ count, onAdd, owner }: HorsesTopProps) {
   return (
     <View className="gap-sm pb-sm">
       <HorsesHeader count={count} onAdd={onAdd} />
-      {owner ? <OwnerHorsesControls horses={owner} edge={edge} /> : null}
+      {owner ? <HorsesFilterBar horses={owner} /> : null}
     </View>
   );
 }
@@ -147,8 +136,8 @@ function AddHorseButton({ onPress }: { onPress: () => void }) {
 type HorsesHeaderProps = { count: number; onAdd?: () => void };
 
 /**
- * "Your horses" and how many. A trainer gets + to add one; others get the lock line: who added
- * them and that only the stable can change them.
+ * The title and how many. A trainer gets "Your horses" and "+ Add horse"; others get "Horses" and
+ * the lock line: who added them and that only the stable can change them.
  */
 function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
   const { t, language } = useTranslation();
@@ -163,18 +152,14 @@ function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
           </Text>
           <Text className="text-caption text-muted">{t('addHorse.intro', { count: counted })}</Text>
         </View>
-        <GlassPill
-          label={t('addHorse.title')}
-          icon={{ ios: 'plus', android: 'add' }}
-          onPress={onAdd}
-        />
+        <AddPill title={t('addHorse.short')} onPress={onAdd} testID="horses-add-top" />
       </View>
     );
   }
   return (
     <View className="gap-xs">
       <Text accessibilityRole="header" className="font-display text-hero text-foreground">
-        {t('horses.title')}
+        {t('ownerHorses.title')}
       </Text>
       <View className="flex-row items-center gap-xs">
         <SymbolView

@@ -9,7 +9,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 | Role | Sees | Status |
 |---|---|---|
 | **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
-| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, chips, filter, Unseen), Races and Horses (search, filter, sort) built |
+| **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, Filter sheet with Unseen), Races and Horses (search, Filter sheet, sort) built |
 | **System admin** | The same as an owner for now | As the owner |
 
 **Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** likes, comments, notifications and new updates for whoever is signed in (they still act as Karl Burke).
@@ -18,7 +18,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 **A trainer (built 2026-11-09):** only their own updates (videos only), newest first. They post with the **+** in the middle of the bottom menu (it replaced the header's New update button on 2026-11-14); it opens New update over the tab they are on, or over Updates when they are on Races. No Trainers row: a trainer sees only their own things. A trainer with no updates yet sees "You have not posted an update yet. Tap + to post your first video." over the latest win's photo. Owners and the admin do not get the +; only trainers post.
 
-**An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search, chips and filter (built 2026-11-12, [decision 0036](./decisions/0036-owner-filters.md)):** a search bar ("Search trainers or horses") with the filter button inside, then the chips **All**, **Unseen** and the three trainers chosen most recently. The filter button opens every trainer A to Z to tick, with "Only unseen updates" on top; nothing changes until **Apply**. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The rest of the design below still applies.
+**An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search and the Filter sheet (built 2026-11-12, redesigned 2026-11-14 as design C, [decision 0039](./decisions/0039-one-filter-sheet.md)):** a search bar ("Search trainers or horses") with one round **Filter** button beside it (a small number shows how many choices are on), and one line under it saying what is shown ("26 updates", "2 updates · Unseen · Karl Burke"). Filter opens one sheet: **Show** (All, or Unseen: "Hide videos you have watched") and **Trainer** (tick several, in team order, Karl Burke first). **Clear all** turns everything off; **"Show 2 updates"** applies and closes; nothing changes before that. Swiping the sheet down (or Back on Android) closes it unchanged. Unseen hides the updates already watched when it was turned on, so a video never disappears while it plays. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The same sheet serves Races (one trainer) and Horses (sort and trainers). The rest of the design below still applies.
 
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
@@ -50,12 +50,12 @@ flowchart LR
   signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Updates tab"]
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
-  home --> races["Races: upcoming race days"]
-  home --> horses["Horses: your horses"]
+  home --> races["Races: one trainer's races (owners) or your races (trainers)"]
+  home --> horses["Horses: every horse (owners) or your horses (trainers)"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
   home -->|"Trainers card"| profile["Someone's profile"]
-  home -->|"filter button (owners)"| picker["Trainer list: tick, Only unseen, Apply"]
-  picker -->|"Apply"| home
+  home -->|"Filter (owners)"| sheet["Filter sheet: Show (All, Unseen), Trainer (built)"]
+  sheet -->|"Show N updates"| home
   account -->|"Settings, Sign out"| public["Public Home"]
   released["A released app, or a link to /members/... while signed out"] -->|"sent back"| public
 ```
@@ -71,10 +71,10 @@ flowchart LR
 | Android's Horses icon | `src/assets/icons/horse-tab*.png` | Google's icons have no horse |
 | One history for each of Home, Horses and Account | `src/app/members/(home,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `horses.tsx`, `account.tsx` in `(home,horses,account)/` | Show the screens. Nothing else. |
-| Home | `src/features/members/members-home.tsx` | Header, search and chips and Trainers row (owners), the feed |
-| Owner feed: choices, search, Unseen (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `owner-feed-controls.tsx` | |
-| Trainer list (shared with Races and Horses) | `src/features/trainer-filter/` | |
-| Recent trainers, A to Z (with tests) | `src/lib/trainer-choice.ts` | |
+| Home | `src/features/members/members-home.tsx` | Header, search and Filter (owners), Trainers row (owners), the feed |
+| Owner feed: choices, search, Unseen (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
+| The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
+| Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
 | Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Grey unchosen and navy chosen icons on both phones; Android's bar and pill in brand colours |
@@ -84,6 +84,7 @@ flowchart LR
 
 - **Checked (2026-11-07):** `npm run check` (100 tests, 7 new). iPhone 18 Pro simulator, English, light: Sign in with empty boxes opens Home, posts show Like and Comment only, the four tabs work, Sign out returns to the public app. Maestro `.maestro/members-home.yaml` passes.
 - **Checked (2026-11-12), owner search and filter:** `npm run check` (234 tests, 11 new). iPhone 18 Pro simulator, English, light, as the owner Khadija: the search bar and chips, the filter page (All trainers, Karl Burke ticked, Apply, "Filter, 1 on", only his updates, Trainers row hidden), a Karl Burke chip, Unseen hiding the update just watched, All bringing everything back, search for Rakaan. Maestro `.maestro/owner-feed.yaml` (new), `members-home.yaml`, `seen-by.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets, larger text.
+- **Built (2026-11-14), design C:** one Filter button beside the search bar and one sheet replace the chips and the full-screen trainer list; the line under the bar says what is shown. `npm run check` passes; `owner-feed.yaml` is updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets, larger text.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.
 
 ## Planned (needs our server)
