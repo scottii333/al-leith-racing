@@ -8,12 +8,14 @@
 - **Icons only** on iPhone and Android: each tab's word is hidden (`NativeTabs.Trigger.Label hidden`) and given to screen readers instead (`accessibilityLabel`). Android uses `labelVisibilityMode="unlabeled"`, so the icon sits in the middle of the bar instead of above an empty line.
 - **The trainer's +** is a real tab of the phone's own bar (`src/app/members/new-update.tsx`), marked `disabled`. "Disabled" here means the phone does not switch to it: a tap is reported to the app, which opens New update over the tab the trainer was on (`src/features/new-post/new-update-href.ts`). From Races it opens over Updates, because Races has no page stack of its own. The tab is `hidden` for owners and the admin (`postsUpdates` in `src/lib/session.ts`).
 - **The New update button in the Updates header is removed**: the + replaces it.
+- **Icon colours on both phones:** unchosen icons are grey (new token `tab-idle`), the chosen one navy (`primary`), set with `iconColor` in `src/hooks/use-tab-bar-colors.ts`. Before this, iPhone drew unchosen icons near-black.
+- **The + is `prominent`** (an Expo Router option for iOS 27 and later, not an unstable one). On iOS 27 the system draws it on its own Liquid Glass surface, apart from the other items, and keeps it visible if the bar ever shrinks; Apple decides where and how big. On iOS 26 and Android it is a normal item in the middle of the row. Only one tab can be prominent, and a hidden tab never is, so owners are not affected.
 - **Android Horses icon:** Google's Material icons have no horse, so Android uses our own horse head (`src/assets/icons/horse-tab*.png`, drawn from the approved canvas icon). It is white on clear, so the bar tints it grey or navy like the other icons. iPhone keeps Apple's `figure.equestrian.sports`.
 
 ## What the phone's own bar does not allow (so the + is not the canvas's navy button)
 - **No different-looking item.** The system bar draws every item the same size and in the same colours: grey when not chosen, navy when chosen. A tab cannot have its own colour or a bigger icon. Since the + is never "chosen", it is grey. To make it stand out we use the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), a filled circle and a filled rounded square.
 - **A tab press can open a page:** yes, through the `disabled` tab and its `tabPress` message, as above.
-- **iPhone with iOS 27:** a tab can be "prominent" (its own glass surface). We did not use it yet: it has no effect before iOS 27, so the two would look different. Worth trying when iOS 27 is the base.
+- **iPhone with iOS 27:** the + is "prominent" (its own glass surface), which is the closest the system bar gets to the canvas's separate button. Its colour still follows the bar's colours.
 - **Later:** the Expo documentation (November 2026) describes Android icons that keep their own colours (`renderingMode="original"`). The Expo Router version we have does not pass it to Android yet. When it does, Android's + could become a navy square without a bar of our own.
 
 ## Pros (what we gain)

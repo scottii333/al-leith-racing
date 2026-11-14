@@ -34,6 +34,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `surface` | white | dark navy card | Cards and tiles that sit on the page |
 | `tint` | warm sand | deep navy | Small pills (country tags) and photo placeholders |
 | `hairline` | light sand | navy line | Thin 1-point lines between boxes |
+| `tab-idle` | grey | light grey | Bottom-menu icons that are not chosen, on iPhone and Android (owner approved 2026-11-14; the chosen icon is `primary`). Grey, not navy, so the chosen tab stands out |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
 | `venue-meydan`, `venue-abudhabi`, `venue-alain`, `venue-jebelali`, `venue-sharjah` | navy, deep red, light blue, olive, light red | the same | Each racecourse's colour on the Races tab, copied from the website's calendar so both match |
 

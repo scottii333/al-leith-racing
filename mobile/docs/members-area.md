@@ -77,7 +77,7 @@ flowchart LR
 | Recent trainers, A to Z (with tests) | `src/lib/trainer-choice.ts` | |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
-| Android bar colours, shared with the public tabs | `src/hooks/use-android-tab-colors.ts` | Brand colours instead of Android's default |
+| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Grey unchosen and navy chosen icons on both phones; Android's bar and pill in brand colours |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
 
 ## What was checked, and what was not

@@ -3,8 +3,8 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 
 import { newUpdateHref } from '@/features/new-post/new-update-href';
-import { useAndroidTabColors } from '@/hooks/use-android-tab-colors';
-import { useScheme, useTheme } from '@/hooks/use-theme';
+import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
+import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { postsUpdates, useSession } from '@/lib/session';
 
@@ -14,9 +14,8 @@ import { postsUpdates, useSession } from '@/lib/session';
  */
 export default function MembersLayout() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const scheme = useScheme();
-  const androidColors = useAndroidTabColors();
+  const tabBarColors = useTabBarColors();
   const session = useSession();
   const router = useRouter();
   const segments = useSegments();
@@ -27,12 +26,7 @@ export default function MembersLayout() {
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <NativeTabs
-        tintColor={theme.primary}
-        minimizeBehavior="never"
-        labelVisibilityMode="unlabeled"
-        {...androidColors}
-      >
+      <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
         {/* Every tab draws its own header and handles the notch itself. */}
         <NativeTabs.Trigger
           name="(home)"
@@ -51,10 +45,12 @@ export default function MembersLayout() {
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         {/* Trainers only. "disabled" stops the phone selecting it, so a tap opens New update and the tab they were on stays chosen. */}
+        {/* "prominent" gives it its own glass surface on iOS 27 and later; before that it is a normal tab. */}
         <NativeTabs.Trigger
           name="new-update"
           hidden={!postsUpdates(session)}
           disabled
+          prominent
           accessibilityLabel={t('members.newPost')}
           listeners={{ tabPress: () => router.push(newUpdateHref(segments)) }}
         >
