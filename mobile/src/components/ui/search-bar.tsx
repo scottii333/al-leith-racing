@@ -1,7 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
-import { size, spacing } from '@/constants/theme';
+import { inputText, size, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type FilterButton = { label: string; count: number; onPress: () => void };
@@ -44,7 +44,8 @@ export function SearchBar({ placeholder, value, onChangeText, onPress, filter }:
               onChangeText={onChangeText}
               autoCorrect={false}
               returnKeyType="search"
-              className="flex-1 py-sm text-body text-foreground"
+              className="flex-1 py-sm text-foreground"
+              style={inputText}
             />
           </>
         ) : (

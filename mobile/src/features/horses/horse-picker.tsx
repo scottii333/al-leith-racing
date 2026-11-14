@@ -3,7 +3,7 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
-import { size, spacing } from '@/constants/theme';
+import { inputText, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -64,7 +64,8 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
         value={query}
         onChangeText={setQuery}
         autoCorrect={false}
-        className="min-h-control rounded-full border border-border bg-surface px-lg text-body text-foreground"
+        className="min-h-control rounded-full border border-border bg-surface px-lg py-sm text-foreground"
+        style={inputText}
       />
       <FlatList
         data={shown}

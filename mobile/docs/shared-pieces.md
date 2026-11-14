@@ -57,6 +57,15 @@ A label, a box to type in, and a message line under it.
 
 The box has fully rounded ends. Its edge is deep navy (warm beige in dark mode), with a slightly thicker outline while the user is typing in it, and red on error.
 
+### Typed words are never cut off (every typing box)
+
+Fixed 2026-11-14 after words were cut at the top and bottom on an iPhone. The same rules apply to every box you can type in: this one, the search bar, the Community and horse-picker searches, the comment box and New update's description.
+
+- **Grows, never fixed:** the box is at least 48 points tall (`min-h-control`) and grows with larger text (Dynamic Type, Android font size) instead of cutting it. Space above and below the words comes from the spacing tokens (`py-sm`).
+- **One-line boxes** use `inputText` from `src/constants/theme.ts`: only the body text size, with no fixed line height. A fixed line height inside a one-line iPhone typing box pushes the words down and cuts their tops or bottoms, worst with Arabic letters and larger text. The words sit in the middle of the box.
+- **Several-line boxes** (comment, description) keep the body line height, which works there, and use `multilineInputText` so the words start at the top.
+- **Android:** both styles switch off the extra space Android adds above and below letters (`includeFontPadding: false`), so the words sit in the middle like on iPhone.
+
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 
 A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. `onPlay` runs each time playing starts (used to record who watched, [decision 0034](./decisions/0034-seen-by.md)). Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack, arrowForward } from '@/components/ui/arrow-icons';
 import { GlassPill } from '@/components/ui/glass-pill';
-import { size, spacing } from '@/constants/theme';
+import { inputText, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -90,7 +90,8 @@ function CommunityHeader({ query, onQuery }: HeaderProps) {
           onChangeText={onQuery}
           autoCorrect={false}
           returnKeyType="search"
-          className="flex-1 py-sm text-body text-foreground"
+          className="flex-1 py-sm text-foreground"
+          style={inputText}
         />
       </View>
     </View>

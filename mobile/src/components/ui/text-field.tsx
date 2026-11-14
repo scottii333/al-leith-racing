@@ -8,6 +8,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 
+import { inputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Words for the show/hide control. They come from src/messages via the caller. */
@@ -62,7 +63,8 @@ export function TextField({
           accessibilityHint={error}
           placeholderTextColor={theme.muted}
           secureTextEntry={passwordToggle ? hidden : false}
-          className="flex-1 py-sm text-body text-foreground"
+          className="flex-1 py-sm text-foreground"
+          style={inputText}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);
