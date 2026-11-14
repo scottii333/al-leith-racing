@@ -92,6 +92,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R15 | Copy is fact only: no opinions, no invented numbers, full names (never initials). The brand name is never translated. | Built | `src/lib/data/wins.test.ts`, `team.test.ts`, `stable-stats.test.ts` (data checks); review |
 | R16 | Every word on screen exists in English and Arabic. | Built | `src/i18n/index.test.ts` |
 | R17 | Things that change while people watch (results, live status, notifications) use realtime, not polling. | Planned | [decision 0008](./decisions/0008-realtime.md); tests with the server |
+| R18 | Opening the app with a good pass in secure storage (also after a language reload) goes straight to the members' area, back on Language after a language reload; an expired or invalid pass goes to Welcome. A language change that keeps the reading direction never reloads the app. | Built | `src/features/launch/start-up.test.ts`, `src/hooks/use-language-direction.test.ts`, `src/lib/language-choice.test.ts` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)) |
 
 **When the server exists:** every rule above that protects data (R1–R10, R13, R14) must also be enforced by the API, not only by the app. The app is never trusted ([security.md](./security.md)).
 

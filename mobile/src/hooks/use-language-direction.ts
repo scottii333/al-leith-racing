@@ -4,7 +4,12 @@ import { useEffect } from 'react';
 import { I18nManager } from 'react-native';
 
 import { resolveLanguage } from '@/i18n';
-import { getLanguageChoice, type LanguageChoice, saveLanguageChoice } from '@/lib/language-choice';
+import {
+  getLanguageChoice,
+  type LanguageChoice,
+  markLanguageReload,
+  saveLanguageChoice,
+} from '@/lib/language-choice';
 
 /** True when the layout must run right to left (Arabic). */
 export function wantsRightToLeft(choice: LanguageChoice, phoneLanguage: string | null | undefined) {
@@ -12,16 +17,30 @@ export function wantsRightToLeft(choice: LanguageChoice, phoneLanguage: string |
 }
 
 /**
- * Saves the member's language and restarts the app once, because the phone only flips the layout
- * (right to left for Arabic) when the app starts.
+ * True when the new choice turns the layout around (English and Arabic read in opposite directions).
+ * The phone can only turn the layout when the app starts, so only then does the app reload.
+ */
+export function needsReload(
+  rightToLeftNow: boolean,
+  choice: LanguageChoice,
+  phoneLanguage: string | null | undefined,
+) {
+  return wantsRightToLeft(choice, phoneLanguage) !== rightToLeftNow;
+}
+
+/**
+ * Saves the member's language. The words change at once; when the reading direction changes too,
+ * the app reloads once and reopens on the Language screen, still signed in.
  */
 export async function switchLanguage(
   choice: LanguageChoice,
   phoneLanguage: string | null | undefined,
 ) {
   saveLanguageChoice(choice);
+  if (!needsReload(I18nManager.isRTL, choice, phoneLanguage)) return;
   I18nManager.allowRTL(true);
   I18nManager.forceRTL(wantsRightToLeft(choice, phoneLanguage));
+  markLanguageReload();
   await reloadAppAsync('The member changed the language');
 }
 

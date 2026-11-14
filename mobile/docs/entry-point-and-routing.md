@@ -8,7 +8,7 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 
 | File | Address | What it is today |
 |---|---|---|
-| `src/app/index.tsx` | `/` | The welcome screen: full-screen photos and one "Explore" button. See [welcome-screen.md](./welcome-screen.md). |
+| `src/app/index.tsx` | `/` | The welcome screen: full-screen photos and one "Explore" button. See [welcome-screen.md](./welcome-screen.md). A person still signed in goes straight to the members' area instead ([decision 0044](./decisions/0044-language-switch-keeps-session.md)). |
 | `src/app/(tabs)/home.tsx` | `/home` | Home tab: a top bar with Back and Sign in, then a temporary "Coming soon" |
 | `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | Two tabs: temporary "Coming soon" pages. See [navigation.md](./navigation.md). |
 | `src/app/(tabs)/search/index.tsx` | `/search` | The Search tab: the system's search bar and the matching wins. See [navigation.md](./navigation.md). |

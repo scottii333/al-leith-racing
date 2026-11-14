@@ -3,20 +3,20 @@ import '../../global.css';
 import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from '@expo-google-fonts/fraunces';
 import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { themeVariables } from '@/constants/theme';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
+import { startUp } from '@/features/launch/start-up';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { restoreSignIn } from '@/lib/auth';
 
-// Keep the launch picture up until the title font is ready, so titles never flash in another font.
+// Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
@@ -29,18 +29,19 @@ export default function RootLayout() {
   useOrientationLock();
   useLanguageDirection();
   const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
-  const ready = fontsLoaded || fontError !== null;
+  const [started, setStarted] = useState(false);
+  // If the font fails to load, the app still opens with the phone's own font.
+  const ready = (fontsLoaded || fontError !== null) && started;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  // Signs the person back in from the pass kept on the phone, if it is still good.
+  // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {
-    void restoreSignIn();
+    void startUp().then(() => setStarted(true));
   }, []);
 
-  // If the font fails to load, the app still opens with the phone's own font.
   if (!ready) return null;
 
   return (

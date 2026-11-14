@@ -1,6 +1,6 @@
 import { useLocales } from 'expo-localization';
 
-import { getLanguageChoice, type LanguageChoice } from '@/lib/language-choice';
+import { type LanguageChoice, useLanguageChoice } from '@/lib/language-choice';
 import arMessages from '@/messages/ar.json';
 import enMessages from '@/messages/en.json';
 
@@ -62,7 +62,7 @@ export function resolveLanguage(
  * all others. It updates if the person changes the language in settings.
  */
 export function useTranslation() {
-  const language = resolveLanguage(getLanguageChoice(), useLocales()[0]?.languageCode);
+  const language = resolveLanguage(useLanguageChoice(), useLocales()[0]?.languageCode);
   return {
     language,
     t: (key: MessageKey, values?: Record<string, string>) => translate(language, key, values),

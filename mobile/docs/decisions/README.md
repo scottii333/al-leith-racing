@@ -26,7 +26,7 @@
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
 | [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted (cover part superseded by [0038](./0038-account-is-settings.md)) |
-| [0023](./0023-in-app-language-switch.md) | English / Arabic switch inside the app, saved with `expo-sqlite`, restart with `reloadAppAsync` | Accepted |
+| [0023](./0023-in-app-language-switch.md) | English / Arabic switch inside the app, saved with `expo-sqlite`, restart with `reloadAppAsync` | Accepted, partly replaced by 0044 |
 | [0024](./0024-launch-animation.md) | Launch: brand launch screen, then the crest glides into the Welcome screen (2 s, a tap skips) | Accepted |
 | [0025](./0025-in-app-motion.md) | Motion inside the app: iPhone zoom into horses (posts slide in), heart pop, double-tap like, comments and Home rise in | Accepted |
 | [0026](./0026-videos-in-posts.md) | Videos in posts with `expo-video`: silent, on repeat, only while on screen | Accepted |
@@ -46,6 +46,7 @@
 | [0041](./0041-comment-length-check.md) | Comment length is checked automatically: `npm run comments:check` fails on any code comment over 2 sentences | Accepted |
 | [0042](./0042-buttons-over-a-scrolling-cover.md) | Buttons over a scrolling photo or cover: a bar fades in behind them once the photo has gone (glass or plain), with the page's name | Accepted |
 | [0043](./0043-owner-races-all-trainers.md) | Owners see every trainer's races in one list, soonest first; "Filter and sort" sheet with Clear all, sorts and trainer ticks | Accepted |
+| [0044](./0044-language-switch-keeps-session.md) | Changing the language keeps you signed in: same direction applies at once; English/Arabic reloads once and returns to Language; sign-in is restored before the first screen | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

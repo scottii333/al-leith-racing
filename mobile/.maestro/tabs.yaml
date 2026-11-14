@@ -23,7 +23,7 @@ env:
     optional: true
 # The first load can take a while while the app bundles, so wait instead of checking at once.
 - extendedWaitUntil:
-    visible: 'Explore Al Leith Racing'
+    visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
 # The launch animation (about 2 seconds) plays first; let it end before tapping.
 - waitForAnimationToEnd:
@@ -42,11 +42,36 @@ env:
     timeout: 2000
 - assertVisible: 'Explore Al Leith Racing'
 - assertNotVisible: 'Team'
-# The welcome slide only starts with a slide: drag the handle along the track to the end.
-- swipe:
-    start: 12%, 90%
-    end: 95%, 90%
-    duration: 500
+# A person still signed in opens in the members' area (decision 0044), so sign out first; that lands on the public Home.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+      - tapOn:
+          text: 'Settings'
+          optional: true
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+          # Bring it to the middle: on Android the bottom bar can sit over it.
+          centerElement: true
+      - tapOn: 'Sign out'
+      # Sign out asks first.
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      # The welcome slide only starts with a slide: drag the handle along the track to the end.
+      - swipe:
+          start: 12%, 90%
+          end: 95%, 90%
+          duration: 500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 10000

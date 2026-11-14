@@ -15,6 +15,7 @@ import { spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenReader } from '@/hooks/use-screen-reader';
 import { useTranslation } from '@/i18n';
+import { getSession } from '@/lib/session';
 
 import { CREST, crestGlide, markLeft, TIMING } from './launch-motion';
 
@@ -25,13 +26,15 @@ let played = false;
 
 /**
  * The two seconds after the app opens (decision 0024): the launch screen gains the name, then the
- * crest glides into the Welcome screen's brand mark. A tap skips it, and people who asked for less
- * motion or use a screen reader go straight to the app.
+ * crest glides into the Welcome screen's brand mark. A tap skips it; people who asked for less
+ * motion, use a screen reader, or open signed in (no Welcome screen) go straight to the app.
  */
 export function LaunchOverlay() {
   const reduceMotion = useReducedMotion();
   const screenReaderOn = useScreenReader();
-  const [done, setDone] = useState(played || reduceMotion || screenReaderOn);
+  const [done, setDone] = useState(
+    played || reduceMotion || screenReaderOn || getSession() !== undefined,
+  );
 
   useEffect(() => {
     played = true;

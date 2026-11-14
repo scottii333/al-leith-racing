@@ -22,6 +22,10 @@
 - iPhone starts the fade as the keyboard starts to slide. Android only reports the keyboard after it has opened, so there the fade starts a moment later. On Android the page also shrinks above the keyboard by itself (see [responsive.md](./responsive.md), "Forms move above the keyboard").
 - Tapping outside a box while the keyboard is up closes it, and a tap on a button still works the first time.
 
+## Staying signed in
+
+When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the pass kept in the phone's secure storage, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome. Code: `src/features/launch/start-up.ts`, `src/app/index.tsx`, `restoreSignIn` in `src/lib/auth` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)).
+
 ## Tablets
 
 - **Upright tablet:** the same as a phone. The card stops growing at 480 points wide and sits in the middle.
