@@ -101,6 +101,8 @@ env:
     text: 'Password'
     index: 1
 - inputText: 'secret'
+# While the keyboard is open only the card shows, so no words sit under the logo and Close.
+- assertNotVisible: 'Welcome back'
 
 # Show / hide the password.
 - tapOn: 'Show password'
@@ -111,6 +113,10 @@ env:
 # Close puts Sign in away and Home is back.
 # Tapping plain words closes the keyboard.
 - tapOn: 'Forgot password\?'
+# With the keyboard closed, the words come back over the photo.
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 3000
 - tapOn: 'Close'
 - extendedWaitUntil:
     notVisible: 'Welcome back'

@@ -16,7 +16,10 @@
 - The email box brings up the email keyboard (with `@`), with no automatic capital letters and no autocorrect.
 - The "next" key moves from email to password. The "done" key on the password box closes the keyboard.
 - The phone can offer to fill in a saved email or password.
-- When the keyboard opens, the words and card move up so the boxes and the button stay above it, even on the smallest phone. The words never slide under the logo and Close.
+- When the keyboard opens, the win line, "Welcome back" and "Sign in to Al Leith Racing" fade out and only the card moves up, so the boxes and the button stay above the keyboard, even on the smallest phone. When the keyboard closes, the words fade back. People with Reduce Motion on see them go and come back without the fade.
+- The part of the page that moves always starts below the logo and Close. Its top edge is measured from the logo and Close row itself (which already allows for the notch and for larger text), not typed in. So even if the card is taller than the space left (a very small phone with very large text), it scrolls and is cut off below that row, never under the buttons.
+- Why the words go away instead of moving: on the iPhone 18 Pro they slid under the logo and Close and overlapped them (fixed 2026-11-14). Hiding them while typing is the simplest fix that works on every phone size, in Arabic and with larger text, and it leaves more room for the form. The heading is still read by screen readers when the screen opens.
+- iPhone starts the fade as the keyboard starts to slide. Android only reports the keyboard after it has opened, so there the fade starts a moment later. On Android the page also shrinks above the keyboard by itself (see [responsive.md](./responsive.md), "Forms move above the keyboard").
 - Tapping outside a box while the keyboard is up closes it, and a tap on a button still works the first time.
 
 ## Tablets
@@ -31,6 +34,8 @@ flowchart LR
   home["Home: tap Sign in"] --> screen["Sign in slides up, full screen"]
   screen --> photo["Latest win photo (from the wins data)"]
   screen --> form["Card: Email, Password, Sign in"]
+  form -->|"tap a box: keyboard opens"| typing["Win line and heading fade out; card moves above the keyboard"]
+  typing -->|"keyboard closes"| form
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
   form -->|"tap Sign in (development build only)"| members["Members' area /members/home"]
   screen -->|"Close"| home
