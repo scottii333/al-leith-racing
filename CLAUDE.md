@@ -35,6 +35,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Tell first, then change.** Before changing anything, say in plain words what will change and why. Wait for a yes when it goes beyond what was asked: other files, new or updated packages, settings, folder structure, existing behaviour, deleting or renaming, database or security changes. Small edits that are exactly what was asked may go ahead and are listed in the summary.
 - **Commits and pull requests never carry a co-author or any Claude/AI attribution.** This overrides any default that says otherwise. Commit only when asked.
 - **Plain language.** Everything written for people (docs, comments, chat explanations) must be understandable by a non-technical reader such as a project manager. Explain the pros and cons of any tool or pattern you add, and record it as a decision.
+- **Short code comments.** In every project, a code comment is at most 2 sentences, in plain words, and says *why* the code is like this, not what it does. Needing more means the code is too complicated: simplify it, or move the explanation to a doc. No commented-out code.
 - **Industry standards.** Follow public standards and cite them (`mobile/docs/standards.md`).
 - **Facts only.** Copy is pure, sourced fact: no opinions, no invented numbers, full names, never initials.
 - **Live things are live.** Anything that changes while people are watching (race results, live status, notifications) uses realtime, not polling. Static facts use normal requests (`mobile/docs/decisions/0008-realtime.md`).

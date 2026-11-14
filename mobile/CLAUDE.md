@@ -29,7 +29,7 @@ The mobile app for Al Leith Racing (Expo SDK 58, React Native, Expo Router, Nati
 - **Explain the why:** when adding a tool, library, pattern or non-obvious logic, tell the owner what it is for, its pros, its cons and the options not chosen, and record it in `docs/decisions/`. `docs/conventions.md` rule 10.
 - **Industry standards:** follow public standards (OWASP MASVS, WCAG 2.2 AA, C4/arc42, ADRs, Semantic Versioning, Twelve-Factor) and cite them. `docs/standards.md`.
 - **Tools stay updated:** weekly Dependabot review, monthly `npm run deps:check`, upgrade with each Expo release. `docs/maintenance.md`.
-- **Code:** short functions with one job, no clever code, no dead code, no `any`. Comments are at most 2 sentences and say *why*, not *what*. Limits are enforced by ESLint.
+- **Code:** short functions with one job, no clever code, no dead code, no `any`. Comments are at most 2 sentences, on point, and say *why*, not *what* (`docs/conventions.md` rule 2). File and function length limits are enforced by ESLint; comment length is checked in review.
 - **Files:** a file exists only if it has its own job or two or more users. No empty placeholder files or folders. File names are lower-case-hyphenated and say what the file is.
 - **Layers:** `app → features → components/hooks → lib`. Imports only go down. Provider SDKs (Supabase, AWS…) are imported only inside `src/lib`. ESLint enforces this.
 - **Styling:** NativeWind classes with tokens from `src/constants/tokens.json`. No hex colours, no arbitrary values (`bg-[#fff]`), no left/right classes (use `ms-`, `me-`, `ps-`, `pe-`, `text-start`) so Arabic mirrors.
