@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
-import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
-import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
@@ -17,7 +17,7 @@ import { ownTrainerKey, useSession } from '@/lib/session';
 
 import { HorsesGrid, PostsGrid, type ProfileTab, ProfileTabs } from './profile-content';
 import { buildProfile } from './profile-data';
-import { ProfileHeader } from './profile-header';
+import { ProfileHeader, useProfileCoverHeight } from './profile-header';
 
 /**
  * A profile, like Instagram: the Al Leith background, photo, name and role (no bio, decision 0027), then Updates and
@@ -35,6 +35,7 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const session = useSession();
+  const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
   const person = getPerson(personKey);
   // Quick to build: a few dozen wins and horses at most.
   // Follows the horse list, so a horse a trainer adds shows on their profile at once.
@@ -46,9 +47,9 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
 
   return (
     <View className="flex-1 bg-background">
-      {/* Light: the clock sits on the navy background in both themes. */}
-      <FocusedStatusBar style="light" />
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-md"
         contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
@@ -58,8 +59,9 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
           <ProfileTabs value={tab} onChange={setTab} />
           {tab === 'posts' ? <PostsGrid profile={profile} /> : <HorsesGrid profile={profile} />}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
       <TopButtons
+        passed={passed}
         own={own}
         opened={opened}
         name={t(`team.members.${profile.person.member.key}.name`)}
@@ -68,48 +70,35 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   );
 }
 
-type TopButtonsProps = { own: boolean; opened: boolean; name: string };
+type TopButtonsProps = { passed: boolean; own: boolean; opened: boolean; name: string };
 
 /**
- * Over the navy background (so the light "on photo" look): Back whenever the profile was opened from another page (even your own), then
- * Settings on your own profile or More on someone else's.
+ * Back whenever the profile was opened from another page (even your own), then Settings on your
+ * own profile or More on someone else's. They sit in the bar that appears once the cover has gone.
  */
-function TopButtons({ own, opened, name }: TopButtonsProps) {
+function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const padding = useSafePadding({ top: spacing.sm, side: spacing.md });
   const back = () => (router.canGoBack() ? router.back() : router.replace('/members/home'));
+  const end = own
+    ? {
+        label: t('profile.settings'),
+        icon: { ios: 'gearshape', android: 'settings' } as const,
+        onPress: () => router.push('/members/settings'),
+      }
+    : {
+        label: t('profile.more'),
+        icon: { ios: 'ellipsis', android: 'more_horiz' } as const,
+        onPress: () => showMore(name, t),
+      };
 
   return (
-    <View
-      className="absolute inset-x-0 top-0 flex-row justify-between"
-      style={{
-        paddingTop: padding.paddingTop,
-        paddingLeft: padding.paddingLeft,
-        paddingRight: padding.paddingRight,
-      }}
-    >
-      {opened ? (
-        <GlassPill label={t('profile.back')} icon={arrowBack()} onPhoto onPress={back} />
-      ) : (
-        <View />
-      )}
-      {own ? (
-        <GlassPill
-          label={t('profile.settings')}
-          icon={{ ios: 'gearshape', android: 'settings' }}
-          onPhoto
-          onPress={() => router.push('/members/settings')}
-        />
-      ) : (
-        <GlassPill
-          label={t('profile.more')}
-          icon={{ ios: 'ellipsis', android: 'more_horiz' }}
-          onPhoto
-          onPress={() => showMore(name, t)}
-        />
-      )}
-    </View>
+    <ScrollHeader
+      passed={passed}
+      title={name}
+      start={opened ? { label: t('profile.back'), icon: arrowBack(), onPress: back } : undefined}
+      end={end}
+    />
   );
 }
 

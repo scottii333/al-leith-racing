@@ -30,6 +30,19 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 
 An icon-only pill is a circle. On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
+## ScrollHeader — `src/components/ui/scroll-header.tsx`
+
+The floating buttons at the top of a page that starts with a photo or the navy cover: a horse's page, a profile and a race report ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)). While the photo shows, the buttons are light glass on the photo. Once the photo has scrolled behind them, a bar fades in that covers the clock, shows the page's name in the middle, and the buttons turn to the page's colours. The bar is the system's glass on new iPhones and a plain page-coloured bar elsewhere (Android, older iPhones, "Reduce Transparency"). The fade is skipped with reduced motion.
+
+| Option | What it does |
+|---|---|
+| `passed` | True once the photo has gone. It comes from `useCoverPassed` (below). |
+| `title` | The page's name, shown in the bar. Screen readers skip it, as the page already has it. |
+| `start`, `end` | The buttons at each end: a `label`, an `icon` and what a tap does. A missing one leaves an empty space so the name stays centred. |
+| `onPhoto` | Leave on for a dark photo or cover. Off when the top is light (a horse with no photo), so the buttons always use the page's colours. |
+
+It also sets the clock's colour. To use it: make the page's list an `Animated.ScrollView`, give it `onScroll` from `useCoverPassed(photoHeight, useScrollHeaderHeight())`, and put `ScrollHeader` after the list.
+
 ## TextField — `src/components/ui/text-field.tsx`
 
 A label, a box to type in, and a message line under it.
@@ -92,6 +105,7 @@ The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
 - **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.
+- **use-cover-passed.ts** — follows a page's scroll and says when its top photo has gone behind `ScrollHeader`'s bar. The rule is in `src/lib/cover-passed.ts`, with tests.
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.
 
 ## Adding a new piece

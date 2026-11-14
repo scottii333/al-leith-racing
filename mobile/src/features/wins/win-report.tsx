@@ -1,16 +1,17 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { palette, size, spacing, withAlpha } from '@/constants/theme';
 import { FactsGrid } from '@/features/wins/facts-grid';
 import { reportFacts } from '@/features/wins/report-facts';
+import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useShareWin } from '@/hooks/use-share-win';
@@ -21,27 +22,25 @@ const scrim = palette.dark['hero-scrim'];
 // The photo fades to dark at the top (for the buttons) and the bottom (for the title).
 const FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 28%, ${withAlpha(scrim, 0)} 50%, ${withAlpha(scrim, 0.88)} 100%)`;
 
-function ReportButtons({ win }: { win: Win }) {
+/** Back and Share, over the photo and then in the bar that appears once the photo has scrolled away. */
+function ReportButtons({ win, passed }: { win: Win; passed: boolean }) {
   const { t } = useTranslation();
   const router = useRouter();
   const shareWin = useShareWin();
-  const padding = useSafePadding({ top: spacing.sm, side: spacing.md });
   // Opened from a link with nothing behind it, Back goes to Home instead of closing the app.
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
 
   return (
-    <View
-      className="absolute inset-x-0 top-0 flex-row justify-between"
-      style={{ ...padding, paddingBottom: 0 }}
-    >
-      <GlassPill label={t('report.back')} icon={arrowBack()} onPhoto onPress={back} />
-      <GlassPill
-        label={t('report.share')}
-        icon={{ ios: 'square.and.arrow.up', android: 'share' }}
-        onPhoto
-        onPress={() => shareWin(win)}
-      />
-    </View>
+    <ScrollHeader
+      passed={passed}
+      title={win.horse}
+      start={{ label: t('report.back'), icon: arrowBack(), onPress: back }}
+      end={{
+        label: t('report.share'),
+        icon: { ios: 'square.and.arrow.up', android: 'share' },
+        onPress: () => shareWin(win),
+      }}
+    />
   );
 }
 
@@ -85,27 +84,27 @@ export function WinReport({ winKey }: { winKey: string | undefined }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
+  const heroHeight = isTablet ? size.heroCardTablet + spacing.xxl : size.heroCard;
+  const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const win = getWin(winKey);
   if (!win) return <ScreenPlaceholder title={t('home.title')} message={t('report.notFound')} />;
   const detail = tIfPresent(`wins.${win.key}.detail`);
 
   return (
     <View className="flex-1 bg-background">
-      <StatusBar style="light" />
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xl }}
       >
-        <ReportHero
-          win={win}
-          height={isTablet ? size.heroCardTablet + spacing.xxl : size.heroCard}
-        />
+        <ReportHero win={win} height={heroHeight} />
         <View className="gap-lg pt-lg" style={{ paddingLeft, paddingRight }}>
           <FactsGrid facts={reportFacts(win, language)} />
           {detail ? <Text className="text-body text-foreground">{detail}</Text> : null}
         </View>
-      </ScrollView>
-      <ReportButtons win={win} />
+      </Animated.ScrollView>
+      <ReportButtons win={win} passed={passed} />
     </View>
   );
 }

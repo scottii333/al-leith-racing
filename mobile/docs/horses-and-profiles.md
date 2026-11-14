@@ -32,7 +32,7 @@ Owners and the admin see the title **"Horses"** and every horse, read only. Abov
 
 ## A horse's page
 
-- A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button.
+- A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button. Once the photo scrolls away, a bar fades in behind Back with the horse's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Two tabs:
   - **Overview:** Age, Sex, Breed, Sire, Dam always show; until the admin enters them they read **"Not added yet"**. Colour shows once it is entered. **Bred in** comes from the country code in the owner's horse list (for example "(IRE)" is Ireland). **Trainer** comes from the same list.
   - **Record:** wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
@@ -50,6 +50,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 - The **cover** runs from edge to edge, under the clock, with no rounded corners. It is **one Al Leith brand background, the same for everyone**, and nobody can change it ([decision 0038](./decisions/0038-account-is-settings.md)). The real artwork comes later; for now it is plain brand navy (in light and dark), with no photo.
 - The **profile photo** sits on top of the cover, never under it.
+- Back, More or the gear float over the cover. Once the cover scrolls away, a bar fades in behind them with the person's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
 - **Your own profile:** Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).

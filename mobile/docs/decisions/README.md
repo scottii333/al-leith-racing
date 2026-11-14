@@ -12,7 +12,7 @@
 | [0006](./0006-quality-tooling.md) | TypeScript strict, ESLint rules, Prettier | Accepted |
 | [0007](./0007-dependency-maintenance.md) | Keep tools updated with locked versions, audits and Dependabot | Accepted |
 | [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted (provider replaced by 0035) |
-| [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted |
+| [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted, updated by 0042 |
 | [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Accepted |
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Partly replaced by 0035 |
@@ -44,6 +44,7 @@
 | [0039](./0039-one-filter-sheet.md) | Owner filters: a search bar, one round Filter button beside it, one sheet (trainers in team order) and a line saying what is on | Accepted |
 | [0040](./0040-icon-menus-and-trainer-plus.md) | Menus show icons only (names kept for screen readers); trainers get a + in the middle that opens New update; Android horse icon | Accepted |
 | [0041](./0041-comment-length-check.md) | Comment length is checked automatically: `npm run comments:check` fails on any code comment over 2 sentences | Accepted |
+| [0042](./0042-buttons-over-a-scrolling-cover.md) | Buttons over a scrolling photo or cover: a bar fades in behind them once the photo has gone (glass or plain), with the page's name | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision
