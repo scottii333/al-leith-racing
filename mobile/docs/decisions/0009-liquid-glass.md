@@ -1,6 +1,6 @@
 # 0009 — Liquid Glass: use the system's, with a solid fallback
 
-**State:** Accepted (approved by the project owner, 2026-11-05)   **Date:** 2026-11-05
+**State:** Accepted (approved by the project owner, 2026-11-05), updated by [0042](./0042-buttons-over-a-scrolling-cover.md)   **Date:** 2026-11-05
 
 **In plain words:** "Liquid Glass" is Apple's new look for iPhones (iOS 26 and newer): bars and buttons that look like clear glass. It comes from the iPhone's own system, not from Expo. We use the system's glass wherever the iPhone provides it, and we add our own glass only for a few floating controls.
 
@@ -10,6 +10,7 @@
 3. Always have a solid fallback for Android, older iPhones and anyone who turns on "Reduce Transparency". Check that setting ourselves (`AccessibilityInfo.isReduceTransparencyEnabled`), because `isLiquidGlassAvailable()` does not cover it.
 4. Glass is for the "chrome" (bars, buttons, sheets). Never over body text, and never on the logo or the running-horse artwork, which stay flat and solid.
 5. Text on glass must pass the contrast rule (WCAG AA) over the busiest photo behind it.
+6. Floating glass buttons must stay readable at every scroll position. Over a scrolling photo or cover they live in `ScrollHeader`, which fades in a bar behind them once the photo has gone ([decision 0042](./0042-buttons-over-a-scrolling-cover.md)).
 
 ## Pros
 - The app looks native and current on new iPhones, with almost no extra code (the system does the work).

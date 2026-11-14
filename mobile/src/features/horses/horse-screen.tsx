@@ -1,15 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
-import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { palette, size, spacing, withAlpha } from '@/constants/theme';
+import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScheme, useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getHorse, horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
@@ -26,11 +27,12 @@ export function HorseScreen({ horseKey }: { horseKey: string | undefined }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
-  const scheme = useScheme();
   const { paddingLeft, paddingRight } = useSafePadding({
     side: isTablet ? spacing.xl : spacing.md,
   });
   const [panel, setPanel] = useState<Panel>('overview');
+  const heroHeight = isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl;
+  const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const horse = getHorse(horseKey);
   if (!horse)
     return <ScreenPlaceholder title={t('members.tabs.horses')} message={t('horses.notFound')} />;
@@ -38,15 +40,13 @@ export function HorseScreen({ horseKey }: { horseKey: string | undefined }) {
 
   return (
     <View className="flex-1 bg-background">
-      <FocusedStatusBar style={onPhoto || scheme === 'dark' ? 'light' : 'dark'} />
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
       >
-        <HorseHero
-          horse={horse}
-          height={isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl}
-        />
+        <HorseHero horse={horse} height={heroHeight} />
         <View
           className="gap-md self-center pt-md tablet:max-w-form"
           style={{ paddingLeft, paddingRight, width: '100%' }}
@@ -58,8 +58,8 @@ export function HorseScreen({ horseKey }: { horseKey: string | undefined }) {
             <HorseRecordPanel horse={horse} />
           )}
         </View>
-      </ScrollView>
-      <BackButton onPhoto={onPhoto} />
+      </Animated.ScrollView>
+      <BackButton passed={passed} title={horse.name} onPhoto={onPhoto} />
     </View>
   );
 }
@@ -124,17 +124,19 @@ function PanelSwitch({ value, onChange }: { value: Panel; onChange: (panel: Pane
   );
 }
 
-function BackButton({ onPhoto }: { onPhoto: boolean }) {
+type BackButtonProps = { passed: boolean; title: string; onPhoto: boolean };
+
+/** Back, over the photo and then in the bar that appears once the photo has scrolled away. */
+function BackButton({ passed, title, onPhoto }: BackButtonProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const padding = useSafePadding({ top: spacing.sm, side: spacing.md });
   const back = () => (router.canGoBack() ? router.back() : router.replace('/members/horses'));
   return (
-    <View
-      className="absolute start-0 top-0"
-      style={{ paddingTop: padding.paddingTop, paddingStart: padding.paddingLeft }}
-    >
-      <GlassPill label={t('horses.back')} icon={arrowBack()} onPhoto={onPhoto} onPress={back} />
-    </View>
+    <ScrollHeader
+      passed={passed}
+      title={title}
+      onPhoto={onPhoto}
+      start={{ label: t('horses.back'), icon: arrowBack(), onPress: back }}
+    />
   );
 }

@@ -16,6 +16,12 @@ const AVATAR = size.thumbLarge;
 // Brand navy in both themes: the dark theme's "primary" is cream, which would hide the white buttons.
 const BRAND_BACKGROUND = palette.light.primary;
 
+/** How tall the navy cover is, clock area included, so the screen knows when it has scrolled away. */
+export function useProfileCoverHeight() {
+  const { isTablet } = useScreenSize();
+  return (isTablet ? size.featureCard : size.storyPhoto) + useSafeAreaInsets().top;
+}
+
 /**
  * The top of a profile: the Al Leith background from edge to edge (under the clock), the same for
  * everyone and never changed by anyone (decision 0038), the profile photo on top of it, the counts,
@@ -25,13 +31,12 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
   const { t } = useTranslation();
   const router = useRouter();
   const { isTablet } = useScreenSize();
-  const insets = useSafeAreaInsets();
+  const coverHeight = useProfileCoverHeight();
   const { paddingLeft, paddingRight } = useSafePadding({
     side: isTablet ? spacing.xl : spacing.md,
   });
   const { member } = profile.person;
   const name = t(`team.members.${member.key}.name`);
-  const coverHeight = (isTablet ? size.featureCard : size.storyPhoto) + insets.top;
 
   return (
     <View>
