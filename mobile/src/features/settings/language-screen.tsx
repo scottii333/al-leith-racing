@@ -9,7 +9,9 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { resolveLanguage, useTranslation } from '@/i18n';
 import { type LanguageChoice, useLanguageChoice } from '@/lib/language-choice';
+import { useSession } from '@/lib/session';
 
+import { settingsHref } from './settings-href';
 import { SettingsGroup, SettingsRow } from './settings-rows';
 
 const CHOICES: readonly LanguageChoice[] = ['phone', 'en', 'ar'];
@@ -25,6 +27,7 @@ export function LanguageScreen() {
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const phoneLanguage = useLocales()[0]?.languageCode;
   const current = useLanguageChoice();
+  const session = useSession();
 
   const choose = (choice: LanguageChoice) => {
     if (choice === current) return;
@@ -55,7 +58,7 @@ export function LanguageScreen() {
       <PageHeader
         title={t('language.title')}
         backLabel={t('language.back')}
-        fallback="/members/settings"
+        backTo={settingsHref(session)}
       />
       <SettingsGroup footnote={t('language.note')}>
         {CHOICES.map((choice) => (

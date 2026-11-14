@@ -20,6 +20,8 @@ export default function MembersTabStack({ segment }: { segment: string }) {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name={screen} />
+      {/* After a language reload, Back from Language puts Settings in its place: it slides in as going back. */}
+      <Stack.Screen name="settings" options={{ animationTypeForReplace: 'pop' }} />
       {/* Edit profile and New post slide up and cover the page, like the phone's own forms. */}
       <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
       <Stack.Screen name="new-post" options={{ presentation: 'modal' }} />

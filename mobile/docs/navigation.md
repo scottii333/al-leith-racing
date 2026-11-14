@@ -31,7 +31,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **English and Arabic:** the names screen readers say come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
 - **Members' area:** after sign-in, members and owners get their own bar with four tabs: Updates, Races, Horses and Account. A trainer's bar has five: Updates, Races, **+**, Horses, Account. The + opens New update and never stays chosen. See [members-area.md](./members-area.md).
 - **How the + works (and what the phone's bar allows):** the + is a real tab of the system bar, marked `disabled`, so the phone does not switch to it; the tap is reported to the app, which opens New update. The system bar cannot give one item its own colour or size, so the + is grey like the other unchosen icons, using the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), not the canvas's navy button. It stays in the middle of the row on every phone (not iOS 27's "prominent" style, which moves it to the end). Details in [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md).
-- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
+- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. A page the app opens straight onto (a link, or Language after a language reload) gets the tab's first page under it (`withAnchor` and `unstable_settings`), so Back stays in the tab and never jumps to another tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
 
 ## Flow
 
