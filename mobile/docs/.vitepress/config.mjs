@@ -8,7 +8,7 @@ const docsDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // The sidebar is built from the files, so a new doc appears without editing this file.
 // Only the order of the first few pages is written here; everything else follows A to Z.
-const FIRST = ['system-overview', 'architecture', 'data-flow', 'conventions', 'security'];
+const FIRST = ['spec', 'system-overview', 'architecture', 'data-flow', 'conventions', 'security'];
 
 const titleOf = (file) => readFileSync(file, 'utf8').match(/^#\s+(.+)$/m)?.[1] ?? file;
 const rank = (name) => (FIRST.includes(name) ? FIRST.indexOf(name) : FIRST.length);

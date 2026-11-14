@@ -13,6 +13,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | Read this | When |
 |---|---|
 | [../CLAUDE.md](../CLAUDE.md) | Always first. Priorities and the rules in one screen. |
+| [spec.md](./spec.md) | The single source of truth: what the app does, who may do what, the numbered business rules and their tests, and where every other part of the specification lives |
 | [system-overview.md](./system-overview.md) | To see the whole system: parts, backend, environments, what is built vs planned |
 | [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
 | [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |

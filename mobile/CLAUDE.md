@@ -61,6 +61,7 @@ Each report says which of the slower steps are still to do.
 - **Generated diagrams** (`docs/generated/app-map.md`: screen map and layer map) come from the code with `npm run docs:generate`. `npm run check` fails if they are stale. Never edit them by hand.
 - **Hand-drawn diagrams** (`docs/system-overview.md`, `docs/data-flow.md`, and the **Flow** section of each feature doc) are updated when the feature is finished, and always before it is merged. A feature that changes a tap, a screen, a data path, a table or a provider is not finished until its diagram says the same thing. Mark parts "built" or "planned".
 - Every screen and feature has a short `.md` in `docs/` that a non-programmer can read: what it is, where it is, what it connects to, how to change it. Shared components, hooks and data files are covered in the doc of the area they belong to (for example one doc for all of `components/ui`), not one doc each.
+- **`docs/spec.md` is the single source of truth** for what the app does, who may do what, and the numbered business rules (each linked to its test). Any change to a feature, rule or permission updates it in the same pull request.
 - `docs/README.md` holds the folder map and the "what to edit" table. Update it whenever a file moves or a new kind of content appears.
 - Keep this file short. It is loaded every session. Detail goes in `docs/`.
 
