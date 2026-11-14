@@ -20,7 +20,8 @@
   - the newest posts by other people;
   - the horses you have, for a trainer (owners and the admin have no horses of their own),
   - a trainer never hears about their own updates.
-- **New** and **Earlier**. The newest three start unread (a red dot and a tinted row); opening one marks it read.
+- **New** and **Earlier**. The newest three start unread; opening one marks it read.
+- **Flat rows, like a phone's own list:** no rounded cards and no gap at the sides. An unread row has a sand tint that reaches both edges of the screen, with square corners, and a red dot. A read row is plain. A thin line (`hairline`) sits under every row.
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
 - Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
 

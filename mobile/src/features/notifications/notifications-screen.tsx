@@ -27,6 +27,17 @@ const UNREAD_AT_START = 3;
 /** How many of the newest wins a visitor sees. */
 const VISITOR_WINS = 5;
 
+/** Classes and side padding for the centred column; rows stretch wider so their tint reaches the screen edges. */
+const COLUMN = 'w-full self-center tablet:max-w-form';
+
+function useColumnPadding() {
+  const { isTablet } = useScreenSize();
+  const { paddingLeft, paddingRight } = useSafePadding({
+    side: isTablet ? spacing.xl : spacing.md,
+  });
+  return { paddingLeft, paddingRight };
+}
+
 /** Members see the club's news for them; visitors see only public wins. */
 function useNotices(visitor: boolean): Notice[] {
   const session = useSession();
@@ -53,8 +64,7 @@ function useNotices(visitor: boolean): Notice[] {
 export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const column = useColumnPadding();
   const notices = useNotices(visitor);
   const [read, setRead] = useState<ReadonlySet<string>>(
     () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
@@ -77,35 +87,41 @@ export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) 
         />
       )}
       renderSectionHeader={({ section }) => (
-        <Text className="bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted">
+        <Text
+          className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted`}
+          style={column}
+        >
           {section.title}
         </Text>
       )}
       ListHeaderComponent={
-        <PageHeader
-          title={t('notifications.title')}
-          backLabel={t('notifications.back')}
-          fallback={visitor ? '/home' : '/members/home'}
-        />
+        <View className={COLUMN} style={column}>
+          <PageHeader
+            title={t('notifications.title')}
+            backLabel={t('notifications.back')}
+            fallback={visitor ? '/home' : '/members/home'}
+          />
+        </View>
       }
       ListEmptyComponent={
-        <Text className="pt-md text-body text-muted">{t('notifications.empty')}</Text>
+        <Text className={`${COLUMN} pt-md text-body text-muted`} style={column}>
+          {t('notifications.empty')}
+        </Text>
       }
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center tablet:max-w-form"
       contentContainerStyle={{
-        width: '100%',
-        paddingTop: edges.paddingTop,
-        paddingLeft: edges.paddingLeft,
-        paddingRight: edges.paddingRight,
+        paddingTop: insets.top + spacing.sm,
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
     />
   );
 }
 
-/** Who did it, what happened, and a small photo. A dot marks one not opened yet. */
+/**
+ * Who did it, what happened, and a small photo. Rows are flat with a thin line under each;
+ * one not opened yet is tinted edge to edge and has a dot.
+ */
 function NoticeRow({
   notice,
   unread,
@@ -117,6 +133,7 @@ function NoticeRow({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const column = useColumnPadding();
   const { who, text, href } = useNoticeText(notice);
   const thumb =
     notice.kind === 'newPost'
@@ -133,29 +150,36 @@ function NoticeRow({
         onSeen();
         router.push(href);
       }}
-      className={`-mx-compact min-h-touch flex-row items-center gap-compact rounded-card px-compact py-sm active:opacity-70 ${unread ? 'bg-tint' : ''}`}
+      className={`active:opacity-70 ${unread ? 'bg-tint' : ''}`}
     >
-      {notice.kind === 'newPost' ? (
-        <TrainerPhoto member={notice.post.author} size={AVATAR} corner={AVATAR / 2} />
-      ) : (
-        <View
-          className="items-center justify-center rounded-full bg-hero-logo-tile"
-          style={{ width: AVATAR, height: AVATAR }}
-        >
-          <Logo size={AVATAR * 0.7} alt="" />
-        </View>
-      )}
-      <Text className="flex-1 text-label font-normal text-foreground">
-        <Text className="font-semibold">{who}</Text> {text}
-      </Text>
-      {thumb ? (
-        <Image
-          source={thumb}
-          contentFit="cover"
-          style={{ width: AVATAR, height: AVATAR, borderRadius: spacing.sm }}
-        />
-      ) : null}
-      {unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
+      <View
+        className={`${COLUMN} min-h-touch flex-row items-center gap-compact py-compact`}
+        style={column}
+      >
+        {notice.kind === 'newPost' ? (
+          <TrainerPhoto member={notice.post.author} size={AVATAR} corner={AVATAR / 2} />
+        ) : (
+          <View
+            className="items-center justify-center rounded-full bg-hero-logo-tile"
+            style={{ width: AVATAR, height: AVATAR }}
+          >
+            <Logo size={AVATAR * 0.7} alt="" />
+          </View>
+        )}
+        <Text className="flex-1 text-label font-normal text-foreground">
+          <Text className="font-semibold">{who}</Text> {text}
+        </Text>
+        {thumb ? (
+          <Image
+            source={thumb}
+            contentFit="cover"
+            style={{ width: AVATAR, height: AVATAR, borderRadius: spacing.sm }}
+          />
+        ) : null}
+        {unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
+      </View>
+      {/* A drawn line, not a border, so only the bottom edge shows across the full width. */}
+      <View className="h-hair bg-hairline" />
     </Pressable>
   );
 }
