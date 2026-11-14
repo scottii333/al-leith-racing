@@ -68,7 +68,6 @@ export function HorsesFilterSheet({ horses }: { horses: OwnerHorses }) {
             ))}
           </SheetSection>
           <TrainerSection
-            mode="many"
             chosen={choice.trainers}
             onPick={(key) =>
               setChoice({ ...choice, trainers: toggleTrainer(choice.trainers, key) })

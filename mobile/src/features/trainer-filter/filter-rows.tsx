@@ -53,22 +53,19 @@ function Divider() {
 }
 
 type TrainerSectionProps = {
-  /** "many": tick boxes (Updates, Horses). "one": round buttons (Races). */
-  mode: 'many' | 'one';
   chosen: readonly TeamKey[];
   onPick: (key: TeamKey) => void;
 };
 
-/** Every trainer in team order (Karl Burke first, as on the Team tab), with a photo and a mark. */
-export function TrainerSection({ mode, chosen, onPick }: TrainerSectionProps) {
+/** Every trainer in team order (Karl Burke first, as on the Team tab), each with a photo and a tick box. */
+export function TrainerSection({ chosen, onPick }: TrainerSectionProps) {
   const { t } = useTranslation();
   return (
-    <SheetSection title={t('trainerFilter.trainer')} one={mode === 'one'}>
+    <SheetSection title={t('trainerFilter.trainer')} one={false}>
       {getTeam().map((member) => (
         <TrainerRow
           key={member.key}
           member={member}
-          mode={mode}
           ticked={chosen.includes(member.key)}
           onPress={() => onPick(member.key)}
         />
@@ -77,21 +74,16 @@ export function TrainerSection({ mode, chosen, onPick }: TrainerSectionProps) {
   );
 }
 
-type TrainerRowProps = {
-  member: TeamMember;
-  mode: 'many' | 'one';
-  ticked: boolean;
-  onPress: () => void;
-};
+type TrainerRowProps = { member: TeamMember; ticked: boolean; onPress: () => void };
 
-function TrainerRow({ member, mode, ticked, onPress }: TrainerRowProps) {
+function TrainerRow({ member, ticked, onPress }: TrainerRowProps) {
   const { t } = useTranslation();
   const name = t(`team.members.${member.key}.name`);
   return (
     <>
       <Pressable
         testID={`pick-trainer-${member.key}`}
-        accessibilityRole={mode === 'one' ? 'radio' : 'checkbox'}
+        accessibilityRole="checkbox"
         accessibilityLabel={name}
         accessibilityState={{ checked: ticked }}
         onPress={onPress}
@@ -106,7 +98,7 @@ function TrainerRow({ member, mode, ticked, onPress }: TrainerRowProps) {
             {t(`team.members.${member.key}.role`)}
           </Text>
         </View>
-        <ChoiceMark state={ticked ? 'on' : 'off'} shape={mode === 'one' ? 'round' : 'box'} />
+        <ChoiceMark state={ticked ? 'on' : 'off'} shape="box" />
       </Pressable>
       <Divider />
     </>

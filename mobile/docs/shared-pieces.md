@@ -72,7 +72,7 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 ## Search bar — `src/components/ui/search-bar.tsx`
 
-A rounded search bar. Give it `value` and `onChangeText` to type in it, or `onPress` to make the whole bar open something. `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
+A rounded search bar to type in: give it `value` and `onChangeText`. (The mode where the whole bar opened something was removed on 2026-11-14, when Races got a typed search, [decision 0043](./decisions/0043-owner-races-all-trainers.md).) `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
 
 ## Add pill — `src/components/ui/add-pill.tsx`
 

@@ -54,7 +54,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 **Races:**
 - Trainer, Built: adds their own horses' races with "+ Add race".
-- Owner and admin, Built: one trainer at a time, chosen in the Filter sheet (Karl Burke to begin with), and that trainer's races, read only.
+- Owner and admin, Built: every trainer's upcoming races in one list, soonest first, read only, each card naming its trainer; a search bar (trainer, horse, race, racecourse) and one Filter and sort sheet (Sort: Soonest first, Latest first, By trainer; trainers in team order) ([decision 0043](./decisions/0043-owner-races-all-trainers.md)).
 
 **Horses:**
 - Trainer, Built: "Your horses"; they can add a horse with "+ Add horse".
@@ -82,7 +82,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R5 | "Seen by" counts only owners and the admin, each person once, and is shown only to the trainer who posted. | Built | `src/lib/data/update-views.test.ts` |
 | R6 | A like is one tap on, a second tap off. A comment is trimmed, has a length limit, and cannot be empty. | Built | `src/features/post/post-reactions.test.ts` |
 | R7 | A trainer adds races only for their own horses. A race needs a name, racecourse and date; the date cannot be in the past. Time and distance are optional and checked. | Built | `src/lib/data/trainer-races.test.ts` |
-| R8 | Owners and the admin see races one trainer at a time; one trainer is always chosen (Karl Burke, first in team order, to begin with), and the races are read only. | Built | Maestro `owner-races.yaml` |
+| R8 | Owners and the admin see every trainer's races from today on, soonest first, until they search or tick trainers (none ticked means every trainer); the races are read only. | Built | `src/features/races/race-filter.test.ts`, Maestro `owner-races.yaml` |
 | R9 | A trainer adds a horse with a name of letters only (accents allowed), within the limit, not already in the stable; the year foaled is checked. | Built | `src/lib/data/horse-input.test.ts` |
 | R10 | People never get notified about their own posts. Visitors are notified only about public wins, never members-only posts or horses. | Built | `src/features/notifications/notifications.test.ts` |
 | R11 | Sign-in needs a real-looking email and a password. A new password needs the current one, at least 8 characters, typed twice the same, and different from the current one. | Built | `src/features/sign-in/sign-in-check.test.ts`, `src/features/settings/password-check.test.ts` |
@@ -105,7 +105,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Like and comment | No | Yes | Yes | Yes |
 | See who watched an update | No | Own updates | No | No |
 | Add a race | No | Own horses | No | For a trainer (Proposal) |
-| See races | No | Own | Pick one trainer | Pick one trainer |
+| See races | No | Own | All | All |
 | Add a horse | No | Own | No | For a trainer (Proposal) |
 | See horses | No | Own | All | All |
 | Change own name | No | No | No | No (set by Al Leith Racing) |

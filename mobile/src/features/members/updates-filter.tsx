@@ -77,7 +77,6 @@ export function UpdatesFilterSheet({ feed }: { feed: Feed }) {
             />
           </SheetSection>
           <TrainerSection
-            mode="many"
             chosen={choice.trainers}
             onPick={(key) =>
               setChoice({ ...choice, trainers: toggleTrainer(choice.trainers, key) })
