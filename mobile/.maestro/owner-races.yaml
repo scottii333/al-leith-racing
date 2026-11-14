@@ -78,7 +78,8 @@ appId: com.alleithracing.app
     visible: 'No race matches your choice.*'
     timeout: 5000
 - eraseText: 20
-- hideKeyboard
+# Tapping plain words closes the keyboard (hideKeyboard is unreliable on iPhone).
+- tapOn: 'Every trainer.*upcoming races.*'
 
 # The Filter and sort sheet: Clear all, the sorts and trainer tick boxes; Antonio Cintra only.
 - tapOn: 'Filter and sort'
