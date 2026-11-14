@@ -83,7 +83,7 @@ env:
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-- assertVisible: '4 horses · Add more with \+'
+- assertVisible: '4 horses · Add more with Add horse'
 # Bring the card to the middle first: on Android the bottom bar can sit over the last card.
 - scrollUntilVisible:
     element: 'Open Miss Yechance'

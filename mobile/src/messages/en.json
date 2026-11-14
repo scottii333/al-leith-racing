@@ -755,7 +755,7 @@
     "title": "Your races",
     "intro": "Only the races you add for your horses. A race leaves the list after its day.",
     "add": "Add a race",
-    "empty": "No races yet. Add your horses' next races with +.",
+    "empty": "No races yet. Add your horses' next races with Add race.",
     "onThisPhone": "Until our server is ready, races are kept on this phone while the app is open.",
     "cardLabel": "{horse}, {race} at {racecourse}, {date}",
     "form": {
@@ -797,7 +797,7 @@
     "title": "Add a horse",
     "cancel": "Cancel",
     "save": "Add",
-    "intro": "{count} · Add more with +",
+    "intro": "{count} · Add more with Add horse",
     "name": "Name",
     "bredIn": "Country bred",
     "foaled": "Year foaled",

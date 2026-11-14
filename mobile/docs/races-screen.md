@@ -37,7 +37,7 @@ flowchart LR
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
    - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
    - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." Only when all is right is the race added and the sheet closed.
-4. With no races yet: "No races yet. Add your horses' next races with +."
+4. With no races yet: "No races yet. Add your horses' next races with Add race."
 5. A small line says that, until our server is ready, races are kept on this phone while the app is open.
 
 | Part | File |

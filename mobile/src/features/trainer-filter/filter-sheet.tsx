@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { GlassPill } from '@/components/ui/glass-pill';
@@ -35,8 +35,13 @@ export function FilterSheet<Choice>(props: FilterSheetProps<Choice>) {
       presentationStyle="pageSheet"
       onRequestClose={props.onClose}
     >
-      {/* Mounted only while open, so each opening starts from what is applied now. */}
-      {props.visible ? <SheetBody {...props} /> : null}
+      {/* Mounted only while open, so each opening starts from what is applied now. Its own safe
+          area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
+      {props.visible ? (
+        <SafeAreaProvider>
+          <SheetBody {...props} />
+        </SafeAreaProvider>
+      ) : null}
     </Modal>
   );
 }
@@ -53,6 +58,7 @@ function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
         onClose={onClose}
       />
       <ScrollView
+        className="flex-1"
         contentContainerClassName="self-center px-edge pb-md tablet:max-w-form"
         contentContainerStyle={{ width: '100%' }}
       >

@@ -28,20 +28,28 @@ type OptionRowProps = { label: string; hint?: string; on: boolean; onPress: () =
 /** A "pick one" row with a round button at the end, such as All or Unseen, or a sort. */
 export function OptionRow({ label, hint, on, onPress }: OptionRowProps) {
   return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={hint ? `${label}, ${hint}` : label}
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      className="min-h-control flex-row items-center gap-compact border-b border-hairline py-sm active:opacity-70"
-    >
-      <View className="flex-1">
-        <Text className="text-body text-foreground">{label}</Text>
-        {hint ? <Text className="text-caption text-muted">{hint}</Text> : null}
-      </View>
-      <ChoiceMark state={on ? 'on' : 'off'} shape="round" />
-    </Pressable>
+    <>
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityLabel={hint ? `${label}, ${hint}` : label}
+        accessibilityState={{ checked: on }}
+        onPress={onPress}
+        className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
+      >
+        <View className="flex-1">
+          <Text className="text-body text-foreground">{label}</Text>
+          {hint ? <Text className="text-caption text-muted">{hint}</Text> : null}
+        </View>
+        <ChoiceMark state={on ? 'on' : 'off'} shape="round" />
+      </Pressable>
+      <Divider />
+    </>
   );
+}
+
+/** A thin line under a row. Its own view, because a bottom border drew side lines too on iPhone. */
+function Divider() {
+  return <View className="h-hair bg-hairline" />;
 }
 
 type TrainerSectionProps = {
@@ -80,24 +88,27 @@ function TrainerRow({ member, mode, ticked, onPress }: TrainerRowProps) {
   const { t } = useTranslation();
   const name = t(`team.members.${member.key}.name`);
   return (
-    <Pressable
-      testID={`pick-trainer-${member.key}`}
-      accessibilityRole={mode === 'one' ? 'radio' : 'checkbox'}
-      accessibilityLabel={name}
-      accessibilityState={{ checked: ticked }}
-      onPress={onPress}
-      className="min-h-control flex-row items-center gap-compact border-b border-hairline py-sm active:opacity-70"
-    >
-      <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
-      <View className="flex-1">
-        <Text className="text-label text-foreground" numberOfLines={1}>
-          {name}
-        </Text>
-        <Text className="text-caption text-muted" numberOfLines={1}>
-          {t(`team.members.${member.key}.role`)}
-        </Text>
-      </View>
-      <ChoiceMark state={ticked ? 'on' : 'off'} shape={mode === 'one' ? 'round' : 'box'} />
-    </Pressable>
+    <>
+      <Pressable
+        testID={`pick-trainer-${member.key}`}
+        accessibilityRole={mode === 'one' ? 'radio' : 'checkbox'}
+        accessibilityLabel={name}
+        accessibilityState={{ checked: ticked }}
+        onPress={onPress}
+        className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
+      >
+        <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
+        <View className="flex-1">
+          <Text className="text-label text-foreground" numberOfLines={1}>
+            {name}
+          </Text>
+          <Text className="text-caption text-muted" numberOfLines={1}>
+            {t(`team.members.${member.key}.role`)}
+          </Text>
+        </View>
+        <ChoiceMark state={ticked ? 'on' : 'off'} shape={mode === 'one' ? 'round' : 'box'} />
+      </Pressable>
+      <Divider />
+    </>
   );
 }
