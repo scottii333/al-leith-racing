@@ -6,13 +6,16 @@ import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
+import { useSession } from '@/lib/session';
 import { CONTACT, whatsappLink } from '@/lib/data/contact';
 
+import { settingsHref } from './settings-href';
 import { SettingsGroup, SettingsRow } from './settings-rows';
 
 /** Settings › Contact us: WhatsApp, email and Instagram, the same as the website's contact page. */
 export function ContactScreen() {
   const { t } = useTranslation();
+  const session = useSession();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
@@ -31,7 +34,7 @@ export function ContactScreen() {
       <PageHeader
         title={t('contact.title')}
         backLabel={t('contact.back')}
-        fallback="/members/settings"
+        backTo={settingsHref(session)}
       />
       <Text className="text-body text-muted">{t('contact.intro')}</Text>
       <SettingsGroup>

@@ -115,6 +115,7 @@ The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
 - **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.
 - **use-cover-passed.ts** — follows a page's scroll and says when its top photo has gone behind `ScrollHeader`'s bar. The rule is in `src/lib/cover-passed.ts`, with tests.
+- **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. Tested; see [where Back goes](./navigation.md#where-back-goes).
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.
 
 ## Adding a new piece

@@ -27,12 +27,14 @@ type AddRaceSheetProps = {
  */
 export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheetProps) {
   const { form, set, problems, save, cancel } = useRaceForm(trainer, horses, onClose);
+  const [picking, setPicking] = useState(false);
   return (
+    // Android's Back (and the swipe down) leaves the horse list first, then closes the form.
     <Modal
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={cancel}
+      onRequestClose={picking ? () => setPicking(false) : cancel}
     >
       {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
       <SafeAreaProvider>
@@ -43,6 +45,8 @@ export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheet
           problems={problems}
           save={save}
           cancel={cancel}
+          picking={picking}
+          setPicking={setPicking}
         />
       </SafeAreaProvider>
     </Modal>
@@ -53,13 +57,15 @@ type SheetBodyProps = RaceFieldsProps & {
   horses: readonly StableHorse[];
   save: () => void;
   cancel: () => void;
+  picking: boolean;
+  setPicking: (picking: boolean) => void;
 };
 
 /** The form, or the horse page while a horse is being chosen. */
-function SheetBody({ horses, form, set, problems, save, cancel }: SheetBodyProps) {
+function SheetBody(props: SheetBodyProps) {
+  const { horses, form, set, problems, save, cancel, picking, setPicking } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [picking, setPicking] = useState(false);
 
   if (picking) {
     return (

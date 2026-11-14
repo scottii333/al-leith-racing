@@ -31,7 +31,41 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **English and Arabic:** the names screen readers say come from `src/messages` (`tabs.home`, …). In Arabic the bar mirrors.
 - **Members' area:** after sign-in, owners and the admin get their own bar with five tabs: Updates, Races, **Trainers**, Horses and Account (Trainers added 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md); icons `person.2` on iPhone, `groups` on Android). A trainer's bar has five too: Updates, Races, **+**, Horses, Account. The + opens New update and never stays chosen. Which items a role gets is decided by `memberTabs` (`src/features/members/member-tabs.ts`, with tests); the menu hides the others. See [members-area.md](./members-area.md).
 - **How the + works (and what the phone's bar allows):** the + is a real tab of the system bar, marked `disabled`, so the phone does not switch to it; the tap is reported to the app, which opens New update. The system bar cannot give one item its own colour or size, so the + is grey like the other unchosen icons, using the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), not the canvas's navy button. It stays in the middle of the row on every phone (not iOS 27's "prominent" style, which moves it to the end). Details in [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md).
-- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. A page the app opens straight onto (a link, or Language after a language reload) gets the tab's first page under it (`withAnchor` and `unstable_settings`), so Back stays in the tab and never jumps to another tab. Sign in slides up from the bottom and covers the whole screen, with a Close button.
+- **Pages that are not main places** (later About, Contact) open on top of the tabs and hide the bar. The back button returns to the tab. A page the app opens straight onto (a link, or Language after a language reload) gets the tab's first page under it (`withAnchor` and `unstable_settings`), so Back stays in the tab and never jumps to another tab. Every Back follows one rule, listed page by page in "Where Back goes" below. Sign in slides up from the bottom and covers the whole screen, with a Close button.
+
+## Where Back goes
+
+**In plain words:** Back always returns to the page a page belongs under, in the same tab. It never jumps to another tab, and never shows the Welcome screen by surprise. Checked page by page on 2026-11-14 ([decision 0047](./decisions/0047-back-everywhere.md)).
+
+A page can be opened four ways: **a tap** inside the app; **a link** (a notification, the website, another app), whether the app was closed or open; **a reload** (only Language, after switching English and Arabic); and the phone's own **Android Back or iPhone edge swipe** on the page.
+
+How it works:
+
+- **Links open in the right tab.** Every link passes through `src/app/+native-intent.tsx`, which names the members' tab a page belongs to (`linkInTab` in `src/features/launch/link-tab.ts`, tested). A horse opens in Horses, the trainers list in Trainers (a trainer, who has no Trainers tab, is sent to Updates), the settings pages in Account, everything else in Updates. Each tab then puts its first page under the linked page (`unstable_settings` anchors), so Back and the phone's gestures stay in that tab.
+- **Back buttons check their own stack.** `useBack` (`src/hooks/use-back.ts`, tested) goes back only when a real page of the same stack is under this one. Otherwise it puts the page's natural parent in its place. It never uses `router.canGoBack()`, which also says yes when only another tab is behind.
+- **Settings pages always return to Settings.** Language, Contact us and Change password use `PageHeader`'s `backTo` with the person's Settings page (`settingsHref`).
+- **Updates is the end of the members' area.** On Updates with nothing opened on top, Android Back closes the app, as on any tab root (`isMembersStart` in `src/features/members/member-tabs.ts`, tested, used by `src/app/members/_layout.tsx`). Before, it left the members' area: after signing in it showed the public Home while still signed in, and after a cold start it flashed Welcome and came straight back. Back on another tab's first page still goes to Updates first.
+- **Sheets inside a page** (Add race, Add horse, every Filter sheet) close on Close, a swipe down or Android Back. In Add race, Android Back first leaves the horse list, then closes the form.
+
+| Page | Tap | Link (app closed or open) | Before this check (link) |
+|---|---|---|---|
+| Race report `/win/<key>` | The page it came from (Home, Wins, Search, a horse) | Home; Updates when signed in | The Welcome screen |
+| Notifications (visitor) `/notifications` | Home | Home | The Welcome screen |
+| A trainer's sheet `/trainer/<key>` | Team, the report or Search it came from | Team | The Welcome screen |
+| Sign in `/sign-in` | The page it came from | The Welcome screen (unchanged: the start of the public app) | Same |
+| A horse `/members/horse/<key>` | The list, profile or notification it came from | The Horses list, in Horses | The Updates list, in Updates |
+| Horses `/members/horses`, Account `/members/account` | (tabs, no Back) | Opens in its own tab | Opened inside Updates |
+| Trainers `/members/trainers` (and the old `/members/community`) | (tab, no Back) | Owners and the admin: the Trainers tab. Trainers: Updates | Opened inside Updates |
+| Updates, nothing on top | Android Back closes the app | Same | Left the members' area: public Home after signing in, a flash of Welcome after a cold start |
+| Settings (trainer) `/members/settings` | Account | Account | Updates |
+| Language | The person's Settings | The person's Settings | Updates (fixed in PR #66) |
+| Language, after a reload | The person's Settings | — | Updates (fixed in PR #66) |
+| Contact us, Change password | The person's Settings | The person's Settings | Updates |
+| Edit profile | Account (Cancel or Save) | Account | Updates |
+| Post, comments, likes, seen by, a profile, Notifications (members), New update | The page under it in the same tab | Updates (their own tab) | Same (already right) |
+| Add race, Add horse, Filter sheets, the horse list in Add race | Close the sheet (the horse list returns to the form) | — | Android Back closed the whole Add race form from the horse list |
+
+**One known limit.** For a public page opened by a link (race report, visitor Notifications, a trainer's sheet), the Back button goes to Home or Team, but the phone's own gesture (Android Back, the iPhone edge swipe, or swiping the trainer's sheet down) still shows the Welcome screen, the page under it. That is the start of the public app, not another tab, and it leads to Home in one slide.
 
 ## Flow
 
@@ -48,6 +82,8 @@ flowchart LR
   signin -->|"Sign in (development build only)"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
   members -->|"+ (trainers, built)"| newpost["New update"]
   signin -->|"Back"| home
+  link["A link or notification"] -->|"+native-intent names the tab"| page["The page, with its tab's first page under it"]
+  page -->|"Back (useBack)"| parent["The page it belongs under, same tab"]
 ```
 
 ## To change it

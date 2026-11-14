@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -8,6 +7,7 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { palette, size, spacing, withAlpha } from '@/constants/theme';
+import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
@@ -129,8 +129,8 @@ type BackButtonProps = { passed: boolean; title: string; onPhoto: boolean };
 /** Back, over the photo and then in the bar that appears once the photo has scrolled away. */
 function BackButton({ passed, title, onPhoto }: BackButtonProps) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/members/horses'));
+  // The group is named: a plain /members/horses would open the Horses list inside the Updates tab.
+  const back = useBack('/members/(horses)/horses');
   return (
     <ScrollHeader
       passed={passed}
