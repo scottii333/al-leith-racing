@@ -44,8 +44,10 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 **Public (Visitor), Built:** Welcome (slide to start) · Home (latest result, latest wins, the stable in numbers, the team, our story) · Wins (all wins with filters, race reports) · Team (trainers by country, trainer details) · Search (wins and trainers) · Notifications (new wins) · Sign in (email and password).
 
+**Menus, Built (2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)):** both bottom menus show icons only; screen readers still say each name. Trainer: Updates · Races · **+** · Horses · Account; the + opens New update and never stays chosen. Owner and admin: Updates · Races · Horses · Account.
+
 **Updates:**
-- Trainer, Built: their own video updates.
+- Trainer, Built: their own video updates, posted with the + in the menu.
 - Owner and admin, Built: every trainer's updates, with search and filter.
 - Everyone signed in, Built: like, comment, and see who liked.
 - Trainer, Built: see who watched each update.
@@ -76,7 +78,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R1 | Nobody enters the members' area without signing in; a link there while signed out goes back to the public Home. | Built | `src/lib/session.test.ts` ("starts signed out"); Maestro `sign-in.yaml` |
 | R2 | An account gets in only with a known role: trainer, owner or system admin. A trainer must be linked to a trainer on the team. | Built | `src/lib/auth/claims.test.ts` (refuses no role, unknown values, unlinked trainers) |
 | R3 | Owners and the system admin see every trainer's updates, races and horses; a trainer sees only their own. | Built | `src/lib/session.test.ts` ("lets owners and the admin see every trainer", "keeps a trainer to their own things") |
-| R4 | Only trainers post updates. Updates are video only for now and stay inside the club: no Share, no link out. | Built | `src/features/members/sample-posts.test.ts` (video only); Maestro `members-home.yaml` |
+| R4 | Only trainers post updates (only their menu has the +). Updates are video only for now and stay inside the club: no Share, no link out. | Built | `src/lib/session.test.ts` ("postsUpdates"), `src/features/new-post/new-update-href.test.ts`, `src/features/members/sample-posts.test.ts` (video only); Maestro `members-home.yaml`, `posts-and-settings.yaml` |
 | R5 | "Seen by" counts only owners and the admin, each person once, and is shown only to the trainer who posted. | Built | `src/lib/data/update-views.test.ts` |
 | R6 | A like is one tap on, a second tap off. A comment is trimmed, has a length limit, and cannot be empty. | Built | `src/features/post/post-reactions.test.ts` |
 | R7 | A trainer adds races only for their own horses. A race needs a name, racecourse and date; the date cannot be in the past. Time and distance are optional and checked. | Built | `src/lib/data/trainer-races.test.ts` |

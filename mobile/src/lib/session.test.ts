@@ -2,6 +2,7 @@ import {
   endSession,
   getSession,
   ownTrainerKey,
+  postsUpdates,
   seesAllTrainers,
   startSession,
   type Session,
@@ -30,6 +31,17 @@ describe('ownTrainerKey', () => {
   it('gives nothing to owners and the admin', () => {
     expect(ownTrainerKey(owner)).toBeUndefined();
     expect(ownTrainerKey(admin)).toBeUndefined();
+  });
+});
+
+describe('postsUpdates', () => {
+  it('gives trainers the + button for New update', () => {
+    expect(postsUpdates(trainer)).toBe(true);
+  });
+
+  it('keeps it away from owners and the admin', () => {
+    expect(postsUpdates(owner)).toBe(false);
+    expect(postsUpdates(admin)).toBe(false);
   });
 });
 

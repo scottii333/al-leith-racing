@@ -28,6 +28,11 @@ export function ownTrainerKey(session: Session): TeamKey | undefined {
   return session.role === 'trainer' ? session.trainerKey : undefined;
 }
 
+/** True when the person posts updates, so their menu has the + button (trainers only, rule R4). */
+export function postsUpdates(session: Session): boolean {
+  return session.role === 'trainer';
+}
+
 /**
  * Kept on this phone while the app is open. Real sign-in (our server) replaces how it is filled,
  * not the screens that read it. The server still checks the role on every request: this is for display.

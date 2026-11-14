@@ -30,7 +30,7 @@ const LOGO = 32;
 const FEED_MAX = size.form;
 
 /**
- * The Updates tab. A trainer sees only their own updates, with New update (decision 0027). Owners
+ * The Updates tab. A trainer sees only their own updates (decision 0027). Owners
  * and the admin see every trainer's updates and the Trainers row (the approved owner view).
  */
 export function MembersHome() {
@@ -106,7 +106,7 @@ function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
     <View className="gap-lg self-center pb-lg" style={{ width }}>
       {/* The parts rise in one after another when Home opens. */}
       <Animated.View entering={rise(0)}>
-        <MembersHeader edge={edge} canPost={feed.trainer !== undefined} />
+        <MembersHeader edge={edge} />
       </Animated.View>
       {/* A trainer sees only their own things, so not the other trainers or the filter. */}
       {feed.trainer ? null : (
@@ -137,8 +137,8 @@ function PostGap() {
   return <View style={{ height: spacing.lg }} />;
 }
 
-/** The stable's logo and name, with New update (trainers only) and Notifications. */
-function MembersHeader({ edge, canPost }: { edge: number; canPost: boolean }) {
+/** The stable's logo and name, with Notifications. Trainers post with the + in the menu. */
+function MembersHeader({ edge }: { edge: number }) {
   const { t } = useTranslation();
   const router = useRouter();
   return (
@@ -153,13 +153,6 @@ function MembersHeader({ edge, canPost }: { edge: number; canPost: boolean }) {
       >
         {t('home.title')}
       </Text>
-      {canPost ? (
-        <GlassPill
-          label={t('members.newPost')}
-          icon={{ ios: 'plus', android: 'add' }}
-          onPress={() => router.push('/members/new-post')}
-        />
-      ) : null}
       <GlassPill
         label={t('members.notifications')}
         icon={{ ios: 'bell', android: 'notifications' }}
