@@ -12,7 +12,7 @@ import { StartingGateReveal } from "@/components/layout/StartingGateReveal";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Toaster } from "@/components/providers/Toaster";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
-import { localeAlternates, shareTags, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { shareTags, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -52,7 +52,9 @@ export async function generateMetadata({
     title: { default: title, template: `%s | ${SITE_NAME}` },
     description,
     applicationName: SITE_NAME,
-    alternates: localeAlternates(locale),
+    // No canonical or language links here: every page sets its own through
+    // pageMetadata (lib/seo.ts). A site-wide default would hand the 404 page
+    // the homepage address as its canonical.
     ...shareTags(locale, { title, description }),
   };
 }

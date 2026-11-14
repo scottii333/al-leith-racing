@@ -83,16 +83,16 @@ for (const locale of ["en", "ar"] as const) {
       );
     });
 
-    test("Calendar lists it first, with the race type in its description", async ({
+    test("Calendar shows it to visitors but leaves its structured data to Achievements", async ({
       page,
     }) => {
       await page.goto(`/${locale}/calendar`);
-      const [event] = await listOf<Event>(page);
-      expect(event.name).toBe("Prix du Clos Guiot");
-      expect(event.startDate).toBe("2026-11-05");
-      expect(event.location.address.addressCountry).toBe("FR");
-      expect(event.description).toContain(words.category);
-      expect(event.url).toMatch(new RegExp(`/${locale}/calendar#day-karama$`));
+      await expect(page.locator("#day-karama")).toBeAttached();
+      const graph = await page
+        .locator('script[type="application/ld+json"]')
+        .first()
+        .textContent();
+      expect(graph).not.toContain("Prix du Clos Guiot");
     });
 
     test("News publishes it first, as an article with the parade photo and the race it is about", async ({

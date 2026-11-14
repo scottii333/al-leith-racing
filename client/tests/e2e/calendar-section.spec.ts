@@ -1,5 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { raceDayId, upcomingRaceDays } from "./upcoming-race-days";
+
+// Race days drop off the site the day after they are run, so these checks
+// follow the days still to come. Once the season list runs out, the site
+// needs new race days (src/lib/race-calendar.ts and ./upcoming-race-days.ts).
+const upcoming = upcomingRaceDays();
+test.skip(upcoming.length === 0, "No upcoming race days left: add the next season.");
+const next = upcoming[0];
+
 const section = (page: Page) =>
   page.locator("section").filter({
     has: page.getByRole("heading", {
@@ -21,13 +30,12 @@ test("shows a strip of the upcoming race days, soonest first, with the day's bes
     ),
   ).toBeVisible();
   const cards = dateCards(page);
-  await expect(cards).toHaveCount(7);
-  await expect(cards.first()).toContainText("Abu Dhabi");
-  await expect(cards.first()).toContainText("Thu 12 Nov");
-  await expect(cards.first()).toContainText("Group 3");
-  await expect(cards.nth(5)).toContainText("Sat 12 Dec");
-  await expect(cards.nth(5)).toContainText("Group 1");
-  await expect(cards.last()).toContainText("Fri 18 Dec");
+  await expect(cards).toHaveCount(upcoming.length);
+  for (const [i, day] of upcoming.entries()) {
+    await expect(cards.nth(i)).toContainText(day.venue);
+    await expect(cards.nth(i)).toContainText(day.card);
+    if (day.best) await expect(cards.nth(i)).toContainText(day.best);
+  }
 });
 
 test("each race day lists its races with breed, class, age, distance, surface and prize", async ({
@@ -35,22 +43,28 @@ test("each race day lists its races with breed, class, age, distance, surface an
 }) => {
   await page.goto("/en");
   const races = section(page);
-  await expect(races.getByText("3 race days")).toBeVisible();
-  const day = races.locator("#calendar-run-abudhabi-2026-11-12");
+  // The first month shown is the month of the next race day.
+  const inMonth = upcoming.filter(
+    (day) => day.date.slice(0, 7) === next.date.slice(0, 7),
+  ).length;
   await expect(
-    day.getByRole("heading", { level: 3, name: "Abu Dhabi Turf Club" }),
+    races.getByText(inMonth === 1 ? "1 race day" : `${inMonth} race days`, {
+      exact: true,
+    }),
   ).toBeVisible();
-  await expect(day).toContainText("Thursday 12 November 2026");
+  const day = races.locator(raceDayId(next));
+  await expect(
+    day.getByRole("heading", { level: 3, name: next.venueName }),
+  ).toBeVisible();
+  await expect(day).toContainText(next.longDate);
   await expect(day).toContainText("Raceday information");
-  await expect(day).toContainText("HH The President Cup Prep");
-  await expect(day).toContainText(
-    "Purebred Arabian • Group 3 • For 4YO+ • 2,200m • Turf • AED 111,000",
-  );
-  const meydan = races.locator("#calendar-run-meydan-2026-11-20");
-  await expect(meydan).toContainText("The Dubai Creek Mile");
-  await expect(meydan).toContainText(
-    "Thoroughbred • Listed • For 3YO+ • 1,600m • Dirt • AED 500,000",
-  );
+  await expect(day).toContainText(next.race);
+  // Every details line this month reads breed • class • age • distance • surface • prize.
+  for (const shown of upcoming.filter(
+    (d) => d.details && d.date.slice(0, 7) === next.date.slice(0, 7),
+  )) {
+    await expect(races.locator(raceDayId(shown))).toContainText(shown.details!);
+  }
 });
 
 test('each race day\'s "Raceday information" opens the Emirates Racing season calendar in a new tab', async ({
@@ -58,7 +72,7 @@ test('each race day\'s "Raceday information" opens the Emirates Racing season ca
 }) => {
   await page.goto("/en");
   const link = section(page)
-    .locator("#calendar-run-abudhabi-2026-11-12")
+    .locator(raceDayId(next))
     .getByRole("link", { name: "Raceday information" });
   await expect(link).toHaveAttribute(
     "href",
@@ -71,6 +85,8 @@ test('each race day\'s "Raceday information" opens the Emirates Racing season ca
 test("the arrows change month, and unnamed races show their number", async ({
   page,
 }) => {
+  // Needs November race days still to come, so there is a month to move from.
+  test.skip(next.date >= "2026-12", "Only December is left in the season.");
   await page.goto("/en");
   const races = section(page);
   await expect(
@@ -183,8 +199,8 @@ test("shows translated content in Arabic", async ({ page }) => {
   ).toBeVisible();
   await expect(races.getByText("تقويم الموسم")).toBeVisible();
   await expect(races.getByText("معلومات يوم السباق").first()).toBeVisible();
-  const day = races.locator("#calendar-run-abudhabi-2026-11-12");
-  await expect(day).toContainText("HH The President Cup Prep");
-  await expect(day).toContainText("خيل عربية أصيلة • المجموعة الثالثة");
+  const day = races.locator(raceDayId(next));
+  // Race names keep their official English spelling; the details are Arabic.
+  await expect(day).toContainText(next.race.replace("Race 5", "السباق 5"));
   await expect(day).toContainText("درهم");
 });

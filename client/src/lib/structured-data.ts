@@ -8,6 +8,7 @@ import {
   INSTAGRAM_URL,
   TIKTOK_URL,
 } from "./contact";
+import type { CalendarEntry } from "./race-calendar";
 import { SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL } from "./seo";
 import { HORSES_TEXT, STABLE_STATS } from "./stable-stats";
 
@@ -84,4 +85,34 @@ export function raceEventFields(race: {
     performer: { "@type": "Thing", name: race.horse },
     organizer: { "@type": "Organization", name: race.venue },
   };
+}
+
+/**
+ * The upcoming UAE races, one event per race, as the Calendar page lists them.
+ * Only what the page shows is said: the race, its day, its racecourse and its
+ * details (breed, class, age, distance, surface, prize). No runner or
+ * organiser is named, because the published calendar does not give one.
+ */
+export function upcomingRaceEvents(
+  entries: readonly CalendarEntry[],
+  pageUrl: string,
+) {
+  return entries.flatMap((day) =>
+    day.races.map((race) => ({
+      "@type": "SportsEvent",
+      name: race.title,
+      url: pageUrl,
+      startDate: day.date,
+      endDate: day.date,
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      sport: "Horse racing",
+      description: race.details,
+      location: {
+        "@type": "Place",
+        name: day.venueName,
+        address: { "@type": "PostalAddress", addressCountry: "AE" },
+      },
+    })),
+  );
 }

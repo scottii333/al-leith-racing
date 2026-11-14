@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { upcomingRaceDays } from "./upcoming-race-days";
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/en/calendar");
 });
@@ -87,8 +89,11 @@ test("shows the homepage's upcoming races calendar, then ends with the contact b
   });
   await expect(upcoming).toHaveCount(1);
   const chips = upcoming.getByRole("list").first().getByRole("button");
-  await expect(chips).toHaveCount(7);
-  await expect(chips.first()).toContainText("Thu 12 Nov");
+  const upcomingDays = upcomingRaceDays();
+  await expect(chips).toHaveCount(upcomingDays.length);
+  if (upcomingDays.length > 0) {
+    await expect(chips.first()).toContainText(upcomingDays[0].card);
+  }
   await expect(
     upcoming.getByRole("button", { name: "Next month" }),
   ).toBeVisible();
@@ -101,24 +106,41 @@ test("shows the homepage's upcoming races calendar, then ends with the contact b
   ).toBeAttached();
 });
 
-test("describes every race day to search engines", async ({ page }) => {
-  await expect(page).toHaveTitle("Race calendar | Al Leith Racing");
+test("describes only the upcoming races to search engines, never the past wins", async ({
+  page,
+}) => {
+  await expect(page).toHaveTitle(
+    "Race calendar: upcoming UAE races | Al Leith Racing",
+  );
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
       .first()
       .textContent()) ?? "{}",
   )["@graph"];
-  const events = graph[0].mainEntity.itemListElement;
-  expect(events).toHaveLength(16);
-  expect(events[0].item["@type"]).toBe("SportsEvent");
-  expect(events[0].item.startDate).toBe("2026-11-05");
-  expect(events[0].item.endDate).toBe("2026-11-05");
-  expect(events[0].item.eventStatus).toBe("https://schema.org/EventScheduled");
-  expect(events[0].item.image).toContain("http");
-  expect(events[0].item.performer.name).toBeTruthy();
-  expect(events[0].item.organizer.name).toBeTruthy();
+  expect(graph[0]["@type"]).toBe("CollectionPage");
   expect(graph[1]["@type"]).toBe("BreadcrumbList");
+
+  // The races on the page are built on the same day as the page, so none of
+  // them has been run yet.
+  const today = new Date().toISOString().slice(0, 10);
+  const events = (graph[0].mainEntity?.itemListElement ?? []).map(
+    (entry: { item: Record<string, unknown> }) => entry.item,
+  );
+  for (const event of events) {
+    expect(event["@type"]).toBe("SportsEvent");
+    expect(String(event.startDate) >= today).toBe(true);
+    expect(event.endDate).toBe(event.startDate);
+    expect(event.eventStatus).toBe("https://schema.org/EventScheduled");
+    expect(
+      (event.location as { address: { addressCountry: string } }).address
+        .addressCountry,
+    ).toBe("AE");
+    // The wins belong to the Achievements page: no horse is named here.
+    expect(event.performer).toBeUndefined();
+  }
+  const names = events.map((event: { name: string }) => event.name);
+  expect(names).not.toContain("Prix du Clos Guiot");
 });
 
 test("works in Arabic, right to left", async ({ page }) => {
