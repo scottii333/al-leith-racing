@@ -11,6 +11,7 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 3. **1 to 2 seconds:** the name fades, the crest glides and shrinks into the logo tile at the top of the Welcome screen, and the cream fades away to show the photo.
 - **A tap skips it.** It plays once each time the app starts.
 - **Less motion or a screen reader:** no animation; the Welcome screen shows straight away.
+- **Still signed in:** no animation and no Welcome screen; the app opens in the members' area ([decision 0044](./decisions/0044-language-switch-keeps-session.md)).
 
 ## What the person sees
 
@@ -47,7 +48,8 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 
 ```mermaid
 flowchart LR
-  open["App opens"] --> launch["Launch: crest, name, glide (2 s, a tap skips)"]
+  open["App opens: restore sign-in (at most 3 s, launch picture stays up)"] -->|"signed out"| launch["Launch: crest, name, glide (2 s, a tap skips)"]
+  open -->|"still signed in"| members["Members' area (or Language, after a language reload)"]
   launch --> welcome["Welcome screen"]
   welcome -->|"every 4.5 s"| next["Next photo and words"]
   next --> welcome

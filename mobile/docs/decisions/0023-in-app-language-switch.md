@@ -1,6 +1,6 @@
 # 0023 — An English / Arabic switch inside the app
 
-**State:** Accepted (chosen by the owner, 2026-11-07)   **Date:** 2026-11-07
+**State:** Accepted (chosen by the owner, 2026-11-07), partly replaced by [0044](./0044-language-switch-keeps-session.md): only an English / Arabic switch reloads now, and the person stays signed in   **Date:** 2026-11-07
 
 **In plain words:** members can choose the app's language in Settings: the same as the phone, English, or Arabic. The choice is remembered, and the app restarts once so the layout turns right to left for Arabic.
 

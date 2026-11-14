@@ -170,6 +170,7 @@ flowchart TD
   nfeatures_launch["features/launch"] --> nconstants["constants"]
   nfeatures_launch["features/launch"] --> nhooks["hooks"]
   nfeatures_launch["features/launch"] --> ni18n["i18n"]
+  nfeatures_launch["features/launch"] --> nlib["lib"]
   nfeatures_members["features/members"] --> ncomponents_ui["components/ui"]
   nfeatures_members["features/members"] --> nconstants["constants"]
   nfeatures_members["features/members"] --> nfeatures_community["features/community"]
