@@ -1,4 +1,4 @@
-# Welcome screen, then the tabs (Home, Team, Wins), Sign in on Home, and Search.
+# Welcome screen (signed out), then the tabs (Home, Team, Wins), Sign in on Home, and Search.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/tabs.yaml
@@ -25,24 +25,8 @@ env:
 - extendedWaitUntil:
     visible: 'Explore Al Leith Racing|Account'
     timeout: 90000
-# The launch animation (about 2 seconds) plays first; let it end before tapping.
-- waitForAnimationToEnd:
-    timeout: 4000
-# The development build may open its developer menu over the app on first load. Close it if so.
-- runFlow:
-    when:
-      visible: 'Runtime version.*'
-    commands:
-      - tapOn: 'Close'
-- assertNotVisible: 'Team'
-# A tap on the slide does not start: the handle only nudges to show that it slides.
-- tapOn:
-    id: 'slide-to-start'
-- waitForAnimationToEnd:
-    timeout: 2000
-- assertVisible: 'Explore Al Leith Racing'
-- assertNotVisible: 'Team'
-# A person still signed in opens in the members' area (decision 0044), so sign out first; that lands on the public Home.
+# A person still signed in opens in the members' area (decision 0044). Sign out (that lands on the
+# public Home), then open the app again: signed out, it starts on the Welcome screen.
 - runFlow:
     when:
       visible: 'Account'
@@ -63,15 +47,43 @@ env:
           text: 'Sign out'
           rightOf:
             text: 'Cancel'
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 10000
+      - stopApp
+      - openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+      - extendedWaitUntil:
+          visible: 'Open'
+          timeout: 5000
+          optional: true
+      - tapOn:
+          text: 'Open'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Explore Al Leith Racing'
+          timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+# The development build may open its developer menu over the app on first load. Close it if so.
 - runFlow:
     when:
-      visible: 'Explore Al Leith Racing'
+      visible: 'Runtime version.*'
     commands:
-      # The welcome slide only starts with a slide: drag the handle along the track to the end.
-      - swipe:
-          start: 12%, 90%
-          end: 95%, 90%
-          duration: 500
+      - tapOn: 'Close'
+- assertNotVisible: 'Team'
+# A tap on the slide does not start: the handle only nudges to show that it slides.
+- tapOn:
+    id: 'slide-to-start'
+- waitForAnimationToEnd:
+    timeout: 2000
+- assertVisible: 'Explore Al Leith Racing'
+- assertNotVisible: 'Team'
+# The welcome slide only starts with a slide: drag the handle along the track to the end.
+- swipe:
+    start: 12%, 90%
+    end: 95%, 90%
+    duration: 500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 10000
