@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { size, spacing } from '@/constants/theme';
+import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
@@ -152,7 +152,7 @@ function DescriptionField({
         maxLength={DESCRIPTION_MAX}
         multiline
         className="rounded-card border border-hairline bg-surface px-md py-compact text-body text-foreground"
-        style={{ minHeight: size.thumbLarge + spacing.lg, textAlignVertical: 'top' }}
+        style={[multilineInputText, { minHeight: size.thumbLarge + spacing.lg }]}
       />
       <View className="flex-row items-center gap-xs">
         <SymbolView

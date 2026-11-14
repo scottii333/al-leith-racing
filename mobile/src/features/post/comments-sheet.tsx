@@ -4,7 +4,7 @@ import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { size, spacing } from '@/constants/theme';
+import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
@@ -112,7 +112,8 @@ function CommentBox({ postKey }: { postKey: string }) {
         onChangeText={setText}
         maxLength={COMMENT_MAX}
         multiline
-        className="min-h-touch flex-1 rounded-card border border-hairline bg-background px-md py-sm text-body text-foreground"
+        className="min-h-control flex-1 rounded-card border border-hairline bg-background px-md py-compact text-body text-foreground"
+        style={multilineInputText}
       />
       <Pressable
         accessibilityRole="button"

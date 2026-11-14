@@ -1,4 +1,5 @@
 import { vars } from 'nativewind';
+import type { TextStyle } from 'react-native';
 
 import tokens from './tokens.json';
 
@@ -15,6 +16,22 @@ export const spacing = tokens.spacing;
 export const size = tokens.size;
 
 export const radius = tokens.radius;
+
+/**
+ * Text style for one-line typing boxes. It sets only the body size, because a fixed line height
+ * makes iPhone cut the top or bottom of the typed words (worst in Arabic and with larger text).
+ */
+export const inputText: TextStyle = {
+  fontSize: tokens.typography.body.size,
+  includeFontPadding: false,
+  textAlignVertical: 'center',
+};
+
+/** Text style for typing boxes with several lines: the words start at the top. */
+export const multilineInputText: TextStyle = {
+  includeFontPadding: false,
+  textAlignVertical: 'top',
+};
 
 export type ThemeScheme = keyof typeof palette;
 export type ThemeColor = keyof typeof palette.light;
