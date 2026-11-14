@@ -53,7 +53,7 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 **A feature is done** when its changes are done and:
 
 5. Its Maestro flow in `.maestro/` is written or updated and passes, and `npx expo-doctor` passes.
-6. The docs and diagrams are updated: the feature doc, its **Flow** diagram, `data-flow.md` and `system-overview.md` if data or parts moved, and `docs/README.md`. Then run `npm run docs:generate`.
+6. The docs and diagrams are updated: the feature doc, its **Flow** diagram, `data-flow.md` and `system-overview.md` if data or parts moved, `docs/README.md`, and [spec.md](./spec.md) if a feature, rule or permission changed (a new rule gets its number and the test that checks it). Then run `npm run docs:generate`.
 
 **A release is ready** when every feature is done and:
 
