@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -9,10 +9,11 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
-import { size, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { SignInForm } from '@/features/sign-in/sign-in-form';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
@@ -53,40 +54,68 @@ export function SignInScreen(props: Props) {
   );
 }
 
+// iPhone says before the keyboard moves, so the words fade with it; Android only says after.
+const KEYBOARD_SHOWS = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+const KEYBOARD_HIDES = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+// About as long as the keyboard takes to slide, so the words go as it comes.
+const KEYBOARD_FADE_MS = 200;
+
 /**
  * While the keyboard is open, the form slides up so the password box and Sign in stay in view.
  * iPhone only makes room under the form; it does not move a form that already fits on screen.
  */
 function useKeepFormAboveKeyboard() {
-  const ref = useRef<ScrollViewInstance>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () =>
-      ref.current?.scrollToEnd({ animated: true }),
-    );
-    // When the keyboard closes, the form goes back to its place under the photo's words.
-    const hidden = Keyboard.addListener('keyboardDidHide', () =>
-      ref.current?.scrollTo({ y: 0, animated: true }),
-    );
-    return () => {
-      shown.remove();
-      hidden.remove();
-    };
+    const listeners = [
+      Keyboard.addListener(KEYBOARD_SHOWS, () => setKeyboardOpen(true)),
+      Keyboard.addListener(KEYBOARD_HIDES, () => setKeyboardOpen(false)),
+      Keyboard.addListener('keyboardDidShow', () =>
+        scrollRef.current?.scrollToEnd({ animated: true }),
+      ),
+      // When the keyboard closes, the form goes back to its place under the photo's words.
+      Keyboard.addListener('keyboardDidHide', () =>
+        scrollRef.current?.scrollTo({ y: 0, animated: true }),
+      ),
+    ];
+    return () => listeners.forEach((listener) => listener.remove());
   }, []);
-  return ref;
+  return { scrollRef, keyboardOpen };
+}
+
+/** The win line, "Welcome back" and the line under it, over the photo. */
+function PhotoHeading({ caption }: { caption: string }) {
+  const { t } = useTranslation();
+  return (
+    <Animated.View
+      entering={FadeIn.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
+      exiting={FadeOut.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
+      className="gap-sm px-xs"
+    >
+      <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
+        {caption}
+      </Text>
+      <Text
+        accessibilityRole="header"
+        className="font-display text-hero text-hero-text tablet:text-hero-lg"
+      >
+        {t('signIn.welcome')}
+      </Text>
+      <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
+    </Animated.View>
+  );
 }
 
 /** Phones and upright tablets: the form sits low over a photo that fills the screen. */
 function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
-  const scrollRef = useKeepFormAboveKeyboard();
+  const { scrollRef, keyboardOpen } = useKeepFormAboveKeyboard();
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
-  // The words scroll up under the top bar when the keyboard opens, never over its buttons.
-  const scroll = useSafePadding({
-    top: spacing.md + size.control + spacing.lg,
-    bottom: spacing.lg,
-    side: spacing.md,
-  });
+  const scroll = useSafePadding({ bottom: spacing.lg, side: spacing.md });
+  // Measured, not guessed, so the page starts below the logo and Close with any notch or text size.
+  const [topBarHeight, setTopBarHeight] = useState(0);
 
   return (
     <View className="flex-1 bg-hero-scrim">
@@ -95,6 +124,7 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
           page shrinks above it there. */}
       <KeyboardAvoidingView
         className="flex-1"
+        style={{ paddingTop: topBarHeight }}
         behavior={Platform.OS === 'android' ? 'padding' : undefined}
       >
         <ScrollView
@@ -102,21 +132,11 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           contentContainerClassName="grow justify-end items-center"
-          contentContainerStyle={scroll}
+          contentContainerStyle={{ ...scroll, paddingTop: spacing.lg }}
         >
           <View className="w-full max-w-form gap-lg">
-            <View className="gap-sm px-xs">
-              <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
-                {caption}
-              </Text>
-              <Text
-                accessibilityRole="header"
-                className="font-display text-hero text-hero-text tablet:text-hero-lg"
-              >
-                {t('signIn.welcome')}
-              </Text>
-              <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
-            </View>
+            {/* While typing only the card shows, so nothing slides up to the logo and Close. */}
+            {keyboardOpen ? null : <PhotoHeading caption={caption} />}
             <View className="rounded-hero bg-surface p-edge">
               <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
             </View>
@@ -127,6 +147,7 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
         pointerEvents="box-none"
         className="absolute flex-row items-center justify-between"
         style={[{ top: 0, left: 0, right: 0 }, topBar]}
+        onLayout={(event) => setTopBarHeight(event.nativeEvent.layout.height)}
       >
         <BrandMark />
         <GlassPill
