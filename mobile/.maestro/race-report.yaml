@@ -70,11 +70,11 @@ env:
 - tapOn: 'Read the report'
 # The report: the headline, then the facts we hold. A screen reader reads each box as "label, value".
 - extendedWaitUntil:
-    visible: 'Prix du Clos Guiot'
+    visible: 'Azizi Riviera'
     timeout: 10000
-- assertVisible: 'Racecourse.*Marseille'
-- assertVisible: 'Trainer.*Jérôme Reynier'
-- assertVisible: 'Distance.*1,500m'
+- assertVisible: 'Racecourse.*Meydan'
+- assertVisible: 'Trainer.*Antonio Cintra, Julio Olascoaga'
+- assertVisible: 'Distance.*1,400m'
 - assertVisible: 'Share'
 # Back returns to Home.
 - tapOn: 'Back'

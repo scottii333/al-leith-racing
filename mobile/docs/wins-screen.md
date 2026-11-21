@@ -4,16 +4,16 @@
 
 ## What the person sees
 
-1. **Title** "Wins" and "23 since July 2025 · 16 with full race records", with Sign in. Both numbers are explained below.
+1. **Title** "Wins" and "24 since July 2025 · 17 with full race records", with Sign in. Both numbers are explained below.
 2. **Feature card:** Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp (gold label).
-3. **Results at a glance** (the owner's figures, as on the website): 11 wins in the UAE from 53 runs plus 11 more placings; 12 in France and the UK (8 and 4) plus 28 more placings; AED 1,554,510 in UAE prize money.
+3. **Results at a glance** (the owner's figures, as on the website): 12 wins in the UAE from 53 runs plus 11 more placings; 12 in France and the UK (8 and 4) plus 28 more placings; AED 1,554,510 in UAE prize money.
 4. **Filters:** All, Group races, and one chip per country, each with its count. The counts are worked out from the list, so they always match.
 5. **2026 season** and **2025 season** as tidy lists: a small photo, the level (gold for Group 1, navy for Group 3), the horse, the race, and where and when.
 6. **A tapped win** opens its race report ([race-report.md](./race-report.md)).
 
-## Why two numbers (23 and 16)
+## Why two numbers (24 and 17)
 
-The owner counts 23 wins since July 2025. Public race records confirm 16 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
+The owner counts 24 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan on 20 November 2026. Public race records confirm 17 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
 
 ## Phones and tablets
 
@@ -53,7 +53,7 @@ flowchart LR
 | To... | Do this |
 |---|---|
 | Change the owner's figures | `OWNER_RESULTS` and `STABLE_STATS` in `src/lib/data/stable-stats.ts` |
-| Add a win | Copy it from the website's `client/src/lib/achievements.ts` into `src/lib/data/wins-list.ts`, with photo and words (see [home-screen.md](./home-screen.md)) |
+| Add a win | Add it to `src/lib/data/wins-list.ts` with its photo (1000 wide, JPG) and its words in both `src/messages` files (see [home-screen.md](./home-screen.md)). Facts come from the website's `client/src/lib/achievements.ts` or the official race card and result |
 | Change the featured win | `FEATURED` in `wins-screen.tsx` |
 
 ## Checked on 2026-11-06
