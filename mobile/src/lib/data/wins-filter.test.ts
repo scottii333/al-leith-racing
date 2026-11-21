@@ -22,7 +22,7 @@ describe('filterWins', () => {
 describe('filterChips', () => {
   it('counts every chip from the list, so the numbers always match', () => {
     const counts = Object.fromEntries(filterChips(all).map((chip) => [chip.filter, chip.count]));
-    expect(counts).toEqual({ all: 16, group: 4, uae: 7, uk: 4, france: 4, morocco: 1 });
+    expect(counts).toEqual({ all: 17, group: 4, uae: 8, uk: 4, france: 4, morocco: 1 });
   });
 });
 
@@ -30,9 +30,9 @@ describe('groupBySeason', () => {
   it('splits the wins into 2026 and 2025, newest year first, newest win first', () => {
     const seasons = groupBySeason(all);
     expect(seasons.map((season) => [season.year, season.wins.length])).toEqual([
-      ['2026', 12],
+      ['2026', 13],
       ['2025', 4],
     ]);
-    expect(seasons[0]?.wins[0]?.horse).toBe('Karama Al Leith');
+    expect(seasons[0]?.wins[0]?.horse).toBe('Majd Al Leith');
   });
 });

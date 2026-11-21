@@ -88,6 +88,20 @@
     }
   },
   "wins": {
+    "majd": {
+      "category": "Maiden race · UAE",
+      "race": "Azizi Riviera",
+      "venue": "Meydan",
+      "alt": "Majd Al Leith, number 10, and jockey Daniel Tudhope, in blue silks and a green cap, galloping on the dirt at Meydan under the lights",
+      "newsAlt": "Majd Al Leith, number 10, and jockey Daniel Tudhope galloping on the dirt at Meydan, in front of the big blue timing board",
+      "detail": "Won on his first start, over 1,400m on dirt in a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA by Caliburn Farm.",
+      "facts": {
+        "jockey": "Daniel Tudhope",
+        "distance": "1,400m",
+        "surface": "Dirt",
+        "prize": "AED 99,000 to the winner"
+      }
+    },
     "karama": {
       "category": "Maiden race · France",
       "race": "Prix du Clos Guiot",

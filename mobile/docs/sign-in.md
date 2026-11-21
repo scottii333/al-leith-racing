@@ -6,7 +6,7 @@
 
 ## What the user sees and can do
 
-1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Karama Al Leith at Marseille. When a newer win is added to the app's data, the photo changes by itself.
+1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Majd Al Leith at Meydan. When a newer win is added to the app's data, the photo changes by itself.
 2. At the top: the stable's **logo** on a light tile and a **Close** button (Liquid Glass on newer iPhones, a solid white pill elsewhere).
 3. Lower down, over the photo: a small line saying **which win the photo shows** (horse · place · date), the **"Welcome back"** heading and **"Sign in to Al Leith Racing"**.
 4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** line (looks only, no action yet) and a wide **Sign in** button. Sign in checks the email and password for real (against the practice database on this computer for now) and opens the [members' area](./members-area.md). There is no role choice: the role comes from the account, given by the system admin ([decision 0027](./decisions/0027-trainer-and-owner-roles.md), [decision 0028](./decisions/0028-real-sign-in.md)). If something is wrong, one plain message shows above the button: an email that does not look like one, an empty password, "The email or password is not right", "This account does not have access yet", or that the app could not reach Al Leith Racing. A released app has no online project yet, so it says sign-in is not available ([decision 0021](./decisions/0021-members-area-before-backend.md) is replaced by 0028 for sign-in).

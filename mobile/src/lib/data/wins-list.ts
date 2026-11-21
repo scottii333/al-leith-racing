@@ -23,7 +23,8 @@ export type WinKey =
   | 'laithStrasbourg'
   | 'yechance'
   | 'spareo'
-  | 'karama';
+  | 'karama'
+  | 'majd';
 
 export type Grade = 'G1' | 'G2' | 'G3';
 export type WinCountry = 'uae' | 'uk' | 'france' | 'morocco';
@@ -188,5 +189,15 @@ export const WINS: readonly Win[] = [
     trainers: ['reynier'],
     photo: require('../../assets/wins/karamaMarseille.jpg'),
     newsPhoto: require('../../assets/wins/karamaParade.jpg'),
+  },
+  {
+    key: 'majd',
+    horse: 'Majd Al Leith',
+    isoDate: '2026-11-20',
+    country: 'uae',
+    trainers: ['cintra', 'olascoaga'],
+    photo: require('../../assets/wins/majdMeydan.jpg'),
+    newsPhoto: require('../../assets/wins/majdFinish.jpg'),
+    focus: { left: '90%' },
   },
 ];
