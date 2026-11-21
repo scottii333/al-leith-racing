@@ -31,7 +31,9 @@ export type AchievementPhoto =
   | "spareoToulouse"
   | "spareoPresentation"
   | "karamaMarseille"
-  | "karamaParade";
+  | "karamaParade"
+  | "majdMeydan"
+  | "majdTimingBoard";
 
 export type AchievementRecord = {
   key: string;
@@ -267,6 +269,19 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.geny.com/course/1696284-2026-11-05-marseille-vivaux-prix-du-clos-guiot/arrivee-rapports",
       "https://www.equidia.fr/courses/2026-11-05/R4/C8",
+    ],
+  },
+  {
+    key: "majd",
+    horse: "Majd Al Leith",
+    isoDate: "2026-11-20",
+    country: "uae",
+    trainers: ["cintra", "olascoaga"],
+    bigAchievement: true,
+    photo: "majdMeydan",
+    newsPhoto: "majdTimingBoard",
+    sources: [
+      "https://drcwebblob.blob.core.windows.net/drcwebmediacontent/2026/11/2026-11-20_Racecard_E_Azizi_Interactive_compressed.pdf",
     ],
   },
 ];

@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the nine big wins, newest first, Karama Al Leith first", async ({
+test("shows the heading, intro, and the ten big wins, newest first, Majd Al Leith first", async ({
   page,
 }) => {
   await expect(
@@ -26,25 +26,26 @@ test("shows the heading, intro, and the nine big wins, newest first, Karama Al L
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(9);
-  await expect(cards.nth(0)).toContainText("Karama Al Leith");
-  await expect(cards.nth(0)).toContainText("Prix du Clos Guiot · Marseille");
-  await expect(cards.nth(1)).toContainText("Prix Mushrae · Toulouse");
-  await expect(cards.nth(2)).toContainText(
+  await expect(cards).toHaveCount(10);
+  await expect(cards.nth(0)).toContainText("Majd Al Leith");
+  await expect(cards.nth(0)).toContainText("Azizi Riviera · Meydan");
+  await expect(cards.nth(1)).toContainText("Prix du Clos Guiot · Marseille");
+  await expect(cards.nth(2)).toContainText("Prix Mushrae · Toulouse");
+  await expect(cards.nth(3)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
-  await expect(cards.nth(3)).toContainText(
+  await expect(cards.nth(4)).toContainText(
     "Prix Alsace Lait (Prix du Rhin) · Strasbourg",
   );
-  await expect(cards.nth(4)).toContainText(
+  await expect(cards.nth(5)).toContainText(
     "Dubai International Airport World Trophy · Newbury",
   );
-  await expect(cards.nth(5)).toContainText(
+  await expect(cards.nth(6)).toContainText(
     "UAE President Cup · Casablanca-Anfa",
   );
-  await expect(cards.nth(6)).toContainText("Al Leith Thunder");
-  await expect(cards.nth(7)).toContainText("Vercors");
-  await expect(cards.nth(8)).toContainText("Al Laith");
+  await expect(cards.nth(7)).toContainText("Al Leith Thunder");
+  await expect(cards.nth(8)).toContainText("Vercors");
+  await expect(cards.nth(9)).toContainText("Al Laith");
 });
 
 test("each card shows the horse, race, venue, category, and date", async ({
@@ -131,7 +132,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const vercors = /Vercors and jockey Silvestre De Sousa/;
-  const winner = /Karama Al Leith and jockey Antonio Orani/;
+  const winner = /Majd Al Leith, number 10, and jockey Daniel Tudhope/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
@@ -226,7 +227,7 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the tall photo keeps each horse in view: Al Laith's, Buraak's, Spareo's and Karama Al Leith's photos are centred on the horse", async ({
+test("the tall photo keeps each horse in view: Al Laith's, Buraak's, Spareo's, Karama Al Leith's and Majd Al Leith's photos are centred on the horse", async ({
   page,
 }) => {
   const pinned = (name: RegExp) =>
@@ -248,4 +249,7 @@ test("the tall photo keeps each horse in view: Al Laith's, Buraak's, Spareo's an
   await expect(
     pinned(/Karama Al Leith and jockey Antonio Orani, in blue/),
   ).toHaveCSS("object-position", "60% 50%");
+  await expect(
+    pinned(/Majd Al Leith, number 10, and jockey Daniel Tudhope/),
+  ).toHaveCSS("object-position", "90% 50%");
 });
