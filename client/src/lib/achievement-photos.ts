@@ -17,6 +17,8 @@ import spareoToulouse from "../../public/images/wins/spareo-toulouse.jpg";
 import spareoPresentation from "../../public/images/wins/spareo-prix-mushrae-presentation.jpg";
 import karamaMarseille from "../../public/images/wins/karama-al-leith-marseille.jpg";
 import karamaParade from "../../public/images/wins/karama-al-leith-marseille-parade.jpg";
+import majdMeydan from "../../public/images/wins/majd-al-leith-meydan.jpg";
+import majdTimingBoard from "../../public/images/wins/majd-al-leith-meydan-timing-board.jpg";
 import type { AchievementPhoto } from "./achievements";
 
 /** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
@@ -39,6 +41,8 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   spareoPresentation,
   karamaMarseille,
   karamaParade,
+  majdMeydan,
+  majdTimingBoard,
 };
 
 /**
@@ -55,6 +59,7 @@ export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
   buraakAnfa: "60% 50%",
   karamaMarseille: "60% 50%",
   laithStrasbourg: "40% 50%",
+  majdMeydan: "90% 50%",
   spareoToulouse: "25% 50%",
   thunderJebelAli: "40% 50%",
 };

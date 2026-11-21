@@ -53,16 +53,17 @@ The wins are connected by a dotted line that winds side to side like a snake (no
 
 The path and knight were taken out for a day in November 2026 by mistake and put back at the owner's request.
 
-The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is nine:
-1. **Karama Al Leith** — Prix du Clos Guiot, Marseille, 5 November 2026
-2. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
-3. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
-4. **Laith** — Prix Alsace Lait (Prix du Rhin), Strasbourg, 20 September 2026
-5. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
-6. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
-7. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
-8. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
-9. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 6 December 2025
+The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is ten:
+1. **Majd Al Leith** — Azizi Riviera, Meydan, 20 November 2026
+2. **Karama Al Leith** — Prix du Clos Guiot, Marseille, 5 November 2026
+3. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
+4. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
+5. **Laith** — Prix Alsace Lait (Prix du Rhin), Strasbourg, 20 September 2026
+6. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
+7. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
+8. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
+9. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
+10. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 6 December 2025
 
 The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 
@@ -145,7 +146,7 @@ The button shows the "We're building this — check back soon." pop-up and stays
 
 **Files:** `src/components/home/News.tsx`, `src/lib/race-days.ts`, copy under `news` in `messages/en.json` and `ar.json`
 
-Headed "Latest news": the four latest race reports — one large, three smaller — each built from a confirmed win (headline such as "Miss Yechance wins at ParisLongchamp", the date, and for the large one the result note). Clicking a story opens its report on the [News page](./news-page.md) (a story uses the win's `newsPhoto` when it has one, e.g. Spareo's trophy photo or Karama Al Leith's parade photo); "View all news" opens the whole page.
+Headed "Latest news": the four latest race reports — one large, three smaller — each built from a confirmed win (headline such as "Miss Yechance wins at ParisLongchamp", the date, and for the large one the result note). Clicking a story opens its report on the [News page](./news-page.md) (a story uses the win's `newsPhoto` when it has one, e.g. Spareo's trophy photo, Karama Al Leith's parade photo or Majd Al Leith's timing-board photo); "View all news" opens the whole page.
 
 **Where the data comes from:** the confirmed wins list, the same as the News page. (This section used to show made-up sample stories; they have been removed.)
 

@@ -252,6 +252,18 @@
           "margin": "A neck",
           "time": "1:30.5"
         }
+      },
+      "majd": {
+        "category": "Maiden race · UAE",
+        "race": "Azizi Riviera",
+        "venue": "Meydan",
+        "detail": "Won on his first start, over 1,400m on dirt in a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA by Caliburn Farm.",
+        "facts": {
+          "jockey": "Daniel Tudhope",
+          "distance": "1,400m",
+          "surface": "Dirt",
+          "prize": "AED 99,000 to the winner"
+        }
       }
     },
     "photos": {
@@ -272,7 +284,9 @@
       "spareoToulouse": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
       "spareoPresentation": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse",
       "karamaMarseille": "Karama Al Leith and jockey Antonio Orani, in blue, holding off a rival in orange on the all-weather track at Marseille under the lights",
-      "karamaParade": "Karama Al Leith, number 5, with jockey Antonio Orani in blue silks, led by a groom on the sand at Marseille"
+      "karamaParade": "Karama Al Leith, number 5, with jockey Antonio Orani in blue silks, led by a groom on the sand at Marseille",
+      "majdMeydan": "Majd Al Leith, number 10, and jockey Daniel Tudhope, in blue silks and a green cap, galloping on the dirt at Meydan under the lights",
+      "majdTimingBoard": "Majd Al Leith, number 10, and jockey Daniel Tudhope galloping on the dirt at Meydan, in front of the big blue timing board"
     },
     "factLabels": {
       "distance": "Distance",

@@ -15,18 +15,16 @@ test("shows the four latest race reports, newest first, from the confirmed wins"
   const news = section(page);
   const headlines = news.getByRole("heading", { level: 3 });
   await expect(headlines).toHaveCount(4);
-  await expect(headlines.first()).toHaveText(
+  await expect(headlines.first()).toHaveText("Majd Al Leith wins at Meydan");
+  await expect(headlines.nth(1)).toHaveText(
     "Karama Al Leith wins at Marseille",
   );
-  await expect(headlines.nth(1)).toHaveText("Spareo wins at Toulouse");
-  await expect(headlines.nth(2)).toHaveText(
-    "Miss Yechance wins at ParisLongchamp",
-  );
+  await expect(headlines.nth(2)).toHaveText("Spareo wins at Toulouse");
   await expect(news.locator("time").first()).toHaveAttribute(
     "datetime",
-    "2026-11-05",
+    "2026-11-20",
   );
-  await expect(news.getByText("5 November 2026")).toBeVisible();
+  await expect(news.getByText("20 November 2026")).toBeVisible();
   await expect(
     news.getByText(/Antonio Cintra on preparing|settles in/),
   ).toHaveCount(0);
@@ -37,11 +35,11 @@ test("the newest story shows its News photo, not the race photo", async ({
 }) => {
   await page.goto("/en");
   const photo = section(page).getByRole("img", {
-    name: /Karama Al Leith, number 5, .* led by a groom/,
+    name: /Majd Al Leith, number 10, .* timing board/,
   });
   await expect(photo).toBeAttached();
   expect(await photo.getAttribute("src")).toContain(
-    "karama-al-leith-marseille-parade",
+    "majd-al-leith-meydan-timing-board",
   );
 });
 
@@ -56,11 +54,11 @@ test("a story opens its report on the News page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   const story = section(page).getByRole("link", {
-    name: "Laith wins at Strasbourg",
+    name: "Miss Yechance wins at ParisLongchamp",
   });
   await expect(story).toHaveCSS("cursor", "pointer");
   await story.click();
-  await expect(page).toHaveURL(/\/en\/news#report-laithStrasbourg$/);
+  await expect(page).toHaveURL(/\/en\/news#report-yechance$/);
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -73,7 +71,7 @@ test("shows translated content in Arabic", async ({ page }) => {
     news.getByRole("link", { name: "عرض جميع الأخبار" }),
   ).toBeVisible();
   await expect(news.getByRole("heading", { level: 3 }).first()).toContainText(
-    "Karama Al Leith",
+    "Majd Al Leith",
   );
 });
 

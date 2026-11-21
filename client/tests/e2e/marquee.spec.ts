@@ -103,11 +103,11 @@ test("the Calendar page's race days show the flag of their racecourse's country"
   await page.goto("/en/calendar");
   const region = page.getByRole("region", { name: "Race days" });
   const items = region.locator("ul").first().locator("li:not([aria-hidden])");
-  await expect(items).toHaveCount(16);
-  // Newest first: 5 Nov 2026 Marseille is France; 6 Mar 2026 Meydan is the UAE.
+  await expect(items).toHaveCount(17);
+  // Newest first: 20 Nov 2026 Meydan is the UAE; 5 Nov 2026 Marseille is France.
   const flags = await flagsOf(items);
-  expect(flags[0]).toBe("france");
-  expect(flags).toContain("uae");
+  expect(flags[0]).toBe("uae");
+  expect(flags).toContain("france");
   expect(flags).toContain("uk");
   expect(flags).toContain("morocco");
   expect(flags.every((flag) => flag !== null && flag !== "unknown")).toBe(true);
