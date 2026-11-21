@@ -138,10 +138,10 @@ test("clicking a day in the season grid highlights that race day without leaving
   await page.goto("/en");
   const races = section(page);
   const url = page.url();
-  const day = races.getByRole("button", { name: /^20 — Meydan, 2 races/ });
+  const day = races.getByRole("button", { name: /^26 — Abu Dhabi/ });
   const row = races
     .locator("li[data-selected]")
-    .filter({ hasText: "The Dubai Creek Mile" });
+    .filter({ hasText: "Pride Of The Nation Stakes" });
   await expect(row).toHaveAttribute("data-selected", "false");
   await day.click();
   await expect(day).toHaveAttribute("aria-pressed", "true");
