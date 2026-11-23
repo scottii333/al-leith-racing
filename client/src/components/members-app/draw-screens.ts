@@ -1,9 +1,9 @@
 import type { PhoneScreens } from "@/lib/phone-screens";
 
-/** One phone screen in points (an iPhone's 390 × 844), drawn at 2.4× for a sharp 3D texture. */
+/** One phone screen in points (an iPhone's 390 × 844), drawn at 3×, the iPhone's own sharpness (1170 × 2532 pixels). */
 export const SCREEN_W = 390;
 export const SCREEN_H = 844;
-const SCALE = 2.4;
+const SCALE = 3;
 
 export type Theme = "light" | "dark";
 
@@ -566,8 +566,7 @@ export function createScreens(
     weekday: "long",
     day: "numeric",
     month: "long",
-  })
-    .format(new Date());
+  }).format(new Date());
 
   let queued = false;
   let theme = startTheme;

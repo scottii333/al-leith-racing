@@ -144,8 +144,12 @@ export default function PhoneCarousel3D({
         flat
         dpr={[1, 2]}
         frameloop={running ? "always" : "never"}
-        camera={{ fov: 30, position: [0, 1.25, 6.4], near: 0.1, far: 50 }}
-        gl={{ antialias: true, alpha: true }}
+        camera={{ fov: 30, position: [0, 0.7, 5.6], near: 0.1, far: 50 }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        }}
       >
         <Scene
           canvases={canvases}
@@ -192,8 +196,8 @@ function Scene({
     built.phones.forEach((phone, i) => {
       const angle = wrapAngle(phone.base + m.rot);
       const front = Math.cos(angle);
-      const x = Math.sin(angle) * 1.625;
-      const z = (front - 1) * 1;
+      const x = Math.sin(angle) * 1.5;
+      const z = (front - 1) * 1.1;
       const bob = reduceMotion ? 0 : Math.sin(t * 1.1 + i * 2.1) * 0.035;
       const scale = 0.8 + 0.1 * (front + 1);
       phone.body.position.set(x, 0.12 + bob, z);
@@ -211,17 +215,17 @@ function Scene({
     built.rail.rotation.y = m.rot * 0.35 + (reduceMotion ? 0 : t * 0.03);
 
     // A taller-than-wide box (a phone held upright) needs the camera further back to fit the phones.
-    camera.position.z = size.width / size.height < 0.95 ? 7.6 : 6.4;
+    camera.position.z = size.width / size.height < 0.95 ? 6.8 : 5.6;
     const aimX = reduceMotion ? 0 : m.pointerX * 0.35;
-    const aimY = 1.25 + (reduceMotion ? 0 : -m.pointerY * 0.2);
+    const aimY = 0.7 + (reduceMotion ? 0 : -m.pointerY * 0.15);
     camera.position.x += (aimX - camera.position.x) * 0.05;
     camera.position.y += (aimY - camera.position.y) * 0.05;
-    camera.lookAt(0, -0.2, 0);
+    camera.lookAt(0, -0.05, 0);
   });
 
   return (
     <>
-      <fog attach="fog" args={[SCENE[theme].fog, 7, 13]} />
+      <fog attach="fog" args={[SCENE[theme].fog, 8.5, 16]} />
       <hemisphereLight args={["#f0e6d2", "#0b1830", 1.7]} />
       <directionalLight
         position={[2.5, 4, 5]}
@@ -246,7 +250,8 @@ function Scene({
 const FLOOR = -1.1;
 const PHONE_W = 1.04;
 const PHONE_H = 2.14;
-const SCREEN_WIDTH = 0.96;
+// A thin black glass border around the screen, as on an iPhone.
+const SCREEN_WIDTH = 0.92;
 const SCREEN_HEIGHT = (SCREEN_WIDTH * SCREEN_H) / SCREEN_W;
 
 function roundedRect(w: number, h: number, r: number) {
@@ -316,6 +321,29 @@ function buildScene(canvases: HTMLCanvasElement[], anisotropy: number) {
     metalness: 0.75,
     roughness: 0.32,
   });
+  const glassGeometry = new THREE.ShapeGeometry(
+    roundedRect(PHONE_W - 0.07, PHONE_H - 0.07, 0.14),
+    18,
+  );
+  const glassMaterial = new THREE.MeshStandardMaterial({
+    color: "#05070b",
+    metalness: 0.2,
+    roughness: 0.12,
+  });
+  // Action button and volume buttons on the left, the side button on the right.
+  const buttons = [
+    [-1, 0.5, 0.12],
+    [-1, 0.28, 0.2],
+    [-1, 0.02, 0.2],
+    [1, 0.3, 0.3],
+  ].map(([side, y, length]) => {
+    const button = new THREE.Mesh(
+      new THREE.BoxGeometry(0.02, length, 0.035),
+      bodyMaterial,
+    );
+    button.position.set(side * (PHONE_W / 2 + 0.006), y, 0);
+    return button;
+  });
   const shadowTexture = glowTexture([
     [0, "rgba(0,0,0,.75)"],
     [1, "rgba(0,0,0,0)"],
@@ -332,11 +360,14 @@ function buildScene(canvases: HTMLCanvasElement[], anisotropy: number) {
   const phones = textures.map((texture, i) => {
     const body = new THREE.Group();
     body.add(new THREE.Mesh(bodyGeometry, bodyMaterial));
+    const glass = new THREE.Mesh(glassGeometry, glassMaterial);
+    glass.position.z = 0.056;
+    body.add(glass, ...buttons.map((button) => button.clone()));
     const screen = new THREE.Mesh(
       screenGeometry,
       new THREE.MeshBasicMaterial({ map: texture }),
     );
-    screen.position.z = 0.0565;
+    screen.position.z = 0.0572;
     body.add(screen);
     const shadow = new THREE.Mesh(
       shadowGeometry,

@@ -12,11 +12,15 @@ The page has only what a visitor needs: the name, one line about who the app is 
 
 ## The starting gate
 
-The page opens behind the website's own starting gate: the logo and the name on two navy panels that slide apart (see [loading-screen.md](./loading-screen.md)). As on the website, it plays on the first visit of a session, not on a refresh. It plays again when the language is switched, and around a theme switch: the gate closes, light or dark changes behind it, then it opens. With less motion it fades instead of sliding.
+The page opens behind the website's own starting gate: the logo and the name on two navy panels that slide apart (see [loading-screen.md](./loading-screen.md)). As on the website, it plays on the first visit of a session, not on a refresh. Around a theme switch the gate closes, light or dark changes behind it, then it opens. The logo and the language link close the gate first, then go (the logo to the website, which opens behind its own gate). Opening a link in a new tab with Cmd or Ctrl stays normal. With less motion it fades instead of sliding.
 
 ## Light and dark
 
 The page opens in light mode for every new visitor, like the website, whatever the device is set to (owner's choice, 23 November 2026). The sun/moon button at the top switches to dark, and the choice is remembered on that device. Everything changes together: the page, the screens inside the phones (in the app's own light and dark colours), the haze behind the phones, the rail and the ground.
+
+## How the phones are made to look real
+
+Each screen is drawn at 1170 × 2532 pixels, an iPhone's own sharpness, so the words stay sharp on Retina screens. The camera sits close and almost straight in front of the middle phone. Each phone has a thin black glass border around the screen, the Dynamic Island, the action and volume buttons on the left and the side button on the right. The phones behind are only lightly hazed, to show depth.
 
 ## The menu inside the phones
 
@@ -52,7 +56,7 @@ flowchart LR
 | The 3D scene (phones, rail, winning post) | `src/components/members-app/PhoneCarousel3D.tsx` |
 | Drawing the screens inside the phones, their light and dark colours and the glass menu | `src/components/members-app/draw-screens.ts` |
 | The sun/moon button (plays the gate around the switch) | `src/components/members-app/AppThemeToggle.tsx` |
-| The link to the other language (plays the gate again) | `src/components/members-app/AppLanguageLink.tsx` |
+| The logo and language links (close the gate, then go) | `src/components/members-app/AppGateLink.tsx` |
 | The facts on the screens | `src/lib/phone-screens.ts` |
 | Every word, in English and Arabic | `membersApp` in `messages/en.json` and `messages/ar.json` |
 | The checks | `tests/e2e/members-app.spec.ts`, `tests/e2e/members-app.mobile.spec.ts` |

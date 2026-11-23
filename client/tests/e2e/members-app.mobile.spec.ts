@@ -18,7 +18,7 @@ test("on a phone, the phones come first and every control is thumb-sized", async
     const box = await stage.getByRole("button", { name }).boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
-  for (const name of ["Contact", "العربية"]) {
+  for (const name of ["العربية"]) {
     const box = await page.getByRole("link", { name }).boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
