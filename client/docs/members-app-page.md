@@ -20,7 +20,7 @@ The page opens in light mode for every new visitor, like the website, whatever t
 
 ## How the phones are made to look real
 
-Each screen is drawn at 1170 × 2532 pixels, an iPhone's own sharpness, so the words stay sharp on Retina screens. The camera sits close and almost straight in front of the middle phone. Each phone has a thin black glass border around the screen, the Dynamic Island, the action and volume buttons on the left and the side button on the right. The phones behind are only lightly hazed, to show depth.
+The phones are modelled on the **iPhone 18 Pro**, from Apple's specifications (https://support.apple.com/en-us/148590): 71.9 × 150.0 × 8.75 mm with a 6.3-inch screen of 1206 × 2622 pixels. Each screen is drawn at exactly that sharpness, so the words stay sharp on Retina screens. The phones have the iPhone 18 Pro's narrower Dynamic Island, a thin black glass border around the screen, the Action button and volume buttons on the left, and the side button and Camera Control on the right (button positions are approximate). The frame is **Burgundy**, one of the iPhone 18 Pro's four colours (Black, Silver, Glacier, Burgundy) and the closest to the Al Leith red; it is one line to change in `PhoneCarousel3D.tsx`. The camera sits close and almost straight in front of the middle phone, and the phones behind are only lightly hazed, to show depth.
 
 ## The menu inside the phones
 

@@ -248,10 +248,14 @@ function Scene({
 }
 
 const FLOOR = -1.1;
-const PHONE_W = 1.04;
-const PHONE_H = 2.14;
-// A thin black glass border around the screen, as on an iPhone.
-const SCREEN_WIDTH = 0.92;
+// iPhone 18 Pro, from Apple's specifications: 71.9 × 150.0 × 8.75 mm, a 6.3-inch screen.
+// The scene works in its own units, so millimetres are scaled to a 1.04-wide phone.
+const MM = 1.04 / 71.9;
+const PHONE_W = 71.9 * MM;
+const PHONE_H = 150.0 * MM;
+const PHONE_D = 8.75 * MM;
+const BEVEL = 1.6 * MM;
+const SCREEN_WIDTH = 66.9 * MM;
 const SCREEN_HEIGHT = (SCREEN_WIDTH * SCREEN_H) / SCREEN_W;
 
 function roundedRect(w: number, h: number, r: number) {
@@ -290,20 +294,20 @@ function buildScene(canvases: HTMLCanvasElement[], anisotropy: number) {
   const group = new THREE.Group();
 
   const bodyGeometry = new THREE.ExtrudeGeometry(
-    roundedRect(PHONE_W - 0.06, PHONE_H - 0.06, 0.15),
+    roundedRect(PHONE_W - 2 * BEVEL, PHONE_H - 2 * BEVEL, 10.5 * MM),
     {
-      depth: 0.05,
+      depth: PHONE_D - 2 * BEVEL,
       bevelEnabled: true,
-      bevelThickness: 0.03,
-      bevelSize: 0.03,
-      bevelSegments: 5,
-      curveSegments: 18,
+      bevelThickness: BEVEL,
+      bevelSize: BEVEL,
+      bevelSegments: 6,
+      curveSegments: 24,
     },
   );
-  bodyGeometry.translate(0, 0, -0.025);
+  bodyGeometry.translate(0, 0, -(PHONE_D - 2 * BEVEL) / 2);
   const screenGeometry = new THREE.ShapeGeometry(
-    roundedRect(SCREEN_WIDTH, SCREEN_HEIGHT, 0.12),
-    18,
+    roundedRect(SCREEN_WIDTH, SCREEN_HEIGHT, 9.2 * MM),
+    24,
   );
   // A shape's texture coordinates follow its outline, so they are reset to cover the screen exactly once.
   const position = screenGeometry.attributes.position;
@@ -316,32 +320,46 @@ function buildScene(canvases: HTMLCanvasElement[], anisotropy: number) {
     );
   }
   uv.needsUpdate = true;
+  // Burgundy, one of the iPhone 18 Pro's four colours, and the closest to the Al Leith red.
   const bodyMaterial = new THREE.MeshStandardMaterial({
-    color: "#2a3346",
-    metalness: 0.75,
-    roughness: 0.32,
+    color: "#4a1a26",
+    metalness: 0.55,
+    roughness: 0.38,
   });
   const glassGeometry = new THREE.ShapeGeometry(
-    roundedRect(PHONE_W - 0.07, PHONE_H - 0.07, 0.14),
-    18,
+    roundedRect(PHONE_W - 1.4 * MM, PHONE_H - 1.4 * MM, 11.2 * MM),
+    24,
   );
   const glassMaterial = new THREE.MeshStandardMaterial({
     color: "#05070b",
     metalness: 0.2,
     roughness: 0.12,
   });
-  // Action button and volume buttons on the left, the side button on the right.
-  const buttons = [
-    [-1, 0.5, 0.12],
-    [-1, 0.28, 0.2],
-    [-1, 0.02, 0.2],
-    [1, 0.3, 0.3],
-  ].map(([side, y, length]) => {
+  // Left: Action button, volume up, volume down. Right: side button, and Camera Control lower down.
+  // Each is [side, centre in mm from the top, length in mm]; positions are approximate.
+  const cameraControlMaterial = new THREE.MeshStandardMaterial({
+    color: "#15171c",
+    metalness: 0.3,
+    roughness: 0.1,
+  });
+  const buttons = (
+    [
+      [-1, 32, 8, bodyMaterial],
+      [-1, 50, 13, bodyMaterial],
+      [-1, 66, 13, bodyMaterial],
+      [1, 55, 20, bodyMaterial],
+      [1, 105, 17, cameraControlMaterial],
+    ] as const
+  ).map(([side, fromTop, length, material]) => {
     const button = new THREE.Mesh(
-      new THREE.BoxGeometry(0.02, length, 0.035),
-      bodyMaterial,
+      new THREE.BoxGeometry(1.2 * MM, length * MM, 2.6 * MM),
+      material,
     );
-    button.position.set(side * (PHONE_W / 2 + 0.006), y, 0);
+    button.position.set(
+      side * (PHONE_W / 2 + 0.4 * MM),
+      (75 - fromTop) * MM,
+      0,
+    );
     return button;
   });
   const shadowTexture = glowTexture([
@@ -361,13 +379,13 @@ function buildScene(canvases: HTMLCanvasElement[], anisotropy: number) {
     const body = new THREE.Group();
     body.add(new THREE.Mesh(bodyGeometry, bodyMaterial));
     const glass = new THREE.Mesh(glassGeometry, glassMaterial);
-    glass.position.z = 0.056;
+    glass.position.z = PHONE_D / 2 + 0.0008;
     body.add(glass, ...buttons.map((button) => button.clone()));
     const screen = new THREE.Mesh(
       screenGeometry,
       new THREE.MeshBasicMaterial({ map: texture }),
     );
-    screen.position.z = 0.0572;
+    screen.position.z = PHONE_D / 2 + 0.0016;
     body.add(screen);
     const shadow = new THREE.Mesh(
       shadowGeometry,

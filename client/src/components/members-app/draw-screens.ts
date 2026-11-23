@@ -1,9 +1,10 @@
 import type { PhoneScreens } from "@/lib/phone-screens";
 
-/** One phone screen in points (an iPhone's 390 × 844), drawn at 3×, the iPhone's own sharpness (1170 × 2532 pixels). */
+/** One phone screen in points, shaped like the iPhone 18 Pro's 1206 × 2622-pixel screen and drawn at that full sharpness. */
 export const SCREEN_W = 390;
-export const SCREEN_H = 844;
-const SCALE = 3;
+export const SCREEN_H = 848;
+// The iPhone 18 Pro screen is 1206 × 2622 pixels; drawing 390 points across fills it exactly.
+const SCALE = 1206 / SCREEN_W;
 
 export type Theme = "light" | "dark";
 
@@ -285,7 +286,8 @@ function statusBar(p: Painter) {
   p.text("9:41", 34, 34, p.font(16, 600), C.fg);
   c.fillStyle = "#000";
   c.beginPath();
-  c.roundRect(134, 11, 122, 34, 17);
+  // The iPhone 18 Pro's Dynamic Island, narrower than on earlier models.
+  c.roundRect(149, 11, 92, 34, 17);
   c.fill();
   c.fillStyle = C.fg;
   for (let i = 0; i < 4; i++)
@@ -323,7 +325,7 @@ function header(p: Painter, eyebrow: string, title: string, search?: string) {
 function tabBar(p: Painter, active: number) {
   const { c, C } = p;
   const x = 14;
-  const y = 762;
+  const y = SCREEN_H - 82;
   const w = SCREEN_W - 28;
   const h = 62;
   const shape = () => {
@@ -389,7 +391,7 @@ function tabBar(p: Painter, active: number) {
 
   c.fillStyle = C.fg;
   c.beginPath();
-  c.roundRect(128, 833, 134, 5, 2.5);
+  c.roundRect(128, SCREEN_H - 11, 134, 5, 2.5);
   c.fill();
 }
 
@@ -458,7 +460,7 @@ function drawRaces(p: Painter, s: PhoneScreens) {
     const title = p.wrap(race.title, 300, titleFont, 2);
     const details = p.wrap(race.details, 300, detailFont, 3);
     const h = 22 + title.length * 25 + 6 + details.length * 19 + 14;
-    if (y + 12 + h > 762) break;
+    if (y + 12 + h > SCREEN_H - 86) break;
     p.text(
       p.fit(race.heading, 350, p.font(11, 600)),
       20,
@@ -550,8 +552,8 @@ export function createScreens(
 ) {
   const canvases = [0, 1, 2].map(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = SCREEN_W * SCALE;
-    canvas.height = SCREEN_H * SCALE;
+    canvas.width = Math.round(SCREEN_W * SCALE);
+    canvas.height = Math.round(SCREEN_H * SCALE);
     return canvas;
   });
 
