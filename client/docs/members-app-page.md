@@ -12,7 +12,7 @@ The page has only what a visitor needs: the name, one line about who the app is 
 
 ## Light and dark
 
-Like the app, the page follows the device: light when the phone or computer is set to light, dark when it is set to dark. The sun/moon button at the top switches it, and the choice is remembered on that device. Everything changes together: the page, the screens inside the phones (in the app's own light and dark colours), the haze behind the phones, the rail and the ground.
+The page opens in light mode for every new visitor, like the website, whatever the device is set to (owner's choice, 23 November 2026). The sun/moon button at the top switches to dark, and the choice is remembered on that device. Everything changes together: the page, the screens inside the phones (in the app's own light and dark colours), the haze behind the phones, the rail and the ground.
 
 ## The menu inside the phones
 
@@ -41,7 +41,7 @@ flowchart LR
 | Part | File |
 |---|---|
 | The address rules | `src/proxy.ts` (the `appSite` part) and `src/lib/app-site.ts` (the address itself) |
-| The page's own frame (no website header, footer, WhatsApp button or cookie banner; light or dark follows the device) | `src/app/members-app/[locale]/layout.tsx` |
+| The page's own frame (no website header, footer, WhatsApp button or cookie banner; opens light, dark by the button) | `src/app/members-app/[locale]/layout.tsx` |
 | The page: its title, description, search engine links and structured data | `src/app/members-app/[locale]/page.tsx` |
 | The words, links and store badges | `src/components/members-app/AppHero.tsx` |
 | The phones and the Updates / Races / Wins buttons | `src/components/members-app/PhoneStage.tsx` |

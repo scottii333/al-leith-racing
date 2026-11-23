@@ -24,16 +24,13 @@ export function generateStaticParams() {
 export const metadata: Metadata = { metadataBase: APP_URL };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfbf6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1830" },
-  ],
+  themeColor: "#fdfbf6",
 };
 
 /**
  * The app page's own frame, without the website's header, footer, WhatsApp
- * button or cookie banner: the page is one screen and sets no cookies. Light
- * or dark follows the device, like the app, until the visitor picks one.
+ * button or cookie banner: the page is one screen and sets no cookies. It
+ * opens light, like the website, until the visitor picks dark.
  */
 export default async function MembersAppLayout({
   children,
@@ -56,8 +53,8 @@ export default async function MembersAppLayout({
       <body className="min-h-full bg-background">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
           storageKey="alr-app-theme"
         >
