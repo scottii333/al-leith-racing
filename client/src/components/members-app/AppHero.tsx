@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { getPhoneScreens } from "@/lib/phone-screens";
 import { absoluteUrl } from "@/lib/structured-data";
 
+import { AppLanguageLink } from "./AppLanguageLink";
 import { AppThemeToggle } from "./AppThemeToggle";
 import { PhoneStage } from "./PhoneStage";
 import logo from "../../../public/leith-logo.png";
@@ -51,15 +52,11 @@ export async function AppHero({ locale }: { locale: string }) {
                 </a>
               </li>
               <li>
-                {/* A relative link, so it works both at the app address (/en) and inside the website (/members-app/en). */}
-                <a
-                  href={otherLocale}
-                  hrefLang={otherLocale}
-                  lang={otherLocale}
+                <AppLanguageLink
+                  locale={otherLocale}
+                  name={t("otherLanguage")}
                   className={`${navLink} text-foreground/75 hover:text-foreground`}
-                >
-                  {t("otherLanguage")}
-                </a>
+                />
               </li>
               <li>
                 <AppThemeToggle label={tTheme("toggle")} />

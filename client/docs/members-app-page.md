@@ -10,6 +10,10 @@ Beside the words, three phones turn in 3D inside a racecourse rail, with a red-a
 
 The page has only what a visitor needs: the name, one line about who the app is for, the store badges and the invitation rule. A short line under the logo, a label above the heading and a "drag to turn" hint were removed on 23 November 2026 at the owner's request.
 
+## The starting gate
+
+The page opens behind the website's own starting gate: the logo and the name on two navy panels that slide apart (see [loading-screen.md](./loading-screen.md)). As on the website, it plays on the first visit of a session, not on a refresh. It plays again when the language is switched, and around a theme switch: the gate closes, light or dark changes behind it, then it opens. With less motion it fades instead of sliding.
+
 ## Light and dark
 
 The page opens in light mode for every new visitor, like the website, whatever the device is set to (owner's choice, 23 November 2026). The sun/moon button at the top switches to dark, and the choice is remembered on that device. Everything changes together: the page, the screens inside the phones (in the app's own light and dark colours), the haze behind the phones, the rail and the ground.
@@ -47,7 +51,8 @@ flowchart LR
 | The phones and the Updates / Races / Wins buttons | `src/components/members-app/PhoneStage.tsx` |
 | The 3D scene (phones, rail, winning post) | `src/components/members-app/PhoneCarousel3D.tsx` |
 | Drawing the screens inside the phones, their light and dark colours and the glass menu | `src/components/members-app/draw-screens.ts` |
-| The sun/moon button | `src/components/members-app/AppThemeToggle.tsx` |
+| The sun/moon button (plays the gate around the switch) | `src/components/members-app/AppThemeToggle.tsx` |
+| The link to the other language (plays the gate again) | `src/components/members-app/AppLanguageLink.tsx` |
 | The facts on the screens | `src/lib/phone-screens.ts` |
 | Every word, in English and Arabic | `membersApp` in `messages/en.json` and `messages/ar.json` |
 | The checks | `tests/e2e/members-app.spec.ts`, `tests/e2e/members-app.mobile.spec.ts` |

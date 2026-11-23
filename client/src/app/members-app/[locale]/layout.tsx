@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import { StartingGateReveal } from "@/components/layout/StartingGateReveal";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
 import { APP_URL } from "@/lib/app-site";
@@ -29,8 +30,8 @@ export const viewport: Viewport = {
 
 /**
  * The app page's own frame, without the website's header, footer, WhatsApp
- * button or cookie banner: the page is one screen and sets no cookies. It
- * opens light, like the website, until the visitor picks dark.
+ * button or cookie banner: the page is one screen and sets no cookies. Like
+ * the website, it opens light behind the starting gate.
  */
 export default async function MembersAppLayout({
   children,
@@ -51,6 +52,7 @@ export default async function MembersAppLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full bg-background">
+        <StartingGateReveal />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
