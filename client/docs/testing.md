@@ -58,6 +58,7 @@ Current test files and what they check:
 | `contact-api.spec.ts` | Sending the contact form — the server accepts a valid message, refuses a wrong one and says which fields, ignores the hidden spam box, is POST-only and never cached; the form posts what was typed, shows "Sending…" and can't be sent twice, says so when sending fails (keeping the text) and can retry, shows a server-found mistake on its field; the enquiry email link and the stable's profiles in structured data |
 | `navigation.mobile.spec.ts` | The phone hamburger menu, including the three social profiles |
 | `i18n.spec.ts` | Arabic right-to-left layout, translated titles |
+| `members-app.spec.ts` / `members-app.mobile.spec.ts` | The app page at the app address: where each address goes, the words and store badges, both languages, the 3D phones and their buttons, the flat pictures without 3D, less motion, light and dark, nothing sticking out sideways at five widths |
 | `interaction.cross.spec.ts` | Every clickable thing shows a pointer cursor, across different browsers |
 | `starting-gate-reveal.spec.ts` / `starting-gate-reveal.mobile.spec.ts` | The loading screen — the brand name under the logo, it plays on the first visit and again on every page change (menu, footer, search, back button) but not on a refresh or a jump within a page, doesn't block clicks, respects reduced-motion, replays on language switch |
 
@@ -69,7 +70,7 @@ These run against three different browsers (Chrome, Safari, Firefox) and two scr
 
 **Settings file:** `lighthouserc.cjs`
 
-This is an automated tool (made by Google) that scores a page on performance (how fast it loads), accessibility (how usable it is for people with disabilities), and SEO (see [seo-and-metadata.md](./seo-and-metadata.md)) — each as a score out of 100. It checks nine real pages, three times each: the homepage in English and Arabic, About, Team, Leith Jumping, Achievements, Calendar, News and Contact.
+This is an automated tool (made by Google) that scores a page on performance (how fast it loads), accessibility (how usable it is for people with disabilities), and SEO (see [seo-and-metadata.md](./seo-and-metadata.md)) — each as a score out of 100. It checks ten real pages, three times each: the homepage in English and Arabic, About, Team, Leith Jumping, Achievements, Calendar, News, Contact, and the app page at its own address.
 
 The site has to score at least 95/100 on accessibility and best-practices (in October 2026 every page scored 100 on accessibility, best practices and SEO), and at least 85/100 on performance (slightly lower than typical, because the homepage's photo slideshow takes a bit of extra time to become interactive — a known, accepted tradeoff).
 

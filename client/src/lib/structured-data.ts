@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
 
+import { APP_URL } from "./app-site";
 import {
   FACEBOOK_URL,
   INQUIRY_EMAIL,
@@ -115,4 +116,37 @@ export function upcomingRaceEvents(
       },
     })),
   );
+}
+
+/**
+ * The members app's page as structured data: the app (named as in the app
+ * stores) and the organization that makes it. The page shows the same facts.
+ */
+export function membersAppJsonLd({
+  locale,
+  description,
+  organization,
+}: {
+  locale: string;
+  description: string;
+  organization: ReturnType<typeof organizationNode>;
+}) {
+  const pageUrl = new URL(`/${locale}`, APP_URL).toString();
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "MobileApplication",
+        "@id": `${pageUrl}#app`,
+        name: SITE_NAME,
+        description,
+        url: pageUrl,
+        inLanguage: locale,
+        operatingSystem: "iOS, Android",
+        applicationCategory: "SportsApplication",
+        publisher: { "@id": ORGANIZATION_ID },
+      },
+    ],
+  };
 }

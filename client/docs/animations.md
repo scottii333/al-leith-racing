@@ -18,6 +18,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 | Team stage (`src/components/team/TeamStage.tsx`) | The [Team page](./team-page.md) | Each stable card waits until it is well into the screen, then rises and fades in like the Featured Wins cards (frame settling from slightly smaller, text a beat later); the pinned portrait fades to the stable being read, the country being read is marked in the navigation, and the card in the middle of the screen gets a solid border |
 | Soft fade-in on scroll (`src/components/shared/Reveal.tsx`) | Homepage sections, the About page's signposts and contact block | Each block fades and rises slightly the first time it scrolls into view |
 | Confetti burst (`src/lib/animations/celebrate.ts`, the `canvas-confetti` library) | The contact form ([contact-page.md](./contact-page.md)) | A quick shower of navy, olive, burgundy and sand confetti from both sides of the screen right after a message is accepted |
+| 3D phones (`src/components/members-app/PhoneCarousel3D.tsx`, three.js) | The [app page](./members-app-page.md) | Three phones turn one third of a turn every few seconds, float gently and lean towards the mouse; a visitor can drag them. They stop drawing when scrolled out of view |
 | Page hand-over (`page-in` / `page-out`, via the browser's View Transitions) | Every page change ([page-loading-and-transitions.md](./page-loading-and-transitions.md)) | The old page drifts up and fades out while the new one rises and fades in; the header stays still |
 
 ## Respecting visitors who prefer less motion
@@ -32,6 +33,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The WhatsApp button's pulsing rings are removed (the button itself stays)
 - Page changes swap instantly instead of fading
 - No confetti after sending the contact form — the thank-you note still appears
+- The app page's 3D phones stay on the chosen screen, do not float or follow the mouse, and switch straight away when a button is pressed
 - Smooth scrolling (when clicking a link that jumps down the page) is turned off
 
 Smooth scrolling only applies to jumps *within* a page. When moving to a different page, the new page opens at the top instantly — it never glides up from wherever you were on the previous page (the `data-scroll-behavior` setting on the page frame tells Next.js to do this).

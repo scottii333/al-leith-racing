@@ -15,6 +15,8 @@ module.exports = {
         `http://localhost:${PORT}/en/news`,
         `http://localhost:${PORT}/en/contact`,
         `http://localhost:${PORT}/en/leith-jumping`,
+        // The app page, opened at the app address so it goes through the same proxy rules as app.al-leithracing.com.
+        `http://app.localhost:${PORT}/en`,
       ],
       numberOfRuns: 3,
     },
