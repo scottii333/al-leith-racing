@@ -4,11 +4,13 @@ const SESSION_KEY = "alr-gate-shown";
 
 // Runs synchronously before paint (same no-FOUC technique next-themes uses
 // for its own inline script) so a repeat visit within the session never
-// flashes the gate before hiding it.
+// flashes the gate before hiding it. Arriving from the app page always opens
+// the gate, because that page closed it before leaving.
 const SKIP_SCRIPT = `
 (function () {
   try {
-    if (sessionStorage.getItem("${SESSION_KEY}") === "1") {
+    var fromAppPage = /^https?:\\/\\/app\\./.test(document.referrer);
+    if (sessionStorage.getItem("${SESSION_KEY}") === "1" && !fromAppPage) {
       document.getElementById("starting-gate").style.display = "none";
     } else {
       sessionStorage.setItem("${SESSION_KEY}", "1");

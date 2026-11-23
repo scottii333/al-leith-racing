@@ -6,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { getPhoneScreens } from "@/lib/phone-screens";
 import { absoluteUrl } from "@/lib/structured-data";
 
-import { AppLanguageLink } from "./AppLanguageLink";
+import { AppGateLink } from "./AppGateLink";
 import { AppThemeToggle } from "./AppThemeToggle";
 import { PhoneStage } from "./PhoneStage";
 import logo from "../../../public/leith-logo.png";
@@ -28,7 +28,7 @@ export async function AppHero({ locale }: { locale: string }) {
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <header className="px-4 pt-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
-          <a
+          <AppGateLink
             href={absoluteUrl(`/${locale}`)}
             className="flex min-h-11 items-center gap-2.5 rounded-full pe-3 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-foreground"
           >
@@ -40,23 +40,27 @@ export async function AppHero({ locale }: { locale: string }) {
               className="size-10 rounded-full bg-beige-50 p-0.5"
             />
             <span className="font-serif text-lg">Al Leith Racing</span>
-          </a>
+          </AppGateLink>
           <nav aria-label={t("navLabel")}>
             <ul className="flex items-center gap-0.5">
               <li className="max-[359px]:hidden">
-                <a
+                <AppGateLink
                   href={absoluteUrl(`/${locale}/contact`)}
                   className={`${navLink} text-foreground/75 hover:text-foreground`}
                 >
                   {t("contact")}
-                </a>
+                </AppGateLink>
               </li>
               <li>
-                <AppLanguageLink
-                  locale={otherLocale}
-                  name={t("otherLanguage")}
+                {/* A relative address, so it works both at the app address (/en) and inside the website (/members-app/en). */}
+                <AppGateLink
+                  href={otherLocale}
+                  hrefLang={otherLocale}
+                  lang={otherLocale}
                   className={`${navLink} text-foreground/75 hover:text-foreground`}
-                />
+                >
+                  {t("otherLanguage")}
+                </AppGateLink>
               </li>
               <li>
                 <AppThemeToggle label={tTheme("toggle")} />

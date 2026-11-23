@@ -87,6 +87,18 @@ test("does not replay on a repeat visit in the same session", async ({
   await expect(page.locator(GATE)).toHaveCSS("display", "none");
 });
 
+test("always opens when arriving from the app page, which closed it", async ({
+  page,
+}) => {
+  await expect(page.locator(GATE)).toHaveCSS("visibility", "hidden", {
+    timeout: 5_000,
+  });
+  await page.goto("/en/about", {
+    referer: "https://app.al-leithracing.com/en",
+  });
+  await expect(page.locator(GATE)).not.toHaveCSS("display", "none");
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 

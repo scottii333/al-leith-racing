@@ -8,6 +8,18 @@ const APP = `http://app.localhost:${PORT}`;
 const STAGE_LABEL =
   "Three phones showing sample Updates, Races and Wins screens from the app";
 
+// A link press waits for the welcome gate to finish, as a visitor would see it.
+const gateDone = (page: Page) =>
+  expect(page.locator("#starting-gate")).toHaveCSS("visibility", "hidden", {
+    timeout: 6_000,
+  });
+
+// The page is ready for presses once the browser has drawn the phones.
+const ready = (page: Page) =>
+  expect(
+    page.getByRole("img", { name: STAGE_LABEL }).locator("canvas").first(),
+  ).toBeAttached({ timeout: 10_000 });
+
 const pressed = (page: Page, name: string) =>
   page
     .getByRole("group", { name: "Screen in front" })
@@ -121,8 +133,9 @@ test.describe("the app page in English", () => {
   });
 
   test("the language link opens the Arabic page", async ({ page }) => {
+    await gateDone(page);
     await page.getByRole("link", { name: "العربية" }).click();
-    await expect(page).toHaveURL(`${APP}/ar`);
+    await expect(page).toHaveURL(`${APP}/ar`, { timeout: 10_000 });
   });
 
   test("shows the phones in 3D", async ({ page }) => {
@@ -192,11 +205,29 @@ test.describe("the starting gate", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(`${APP}/en`);
     await done(page);
+    await ready(page);
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect.poll(() => phase(page)).toBe("closing");
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     await expect.poll(() => phase(page)).toBe("opening");
     await done(page);
+  });
+
+  test("the logo closes the gate before going to the website", async ({
+    page,
+  }) => {
+    // The website is answered here, so the test never leaves this computer.
+    await page.route(
+      (url) => !url.hostname.startsWith("app.localhost"),
+      (route) =>
+        route.fulfill({ contentType: "text/html", body: "<p>website</p>" }),
+    );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(`${APP}/en`);
+    await done(page);
+    await page.getByRole("link", { name: "Al Leith Racing" }).click();
+    await expect.poll(() => phase(page)).toBe("closing");
+    await expect(page).not.toHaveURL(/app\.localhost/);
   });
 
   test("plays again when switching language", async ({ page }) => {
@@ -220,10 +251,12 @@ test.describe("light and dark", () => {
   }) => {
     await page.goto(`${APP}/en`);
     const html = page.locator("html");
+    await ready(page);
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect(html).toHaveClass(/\bdark\b/);
     await page.reload();
     await expect(html).toHaveClass(/\bdark\b/);
+    await ready(page);
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect(html).not.toHaveClass(/\bdark\b/);
   });
@@ -268,8 +301,9 @@ test.describe("the app page in Arabic", () => {
     await expect(
       page.getByRole("group", { name: "الشاشة في الأمام" }),
     ).toBeVisible();
+    await gateDone(page);
     await page.getByRole("link", { name: "English" }).click();
-    await expect(page).toHaveURL(`${APP}/en`);
+    await expect(page).toHaveURL(`${APP}/en`, { timeout: 10_000 });
   });
 });
 
