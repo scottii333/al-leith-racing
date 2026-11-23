@@ -18,6 +18,10 @@ The page opens behind the website's own starting gate: the logo and the name on 
 
 The page opens in light mode for every new visitor, like the website, whatever the device is set to (owner's choice, 23 November 2026). The sun/moon button at the top switches to dark, and the choice is remembered on that device. Everything changes together: the page, the screens inside the phones (in the app's own light and dark colours), the haze behind the phones, the rail and the ground.
 
+## How the phones are made to look real
+
+Each screen is drawn at 1170 × 2532 pixels, an iPhone's own sharpness, so the words stay sharp on Retina screens. The camera sits close and almost straight in front of the middle phone. Each phone has a thin black glass border around the screen, the Dynamic Island, the action and volume buttons on the left and the side button on the right. The phones behind are only lightly hazed, to show depth.
+
 ## The menu inside the phones
 
 The bottom menu on each phone is drawn the way the app shows it on an iPhone with iOS 26: a floating **Liquid Glass** capsule (see `mobile/docs/decisions/0009-liquid-glass.md`). What is behind it is blurred, it is lit from the top, it has a bright edge and a soft shadow, and the chosen item sits on a lighter pill. Like the app, it shows icons only, in the owner's order: Updates, Races, Trainers, Horses, Account.
