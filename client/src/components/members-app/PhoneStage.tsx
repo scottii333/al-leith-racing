@@ -159,7 +159,7 @@ export function PhoneStage({
       />
 
       {stage?.webgl && (
-        <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_50%_46%_at_50%_46%,black_55%,transparent)]">
+        <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_62%_60%_at_50%_45%,black_75%,transparent)]">
           <PhoneCarousel3D
             canvases={stage.canvases}
             paint={paint}
