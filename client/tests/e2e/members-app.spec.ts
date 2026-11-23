@@ -170,23 +170,23 @@ test.describe("with less motion", () => {
 });
 
 test.describe("light and dark", () => {
-  test("follows a dark device, and the button switches to light", async ({
-    page,
-  }) => {
+  test("opens light even on a device set to dark", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(`${APP}/en`);
+    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  });
+
+  test("the button switches to dark, and the choice is remembered", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/en`);
     const html = page.locator("html");
+    await page.getByRole("button", { name: "Toggle theme" }).click();
+    await expect(html).toHaveClass(/\bdark\b/);
+    await page.reload();
     await expect(html).toHaveClass(/\bdark\b/);
     await page.getByRole("button", { name: "Toggle theme" }).click();
     await expect(html).not.toHaveClass(/\bdark\b/);
-    await page.reload();
-    await expect(html).not.toHaveClass(/\bdark\b/);
-  });
-
-  test("follows a light device", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.goto(`${APP}/en`);
-    await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
   });
 });
 

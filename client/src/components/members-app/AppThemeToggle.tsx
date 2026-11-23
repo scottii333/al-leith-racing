@@ -3,7 +3,7 @@
 import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 
-/** Switches the app page between light and dark; until pressed, the page follows the device like the app does. */
+/** Switches the app page between light and dark; the page opens light until it is pressed. */
 export function AppThemeToggle({ label }: { label: string }) {
   const { resolvedTheme, setTheme } = useTheme();
 
