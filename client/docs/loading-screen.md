@@ -34,6 +34,10 @@ This doesn't use any animation library — it's done with plain CSS (the site's 
 
 Every time a visitor moves to another page — a menu or footer link, a button, a search result, or the browser's back button — the gate plays in three beats: it **closes first** over the current page (the two panels slide together and the logo fades in), the **page changes behind it**, then the logo rests in view for about half a second and the gate **opens** on the new page. The new page is never seen before the gate opens. Switching between dark and light mode plays the same three beats, with the theme changing while the screen is covered. The gate never blocks clicks. (Technically the gate is its own layer in the browser's page-transition, so the page's cross-fade can't hide it.) Jumping to a spot on the page you're already on (like a "Race report" link going to a report further down the same page) does not replay it. The "reduce motion" fade applies here too.
 
+## It also plays on the app page
+
+The app page at app.al-leithracing.com uses the same gate, in the same way: on the first visit, around a theme switch, and when switching language (see [members-app-page.md](./members-app-page.md)).
+
 ## It also plays when switching language
 
 Normally the gate only plays once per visit. Switching language with the header's language button is the exception: the button tells the gate to play again (`replayStartingGate` in `src/components/layout/StartingGateReveal.tsx`), so the new language opens behind the same branded curtain.

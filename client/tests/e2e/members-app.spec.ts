@@ -169,6 +169,45 @@ test.describe("with less motion", () => {
   });
 });
 
+test.describe("the starting gate", () => {
+  const gate = (page: Page) => page.locator("#starting-gate");
+  const phase = (page: Page) => gate(page).getAttribute("data-phase");
+  const done = (page: Page) =>
+    expect(gate(page)).toHaveCSS("visibility", "hidden", { timeout: 6_000 });
+
+  test("plays on the first visit, and not again on a refresh", async ({
+    page,
+  }) => {
+    await page.goto(`${APP}/en`);
+    await expect(gate(page)).not.toHaveCSS("display", "none");
+    await expect(gate(page).locator("img")).toHaveCount(1);
+    await done(page);
+    await page.reload();
+    await expect(gate(page)).toHaveCSS("display", "none");
+  });
+
+  test("the theme button closes the gate, switches behind it, then opens", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(`${APP}/en`);
+    await done(page);
+    await page.getByRole("button", { name: "Toggle theme" }).click();
+    await expect.poll(() => phase(page)).toBe("closing");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await expect.poll(() => phase(page)).toBe("opening");
+    await done(page);
+  });
+
+  test("plays again when switching language", async ({ page }) => {
+    await page.goto(`${APP}/en`);
+    await done(page);
+    await page.getByRole("link", { name: "العربية" }).click();
+    await expect(page).toHaveURL(`${APP}/ar`);
+    await expect(gate(page)).not.toHaveCSS("display", "none");
+  });
+});
+
 test.describe("light and dark", () => {
   test("opens light even on a device set to dark", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
