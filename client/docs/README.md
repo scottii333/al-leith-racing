@@ -23,6 +23,7 @@ This is a plain-language map of how the website is built. You don't need to know
 | Searching the site for a race report, a win, a trainer or a horse | The site search | [search.md](./search.md) |
 | The News page (a race report for every win) | The News page | [news-page.md](./news-page.md) |
 | The Terms, Privacy and Cookies pages | The legal pages | [legal-pages.md](./legal-pages.md) |
+| The app page at app.al-leithracing.com (the members app, with 3D phones) | Its own one-screen page, outside the website's header and footer | [members-app-page.md](./members-app-page.md) |
 | The Leith Jumping page (photographs, in the menu) | The Leith Jumping page | [leith-jumping-page.md](./leith-jumping-page.md) |
 | The list of Al Leith Racing's horses under each trainer (shown on the Team page) | A saved data file | [horses-data.md](./horses-data.md) |
 | The brand animation that plays when you first visit | The starting-gate loading screen | [loading-screen.md](./loading-screen.md) |
@@ -45,6 +46,7 @@ Everything follows one pattern, so any part can be found in a few seconds. All p
 | Folder | What lives there | Example |
 |---|---|---|
 | `src/app/[locale]/<page>/page.tsx` | One file per page: puts the page together from sections, and sets its title, description and hidden search data. No facts or wording live here. | `src/app/[locale]/about/page.tsx` |
+| `src/app/members-app/[locale]/` | The app page for app.al-leithracing.com, with its own frame (no website header or footer) | `src/app/members-app/[locale]/page.tsx` |
 | `src/components/<page>/` | The sections that belong to one page | `src/components/about/AboutMilestones.tsx` |
 | `src/components/home/` | The homepage's sections | `src/components/home/Hero.tsx` |
 | `src/components/calendar/` | The race calendar (used on the homepage and the Calendar page) and the previous-events list | `src/components/calendar/RaceCalendar.tsx` |
@@ -52,7 +54,8 @@ Everything follows one pattern, so any part can be found in a few seconds. All p
 | `src/components/layout/` | What's on every page: header, footer, menus, search, cookie banner, WhatsApp button, starting gate | `src/components/layout/Header.tsx` |
 | `src/components/ui/` | Basic building blocks (dialogs, dropdowns, slide-out panel) | `src/components/ui/dialog.tsx` |
 | `src/lib/` | **The facts:** wins, horses, team, race days, contact details, photos lists, and the helpers that count and format them. Never imports from `components`. | `src/lib/achievements.ts` |
-| `src/lib/animations/` | Motion logic (the knight's path, confetti) kept out of the page markup | `src/lib/animations/trail.ts` |
+| `src/components/members-app/` | The app page: its words, the 3D phones and the screens drawn inside them | `src/components/members-app/PhoneCarousel3D.tsx` |
+| `src/lib/animations/` | Motion logic (the knight's path, confetti, the reduce-motion check) kept out of the page markup | `src/lib/animations/trail.ts` |
 | `messages/en.json`, `messages/ar.json` | **Every word** on the site, in English and Arabic | `aboutPage.milestones` |
 | `public/images/<purpose>/` | The photos: `hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/` | `public/images/wins/vercors-meydan.jpeg` |
 | `tests/e2e/` | The automatic checks, one file per page or section | `tests/e2e/about-page.spec.ts` |
@@ -67,6 +70,7 @@ Everything follows one pattern, so any part can be found in a few seconds. All p
 | **Add a trainer or horse** | `src/lib/horses.ts` (the horse under its trainer), `src/lib/team.ts` (the person and their portrait in `public/images/team/`), and their name, role and note under `team.members` in both `messages` files. See [horses-data.md](./horses-data.md) and [team-page.md](./team-page.md). |
 | **Swap a photo** | Replace the file with one of the same name in `public/images/…` (keep it under ~1 MB), and update its description in the `messages` files if what it shows changed. See [images-and-speed.md](./images-and-speed.md). |
 | **Change any wording** | `messages/en.json` and `messages/ar.json` — always both. See [translations.md](./translations.md). |
+| **Change the app page** | Its words: `membersApp` in both `messages` files. The facts on its phones come from the website's data by themselves. When the app is in the stores, turn the badges into links in `src/components/members-app/AppHero.tsx`. See [members-app-page.md](./members-app-page.md). |
 | **Change contact details or social links** | `src/lib/contact.ts`. |
 | **Add a new page** | A folder in `src/app/[locale]/`, its sections in `src/components/<page>/`, its words in `messages`, its address in `src/lib/nav-routes.ts` (menu) or `src/lib/legal-routes.ts` (footer) and `src/lib/live-routes.ts`, a test file, and a doc here. |
 
@@ -86,6 +90,7 @@ So this map stays honest about what exists today, not just what's planned:
 - The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - No booking functionality — enquiries go through the contact form and WhatsApp
+- The app page has no app privacy policy or support page yet, and its address must be connected in Vercel and at the domain registrar (see [members-app-page.md](./members-app-page.md))
 
 ## All docs in this folder
 
@@ -102,6 +107,7 @@ So this map stays honest about what exists today, not just what's planned:
 - [translations.md](./translations.md) — English/Arabic text, and how switching language works
 - [shared-pieces.md](./shared-pieces.md) — small reusable parts used in several places
 - [leith-jumping-page.md](./leith-jumping-page.md) — the Leith Jumping page and its photo gallery
+- [members-app-page.md](./members-app-page.md) — the app page at app.al-leithracing.com, its 3D phones, and why three.js
 - [seo-and-metadata.md](./seo-and-metadata.md) — how the site describes itself to Google
 - [sitemap-and-robots.md](./sitemap-and-robots.md) — the page list for Google and what search engines may visit
 - [not-found-page.md](./not-found-page.md) — the custom 404 page

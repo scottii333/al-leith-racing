@@ -28,6 +28,8 @@ Before a visitor even reaches a page, this file checks their web address. If som
 
 That move to `/en` is marked **permanent** (a 308), so Google counts every link that points at the bare address for the English homepage. The same goes for every real page written without a language (`/contact`, `/achievements`, …, listed in `src/proxy.ts`): it moves permanently to `/en/contact`, so Google counts those short addresses for the English page and drops them (the search report showed Google had listed `/contact` and `/achievements` that way). A visitor whose browser asks for Arabic is still sent to `/ar`, and that move stays temporary because it depends on who is asking. An address that is not a real page is never moved permanently. `tests/e2e/root-redirect.spec.ts` checks all of this.
 
+**The app address.** When the address is `app.al-leithracing.com`, the traffic director follows different rules: `/` goes to `/en` or `/ar`, those two show the app page, and any other address goes to the same address on the website. The app page also has its own frame, `src/app/members-app/[locale]/layout.tsx`, without the website's header and footer. See [members-app-page.md](./members-app-page.md).
+
 ## The list of pages
 
 | Page | Web address | File | Status |
