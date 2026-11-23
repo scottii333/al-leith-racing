@@ -36,7 +36,7 @@ Every time a visitor moves to another page — a menu or footer link, a button, 
 
 ## It also plays on the app page
 
-The app page at app.al-leithracing.com uses the same gate, in the same way: on the first visit, around a theme switch, and when switching language (see [members-app-page.md](./members-app-page.md)).
+The app page at app.al-leithracing.com uses the same gate, in the same way: on the first visit, around a theme switch, and when switching language (see [members-app-page.md](./members-app-page.md)). Its logo closes the gate before coming to the website, so a visitor arriving from the app page always sees the gate open here, even if it already played earlier in the visit.
 
 ## It also plays when switching language
 

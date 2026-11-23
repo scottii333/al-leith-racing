@@ -43,14 +43,6 @@ export async function AppHero({ locale }: { locale: string }) {
           </AppGateLink>
           <nav aria-label={t("navLabel")}>
             <ul className="flex items-center gap-0.5">
-              <li className="max-[359px]:hidden">
-                <AppGateLink
-                  href={absoluteUrl(`/${locale}/contact`)}
-                  className={`${navLink} text-foreground/75 hover:text-foreground`}
-                >
-                  {t("contact")}
-                </AppGateLink>
-              </li>
               <li>
                 {/* A relative address, so it works both at the app address (/en) and inside the website (/members-app/en). */}
                 <AppGateLink
