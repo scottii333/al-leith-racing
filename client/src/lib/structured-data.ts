@@ -90,9 +90,9 @@ export function raceEventFields(race: {
 
 /**
  * The upcoming UAE races, one event per race, as the Calendar page lists them.
- * Only what the page shows is said: the race, its day, its racecourse and its
- * details (breed, class, age, distance, surface, prize). No runner or
- * organiser is named, because the published calendar does not give one.
+ * Only what is known is said: the race, its day, its racecourse (which holds
+ * the race day), the owner's photo from that racecourse and the race details.
+ * No runner or ticket is named, because the published calendar gives neither.
  */
 export function upcomingRaceEvents(
   entries: readonly CalendarEntry[],
@@ -109,6 +109,8 @@ export function upcomingRaceEvents(
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       sport: "Horse racing",
       description: race.details,
+      ...(day.venuePhotoSrc && { image: absoluteUrl(day.venuePhotoSrc) }),
+      organizer: { "@type": "Organization", name: day.venueName },
       location: {
         "@type": "Place",
         name: day.venueName,
