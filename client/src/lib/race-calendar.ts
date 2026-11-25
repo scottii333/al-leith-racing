@@ -309,6 +309,8 @@ export type CalendarEntry = {
   venue: VenueKey;
   /** The racecourse's full name for the race day's heading ("Abu Dhabi Turf Club"). */
   venueName: string;
+  /** Where the owner's photo from this racecourse is, when there is one. */
+  venuePhotoSrc?: string;
   races: CalendarRace[];
   /** The best class run that day ("Group 1"), or how many races there are. */
   headline: string;
@@ -317,6 +319,14 @@ export type CalendarEntry = {
   weekday: string;
   day: string;
   month: string;
+};
+
+/** The owner's own photo from each racecourse, so a race day can be pictured truthfully. */
+const VENUE_PHOTOS: Partial<Record<VenueKey, keyof typeof ACHIEVEMENT_PHOTOS>> = {
+  meydan: "vercorsMeydan",
+  abudhabi: "alLaithAbuDhabi",
+  alain: "alLaithAlAin",
+  jebelali: "thunderJebelAli",
 };
 
 export type CalendarLabels = {
@@ -366,6 +376,11 @@ export async function getRaceCalendar(locale: string) {
       ...options,
     });
 
+  const venuePhotoSrc = (venue: VenueKey) => {
+    const key = VENUE_PHOTOS[venue];
+    return key ? (ACHIEVEMENT_PHOTOS[key] as StaticImageData).src : undefined;
+  };
+
   const entries: CalendarEntry[] = RACE_DAYS.filter(
     (day) => day.date >= today,
   ).map((day) => {
@@ -377,6 +392,7 @@ export async function getRaceCalendar(locale: string) {
       date: day.date,
       venue: day.venue,
       venueName: t(`venueNames.${day.venue}`),
+      venuePhotoSrc: venuePhotoSrc(day.venue),
       headline: best
         ? t(`details.classes.${best}`, { band: "" })
         : t("labels.races", { count: day.races.length }),

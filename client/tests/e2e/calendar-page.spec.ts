@@ -136,6 +136,13 @@ test("describes only the upcoming races to search engines, never the past wins",
       (event.location as { address: { addressCountry: string } }).address
         .addressCountry,
     ).toBe("AE");
+    // Google asks for a picture and an organiser: the owner's photo from the
+    // racecourse, and the racecourse that holds the race day.
+    expect(event.image).toMatch(/^https?:\/\/.+\.(jpe?g|png|webp)$/);
+    expect(event.organizer).toEqual({
+      "@type": "Organization",
+      name: (event.location as { name: string }).name,
+    });
     // The wins belong to the Achievements page: no horse is named here.
     expect(event.performer).toBeUndefined();
   }
