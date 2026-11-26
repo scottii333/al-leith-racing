@@ -54,6 +54,7 @@ flowchart LR
   n_members_member__key_ --> n_members_post__key_
   n_members_member__key_ --> n_members_settings
   n_members_new_post["/members/new-post"]
+  n_members_new_post --> n_members_home
   n_members_notifications["/members/notifications"]
   n_members_post__key_["/members/post/[key]"]
   n_members_post__key_ --> n_members_comments__key_
@@ -100,7 +101,7 @@ flowchart LR
 | `/members/language` | `src/app/members/(home,trainers,horses,account)/language.tsx` | — |
 | `/members/likes/[key]` | `src/app/members/(home,trainers,horses,account)/likes/[key].tsx` | `/members/member/[key]` |
 | `/members/member/[key]` | `src/app/members/(home,trainers,horses,account)/member/[key].tsx` | `/members/edit-profile`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
-| `/members/new-post` | `src/app/members/(home,trainers,horses,account)/new-post.tsx` | — |
+| `/members/new-post` | `src/app/members/(home,trainers,horses,account)/new-post.tsx` | `/members/home` |
 | `/members/notifications` | `src/app/members/(home,trainers,horses,account)/notifications.tsx` | — |
 | `/members/post/[key]` | `src/app/members/(home,trainers,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
 | `/members/seen/[key]` | `src/app/members/(home,trainers,horses,account)/seen/[key].tsx` | — |
