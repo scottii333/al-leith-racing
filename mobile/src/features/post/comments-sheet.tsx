@@ -12,6 +12,7 @@ import { useTranslation } from '@/i18n';
 import { useMe } from '@/lib/person';
 import { timeAgo } from '@/lib/time-ago';
 
+import { useVisiblePost } from './all-posts';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { addComment, COMMENT_MAX, type PostComment, usePostReactions } from './post-reactions';
 
@@ -20,7 +21,8 @@ const AVATAR = size.thumb / 2;
 /** A post's comments in a sheet: the list, and a box at the bottom to write one. */
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
-  const key = postKey ?? '';
+  // A link to an update this person may not see opens an empty sheet with no box to write in.
+  const key = useVisiblePost(postKey)?.key ?? '';
   const { comments } = usePostReactions(key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());
@@ -44,7 +46,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         }
         keyboardShouldPersistTaps="handled"
       />
-      <CommentBox postKey={key} />
+      {key ? <CommentBox postKey={key} /> : null}
     </KeyboardAvoidingView>
   );
 }

@@ -17,7 +17,7 @@
 
 - Built only from real data until our server sends them:
   - the next two race days the club added (from the Races tab's data);
-  - the newest posts by other people;
+  - for owners and the admin, the newest updates (a trainer is never told about updates: they see only their own, rule R3);
   - the horses you have, for a trainer (owners and the admin have no horses of their own),
   - a trainer never hears about their own updates.
 - **New** and **Earlier**. The newest three start unread; opening one marks it read.

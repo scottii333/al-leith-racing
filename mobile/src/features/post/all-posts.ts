@@ -1,6 +1,7 @@
 import { buildSampleUpdates, type FeedPost, findPost } from '@/features/members/sample-posts';
 import { SAMPLE_VIDEOS } from '@/lib/data/sample-videos';
 import { getTeam } from '@/lib/data/team';
+import { mayView, useSession } from '@/lib/session';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
 
 /** Each trainer gets this many sample updates, one per horse. */
@@ -22,4 +23,11 @@ export function getPost(key: string | string[] | undefined): FeedPost | undefine
 /** Every sample update. */
 export function getAllPosts(): readonly FeedPost[] {
   return ALL_POSTS;
+}
+
+/** The update from a link, only when the signed-in person may see it (rule R3). */
+export function useVisiblePost(key: string | string[] | undefined): FeedPost | undefined {
+  const session = useSession();
+  const post = getPost(key);
+  return post && mayView(session, [post.author.key]) ? post : undefined;
 }

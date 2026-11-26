@@ -14,7 +14,7 @@ import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
 import { useStableHorses } from '@/lib/data/stable-horses';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { mayView, ownTrainerKey, useSession } from '@/lib/session';
 
 import { HorsesGrid, PostsGrid, type ProfileTab, ProfileTabs } from './profile-content';
 import { buildProfile } from './profile-data';
@@ -37,7 +37,8 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   const [tab, setTab] = useState<ProfileTab>('posts');
   const session = useSession();
   const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
-  const person = getPerson(personKey);
+  const found = getPerson(personKey);
+  const person = found && mayView(session, [found.member.key]) ? found : undefined;
   // Quick to build: a few dozen wins and horses at most.
   // Follows the horse list, so a horse a trainer adds shows on their profile at once.
   const horses = useStableHorses();

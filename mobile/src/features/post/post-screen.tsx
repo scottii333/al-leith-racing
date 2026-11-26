@@ -9,7 +9,7 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
-import { getPost } from './all-posts';
+import { useVisiblePost } from './all-posts';
 
 // The post stops growing on a tablet, as in the feed.
 const POST_MAX = size.form;
@@ -21,7 +21,7 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const { width } = useScreenSize();
   const postWidth = Math.min(width, POST_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
-  const post = getPost(postKey);
+  const post = useVisiblePost(postKey);
   if (!post)
     return (
       <ScreenPlaceholder title={t('members.post.title')} message={t('members.post.notFound')} />

@@ -41,7 +41,7 @@ function useColumnPadding() {
 /** Members see the club's news for them; visitors see only public wins. */
 function useNotices(visitor: boolean): Notice[] {
   const session = useSession();
-  // A trainer hears about their own horses and others' updates; owners and the admin have no horses of their own.
+  // A trainer hears about their own horses; owners and the admin hear about every update.
   const trainer = session ? ownTrainerKey(session) : undefined;
   return useMemo(
     () =>

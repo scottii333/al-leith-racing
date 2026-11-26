@@ -28,6 +28,16 @@ export function ownTrainerKey(session: Session): TeamKey | undefined {
   return session.role === 'trainer' ? session.trainerKey : undefined;
 }
 
+/**
+ * True when this person may see a thing owned by these trainers (rule R3). Links are untrusted, so
+ * every members' page asks this, not only the lists.
+ */
+export function mayView(session: Session | undefined, trainers: readonly TeamKey[]): boolean {
+  if (!session) return false;
+  const own = ownTrainerKey(session);
+  return own === undefined || trainers.includes(own);
+}
+
 /** True when the person posts updates, so their menu has the + button (trainers only, rule R4). */
 export function postsUpdates(session: Session): boolean {
   return session.role === 'trainer';
