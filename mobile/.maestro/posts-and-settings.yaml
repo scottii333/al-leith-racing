@@ -1,4 +1,4 @@
-# Posts, notifications, New post and Settings (development build only, signed in as Karl Burke):
+# Posts, notifications, New update and Settings (development build only, signed in as Karl Burke):
 # open a post, like it, see who liked it, comment, make a new post, open the bell, and Settings.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -139,7 +139,7 @@ env:
 # New update (the + in the menu): an optional horse, a description, and Post says it needs our server.
 - tapOn: 'New update'
 - extendedWaitUntil:
-    visible: 'Add photos or a video'
+    visible: 'Add a video'
     timeout: 5000
 - tapOn: 'Miss Yechance'
 - tapOn:

@@ -685,10 +685,10 @@
     "newComment": "commented on your update about {horse}."
   },
   "newPost": {
-    "title": "New post",
+    "title": "New update",
     "cancel": "Cancel",
     "post": "Post",
-    "addMedia": "Add photos or a video",
+    "addMedia": "Add a video",
     "addMore": "Add more",
     "remove": "Remove",
     "video": "Video",
@@ -699,9 +699,9 @@
     "membersOnly": "Only Al Leith Racing members can see it.",
     "notSaved": "Posting needs our server, which is being built. Your post was not sent.",
     "ok": "OK",
-    "tooLarge": "A photo must be under 10 MB and a video under 100 MB.",
-    "wrongType": "Please choose photos (JPEG, PNG or HEIC) or a video (MP4 or MOV).",
-    "pickFailed": "The photos could not be opened. Please try again."
+    "tooLarge": "A video must be under 100 MB.",
+    "wrongType": "Please choose a video (MP4 or MOV). Updates are videos only for now.",
+    "pickFailed": "The videos could not be opened. Please try again."
   },
   "settings": {
     "title": "Settings",

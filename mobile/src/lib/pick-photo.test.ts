@@ -33,16 +33,19 @@ describe('checkPhoto', () => {
 });
 
 describe('checkMedia', () => {
-  it('accepts a photo and a video, each marked with its kind', () => {
-    expect(checkMedia({ ...photo, type: 'image', mimeType: 'image/jpeg' })).toEqual({
-      ok: true,
-      media: { ...photo, kind: 'photo' },
-    });
+  it('accepts a video, marked as one', () => {
     expect(
       checkMedia({ ...photo, type: 'video', mimeType: 'video/mp4', fileSize: 5_000_000 }),
     ).toEqual({
       ok: true,
       media: { ...photo, kind: 'video' },
+    });
+  });
+
+  it('refuses a photo, because updates are video only (R4)', () => {
+    expect(checkMedia({ ...photo, type: 'image', mimeType: 'image/jpeg' })).toEqual({
+      ok: false,
+      problem: 'wrongType',
     });
   });
 
@@ -54,13 +57,6 @@ describe('checkMedia', () => {
     expect(checkMedia({ ...photo, type: 'video', mimeType: 'video/x-msvideo' })).toEqual({
       ok: false,
       problem: 'wrongType',
-    });
-  });
-
-  it('checks a photo with the photo limit', () => {
-    expect(checkMedia({ ...photo, type: 'image', fileSize: MAX_PHOTO_BYTES + 1 })).toEqual({
-      ok: false,
-      problem: 'tooLarge',
     });
   });
 });

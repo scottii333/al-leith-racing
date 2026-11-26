@@ -77,7 +77,7 @@ flowchart LR
   post -->|"Seen by (its trainer only)"| seen["Seen by sheet"]
   likes -->|"a person"| person["Their profile"]
   home["Home header"] -->|"bell"| notifications["Notifications"]
-  menu["Bottom menu (trainers)"] -->|"+"| newpost["New post"]
+  menu["Bottom menu (trainers)"] -->|"+"| newpost["New update"]
   notifications --> races["Races"]
   notifications --> post
   notifications --> horse["Horse page"]
@@ -106,7 +106,7 @@ flowchart LR
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
 | Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,trainers,horses,account)/test-notifications.tsx` |
 | Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
-| New post and the photo/video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
+| New update and the video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
 | Settings, its rows, password check (with tests), language, contact, where each person's Settings page is (`settings-href.ts`, with tests) | `src/features/settings/` |
 | Back and title at the top of a page | `src/components/ui/page-header.tsx` |
 | Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |

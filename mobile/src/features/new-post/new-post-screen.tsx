@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
@@ -17,7 +17,7 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { ownTrainerKey, postsUpdates, useSession } from '@/lib/session';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
 import type { PickedMedia } from '@/lib/pick-photo';
 
@@ -27,7 +27,7 @@ import { MediaPicker } from './media-picker';
 export const DESCRIPTION_MAX = 2200;
 
 /**
- * The + on Home: photos or a video, an optional horse, and a description, seen only by members.
+ * The + in a trainer's menu: a video, an optional horse and a description, seen only by members.
  * Sending needs our server, so for now Post says so.
  */
 export function NewPostScreen() {
@@ -39,11 +39,16 @@ export function NewPostScreen() {
   const [media, setMedia] = useState<PickedMedia[]>([]);
   const [horse, setHorse] = useState<string>();
   const [description, setDescription] = useState('');
-  const ready = media.length > 0 || description.trim().length > 0;
+  // An update is a video (rule R4), so words alone are not enough to post.
+  const ready = media.length > 0;
+  const session = useSession();
   const post = () =>
     Alert.alert(t('newPost.notSaved'), undefined, [
       { text: t('newPost.ok'), onPress: () => router.back() },
     ]);
+
+  // Only trainers post (rule R4); anyone else who reaches this page by a link goes back to Updates.
+  if (!session || !postsUpdates(session)) return <Redirect href="/members/home" />;
 
   return (
     <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
