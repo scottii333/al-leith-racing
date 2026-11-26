@@ -47,18 +47,15 @@ export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | 
 export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 
-export type PickedMedia = PickedPhoto & { kind: 'photo' | 'video' };
+export type PickedMedia = PickedPhoto & { kind: 'video' };
 export type MediaCheck =
   { ok: true; media: PickedMedia } | { ok: false; problem: 'tooLarge' | 'wrongType' };
 
 type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type'>;
 
-/** Checks one chosen photo or video, with the size limit of its kind. */
+/** Checks one chosen video. Updates are video only for now (rule R4), so a photo is refused. */
 export function checkMedia(asset: MediaAsset): MediaCheck {
-  if (asset.type !== 'video') {
-    const photo = checkPhoto(asset);
-    return photo.ok ? { ok: true, media: { ...photo.photo, kind: 'photo' } } : photo;
-  }
+  if (asset.type !== 'video') return { ok: false, problem: 'wrongType' };
   if (asset.mimeType && !VIDEO_TYPES.includes(asset.mimeType.toLowerCase())) {
     return { ok: false, problem: 'wrongType' };
   }
@@ -69,10 +66,10 @@ export function checkMedia(asset: MediaAsset): MediaCheck {
   return { ok: true, media: { uri, width, height, kind: 'video' } };
 }
 
-/** Opens the phone's picker for up to `limit` photos and videos. Gives nothing when cancelled. */
+/** Opens the phone's picker for up to `limit` videos. Gives nothing when cancelled. */
 export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images', 'videos'],
+    mediaTypes: ['videos'],
     allowsMultipleSelection: true,
     selectionLimit: limit,
     quality: 0.8,

@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, Text, View } from 'react-native';
 
@@ -9,7 +8,7 @@ import { useVideoWords } from '@/features/post/video-words';
 import { useTranslation } from '@/i18n';
 import { type PickedMedia, pickMedia } from '@/lib/pick-photo';
 
-/** The most photos and videos in one post, as on Instagram. */
+/** The most videos in one update. */
 export const MEDIA_MAX = 10;
 const THUMB = size.thumb;
 
@@ -19,7 +18,7 @@ type MediaPickerProps = {
   previewHeight: number;
 };
 
-/** The chosen photos and videos: a big preview of the first, small ones to remove, and Add. */
+/** The chosen videos: a big preview of the first, small ones to remove, and Add. */
 export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -95,7 +94,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
   );
 }
 
-/** A photo, the playing video (big preview), or a dark square with a play mark (small squares). */
+/** The playing video (big preview), or a dark square with a play mark (small squares). */
 function MediaTile({ item, size: side }: { item: PickedMedia; size: number | undefined }) {
   const { t } = useTranslation();
   const words = useVideoWords();
@@ -103,9 +102,6 @@ function MediaTile({ item, size: side }: { item: PickedMedia; size: number | und
   const box = side
     ? { width: side, height: side }
     : { width: '100%' as const, height: '100%' as const };
-  if (item.kind === 'photo') {
-    return <Image source={{ uri: item.uri }} contentFit="cover" style={box} />;
-  }
   // The big preview plays the video itself; the small squares show a play mark.
   if (!side) {
     return (
