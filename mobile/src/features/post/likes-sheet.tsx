@@ -10,6 +10,7 @@ import { useTranslation } from '@/i18n';
 import { type Person, personKey } from '@/lib/person';
 
 import { SheetTitle } from './comments-sheet';
+import { useVisiblePost } from './all-posts';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { usePostReactions } from './post-reactions';
 
@@ -20,7 +21,7 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   // On Android the tab bar stays over the sheet, so the last row stays above it.
   const tabBar = useTabBarSpace();
-  const { likers } = usePostReactions(postKey ?? '');
+  const { likers } = usePostReactions(useVisiblePost(postKey)?.key ?? '');
 
   return (
     <View className="flex-1 bg-surface">

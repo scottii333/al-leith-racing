@@ -17,16 +17,19 @@ const sources = {
 describe('buildNotices', () => {
   const notices = buildNotices(sources);
 
-  it('starts with the next two race days, then new posts, then your horses', () => {
+  it('starts with the next two race days, then your horses', () => {
     expect(notices.slice(0, 2).every((notice) => notice.kind === 'raceDay')).toBe(true);
     expect(notices.filter((notice) => notice.kind === 'horseAdded')).toHaveLength(4);
     expect(notices.at(-1)?.kind).toBe('horseAdded');
   });
 
-  it('never tells you about your own posts', () => {
-    const posts = notices.flatMap((notice) => (notice.kind === 'newPost' ? [notice.post] : []));
-    expect(posts.length).toBeGreaterThan(0);
-    expect(posts.every((post) => post.author.key !== 'burke')).toBe(true);
+  it("never tells a trainer about updates: not their own, and not other trainers' (R3, R10)", () => {
+    expect(notices.some((notice) => notice.kind === 'newPost')).toBe(false);
+  });
+
+  it('tells owners and the admin about the newest updates', () => {
+    const forOwner = buildNotices({ ...sources, myHorses: [], me: undefined });
+    expect(forOwner.filter((notice) => notice.kind === 'newPost').length).toBeGreaterThan(0);
   });
 
   it('gives every notice its own key', () => {

@@ -1,6 +1,7 @@
 import {
   endSession,
   getSession,
+  mayView,
   ownTrainerKey,
   postsUpdates,
   seesAllTrainers,
@@ -31,6 +32,23 @@ describe('ownTrainerKey', () => {
   it('gives nothing to owners and the admin', () => {
     expect(ownTrainerKey(owner)).toBeUndefined();
     expect(ownTrainerKey(admin)).toBeUndefined();
+  });
+});
+
+describe('mayView', () => {
+  it("lets owners and the admin open any trainer's things", () => {
+    expect(mayView(owner, ['watson'])).toBe(true);
+    expect(mayView(admin, ['watson'])).toBe(true);
+  });
+
+  it('lets a trainer open only their own things, also from a typed link (R3)', () => {
+    expect(mayView(trainer, ['burke'])).toBe(true);
+    expect(mayView(trainer, ['watson'])).toBe(false);
+    expect(mayView(trainer, ['watson', 'burke'])).toBe(true);
+  });
+
+  it('refuses everyone who is signed out', () => {
+    expect(mayView(undefined, ['burke'])).toBe(false);
   });
 });
 

@@ -14,6 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getHorse, horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
+import { mayView, useSession } from '@/lib/session';
 
 import { trainerNames } from './horse-facts';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
@@ -33,7 +34,9 @@ export function HorseScreen({ horseKey }: { horseKey: string | undefined }) {
   const [panel, setPanel] = useState<Panel>('overview');
   const heroHeight = isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
-  const horse = getHorse(horseKey);
+  const session = useSession();
+  const found = getHorse(horseKey);
+  const horse = found && mayView(session, found.trainers) ? found : undefined;
   if (!horse)
     return <ScreenPlaceholder title={t('members.tabs.horses')} message={t('horses.notFound')} />;
   const onPhoto = horsePhoto(horse) !== undefined;

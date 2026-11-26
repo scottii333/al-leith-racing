@@ -38,15 +38,15 @@ const RACE_DAYS = 2;
 const NEW_POSTS = 3;
 
 /**
- * Notifications built only from real data until our server sends them: the next race days the
- * club added, the horses the admin gave you, and the newest posts by other people (not yours).
+ * Notifications built only from real data until our server sends them: the next race days, the
+ * horses given to you and, for owners and the admin, the newest updates (rules R3 and R10).
  */
 export function buildNotices({ raceDays, myHorses, posts, me }: NoticeSources): Notice[] {
   const races = raceDays
     .slice(0, RACE_DAYS)
     .map((day): Notice => ({ key: `race-${day.date}-${day.venue}`, kind: 'raceDay', day }));
-  const others = posts
-    .filter((post) => post.author.key !== me)
+  // A trainer sees only their own updates and is never told about those, so trainers get none.
+  const others = (me ? [] : posts)
     .slice(0, NEW_POSTS)
     .map((post): Notice => ({ key: `post-${post.key}`, kind: 'newPost', post }));
   const horses = myHorses.map((horse): Notice => ({
