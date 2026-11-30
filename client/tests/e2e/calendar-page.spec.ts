@@ -14,7 +14,7 @@ test("has one h1 and a lead with the confirmed totals", async ({ page }) => {
   await expect(
     page
       .getByText(
-        /17 wins at 13 racecourses in the UAE, the UK, France and Morocco/,
+        /20 wins at 14 racecourses in the UAE, the UK, France and Morocco/,
       )
       .first(),
   ).toBeVisible();
@@ -29,7 +29,7 @@ test("a marquee scrolls every race day with its racecourse", async ({
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(17);
+  ).toHaveCount(20);
 });
 
 test("has no season-at-a-glance strip", async ({ page }) => {
@@ -50,7 +50,7 @@ test("previous events are grouped by month, newest first, each marked Won with a
     "November",
   );
   const days = page.locator('li[id^="day-"]');
-  await expect(days).toHaveCount(17);
+  await expect(days).toHaveCount(20);
   const abbaye = page.locator("#day-yechance");
   await expect(abbaye.getByRole("heading", { level: 4 })).toHaveText(
     "Prix de l'Abbaye de Longchamp",
@@ -156,7 +156,7 @@ test("works in Arabic, right to left", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "تقويم السباقات" }),
   ).toBeVisible();
-  await expect(page.locator('li[id^="day-"]')).toHaveCount(17);
+  await expect(page.locator('li[id^="day-"]')).toHaveCount(20);
   await expect(
     page.getByRole("heading", { level: 2, name: "الفعاليات السابقة" }),
   ).toBeVisible();

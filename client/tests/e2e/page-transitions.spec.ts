@@ -20,7 +20,8 @@ async function recordViewTransitions(page: Page) {
             document.documentElement
               .getAnimations({ subtree: true })
               .map((a) => ({
-                pseudo: (a.effect as KeyframeEffect | null)?.pseudoElement ?? "",
+                pseudo:
+                  (a.effect as KeyframeEffect | null)?.pseudoElement ?? "",
                 duration: Number(a.effect?.getComputedTiming().duration ?? 0),
               }))
               .filter((a) => a.pseudo.startsWith("::view-transition")),
@@ -34,7 +35,12 @@ async function recordViewTransitions(page: Page) {
 
 const transitions = (page: Page) =>
   page.evaluate(
-    () => (window as unknown as { __transitions: { pseudo: string; duration: number }[][] }).__transitions,
+    () =>
+      (
+        window as unknown as {
+          __transitions: { pseudo: string; duration: number }[][];
+        }
+      ).__transitions,
   );
 
 test("moving from the homepage to Contact cross-fades the old page out and the new one in", async ({
@@ -42,9 +48,14 @@ test("moving from the homepage to Contact cross-fades the old page out and the n
 }) => {
   await recordViewTransitions(page);
   await page.goto("/en");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact Us" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Contact Us" })
+    .click();
   await page.waitForURL(/\/en\/contact$/);
-  await expect.poll(async () => (await transitions(page)).length).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await transitions(page)).length)
+    .toBeGreaterThan(0);
 
   const [first] = await transitions(page);
   const pseudos = first.map((a) => a.pseudo);
@@ -56,17 +67,29 @@ test("moving from the homepage to Contact cross-fades the old page out and the n
 test("going back home from Contact animates too", async ({ page }) => {
   await recordViewTransitions(page);
   await page.goto("/en/contact");
-  await page.getByRole("banner").getByRole("link", { name: "Al Leith Racing — home" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Al Leith Racing — home" })
+    .click();
   await page.waitForURL(/\/en$/);
-  await expect.poll(async () => (await transitions(page)).length).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await transitions(page)).length)
+    .toBeGreaterThan(0);
 });
 
-test("the header stays put while the page content changes", async ({ page }) => {
+test("the header stays put while the page content changes", async ({
+  page,
+}) => {
   await recordViewTransitions(page);
   await page.goto("/en");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact Us" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Contact Us" })
+    .click();
   await page.waitForURL(/\/en\/contact$/);
-  await expect.poll(async () => (await transitions(page)).length).toBeGreaterThan(0);
+  await expect
+    .poll(async () => (await transitions(page)).length)
+    .toBeGreaterThan(0);
   const [first] = await transitions(page);
   const header = first.filter((a) => a.pseudo.includes("site-header"));
   for (const a of header) expect(a.duration).toBe(0);
@@ -88,9 +111,14 @@ test.describe("with reduced motion", () => {
   test("pages swap instantly", async ({ page }) => {
     await recordViewTransitions(page);
     await page.goto("/en");
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Contact Us" }).click();
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Contact Us" })
+      .click();
     await page.waitForURL(/\/en\/contact$/);
-    await expect.poll(async () => (await transitions(page)).length).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await transitions(page)).length)
+      .toBeGreaterThan(0);
     const [first] = await transitions(page);
     for (const a of first) expect(a.duration).toBe(0);
   });

@@ -7,7 +7,7 @@ import type { WinCountry } from "./countries";
  * This file holds the facts; the words for each win (race, venue, note, photo
  * description) live in `messages/*.json` under `achievements.items.<key>`.
  *
- * `bigAchievement: true` puts a win in the homepage "Featured Wins". The full
+ * The homepage "Featured Wins" is chosen by rule (`featuredWins`); the full
  * list is for the Achievements page.
  */
 export type AchievementCountry = WinCountry;
@@ -33,7 +33,10 @@ export type AchievementPhoto =
   | "karamaMarseille"
   | "karamaParade"
   | "majdMeydan"
-  | "majdTimingBoard";
+  | "majdTimingBoard"
+  | "mossoulAbuDhabi"
+  | "ezzSouthwell"
+  | "warriorJebelAli";
 
 export type AchievementRecord = {
   key: string;
@@ -46,7 +49,6 @@ export type AchievementRecord = {
   grade?: "G1" | "G2" | "G3";
   /** Keys of `team.members`; empty when the trainer isn't in the Team section. */
   trainers: readonly string[];
-  bigAchievement: boolean;
   photo: AchievementPhoto;
   /** A different photo for the News (the homepage story and the News page); the win card, Achievements and Calendar keep `photo`. */
   newsPhoto?: AchievementPhoto;
@@ -61,7 +63,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2025-07-16",
     country: "uk",
     trainers: [],
-    bigAchievement: false,
     photo: "yechanceCatterick",
     sources: [
       "https://www.racingpost.com/results/10/catterick/2025-07-16/898105",
@@ -74,7 +75,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2025-11-15",
     country: "uae",
     trainers: ["olascoaga"],
-    bigAchievement: false,
     photo: "rakaanJebelAli",
     sources: [
       "https://www.racingpost.com/results/565/jebel-ali/2025-11-15/908288/",
@@ -87,7 +87,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2025-12-05",
     country: "uk",
     trainers: ["burke"],
-    bigAchievement: false,
     photo: "antrimNewcastle",
     sources: [
       "https://emiratesracing.com/horses/h-76332",
@@ -100,7 +99,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2025-12-06",
     country: "uae",
     trainers: ["mehairbi"],
-    bigAchievement: true,
     photo: "alLaithAbuDhabi",
     sources: [
       "https://www.prnewswire.com/news-releases/under-the-patronage-of-his-highness-sheikh-mansour-bin-zayed-al-nahyan-his-excellency-sheikh-khalifa-bin-tahnoon-bin-mohammed-al-nahyan-attends-the-grand-finale-of-the-33rd-uae-president-cup-for-arabian-purebred-horses-at-abu-dha-302645619.html",
@@ -113,7 +111,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-01-03",
     country: "uae",
     trainers: ["mehairbi"],
-    bigAchievement: false,
     photo: "alLaithAlAin",
     sources: ["https://emiratesracing.com/horses/2084930"],
   },
@@ -123,7 +120,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-01-09",
     country: "uae",
     trainers: ["cintra", "olascoaga"],
-    bigAchievement: false,
     photo: "yechanceDpWorld",
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-09/meydan/897916/race-8-dp-world-express-handicap-turf",
@@ -136,7 +132,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-01-16",
     country: "uae",
     trainers: ["burke"],
-    bigAchievement: false,
     photo: "antrimMeydan",
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-16/meydan/899033/azizi-milan-handicap-dirt",
@@ -149,7 +144,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-03-06",
     country: "uae",
     trainers: ["cintra", "olascoaga"],
-    bigAchievement: true,
     photo: "vercorsMeydan",
     sources: [
       "https://www.skysports.com/racing/results/full-result/1355782/meydan/06-03-2026/race-8-emaar-velocity-handicap-turf",
@@ -162,7 +156,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-03-15",
     country: "uae",
     trainers: [],
-    bigAchievement: true,
     photo: "thunderJebelAli",
     sources: [
       "https://myracing.com/results/915722/2026-03-15/jebel-ali/race-3-ess-maiden-cup-dirt/",
@@ -175,7 +168,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-08-19",
     country: "uk",
     trainers: ["burke"],
-    bigAchievement: false,
     photo: "yechanceYork",
     sources: [
       "https://www.racingpost.com/results/107/york/2026-08-19/924988",
@@ -189,7 +181,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "morocco",
     grade: "G3",
     trainers: [],
-    bigAchievement: true,
     photo: "buraakAnfa",
     sources: [
       "https://fr.le360.ma/societe/uae-moroccan-festival-la-deuxieme-edition-sacheve-a-casa-anfa-avec-le-sacre-de-buraak_MJNOG2YEABBQRIUD3UGY25JYNA/",
@@ -205,7 +196,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "uk",
     grade: "G3",
     trainers: ["burke"],
-    bigAchievement: true,
     photo: "yechanceReturn",
     sources: [
       "https://www.racingpost.com/results/36/newbury/2026-09-19/926801/",
@@ -218,7 +208,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-09-20",
     country: "france",
     trainers: ["reynier"],
-    bigAchievement: true,
     photo: "laithStrasbourg",
     sources: [
       "https://www.equidia.fr/courses/2026-09-20/R3/C2",
@@ -233,7 +222,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "france",
     grade: "G1",
     trainers: ["burke"],
-    bigAchievement: true,
     photo: "abbayePresentation",
     sources: [
       "https://www.france-galop.com/en/content/prix-de-labbaye-de-longchamp-longines-miss-yechance-winning-supplementary-entry",
@@ -247,7 +235,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     country: "france",
     grade: "G3",
     trainers: ["demeaulte"],
-    bigAchievement: true,
     photo: "spareoToulouse",
     newsPhoto: "spareoPresentation",
     sources: [
@@ -263,7 +250,6 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-11-05",
     country: "france",
     trainers: ["reynier"],
-    bigAchievement: true,
     photo: "karamaMarseille",
     newsPhoto: "karamaParade",
     sources: [
@@ -277,14 +263,64 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     isoDate: "2026-11-20",
     country: "uae",
     trainers: ["cintra", "olascoaga"],
-    bigAchievement: true,
     photo: "majdMeydan",
     newsPhoto: "majdTimingBoard",
     sources: [
       "https://drcwebblob.blob.core.windows.net/drcwebmediacontent/2026/11/2026-11-20_Racecard_E_Azizi_Interactive_compressed.pdf",
     ],
   },
+  {
+    key: "mossoul",
+    horse: "Mossoul",
+    isoDate: "2026-11-26",
+    country: "uae",
+    trainers: ["alaoui"],
+    photo: "mossoulAbuDhabi",
+    sources: [
+      "https://emiratesracing.com/horses/h-77490",
+      "https://emiratesracing.com/owners/acc-00032175-01012025",
+    ],
+  },
+  {
+    key: "ezz",
+    horse: "Ezz Al Leith",
+    isoDate: "2026-11-27",
+    country: "uk",
+    trainers: ["burke"],
+    photo: "ezzSouthwell",
+    sources: [
+      "https://www.sportinglife.com/racing/results/2026-11-27/southwell/950506/awc-finals-day-at-newcastle-26th-march-ebf-novice-stakes-gbb-race",
+      "https://www.racingpost.com/profile/horse/10115882/ezz-al-leith/",
+    ],
+  },
+  {
+    key: "warrior",
+    horse: "Al Leith Warrior",
+    isoDate: "2026-11-28",
+    country: "uae",
+    trainers: ["cintra", "olascoaga"],
+    photo: "warriorJebelAli",
+    sources: [
+      "https://emiratesracing.com/horses/h-76828",
+      "https://emiratesracing.com/owners/acc-00032175-01012025",
+    ],
+  },
 ];
+
+/** How many of the newest wins join the Group wins in Featured Wins. */
+const FEATURED_NEWEST = 2;
+
+/**
+ * The homepage "Featured Wins", newest first: every Group race win plus the
+ * newest wins, so a new win features itself and the list stays short.
+ */
+export function featuredWins(
+  wins: readonly AchievementRecord[] = ACHIEVEMENTS,
+): AchievementRecord[] {
+  const newestFirst = [...wins].reverse();
+  const newest = new Set(newestFirst.slice(0, FEATURED_NEWEST));
+  return newestFirst.filter((win) => win.grade || newest.has(win));
+}
 
 /** One win, worded for a page: what the win cards and the roadmaps show. */
 export type Achievement = {

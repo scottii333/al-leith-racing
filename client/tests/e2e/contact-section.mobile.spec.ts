@@ -6,7 +6,9 @@ test("the contact section fits the phone screen", async ({ page }) => {
     has: page.getByRole("heading", { level: 2, name: "Talk to the stable" }),
   });
   await contact.scrollIntoViewIfNeeded();
-  await expect(contact.getByRole("heading", { level: 3, name: "Visit the stables" })).toBeVisible();
+  await expect(
+    contact.getByRole("heading", { level: 3, name: "Visit the stables" }),
+  ).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

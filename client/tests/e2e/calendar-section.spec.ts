@@ -6,7 +6,10 @@ import { raceDayId, upcomingRaceDays } from "./upcoming-race-days";
 // follow the days still to come. Once the season list runs out, the site
 // needs new race days (src/lib/race-calendar.ts and ./upcoming-race-days.ts).
 const upcoming = upcomingRaceDays();
-test.skip(upcoming.length === 0, "No upcoming race days left: add the next season.");
+test.skip(
+  upcoming.length === 0,
+  "No upcoming race days left: add the next season.",
+);
 const next = upcoming[0];
 
 const section = (page: Page) =>
@@ -138,10 +141,10 @@ test("clicking a day in the season grid highlights that race day without leaving
   await page.goto("/en");
   const races = section(page);
   const url = page.url();
-  const day = races.getByRole("button", { name: /^26 — Abu Dhabi/ });
+  const day = races.getByRole("button", { name: /^12 — Abu Dhabi/ });
   const row = races
     .locator("li[data-selected]")
-    .filter({ hasText: "Pride Of The Nation Stakes" });
+    .filter({ hasText: "Yas Sprint" });
   await expect(row).toHaveAttribute("data-selected", "false");
   await day.click();
   await expect(day).toHaveAttribute("aria-pressed", "true");

@@ -30,8 +30,14 @@ test("on a phone the text stays on top while the photos below change sideways", 
   const go = async (share: number) => {
     await section.evaluate((el, at) => {
       const box = el.getBoundingClientRect();
+      const first = box.top + scrollY;
+      const last = first + box.height - innerHeight;
+      // The browser scrolls in whole pixels, so round inwards to stay inside the pinned stretch.
       window.scrollTo({
-        top: box.top + scrollY + (box.height - innerHeight) * at,
+        top: Math.min(
+          Math.max(first + (last - first) * at, Math.ceil(first)),
+          Math.floor(last),
+        ),
         behavior: "instant",
       });
     }, share);

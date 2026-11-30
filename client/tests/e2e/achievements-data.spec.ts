@@ -12,11 +12,17 @@ test("every win has its words in English and Arabic, and a described photo", () 
     const { items, photos } = messages(locale);
     for (const win of ACHIEVEMENTS) {
       for (const field of ["category", "race", "venue", "detail"]) {
-        expect(items[win.key]?.[field], `${locale} ${win.key}.${field}`).toBeTruthy();
+        expect(
+          items[win.key]?.[field],
+          `${locale} ${win.key}.${field}`,
+        ).toBeTruthy();
       }
       expect(photos[win.photo], `${locale} photos.${win.photo}`).toBeTruthy();
       if (win.newsPhoto) {
-        expect(photos[win.newsPhoto], `${locale} photos.${win.newsPhoto}`).toBeTruthy();
+        expect(
+          photos[win.newsPhoto],
+          `${locale} photos.${win.newsPhoto}`,
+        ).toBeTruthy();
       }
     }
   }
@@ -33,8 +39,10 @@ test("wins are listed oldest first, with real dates and at least one source each
 });
 
 test("trainers on each win are real Team members", () => {
-  const team = JSON.parse(readFileSync("messages/en.json", "utf8")).team.members;
+  const team = JSON.parse(readFileSync("messages/en.json", "utf8")).team
+    .members;
   for (const win of ACHIEVEMENTS) {
-    for (const key of win.trainers) expect(team[key], `${win.key} → ${key}`).toBeTruthy();
+    for (const key of win.trainers)
+      expect(team[key], `${win.key} → ${key}`).toBeTruthy();
   }
 });

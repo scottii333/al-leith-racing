@@ -20,7 +20,7 @@ test("on a phone the Featured Wins path is dotted ahead of the knight, solid onl
     .locator("[data-roadmap-node]")
     .locator("xpath=ancestor::ol[1]/li");
   const count = await cards.count();
-  expect(count).toBe(10);
+  expect(count).toBe(6);
   for (let index = 0; index < count; index++) {
     await cards
       .nth(index)

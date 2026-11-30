@@ -53,17 +53,13 @@ The wins are connected by a dotted line that winds side to side like a snake (no
 
 The path and knight were taken out for a day in November 2026 by mistake and put back at the owner's request.
 
-The wins shown here are the **big wins** from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)) — every win marked `bigAchievement: true` appears, newest first. Right now that is ten:
-1. **Majd Al Leith** — Azizi Riviera, Meydan, 20 November 2026
-2. **Karama Al Leith** — Prix du Clos Guiot, Marseille, 5 November 2026
+The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **every Group race win, plus the two newest wins**, newest first (owner's choice, 30 November 2026, to keep the section short to scroll). Right now that is six:
+1. **Al Leith Warrior** — The Ghaf Tree Stakes, Jebel Ali, 28 November 2026
+2. **Ezz Al Leith** — EBF Novice Stakes, Southwell, 27 November 2026
 3. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
 4. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
-5. **Laith** — Prix Alsace Lait (Prix du Rhin), Strasbourg, 20 September 2026
-6. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
-7. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
-8. **Al Leith Thunder** — ESS Maiden Cup, Jebel Ali, 15 March 2026
-9. **Vercors** — Emaar Velocity Handicap, Meydan, 6 March 2026
-10. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 6 December 2025
+5. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
+6. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
 
 The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 

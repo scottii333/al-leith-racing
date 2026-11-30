@@ -1,9 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const track = (page: Page, name: string) =>
-  page
-    .getByRole("region", { name })
-    .locator('[class*="animate-[marquee"]');
+  page.getByRole("region", { name }).locator('[class*="animate-[marquee"]');
 const translateX = (page: Page, name: string) =>
   track(page, name).evaluate(
     (el) => new DOMMatrix(getComputedStyle(el).transform).m41,
@@ -20,7 +18,9 @@ test("shows the partners strip between the About and Team sections", async ({
   const order = await page.evaluate(() => {
     const y = (el: Element | null) => el!.getBoundingClientRect().top + scrollY;
     const heading = (text: RegExp) =>
-      [...document.querySelectorAll("h2")].find((h) => text.test(h.textContent!))!;
+      [...document.querySelectorAll("h2")].find((h) =>
+        text.test(h.textContent!),
+      )!;
     return [
       y(heading(/A Libyan stable/)),
       y(document.querySelector('section[aria-label="Our partners"]')),
@@ -31,7 +31,9 @@ test("shows the partners strip between the About and Team sections", async ({
   expect(order[1]).toBeLessThan(order[2]);
 });
 
-test("the strip scrolls left in English and right in Arabic", async ({ page }) => {
+test("the strip scrolls left in English and right in Arabic", async ({
+  page,
+}) => {
   await page.goto("/en");
   const start = await translateX(page, "Our partners");
   await page.waitForTimeout(1_000);
