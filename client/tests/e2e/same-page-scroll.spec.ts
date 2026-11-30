@@ -31,7 +31,7 @@ const gatePhase = (page: Page) =>
   page.locator("#starting-gate").getAttribute("data-phase");
 
 for (const slug of PAGES) {
-  const path = slug ? `/en/${slug}` : "/en";
+  const path = slug ? `/en/${slug}` : "/";
   test(`on ${path}, pressing the link to this same page scrolls back to the top`, async ({
     page,
   }) => {

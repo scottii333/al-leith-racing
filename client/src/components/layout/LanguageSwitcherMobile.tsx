@@ -1,7 +1,7 @@
 "use client";
 
 import { replayStartingGate } from "@/components/layout/StartingGateReveal";
-import { getPathname, usePathname } from "@/i18n/navigation";
+import { pageHref, usePathname } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +32,7 @@ export function LanguageSwitcherMobile({
       <div role="radiogroup" aria-label={label} className="flex gap-2">
         {locales.map((value) => {
           const active = value === locale;
-          const href = getPathname({ href: pathname, locale: value });
+          const href = pageHref(pathname, value);
           return (
             <a
               key={value}

@@ -6,7 +6,7 @@ module.exports = {
       startServerCommand: `npm run start -- -p ${PORT}`,
       startServerReadyPattern: "Ready",
       url: [
-        `http://localhost:${PORT}/en`,
+        `http://localhost:${PORT}/`,
         `http://localhost:${PORT}/ar`,
         `http://localhost:${PORT}/en/about`,
         `http://localhost:${PORT}/en/team`,

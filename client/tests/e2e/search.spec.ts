@@ -136,7 +136,7 @@ test("the arrow keys move through the results and Enter opens one", async ({
   await expect(box).toBeFocused();
   await box.press("Enter");
   await expect(dialog).toBeHidden();
-  await expect(page).not.toHaveURL(/\/en$/);
+  await expect(page).not.toHaveURL(/^https?:\/\/[^/]+\/$/);
 });
 
 test("in Arabic it finds names typed in Arabic or English", async ({

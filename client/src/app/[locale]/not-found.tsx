@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { HomeLink } from "@/components/layout/HomeLink";
 import { Reveal } from "@/components/shared/Reveal";
 import { SiteLink } from "@/components/shared/SiteLink";
 import { NAV_ROUTES } from "@/lib/nav-routes";
@@ -28,12 +29,9 @@ export default async function NotFound() {
           <p className="mt-6 max-w-[50ch] text-lg text-pretty text-muted-foreground">
             {t("text")}
           </p>
-          <SiteLink
-            href="/"
-            className="keep-light mt-8 inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 dark:bg-beige-50 dark:text-navy-900 dark:hover:bg-beige-200"
-          >
+          <HomeLink className="keep-light mt-8 inline-flex h-12 items-center justify-center bg-primary px-7 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 dark:bg-beige-50 dark:text-navy-900 dark:hover:bg-beige-200">
             {t("home")}
-          </SiteLink>
+          </HomeLink>
         </Reveal>
 
         <Reveal delay={150} className="mt-16 lg:mt-20">

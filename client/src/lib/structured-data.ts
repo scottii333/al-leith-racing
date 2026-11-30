@@ -1,7 +1,5 @@
 import { getTranslations } from "next-intl/server";
 
-import { routing } from "@/i18n/routing";
-
 import { APP_URL } from "./app-site";
 import {
   FACEBOOK_URL,
@@ -18,10 +16,10 @@ export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
 
 /**
  * The one address every page, in both languages, uses to say "Al Leith
- * Racing". It is the English homepage (the site's main address), so the
- * English and Arabic pages describe one organization, not two.
+ * Racing": the site's homepage at the top of the domain, so the English and
+ * Arabic pages describe one organization, not two.
  */
-const ORGANIZATION_URL = absoluteUrl(`/${routing.defaultLocale}`);
+const ORGANIZATION_URL = absoluteUrl("/");
 export const ORGANIZATION_ID = `${ORGANIZATION_URL}#organization`;
 
 /**

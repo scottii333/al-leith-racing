@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from "@/lib/achievements";
 import { LEGAL_ROUTES } from "@/lib/legal-routes";
 import { NAV_ROUTES } from "@/lib/nav-routes";
 import { SITE_URL } from "@/lib/seo";
+import { localePath } from "@/lib/locale-path";
 
 /**
  * Every built page in both languages, each pointing at its translation.
@@ -29,7 +30,7 @@ const LAST_MODIFIED: Record<string, string> = {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const url = (locale: string, path: string) =>
-    new URL(`/${locale}${path}`, SITE_URL).toString();
+    new URL(localePath(locale, path), SITE_URL).toString();
 
   return routing.locales.flatMap((locale) =>
     PAGES.map((path) => ({

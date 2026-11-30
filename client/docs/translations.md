@@ -18,7 +18,7 @@ Both files are organized into the same sections (header text, menu labels, homep
 | `src/i18n/routing.ts` | The master settings: which languages exist (`en`, `ar`), which one is the default (`en`), and which one reads right-to-left (`ar`) |
 | `src/i18n/navigation.ts` | A set of helper tools other parts of the site use so that every link automatically includes the right language in its web address |
 | `src/i18n/request.ts` | Loads the correct translation file (`en.json` or `ar.json`) depending on which language the visitor is viewing |
-| `src/proxy.ts` | Redirects a visitor to `/en` if they land on the site without a language in the address |
+| `src/proxy.ts` | Shows the English homepage at the bare address, forwards `/en` there, and sends other addresses without a language to their English page |
 
 ## Switching languages
 

@@ -71,7 +71,7 @@ test("going back home from Contact animates too", async ({ page }) => {
     .getByRole("banner")
     .getByRole("link", { name: "Al Leith Racing — home" })
     .click();
-  await page.waitForURL(/\/en$/);
+  await page.waitForURL(/^https?:\/\/[^/]+\/$/);
   await expect
     .poll(async () => (await transitions(page)).length)
     .toBeGreaterThan(0);

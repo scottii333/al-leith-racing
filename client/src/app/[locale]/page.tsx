@@ -33,6 +33,7 @@ import jumpingFirst from "../../../public/images/leith-jumping/libyan-crest.jpg"
 import jumpingSecond from "../../../public/images/leith-jumping/head-on.jpg";
 import jumpingThird from "../../../public/images/leith-jumping/crest-banner.jpg";
 import visitImage from "../../../public/images/stable/dirt-track-close-finish.jpg";
+import { localePath } from "@/lib/locale-path";
 
 /**
  * Rebuilt once a day, so the upcoming races section drops a race day the day
@@ -163,8 +164,8 @@ export default async function Home({
       organization,
       {
         "@type": "WebSite",
-        "@id": `${absoluteUrl(`/${locale}`)}#website`,
-        url: absoluteUrl(`/${locale}`),
+        "@id": `${absoluteUrl(localePath(locale))}#website`,
+        url: absoluteUrl(localePath(locale)),
         name: SITE_NAME,
         alternateName: SITE_ALTERNATE_NAMES,
         inLanguage: locale,

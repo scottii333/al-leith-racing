@@ -13,6 +13,7 @@ import {
   ORGANIZATION_ID,
 } from "@/lib/structured-data";
 import stables from "../../../../public/images/stable/dirt-track-close-finish.jpg";
+import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
   params,
@@ -67,7 +68,7 @@ export default async function ContactPage({
             "@type": "ListItem",
             position: 1,
             name: "Al Leith Racing",
-            item: absoluteUrl(`/${locale}`),
+            item: absoluteUrl(localePath(locale)),
           },
           {
             "@type": "ListItem",

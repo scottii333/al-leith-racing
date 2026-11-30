@@ -16,6 +16,7 @@ import { raceDescription, raceEventFields } from "@/lib/structured-data";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { OWNER_RESULTS, STABLE_STATS } from "@/lib/stable-stats";
 import { AchievementsSummary } from "@/components/achievements/AchievementsSummary";
+import { localePath } from "@/lib/locale-path";
 
 const numbers = {
   wins: STABLE_STATS.recordedWins,
@@ -87,7 +88,7 @@ export default async function AchievementsPage({
   const raceNames = [...new Set(wins.map((win) => win.race))];
 
   const pageUrl = new URL(`/${locale}/achievements`, SITE_URL).toString();
-  const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const homeUrl = new URL(localePath(locale), SITE_URL).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

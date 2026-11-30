@@ -195,7 +195,7 @@ test("can be dragged sideways with the mouse, and a drag doesn't count as a clic
   await page.mouse.up();
   await expect.poll(() => scrollLeft(page)).toBeGreaterThan(50);
   await page.waitForTimeout(600);
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 });
 
 test("scrolling past either end doesn't trigger the browser's back/forward swipe", async ({

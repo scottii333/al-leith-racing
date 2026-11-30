@@ -59,7 +59,7 @@ test("offers a way home and to every page", async ({ page }) => {
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("link", { name: "Back to the homepage" }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 });
 
 test("works in Arabic, right to left", async ({ page }) => {

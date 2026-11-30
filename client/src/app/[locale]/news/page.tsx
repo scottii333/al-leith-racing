@@ -20,6 +20,7 @@ import {
 } from "@/lib/structured-data";
 import { pageMetadata, SITE_URL, titleWithBrand } from "@/lib/seo";
 import { STABLE_STATS } from "@/lib/stable-stats";
+import { localePath } from "@/lib/locale-path";
 
 const COUNTRY_CODES = {
   uae: "AE",
@@ -69,7 +70,7 @@ export default async function NewsPage({
   const [lead, ...rest] = reports;
 
   const pageUrl = new URL(`/${locale}/news`, SITE_URL).toString();
-  const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const homeUrl = new URL(localePath(locale), SITE_URL).toString();
   const organization = await getOrganizationNode(locale);
   const jsonLd = {
     "@context": "https://schema.org",

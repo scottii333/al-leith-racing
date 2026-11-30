@@ -12,6 +12,10 @@ const PAGES = [
 ];
 const LEGAL = ["/terms", "/privacy", "/cookies"];
 
+/** A page's address: the English homepage is the bare "/". */
+const address = (locale: string, path: string) =>
+  locale === "en" && path === "" ? "/" : `/${locale}${path}`;
+
 const meta = (page: Page, key: string) =>
   page
     .locator(`meta[name="${key}"], meta[property="${key}"]`)
@@ -31,15 +35,17 @@ for (const locale of ["en", "ar"]) {
       const canonical = await page
         .locator('link[rel="canonical"]')
         .getAttribute("href");
-      expect(new URL(canonical!).pathname).toBe(`/${locale}${path}`);
+      expect(new URL(canonical!).pathname).toBe(address(locale, path));
       // Each page points at its translation, and x-default is the English page.
       const other = locale === "en" ? "ar" : "en";
-      await expect(
-        page.locator(`link[rel="alternate"][hreflang="${other}"]`),
-      ).toHaveAttribute("href", new RegExp(`/${other}${path}$`));
-      await expect(
-        page.locator('link[rel="alternate"][hreflang="x-default"]'),
-      ).toHaveAttribute("href", new RegExp(`/en${path}$`));
+      const linkPath = async (lang: string) =>
+        new URL(
+          (await page
+            .locator(`link[rel="alternate"][hreflang="${lang}"]`)
+            .getAttribute("href"))!,
+        ).pathname;
+      expect(await linkPath(other)).toBe(address(other, path));
+      expect(await linkPath("x-default")).toBe(address("en", path));
 
       expect(await meta(page, "og:image")).toMatch(/opengraph-image/);
       expect(await meta(page, "twitter:card")).toBe("summary_large_image");
@@ -109,7 +115,9 @@ test("both languages describe one organization, with the same address (id)", asy
   const english = await organizationId("en", "");
   const arabic = await organizationId("ar", "");
   expect(arabic["@id"]).toBe(english["@id"]);
-  expect(new URL(english["@id"]).pathname).toBe("/en");
+  // The homepage at the top of the domain, as Google's site-name guide asks.
+  expect(new URL(english["@id"]).pathname).toBe("/");
+  expect(english.url).toMatch(/^https?:\/\/[^/]+\/$/);
   expect(new URL(english["@id"]).hash).toBe("#organization");
   expect(arabic.url).toBe(english.url);
   // Another page in Arabic points at the same entry.
