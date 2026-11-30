@@ -2,34 +2,37 @@ import { expect, test } from "@playwright/test";
 
 import { upcomingRaceDays } from "./upcoming-race-days";
 
+const upcomingDays = upcomingRaceDays();
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/en/calendar");
 });
 
-test("has one h1 and a lead with the confirmed totals", async ({ page }) => {
+test("has one h1 and a lead about the upcoming races", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(
     page.getByRole("heading", { level: 1, name: "Race calendar" }),
   ).toBeVisible();
   await expect(
-    page
-      .getByText(
-        /20 wins at 14 racecourses in the UAE, the UK, France and Morocco/,
-      )
-      .first(),
+    page.getByText(
+      /Upcoming race days at Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah/,
+    ),
   ).toBeVisible();
 });
 
-test("a marquee scrolls every race day with its racecourse", async ({
+test("a marquee scrolls every upcoming race day with its racecourse", async ({
   page,
 }) => {
+  test.skip(upcomingDays.length === 0, "No upcoming race days left.");
   const marquee = page.getByRole("region", { name: "Race days" });
   await expect(
-    marquee.getByText("1 Nov 2026 · Toulouse").first(),
+    marquee
+      .getByText(`${upcomingDays[0].card} · ${upcomingDays[0].venue}`)
+      .first(),
   ).toBeVisible();
   await expect(
     marquee.locator("ul").first().locator("li:not([aria-hidden])"),
-  ).toHaveCount(20);
+  ).toHaveCount(upcomingDays.length);
 });
 
 test("has no season-at-a-glance strip", async ({ page }) => {
@@ -38,44 +41,39 @@ test("has no season-at-a-glance strip", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("previous events are grouped by month, newest first, each marked Won with a report link", async ({
+test("the past wins are one line that opens the Achievements page", async ({
   page,
 }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "Previous events" }),
-  ).toBeVisible();
-  const months = page.locator('section[id^="month-"]');
-  await expect(months).toHaveCount(9);
-  await expect(months.first().getByRole("heading", { level: 3 })).toHaveText(
-    "November",
+  ).toHaveCount(0);
+  await expect(page.locator('li[id^="day-"]')).toHaveCount(0);
+  const band = page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: "Wins since July 2025" }),
+  });
+  await expect(band).toContainText("20");
+  await expect(band).toContainText(
+    "At 14 racecourses in the UAE, the UK, France and Morocco",
   );
-  const days = page.locator('li[id^="day-"]');
-  await expect(days).toHaveCount(20);
-  const abbaye = page.locator("#day-yechance");
-  await expect(abbaye.getByRole("heading", { level: 4 })).toHaveText(
-    "Prix de l'Abbaye de Longchamp",
-  );
-  await expect(abbaye).toContainText("Miss Yechance");
-  await expect(abbaye).toContainText("Won");
-  await expect(abbaye.locator("time")).toHaveAttribute(
-    "datetime",
-    "2026-10-04",
-  );
-  const dates = await days
-    .locator("time")
-    .evaluateAll((els) => els.map((el) => el.getAttribute("datetime")!));
-  expect([...dates].sort().reverse()).toEqual(dates);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await band.getByRole("link", { name: "See every win" }).click();
+  await expect(page).toHaveURL(/\/en\/achievements$/);
 });
 
-test("a race report link opens that report on the News page", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await page
-    .getByRole("link", { name: "Race report on Vercors at Meydan" })
-    .click();
-  await expect(page).toHaveURL(/\/en\/news#report-vercors$/);
+test("the upcoming races show one race day at a time", async ({ page }) => {
+  test.skip(upcomingDays.length < 2, "Needs two upcoming race days.");
+  const upcoming = page.locator("section").filter({
+    has: page.getByRole("heading", { level: 2, name: "Upcoming races" }),
+  });
+  const days = upcoming.locator('article[id^="calendar-run-"]');
+  await expect(days).toHaveCount(1);
+  await expect(days).toContainText(upcomingDays[0].race);
+  const chips = upcoming.getByRole("list").first().getByRole("button");
+  await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+  await chips.nth(1).click();
+  await expect(days).toHaveCount(1);
+  await expect(days).toContainText(upcomingDays[1].race);
+  await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("shows the homepage's upcoming races calendar, then ends with the contact block", async ({
@@ -89,7 +87,6 @@ test("shows the homepage's upcoming races calendar, then ends with the contact b
   });
   await expect(upcoming).toHaveCount(1);
   const chips = upcoming.getByRole("list").first().getByRole("button");
-  const upcomingDays = upcomingRaceDays();
   await expect(chips).toHaveCount(upcomingDays.length);
   if (upcomingDays.length > 0) {
     await expect(chips.first()).toContainText(upcomingDays[0].card);
@@ -156,9 +153,8 @@ test("works in Arabic, right to left", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "تقويم السباقات" }),
   ).toBeVisible();
-  await expect(page.locator('li[id^="day-"]')).toHaveCount(20);
   await expect(
-    page.getByRole("heading", { level: 2, name: "الفعاليات السابقة" }),
+    page.getByRole("heading", { level: 2, name: "الانتصارات منذ يوليو 2025" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { level: 2, name: "السباقات القادمة" }),

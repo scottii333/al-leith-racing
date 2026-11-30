@@ -5,13 +5,13 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 
-import { RaceDayList } from "@/components/calendar/RaceDayList";
 import { Marquee } from "@/components/shared/Marquee";
 import { RaceCalendar } from "@/components/calendar/RaceCalendar";
+import { WinsBand } from "@/components/calendar/WinsBand";
 import { ContactCta } from "@/components/shared/ContactCta";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { getRaceCalendar } from "@/lib/race-calendar";
-import { buildRaceDays, groupByMonth } from "@/lib/race-days";
+import { buildRaceDays } from "@/lib/race-days";
 import { pageMetadata, SITE_URL, titleWithBrand } from "@/lib/seo";
 import { upcomingRaceEvents } from "@/lib/structured-data";
 import { STABLE_STATS } from "@/lib/stable-stats";
@@ -23,17 +23,14 @@ import { STABLE_STATS } from "@/lib/stable-stats";
  */
 export const revalidate = 86400;
 
-async function pageNumbers(locale: string) {
+/** The past wins in two numbers, for the one line that links to Achievements. */
+async function winNumbers(locale: string) {
   const tWins = await getTranslations({ locale, namespace: "achievements" });
   const format = await getFormatter({ locale });
   const days = buildRaceDays((path) => tWins(path), format);
   return {
-    days,
-    format,
-    numbers: {
-      wins: STABLE_STATS.recordedWins,
-      courses: new Set(days.map((day) => day.venue)).size,
-    },
+    wins: STABLE_STATS.recordedWins,
+    courses: new Set(days.map((day) => day.venue)).size,
   };
 }
 
@@ -44,12 +41,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "calendarPage" });
-  const { numbers } = await pageNumbers(locale);
   return pageMetadata({
     locale,
     path: "/calendar",
     title: t("metaTitle"),
-    description: t("metaDescription", numbers),
+    description: t("metaDescription"),
   });
 }
 
@@ -63,25 +59,14 @@ export default async function CalendarPage({
   const t = await getTranslations({ locale, namespace: "calendarPage" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tCta = await getTranslations({ locale, namespace: "contactCta" });
-  const { days, format, numbers } = await pageNumbers(locale);
-
+  const format = await getFormatter({ locale });
+  const numbers = await winNumbers(locale);
   const calendar = await getRaceCalendar(locale);
-
-  // Newest month first, its days newest first.
-  const months = groupByMonth(days, format).map((month) => ({
-    ...month,
-    name: format.dateTime(new Date(`${month.month}-15T12:00:00Z`), {
-      timeZone: "UTC",
-      month: "long",
-    }),
-    count: t("days.wins", { count: month.days.length }),
-  }));
 
   const pageUrl = new URL(`/${locale}/calendar`, SITE_URL).toString();
   const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
-  // Search engines read this page as the upcoming races only. The past wins
-  // further down are described once, on the Achievements page, so the two
-  // pages never compete for the same results.
+  // This page is only about the races to come; the wins are described once,
+  // on Achievements, so the two pages never compete for the same searches.
   const events = upcomingRaceEvents(calendar.entries, pageUrl);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,7 +75,7 @@ export default async function CalendarPage({
         "@type": "CollectionPage",
         name: titleWithBrand(t("metaTitle")),
         url: pageUrl,
-        description: t("metaDescription", numbers),
+        description: t("metaDescription"),
         inLanguage: locale,
         ...(events.length > 0 && {
           mainEntity: {
@@ -131,33 +116,34 @@ export default async function CalendarPage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <PageHeader heading={t("heading")} lead={t("lead", numbers)} />
+      <PageHeader heading={t("heading")} lead={t("lead")} />
 
-      <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
-        <Marquee
-          label={t("marquee")}
-          items={days.map((day) => ({
-            label: `${day.shortDate} · ${day.venue}`,
-            country: day.country,
-          }))}
-          compact
-        />
-      </div>
+      {calendar.entries.length > 0 && (
+        <div className="mt-16 border-y border-foreground/15 py-2 lg:mt-20">
+          <Marquee
+            label={t("marquee")}
+            items={calendar.entries.map((entry) => ({
+              label: `${entry.weekday} ${entry.day} ${entry.month} · ${calendar.venues[entry.venue]}`,
+              country: "uae" as const,
+            }))}
+            compact
+          />
+        </div>
+      )}
 
-      {/* The same upcoming races as the homepage, minus its link back to this page. */}
+      {/* The homepage's upcoming races, one race day at a time and without its link back here. */}
       <RaceCalendar
         {...calendar}
         cta={undefined}
+        oneDayAtATime
         className="pb-0 sm:pb-0 lg:pb-0"
       />
 
-      <RaceDayList
-        heading={t("days.heading")}
-        months={months}
-        labels={{ won: t("days.won"), report: t("days.report") }}
-        reportLabel={(day) =>
-          t("days.reportLabel", { horse: day.horse, venue: day.venue })
-        }
+      <WinsBand
+        count={format.number(numbers.wins)}
+        heading={t("wins.heading")}
+        text={t("wins.text", { courses: numbers.courses })}
+        cta={t("wins.cta")}
       />
 
       <ContactCta
