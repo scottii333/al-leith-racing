@@ -139,7 +139,7 @@ for (const path of ["/en", "/en/contact", "/ar", "/en/team"]) {
 
 test("the Featured Wins cards stay light in dark mode", async ({ page }) => {
   await page.goto("/en");
-  const card = page.getByRole("heading", { name: "Vercors" }).first();
+  const card = page.getByRole("heading", { name: "Buraak" }).first();
   await card.scrollIntoViewIfNeeded();
   expect(await surfaceBrightness(card)).toBeGreaterThan(0.85);
   await expect(card).toHaveCSS("color", /rgb\(\d+, \d+, \d+\)/);

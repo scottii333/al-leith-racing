@@ -19,7 +19,7 @@ import {
   ACHIEVEMENT_PHOTO_FOCUS,
   ACHIEVEMENT_PHOTOS,
 } from "@/lib/achievement-photos";
-import { ACHIEVEMENTS } from "@/lib/achievements";
+import { featuredWins } from "@/lib/achievements";
 import { formatLongDate } from "@/lib/dates";
 import { absoluteUrl, getOrganizationNode } from "@/lib/structured-data";
 import { pageMetadata, SITE_ALTERNATE_NAMES, SITE_NAME } from "@/lib/seo";
@@ -127,10 +127,8 @@ export default async function Home({
     };
   });
 
-  // Only the big wins go on the homepage, newest first; the full list is for the Achievements page.
-  const achievements = [...ACHIEVEMENTS.filter((win) => win.bigAchievement)]
-    .reverse()
-    .map(({ key, horse, isoDate, country, photo }) => ({
+  const achievements = featuredWins().map(
+    ({ key, horse, isoDate, country, photo }) => ({
       key,
       horse,
       isoDate,
@@ -143,7 +141,8 @@ export default async function Home({
       venue: tAchievements(`items.${key}.venue`),
       detail: tAchievements(`items.${key}.detail`),
       date: longDate(isoDate),
-    }));
+    }),
+  );
 
   const calendar = await getRaceCalendar(locale);
 

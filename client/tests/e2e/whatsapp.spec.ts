@@ -55,7 +55,12 @@ test("Cancel closes the dialog and styles itself in translucent red", async ({
   const background = await cancel.evaluate(
     (el) => getComputedStyle(el).backgroundColor,
   );
-  const alpha = Number(background.match(/\/\s*([\d.]+)|,\s*([\d.]+)\)$/)?.slice(1).find(Boolean));
+  const alpha = Number(
+    background
+      .match(/\/\s*([\d.]+)|,\s*([\d.]+)\)$/)
+      ?.slice(1)
+      .find(Boolean),
+  );
   expect(alpha).toBeGreaterThan(0);
   expect(alpha).toBeLessThan(0.5);
 

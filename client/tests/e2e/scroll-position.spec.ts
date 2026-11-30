@@ -5,7 +5,9 @@ test("a page opened from deep in another page opens at the top instantly, not sm
 }) => {
   await page.goto("/en");
   await page.evaluate(() => window.scrollTo({ top: 1e6, behavior: "instant" }));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(500);
 
   await page.getByRole("banner").getByRole("link", { name: "العربية" }).click();
   await page.waitForURL(/\/ar$/);

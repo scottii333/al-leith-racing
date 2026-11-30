@@ -3,15 +3,16 @@ import { STABLE_COUNTRIES, type RacingCountry } from "./countries";
 import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
 
 /**
- * Results figures given by the owner (October 2026, plus Majd Al Leith's win on
- * 20 November 2026), shown in the summary at
+ * Results figures given by the owner (October 2026, plus the wins of Majd Al
+ * Leith, Mossoul, Ezz Al Leith and Al Leith Warrior from 20 to 28 November
+ * 2026), shown in the summary at
  * the top of the Achievements page. They are the owner's own count and are not
  * yet matched to the win cards below, which list only the wins confirmed in
  * public race records.
  */
 export const OWNER_RESULTS = {
-  uae: { wins: 12, runs: 53, placings: 11, prizeMoneyAed: 1_554_510 },
-  europe: { franceWins: 8, ukWins: 4, placings: 28 },
+  uae: { wins: 14, runs: 53, placings: 11, prizeMoneyAed: 1_554_510 },
+  europe: { franceWins: 8, ukWins: 5, placings: 28 },
 } as const;
 
 /**

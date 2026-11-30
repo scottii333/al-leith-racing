@@ -19,6 +19,9 @@ import karamaMarseille from "../../public/images/wins/karama-al-leith-marseille.
 import karamaParade from "../../public/images/wins/karama-al-leith-marseille-parade.jpg";
 import majdMeydan from "../../public/images/wins/majd-al-leith-meydan.jpg";
 import majdTimingBoard from "../../public/images/wins/majd-al-leith-meydan-timing-board.jpg";
+import mossoulAbuDhabi from "../../public/images/wins/mossoul-abu-dhabi.jpg";
+import ezzSouthwell from "../../public/images/wins/ezz-al-leith-southwell.jpg";
+import warriorJebelAli from "../../public/images/wins/al-leith-warrior-jebel-ali.jpg";
 import type { AchievementPhoto } from "./achievements";
 
 /** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
@@ -43,6 +46,9 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   karamaParade,
   majdMeydan,
   majdTimingBoard,
+  mossoulAbuDhabi,
+  ezzSouthwell,
+  warriorJebelAli,
 };
 
 /**
@@ -60,6 +66,9 @@ export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
   karamaMarseille: "60% 50%",
   laithStrasbourg: "40% 50%",
   majdMeydan: "90% 50%",
+  mossoulAbuDhabi: "45% 50%",
+  ezzSouthwell: "45% 50%",
+  warriorJebelAli: "40% 50%",
   spareoToulouse: "25% 50%",
   thunderJebelAli: "40% 50%",
 };

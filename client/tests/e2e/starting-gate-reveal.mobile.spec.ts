@@ -23,7 +23,9 @@ test("covers the full mobile viewport with no horizontal overflow", async ({
   expect(box?.width).toBe(viewport?.width);
   expect(box?.height).toBe(viewport?.height);
 
-  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  const scrollWidth = await page.evaluate(
+    () => document.documentElement.scrollWidth,
+  );
   expect(scrollWidth).toBeLessThanOrEqual(viewport?.width ?? 0);
 });
 
