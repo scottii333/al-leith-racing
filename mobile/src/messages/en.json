@@ -100,8 +100,7 @@
         "time": "1:12.75",
         "margin": "0.74 lengths",
         "surface": "Dirt",
-        "field": "5 runners",
-        "prize": "AED 43,200 to the winner"
+        "field": "5 runners"
       }
     },
     "ezz": {
@@ -117,8 +116,7 @@
         "margin": "2¼ lengths",
         "odds": "11/10 favourite",
         "surface": "All-weather",
-        "field": "9 runners",
-        "prize": "£7,020 to the winner"
+        "field": "9 runners"
       }
     },
     "mossoul": {
@@ -126,7 +124,7 @@
       "race": "Al Asayl Maiden",
       "venue": "Abu Dhabi",
       "alt": "Mossoul, number 4, and jockey Daniel Tudhope, in blue and white silks, galloping on the turf in front of the Abu Dhabi Turf Club board",
-      "detail": "Won by 3.29 lengths in 2:31.59 over 2,200m on turf, in a 14-runner maiden, his first win at his second start, ridden by Daniel Tudhope.",
+      "detail": "Won by 3.29 lengths in 2:31.59 over 2,200m on turf, in a 14-runner maiden, his first win at his second start, trained by Tahnon Helal Alalawi and ridden by Daniel Tudhope.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "2,200m",
@@ -414,10 +412,10 @@
         "bio": "Trains Al Leith Racing's Purebred Arabian Al Laith (AE), winner of the AED 500,000 UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi Turf Club in December 2025."
       },
       "alaoui": {
-        "name": "Tahnon Alaoui",
+        "name": "Tahnon Helal Alalawi",
         "role": "Trainer · UAE",
         "bio": "Trains Mossoul and Mahdi du Breuil for Al Leith Racing in the UAE.",
-        "alt": "Tahnon Alaoui in a white ghutra and beige kandura, looking across at a jockey in green silks at the racecourse"
+        "alt": "Tahnon Helal Alalawi in a white ghutra and beige kandura, looking across at a jockey in green silks at the racecourse"
       },
       "watrigant": {
         "name": "Damien de Watrigant",
