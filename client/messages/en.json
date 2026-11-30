@@ -269,7 +269,7 @@
         "category": "Maiden race · UAE",
         "race": "Al Asayl Maiden",
         "venue": "Abu Dhabi",
-        "detail": "Won by 3.29 lengths in 2:31.59 over 2,200m on turf, in a 14-runner maiden, his first win at his second start, ridden by Daniel Tudhope.",
+        "detail": "Won by 3.29 lengths in 2:31.59 over 2,200m on turf, in a 14-runner maiden, his first win at his second start, trained by Tahnon Helal Alalawi and ridden by Daniel Tudhope.",
         "facts": {
           "jockey": "Daniel Tudhope",
           "distance": "2,200m",
@@ -281,7 +281,7 @@
         "category": "Novice Stakes · UK",
         "race": "EBF Novice Stakes",
         "venue": "Southwell",
-        "detail": "Won on his first start by 2¼ lengths as the 11/10 favourite, in 1:30.10 over 7 furlongs 14 yards on the all-weather (standard), in a 9-runner novice race for 2-year-olds, trained by Karl Burke and ridden by Clifford Lee. £7,020 to the winner.",
+        "detail": "Won on his first start by 2¼ lengths as the 11/10 favourite, in 1:30.10 over 7 furlongs 14 yards on the all-weather (standard), in a 9-runner novice race for 2-year-olds, trained by Karl Burke and ridden by Clifford Lee.",
         "facts": {
           "jockey": "Clifford Lee",
           "distance": "7 furlongs 14 yards",
@@ -293,7 +293,7 @@
         "category": "Maiden race · UAE",
         "race": "The Ghaf Tree Stakes",
         "venue": "Jebel Ali",
-        "detail": "Won on his first start by 0.74 lengths in 1:12.75 over 1,200m on dirt, in a 5-runner maiden, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. AED 43,200 to the winner.",
+        "detail": "Won on his first start by 0.74 lengths in 1:12.75 over 1,200m on dirt, in a 5-runner maiden, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope.",
         "facts": {
           "jockey": "Daniel Tudhope",
           "distance": "1,200m",
@@ -414,10 +414,10 @@
         "bio": "Trains Al Leith Racing's Purebred Arabian Al Laith (AE), winner of the AED 500,000 UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi Turf Club in December 2025."
       },
       "alaoui": {
-        "name": "Tahnon Alaoui",
+        "name": "Tahnon Helal Alalawi",
         "role": "Trainer · UAE",
         "bio": "Trains Mossoul and Mahdi du Breuil for Al Leith Racing in the UAE.",
-        "alt": "Tahnon Alaoui in a white ghutra and beige kandura, looking across at a jockey in green silks at the racecourse"
+        "alt": "Tahnon Helal Alalawi in a white ghutra and beige kandura, looking across at a jockey in green silks at the racecourse"
       },
       "watrigant": {
         "name": "Damien de Watrigant",

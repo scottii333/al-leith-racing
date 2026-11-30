@@ -53,13 +53,14 @@ The wins are connected by a dotted line that winds side to side like a snake (no
 
 The path and knight were taken out for a day in November 2026 by mistake and put back at the owner's request.
 
-The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **every Group race win, plus the two newest wins**, newest first (owner's choice, 30 November 2026, to keep the section short to scroll). Right now that is six:
+The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **every Group race win, plus the three newest wins**, newest first (owner's choice, 30 November 2026, to keep the section short to scroll). Right now that is seven:
 1. **Al Leith Warrior** — The Ghaf Tree Stakes, Jebel Ali, 28 November 2026
 2. **Ezz Al Leith** — EBF Novice Stakes, Southwell, 27 November 2026
-3. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
-4. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
-5. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
-6. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
+3. **Mossoul** — Al Asayl Maiden, Abu Dhabi, 26 November 2026
+4. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
+5. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
+6. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
+7. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
 
 The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 
@@ -83,7 +84,7 @@ Each block (text and photos) fades in softly the first time it scrolls into view
 
 **Files:** `src/components/home/Team.tsx` (the cards), `src/components/home/TeamRail.tsx` (the sideways row, arrows and progress line)
 
-A "Meet the team" section that is **one sideways-scrolling row** — the cards never wrap onto a second line, so the team can grow to as many people as needed. Right now it holds fourteen people, starting with Karl Burke (UK), then the UAE group — Antonio Cintra and Julio Olascoaga, Doug Watson, Ahmad Bin Harmash, Ibrahim Al Hadhrami, Ahmed Al Mehairbi and Tahnon Alaoui — and finally the France group — Damien de Watrigant, François Monfort, Jérôme Reynier, Thomas Fourcy, Xavier Thomas-Demeaulte, and Gianluca Bietolini. Each card is numbered (01, 02, …) and has the same framed look as the win cards (soft tinted background, thin burgundy border, a burgundy line that draws across the bottom on hover), a portrait photo, the person's role, name, and a short note naming the Al Leith Racing horses they train (and, where it can be checked, a result). Names are given in full (not initials) so people can be found by search engines and AI answers. Ahmed Al Mehairbi shows initials on a navy panel marked "Photo coming soon" until his photo arrives.
+A "Meet the team" section that is **one sideways-scrolling row** — the cards never wrap onto a second line, so the team can grow to as many people as needed. Right now it holds fourteen people, starting with Karl Burke (UK), then the UAE group — Antonio Cintra and Julio Olascoaga, Doug Watson, Ahmad Bin Harmash, Ibrahim Al Hadhrami, Ahmed Al Mehairbi and Tahnon Helal Alalawi — and finally the France group — Damien de Watrigant, François Monfort, Jérôme Reynier, Thomas Fourcy, Xavier Thomas-Demeaulte, and Gianluca Bietolini. Each card is numbered (01, 02, …) and has the same framed look as the win cards (soft tinted background, thin burgundy border, a burgundy line that draws across the bottom on hover), a portrait photo, the person's role, name, and a short note naming the Al Leith Racing horses they train (and, where it can be checked, a result). Names are given in full (not initials) so people can be found by search engines and AI answers. Ahmed Al Mehairbi shows initials on a navy panel marked "Photo coming soon" until his photo arrives.
 
 **Fact-checked.** The notes were checked against public race records (Racing Post, Timeform, France Galop, Emirates Racing Authority, press releases) in October 2026: Miss Yechance (Burke), Vercors (Cintra & Olascoaga), Al Laith (Ahmed Al Mehairbi) and Gianluca Bietolini's base at Maisons-Laffitte are confirmed. Horse lists for the other trainers come from the owner's own list. **One thing to double-check:** the owner has confirmed that Ahmed Al Mehairbi and "Musabbeh Al Mheiri" (the name an older version of the site used) are the same person, so the Al Leith Thunder win in Featured Wins credits Ahmed Al Mehairbi. Public result sheets for that race (15 March 2026) list the trainer as "M. Al Mheiri", and the Emirates Racing Authority shows separate trainer profiles for the two names — if the site should match those records exactly, that line is the one to change.
 

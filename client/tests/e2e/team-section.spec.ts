@@ -73,14 +73,14 @@ test("lists the UAE trainers after Karl Burke, each with a photo that loads", as
   }
 });
 
-test("Tahnon Alaoui has a photo that loads, with its description", async ({
+test("Tahnon Helal Alalawi has a photo that loads, with its description", async ({
   page,
 }) => {
   const card = rail(page).getByRole("listitem").nth(7);
-  await expect(card).toContainText("Tahnon Alaoui");
+  await expect(card).toContainText("Tahnon Helal Alalawi");
   await expect(card).toContainText("Trainer · UAE");
   const photo = card.getByRole("img", {
-    name: /Tahnon Alaoui in a white ghutra/,
+    name: /Tahnon Helal Alalawi in a white ghutra/,
   });
   await photo.scrollIntoViewIfNeeded();
   await expect
