@@ -8,11 +8,11 @@
 
 The complete list of Al Leith Racing's wins that could be confirmed in public race records — official results, the Emirates Racing Authority, France Galop, Racing Post and press releases — oldest first. Each win has a link to where it was checked.
 
-The homepage's "Featured Wins" only shows the Group race wins and the two newest, newest first (the file itself stays oldest first — the homepage flips the order). The rest are kept for the Achievements page, which isn't built yet.
+The homepage's "Featured Wins" only shows the Group race wins and the three newest, newest first (the file itself stays oldest first — the homepage flips the order). The rest are kept for the Achievements page, which isn't built yet.
 
 ## How it decides what's "featured"
 
-Featured Wins is chosen by a rule, not by hand (owner's choice, 30 November 2026): **every Group race win, plus the two newest wins**, newest first (`featuredWins` in `src/lib/achievements.ts`). Today that is 6 cards. A new win features itself and pushes the older of the two newest off, so the section stays short. To change how many newest wins join, change `FEATURED_NEWEST` in the same file.
+Featured Wins is chosen by a rule, not by hand (owner's choice, 30 November 2026): **every Group race win, plus the three newest wins**, newest first (`featuredWins` in `src/lib/achievements.ts`). Today that is 7 cards. A new win features itself and pushes the oldest of the three newest off, so the section stays short. To change how many newest wins join, change `FEATURED_NEWEST` in the same file.
 
 ## What's in it now (November 2026)
 
@@ -37,7 +37,7 @@ Only wins where **Al Leith Racing (or Al Leith Racing Club) was the owner on the
 | 1 Nov 2026 | Spareo | Group 3 Prix Mushrae (3-year-old Purebred Arabian colts and geldings), Toulouse | France | Yes |
 | 5 Nov 2026 | Karama Al Leith | Prix du Clos Guiot, maiden race for 3-year-olds, Marseille (Pont de Vivaux) — her first win | France | No |
 | 20 Nov 2026 | Majd Al Leith | Azizi Riviera, maiden race for 2-year-olds, Meydan — won on his first start | UAE | No |
-| 26 Nov 2026 | Mossoul | Al Asayl Maiden, Abu Dhabi — his first win, at his second start | UAE | No |
+| 26 Nov 2026 | Mossoul | Al Asayl Maiden, Abu Dhabi — his first win, at his second start | UAE | Yes |
 | 27 Nov 2026 | Ezz Al Leith | EBF Novice Stakes for 2-year-olds, Southwell — won on his first start | UK | Yes |
 | 28 Nov 2026 | Al Leith Warrior | The Ghaf Tree Stakes, maiden race, Jebel Ali — won on his first start | UAE | Yes |
 
@@ -53,7 +53,7 @@ Majd Al Leith's win (Meydan, 20 November 2026) comes from the owner's own post w
 
 ## How each win is written
 
-Mossoul's win (Abu Dhabi Turf Club, 26 November 2026) and Al Leith Warrior's win (Jebel Ali, 28 November 2026) are confirmed by Emirates Racing: the owner page for **Al Leith Racing** lists both as 1st, and each horse's page gives the facts. Mossoul: race 5, the Al Asayl Maiden, 2,200m on turf, 1st of 14 by 3.29 lengths in 2:31.59, ridden by Daniel Tudhope, his first win at his second start. Al Leith Warrior: race 3, The Ghaf Tree Stakes, a maiden over 1,200m on dirt, 1st of 5 by 0.74 lengths in 1:12.75, AED 43,200 to the winner, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope, on his first start. Emirates Racing spells Mossoul's trainer "Tahnon Alalawi"; the Team section spells him "Tahnon Alaoui", so his name is left out of the result note until the owner confirms the spelling.
+Mossoul's win (Abu Dhabi Turf Club, 26 November 2026) and Al Leith Warrior's win (Jebel Ali, 28 November 2026) are confirmed by Emirates Racing: the owner page for **Al Leith Racing** lists both as 1st, and each horse's page gives the facts. Mossoul: race 5, the Al Asayl Maiden, 2,200m on turf, 1st of 14 by 3.29 lengths in 2:31.59, ridden by Daniel Tudhope, his first win at his second start. Al Leith Warrior: race 3, The Ghaf Tree Stakes, a maiden over 1,200m on dirt, 1st of 5 by 0.74 lengths in 1:12.75, AED 43,200 to the winner, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope, on his first start. The prize money is not written in the result notes of these new wins, at the owner's request (30 November 2026). Mossoul's trainer is Tahnon Helal Alalawi: Emirates Racing spells him "Tahnon Alalawi", and the owner gave the full name (30 November 2026), which replaced the older "Tahnon Alaoui" in the Team section.
 
 Ezz Al Leith's win (Southwell, 27 November 2026) is confirmed by the official result on Sporting Life and Racing Post: the 5:15 PM AWC Finals Day At Newcastle 26th March EBF Novice Stakes (GBB Race), Class 3, for 2-year-olds, 7 furlongs 14 yards on the all-weather (standard), 9 runners, won by 2¼ lengths at 11/10 favourite in 1:30.10, £7,020 to the winner, trained by Karl Burke and ridden by Clifford Lee ("C Lee" on the result). Racing Post lists the owner as **Al Leith Racing**. The race card and a public post about the race say it was his first start. The site shortens the race name to "EBF Novice Stakes".
 

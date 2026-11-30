@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the six featured wins (the Group wins and the two newest), newest first, Al Leith Warrior first", async ({
+test("shows the heading, intro, and the seven featured wins (the Group wins and the three newest), newest first, Al Leith Warrior first", async ({
   page,
 }) => {
   await expect(
@@ -26,18 +26,19 @@ test("shows the heading, intro, and the six featured wins (the Group wins and th
 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(7);
   await expect(cards.nth(0)).toContainText("Al Leith Warrior");
   await expect(cards.nth(0)).toContainText("The Ghaf Tree Stakes · Jebel Ali");
   await expect(cards.nth(1)).toContainText("EBF Novice Stakes · Southwell");
-  await expect(cards.nth(2)).toContainText("Prix Mushrae · Toulouse");
-  await expect(cards.nth(3)).toContainText(
+  await expect(cards.nth(2)).toContainText("Al Asayl Maiden · Abu Dhabi");
+  await expect(cards.nth(3)).toContainText("Prix Mushrae · Toulouse");
+  await expect(cards.nth(4)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
   );
-  await expect(cards.nth(4)).toContainText(
+  await expect(cards.nth(5)).toContainText(
     "Dubai International Airport World Trophy · Newbury",
   );
-  await expect(cards.nth(5)).toContainText(
+  await expect(cards.nth(6)).toContainText(
     "UAE President Cup · Casablanca-Anfa",
   );
 });
@@ -83,7 +84,9 @@ test("shows translated content in Arabic", async ({ page }) => {
     page.getByRole("heading", { level: 2, name: "أبرز الانتصارات" }),
   ).toBeVisible();
   await expect(wins(page).getByText("Al Leith Warrior")).toBeVisible();
-  await expect(wins(page).getByText("سباق مبتدئين · الإمارات")).toBeVisible();
+  await expect(
+    wins(page).getByText("سباق مبتدئين · الإمارات").first(),
+  ).toBeVisible();
   await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
   await expect(page).toHaveURL(/\/ar\/achievements$/);
 });

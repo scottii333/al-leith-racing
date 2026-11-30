@@ -9,7 +9,7 @@ import hadhramiPortrait from "../../public/images/team/ibrahim-al-hadhrami.jpg";
 import harmashPortrait from "../../public/images/team/ahmad-bin-harmash.jpg";
 import monfortPortrait from "../../public/images/team/francois-monfort.jpg";
 import olascoagaPortrait from "../../public/images/team/julio-olascoaga.jpg";
-import alaouiPortrait from "../../public/images/team/tahnon-alaoui.jpg";
+import alaouiPortrait from "../../public/images/team/tahnon-helal-alalawi.jpg";
 import reynierPortrait from "../../public/images/team/jerome-reynier.jpg";
 import watrigantPortrait from "../../public/images/team/damien-de-watrigant.jpg";
 import watsonPortrait from "../../public/images/team/doug-watson.jpg";

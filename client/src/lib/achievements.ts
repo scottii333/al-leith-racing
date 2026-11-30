@@ -308,7 +308,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
 ];
 
 /** How many of the newest wins join the Group wins in Featured Wins. */
-const FEATURED_NEWEST = 2;
+const FEATURED_NEWEST = 3;
 
 /**
  * The homepage "Featured Wins", newest first: every Group race win plus the

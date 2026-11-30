@@ -132,7 +132,7 @@ test("describes the team to search engines with each person", async ({
     (entry: { item: { name: string } }) => entry.item.name,
   );
   expect(people).toHaveLength(14);
-  expect(people).toContain("Tahnon Alaoui");
+  expect(people).toContain("Tahnon Helal Alalawi");
   expect(people).toContain("Gianluca Bietolini");
 });
 

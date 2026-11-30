@@ -18,7 +18,7 @@ Every win Al Leith Racing owned on the day, confirmed race by race in official r
 
 Every win card has its own address (for example `/en/achievements#win-yechance`), which the [site search](./search.md) links to.
 
-The homepage's Featured Wins keeps its own layout (one pinned photo beside the cards) and shows only the Group race wins and the two newest wins (`featuredWins` in `src/lib/achievements.ts`); this page shows them all. Both paths use the same colours.
+The homepage's Featured Wins keeps its own layout (one pinned photo beside the cards) and shows only the Group race wins and the three newest wins (`featuredWins` in `src/lib/achievements.ts`); this page shows them all. Both paths use the same colours.
 
 ## For search engines and AI answers
 
