@@ -13,6 +13,7 @@ import {
   getOrganizationNode,
   ORGANIZATION_ID,
 } from "@/lib/structured-data";
+import { localePath } from "@/lib/locale-path";
 
 export async function generateMetadata({
   params,
@@ -74,7 +75,7 @@ export default async function LeithJumpingPage({
             "@type": "ListItem",
             position: 1,
             name: "Al Leith Racing",
-            item: absoluteUrl(`/${locale}`),
+            item: absoluteUrl(localePath(locale)),
           },
           {
             "@type": "ListItem",

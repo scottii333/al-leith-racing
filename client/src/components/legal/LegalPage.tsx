@@ -14,6 +14,7 @@ import {
   type LegalSection,
   type LegalTable,
 } from "./LegalDocument";
+import { localePath } from "@/lib/locale-path";
 
 export type LegalKind = "terms" | "privacy" | "cookies";
 
@@ -81,7 +82,7 @@ export async function LegalPage({
             "@type": "ListItem",
             position: 1,
             name: "Al Leith Racing",
-            item: absoluteUrl(`/${locale}`),
+            item: absoluteUrl(localePath(locale)),
           },
           {
             "@type": "ListItem",

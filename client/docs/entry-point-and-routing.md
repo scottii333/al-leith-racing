@@ -24,9 +24,9 @@ One more file sits alongside it and applies to every page the same way: a fade-i
 
 **File:** `src/proxy.ts`
 
-Before a visitor even reaches a page, this file checks their web address. If someone types just `yoursite.com` with no language in the address, it automatically sends them to `yoursite.com/en`. Every real page on this site always has `/en` or `/ar` in the address — there's no page without a language in front of it.
+Before a visitor even reaches a page, this file checks their web address. **The bare address `al-leithracing.com` is the English homepage itself** (owner's choice, 30 November 2026): it shows the page directly, for every visitor, and `al-leithracing.com/en` moves permanently (308) to it. Google only gives a site its name (the "Al Leith Racing" above a result) from the homepage at the top of the domain, never from a folder like `/en` ([Google's site-name guide](https://developers.google.com/search/docs/appearance/site-names)). The bare address never picks a language by itself: Google advises against that, and a visitor coming back from the Arabic pages could otherwise never reach English. Every other page keeps `/en` or `/ar` in its address.
 
-That move to `/en` is marked **permanent** (a 308), so Google counts every link that points at the bare address for the English homepage. The same goes for every real page written without a language (`/contact`, `/achievements`, …, listed in `src/proxy.ts`): it moves permanently to `/en/contact`, so Google counts those short addresses for the English page and drops them (the search report showed Google had listed `/contact` and `/achievements` that way). A visitor whose browser asks for Arabic is still sent to `/ar`, and that move stays temporary because it depends on who is asking. An address that is not a real page is never moved permanently. `tests/e2e/root-redirect.spec.ts` checks all of this.
+Every real page written without a language (`/contact`, `/achievements`, …, listed in `src/proxy.ts`) moves permanently to `/en/contact`, so Google counts those short addresses for the English page and drops them (the search report showed Google had listed `/contact` and `/achievements` that way). A visitor whose browser asks for Arabic is still sent to `/ar`, and that move stays temporary because it depends on who is asking. An address that is not a real page is never moved permanently. `tests/e2e/root-redirect.spec.ts` checks all of this.
 
 **The app address.** When the address is `app.al-leithracing.com`, the traffic director follows different rules: `/` goes to `/en` or `/ar`, those two show the app page, and any other address goes to the same address on the website. The app page also has its own frame, `src/app/members-app/[locale]/layout.tsx`, without the website's header and footer. See [members-app-page.md](./members-app-page.md).
 
@@ -34,7 +34,7 @@ That move to `/en` is marked **permanent** (a 308), so Google counts every link 
 
 | Page | Web address | File | Status |
 |---|---|---|---|
-| Homepage | `/en` or `/ar` | `src/app/[locale]/page.tsx` | **Has real content** — see [homepage.md](./homepage.md) |
+| Homepage | `/` (English) or `/ar` | `src/app/[locale]/page.tsx` | **Has real content** — see [homepage.md](./homepage.md) |
 | About | `/en/about` | `src/app/[locale]/about/page.tsx` | Built — see [about-page.md](./about-page.md) |
 | Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Built — see [team-page.md](./team-page.md) |
 | Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Built — see [achievements-page.md](./achievements-page.md) |

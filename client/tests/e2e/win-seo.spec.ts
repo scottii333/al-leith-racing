@@ -147,7 +147,7 @@ test("the sitemap says when the pages built from the wins last changed, and gues
     expect(entry(path), path).toContain("<lastmod>2026-11-28</lastmod>");
   }
   for (const path of [
-    "/en",
+    "/",
     "/en/about",
     "/en/team",
     "/en/calendar",

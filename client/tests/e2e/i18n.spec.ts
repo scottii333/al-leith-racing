@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("root redirects to the default English locale", async ({ page }) => {
+test("the bare address is the English homepage", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });

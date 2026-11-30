@@ -78,7 +78,7 @@ After any change: run `npm run lint` and `npm run test:e2e` (see [testing.md](./
 
 ## How a page actually loads, step by step
 
-1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — if it doesn't already say `/en` or `/ar`, it sends them to `/en` (English is the default).
+1. A visitor opens the website. A traffic-director file (`src/proxy.ts`) checks the web address — the bare address shows the English homepage, `/en` forwards there, and any other page without `/en` or `/ar` is sent to its English page (English is the default).
 2. The site's outer frame loads (`src/app/[locale]/layout.tsx`). This is the part that's the same on *every* page: it loads the fonts, sets left-to-right or right-to-left text direction, and always shows the header, the footer, and (on a first visit) the starting-gate loading animation.
 3. Inside that frame, the actual page content gets slotted in — the homepage, the About page, the Contact page, etc.
 4. Every page in the menu and the footer has its real content: Home, About, Team, Leith Jumping, Achievements, Calendar, News, Contact, and the Terms, Privacy and Cookies pages — see [entry-point-and-routing.md](./entry-point-and-routing.md) for the full list.

@@ -1,26 +1,30 @@
 import { expect, test } from "@playwright/test";
 
-test("the bare address moves permanently to the English homepage", async ({
+test("the bare address is the English homepage itself, not a redirect", async ({
   request,
 }) => {
   const response = await request.get("/", { maxRedirects: 0 });
-  expect(response.status()).toBe(308);
-  expect(
-    new URL(response.headers()["location"], "http://localhost").pathname,
-  ).toBe("/en");
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('lang="en"');
 });
 
-test("an Arabic browser is still sent to the Arabic homepage", async ({
+test("an Arabic browser also gets the English homepage at the bare address", async ({
   request,
 }) => {
   const response = await request.get("/", {
     maxRedirects: 0,
     headers: { "Accept-Language": "ar" },
   });
-  expect(response.status()).toBe(307);
-  expect(
-    new URL(response.headers()["location"], "http://localhost").pathname,
-  ).toBe("/ar");
+  expect(response.status()).toBe(200);
+});
+
+test("/en moves permanently to the bare address, keeping what follows it", async ({
+  request,
+}) => {
+  const response = await request.get("/en?ref=card", { maxRedirects: 0 });
+  expect(response.status()).toBe(308);
+  const location = new URL(response.headers()["location"], "http://localhost");
+  expect(location.pathname + location.search).toBe("/?ref=card");
 });
 
 const SHORT_ADDRESSES = [

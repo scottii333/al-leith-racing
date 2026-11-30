@@ -3,7 +3,7 @@
 import { LanguagesIcon } from "lucide-react";
 
 import { replayStartingGate } from "@/components/layout/StartingGateReveal";
-import { getPathname, usePathname } from "@/i18n/navigation";
+import { pageHref, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 const OTHER_LOCALE: Record<Locale, Locale> = { en: "ar", ar: "en" };
@@ -27,7 +27,7 @@ export function LanguageSwitcher({
 }) {
   const pathname = usePathname();
   const next = OTHER_LOCALE[locale];
-  const href = getPathname({ href: pathname, locale: next });
+  const href = pageHref(pathname, next);
 
   return (
     <a

@@ -34,7 +34,7 @@ test("sitemap.xml lists every built page in both languages with its translation"
       "/terms",
       "/privacy",
       "/cookies",
-    ].map((path) => `/en${path}`),
+    ].map((path) => (path ? `/en${path}` : "/")),
     ...[
       "",
       "/about",

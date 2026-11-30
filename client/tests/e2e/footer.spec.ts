@@ -32,7 +32,7 @@ test("logo links home", async ({ page }) => {
     .getByRole("contentinfo")
     .getByRole("link", { name: "Al Leith Racing — home" })
     .click();
-  await expect(page).toHaveURL(/\/en$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 });
 
 test("shows the tagline and an auto-updating copyright year", async ({

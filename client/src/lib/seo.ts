@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { routing } from "@/i18n/routing";
 
+import { localePath } from "./locale-path";
+
 export const SITE_URL = new URL(
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 );
@@ -24,6 +26,7 @@ export const SITE_ALTERNATE_NAMES = [
   "AlLeith Racing",
   "Alleith Racing",
   "alleithracing",
+  "al-leithracing.com",
   "Al Leith",
   "Al Laith Racing",
   "الليث للسباقات",
@@ -34,10 +37,12 @@ export function localeAlternates(
   path = "",
 ): Metadata["alternates"] {
   return {
-    canonical: `/${locale}${path}`,
+    canonical: localePath(locale, path),
     languages: {
-      ...Object.fromEntries(routing.locales.map((l) => [l, `/${l}${path}`])),
-      "x-default": `/${routing.defaultLocale}${path}`,
+      ...Object.fromEntries(
+        routing.locales.map((l) => [l, localePath(l, path)]),
+      ),
+      "x-default": localePath(routing.defaultLocale, path),
     },
   };
 }
@@ -119,6 +124,10 @@ export function pageMetadata({
     title: title.includes(SITE_NAME) ? { absolute: title } : title,
     description,
     alternates: localeAlternates(locale, path),
-    ...shareTags(locale, { title, description, url: `/${locale}${path}` }),
+    ...shareTags(locale, {
+      title,
+      description,
+      url: localePath(locale, path),
+    }),
   };
 }

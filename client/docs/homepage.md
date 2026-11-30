@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **File:** `src/app/[locale]/page.tsx`
-**Web address:** `/en` or `/ar`
+**Web address:** `/` (English, the bare address `al-leithracing.com`) or `/ar`
 
 The homepage is currently the only page on the site with real content. It's made of seven pieces, stacked top to bottom:
 

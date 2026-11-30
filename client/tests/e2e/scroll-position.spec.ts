@@ -26,6 +26,6 @@ test("going back to the homepage from another page starts at the hero", async ({
     .getByRole("contentinfo")
     .getByRole("link", { name: "Al Leith Racing" })
     .click();
-  await page.waitForURL(/\/en$/);
+  await page.waitForURL(/^https?:\/\/[^/]+\/$/);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });

@@ -15,6 +15,7 @@ import { buildRaceDays } from "@/lib/race-days";
 import { pageMetadata, SITE_URL, titleWithBrand } from "@/lib/seo";
 import { upcomingRaceEvents } from "@/lib/structured-data";
 import { STABLE_STATS } from "@/lib/stable-stats";
+import { localePath } from "@/lib/locale-path";
 
 /**
  * Rebuilt once a day, so a race day drops off the upcoming list (and out of
@@ -64,7 +65,7 @@ export default async function CalendarPage({
   const calendar = await getRaceCalendar(locale);
 
   const pageUrl = new URL(`/${locale}/calendar`, SITE_URL).toString();
-  const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const homeUrl = new URL(localePath(locale), SITE_URL).toString();
   // This page is only about the races to come; the wins are described once,
   // on Achievements, so the two pages never compete for the same searches.
   const events = upcomingRaceEvents(calendar.entries, pageUrl);

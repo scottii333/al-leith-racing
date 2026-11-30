@@ -1,22 +1,26 @@
 "use client";
 
+import NextLink from "next/link";
+import { useLocale } from "next-intl";
 import type { ComponentProps } from "react";
 
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { localePath } from "@/lib/locale-path";
 import { scrollToTop } from "@/lib/scroll";
 
 /**
- * Link to the homepage. Already being on the homepage means a normal link
- * click does nothing, so it scrolls back to the top instead (smoothly, unless
- * the visitor prefers reduced motion — the page's scroll-behavior handles that).
+ * Link to the homepage, straight to its own address ("/" in English, "/ar" in
+ * Arabic) rather than one that redirects. Already being on the homepage means
+ * a normal link click does nothing, so it scrolls back to the top instead.
  */
-export function HomeLink(props: Omit<ComponentProps<typeof Link>, "href">) {
+export function HomeLink(props: Omit<ComponentProps<typeof NextLink>, "href">) {
+  const locale = useLocale();
   const pathname = usePathname();
 
   return (
-    <Link
+    <NextLink
       {...props}
-      href="/"
+      href={localePath(locale)}
       onClick={(event) => {
         props.onClick?.(event);
         if (pathname === "/" && !event.defaultPrevented) {

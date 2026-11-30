@@ -31,6 +31,7 @@ import {
 import abbaye from "../../../../public/images/wins/miss-yechance-prix-de-labbaye-presentation.jpg";
 import presentation from "../../../../public/images/stable/abu-dhabi-trophy-presentation.jpg";
 import gallop from "../../../../public/images/stable/chestnut-racehorse-gallop.jpg";
+import { localePath } from "@/lib/locale-path";
 
 /** The wins told as milestones, oldest first (each from the official result). */
 const MILESTONES = [
@@ -161,7 +162,7 @@ export default async function AboutPage({
   });
 
   const pageUrl = new URL(`/${locale}/about`, SITE_URL).toString();
-  const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const homeUrl = new URL(localePath(locale), SITE_URL).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

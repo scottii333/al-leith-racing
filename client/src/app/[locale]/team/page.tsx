@@ -13,6 +13,7 @@ import {
   STABLE_STATS,
 } from "@/lib/stable-stats";
 import { TEAM_KEYS, TEAM_PHOTOS, type TeamKey } from "@/lib/team";
+import { localePath } from "@/lib/locale-path";
 
 const numbers = {
   people: TEAM_KEYS.length,
@@ -79,7 +80,7 @@ export default async function TeamPage({
   }));
 
   const pageUrl = new URL(`/${locale}/team`, SITE_URL).toString();
-  const homeUrl = new URL(`/${locale}`, SITE_URL).toString();
+  const homeUrl = new URL(localePath(locale), SITE_URL).toString();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
