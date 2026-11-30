@@ -15,6 +15,6 @@ describe('getStatFigures', () => {
   });
 
   it('adds the wins of the UAE, France and the UK', () => {
-    expect(STABLE_STATS.wins).toBe(12 + 8 + 4);
+    expect(STABLE_STATS.wins).toBe(14 + 8 + 5);
   });
 });
