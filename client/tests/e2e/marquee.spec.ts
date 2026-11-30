@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { upcomingRaceDays } from "./upcoming-race-days";
+
 const translateX = (page: Page) =>
   page
     .getByRole("region", { name: "Where we compete" })
@@ -97,20 +99,15 @@ test("the About page's racecourse marquee has the flags too", async ({
   ).toBe(true);
 });
 
-test("the Calendar page's race days show the flag of their racecourse's country", async ({
+test("the Calendar page's upcoming race days all show the UAE flag", async ({
   page,
 }) => {
+  test.skip(upcomingRaceDays().length === 0, "No upcoming race days left.");
   await page.goto("/en/calendar");
   const region = page.getByRole("region", { name: "Race days" });
   const items = region.locator("ul").first().locator("li:not([aria-hidden])");
-  await expect(items).toHaveCount(20);
-  // Newest first: 28 Nov 2026 Jebel Ali is the UAE; 5 Nov 2026 Marseille is France.
-  const flags = await flagsOf(items);
-  expect(flags[0]).toBe("uae");
-  expect(flags).toContain("france");
-  expect(flags).toContain("uk");
-  expect(flags).toContain("morocco");
-  expect(flags.every((flag) => flag !== null && flag !== "unknown")).toBe(true);
+  await expect(items).toHaveCount(upcomingRaceDays().length);
+  expect((await flagsOf(items)).every((flag) => flag === "uae")).toBe(true);
 });
 
 test("flags are mirrored into the Arabic marquee, in front of the name on the right", async ({

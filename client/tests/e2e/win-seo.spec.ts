@@ -85,11 +85,11 @@ for (const locale of ["en", "ar"] as const) {
       );
     });
 
-    test("Calendar shows it to visitors but leaves its structured data to Achievements", async ({
+    test("Calendar leaves it to Achievements, on the page and in its structured data", async ({
       page,
     }) => {
       await page.goto(`/${locale}/calendar`);
-      await expect(page.locator("#day-warrior")).toBeAttached();
+      await expect(page.locator("#day-warrior")).toHaveCount(0);
       const graph = await page
         .locator('script[type="application/ld+json"]')
         .first()
@@ -121,16 +121,11 @@ for (const locale of ["en", "ar"] as const) {
   });
 }
 
-test("the page descriptions carry the live win and racecourse counts, 20 wins at 14 racecourses", async ({
-  page,
-}) => {
+test("the News description carries the live win count", async ({ page }) => {
   const description = async (path: string) => {
     await page.goto(path);
     return page.locator('meta[name="description"]').getAttribute("content");
   };
-  expect(await description("/en/calendar")).toContain(
-    "20 wins at 14 racecourses",
-  );
   expect(await description("/en/news")).toContain(
     "all 20 Al Leith Racing wins",
   );

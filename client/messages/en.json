@@ -905,16 +905,14 @@
   },
   "calendarPage": {
     "metaTitle": "Race calendar: upcoming UAE races",
-    "metaDescription": "The next race days in the UAE, each race with its class, distance, surface and prize money, and every win since July 2025: {wins} wins at {courses} racecourses.",
+    "metaDescription": "The next race days in the UAE at Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah, with each race's class, distance, surface and prize money.",
     "heading": "Race calendar",
-    "lead": "Every day an Al Leith Racing horse won since July 2025, month by month: {wins} wins at {courses} racecourses in the UAE, the UK, France and Morocco.",
+    "lead": "Upcoming race days at Meydan, Jebel Ali, Abu Dhabi, Al Ain and Sharjah, with each race's class, distance, surface and prize money.",
     "marquee": "Race days",
-    "days": {
-      "heading": "Previous events",
-      "wins": "{count, plural, one {# win} other {# wins}}",
-      "won": "Won",
-      "report": "Race report",
-      "reportLabel": "Race report on {horse} at {venue}"
+    "wins": {
+      "heading": "Wins since July 2025",
+      "text": "At {courses} racecourses in the UAE, the UK, France and Morocco, each with its race report.",
+      "cta": "See every win"
     }
   },
   "newsPage": {

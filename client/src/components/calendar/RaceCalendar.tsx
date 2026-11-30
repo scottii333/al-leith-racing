@@ -20,6 +20,7 @@ export function RaceCalendar({
   entries,
   labels,
   photos,
+  oneDayAtATime,
   className,
 }: {
   eyebrow: string;
@@ -31,6 +32,8 @@ export function RaceCalendar({
   entries: CalendarEntry[];
   labels: CalendarLabels;
   photos: { image: StaticImageData; alt: string }[];
+  /** Show only the picked race day (the Calendar page), not the whole month. */
+  oneDayAtATime?: boolean;
   className?: string;
 }) {
   return (
@@ -87,6 +90,7 @@ export function RaceCalendar({
             entries={entries}
             venues={venues}
             labels={labels}
+            oneDayAtATime={oneDayAtATime}
           />
         </Reveal>
       </div>

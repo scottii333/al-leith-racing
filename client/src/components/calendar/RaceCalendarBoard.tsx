@@ -24,16 +24,19 @@ const dayNumber = (date: string) => Number(date.slice(8, 10));
 /**
  * The upcoming race days: a strip of date cards, the month's race days with
  * each day's races, and a month grid. Picking a date card or a day in the
- * grid opens its month and highlights that race day in the list.
+ * grid opens its month and highlights that race day in the list, or, with
+ * `oneDayAtATime`, shows only that race day.
  */
 export function RaceCalendarBoard({
   entries,
   venues,
   labels,
+  oneDayAtATime = false,
 }: {
   entries: CalendarEntry[];
   venues: Record<VenueKey, string>;
   labels: CalendarLabels;
+  oneDayAtATime?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations("calendar.labels");
@@ -70,6 +73,14 @@ export function RaceCalendarBoard({
   const [year, monthNumber] = month.split("-").map(Number);
   const inMonth = entries.filter((entry) => monthKey(entry.date) === month);
   const byDay = new Map(inMonth.map((entry) => [dayNumber(entry.date), entry]));
+  // One day at a time keeps the page short: the picked day, else the month's first.
+  const shownKey = inMonth.some((entry) => entry.key === selected)
+    ? selected
+    : (inMonth[0]?.key ?? null);
+  const active = oneDayAtATime ? shownKey : selected;
+  const shown = oneDayAtATime
+    ? inMonth.filter((entry) => entry.key === shownKey)
+    : inMonth;
 
   const utc = (options: Intl.DateTimeFormatOptions, date: Date) =>
     new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(
@@ -95,10 +106,10 @@ export function RaceCalendarBoard({
           <li key={entry.key} className="shrink-0 snap-start">
             <button
               type="button"
-              aria-pressed={selected === entry.key}
+              aria-pressed={active === entry.key}
               onClick={() => choose(entry)}
               className={cn(
-                "block w-44 cursor-pointer border border-s-4 border-accent/30 bg-beige-100/50 px-4 py-3 text-start transition-colors keep-light hover:border-accent hover:bg-beige-100 aria-pressed:border-accent aria-pressed:bg-accent/10 dark:bg-beige-100 dark:hover:bg-beige-200",
+                "block w-44 cursor-pointer border border-s-4 border-accent/30 bg-beige-100/50 px-4 py-3 text-start transition-colors keep-light hover:border-accent hover:bg-beige-100 aria-pressed:border-accent aria-pressed:bg-accent/10 dark:bg-beige-100 dark:hover:bg-beige-200 dark:aria-pressed:bg-beige-200",
                 VENUE_STYLES[entry.venue].border,
               )}
             >
@@ -137,10 +148,10 @@ export function RaceCalendarBoard({
             </p>
           ) : (
             <ol>
-              {inMonth.map((entry) => (
+              {shown.map((entry) => (
                 <li
                   key={entry.key}
-                  data-selected={selected === entry.key}
+                  data-selected={!oneDayAtATime && selected === entry.key}
                   className="border-t border-accent/25 transition-colors first:border-t-0 data-[selected=true]:bg-accent/10"
                 >
                   <article
@@ -284,7 +295,7 @@ export function RaceCalendarBoard({
                 <button
                   key={day}
                   type="button"
-                  aria-pressed={selected === entry.key}
+                  aria-pressed={active === entry.key}
                   onClick={() => choose(entry)}
                   className={cn(
                     "mx-auto flex size-10 cursor-pointer items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-transform hover:scale-110 aria-pressed:outline-[3px] aria-pressed:outline-offset-2 aria-pressed:outline-accent",
