@@ -98,7 +98,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | Data | From | Later |
 |---|---|---|
 | The stable's horses and their trainers | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server, entered by the admin |
-| A horse's record and photo | The wins list (`src/lib/data/wins-list.ts`) | Our server |
+| A horse's record and photo | The wins list (`src/lib/data/wins-2025.ts`, `wins-2026.ts`) | Our server |
 | Who is in the Trainers list | `src/lib/data/community.ts` (the trainers) | Our server |
 | A person's posts | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |

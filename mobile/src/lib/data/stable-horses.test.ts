@@ -70,10 +70,10 @@ describe('stable horses', () => {
   });
 
   it('has no photo and no best win for a horse without wins', () => {
-    const ezz = getHorse('ezz-al-leith');
-    if (!ezz) throw new Error('Ezz Al Leith is missing');
-    expect(horsePhoto(ezz)).toBeUndefined();
-    expect(horseRecord(ezz)).toEqual({ wins: 0, groupWins: 0, best: undefined });
+    const shoumokh = getHorse('shoumokh-al-leith');
+    if (!shoumokh) throw new Error('Shoumokh Al Leith is missing');
+    expect(horsePhoto(shoumokh)).toBeUndefined();
+    expect(horseRecord(shoumokh)).toEqual({ wins: 0, groupWins: 0, best: undefined });
   });
 
   it('picks the newest of two equal Group wins as the best', () => {

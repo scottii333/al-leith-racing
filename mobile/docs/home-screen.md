@@ -7,7 +7,7 @@
 1. **Header:** today's date in small capitals, "Al Leith Racing" in the display font (Fraunces), a round **bell** (Notifications: the stable's newest wins, see `posts-notifications-settings.md`) and a round **Sign in** button (Liquid Glass on new iPhones). The header scrolls with the page; a strip behind the clock keeps the page from running under it.
 2. **Latest result:** the three newest wins as big photo cards that **swipe sideways**, with lines that follow your finger and show which one is open ([decision 0031](./decisions/0031-page-dots.md)). Each card has a glass label ("Latest result · Group 3", gold for a Group 1), a **Share** button, the headline ("Spareo wins at Toulouse"), the race and date, and **Read the report**. Tapping anywhere on the card also opens the report.
 3. **Latest wins:** the next five wins as cards with the facts **written under the photo** (horse, race, racecourse and date). A sideways row on phones, three columns on tablets. **See all** opens the Wins tab.
-4. **The stable in numbers:** a navy tile with the owner's 24 wins since July 2025, and smaller tiles for 103+ horses and 14 stables (and 4 countries on tablets).
+4. **The stable in numbers:** a navy tile with the owner's 27 wins since July 2025, and smaller tiles for 103+ horses and 14 stables (and 4 countries on tablets).
 5. **The team:** portrait cards with name and role. Any card, and **All 14**, opens the Team tab. No stories and no separate profile page (owner's choice).
 6. **Our story:** one photo, one sentence and the four countries, each with its flag. It is not a button, because there is no About page yet.
 
@@ -35,13 +35,13 @@
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
 | Share | `src/hooks/use-share-win.ts` (the phone's own share menu) |
 | Phone, tablet or wide | `src/hooks/use-screen-size.ts` |
-| The wins and the team | `src/lib/data/wins-list.ts`, `wins.ts`, `team.ts` |
+| The wins and the team | `src/lib/data/wins-list.ts` (the shape), `wins-2025.ts` and `wins-2026.ts` (the wins by year), `wins.ts`, `team.ts` |
 | Photos | `src/assets/wins/`, `src/assets/team/`, `src/assets/about/` (copies from the website, made smaller) |
 | Words | `src/messages` under `home.*`, `wins.*`, `team.*`, `countries.*` |
 
 ## Where the facts come from
 
-Everything is copied from the website: the 17 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
+Everything is copied from the website: the 20 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
 
 ## Flow
 
@@ -64,7 +64,7 @@ flowchart LR
 |---|---|
 | Show more or fewer results in the big card | `RESULT_COUNT` in `latest-results.tsx` |
 | Show more or fewer latest wins | `ROW_COUNT` in `latest-wins.tsx` |
-| Add a win | Add it to `src/lib/data/wins-list.ts`, its photo to `src/assets/wins/`, and its words to `wins.<key>` in both language files |
+| Add a win | Add it to the file for its year (`src/lib/data/wins-2026.ts`; a new year gets its own file, joined in `wins-list.ts`), its photo to `src/assets/wins/`, and its words to `wins.<key>` in both language files |
 | Add a team member | Add them to `src/lib/data/team.ts`, the portrait to `src/assets/team/`, and `team.members.<key>` in both language files |
 | Change the numbers | `src/lib/data/stable-stats.ts` |
 
