@@ -30,11 +30,7 @@ function TeamHeader() {
         </Text>
         <Text className="text-caption text-muted">{t('team.subtitle')}</Text>
       </View>
-      <GlassPill
-        label={t('home.goToSignIn')}
-        icon={{ ios: 'person', android: 'person' }}
-        onPress={() => router.push('/sign-in')}
-      />
+      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
     </View>
   );
 }

@@ -137,7 +137,7 @@ function MembersHeader({ edge }: { edge: number }) {
       </Text>
       <GlassPill
         label={t('members.notifications')}
-        icon={{ ios: 'bell', android: 'notifications' }}
+        icon="bell"
         onPress={() => router.push('/members/notifications')}
       />
     </View>

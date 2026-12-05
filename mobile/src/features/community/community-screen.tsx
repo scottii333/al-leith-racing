@@ -1,10 +1,10 @@
 import { Link } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { inputText, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
@@ -75,11 +75,7 @@ function CommunityHeader({ query, onQuery }: HeaderProps) {
         {t('community.title')}
       </Text>
       <View className="min-h-control flex-row items-center gap-sm rounded-full border border-hairline bg-surface px-md">
-        <SymbolView
-          name={{ ios: 'magnifyingglass', android: 'search' }}
-          size={18}
-          tintColor={theme.muted}
-        />
+        <Icon name="search" size={18} color={theme.muted} />
         <TextInput
           accessibilityLabel={t('community.search')}
           placeholder={t('community.search')}
@@ -122,7 +118,7 @@ function PersonRow({ person }: { person: CommunityPerson }) {
             {`${t(`team.members.${key}.role`)} · ${t(`horses.count.${pluralForm(horses, language)}`, { count: String(horses) })}`}
           </Text>
         </View>
-        <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
+        <Icon name={arrowForward()} size={14} color={theme.muted} />
       </Pressable>
     </Link>
   );

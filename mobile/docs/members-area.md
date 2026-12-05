@@ -72,7 +72,6 @@ flowchart LR
 | The tabs, the trainer's +, the owners' Trainers, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only. Android Back on Updates closes the app ([where Back goes](./navigation.md#where-back-goes)) |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
 | Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
-| Android's Horses icon | `src/assets/icons/horse-tab*.png` | Google's icons have no horse |
 | One history for each of Home, Trainers, Horses and Account | `src/app/members/(home,trainers,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
 | The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `(home,trainers,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, search and Filter (owners), Trainers row (owners), the feed |
@@ -82,7 +81,7 @@ flowchart LR
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
 | Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Navy chosen icon on both phones (navy for every icon on Android); Android's bar and pill in brand colours |
-| Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.py`) | Filled icon for the chosen tab; the always-navy + |
+| Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.mjs`) | Phosphor on both phones ([0048](./decisions/0048-phosphor-icons.md)); filled icon for the chosen tab; the always-navy + |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
 
 ## What was checked, and what was not

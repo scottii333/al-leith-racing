@@ -79,14 +79,14 @@ function AccountGroup({ member }: { member: AdminMember }) {
       <SettingsRow
         label={t('admin.detail.name')}
         value={name}
-        icon={{ ios: 'person.crop.circle', android: 'person' }}
+        icon="user-circle"
         onPress={() => router.push(`/members/admin-name/${member.key}`)}
       />
       {self ? null : (
         <SettingsRow
           label={t('admin.detail.role')}
           value={t(`members.roles.${member.kind}`)}
-          icon={{ ios: 'person.2', android: 'badge' }}
+          icon="badge"
           onPress={() => router.push(`/members/admin-role/${member.key}`)}
         />
       )}
@@ -103,7 +103,7 @@ function TrainerGroup({ member }: { member: AdminMember }) {
     <SettingsGroup title={t('admin.detail.trainerProfile')}>
       <SettingsRow
         label={t('admin.detail.openProfile', { name })}
-        icon={{ ios: 'figure.equestrian.sports', android: 'person' }}
+        icon="horse"
         onPress={() => router.push(`/members/member/${member.key}`)}
       />
     </SettingsGroup>
@@ -128,7 +128,7 @@ function RemoveGroup({ member }: { member: AdminMember }) {
     <SettingsGroup>
       <SettingsRow
         label={t('admin.detail.remove')}
-        icon={{ ios: 'person.badge.minus', android: 'person_remove' }}
+        icon="user-minus"
         kind="action"
         danger
         onPress={confirm}

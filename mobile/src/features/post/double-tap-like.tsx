@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -8,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useMe } from '@/lib/person';
@@ -83,11 +83,7 @@ export function DoubleTapLike({
       {children}
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
         <Animated.View style={heartStyle}>
-          <SymbolView
-            name={{ ios: 'heart.fill', android: 'favorite' }}
-            size={BIG_HEART}
-            tintColor={theme['hero-text']}
-          />
+          <Icon name="heart" size={BIG_HEART} color={theme['hero-text']} filled />
         </Animated.View>
       </View>
     </Pressable>

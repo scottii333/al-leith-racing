@@ -1,8 +1,7 @@
 import { GlassView } from 'expo-glass-effect';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
-import type { IconName } from '@/components/ui/arrow-icons';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { palette, radius } from '@/constants/theme';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useTheme } from '@/hooks/use-theme';
@@ -63,7 +62,7 @@ export function GlassPill({
       className={`${large ? 'min-h-control px-lg' : title ? 'min-h-touch px-md' : 'min-h-touch'} min-w-touch flex-row items-center justify-center gap-sm`}
     >
       {title ? <Text className={`text-button ${look.textClass}`}>{title}</Text> : null}
-      {icon ? <SymbolView name={icon} size={20} weight="semibold" tintColor={look.color} /> : null}
+      {icon ? <Icon name={icon} size={20} color={look.color} /> : null}
     </View>
   );
 

@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -9,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import type { IconName } from '@/components/ui/arrow-icons';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
@@ -35,7 +34,7 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
       <LikeButton postKey={postKey} liked={liked} />
       <IconButton
         label={t('members.post.comment')}
-        icon={{ ios: 'bubble.left', android: 'chat_bubble_outline' }}
+        icon="chat"
         color={theme.foreground}
         onPress={() => router.push(`/members/comments/${postKey}`)}
       />
@@ -69,15 +68,11 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
       className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
     >
       <Animated.View style={popStyle}>
-        <SymbolView
-          name={
-            liked
-              ? { ios: 'heart.fill', android: 'favorite' }
-              : { ios: 'heart', android: 'favorite_border' }
-          }
+        <Icon
+          name="heart"
           size={ICON}
-          weight="regular"
-          tintColor={liked ? theme.error : theme.foreground}
+          color={liked ? theme.error : theme.foreground}
+          filled={liked}
         />
       </Animated.View>
     </Pressable>
@@ -146,7 +141,7 @@ function IconButton({ label, icon, color, onPress }: IconButtonProps) {
       onPress={onPress}
       className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
     >
-      <SymbolView name={icon} size={ICON} weight="regular" tintColor={color} />
+      <Icon name={icon} size={ICON} color={color} />
     </Pressable>
   );
 }

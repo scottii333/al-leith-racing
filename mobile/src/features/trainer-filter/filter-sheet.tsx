@@ -107,11 +107,7 @@ function SheetTop({ title, onClear, onClose }: SheetTopProps) {
       <View className="flex-1 items-start">{clear}</View>
       {heading}
       <View className="flex-1 items-end">
-        <GlassPill
-          label={t('trainerFilter.close')}
-          icon={{ ios: 'xmark', android: 'close' }}
-          onPress={onClose}
-        />
+        <GlassPill label={t('trainerFilter.close')} icon="close" onPress={onClose} />
       </View>
     </View>
   );

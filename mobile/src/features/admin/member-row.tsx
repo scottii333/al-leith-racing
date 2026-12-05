@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,7 +32,7 @@ export function MemberRow({ member, onPress }: MemberRowProps) {
         <Text className="text-caption text-muted">{role}</Text>
       </View>
       <StatusPill />
-      <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
+      <Icon name={arrowForward()} size={14} color={theme.muted} />
     </Pressable>
   );
 }

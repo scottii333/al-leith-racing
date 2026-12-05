@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { Fragment } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { isHorseSex } from '@/lib/data/horse-input';
@@ -98,7 +98,7 @@ function WinRow({ win }: { win: Win }) {
         className="min-h-touch flex-row items-center gap-compact rounded-card border border-hairline bg-surface px-md py-compact active:opacity-70"
       >
         <Text className="flex-1 text-label text-foreground">{`${grade}${line}`}</Text>
-        <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
+        <Icon name={arrowForward()} size={14} color={theme.muted} />
       </Pressable>
     </Link>
   );

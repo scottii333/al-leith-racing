@@ -36,11 +36,7 @@ function WinsHeader({ recorded }: { recorded: number }) {
           {t('winsPage.subtitle', { total: String(STABLE_STATS.wins), recorded: String(recorded) })}
         </Text>
       </View>
-      <GlassPill
-        label={t('home.goToSignIn')}
-        icon={{ ios: 'person', android: 'person' }}
-        onPress={() => router.push('/sign-in')}
-      />
+      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
     </View>
   );
 }

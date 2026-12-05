@@ -1,10 +1,10 @@
-import { SymbolView } from 'expo-symbols';
 import { Alert, Pressable, Text, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { UpdateVideo } from '@/components/ui/update-video';
 import { size } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { useVideoWords } from '@/features/post/video-words';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type PickedMedia, pickMedia } from '@/lib/pick-photo';
 
@@ -68,12 +68,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
             <MediaTile item={item} size={THUMB} />
             <View className="absolute end-0 top-0 p-xs">
               <View className="rounded-full bg-hero-scrim p-hair">
-                <SymbolView
-                  name={{ ios: 'xmark', android: 'close' }}
-                  size={10}
-                  weight="bold"
-                  tintColor={theme['hero-text']}
-                />
+                <Icon name="close" size={10} color={theme['hero-text']} />
               </View>
             </View>
           </Pressable>
@@ -114,23 +109,12 @@ function MediaTile({ item, size: side }: { item: PickedMedia; size: number | und
       className="items-center justify-center bg-hero-scrim"
       style={box}
     >
-      <SymbolView
-        name={{ ios: 'play.fill', android: 'play_arrow' }}
-        size={side ? 18 : 40}
-        tintColor={theme['hero-text']}
-      />
+      <Icon name="play" size={side ? 18 : 40} color={theme['hero-text']} filled />
     </View>
   );
 }
 
 function AddIcon() {
   const theme = useTheme();
-  return (
-    <SymbolView
-      name={{ ios: 'plus', android: 'add' }}
-      size={22}
-      weight="semibold"
-      tintColor={theme.foreground}
-    />
-  );
+  return <Icon name="plus" size={22} color={theme.foreground} />;
 }

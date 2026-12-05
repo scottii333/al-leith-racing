@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -39,11 +39,7 @@ export function LockNote({ text }: { text: string }) {
   const theme = useTheme();
   return (
     <View className="flex-row items-start gap-sm rounded-card bg-tint px-md py-compact">
-      <SymbolView
-        name={{ ios: 'lock.fill', android: 'lock' }}
-        size={16}
-        tintColor={theme.primary}
-      />
+      <Icon name="lock" size={16} color={theme.primary} />
       <Text className="flex-1 text-caption text-foreground">{text}</Text>
     </View>
   );
