@@ -1,6 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 
+import { tabIcons } from '@/constants/tab-icons';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -25,20 +26,20 @@ export default function TabsLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('tabs.home')}
         >
-          <NativeTabs.Trigger.Icon sf="house" md="home" />
+          <NativeTabs.Trigger.Icon {...tabIcons.home} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="team" accessibilityLabel={t('tabs.team')}>
-          <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
+          <NativeTabs.Trigger.Icon {...tabIcons.team} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="achievements" accessibilityLabel={t('tabs.achievements')}>
-          <NativeTabs.Trigger.Icon sf="trophy" md="emoji_events" />
+          <NativeTabs.Trigger.Icon {...tabIcons.wins} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         {/* On iPhone with iOS 26 the search tab is drawn as its own round button beside the bar. */}
         <NativeTabs.Trigger name="search" role="search" accessibilityLabel={t('tabs.search')}>
-          <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
+          <NativeTabs.Trigger.Icon {...tabIcons.search} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
       </NativeTabs>

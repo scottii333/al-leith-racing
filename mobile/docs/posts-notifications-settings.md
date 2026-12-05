@@ -56,7 +56,7 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Profile card: your photo (or initials), name, "(your role) · Edit profile" and an arrow | The whole card opens Edit profile |
 | Admin › Members, Admin record (system admin only) | The admin's tools ([admin.md](./admin.md)) |
 | Change password | The current password, then the new one twice. Checked on the phone (at least 8 characters, the OWASP ASVS and NIST minimum; the two must match; it must differ from the current one). Changing it needs our server. |
-| Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. It works once Face ID and fingerprint unlock are built (decision 0013). |
+| Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. Turning it on asks for one scan first; with no Face ID or fingerprint set up on the phone, it says so and stays off. With it on, the app asks for the face or fingerprint each time it opens ([sign-in.md](./sign-in.md#opening-the-app-with-face-id-or-fingerprint), decision 0013). |
 | Notifications | Opens the phone's own settings for this app |
 | Language | Same as my phone, English or العربية. A switch between English and Arabic reloads the app once and comes back here, still signed in, and Back still returns to Settings; any other change shows at once ([decision 0044](./decisions/0044-language-switch-keeps-session.md)). |
 | Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |
@@ -126,4 +126,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Saving likes, comments and posts and sending them live; real notifications (push, through Amazon SNS, with a paid Apple account: decision 0046); changing the password; Face ID sign-in; video upload and playback.
+Saving likes, comments and posts and sending them live; real notifications (push, through Amazon SNS, with a paid Apple account: decision 0046); changing the password; video upload and playback.
