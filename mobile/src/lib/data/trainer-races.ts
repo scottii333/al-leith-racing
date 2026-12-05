@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { TeamKey } from '@/lib/data/team';
+import { clearOnSignOut } from '@/lib/session';
 
 /**
  * A race a trainer adds for one of their own horses (decision 0032); owners and the admin see
@@ -144,6 +145,11 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+clearOnSignOut(() => {
+  races = [];
+  listeners.forEach((listener) => listener());
+});
 
 /** Adds a checked race for a trainer. */
 export function addTrainerRace(trainer: TeamKey, race: Omit<TrainerRace, 'key' | 'trainer'>) {

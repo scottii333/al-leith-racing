@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 import type { TeamKey } from '@/lib/data/team';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
 import { getAllWins, gradeRank, type Win } from '@/lib/data/wins';
+import { clearOnSignOut } from '@/lib/session';
 
 /** Where a horse was bred: the code written after its name in the owner's list, such as "(IRE)". */
 export type BredIn = 'AE' | 'CHI' | 'FR' | 'GB' | 'IRE' | 'USA';
@@ -99,15 +100,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+clearOnSignOut(() => {
+  allHorses = LISTED_HORSES;
+  listeners.forEach((listener) => listener());
+});
+
 /** Adds a checked horse that a trainer entered. */
 export function addStableHorse(horse: StableHorse) {
   allHorses = [...allHorses, horse];
   listeners.forEach((listener) => listener());
-}
-
-/** For tests only: back to the owner's list. */
-export function resetAddedHorses() {
-  allHorses = LISTED_HORSES;
 }
 
 /** Every horse of the stable. */

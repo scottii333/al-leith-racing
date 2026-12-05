@@ -1,4 +1,5 @@
 import {
+  clearOnSignOut,
   endSession,
   getSession,
   isSystemAdmin,
@@ -85,5 +86,15 @@ describe('the session store', () => {
     expect(getSession()).toEqual(owner);
     endSession();
     expect(getSession()).toBeUndefined();
+  });
+
+  it("empties the stores of members' things on sign out, so the next person never sees them", () => {
+    const clean = jest.fn();
+    clearOnSignOut(clean);
+    endSession();
+    expect(clean).not.toHaveBeenCalled();
+    startSession(owner);
+    endSession();
+    expect(clean).toHaveBeenCalledTimes(1);
   });
 });

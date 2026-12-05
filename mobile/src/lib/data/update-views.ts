@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import type { Session } from '@/lib/session';
+import { clearOnSignOut, type Session } from '@/lib/session';
 
 /** Someone who watched an update: an owner or the admin, by their account id. */
 export type Viewer = { id: string; name?: string };
@@ -36,6 +36,11 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+clearOnSignOut(() => {
+  byUpdate = new Map();
+  listeners.forEach((listener) => listener());
+});
 
 /** Records that someone pressed Play on an update. Does nothing for someone who is not a viewer. */
 export function recordView(updateKey: string, viewer: Viewer | undefined, at = Date.now()) {
