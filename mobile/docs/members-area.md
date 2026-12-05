@@ -81,7 +81,8 @@ flowchart LR
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
-| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Grey unchosen and navy chosen icons on both phones; Android's bar and pill in brand colours |
+| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Navy chosen icon on both phones (navy for every icon on Android); Android's bar and pill in brand colours |
+| Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.py`) | Filled icon for the chosen tab; the always-navy + |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
 
 ## What was checked, and what was not
