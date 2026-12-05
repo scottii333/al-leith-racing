@@ -80,9 +80,9 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 | MASVS area | In plain words | State |
 |---|---|---|
-| STORAGE | Sensitive data kept safely on the phone | Planned (secure storage when sign-in exists) |
+| STORAGE | Sensitive data kept safely on the phone | Built: the sign-in pass is kept only in the phone's secure storage (Keychain / Keystore), and a damaged pass counts as signed out (rule R12) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy. Planned: Amazon Cognito does sign-in, our API checks every request, optional Face ID or fingerprint unlock ([0035](./decisions/0035-aws-only.md)) |
+| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy, and the optional Face ID or fingerprint unlock is built (rule R20). Planned: Amazon Cognito does sign-in and our API checks every request ([0035](./decisions/0035-aws-only.md)) |
 | NETWORK | Secure connections only | Planned |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |
