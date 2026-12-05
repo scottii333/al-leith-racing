@@ -4,14 +4,14 @@ import { type Palette, type ThemeScheme, withAlpha } from '@/constants/theme';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
 /**
- * The bottom menu's colours on both phones: grey icons that are not chosen, navy for the chosen one.
- * Android also gets the page colour and a soft navy pill instead of its default light blue.
+ * The bottom menu's colours on both phones: every icon in the brand navy (beige in dark mode), and
+ * the chosen one marked by the pill behind it. Android also gets the page colour and a soft navy pill.
  */
 function tabBarColors(theme: Palette, scheme: ThemeScheme) {
-  // Both states are set, so iPhone tints both icons the same way (it needs one mode for both).
+  // Both states are set, or iPhone draws the icons that are not chosen near-black.
   const icons = {
     tintColor: theme.primary,
-    iconColor: { default: theme['tab-idle'], selected: theme.primary },
+    iconColor: { default: theme.primary, selected: theme.primary },
   };
   if (Platform.OS !== 'android') return icons;
   return {
