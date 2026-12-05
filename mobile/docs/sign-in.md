@@ -26,6 +26,20 @@
 
 When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the pass kept in the phone's secure storage, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome. Code: `src/features/launch/start-up.ts`, `src/app/index.tsx`, `restoreSignIn` in `src/lib/auth` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)).
 
+## Opening the app with Face ID or fingerprint
+
+Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). Turned on in Settings, under Sign-in.
+
+- When the app opens and the person is still signed in with the unlock on, an **unlock screen** shows instead of the members' area: the latest win's photo (as on this screen), "Welcome back", "Use Face ID to open Al Leith Racing" (on Android, the fingerprint or face), an **Unlock with Face ID** button and **Use password instead**.
+- The phone asks for the face or fingerprint straight away. A cancel leaves the screen there, and the button asks again.
+- **Use password instead** signs out on this phone and opens this Sign in screen.
+- If a new face or fingerprint was added to the phone since, the app signs out at once, turns the unlock off, says so and asks for the password. Closing the app at that message does not get anyone in.
+- A switch between English and Arabic reloads the app, but does not ask again.
+- A link straight into the members' area also goes to the unlock screen first.
+- Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
+- **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
+- **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
+
 ## Tablets
 
 - **Upright tablet:** the same as a phone. The card stops growing at 480 points wide and sits in the middle.
@@ -81,4 +95,4 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 
 ## Not built yet (on purpose)
 
-Checking the email and password, error messages, signing in, "Forgot password", "Create account", the "Use Face ID next time?" question, and sign in with Apple or Google.
+Resetting a forgotten password (needs our server), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.
