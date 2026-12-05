@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 
 import { type Palette, type ThemeScheme, withAlpha } from '@/constants/theme';
 import { useScheme, useTheme } from '@/hooks/use-theme';
@@ -26,3 +26,10 @@ function tabBarColors(theme: Palette, scheme: ThemeScheme) {
 export function useTabBarColors() {
   return tabBarColors(useTheme(), useScheme());
 }
+
+/**
+ * Arabic runs the bottom menu right to left. The phone's bar follows the phone's own language, not the app's, unless told.
+ */
+export const tabBarDirection = {
+  unstable_nativeProps: { direction: I18nManager.isRTL ? 'rtl' : 'ltr' },
+} as const;
