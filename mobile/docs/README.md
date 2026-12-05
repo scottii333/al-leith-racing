@@ -16,6 +16,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [spec.md](./spec.md) | The single source of truth: what the app does, who may do what, the numbered business rules and their tests, and where every other part of the specification lives |
 | [system-overview.md](./system-overview.md) | To see the whole system: parts, backend, environments, what is built vs planned |
 | [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
+| [database.md](./database.md) | To see the planned database: every table, who may change it, and where data crosses a trust boundary |
 | [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |
 | [responsive.md](./responsive.md) | Before designing any screen: small phone and tablet rules |
 | [design-system.md](./design-system.md) | Before styling a screen: tokens and the "modern, not generic" design review |
