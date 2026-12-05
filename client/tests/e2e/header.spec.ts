@@ -92,7 +92,7 @@ test("search button opens a themed dialog on the latest race reports, and typing
   const latest = dialog.getByRole("list", { name: "Latest race reports" });
   await expect(latest.getByRole("link")).toHaveCount(5);
   await expect(latest.getByRole("link").first()).toContainText(
-    "Al Leith Warrior wins at Jebel Ali",
+    "Al Leith Shadow wins at Meydan",
   );
   await expect(dialog.getByRole("list", { name: "Pages" })).toHaveCount(0);
 

@@ -54,9 +54,9 @@ The wins are connected by a dotted line that winds side to side like a snake (no
 The path and knight were taken out for a day in November 2026 by mistake and put back at the owner's request.
 
 The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **every Group race win, plus the three newest wins**, newest first (owner's choice, 30 November 2026, to keep the section short to scroll). Right now that is seven:
-1. **Al Leith Warrior** — The Ghaf Tree Stakes, Jebel Ali, 28 November 2026
-2. **Ezz Al Leith** — EBF Novice Stakes, Southwell, 27 November 2026
-3. **Mossoul** — Al Asayl Maiden, Abu Dhabi, 26 November 2026
+1. **Al Leith Shadow** — ARN, Meydan, 4 December 2026
+2. **Al Leith Warrior** — The Ghaf Tree Stakes, Jebel Ali, 28 November 2026
+3. **Ezz Al Leith** — EBF Novice Stakes, Southwell, 27 November 2026
 4. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
 5. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
 6. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026

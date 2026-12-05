@@ -300,6 +300,18 @@
           "margin": "0.74 lengths",
           "time": "1:12.75"
         }
+      },
+      "shadow": {
+        "category": "Maiden race · UAE",
+        "race": "ARN",
+        "venue": "Meydan",
+        "detail": "Won in 1:12.90 over 1,200m on dirt, in Race 1, a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA.",
+        "facts": {
+          "jockey": "Daniel Tudhope",
+          "distance": "1,200m",
+          "surface": "Dirt",
+          "time": "1:12.90"
+        }
       }
     },
     "photos": {
@@ -325,7 +337,8 @@
       "majdTimingBoard": "Majd Al Leith, number 10, and jockey Daniel Tudhope galloping on the dirt at Meydan, in front of the big blue timing board",
       "mossoulAbuDhabi": "Mossoul, number 4, and jockey Daniel Tudhope, in blue and white silks, galloping on the turf in front of the Abu Dhabi Turf Club board",
       "ezzSouthwell": "Ezz Al Leith and his jockey, in black silks and a red cap, cantering on an all-weather track under the lights",
-      "warriorJebelAli": "Al Leith Warrior, number 1, and jockey Daniel Tudhope, in blue and white silks, galloping on the dirt at Jebel Ali just ahead of a rival"
+      "warriorJebelAli": "Al Leith Warrior, number 1, and jockey Daniel Tudhope, in blue and white silks, galloping on the dirt at Jebel Ali just ahead of a rival",
+      "shadowMeydan": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board"
     },
     "factLabels": {
       "distance": "Distance",

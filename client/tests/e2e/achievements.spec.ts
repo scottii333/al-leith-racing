@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the seven featured wins (the Group wins and the three newest), newest first, Al Leith Warrior first", async ({
+test("shows the heading, intro, and the seven featured wins (the Group wins and the three newest), newest first, Al Leith Shadow first", async ({
   page,
 }) => {
   await expect(
@@ -27,10 +27,10 @@ test("shows the heading, intro, and the seven featured wins (the Group wins and 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
   await expect(cards).toHaveCount(7);
-  await expect(cards.nth(0)).toContainText("Al Leith Warrior");
-  await expect(cards.nth(0)).toContainText("The Ghaf Tree Stakes · Jebel Ali");
-  await expect(cards.nth(1)).toContainText("EBF Novice Stakes · Southwell");
-  await expect(cards.nth(2)).toContainText("Al Asayl Maiden · Abu Dhabi");
+  await expect(cards.nth(0)).toContainText("Al Leith Shadow");
+  await expect(cards.nth(0)).toContainText("ARN · Meydan");
+  await expect(cards.nth(1)).toContainText("The Ghaf Tree Stakes · Jebel Ali");
+  await expect(cards.nth(2)).toContainText("EBF Novice Stakes · Southwell");
   await expect(cards.nth(3)).toContainText("Prix Mushrae · Toulouse");
   await expect(cards.nth(4)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
@@ -83,7 +83,7 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "أبرز الانتصارات" }),
   ).toBeVisible();
-  await expect(wins(page).getByText("Al Leith Warrior")).toBeVisible();
+  await expect(wins(page).getByText("Al Leith Shadow")).toBeVisible();
   await expect(
     wins(page).getByText("سباق مبتدئين · الإمارات").first(),
   ).toBeVisible();
@@ -129,7 +129,7 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const buraak = /Buraak and jockey Mohcine Lafram/;
-  const winner = /Al Leith Warrior, number 1, and jockey Daniel Tudhope/;
+  const winner = /Al Leith Shadow, number 1, and jockey Daniel Tudhope/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
@@ -222,7 +222,7 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the tall photo keeps each horse in view: Buraak's, Spareo's, Ezz Al Leith's and Al Leith Warrior's photos are centred on the horse", async ({
+test("the tall photo keeps each horse in view: Buraak's, Spareo's, Ezz Al Leith's, Al Leith Warrior's and Al Leith Shadow's photos are centred on the horse", async ({
   page,
 }) => {
   const pinned = (name: RegExp) =>
@@ -245,4 +245,7 @@ test("the tall photo keeps each horse in view: Buraak's, Spareo's, Ezz Al Leith'
   await expect(
     pinned(/Al Leith Warrior, number 1, and jockey Daniel Tudhope/),
   ).toHaveCSS("object-position", "40% 50%");
+  await expect(
+    pinned(/Al Leith Shadow, number 1, and jockey Daniel Tudhope/),
+  ).toHaveCSS("object-position", "68% 50%");
 });
