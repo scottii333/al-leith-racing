@@ -9,14 +9,15 @@
 - **The trainer's +** is a real tab of the phone's own bar (`src/app/members/new-update.tsx`), marked `disabled`. "Disabled" here means the phone does not switch to it: a tap is reported to the app, which opens New update over the tab the trainer was on (`src/features/new-post/new-update-href.ts`). From Races it opens over Updates, because Races has no page stack of its own. The tab is `hidden` for owners and the admin (`postsUpdates` in `src/lib/session.ts`).
 - **The New update button in the Updates header is removed**: the + replaces it.
 - **Icon colours on both phones:** unchosen icons are grey (new token `tab-idle`), the chosen one navy (`primary`), set with `iconColor` in `src/hooks/use-tab-bar-colors.ts`. Before this, iPhone drew unchosen icons near-black.
-- **Changed 2026-12-05 (owner's choice, after an example from another app):** every icon is now navy, the website's blue, and the chosen tab is marked only by its pill. The grey `tab-idle` token is removed. Navy for every icon ties the menu to the brand; the pill alone still shows which tab is open.
+- **Changed 2026-12-05 (owner's choice, after an example from another app):** every icon is now navy, the website's blue, and the grey `tab-idle` token is removed. The chosen tab also switches to the **filled** version of its icon, so it stands out by shape, not only by the pill (Apple's Human Interface Guidelines and Google's Material 3 navigation bar both do this). The device check then showed that iPhone's iOS 26 glass bar ignores our colour for tabs that are not chosen and draws them black, so on iPhone only the chosen tab and the + are navy.
 - **The + stays in the middle, not `prominent`.** iOS 27 can draw one tab as "prominent", but Apple then moves it to its own button at the end of the bar. The owner approved the + in the middle, so it is a normal tab in the row on every phone.
-- **Android Horses icon:** Google's Material icons have no horse, so Android uses our own horse head (`src/assets/icons/horse-tab*.png`, drawn from the approved canvas icon). It is white on clear, so the bar tints it grey or navy like the other icons. iPhone keeps Apple's `figure.equestrian.sports`.
+- **Android Horses icon:** Google's Material icons have no horse, so Android uses our own horse head (`src/assets/icons/horse-tab*.png`, drawn from the approved canvas icon). It is white on clear, so the bar tints it navy like the other icons. Since 2026-12-05 Android's other icons are pictures too, drawn from Google's Material Symbols font (outline and filled) by `scripts/make-tab-icons.py`: an icon font cannot show a filled icon for the chosen tab here, and pictures spare the bar loading a font at start-up. iPhone keeps Apple's `figure.equestrian.sports`.
 
-## What the phone's own bar does not allow (so the + is not the canvas's navy button)
-- **No different-looking item.** The system bar draws every item the same size and in the same colours: grey when not chosen, navy when chosen. A tab cannot have its own colour or a bigger icon. Since the + is never "chosen", it is grey. To make it stand out we use the filled icons `plus.circle.fill` (iPhone) and `add_box` (Android), a filled circle and a filled rounded square.
+## What the phone's own bar allows for the +
+- **Its own colour, yes (since 2026-12-05).** The + is never "chosen", so as a normal icon iPhone drew it black. Now iPhone shows a ready-coloured picture (a navy circle with a white plus, beige in dark mode) with `renderingMode="original"`, which the bar keeps as it is. Android tints the filled `add_box` square navy itself. This is the canvas's navy +.
+- **A bigger item, no.** The system bar draws every item the same size.
 - **A tab press can open a page:** yes, through the `disabled` tab and its `tabPress` message, as above.
-- **Later:** the Expo documentation (November 2026) describes Android icons that keep their own colours (`renderingMode="original"`). The Expo Router version we have does not pass it to Android yet. When it does, Android's + could become a navy square without a bar of our own.
+- **Android keeps tinting.** Android also honours `renderingMode="original"`, so the + passes it on iPhone only; on Android a white picture would stay white.
 
 ## Pros (what we gain)
 - A calmer bar with more room for the page, matching the approved canvas.
@@ -25,8 +26,9 @@
 
 ## Cons and risks (what it costs)
 - Icons without words are harder for first-time users. Screen readers still read every name.
-- The + is not the navy circle or square from the canvas (see above).
-- The Android horse is a picture, not a font icon, so it must be redrawn if the icon style changes.
+- The + is the canvas's navy colour but the same size as the other icons (see above).
+- On iPhone the tabs that are not chosen are black, not navy, because iOS 26's glass bar decides that colour.
+- Android's icons and the iPhone + are pictures, not font icons: a new icon means running `scripts/make-tab-icons.py` again (it needs Python with the Pillow package). The horse must be redrawn by hand.
 
 ## Other options we turned down, and why
 - **A bar we draw ourselves with a big navy +:** the owner said not to build one; it would lose the real glass ([0014](./0014-bottom-navigation.md)).

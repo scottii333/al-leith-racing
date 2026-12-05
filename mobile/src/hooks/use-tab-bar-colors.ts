@@ -4,11 +4,11 @@ import { type Palette, type ThemeScheme, withAlpha } from '@/constants/theme';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
 /**
- * The bottom menu's colours on both phones: every icon in the brand navy (beige in dark mode), and
- * the chosen one marked by the pill behind it. Android also gets the page colour and a soft navy pill.
+ * The bottom menu's colours: the chosen icon in the brand navy (beige in dark mode), filled, on a pill.
+ * Android draws the other icons navy too; iPhone's glass bar keeps them black (docs/navigation.md).
  */
 function tabBarColors(theme: Palette, scheme: ThemeScheme) {
-  // Both states are set, or iPhone draws the icons that are not chosen near-black.
+  // Older iPhones and Android use the default colour; iOS 26's glass bar ignores it.
   const icons = {
     tintColor: theme.primary,
     iconColor: { default: theme.primary, selected: theme.primary },
