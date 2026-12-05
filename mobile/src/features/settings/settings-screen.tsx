@@ -10,6 +10,7 @@ import { arrowForward } from '@/components/ui/arrow-icons';
 import { Logo } from '@/components/ui/logo';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
+import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -20,6 +21,7 @@ import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
 
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
+import { TestingTools } from './testing-tools';
 
 /**
  * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
@@ -54,6 +56,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
     >
       <SettingsTitle asTab={asTab} />
       <ProfileCard onPress={() => router.push('/members/edit-profile')} />
+      <AdminGroup />
       <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
           label={t('settings.changePassword')}
@@ -107,22 +110,6 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       {__DEV__ ? <TestingTools /> : null}
       <Version />
     </ScrollView>
-  );
-}
-
-/** Tools for checking the app on a phone, shown in development builds only (decision 0046). */
-function TestingTools() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return (
-    <SettingsGroup title={t('settings.testing')}>
-      <SettingsRow
-        label={t('settings.testNotifications')}
-        sub={t('settings.testNotificationsSub')}
-        icon={{ ios: 'bell.badge', android: 'notifications_active' }}
-        onPress={() => router.push('/members/test-notifications')}
-      />
-    </SettingsGroup>
   );
 }
 
