@@ -81,15 +81,22 @@ env:
     timeout: 10000
 
 - tapOn: 'Account'
-- tapOn: 'Settings'
+# A trainer opens Settings from the gear; for owners and the admin, Account already is Settings.
+- tapOn:
+    text: 'Settings'
+    optional: true
 - extendedWaitUntil:
     visible: 'Sign in with Face ID'
     timeout: 5000
-- tapOn: 'Sign in with Face ID'
+# The words and the switch share a name; the second match is the switch (as in the phone's own Settings, the words do not toggle it).
+- tapOn:
+    text: 'Sign in with Face ID'
+    index: 1
 - extendedWaitUntil:
     visible: "Set up Face ID or a fingerprint in your phone's Settings first."
     timeout: 5000
 - tapOn: 'OK'
 - assertVisible:
     text: 'Sign in with Face ID'
+    index: 1
     checked: false

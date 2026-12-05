@@ -19,6 +19,7 @@
 - **Signing out** turns it off.
 - **What it is, honestly:** a lock screen in front of the app. The sign-in pass itself stays where it was, in the phone's secure storage that only this app can read. Putting the pass itself behind Face ID would make the phone ask every time the pass is refreshed in the background.
 - **Not yet:** it asks when the app is opened fresh, not when someone comes back to an app left open in the background. Asking again after a set time away can be added if the owner wants it.
+- **Testing:** the iPhone simulator does not ask for a face when the protected value is read, so the prompt, a cancel and a new face can only be checked on a real phone, before the first release.
 - Code: `src/lib/auth/biometric-unlock.ts` (tests next to it), `src/features/launch/app-lock.ts`, `src/features/launch/unlock-screen.tsx`, `src/features/settings/use-face-id-switch.ts`. The iPhone's Face ID message is set in `app.json` (the `expo-secure-store` plugin).
 
 ## Pros

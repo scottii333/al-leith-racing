@@ -37,6 +37,8 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first.
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
+- **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
+- **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
 
 ## Tablets
 
