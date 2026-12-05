@@ -16,6 +16,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [spec.md](./spec.md) | The single source of truth: what the app does, who may do what, the numbered business rules and their tests, and where every other part of the specification lives |
 | [system-overview.md](./system-overview.md) | To see the whole system: parts, backend, environments, what is built vs planned |
 | [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
+| [database.md](./database.md) | To see the planned database: every table, who may change it, and where data crosses a trust boundary |
 | [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |
 | [responsive.md](./responsive.md) | Before designing any screen: small phone and tablet rules |
 | [design-system.md](./design-system.md) | Before styling a screen: tokens and the "modern, not generic" design review |
@@ -100,7 +101,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | Command | Does |
 |---|---|
 | `npm run start` | Start the dev server, then press `i` (iPhone simulator) or `a` (Android) to open our development build |
-| `npx expo run:ios` | Build and install the development build. Only the first time, after adding a library with native code, or after changing native settings in `app.json` |
+| `npx expo run:ios` | Build and install the development build. Only the first time, after adding a library with native code, or after changing native settings in `app.json`. After an `app.json` change, run `npx expo prebuild --platform ios` first: once the `ios/` folder exists, `run:ios` does not rewrite it, so the new setting would be missing (seen 2026-12-05 with the Face ID message) |
 | `npm run check` | Types, lint rules, formatting, comment length (`npm run comments:check`), the automatic tests and "is the generated map current". Run before saying "done". |
 | `npm test` | Only the automatic logic tests |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
