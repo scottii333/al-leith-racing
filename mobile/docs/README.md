@@ -80,7 +80,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `src/constants/` | `tokens.json` (every design value) and `theme.ts` | Yes |
 | `src/i18n/`, `src/messages/` | The words, English and Arabic | Yes |
 | `assets/images/` | App icon, launch picture (photos later) | Yes (icons only) |
-| `src/assets/` | Pictures used on screens: logo, photos, and our own menu icons (`icons/`, the Android horse) | Yes |
+| `src/assets/` | Pictures used on screens: logo, photos, the profile cover (`profile/cover.jpg`), and our own menu icons (`icons/`, the Android horse) | Yes |
 | `.maestro/` | Automatic checks that tap through the app | Yes: sign-in |
 | `docs/` | This guide | Yes |
 

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +16,9 @@ import type { Profile } from './profile-data';
 const AVATAR = size.thumbLarge;
 // Brand navy in both themes: the dark theme's "primary" is cream, which would hide the white buttons.
 const BRAND_BACKGROUND = palette.light.primary;
+const COVER = require('../../assets/profile/cover.jpg');
 
-/** How tall the navy cover is, clock area included, so the screen knows when it has scrolled away. */
+/** How tall the cover is, clock area included, so the screen knows when it has scrolled away. */
 export function useProfileCoverHeight() {
   const { isTablet } = useScreenSize();
   return (isTablet ? size.featureCard : size.storyPhoto) + useSafeAreaInsets().top;
@@ -40,8 +42,14 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
 
   return (
     <View>
-      {/* A plain placeholder until the real Al Leith artwork is ready. */}
-      <View className="w-full" style={{ height: coverHeight, backgroundColor: BRAND_BACKGROUND }} />
+      {/* Decoration only, so screen readers skip it; navy shows behind it while it loads. */}
+      <Image
+        source={COVER}
+        contentFit="cover"
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        style={{ width: '100%', height: coverHeight, backgroundColor: BRAND_BACKGROUND }}
+      />
       <View
         className="gap-compact self-center tablet:max-w-form"
         style={{ paddingLeft, paddingRight, width: '100%' }}
