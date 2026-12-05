@@ -44,8 +44,9 @@ appId: com.alleithracing.app
     text: 'Password'
     index: 1
 - inputText: '1234567890'
-# Tapping plain words closes the keyboard.
+# Forgot password closes the keyboard; OK puts its message away.
 - tapOn: 'Forgot password\?'
+- tapOn: 'OK'
 - tapOn: 'Sign in'
 - runFlow:
     when:

@@ -44,6 +44,8 @@
     "welcome": "Welcome back",
     "subtitle": "Sign in to Al Leith Racing",
     "forgot": "Forgot password?",
+    "forgotNeedsServer": "Resetting a password needs our server, which is being built. Nothing was sent.",
+    "ok": "OK",
     "errors": {
       "email": "Enter your email address, for example name@example.com.",
       "password": "Enter your password.",
