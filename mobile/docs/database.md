@@ -24,7 +24,7 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account (already started in the practice copy) | R2: a role, and a trainer link when the role is trainer. R13: the name is set by Al Leith Racing |
+| People | `profiles` | One account (already started in the practice copy) | R2: a role, and a trainer link when the role is trainer. R13: the name is set by Al Leith Racing; only the admin corrects it |
 | People | `trainers` | One of the 14 trainers on the team (public) | Team order for every list |
 | Stable | `horses` | One horse | R9: name of letters only, unique in the stable |
 | Stable | `horse_trainers` | One trainer having one horse | A horse can have more than one trainer |
@@ -39,7 +39,7 @@ There are three separate copies of the database: development (fake data), previe
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
-| Messages | `audit_log` | One admin action (invite, role change, removal) | R14: a record that cannot be changed |
+| Messages | `audit_log` | One admin action (invite, name correction, role change, removal) | R14: a record that cannot be changed |
 
 ## 3. Table diagrams (ERD)
 
@@ -231,7 +231,7 @@ erDiagram
   audit_log {
     bigint id PK
     uuid actor_id FK
-    text action "invite, change_role, remove"
+    text action "invite, rename, change_role, remove"
     text target_table
     uuid target_id
     jsonb details
@@ -246,11 +246,11 @@ erDiagram
 
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|
-| `profiles` | — | R own and names of people in likes and comments; U own photo | Same as trainer | C (invite), R, U (role, status), D (remove) | — |
+| `profiles` | — | R own and names of people in likes and comments; U own photo | Same as trainer | C (invite), R, U (name, role, status), D (remove) | — |
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
-| `horses`, `horse_trainers` | — | C, R own | R all | C R U D (Proposal) | — |
+| `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
-| `race_entries` | — | C, R own; U D own ? | R all | C R U D (Proposal) | — |
+| `race_entries` | — | C, R own; U D own ? | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
 | `updates`, `update_videos` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |
@@ -337,7 +337,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 | **R**epudiation: denying an action | "I never changed that role" | `audit_log`, written by our API, never changed |
 | **I**nformation disclosure: seeing what you should not | A trainer opens another trainer's update by its link | Our API checks the role on every read (R3); ids cannot be guessed; files only through short-lived signed links; the database is not on the internet |
 | **D**enial of service: flooding | Thousands of requests a second | AWS WAF on production, rate limits inside our API |
-| **E**levation of privilege: getting more rights | An owner tries to make themselves admin | Roles change only through the admin's invite and role screens, checked by our API and recorded in `audit_log`; the app cannot set a role |
+| **E**levation of privilege: getting more rights | An owner tries to make themselves admin | Roles and names change only through the admin's screens, checked by our API and recorded in `audit_log`; the app cannot set a role |
 
 ## 7. How it is built (the standard way)
 
