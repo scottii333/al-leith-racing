@@ -68,17 +68,26 @@ describe('biometric unlock', () => {
   it('unlocks with a matching face, and a cancel keeps it locked but on', async () => {
     const store = fakeStore();
     await turnOnBiometricUnlock(store.api, 'Turn on');
-    expect(await unlockWithBiometrics(store.api, 'Open')).toBe('unlocked');
+    const signOut = jest.fn(async () => undefined);
+    expect(await unlockWithBiometrics(store.api, 'Open', signOut)).toBe('unlocked');
     store.setFace('cancel');
-    expect(await unlockWithBiometrics(store.api, 'Open')).toBe('cancelled');
+    expect(await unlockWithBiometrics(store.api, 'Open', signOut)).toBe('cancelled');
     expect(await isBiometricUnlockOn(store.api)).toBe(true);
+    expect(signOut).not.toHaveBeenCalled();
   });
 
-  it('asks for the password, and turns off, after a new face or fingerprint is added', async () => {
+  it('signs out at once after a new face or fingerprint, without waiting for the message', async () => {
     const store = fakeStore();
     await turnOnBiometricUnlock(store.api, 'Turn on');
     store.newEnrolment();
-    expect(await unlockWithBiometrics(store.api, 'Open')).toBe('changed');
+    // Like the real sign-out: the pass goes first, then the switch.
+    const steps: string[] = [];
+    const signOut = async () => {
+      steps.push(`pass removed, switch on: ${await isBiometricUnlockOn(store.api)}`);
+      await turnOffBiometricUnlock(store.api);
+    };
+    expect(await unlockWithBiometrics(store.api, 'Open', signOut)).toBe('changed');
+    expect(steps).toEqual(['pass removed, switch on: true']);
     expect(await isBiometricUnlockOn(store.api)).toBe(false);
   });
 

@@ -45,13 +45,14 @@ function UnlockOverPhoto({ win }: { win: Win }) {
     setBusy(true);
     const result = await unlockHere(t('unlock.prompt'));
     setBusy(false);
-    if (result === 'unlocked') setAppLocked(false);
+    // A cancel keeps the lock; after a change the person is already signed out, so there is nothing to lock.
+    if (result !== 'cancelled') setAppLocked(false);
     if (result === 'changed') {
       Alert.alert(t('unlock.changed'), undefined, [
-        { text: t('unlock.ok'), onPress: () => void signInWithPassword() },
+        { text: t('unlock.ok'), onPress: () => router.push('/sign-in') },
       ]);
     }
-  }, [t, signInWithPassword]);
+  }, [t, router]);
 
   // Ask once, straight away, as other apps do; the button is there to try again after a cancel.
   const asked = useRef(false);

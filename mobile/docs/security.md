@@ -57,7 +57,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 ### Face ID and fingerprint
 - Biometrics only unlock the sign-in pass stored on that phone. They never replace the server's check.
 - The password always works as a fallback, and is asked again for sensitive actions.
-- When someone adds a new fingerprint or face to the phone, the saved unlock stops working: the phone throws the protected value away and the app asks for the password (built 2026-12-05, tested in `src/lib/auth/biometric-unlock.test.ts`).
+- When someone adds a new fingerprint or face to the phone, the saved unlock stops working: the phone throws the protected value away, and the app signs out at once (the pass before the switch, so closing the app midway never leaves it open) and asks for the password (built 2026-12-05, tested in `src/lib/auth/biometric-unlock.test.ts`).
 - It is a lock screen in front of the app when it opens. The pass itself stays in secure storage that only this app can read. Signing out turns the unlock off.
 - See [decisions/0013-sign-in-and-biometrics.md](./decisions/0013-sign-in-and-biometrics.md).
 

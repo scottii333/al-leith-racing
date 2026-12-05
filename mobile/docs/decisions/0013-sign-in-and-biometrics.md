@@ -15,7 +15,7 @@
 - **One package, already installed:** `expo-secure-store`. It can keep a small value that the phone only gives back after Face ID or a fingerprint (`requireAuthentication`). `expo-local-authentication` was not needed.
 - **Turning it on** (Settings) saves that value and reads it back once, so the person proves Face ID works before the switch shows on. A phone with no Face ID or fingerprint set up says so and stays off.
 - **Opening the app** with it on shows an unlock screen (the latest win's photo, as on Sign in) and asks at once. "Use password instead" signs out on this phone and opens Sign in.
-- **A new face or fingerprint** makes the phone throw the value away. The app then says so, turns the unlock off and asks for the password. This answers the risk below.
+- **A new face or fingerprint** makes the phone throw the value away. The app signs the person out at once (before showing any message), turns the unlock off and asks for the password. The pass is removed before the switch, so closing the app midway can never open it unlocked (found in the security review, 2026-12-05). This answers the risk below.
 - **Signing out** turns it off.
 - **What it is, honestly:** a lock screen in front of the app. The sign-in pass itself stays where it was, in the phone's secure storage that only this app can read. Putting the pass itself behind Face ID would make the phone ask every time the pass is refreshed in the background.
 - **Not yet:** it asks when the app is opened fresh, not when someone comes back to an app left open in the background. Asking again after a set time away can be added if the owner wants it.

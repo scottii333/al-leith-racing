@@ -33,7 +33,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - When the app opens and the person is still signed in with the unlock on, an **unlock screen** shows instead of the members' area: the latest win's photo (as on this screen), "Welcome back", "Use Face ID to open Al Leith Racing" (on Android, the fingerprint or face), an **Unlock with Face ID** button and **Use password instead**.
 - The phone asks for the face or fingerprint straight away. A cancel leaves the screen there, and the button asks again.
 - **Use password instead** signs out on this phone and opens this Sign in screen.
-- If a new face or fingerprint was added to the phone since, the app says so, turns the unlock off and asks for the password.
+- If a new face or fingerprint was added to the phone since, the app signs out at once, turns the unlock off, says so and asks for the password. Closing the app at that message does not get anyone in.
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first.
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.

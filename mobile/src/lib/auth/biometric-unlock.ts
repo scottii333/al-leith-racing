@@ -65,11 +65,12 @@ export async function turnOnBiometricUnlock(
 
 /**
  * Asks for Face ID or a fingerprint. A value the phone made unreadable means the faces or
- * fingerprints changed, so the unlock is turned off and the password is needed.
+ * fingerprints changed, so the person is signed out at once and must use the password.
  */
 export async function unlockWithBiometrics(
   store: BiometricStoreApi,
   prompt: string,
+  signOut: () => Promise<void>,
 ): Promise<UnlockResult> {
   let value: string | null;
   try {
@@ -78,6 +79,7 @@ export async function unlockWithBiometrics(
     return 'cancelled';
   }
   if (value === LOCKED_VALUE) return 'unlocked';
-  await turnOffBiometricUnlock(store);
+  // Signing out removes the pass before the switch, so closing the app midway never opens it unlocked.
+  await signOut();
   return 'changed';
 }

@@ -72,10 +72,11 @@ export async function signIn(email: string, password: string): Promise<SignInErr
 /** Signs out on this phone and forgets the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   endSession();
-  await turnOffBiometricUnlock(SecureStore);
+  // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.
   await getClient()
     ?.auth.signOut({ scope: 'local' })
     .catch(() => undefined);
+  await turnOffBiometricUnlock(SecureStore);
 }
 
 /**
@@ -107,4 +108,4 @@ export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);
 export const turnOnBiometricUnlockHere = (prompt: string) =>
   turnOnBiometricUnlock(SecureStore, prompt);
 export const turnOffBiometricUnlockHere = () => turnOffBiometricUnlock(SecureStore);
-export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt);
+export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt, signOut);
