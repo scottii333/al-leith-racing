@@ -52,15 +52,7 @@ export function DoubleTapLike({
     transform: [{ scale: heart.value }],
   }));
 
-  const onPress = () => {
-    const now = Date.now();
-    if (!isDoubleTap(lastTap.current, now)) {
-      lastTap.current = now;
-      if (onSingleTap) single.current = setTimeout(onSingleTap, DOUBLE_TAP_MS);
-      return;
-    }
-    clearTimeout(single.current);
-    lastTap.current = 0;
+  const like = () => {
     if (me && !hasLiked(likers, me)) toggleLike(postKey, me);
     heart.set(
       // Two quick bounces, then it fades: about half a second in all.
@@ -73,11 +65,26 @@ export function DoubleTapLike({
       ),
     );
   };
+  const onPress = () => {
+    const now = Date.now();
+    if (!isDoubleTap(lastTap.current, now)) {
+      lastTap.current = now;
+      if (onSingleTap) single.current = setTimeout(onSingleTap, DOUBLE_TAP_MS);
+      return;
+    }
+    clearTimeout(single.current);
+    lastTap.current = 0;
+    like();
+  };
 
   return (
     <Pressable
       accessible={accessible}
+      accessibilityRole="image"
       accessibilityHint={t('members.post.doubleTapHint')}
+      // A screen reader's double-tap reaches the app as one press, so it likes the photo at once.
+      accessibilityActions={[{ name: 'activate' }]}
+      onAccessibilityAction={like}
       onPress={onPress}
     >
       {children}

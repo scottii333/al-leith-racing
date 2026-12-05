@@ -11,7 +11,7 @@ describe('race text', () => {
   });
 
   it('picks the plural form by the Unicode rules', () => {
-    expect([1, 7].map((n) => pluralForm(n, 'en'))).toEqual(['one', 'other']);
+    expect([0, 1, 7].map((n) => pluralForm(n, 'en'))).toEqual(['zero', 'one', 'other']);
     expect([0, 1, 2, 3, 10, 11, 99, 100, 103].map((n) => pluralForm(n, 'ar'))).toEqual([
       'zero',
       'one',

@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 import { useTranslation, type MessageKey } from '@/i18n';
+import { setAppLocked } from '@/features/launch/app-lock';
 import { signIn, type SignInError } from '@/lib/auth';
 
 const ERROR_WORDS: Record<SignInError, MessageKey> = {
@@ -24,8 +25,13 @@ export default function SignInRoute() {
     setError(undefined);
     const problem = await signIn(email, password);
     setBusy(false);
-    if (problem) setError(problem);
-    else router.replace('/members/home');
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    // The password proves who it is, so Face ID is not asked for straight after.
+    setAppLocked(false);
+    router.replace('/members/home');
   };
 
   return (

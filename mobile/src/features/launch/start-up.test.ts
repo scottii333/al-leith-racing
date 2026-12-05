@@ -2,7 +2,13 @@ import { biometricUnlockIsOn, restoreSignIn } from '@/lib/auth';
 import { takeLanguageReload } from '@/lib/language-choice';
 
 import { isAppLocked } from './app-lock';
-import { getSignedInLanding, signedInLanding, startUp, withTimeLimit } from './start-up';
+import {
+  getSignedInLanding,
+  openAfterUnlock,
+  signedInLanding,
+  startUp,
+  withTimeLimit,
+} from './start-up';
 
 jest.mock('@/lib/auth', () => ({ restoreSignIn: jest.fn(), biometricUnlockIsOn: jest.fn() }));
 jest.mock('@/lib/language-choice', () => ({ takeLanguageReload: jest.fn() }));
@@ -67,5 +73,12 @@ describe('startUp', () => {
     tookReload.mockReturnValue(false);
     await startUp();
     expect(isAppLocked()).toBe(false);
+  });
+});
+
+describe('openAfterUnlock', () => {
+  it('lands on a page tapped while Face ID was asked for', () => {
+    openAfterUnlock('/members/(horses)/horse/miss-yechance');
+    expect(getSignedInLanding()).toBe('/members/(horses)/horse/miss-yechance');
   });
 });

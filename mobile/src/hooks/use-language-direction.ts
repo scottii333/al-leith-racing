@@ -29,6 +29,15 @@ export function needsReload(
 }
 
 /**
+ * Both switches follow the language: if right to left stayed allowed, a phone set to Arabic would
+ * keep English right to left and the app would reload on every start.
+ */
+function setLayoutDirection(rightToLeft: boolean) {
+  I18nManager.allowRTL(rightToLeft);
+  I18nManager.forceRTL(rightToLeft);
+}
+
+/**
  * Saves the member's language. The words change at once; when the reading direction changes too,
  * the app reloads once and reopens on the Language screen, still signed in.
  */
@@ -38,8 +47,7 @@ export async function switchLanguage(
 ) {
   saveLanguageChoice(choice);
   if (!needsReload(I18nManager.isRTL, choice, phoneLanguage)) return;
-  I18nManager.allowRTL(true);
-  I18nManager.forceRTL(wantsRightToLeft(choice, phoneLanguage));
+  setLayoutDirection(wantsRightToLeft(choice, phoneLanguage));
   markLanguageReload();
   await reloadAppAsync('The member changed the language');
 }
@@ -55,8 +63,7 @@ export function useLanguageDirection() {
     if (choice === 'phone') return;
     const rightToLeft = wantsRightToLeft(choice, phoneLanguage);
     if (I18nManager.isRTL === rightToLeft) return;
-    I18nManager.allowRTL(true);
-    I18nManager.forceRTL(rightToLeft);
+    setLayoutDirection(rightToLeft);
     void reloadAppAsync('Match the layout to the saved language');
   }, [phoneLanguage]);
 }

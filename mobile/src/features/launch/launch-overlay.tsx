@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
@@ -32,16 +32,17 @@ let played = false;
 export function LaunchOverlay() {
   const reduceMotion = useReducedMotion();
   const screenReaderOn = useScreenReader();
-  const [done, setDone] = useState(
-    played || reduceMotion || screenReaderOn || getSession() !== undefined,
-  );
+  const [done, setDone] = useState(played || getSession() !== undefined);
+  // Kept the same between draws, so drawing again never restarts the motion.
+  const finish = useCallback(() => setDone(true), []);
 
   useEffect(() => {
     played = true;
   }, []);
 
-  if (done) return null;
-  return <LaunchMotion onDone={() => setDone(true)} />;
+  // The phone answers "is a screen reader on?" a moment after the first draw, so this is checked each draw.
+  if (done || reduceMotion || screenReaderOn) return null;
+  return <LaunchMotion onDone={finish} />;
 }
 
 function LaunchMotion({ onDone }: { onDone: () => void }) {
