@@ -56,9 +56,6 @@ export function MembersScreen() {
         backLabel={t('admin.back')}
         fallback="/members/(account)/account"
       />
-      <View className="flex-row items-center justify-end">
-        <AddPill title={t('admin.invite')} onPress={() => router.push('/members/admin-invite')} />
-      </View>
       <SearchBar placeholder={t('admin.search')} value={query} onChangeText={setQuery} />
       <ChoiceChips
         label={t('admin.filters.label')}
@@ -67,9 +64,12 @@ export function MembersScreen() {
         wordOf={(choice) => t(`admin.filters.${choice}`)}
         onChange={setFilter}
       />
-      <Text className="px-xs text-caption text-muted">
-        {t('admin.count', { count: String(shown.length) })}
-      </Text>
+      <View className="flex-row items-center gap-sm">
+        <Text className="flex-1 px-xs text-caption text-muted">
+          {t('admin.count', { count: String(shown.length) })}
+        </Text>
+        <AddPill title={t('admin.invite')} onPress={() => router.push('/members/admin-invite')} />
+      </View>
       <MemberSections
         members={shown}
         onOpen={(member) => router.push(`/members/admin-member/${member.key}`)}

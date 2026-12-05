@@ -54,6 +54,7 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Row | What it does now |
 |---|---|
 | Profile card: your photo (or initials), name, "(your role) · Edit profile" and an arrow | The whole card opens Edit profile |
+| Admin › Members, Admin record (system admin only) | The admin's tools ([admin.md](./admin.md)) |
 | Change password | The current password, then the new one twice. Checked on the phone (at least 8 characters, the OWASP ASVS and NIST minimum; the two must match; it must differ from the current one). Changing it needs our server. |
 | Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. It works once Face ID and fingerprint unlock are built (decision 0013). |
 | Notifications | Opens the phone's own settings for this app |
@@ -83,6 +84,7 @@ flowchart LR
   notifications --> horse["Horse page"]
   account["Account (trainer)"] -->|"gear"| settings["Settings"]
   ownerAccount["Account (owner, admin) = Settings"] -->|"profile card"| edit["Edit profile"]
+  ownerAccount -->|"Admin (system admin only)"| admin["Members, Admin record (admin.md)"]
   settings -->|"profile card"| edit
   settings --> password["Change password"]
   settings --> language["Language (English to Arabic reloads the app)"]

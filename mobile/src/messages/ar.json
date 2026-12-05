@@ -1030,7 +1030,7 @@
       "trainer": "المدربون",
       "owner": "الملاك"
     },
-    "count": "{count} أشخاص · أبجديًا",
+    "count": "الحسابات: {count} · أبجديًا",
     "sections": {
       "system_admin": "مدير النظام",
       "owner": "الملاك",

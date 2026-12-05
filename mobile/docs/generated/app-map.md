@@ -22,6 +22,8 @@ flowchart LR
   n_ --> n_home
   n_members_account["/members/account"]
   n_members_account --> n_home
+  n_members_account --> n_members_admin_members
+  n_members_account --> n_members_admin_record
   n_members_account --> n_members_change_password
   n_members_account --> n_members_contact
   n_members_account --> n_members_edit_profile
@@ -30,6 +32,17 @@ flowchart LR
   n_members_account --> n_members_post__key_
   n_members_account --> n_members_settings
   n_members_account --> n_members_test_notifications
+  n_members_admin_invite["/members/admin-invite"]
+  n_members_admin_member__key_["/members/admin-member/[key]"]
+  n_members_admin_member__key_ --> n_members_admin_name__key_
+  n_members_admin_member__key_ --> n_members_admin_role__key_
+  n_members_admin_member__key_ --> n_members_member__key_
+  n_members_admin_members["/members/admin-members"]
+  n_members_admin_members --> n_members_admin_invite
+  n_members_admin_members --> n_members_admin_member__key_
+  n_members_admin_name__key_["/members/admin-name/[key]"]
+  n_members_admin_record["/members/admin-record"]
+  n_members_admin_role__key_["/members/admin-role/[key]"]
   n_members_change_password["/members/change-password"]
   n_members_comments__key_["/members/comments/[key]"]
   n_members_community["/members/community"]
@@ -64,6 +77,8 @@ flowchart LR
   n_members_seen__key_["/members/seen/[key]"]
   n_members_settings["/members/settings"]
   n_members_settings --> n_home
+  n_members_settings --> n_members_admin_members
+  n_members_settings --> n_members_admin_record
   n_members_settings --> n_members_change_password
   n_members_settings --> n_members_contact
   n_members_settings --> n_members_edit_profile
@@ -89,7 +104,13 @@ flowchart LR
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home` |
-| `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/admin-invite` | `src/app/members/(home,trainers,horses,account)/admin-invite.tsx` | — |
+| `/members/admin-member/[key]` | `src/app/members/(home,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]`, `/members/admin-role/[key]`, `/members/member/[key]` |
+| `/members/admin-members` | `src/app/members/(home,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
+| `/members/admin-name/[key]` | `src/app/members/(home,trainers,horses,account)/admin-name/[key].tsx` | — |
+| `/members/admin-record` | `src/app/members/(home,trainers,horses,account)/admin-record.tsx` | — |
+| `/members/admin-role/[key]` | `src/app/members/(home,trainers,horses,account)/admin-role/[key].tsx` | — |
 | `/members/change-password` | `src/app/members/(home,trainers,horses,account)/change-password.tsx` | — |
 | `/members/comments/[key]` | `src/app/members/(home,trainers,horses,account)/comments/[key].tsx` | — |
 | `/members/community` | `src/app/members/(home,trainers,horses,account)/community.tsx` | — |
@@ -105,7 +126,7 @@ flowchart LR
 | `/members/notifications` | `src/app/members/(home,trainers,horses,account)/notifications.tsx` | — |
 | `/members/post/[key]` | `src/app/members/(home,trainers,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
 | `/members/seen/[key]` | `src/app/members/(home,trainers,horses,account)/seen/[key].tsx` | — |
-| `/members/settings` | `src/app/members/(home,trainers,horses,account)/settings.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
+| `/members/settings` | `src/app/members/(home,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
 | `/members/test-notifications` | `src/app/members/(home,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
 | `/members/trainers` | `src/app/members/(home,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
@@ -122,6 +143,7 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 ```mermaid
 flowchart TD
   napp["app"] --> nconstants["constants"]
+  napp["app"] --> nfeatures_admin["features/admin"]
   napp["app"] --> nfeatures_community["features/community"]
   napp["app"] --> nfeatures_home["features/home"]
   napp["app"] --> nfeatures_horses["features/horses"]
@@ -147,6 +169,14 @@ flowchart TD
   ncomponents_wins["components/wins"] --> nconstants["constants"]
   ncomponents_wins["components/wins"] --> ni18n["i18n"]
   ncomponents_wins["components/wins"] --> nlib["lib"]
+  nfeatures_admin["features/admin"] --> ncomponents_ui["components/ui"]
+  nfeatures_admin["features/admin"] --> nconstants["constants"]
+  nfeatures_admin["features/admin"] --> nfeatures_profile["features/profile"]
+  nfeatures_admin["features/admin"] --> nfeatures_settings["features/settings"]
+  nfeatures_admin["features/admin"] --> nfeatures_team["features/team"]
+  nfeatures_admin["features/admin"] --> nhooks["hooks"]
+  nfeatures_admin["features/admin"] --> ni18n["i18n"]
+  nfeatures_admin["features/admin"] --> nlib["lib"]
   nfeatures_community["features/community"] --> ncomponents_ui["components/ui"]
   nfeatures_community["features/community"] --> nconstants["constants"]
   nfeatures_community["features/community"] --> nfeatures_races["features/races"]
@@ -235,6 +265,7 @@ flowchart TD
   nfeatures_search["features/search"] --> nlib["lib"]
   nfeatures_settings["features/settings"] --> ncomponents_ui["components/ui"]
   nfeatures_settings["features/settings"] --> nconstants["constants"]
+  nfeatures_settings["features/settings"] --> nfeatures_admin["features/admin"]
   nfeatures_settings["features/settings"] --> nfeatures_profile["features/profile"]
   nfeatures_settings["features/settings"] --> nhooks["hooks"]
   nfeatures_settings["features/settings"] --> ni18n["i18n"]

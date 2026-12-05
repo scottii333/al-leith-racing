@@ -1030,7 +1030,7 @@
       "trainer": "Trainers",
       "owner": "Owners"
     },
-    "count": "{count} people · A to Z",
+    "count": "Accounts: {count} · A to Z",
     "sections": {
       "system_admin": "System admin",
       "owner": "Owners",

@@ -1,0 +1,175 @@
+# The system admin's tools (docs/admin.md): Members, a member's page, Correct name, Change role,
+# Remove access, Invite and the Admin record. Saving needs our server, so each save says so.
+# Needs the local database running (supabase start) to sign in as the practice admin.
+#
+# Run (Maestro installed, the app open in a simulator, `npx expo start` running):
+#   maestro --device <simulator-id> test .maestro/admin.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+# Start fresh: on Android, opening the dev server link while the app runs crashes Expo's
+# development launcher.
+- stopApp
+# Opens our development build on the dev server, without Expo's floating tools button
+# (it sits over the Sign in button) and without its first-time menu.
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+# iOS may ask whether to open the link in our app. Wait for the question, then say Open.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# The first load can take a while while the app bundles, so wait instead of checking at once.
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+      - tapOn:
+          text: 'Settings'
+          optional: true
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+          # Bring it to the middle: on Android the bottom bar can sit over it.
+          centerElement: true
+      - tapOn: 'Sign out'
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+      - extendedWaitUntil:
+          visible: 'Explore Al Leith Racing|Team'
+          timeout: 10000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+# The development build may open its developer menu over the app on first load. Close it if so.
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# The welcome slide only starts with a slide: drag the handle along the track to the end.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      - swipe:
+          start: 12%, 90%
+          end: 95%, 90%
+          duration: 500
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+# Sign in as the practice admin (it01@midline-investment.com on the local database, docs/local-accounts.md).
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'it01@midline-investment.com'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '123456'
+# Forgot password closes the keyboard; OK puts its message away.
+- tapOn: 'Forgot password\?'
+- tapOn: 'OK'
+- tapOn: 'Sign in'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 15000
+
+# Account is Settings, with the Admin group on top: Members and Admin record.
+- tapOn: 'Account'
+- assertVisible: 'Admin record.*'
+- tapOn: 'Members.*'
+- extendedWaitUntil:
+    visible: 'Search members'
+    timeout: 5000
+- assertVisible: 'System admin'
+- assertVisible: 'Trainers'
+- tapOn: 'Search members'
+- inputText: 'Burke'
+- assertVisible: 'Accounts: 1.*'
+# No hideKeyboard: on iPhone it taps the screen, which opened the row by itself. The row sits above the keyboard.
+- waitForAnimationToEnd:
+    timeout: 2000
+# Exact words: the Updates tab behind also has an "Open Karl Burke" card.
+- tapOn: 'Open Karl Burke, Trainer.*'
+
+# A member's page: Name and Role open their sheets; Remove access asks first.
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+- tapOn: 'Name.*'
+- assertVisible: 'Correct name'
+- tapOn:
+    text: 'Full name'
+    index: 1
+- eraseText: 40
+- inputText: 'K Burke'
+- tapOn: 'Save'
+- assertVisible: 'Please write the full name, not initials.'
+- eraseText: 40
+- inputText: 'Karl Burke'
+- tapOn: 'Save'
+- assertVisible: 'This needs our server.*'
+- tapOn: 'OK'
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+
+- tapOn: 'Role.*'
+- assertVisible: 'Change role'
+- tapOn: 'Save'
+- assertVisible: 'This needs our server.*'
+- tapOn: 'OK'
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+
+- tapOn: 'Remove access'
+- assertVisible: 'Remove Karl Burke.*access\?'
+- tapOn: 'Cancel'
+
+# Back to Members, then Invite: empty boxes are refused with a reason each.
+- tapOn: 'Back'
+- tapOn: 'Invite'
+- assertVisible: 'Invite a member'
+- tapOn: 'Send'
+- assertVisible: 'Please type the full name.'
+- assertVisible: 'Please type the email address.'
+- tapOn: 'Cancel'
+
+# The Admin record: only our server writes it, so it is empty for now.
+- tapOn: 'Back'
+- tapOn: 'Admin record.*'
+- assertVisible: 'No entries yet.*'
