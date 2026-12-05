@@ -29,6 +29,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Al Leith Racing uses Face ID only to open the app without your password."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#fdfbf6",

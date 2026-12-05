@@ -2,6 +2,14 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
+import {
+  isBiometricUnlockOn,
+  turnOffBiometricUnlock,
+  turnOnBiometricUnlock,
+  unlockWithBiometrics,
+  type TurnOnResult,
+  type UnlockResult,
+} from '@/lib/auth/biometric-unlock';
 import { sessionFromClaims } from '@/lib/auth/claims';
 import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
 import { supabaseConfig } from '@/lib/config';
@@ -61,9 +69,10 @@ export async function signIn(email: string, password: string): Promise<SignInErr
   }
 }
 
-/** Signs out on this phone and forgets the pass. */
+/** Signs out on this phone and forgets the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   endSession();
+  await turnOffBiometricUnlock(SecureStore);
   await getClient()
     ?.auth.signOut({ scope: 'local' })
     .catch(() => undefined);
@@ -90,3 +99,12 @@ export async function restoreSignIn(): Promise<void> {
     endSession();
   }
 }
+
+export type { TurnOnResult, UnlockResult };
+
+/** True when this phone opens the app with Face ID or a fingerprint. */
+export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);
+export const turnOnBiometricUnlockHere = (prompt: string) =>
+  turnOnBiometricUnlock(SecureStore, prompt);
+export const turnOffBiometricUnlockHere = () => turnOffBiometricUnlock(SecureStore);
+export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt);

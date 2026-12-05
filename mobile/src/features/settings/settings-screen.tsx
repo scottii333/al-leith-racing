@@ -2,7 +2,6 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,6 +19,7 @@ import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
 
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
+import { useFaceIdSwitch } from './use-face-id-switch';
 
 /**
  * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
@@ -36,8 +36,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  // Kept on the phone only until sign-in is built (decision 0013).
-  const [faceId, setFaceId] = useState(false);
+  const faceId = useFaceIdSwitch();
   const openPage = (page: 'privacy' | 'terms') =>
     void WebBrowser.openBrowserAsync(websitePage(language, page));
 
@@ -65,8 +64,8 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
           sub={t('settings.faceIdSub')}
           icon={{ ios: 'faceid', android: 'fingerprint' }}
-          value={faceId}
-          onChange={setFaceId}
+          value={faceId.on}
+          onChange={faceId.change}
         />
       </SettingsGroup>
       <SettingsGroup title={t('settings.app')}>

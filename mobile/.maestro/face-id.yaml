@@ -1,0 +1,95 @@
+# Face ID or fingerprint switch in Settings (development build only, signed in as Karl Burke).
+# Maestro cannot show a face to the simulator, so this flow runs with Face ID NOT set up there:
+# turning the switch on must say so and leave it off (rule R20 in docs/spec.md).
+# The unlock screen itself is checked by hand with the simulator's Face ID menu (docs/sign-in.md).
+#
+# Run (Maestro installed, the app open in a simulator):
+#   maestro --device <simulator-id> test .maestro/face-id.yaml
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded (http://localhost:8081).
+  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+---
+- stopApp
+- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- tapOn:
+    text: 'Open'
+    optional: true
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Explore Al Leith Racing|Account'
+    timeout: 90000
+# The launch animation (about 2 seconds) plays first; let it end before tapping.
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow:
+    when:
+      visible: 'Runtime version.*'
+    commands:
+      - tapOn: 'Close'
+# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), unless it is already open.
+- runFlow:
+    when:
+      visible: 'Explore Al Leith Racing'
+    commands:
+      # The welcome slide only starts with a slide: drag the handle along the track to the end.
+      - swipe:
+          start: 12%, 90%
+          end: 95%, 90%
+          duration: 500
+      - extendedWaitUntil:
+          visible: 'Team'
+          timeout: 15000
+      - tapOn: 'Sign in'
+      - extendedWaitUntil:
+          visible: 'Welcome back'
+          timeout: 10000
+      # The label and the box share the name; the second one is the box.
+      - tapOn:
+          text: 'Email'
+          index: 1
+      - eraseText: 40
+      - inputText: 'trainer11@example.com'
+      # Let the form slide up above the keyboard, then tap the password box (the second "Password").
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: 'Password'
+          index: 1
+      - inputText: '1234567890'
+      # Forgot password closes the keyboard; OK puts its message away.
+      - tapOn: 'Forgot password\?'
+      - tapOn: 'OK'
+      - tapOn: 'Sign in'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000
+
+- tapOn: 'Account'
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Sign in with Face ID'
+    timeout: 5000
+- tapOn: 'Sign in with Face ID'
+- extendedWaitUntil:
+    visible: "Set up Face ID or a fingerprint in your phone's Settings first."
+    timeout: 5000
+- tapOn: 'OK'
+- assertVisible:
+    text: 'Sign in with Face ID'
+    checked: false
