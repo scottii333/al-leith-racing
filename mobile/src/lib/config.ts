@@ -8,9 +8,12 @@ export type SupabaseConfig = { url: string; publishableKey: string };
 export function readSupabaseConfig(
   url: string | undefined,
   publishableKey: string | undefined,
+  allowHttp: boolean,
 ): SupabaseConfig | undefined {
   if (!url || !publishableKey) return undefined;
-  if (!/^https?:\/\/[^\s]+$/.test(url)) return undefined;
+  // Plain http is only for the practice copy on this computer; a store build must use https.
+  const address = allowHttp ? /^https?:\/\/[^\s]+$/ : /^https:\/\/[^\s]+$/;
+  if (!address.test(url)) return undefined;
   return { url: url.replace(/\/+$/, ''), publishableKey };
 }
 
@@ -18,4 +21,5 @@ export function readSupabaseConfig(
 export const supabaseConfig = readSupabaseConfig(
   process.env.EXPO_PUBLIC_SUPABASE_URL,
   process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  __DEV__,
 );

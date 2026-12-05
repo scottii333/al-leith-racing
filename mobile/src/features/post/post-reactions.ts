@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { type Person, personKey, samePerson } from '@/lib/person';
+import { clearOnSignOut } from '@/lib/session';
 
 /** One comment under a post. */
 export type PostComment = { id: string; author: Person; text: string; at: number };
@@ -45,6 +46,11 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+clearOnSignOut(() => {
+  store.clear();
+  listeners.forEach((listener) => listener());
+});
 
 export function toggleLike(postKey: string, who: Person) {
   update(postKey, (current) => ({ ...current, likers: toggleLiker(current.likers, who) }));

@@ -83,8 +83,14 @@ function useTapToPlay(
 
   const play = async () => {
     if (!loaded.current) {
+      // Marked first so a quick second tap does not load it twice; a failed load is tried again next tap.
       loaded.current = true;
-      await player.replaceAsync(uri);
+      try {
+        await player.replaceAsync(uri);
+      } catch {
+        loaded.current = false;
+        return;
+      }
     }
     setNowPlaying(id);
     player.play();

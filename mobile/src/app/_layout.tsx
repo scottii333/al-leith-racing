@@ -8,8 +8,10 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { themeVariables } from '@/constants/theme';
+import { isAppLocked } from '@/features/launch/app-lock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
-import { startUp } from '@/features/launch/start-up';
+import { linkInTab } from '@/features/launch/link-tab';
+import { openAfterUnlock, startUp } from '@/features/launch/start-up';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
@@ -24,7 +26,12 @@ void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { anchor: 'index' };
 
 /** The page is already checked to be one of the app's own (src/lib/notifications). */
-const openTappedPage = (path: string) => router.push(path as Href);
+function openTappedPage(path: string) {
+  // The same tab as a link from outside the app, so Back stays in that tab.
+  const page = linkInTab(path) as Href;
+  if (isAppLocked()) openAfterUnlock(page);
+  else router.push(page);
+}
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();

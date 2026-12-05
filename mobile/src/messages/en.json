@@ -951,7 +951,7 @@
     "trainer": "Trainer",
     "withCount": "{label}, {count} on",
     "showUpdates": {
-      "zero": "Show {count} updates",
+      "zero": "No updates to show",
       "one": "Show 1 update",
       "two": "Show {count} updates",
       "few": "Show {count} updates",
@@ -959,7 +959,7 @@
       "other": "Show {count} updates"
     },
     "showRaces": {
-      "zero": "Show {count} races",
+      "zero": "No races to show",
       "one": "Show 1 race",
       "two": "Show {count} races",
       "few": "Show {count} races",
@@ -967,7 +967,7 @@
       "other": "Show {count} races"
     },
     "showHorses": {
-      "zero": "Show {count} horses",
+      "zero": "No horses to show",
       "one": "Show 1 horse",
       "two": "Show {count} horses",
       "few": "Show {count} horses",

@@ -14,7 +14,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 | Someone steals a sign-in pass from the phone | Keep it only in the phone's locked box (secure storage) | Planned |
 | Someone reads or changes other people's data | Our API (NestJS) checks every request and decides what each person may do. The database is also closed to direct use by the apps (row-level security) as a second lock. | Planned |
 | Bad input breaks or attacks the system | Check every input in the app and again on the server | Planned |
-| Data is read while travelling over the internet | Secure connections (HTTPS) only | Planned |
+| Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server side Planned |
 | A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
 | Development mistakes touch real data | Separate development and live data, different keys | Planned |
 | Personal data is collected carelessly | Collect only what a feature needs, say so first | Nothing collected yet |
@@ -59,6 +59,8 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - The password always works as a fallback, and is asked again for sensitive actions.
 - When someone adds a new fingerprint or face to the phone, the saved unlock stops working: the phone throws the protected value away, and the app signs out at once (the pass before the switch, so closing the app midway never leaves it open) and asks for the password (built 2026-12-05, tested in `src/lib/auth/biometric-unlock.test.ts`).
 - It is a lock screen in front of the app when it opens. The pass itself stays in secure storage that only this app can read. Signing out turns the unlock off.
+- Signing in with the password opens the app without asking for Face ID straight after; the password already proved who it is. Opening offline keeps the lock, so a pass that refreshes later never skips it.
+- Signing out empties what the app keeps in memory about members (likes, comments, views, added horses and races), so the next person on the same phone starts clean (`src/lib/session.test.ts`).
 - See [decisions/0013-sign-in-and-biometrics.md](./decisions/0013-sign-in-and-biometrics.md).
 
 ### Code we depend on

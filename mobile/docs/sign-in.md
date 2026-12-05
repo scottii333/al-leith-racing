@@ -35,7 +35,8 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - **Use password instead** signs out on this phone and opens this Sign in screen.
 - If a new face or fingerprint was added to the phone since, the app signs out at once, turns the unlock off, says so and asks for the password. Closing the app at that message does not get anyone in.
 - A switch between English and Arabic reloads the app, but does not ask again.
-- A link straight into the members' area also goes to the unlock screen first.
+- A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
+- Signing in with the password (after an expired pass, for example) opens the app without asking for Face ID straight after.
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
 - **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.

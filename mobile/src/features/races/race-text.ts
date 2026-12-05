@@ -20,7 +20,8 @@ type CountKey = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
  * because the phone's JavaScript engine (Hermes) does not have Intl.PluralRules.
  */
 export function pluralForm(count: number, language: Language): CountKey {
-  if (language === 'en') return count === 1 ? 'one' : 'other';
+  // English has no zero form in the Unicode rules, but "No horses" reads better than "0 horses".
+  if (language === 'en') return count === 0 ? 'zero' : count === 1 ? 'one' : 'other';
   const lastTwo = count % 100;
   if (count === 0) return 'zero';
   if (count === 1) return 'one';

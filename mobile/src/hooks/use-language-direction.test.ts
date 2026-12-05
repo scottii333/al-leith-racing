@@ -1,4 +1,6 @@
-import { needsReload, wantsRightToLeft } from './use-language-direction';
+import { I18nManager } from 'react-native';
+
+import { needsReload, switchLanguage, wantsRightToLeft } from './use-language-direction';
 
 jest.mock('expo', () => ({ ...jest.requireActual<object>('expo'), reloadAppAsync: jest.fn() }));
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: jest.fn(), setItemSync: jest.fn() }));
@@ -27,5 +29,17 @@ describe('needsReload', () => {
 
   it('reloads when "same as my phone" means Arabic but the layout is left to right', () => {
     expect(needsReload(false, 'phone', 'ar')).toBe(true);
+  });
+});
+
+describe('switchLanguage', () => {
+  it('turns right to left fully off for English, so an Arabic phone does not keep it turned', async () => {
+    const allow = jest.spyOn(I18nManager, 'allowRTL');
+    const force = jest.spyOn(I18nManager, 'forceRTL');
+    // The test's layout starts right to left, as on a phone set to Arabic.
+    Object.defineProperty(I18nManager, 'isRTL', { value: true, configurable: true });
+    await switchLanguage('en', 'ar');
+    expect(allow).toHaveBeenCalledWith(false);
+    expect(force).toHaveBeenCalledWith(false);
   });
 });

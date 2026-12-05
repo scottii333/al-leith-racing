@@ -43,6 +43,11 @@ export async function startUp(): Promise<void> {
   setAppLocked(faceIdOn && !afterLanguageReload);
 }
 
+/** A page tapped while Face ID is being asked for: it opens straight after the unlock. */
+export function openAfterUnlock(page: Href) {
+  landing = page;
+}
+
 export function getSignedInLanding(): Href {
   return landing;
 }

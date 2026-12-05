@@ -3,12 +3,9 @@ import { useSyncExternalStore } from 'react';
 import type { TeamKey } from '@/lib/data/team';
 
 /**
- * The roles that may open the members' area, the same names as the database (decision 0027).
- * The database's fourth role, "user", means no access yet, so it never signs in here.
+ * Who is signed in, with the database's role names (decision 0027); its fourth role, "user", has no
+ * access yet and never signs in. A trainer is linked to their place on the team, so they see only their own things.
  */
-export type MemberRole = 'trainer' | 'owner' | 'system_admin';
-
-/** Who is signed in. A trainer is linked to their place on the team, so they see only their own things. */
 export type Session =
   | { role: 'trainer'; trainerKey: TeamKey }
   | {
@@ -55,6 +52,12 @@ export function postsUpdates(session: Session): boolean {
  */
 let current: Session | undefined;
 const listeners = new Set<() => void>();
+const cleaners = new Set<() => void>();
+
+/** A store of members' things registers here, so the next person on this phone never sees them. */
+export function clearOnSignOut(clean: () => void) {
+  cleaners.add(clean);
+}
 
 function emit() {
   listeners.forEach((listener) => listener());
@@ -71,7 +74,9 @@ export function startSession(session: Session) {
 }
 
 export function endSession() {
+  const wasSignedIn = current !== undefined;
   current = undefined;
+  if (wasSignedIn) cleaners.forEach((clean) => clean());
   emit();
 }
 

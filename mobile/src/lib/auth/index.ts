@@ -92,6 +92,10 @@ export async function restoreSignIn(): Promise<void> {
   });
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') endSession();
+    // A fresh pass may carry a changed or removed role, so it is read again. Supabase asks for
+    // its own calls to wait until this listener has returned.
+    if (event === 'TOKEN_REFRESHED')
+      setTimeout(() => void applyPass(supabase).catch(endSession), 0);
   });
   try {
     const { data } = await supabase.auth.getSession();
