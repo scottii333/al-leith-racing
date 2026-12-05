@@ -95,4 +95,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2, the buttons exist but need the server), the admin adding races, horses and horse details, and saving Edit profile.
+Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2, the buttons exist but need the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
