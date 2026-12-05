@@ -119,8 +119,10 @@ env:
 - assertVisible: 'Show password'
 
 # Close puts Sign in away and Home is back.
-# Tapping plain words closes the keyboard.
+# Forgot password closes the keyboard and says reset needs the server; OK puts the message away.
 - tapOn: 'Forgot password\?'
+- assertVisible: 'Resetting a password needs our server, which is being built. Nothing was sent.'
+- tapOn: 'OK'
 # With the keyboard closed, the words come back over the photo.
 - extendedWaitUntil:
     visible: 'Welcome back'
@@ -142,8 +144,9 @@ env:
 - extendedWaitUntil:
     visible: 'Email'
     timeout: 10000
-# Tapping plain words closes the keyboard.
+# Forgot password closes the keyboard; OK puts its message away.
 - tapOn: 'Forgot password\?'
+- tapOn: 'OK'
 - tapOn:
     text: 'Sign in'
     below:
@@ -164,8 +167,9 @@ env:
     text: 'Password'
     index: 1
 - inputText: 'wrong-password'
-# Tapping plain words closes the keyboard.
+# Forgot password closes the keyboard; OK puts its message away.
 - tapOn: 'Forgot password\?'
+- tapOn: 'OK'
 - tapOn:
     text: 'Sign in'
     below:
@@ -181,8 +185,9 @@ env:
     index: 1
 - eraseText: 30
 - inputText: '1234567890'
-# Tapping plain words closes the keyboard.
+# Forgot password closes the keyboard; OK puts its message away.
 - tapOn: 'Forgot password\?'
+- tapOn: 'OK'
 - tapOn:
     text: 'Sign in'
     below:

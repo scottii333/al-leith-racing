@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, View, type TextInputInstance } from 'react-native';
+import { Alert, Keyboard, Pressable, Text, View, type TextInputInstance } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
@@ -28,6 +28,12 @@ export function SignInForm({ onSubmit, busy = false, error }: Props) {
     const check = checkSignInDetails(email, password);
     setProblem(check.ok ? undefined : check.problem);
     if (check.ok) onSubmit(check.email, password);
+  };
+
+  // Reset needs the server, so for now a tap says so instead of doing nothing.
+  const explainReset = () => {
+    Keyboard.dismiss();
+    Alert.alert(t('signIn.forgotNeedsServer'), undefined, [{ text: t('signIn.ok') }]);
   };
 
   return (
@@ -66,8 +72,13 @@ export function SignInForm({ onSubmit, busy = false, error }: Props) {
         returnKeyType="done"
         onSubmitEditing={submit}
       />
-      {/* Looks only for now: it does nothing until password reset is built. */}
-      <Text className="self-end text-label text-primary">{t('signIn.forgot')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={explainReset}
+        className="active:opacity-60 min-h-touch justify-center self-end"
+      >
+        <Text className="text-label text-primary">{t('signIn.forgot')}</Text>
+      </Pressable>
       {error && !problem ? (
         <Text
           accessibilityRole="alert"
