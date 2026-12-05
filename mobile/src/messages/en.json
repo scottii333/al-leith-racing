@@ -88,6 +88,19 @@
     }
   },
   "wins": {
+    "shadow": {
+      "category": "Maiden race · UAE",
+      "race": "ARN",
+      "venue": "Meydan",
+      "alt": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board",
+      "detail": "Won in 1:12.90 over 1,200m on dirt, in Race 1, a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA.",
+      "facts": {
+        "jockey": "Daniel Tudhope",
+        "distance": "1,200m",
+        "time": "1:12.90",
+        "surface": "Dirt"
+      }
+    },
     "warrior": {
       "category": "Maiden race · UAE",
       "race": "The Ghaf Tree Stakes",

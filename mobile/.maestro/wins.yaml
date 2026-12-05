@@ -71,8 +71,8 @@ env:
 - extendedWaitUntil:
     visible: 'Results at a glance'
     timeout: 10000
-- assertVisible: '27 since July 2025 · 20 with full race records'
-- assertVisible: 'Wins in the UAE.*14.*'
+- assertVisible: '28 since July 2025 · 21 with full race records'
+- assertVisible: 'Wins in the UAE.*15.*'
 # The filters: Group races leaves only the four Group wins.
 # Bring the chips to the middle first: near the bottom they sit behind the floating tab bar.
 - scrollUntilVisible:
@@ -86,10 +86,10 @@ env:
     centerElement: true
 - assertNotVisible: 'Karama Al Leith.*'
 - scrollUntilVisible:
-    element: 'All 20'
+    element: 'All 21'
     direction: UP
     centerElement: true
-- tapOn: 'All 20'
+- tapOn: 'All 21'
 # A win opens its race report.
 - scrollUntilVisible:
     element: 'Karama Al Leith.*'

@@ -4,16 +4,16 @@
 
 ## What the person sees
 
-1. **Title** "Wins" and "27 since July 2025 · 20 with full race records", with Sign in. Both numbers are explained below.
+1. **Title** "Wins" and "28 since July 2025 · 21 with full race records", with Sign in. Both numbers are explained below.
 2. **Feature card:** Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp (gold label).
-3. **Results at a glance** (the owner's figures, as on the website): 14 wins in the UAE from 53 runs plus 11 more placings; 13 in France and the UK (8 and 5) plus 28 more placings; AED 1,554,510 in UAE prize money.
+3. **Results at a glance** (the owner's figures, as on the website): 15 wins in the UAE from 53 runs plus 11 more placings; 13 in France and the UK (8 and 5) plus 28 more placings; AED 1,554,510 in UAE prize money.
 4. **Filters:** All, Group races, and one chip per country, each with its count. The counts are worked out from the list, so they always match.
 5. **2026 season** and **2025 season** as tidy lists: a small photo, the level (gold for Group 1, navy for Group 3), the horse, the race, and where and when.
 6. **A tapped win** opens its race report ([race-report.md](./race-report.md)).
 
-## Why two numbers (27 and 20)
+## Why two numbers (28 and 21)
 
-The owner counts 27 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan (20 November 2026), Mossoul at Abu Dhabi (26 November), Ezz Al Leith at Southwell (27 November) and Al Leith Warrior at Jebel Ali (28 November). Public race records confirm 20 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
+The owner counts 28 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan (20 November 2026), Mossoul at Abu Dhabi (26 November), Ezz Al Leith at Southwell (27 November) Al Leith Warrior at Jebel Ali (28 November) and Al Leith Shadow at Meydan (4 December). Public race records confirm 21 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
 
 ## Phones and tablets
 

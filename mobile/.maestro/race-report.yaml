@@ -70,9 +70,9 @@ env:
 - tapOn: 'Read the report'
 # The report: the headline, then the facts we hold. A screen reader reads each box as "label, value".
 - extendedWaitUntil:
-    visible: 'The Ghaf Tree Stakes'
+    visible: 'ARN'
     timeout: 10000
-- assertVisible: 'Racecourse.*Jebel Ali'
+- assertVisible: 'Racecourse.*Meydan'
 - assertVisible: 'Trainer.*Antonio Cintra, Julio Olascoaga'
 - assertVisible: 'Distance.*1,200m'
 - assertVisible: 'Share'
