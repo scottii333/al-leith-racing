@@ -71,9 +71,13 @@ function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
   const { t } = useTranslation();
   const nameOf = usePersonName();
   const ago = timeAgo(comment.at, now);
+  // Only a comment added while the sheet is open rises in; animating every row would stutter on long threads.
+  const isNew = comment.at > now;
   return (
-    // Each comment rises gently into place as the sheet opens or when it is added.
-    <Animated.View entering={FadeInDown.duration(280)} className="flex-row gap-compact">
+    <Animated.View
+      entering={isNew ? FadeInDown.duration(280) : undefined}
+      className="flex-row gap-compact"
+    >
       <PersonAvatar person={comment.author} size={AVATAR} />
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">

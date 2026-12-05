@@ -13,7 +13,11 @@ import {
 } from 'react';
 import { type DimensionValue, StyleSheet, View } from 'react-native';
 
-import { UpdateVideoControls, type UpdateVideoWords } from '@/components/ui/update-video-controls';
+import {
+  IdleVideoControls,
+  UpdateVideoControls,
+  type UpdateVideoWords,
+} from '@/components/ui/update-video-controls';
 import { allowRotationForVideo } from '@/hooks/use-orientation-lock';
 
 export type { UpdateVideoWords } from '@/components/ui/update-video-controls';
@@ -51,22 +55,13 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/**
- * Plays only after a tap: the still is shown and nothing downloads before. Pauses when swiped
- * away, when the screen is left, or when another video starts.
- */
-function useTapToPlay(
-  uri: string,
-  poster: string | undefined,
-  active: boolean,
-  fullScreen: boolean,
-) {
+/** Pauses when swiped away, when the screen is left, or when another video starts. */
+function useTapToPlay(uri: string, active: boolean, fullScreen: boolean) {
   const id = useId();
   const focused = useIsFocused();
   const playingNow = useSyncExternalStore(subscribe, () => nowPlaying);
-  const loaded = useRef(!poster);
   const [hasPlayed, setHasPlayed] = useState(false);
-  const player = useVideoPlayer(poster ? null : uri, (created: VideoPlayer) => {
+  const player = useVideoPlayer(uri, (created: VideoPlayer) => {
     created.loop = true;
     created.timeUpdateEventInterval = 0.25;
   });
@@ -81,21 +76,13 @@ function useTapToPlay(
   }, [mayPlay, player]);
   useEffect(() => () => (nowPlaying === id ? setNowPlaying(undefined) : undefined), [id]);
 
-  const play = async () => {
-    if (!loaded.current) {
-      // Marked first so a quick second tap does not load it twice; a failed load is tried again next tap.
-      loaded.current = true;
-      try {
-        await player.replaceAsync(uri);
-      } catch {
-        loaded.current = false;
-        return;
-      }
-    }
+  const play = () => {
+    // A load that failed (no network, for example) is tried again on the next tap.
+    if (player.status === 'error') void player.replaceAsync(uri).catch(() => undefined);
     setNowPlaying(id);
     player.play();
   };
-  const toggle = () => (isPlaying ? player.pause() : void play());
+  const toggle = () => (isPlaying ? player.pause() : play());
   return { player, isPlaying, hasPlayed, play, toggle };
 }
 
@@ -110,38 +97,67 @@ function usePlayStarted(isPlaying: boolean, onPlay: (() => void) | undefined) {
   }, [isPlaying]);
 }
 
+type Start = 'play' | 'fullScreen';
+
 /**
  * A trainer's update video (decision 0030): it never plays by itself, and sound is on until the
- * speaker mutes it. Full screen uses the phone's own player, which may turn sideways.
+ * speaker mutes it. In a list it shows only its still until the first tap, so no player is made
+ * for videos nobody plays (docs/performance.md).
  */
 export function UpdateVideo(props: UpdateVideoProps) {
-  const {
-    uri,
-    poster,
-    seconds,
-    active,
-    width,
-    height,
-    words,
-    withPositionBar = false,
-    onPlay,
-    ref,
-  } = props;
+  const { poster, seconds, width, height, words, withPositionBar = false, ref } = props;
+  const [start, setStart] = useState<Start | undefined>();
+  const loaded = useRef<UpdateVideoHandle>(null);
+  useImperativeHandle(ref, () => ({
+    toggle: () => (loaded.current ? loaded.current.toggle() : setStart('play')),
+    isPlaying: () => loaded.current?.isPlaying() ?? false,
+  }));
+  // On the update's own page there is one video and a position bar, so it loads at once.
+  if (!poster || withPositionBar || start) {
+    return <LoadedVideo {...props} ref={loaded} start={start} />;
+  }
+  return (
+    <View style={{ width, height }}>
+      <View
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={words.video}
+        style={styles.fill}
+      >
+        <Image source={{ uri: poster }} contentFit="cover" style={styles.fill} />
+      </View>
+      <IdleVideoControls
+        seconds={seconds}
+        words={words}
+        onPlay={() => setStart('play')}
+        onFullScreen={() => setStart('fullScreen')}
+      />
+    </View>
+  );
+}
+
+/** The video with its player. Full screen uses the phone's own player, which may turn sideways. */
+function LoadedVideo(props: UpdateVideoProps & { start?: Start }) {
+  const { uri, poster, seconds, active, width, height, words, onPlay, ref, start } = props;
+  const withPositionBar = props.withPositionBar ?? false;
   const view = useRef<VideoView>(null);
   const [fullScreen, setFullScreen] = useState(false);
-  const { player, isPlaying, hasPlayed, play, toggle } = useTapToPlay(
-    uri,
-    poster,
-    active,
-    fullScreen,
-  );
+  const { player, isPlaying, hasPlayed, play, toggle } = useTapToPlay(uri, active, fullScreen);
   useImperativeHandle(ref, () => ({ toggle, isPlaying: () => isPlaying }));
   usePlayStarted(isPlaying, onPlay);
 
   const openFullScreen = async () => {
-    await play();
+    play();
     await view.current?.enterFullscreen();
   };
+  // The tap that made this player is carried out once it exists.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !start) return;
+    started.current = true;
+    if (start === 'play') play();
+    else void openFullScreen();
+  });
   const onFullScreen = (open: boolean) => {
     setFullScreen(open);
     allowRotationForVideo(open);
