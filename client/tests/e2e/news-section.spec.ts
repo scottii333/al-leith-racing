@@ -15,33 +15,20 @@ test("shows the four latest race reports, newest first, from the confirmed wins"
   const news = section(page);
   const headlines = news.getByRole("heading", { level: 3 });
   await expect(headlines).toHaveCount(4);
-  await expect(headlines.first()).toHaveText(
+  await expect(headlines.first()).toHaveText("Al Leith Shadow wins at Meydan");
+  await expect(headlines.nth(1)).toHaveText(
     "Al Leith Warrior wins at Jebel Ali",
   );
-  await expect(headlines.nth(1)).toHaveText("Ezz Al Leith wins at Southwell");
-  await expect(headlines.nth(2)).toHaveText("Mossoul wins at Abu Dhabi");
-  await expect(headlines.nth(3)).toHaveText("Majd Al Leith wins at Meydan");
+  await expect(headlines.nth(2)).toHaveText("Ezz Al Leith wins at Southwell");
+  await expect(headlines.nth(3)).toHaveText("Mossoul wins at Abu Dhabi");
   await expect(news.locator("time").first()).toHaveAttribute(
     "datetime",
-    "2026-11-28",
+    "2026-12-04",
   );
-  await expect(news.getByText("28 November 2026")).toBeVisible();
+  await expect(news.getByText("4 December 2026")).toBeVisible();
   await expect(
     news.getByText(/Antonio Cintra on preparing|settles in/),
   ).toHaveCount(0);
-});
-
-test("a story with its own News photo shows it, not the race photo", async ({
-  page,
-}) => {
-  await page.goto("/en");
-  const photo = section(page).getByRole("img", {
-    name: /Majd Al Leith, number 10, .* timing board/,
-  });
-  await expect(photo).toBeAttached();
-  expect(await photo.getAttribute("src")).toContain(
-    "majd-al-leith-meydan-timing-board",
-  );
 });
 
 test("the View all news button opens the News page", async ({ page }) => {
@@ -72,7 +59,7 @@ test("shows translated content in Arabic", async ({ page }) => {
     news.getByRole("link", { name: "عرض جميع الأخبار" }),
   ).toBeVisible();
   await expect(news.getByRole("heading", { level: 3 }).first()).toContainText(
-    "Al Leith Warrior",
+    "Al Leith Shadow",
   );
 });
 

@@ -225,7 +225,7 @@ test("search results open their page behind the gate too", async ({ page }) => {
     .getByRole("link")
     .first()
     .click();
-  await expect(page).toHaveURL(/\/en\/news#report-warrior$/);
+  await expect(page).toHaveURL(/\/en\/news#report-shadow$/);
   await expectGateCloses(page);
 });
 
