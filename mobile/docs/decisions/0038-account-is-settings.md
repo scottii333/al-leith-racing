@@ -6,7 +6,7 @@
 
 ## What we decided
 - **Owner and admin Account** = the Settings screen (`src/features/settings/settings-screen.tsx`) shown as the tab, titled "Account" and with no Back. At the top, the profile card: a 56-point photo or initials on navy, the name, "Al Leith Racing Member · Edit profile" (or "System admin · Edit profile") and an arrow. The same screen, with Back and "Settings", still opens from a trainer's profile. The old owner Account page (cover plus name) is removed.
-- **One cover for everyone:** a trainer's profile, seen by them or by anyone else, has the same brand background. Until the real artwork is ready it is plain brand navy, the same in light and dark mode, with no photo. The code that picked the latest win photo as a cover is removed.
+- **One cover for everyone:** a trainer's profile, seen by them or by anyone else, has the same brand background. Since 2026-12-05 it is the **Al Leith silk wave**: a still picture of a silk ribbon in the logo's colours (crimson, black and emerald, with a cream edge) on brand navy, the same in light and dark mode (`src/assets/profile/cover.jpg`). The owner chose it from the options on the UI canvas (page "Profile cover options"). It was made with Google's Nano Banana Pro image tool and widened with extra navy at the top and bottom so the whole wave shows. Until then it was plain brand navy. The code that picked the latest win photo as a cover is removed.
 - **Edit profile:** only "Change profile photo". "Change cover photo" is removed. An owner or the admin without a photo sees their initials, never an empty circle.
 - This replaces the cover photo part of [0022](./0022-photo-picker.md).
 
@@ -17,11 +17,12 @@
 
 ## Cons and risks (what it costs)
 - Members cannot personalise their profile beyond the photo.
-- The navy placeholder is plain until the real Al Leith artwork is delivered.
+- The cover is one fixed picture (62 KB) in the app; changing it means a new app update.
+- It is an AI-made picture, 1376 by 860 pixels: sharp on phones, slightly soft on a large iPad in landscape. A designer's version can replace it later with the same file name.
 
 ## Other options we turned down, and why
 - **Keep a profile page for owners with a Settings button:** an extra tap to an empty page, since owners do not post.
 - **Let trainers choose their cover:** the owner wants one brand background for everyone.
 
 ## Reconsider when
-Owners start posting, or the real brand artwork arrives (swap the placeholder in `src/features/profile/profile-header.tsx`).
+Owners start posting, or a designer delivers final brand artwork (replace `src/assets/profile/cover.jpg`).

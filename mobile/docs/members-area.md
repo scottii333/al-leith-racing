@@ -10,7 +10,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 |---|---|---|
 | **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, Filter sheet with Unseen), Races and Horses (search, Filter sheet, sort) built |
-| **System admin** | The same as an owner for now | As the owner |
+| **System admin** | The same as an owner, plus the admin tools in Account: Members, invites, name corrections, roles, removals and the admin record ([admin.md](./admin.md)). Never adds horses or races | As the owner; admin screens built 2026-12-05, saving needs our server |
 
 **Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** likes, comments, notifications and new updates for whoever is signed in (they still act as Karl Burke).
 
@@ -81,7 +81,8 @@ flowchart LR
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
-| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Grey unchosen and navy chosen icons on both phones; Android's bar and pill in brand colours |
+| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Navy chosen icon on both phones (navy for every icon on Android); Android's bar and pill in brand colours |
+| Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.py`) | Filled icon for the chosen tab; the always-navy + |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
 
 ## What was checked, and what was not
@@ -94,4 +95,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2, the buttons exist but need the server), the admin adding races, horses and horse details, and saving Edit profile.
+Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2, the buttons exist but need the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.

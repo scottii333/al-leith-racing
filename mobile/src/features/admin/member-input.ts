@@ -1,0 +1,56 @@
+import type { TeamKey } from '@/lib/data/team';
+
+/** The roles the admin can give. A new system admin is made by Al Leith Racing, not in the app. */
+export const INVITE_ROLES = ['trainer', 'owner'] as const;
+export type InviteRole = (typeof INVITE_ROLES)[number];
+
+export const NAME_MAX = 80;
+export const EMAIL_MAX = 254;
+
+/**
+ * Letters in any alphabet (Arabic too), with the spaces, hyphens and apostrophes names use. No dots
+ * and no one-letter words, so initials cannot be saved (facts rule: full names, never initials).
+ */
+const NAME_WORD = /^[\p{L}][\p{L}\p{M}'’-]*$/u;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type NameProblem = 'nameMissing' | 'nameInitials' | 'nameLetters' | 'nameLong';
+export type EmailProblem = 'emailMissing' | 'emailWrong';
+export type InviteProblem = NameProblem | EmailProblem | 'trainerMissing';
+
+/** The name as it will be saved: trimmed, with single spaces. */
+export function tidyName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ');
+}
+
+export function checkFullName(raw: string): NameProblem | undefined {
+  const name = tidyName(raw);
+  if (!name) return 'nameMissing';
+  if (name.length > NAME_MAX) return 'nameLong';
+  const words = name.split(' ');
+  if (!words.every((word) => NAME_WORD.test(word))) return 'nameLetters';
+  if (words.some((word) => [...word].length < 2)) return 'nameInitials';
+  return undefined;
+}
+
+export function checkEmail(raw: string): EmailProblem | undefined {
+  const email = raw.trim();
+  if (!email) return 'emailMissing';
+  return email.length <= EMAIL_MAX && EMAIL.test(email) ? undefined : 'emailWrong';
+}
+
+/** A trainer account must be linked to a trainer on the team (rule R2). */
+export function checkTrainerLink(role: InviteRole, trainer: TeamKey | undefined) {
+  return role === 'trainer' && !trainer ? 'trainerMissing' : undefined;
+}
+
+export type InviteForm = { name: string; email: string; role: InviteRole; trainer?: TeamKey };
+
+/** Every problem in the invite, in the order the boxes appear. */
+export function checkInvite(form: InviteForm): InviteProblem[] {
+  return [
+    checkFullName(form.name),
+    checkEmail(form.email),
+    checkTrainerLink(form.role, form.trainer),
+  ].filter((problem): problem is InviteProblem => problem !== undefined);
+}

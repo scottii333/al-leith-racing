@@ -13,6 +13,12 @@ const TAB_OF_PAGE: Record<string, string> = {
   contact: '(account)',
   'change-password': '(account)',
   'edit-profile': '(account)',
+  'admin-members': '(account)',
+  'admin-member': '(account)',
+  'admin-invite': '(account)',
+  'admin-name': '(account)',
+  'admin-role': '(account)',
+  'admin-record': '(account)',
 };
 
 const MEMBERS_PAGE = /\/members\/([a-z-]+)(?=[/?#]|$)/;

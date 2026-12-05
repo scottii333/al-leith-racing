@@ -12,10 +12,13 @@
 | **Breakpoint** | A screen width where the layout changes, for example from a phone layout to a tablet layout. |
 | **Build** | Turning the code into an installable app. |
 | **CI** | A robot that runs the checks automatically every time code is saved to the shared repository. |
+| **CRUD matrix** | A grid that says, for each table and each kind of person, who may Create, Read, Update or Delete rows. Ours is in [database.md](./database.md). |
 | **Component** | A reusable piece of screen, such as a button. |
 | **Dependency** | Someone else's code that our app uses, such as a library. It needs to be kept up to date. |
 | **Development build** | Our own developer version of the app, installed on the simulator or phone. It can use every phone feature, unlike the Expo Go app. We use it since 2026-11-06. |
+| **Data flow diagram (DFD)** | A picture of where data travels: people, the steps that handle it, and the places it is kept. |
 | **Diagram** | A picture of how things connect. Ours are written as text (Mermaid) so they stay in the docs and can be updated like any other file. |
+| **ERD (entity relationship diagram)** | The standard picture of a database: each table as a box with its fields, and lines for how tables link. |
 | **EAS** | Expo's online service that builds the app and sends it to the App Store and Google Play. |
 | **Environment** | A separate copy of the whole setup: development (our own computers, fake data), preview (testers) and production (the real app with real data). |
 | **Expo** | The toolkit our app is built with. **Expo Go** is a free app that runs our app quickly for testing without building it. |
@@ -27,6 +30,9 @@
 | **Mermaid** | The way our diagrams are drawn from plain text. |
 | **NativeWind / Tailwind** | A way of styling the app using short class names such as `bg-primary` (the main colour as background). |
 | **Over-the-air update** | Sending a small fix to phones without going through the App Store again. Only for words, images and screen code, never for new phone features. |
+| **STRIDE** | A checklist of six ways an attacker can misuse a system (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege), checked on every arrow that crosses a trust boundary. |
+| **Trust boundary** | A line where data passes from a place we do not control (a phone, the internet) to one we do. Everything crossing it is checked. |
+| **UUID** | A long id that cannot be guessed from another one. We plan UUIDv7, which also sorts by time. |
 | **Postgres** | A very common, trusted database. The same database can be hosted by many companies. |
 | **Provider** | A company that hosts our backend. Ours is Amazon's AWS ([decision 0035](./decisions/0035-aws-only.md)). |
 | **AWS** | Amazon Web Services: the company that runs our server, database, sign-in, files and notifications. |

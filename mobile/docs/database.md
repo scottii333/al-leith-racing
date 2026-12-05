@@ -1,0 +1,360 @@
+# Database plan (tables, who may touch them, where data flows)
+
+**In plain words:** this page shows the database the AWS backend will have: every table, how the tables link, who may read or change each one, and where data travels between the phone and AWS. It is the plan to agree on **before** anything is built.
+
+**State:** Proposal (2026-12-05), waiting for the owner's decisions at the end of this page. Nothing here exists yet: `backend/` and AWS are created only after the owner says yes ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` exists, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
+
+**The same plan as a page to view and share:** https://claude.ai/artifact/RHj3p6DeThJKu7TKheMURm
+
+## 1. What goes where
+
+| Data | Where | Not in our database because |
+|---|---|---|
+| Passwords | Amazon Cognito | Cognito keeps them safely; our database never sees one |
+| Videos and photos | Private Amazon S3 | Big files belong in file storage; the database keeps only each file's name (`*_key`) |
+| The sign-in pass | The phone's secure storage | It belongs to that phone only ([sign-in.md](./sign-in.md)) |
+| Face ID choice, language, light or dark | The phone | They are the person's phone settings |
+| Everything else (people, horses, wins, races, updates, likes, comments, views, notifications) | **One PostgreSQL database on Amazon RDS** | — |
+
+There are three separate copies of the database: development (fake data), preview and production (live). They never share data or keys ([environments.md](./environments.md)).
+
+## 2. The tables
+
+17 tables in four groups. "One row is" says what a single line in the table means.
+
+| Group | Table | One row is | Rules it holds |
+|---|---|---|---|
+| People | `profiles` | One account (already started in the practice copy) | R2: a role, and a trainer link when the role is trainer. R13: the name is set by Al Leith Racing; only the admin corrects it |
+| People | `trainers` | One of the 14 trainers on the team (public) | Team order for every list |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable |
+| Stable | `horse_trainers` | One trainer having one horse | A horse can have more than one trainer |
+| Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
+| Stable | `win_trainers` | One trainer credited with one win | — |
+| Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked |
+| Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
+| Updates | `updates` | One video update by a trainer | R4: only trainers post |
+| Updates | `update_videos` | One video in an update | Video only (R4) |
+| Updates | `update_likes` | One person liking one update | R6: once per person |
+| Updates | `update_comments` | One comment | R6: 1 to 500 characters |
+| Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
+| Messages | `notifications` | One notification for one person | R10: never about your own post |
+| Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
+| Messages | `audit_log` | One admin action (invite, name correction, role change, removal) | R14: a record that cannot be changed |
+
+## 3. Table diagrams (ERD)
+
+An **entity relationship diagram** (ERD) is the standard picture of a database: each box is a table with its fields, each line a link. Read the line ends like this (crow's foot notation): `||` exactly one, `o|` zero or one, `|{` one or more, `o{` zero or more. **PK** is the row's own id, **FK** a link to another table, **UK** a value that must be unique. Tables shown only by name are drawn in full in another diagram.
+
+### 3.1 People and the stable
+
+```mermaid
+erDiagram
+  trainers ||--o| profiles : "is signed in as"
+  trainers ||--o{ horse_trainers : "trains"
+  horses ||--|{ horse_trainers : "is trained by"
+  horses ||--o{ wins : "won"
+  wins ||--|{ win_trainers : "credited to"
+  trainers ||--o{ win_trainers : "won with"
+  horses ||--o{ race_entries : "runs in"
+  trainers ||--o{ race_entries : "enters"
+  race_days ||--|{ race_day_races : "has"
+  trainers {
+    uuid id PK
+    text slug UK "burke, cintra"
+    text full_name "Karl Burke"
+    text country "uae, uk, france"
+    text known_for "one horse they train"
+    text photo_key "file name in S3"
+    int team_order "order on the Team page"
+  }
+  profiles {
+    uuid id PK
+    text cognito_id UK "the account in Cognito"
+    citext email UK
+    text full_name "set by Al Leith Racing"
+    role role "user, trainer, owner, system_admin"
+    uuid trainer_id FK "needed when role is trainer"
+    status status "invited, active, removed"
+    text photo_key "profile photo in S3"
+    timestamptz created_at
+  }
+  horses {
+    uuid id PK
+    text slug UK "miss-yechance"
+    text name UK "letters only, 30 max"
+    text bred_in "GB, IRE, FR"
+    text sex "colt, filly, gelding, mare, horse"
+    int foaled_year
+    text colour
+    text sire
+    text dam
+    text photo_key
+    uuid added_by FK
+    timestamptz created_at
+  }
+  horse_trainers {
+    uuid horse_id PK, FK
+    uuid trainer_id PK, FK
+  }
+  wins {
+    uuid id PK
+    text slug UK
+    uuid horse_id FK
+    text race_name
+    text racecourse
+    text country "uae, uk, france, morocco"
+    date race_date
+    text grade "G1, G2, G3 or empty"
+    text photo_key
+    text report_en
+    text report_ar
+  }
+  win_trainers {
+    uuid win_id PK, FK
+    uuid trainer_id PK, FK
+  }
+  race_entries {
+    uuid id PK
+    uuid horse_id FK
+    uuid trainer_id FK
+    text race_name "120 max"
+    text racecourse "80 max"
+    date race_date "today or later"
+    time start_time "optional"
+    int metres "800 to 7200, optional"
+    text race_class "40 max, optional"
+    uuid added_by FK
+    timestamptz created_at
+  }
+  race_days {
+    uuid id PK
+    date race_date
+    text venue "meydan, jebelali, abudhabi, alain, sharjah"
+  }
+  race_day_races {
+    uuid id PK
+    uuid race_day_id FK
+    text name
+    int number
+    text breed "thoroughbred, arabian"
+    text race_class
+    int metres
+    text surface "turf, dirt"
+    int prize_aed
+  }
+
+```
+
+### 3.2 Updates, likes, comments and "Seen by"
+
+```mermaid
+erDiagram
+  trainers ||--o{ updates : "posts"
+  horses ||--o{ updates : "is about"
+  updates ||--|{ update_videos : "holds"
+  updates ||--o{ update_likes : "gets"
+  updates ||--o{ update_comments : "gets"
+  updates ||--o{ update_views : "seen in"
+  profiles ||--o{ update_likes : "gives"
+  profiles ||--o{ update_comments : "writes"
+  profiles ||--o{ update_views : "watches"
+  updates {
+    uuid id PK
+    uuid trainer_id FK
+    uuid horse_id FK
+    uuid posted_by FK
+    timestamptz created_at
+    timestamptz deleted_at "empty unless removed"
+  }
+  update_videos {
+    uuid id PK
+    uuid update_id FK
+    int position
+    text video_key "file name in S3"
+    text poster_key
+    int seconds
+    text status "uploading, ready, failed"
+  }
+  update_likes {
+    uuid update_id PK, FK
+    uuid profile_id PK, FK
+    timestamptz created_at
+  }
+  update_comments {
+    uuid id PK
+    uuid update_id FK
+    uuid profile_id FK
+    text body "1 to 500 characters"
+    timestamptz created_at
+    timestamptz deleted_at
+  }
+  update_views {
+    uuid update_id PK, FK
+    uuid profile_id PK, FK
+    timestamptz last_seen_at
+  }
+
+```
+
+### 3.3 Notifications, phones and the admin record
+
+```mermaid
+erDiagram
+  profiles ||--o{ notifications : "receives"
+  profiles |o--o{ devices : "uses"
+  profiles ||--o{ audit_log : "did"
+  updates |o--o{ notifications : "about"
+  horses |o--o{ notifications : "about"
+  wins |o--o{ notifications : "about"
+  race_days |o--o{ notifications : "about"
+  notifications {
+    uuid id PK
+    uuid profile_id FK "who gets it"
+    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay"
+    uuid actor_id FK "who did it"
+    uuid update_id FK
+    uuid horse_id FK
+    uuid win_id FK
+    uuid race_day_id FK
+    timestamptz created_at
+    timestamptz read_at
+  }
+  devices {
+    uuid id PK
+    uuid profile_id FK "empty for visitors"
+    text platform "ios, android"
+    text push_token UK
+    text sns_endpoint
+    text language "en, ar"
+    timestamptz last_seen_at
+  }
+  audit_log {
+    bigint id PK
+    uuid actor_id FK
+    text action "invite, rename, change_role, remove"
+    text target_table
+    uuid target_id
+    jsonb details
+    timestamptz created_at
+  }
+
+```
+
+## 4. Who may do what with each table (CRUD matrix)
+
+**C** create, **R** read, **U** update, **D** delete. "Own" means rows that belong to that person or, for a trainer, to their own horses and updates. **Server** is our API doing it by itself (for example writing a notification). A **?** waits for decision 2 below. Our API enforces every cell and has a test for each one; the app is never trusted ([security.md](./security.md)).
+
+| Table | Visitor | Trainer | Owner | System admin | Server |
+|---|---|---|---|---|---|
+| `profiles` | — | R own and names of people in likes and comments; U own photo | Same as trainer | C (invite), R, U (name, role, status), D (remove) | — |
+| `trainers` | R | R | R | R; C U if decision 1 is yes | — |
+| `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
+| `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
+| `race_entries` | — | C, R own; U D own ? | R all | R all | — |
+| `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
+| `updates`, `update_videos` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
+| `update_likes` | — | C D own, R on updates they see | Same | Same | — |
+| `update_comments` | — | C, R on updates they see; D own ? | Same | Same; D any ? | — |
+| `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
+| `notifications` | — | R own, U own (mark read) | Same | Same | C |
+| `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
+| `audit_log` | — | — | — | R | C only: never U or D |
+
+## 5. Where data flows (DFD)
+
+A **data flow diagram** (DFD) shows who sends what to where. Circles are steps that handle data, cylinders are places data is kept, boxes are people or outside services. A **trust boundary** is a line where data passes from a place we do not control to one we do; every arrow that crosses one must be checked. This is the starting point of the OWASP threat-modelling method.
+
+### 5.1 Level 0: the whole system as one circle
+
+```mermaid
+flowchart LR
+  V["Visitor"]
+  M["Trainer, owner or system admin"]
+  S(("Al Leith Racing system"))
+  P["Apple and Google push"]
+  E["Email inbox"]
+  V -- "opens public pages" --> S
+  S -- "wins, team, notifications of new wins" --> V
+  M -- "email and password, updates, likes, comments, races, horses" --> S
+  S -- "pass, lists, videos, live events" --> M
+  S -- "notification" --> P
+  P -- "notification on the phone" --> M
+  S -- "invite, password reset" --> E
+
+```
+
+### 5.2 Level 1: the parts inside, with trust boundaries
+
+```mermaid
+flowchart LR
+  subgraph phone["Trust boundary 1 - the phone: never trusted"]
+    U["Person using the app"]
+    D5[("D5 Secure storage: the pass")]
+  end
+  subgraph aws["Trust boundary 2 - AWS services: only with a pass, a key or a signed link"]
+    P1(("1 Sign in - Cognito"))
+    D3[("D3 Accounts - Cognito")]
+    LB["Load balancer and firewall - ALB, WAF"]
+    D2[("D2 Files - private S3")]
+    CF(("4 File delivery - CloudFront"))
+    P5(("5 Live channels - AppSync Events"))
+    P3(("6 Push - SNS"))
+  end
+  subgraph private["Trust boundary 3 - private network: nothing from the internet gets in"]
+    P2(("2 Our API - NestJS on Fargate"))
+    D1[("D1 Database - RDS PostgreSQL")]
+  end
+  X["Apple and Google push"]
+  U -- "email and password" --> P1
+  P1 -- "checks" --> D3
+  P1 -- "pass: role, trainer" --> U
+  U -- "keeps the pass" --> D5
+  U -- "request with the pass, HTTPS" --> LB
+  LB --> P2
+  P2 -- "only what the role allows" --> U
+  P2 -- "reads and writes" --> D1
+  P2 -- "one-time upload link" --> U
+  U -- "video upload" --> D2
+  D2 --> CF
+  CF -- "video, short-lived link" --> U
+  P2 -- "new update, seen by" --> P5
+  P5 -- "live event" --> U
+  P2 -- "who to notify" --> P3
+  P3 --> X
+  X -- "notification" --> U
+  P2 -- "invite, change role" --> D3
+
+```
+
+## 6. Security check of the flows (STRIDE)
+
+STRIDE is the standard list of six things that can go wrong on each arrow that crosses a trust boundary.
+
+| Threat | Example here | What stops it |
+|---|---|---|
+| **S**poofing: pretending to be someone | A stolen sign-in pass | Short-lived passes from Cognito, kept in secure storage (R12), Face ID option (R20), refresh can be cancelled by the admin |
+| **T**ampering: changing data on the way or sending bad data | A trainer edits a request to add a race for someone else's horse | Our API checks every input and that the horse is theirs (R7); the database repeats the limits as checks |
+| **R**epudiation: denying an action | "I never changed that role" | `audit_log`, written by our API, never changed |
+| **I**nformation disclosure: seeing what you should not | A trainer opens another trainer's update by its link | Our API checks the role on every read (R3); ids cannot be guessed; files only through short-lived signed links; the database is not on the internet |
+| **D**enial of service: flooding | Thousands of requests a second | AWS WAF on production, rate limits inside our API |
+| **E**levation of privilege: getting more rights | An owner tries to make themselves admin | Roles and names change only through the admin's screens, checked by our API and recorded in `audit_log`; the app cannot set a role |
+
+## 7. How it is built (the standard way)
+
+- **Ids:** UUIDv7, time-ordered ids that cannot be guessed from each other. They sort by time, so the index stays tidy, unlike fully random ids. PostgreSQL 18 makes them itself; on an older version our API makes them. `audit_log` uses a simple counting number, because nobody outside sees it.
+- **Every link has an index**, so lists stay fast as the data grows (PostgreSQL does not add these by itself).
+- **The database repeats the app's limits** as checks (lengths, 800 to 7,200 metres, one like per person), so bad data is refused even if a bug gets past our API.
+- **Times are stored with their time zone** (`timestamptz`); race days are plain dates, because a race happens on the local day.
+- **Emails are compared without caring about capital letters** (`citext`), so one person cannot get two accounts.
+- **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
+- **Least privilege:** our API's database user may only read and write these tables, never change their structure. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
+- **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.
+- **Changes only through migration files**, run on development first, then preview, then production. Never by hand.
+
+Standards: PostgreSQL documentation (data types, constraints, indexes); the Postgres best-practices rules in our AI tools; OWASP Threat Modeling and the STRIDE method; OWASP API Security Top 10 (API1, broken object-level authorisation, is the trainer-sees-only-their-own rule).
+
+## 8. Decisions waiting for the owner
+
+1. **Public facts in the database?** Wins, the trainer list and the race calendar are written in the app's code today. Moving them into the database lets the admin add a win without a new app release, and the website would read them from our API too. Recommended: yes.
+2. **Deleting:** may a trainer delete their own update and race, and a member their own comment? May the admin remove any comment?
+3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.
