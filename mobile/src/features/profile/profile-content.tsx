@@ -62,19 +62,26 @@ export function ProfileTabs({
   );
 }
 
-/** Every post as a square photo, three to a row, from edge to edge like Instagram. */
-export function PostsGrid({ profile }: { profile: Profile }) {
-  const { t } = useTranslation();
+/** The side of one post square: three fill the width edge to edge (the form's width on a tablet). */
+export function usePostTileSize(): number {
   const { width, isTablet } = useScreenSize();
-  const tile = Math.floor(((isTablet ? Math.min(width, size.form) : width) - GAP * 2) / 3);
-  if (profile.posts.length === 0) return <Empty text={t('profile.noPosts')} />;
+  return Math.floor(((isTablet ? Math.min(width, size.form) : width) - GAP * 2) / 3);
+}
 
+export function NoPosts() {
+  const { t } = useTranslation();
+  return <Empty text={t('profile.noPosts')} />;
+}
+
+/** One row of the posts grid: up to three square photos, from edge to edge like Instagram. */
+export function PostsRow({ posts, tile }: { posts: readonly FeedPost[]; tile: number }) {
+  const { t } = useTranslation();
   return (
     <View
-      className="flex-row flex-wrap self-center"
-      style={{ gap: GAP, width: tile * 3 + GAP * 2 }}
+      className="flex-row self-center"
+      style={{ gap: GAP, width: tile * 3 + GAP * 2, marginBottom: GAP }}
     >
-      {profile.posts.map((post) => (
+      {posts.map((post) => (
         <Link key={post.key} href={`/members/post/${post.key}`} asChild>
           <Link.Trigger>
             <Pressable

@@ -78,6 +78,25 @@ export function UpdateVideoControls(props: ControlsProps) {
   );
 }
 
+/** The same marks before anything has loaded, so a feed full of videos needs no player until a tap. */
+export function IdleVideoControls(props: {
+  seconds?: number;
+  words: UpdateVideoWords;
+  onPlay: () => void;
+  onFullScreen: () => void;
+}) {
+  const { seconds, words, onPlay, onFullScreen } = props;
+  return (
+    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      <PlayButton label={words.play} onPress={onPlay} />
+      <View className="absolute end-0 top-0 flex-row gap-xs p-compact">
+        <CornerButton label={words.fullScreen} icon="expand" onPress={onFullScreen} />
+      </View>
+      <TimeChip current={0} total={seconds ?? 0} started={false} />
+    </View>
+  );
+}
+
 function PlayButton({ label, onPress }: { label: string; onPress: () => void }) {
   const theme = useTheme();
   return (

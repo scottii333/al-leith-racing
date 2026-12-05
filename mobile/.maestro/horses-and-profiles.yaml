@@ -101,10 +101,10 @@ env:
 - assertVisible: 'Every win'
 - tapOn: 'Back'
 - scrollUntilVisible:
-    element: 'Open Ezz Al Leith'
-    direction: UP
+    element: 'Open Shoumokh Al Leith'
+    direction: DOWN
     centerElement: true
-- tapOn: 'Open Ezz Al Leith'
+- tapOn: 'Open Shoumokh Al Leith'
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'

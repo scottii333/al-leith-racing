@@ -2,7 +2,7 @@ import { getAllPosts } from '@/features/post/all-posts';
 import { getPerson } from '@/lib/data/community';
 import { getStableHorses } from '@/lib/data/stable-horses';
 
-import { buildProfile } from './profile-data';
+import { buildProfile, inRowsOf } from './profile-data';
 
 const profileOf = (key: string) => {
   const person = getPerson(key);
@@ -25,5 +25,12 @@ describe('buildProfile', () => {
   it('has no cover photo of its own: every profile shares the Al Leith background (R13)', () => {
     expect(Object.keys(profileOf('burke')).sort()).toEqual(['horses', 'person', 'posts']);
     expect(Object.keys(profileOf('watson')).sort()).toEqual(['horses', 'person', 'posts']);
+  });
+});
+
+describe('inRowsOf', () => {
+  it('splits the posts into rows of three, the last row holding what is left', () => {
+    expect(inRowsOf([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
+    expect(inRowsOf([], 3)).toEqual([]);
   });
 });
