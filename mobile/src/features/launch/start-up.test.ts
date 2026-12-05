@@ -1,13 +1,17 @@
-import { restoreSignIn } from '@/lib/auth';
+import { biometricUnlockIsOn, restoreSignIn } from '@/lib/auth';
 import { takeLanguageReload } from '@/lib/language-choice';
 
+import { isAppLocked } from './app-lock';
 import { getSignedInLanding, signedInLanding, startUp, withTimeLimit } from './start-up';
 
-jest.mock('@/lib/auth', () => ({ restoreSignIn: jest.fn() }));
+jest.mock('@/lib/auth', () => ({ restoreSignIn: jest.fn(), biometricUnlockIsOn: jest.fn() }));
 jest.mock('@/lib/language-choice', () => ({ takeLanguageReload: jest.fn() }));
 
 const restore = jest.mocked(restoreSignIn);
 const tookReload = jest.mocked(takeLanguageReload);
+const faceIdOn = jest.mocked(biometricUnlockIsOn);
+
+beforeEach(() => faceIdOn.mockResolvedValue(false));
 
 describe('signedInLanding', () => {
   it('opens the members home on a normal start', () => {
@@ -43,5 +47,25 @@ describe('startUp', () => {
     restore.mockResolvedValue(undefined);
     await startUp();
     expect(getSignedInLanding()).toBe('/members/home');
+  });
+
+  it('locks the app when Face ID is on, so the unlock screen shows first', async () => {
+    tookReload.mockReturnValue(false);
+    faceIdOn.mockResolvedValue(true);
+    await startUp();
+    expect(isAppLocked()).toBe(true);
+  });
+
+  it('does not lock after a language reload, even with Face ID on', async () => {
+    tookReload.mockReturnValue(true);
+    faceIdOn.mockResolvedValue(true);
+    await startUp();
+    expect(isAppLocked()).toBe(false);
+  });
+
+  it('does not lock when Face ID is off', async () => {
+    tookReload.mockReturnValue(false);
+    await startUp();
+    expect(isAppLocked()).toBe(false);
   });
 });

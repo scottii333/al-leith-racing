@@ -73,22 +73,24 @@ sequenceDiagram
 
 The sign-in service checks the password (today the Supabase practice copy on this computer, Amazon Cognito after the switch, [decision 0035](./decisions/0035-aws-only.md)). The role is added to the pass, and nobody can change it from an app. Our API will check the pass on every request too. The app only uses the role to choose what to show. When the app opens again, it signs the person back in from the pass on the phone if it is still good. See [decision 0028](./decisions/0028-real-sign-in.md).
 
-## 4. Opening the app with Face ID or fingerprint (planned)
+## 4. Opening the app with Face ID or fingerprint (built 2026-12-05)
 
 ```mermaid
 flowchart TD
-  start["App opens"] --> saved{"Saved session and<br/>biometric unlock turned on?"}
-  saved -- No --> pw["Show the email and password screen"]
-  saved -- Yes --> ask["Phone asks for Face ID or fingerprint"]
-  ask -- Success --> read["Read the pass from secure storage"]
-  read --> fresh{"Pass still valid?"}
-  fresh -- Yes --> inside["Open the signed-in area"]
-  fresh -- No --> refresh["Ask the sign-in service for a fresh pass"]
-  refresh --> inside
-  ask -- "Failed or cancelled" --> pw
+  start["App opens"] --> restore["Sign back in from the pass in secure storage"]
+  restore --> signed{"Signed in?"}
+  signed -- No --> welcome["Welcome screen"]
+  signed -- Yes --> on{"Face ID turned on,<br/>and not a language reload?"}
+  on -- No --> inside["Open the members' area"]
+  on -- Yes --> lock["Unlock screen: phone asks for Face ID or fingerprint"]
+  lock -- Success --> inside
+  lock -- "Cancelled" --> again["Stays on the unlock screen: try again"]
+  lock -- "Faces or fingerprints changed" --> off["Unlock turned off; signed out"]
+  lock -- "Use password instead" --> off
+  off --> pw["Sign in with email and password"]
 ```
 
-The face or fingerprint only unlocks the pass stored on this phone. The password is always available as a fallback. See [decision 0013](./decisions/0013-sign-in-and-biometrics.md).
+The unlock screen sits in front of the app; the pass stays in secure storage that only this app can read. The password is always available instead. See [decision 0013](./decisions/0013-sign-in-and-biometrics.md).
 
 ## 5. Showing data, for example a list of horses (planned)
 
@@ -158,7 +160,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 
 | Data | Where | Who can read it | State |
 |---|---|---|---|
-| Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock planned) | Built (2026-11-09) |
+| Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock in front of it, built 2026-12-05) | Built (2026-11-09) |
 | Accounts, roles and the trainer link | Today: Supabase practice copy and `profiles` on this computer. After the switch: Amazon Cognito and `profiles` in RDS PostgreSQL | The person (own profile only); roles set only by the server | Built on the local practice copy |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |

@@ -3,6 +3,8 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform } from 'react-native';
 
+import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
+import { useAppLocked } from '@/features/launch/app-lock';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
@@ -16,6 +18,11 @@ import { useSession } from '@/lib/session';
  * readers (docs/members-area.md).
  */
 export default function MembersLayout() {
+  // With Face ID on, a link straight into this area must still pass the unlock screen first.
+  return useAppLocked() ? <Redirect href="/" /> : <MembersTabs />;
+}
+
+function MembersTabs() {
   const { t } = useTranslation();
   const scheme = useScheme();
   const tabBarColors = useTabBarColors();
@@ -42,7 +49,7 @@ export default function MembersLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('members.tabs.home')}
         >
-          <NativeTabs.Trigger.Icon sf="play.rectangle.on.rectangle" md="video_library" />
+          <NativeTabs.Trigger.Icon {...tabIcons.updates} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger
@@ -50,7 +57,7 @@ export default function MembersLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('members.tabs.races')}
         >
-          <NativeTabs.Trigger.Icon sf="calendar" md="event" />
+          <NativeTabs.Trigger.Icon {...tabIcons.races} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         {/* Trainers only. "disabled" stops the phone selecting it, so a tap opens New update and the tab they were on stays chosen. */}
@@ -62,7 +69,7 @@ export default function MembersLayout() {
           accessibilityLabel={t('members.newPost')}
           listeners={{ tabPress: () => router.push(newUpdateHref(segments)) }}
         >
-          <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add_box" />
+          <NativeTabs.Trigger.Icon {...plusTabIcon(scheme)} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         {/* Owners and the admin only, in the trainers' + place: every trainer, and their profiles. */}
@@ -72,7 +79,7 @@ export default function MembersLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('members.tabs.trainers')}
         >
-          <NativeTabs.Trigger.Icon sf="person.2" md="groups" />
+          <NativeTabs.Trigger.Icon {...tabIcons.team} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger
@@ -80,11 +87,7 @@ export default function MembersLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('members.tabs.horses')}
         >
-          {/* Google's icon set has no horse, so Android uses our own horse head (approved by the owner). */}
-          <NativeTabs.Trigger.Icon
-            sf="figure.equestrian.sports"
-            src={require('../../assets/icons/horse-tab.png')}
-          />
+          <NativeTabs.Trigger.Icon {...tabIcons.horses} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger
@@ -92,7 +95,7 @@ export default function MembersLayout() {
           disableAutomaticContentInsets
           accessibilityLabel={t('members.tabs.account')}
         >
-          <NativeTabs.Trigger.Icon sf="person.crop.circle" md="account_circle" />
+          <NativeTabs.Trigger.Icon {...tabIcons.account} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
       </NativeTabs>

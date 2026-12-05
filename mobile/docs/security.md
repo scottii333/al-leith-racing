@@ -57,7 +57,8 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 ### Face ID and fingerprint
 - Biometrics only unlock the sign-in pass stored on that phone. They never replace the server's check.
 - The password always works as a fallback, and is asked again for sensitive actions.
-- When someone adds a new fingerprint or face to the phone, the saved unlock should stop working (to configure and verify when built).
+- When someone adds a new fingerprint or face to the phone, the saved unlock stops working: the phone throws the protected value away, and the app signs out at once (the pass before the switch, so closing the app midway never leaves it open) and asks for the password (built 2026-12-05, tested in `src/lib/auth/biometric-unlock.test.ts`).
+- It is a lock screen in front of the app when it opens. The pass itself stays in secure storage that only this app can read. Signing out turns the unlock off.
 - See [decisions/0013-sign-in-and-biometrics.md](./decisions/0013-sign-in-and-biometrics.md).
 
 ### Code we depend on
@@ -79,9 +80,9 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 | MASVS area | In plain words | State |
 |---|---|---|
-| STORAGE | Sensitive data kept safely on the phone | Planned (secure storage when sign-in exists) |
+| STORAGE | Sensitive data kept safely on the phone | Built: the sign-in pass is kept only in the phone's secure storage (Keychain / Keystore), and a damaged pass counts as signed out (rule R12) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy. Planned: Amazon Cognito does sign-in, our API checks every request, optional Face ID or fingerprint unlock ([0035](./decisions/0035-aws-only.md)) |
+| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy, and the optional Face ID or fingerprint unlock is built (rule R20). Planned: Amazon Cognito does sign-in and our API checks every request ([0035](./decisions/0035-aws-only.md)) |
 | NETWORK | Secure connections only | Planned |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |

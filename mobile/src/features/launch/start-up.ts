@@ -1,7 +1,9 @@
 import type { Href } from 'expo-router';
 
-import { restoreSignIn } from '@/lib/auth';
+import { biometricUnlockIsOn, restoreSignIn } from '@/lib/auth';
 import { takeLanguageReload } from '@/lib/language-choice';
+
+import { setAppLocked } from './app-lock';
 
 /** The longest the launch picture waits for sign-in to be restored, so a slow network never traps it. */
 export const RESTORE_TIME_LIMIT_MS = 3000;
@@ -31,8 +33,14 @@ export async function withTimeLimit(work: Promise<void>, ms: number): Promise<vo
  * so a signed-in person opens straight into the members' area instead of the Welcome screen.
  */
 export async function startUp(): Promise<void> {
-  landing = signedInLanding(takeLanguageReload());
-  await withTimeLimit(restoreSignIn(), RESTORE_TIME_LIMIT_MS);
+  const afterLanguageReload = takeLanguageReload();
+  landing = signedInLanding(afterLanguageReload);
+  const [, faceIdOn] = await Promise.all([
+    withTimeLimit(restoreSignIn(), RESTORE_TIME_LIMIT_MS),
+    biometricUnlockIsOn(),
+  ]);
+  // A language switch reloads the app mid-use, so it does not ask for Face ID again.
+  setAppLocked(faceIdOn && !afterLanguageReload);
 }
 
 export function getSignedInLanding(): Href {

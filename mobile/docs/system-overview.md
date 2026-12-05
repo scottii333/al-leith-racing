@@ -79,7 +79,7 @@ Development never touches live data. See [environments](./environments).
 | NestJS API (`backend/`) on ECS Fargate | Planned (approved) |
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
 | Supabase on this computer (`supabase/`): sign-in practice copy with `profiles`, roles and practice accounts | **Running locally**, temporary until the switch to Cognito |
-| Biometric unlock (Face ID or fingerprint) | Planned (approved) |
+| Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
 | Push notifications (SNS to Apple and Google) | Planned |
 | Environments, AWS hosting, EAS build profiles | Planned |
 | Maestro screen tests | Built: sign-in flow passed on an iPhone simulator |

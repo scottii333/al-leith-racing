@@ -48,7 +48,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 ## Profiles (other people's, and yours from a post)
 
-- The **cover** runs from edge to edge, under the clock, with no rounded corners. It is **one Al Leith brand background, the same for everyone**, and nobody can change it ([decision 0038](./decisions/0038-account-is-settings.md)). The real artwork comes later; for now it is plain brand navy (in light and dark), with no photo.
+- The **cover** runs from edge to edge, under the clock, with no rounded corners. It is **one Al Leith brand background, the same for everyone**, and nobody can change it ([decision 0038](./decisions/0038-account-is-settings.md)). Since 2026-12-05 it is the **Al Leith silk wave** (`src/assets/profile/cover.jpg`): a silk ribbon in the logo's crimson, black and emerald on brand navy, the same in light and dark. Navy shows behind it while it loads, and screen readers skip it because it is decoration. Until then it was plain navy.
 - The **profile photo** sits on top of the cover, never under it.
 - Back, More or the gear float over the cover. Once the cover scrolls away, a bar fades in behind them with the person's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).

@@ -1,15 +1,12 @@
-import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
-import { Logo } from '@/components/ui/logo';
-import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
+import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -19,7 +16,10 @@ import { signOut as endSignIn } from '@/lib/auth';
 import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
 
+import { SettingsTitle, Version } from './settings-header-footer';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
+import { TestingTools } from './testing-tools';
+import { useFaceIdSwitch } from './use-face-id-switch';
 
 /**
  * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
@@ -36,8 +36,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  // Kept on the phone only until sign-in is built (decision 0013).
-  const [faceId, setFaceId] = useState(false);
+  const faceId = useFaceIdSwitch();
   const openPage = (page: 'privacy' | 'terms') =>
     void WebBrowser.openBrowserAsync(websitePage(language, page));
 
@@ -54,6 +53,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
     >
       <SettingsTitle asTab={asTab} />
       <ProfileCard onPress={() => router.push('/members/edit-profile')} />
+      <AdminGroup />
       <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
           label={t('settings.changePassword')}
@@ -65,8 +65,8 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
           sub={t('settings.faceIdSub')}
           icon={{ ios: 'faceid', android: 'fingerprint' }}
-          value={faceId}
-          onChange={setFaceId}
+          value={faceId.on}
+          onChange={faceId.change}
         />
       </SettingsGroup>
       <SettingsGroup title={t('settings.app')}>
@@ -107,41 +107,6 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       {__DEV__ ? <TestingTools /> : null}
       <Version />
     </ScrollView>
-  );
-}
-
-/** Tools for checking the app on a phone, shown in development builds only (decision 0046). */
-function TestingTools() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  return (
-    <SettingsGroup title={t('settings.testing')}>
-      <SettingsRow
-        label={t('settings.testNotifications')}
-        sub={t('settings.testNotificationsSub')}
-        icon={{ ios: 'bell.badge', android: 'notifications_active' }}
-        onPress={() => router.push('/members/test-notifications')}
-      />
-    </SettingsGroup>
-  );
-}
-
-/** "Account" as the tab's own title, or Back and "Settings" when opened from a trainer's profile. */
-function SettingsTitle({ asTab }: { asTab: boolean }) {
-  const { t } = useTranslation();
-  if (asTab) {
-    return (
-      <Text accessibilityRole="header" className="font-display text-section-lg text-foreground">
-        {t('members.tabs.account')}
-      </Text>
-    );
-  }
-  return (
-    <PageHeader
-      title={t('settings.title')}
-      backLabel={t('settings.back')}
-      fallback="/members/(account)/account"
-    />
   );
 }
 
@@ -206,19 +171,5 @@ function AccountActions() {
         onPress={signOut}
       />
     </SettingsGroup>
-  );
-}
-
-/** The logo and "Version 1.0.0", read from the app's own settings so it is always right. */
-function Version() {
-  const { t } = useTranslation();
-  const version = Constants.expoConfig?.version ?? '';
-  return (
-    <View className="items-center gap-xs">
-      <View className="rounded-sm bg-hero-logo-tile p-hair">
-        <Logo size={size.thumb / 2} alt="" />
-      </View>
-      <Text className="text-caption text-muted">{t('settings.version', { version })}</Text>
-    </View>
   );
 }
