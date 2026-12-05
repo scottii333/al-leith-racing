@@ -29,7 +29,8 @@ export type WinKey =
   | 'majd'
   | 'mossoul'
   | 'ezz'
-  | 'warrior';
+  | 'warrior'
+  | 'shadow';
 
 export type Grade = 'G1' | 'G2' | 'G3';
 export type WinCountry = 'uae' | 'uk' | 'france' | 'morocco';

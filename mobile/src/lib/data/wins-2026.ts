@@ -148,4 +148,13 @@ export const WINS_2026: readonly Win[] = [
     photo: require('../../assets/wins/warriorJebelAli.jpg'),
     focus: { left: '40%' },
   },
+  {
+    key: 'shadow',
+    horse: 'Al Leith Shadow',
+    isoDate: '2026-12-04',
+    country: 'uae',
+    trainers: ['cintra', 'olascoaga'],
+    photo: require('../../assets/wins/shadowMeydan.jpg'),
+    focus: { left: '68%' },
+  },
 ];
