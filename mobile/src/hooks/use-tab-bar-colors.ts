@@ -22,14 +22,14 @@ function tabBarColors(theme: Palette, scheme: ThemeScheme) {
   };
 }
 
-/** The bottom menu's colours for the current light or dark theme. Both menus use it. */
+/** The bottom menu's colours for the current light or dark theme, and its reading direction. Both menus use it. */
 export function useTabBarColors() {
-  return tabBarColors(useTheme(), useScheme());
+  return { ...tabBarColors(useTheme(), useScheme()), ...tabBarDirection };
 }
 
 /**
  * Arabic runs the bottom menu right to left. The phone's bar follows the phone's own language, not the app's, unless told.
  */
-export const tabBarDirection = {
+const tabBarDirection = {
   unstable_nativeProps: { direction: I18nManager.isRTL ? 'rtl' : 'ltr' },
 } as const;

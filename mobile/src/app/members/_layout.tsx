@@ -6,7 +6,7 @@ import { BackHandler, Platform } from 'react-native';
 import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
-import { tabBarDirection, useTabBarColors } from '@/hooks/use-tab-bar-colors';
+import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useSession } from '@/lib/session';
@@ -36,12 +36,7 @@ export default function MembersLayout() {
     <>
       {/* Dark clock on the light pages; a photo or navy top sets white while it shows (FocusedStatusBar). */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <NativeTabs
-        minimizeBehavior="never"
-        labelVisibilityMode="unlabeled"
-        {...tabBarColors}
-        {...tabBarDirection}
-      >
+      <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
         {/* Every tab draws its own header and handles the notch itself. */}
         <NativeTabs.Trigger
           name="(home)"

@@ -2,7 +2,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 
 import { tabIcons } from '@/constants/tab-icons';
-import { tabBarDirection, useTabBarColors } from '@/hooks/use-tab-bar-colors';
+import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -19,12 +19,7 @@ export default function TabsLayout() {
     <>
       {/* Dark clock and battery on the light page (and the reverse in dark mode). The welcome screen made them white, and Android does not switch back by itself. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <NativeTabs
-        minimizeBehavior="never"
-        labelVisibilityMode="unlabeled"
-        {...tabBarColors}
-        {...tabBarDirection}
-      >
+      <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
         {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
         <NativeTabs.Trigger
           name="home"
