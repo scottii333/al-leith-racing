@@ -31,14 +31,10 @@ export function HomeHeader() {
       </View>
       <GlassPill
         label={t('notifications.title')}
-        icon={{ ios: 'bell', android: 'notifications' }}
+        icon="bell"
         onPress={() => router.push('/notifications')}
       />
-      <GlassPill
-        label={t('home.goToSignIn')}
-        icon={{ ios: 'person', android: 'person' }}
-        onPress={() => router.push('/sign-in')}
-      />
+      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
     </View>
   );
 }

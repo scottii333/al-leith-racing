@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
@@ -13,8 +13,8 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { signOut as endSignIn } from '@/lib/auth';
-import { type Session, useSession } from '@/lib/session';
 import { websitePage } from '@/lib/data/contact';
+import { type Session, useSession } from '@/lib/session';
 
 import { SettingsTitle, Version } from './settings-header-footer';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
@@ -57,14 +57,14 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
           label={t('settings.changePassword')}
-          icon={{ ios: 'lock', android: 'lock' }}
+          icon="lock"
           onPress={() => router.push('/members/change-password')}
         />
         <SettingsSwitchRow
           // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
           label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
           sub={t('settings.faceIdSub')}
-          icon={{ ios: 'faceid', android: 'fingerprint' }}
+          icon={Platform.OS === 'ios' ? 'face-scan' : 'fingerprint'}
           value={faceId.on}
           onChange={faceId.change}
         />
@@ -73,32 +73,32 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
         <SettingsRow
           label={t('settings.notifications')}
           sub={t('settings.notificationsSub')}
-          icon={{ ios: 'bell', android: 'notifications' }}
+          icon="bell"
           kind="external"
           onPress={() => void Linking.openSettings()}
         />
         <SettingsRow
           label={t('settings.language')}
           value={t(`language.${language}`)}
-          icon={{ ios: 'globe', android: 'language' }}
+          icon="globe"
           onPress={() => router.push('/members/language')}
         />
       </SettingsGroup>
       <SettingsGroup title={t('settings.help')}>
         <SettingsRow
           label={t('settings.contact')}
-          icon={{ ios: 'bubble.left.and.bubble.right', android: 'forum' }}
+          icon="chats"
           onPress={() => router.push('/members/contact')}
         />
         <SettingsRow
           label={t('settings.privacy')}
-          icon={{ ios: 'hand.raised', android: 'privacy_tip' }}
+          icon="shield"
           kind="external"
           onPress={() => openPage('privacy')}
         />
         <SettingsRow
           label={t('settings.terms')}
-          icon={{ ios: 'doc.text', android: 'description' }}
+          icon="file-text"
           kind="external"
           onPress={() => openPage('terms')}
         />
@@ -141,7 +141,7 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
         <Text className="font-display text-heading text-foreground">{name}</Text>
         <Text className="text-caption text-muted">{caption}</Text>
       </View>
-      <SymbolView name={arrowForward()} size={16} weight="semibold" tintColor={theme.muted} />
+      <Icon name={arrowForward()} size={16} color={theme.muted} />
     </Pressable>
   );
 }
@@ -164,12 +164,7 @@ function AccountActions() {
     ]);
   return (
     <SettingsGroup>
-      <SettingsRow
-        label={t('settings.signOut')}
-        icon={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout' }}
-        kind="action"
-        onPress={signOut}
-      />
+      <SettingsRow label={t('settings.signOut')} icon="sign-out" kind="action" onPress={signOut} />
     </SettingsGroup>
   );
 }

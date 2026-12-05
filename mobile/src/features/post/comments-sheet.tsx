@@ -1,9 +1,9 @@
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
@@ -125,12 +125,7 @@ function CommentBox({ postKey }: { postKey: string }) {
         onPress={send}
         className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${text.trim() ? 'opacity-100' : 'opacity-40'}`}
       >
-        <SymbolView
-          name={{ ios: 'arrow.up', android: 'arrow_upward' }}
-          size={18}
-          weight="bold"
-          tintColor={theme['on-primary']}
-        />
+        <Icon name="arrow-up" size={18} color={theme['on-primary']} />
       </Pressable>
     </View>
   );

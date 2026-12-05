@@ -1,5 +1,4 @@
 import { Redirect, useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import {
   Alert,
@@ -12,14 +11,15 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
-import { useTheme } from '@/hooks/use-theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { ownTrainerKey, postsUpdates, useSession } from '@/lib/session';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
 import type { PickedMedia } from '@/lib/pick-photo';
+import { ownTrainerKey, postsUpdates, useSession } from '@/lib/session';
 
 import { MediaPicker } from './media-picker';
 
@@ -160,11 +160,7 @@ function DescriptionField({
         style={[multilineInputText, { minHeight: size.thumbLarge + spacing.lg }]}
       />
       <View className="flex-row items-center gap-xs">
-        <SymbolView
-          name={{ ios: 'lock.fill', android: 'lock' }}
-          size={12}
-          tintColor={theme.muted}
-        />
+        <Icon name="lock" size={12} color={theme.muted} />
         <Text className="text-caption text-muted">{t('newPost.membersOnly')}</Text>
       </View>
     </View>

@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { inputText, size, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -24,11 +24,7 @@ export function SearchBar({ placeholder, value, onChangeText, filter }: SearchBa
   return (
     <View className="flex-row items-center gap-sm">
       <View className="min-h-control flex-1 flex-row items-center gap-sm rounded-full border border-hairline bg-surface px-md">
-        <SymbolView
-          name={{ ios: 'magnifyingglass', android: 'search' }}
-          size={ICON}
-          tintColor={theme.muted}
-        />
+        <Icon name="search" size={ICON} color={theme.muted} />
         <TextInput
           accessibilityLabel={placeholder}
           placeholder={placeholder}
@@ -56,11 +52,7 @@ function FilterIcon({ label, count, onPress }: FilterButton) {
       className="items-center justify-center rounded-full bg-tint active:opacity-70"
       style={{ width: size.control, height: size.control }}
     >
-      <SymbolView
-        name={{ ios: 'slider.horizontal.3', android: 'tune' }}
-        size={ICON}
-        tintColor={theme.primary}
-      />
+      <Icon name="sliders" size={ICON} color={theme.primary} />
       {count > 0 ? (
         <View
           accessible={false}

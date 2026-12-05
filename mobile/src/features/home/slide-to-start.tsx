@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { I18nManager, Text, View } from 'react-native';
 import {
@@ -21,8 +20,8 @@ import Animated, {
 import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { arrowForward } from '@/components/ui/arrow-icons';
-import { palette, size } from '@/constants/theme';
+import { Icon } from '@/components/ui/icon';
+import { palette, size, withAlpha } from '@/constants/theme';
 
 type SlideToStartProps = {
   /** Words in the middle of the track. Also what a screen reader says. */
@@ -45,8 +44,6 @@ const FLICK_AT = 0.35;
 /** How far a tap nudges the handle, to show that it slides. */
 const NUDGE = 36;
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-/** A horse with a rider on iPhone. Android's icon set has no horse, so it shows the arrow. */
-const HORSE_ICON = { ios: 'figure.equestrian.sports', android: arrowForward().android } as const;
 
 /** The handle's position, and what dragging, flicking, letting go and tapping do to it. */
 function useSlide(onComplete: () => void) {
@@ -135,9 +132,7 @@ function TrackLabel({
   const fadeStyle = useAnimatedStyle(() => ({
     opacity: travel === 0 ? 1 : interpolate(offset.value, [0, travel * 0.6], [1, 0], 'clamp'),
   }));
-  const chevrons = I18nManager.isRTL
-    ? ({ ios: 'chevron.left.2', android: 'keyboard_double_arrow_left' } as const)
-    : ({ ios: 'chevron.right.2', android: 'keyboard_double_arrow_right' } as const);
+  const chevrons = I18nManager.isRTL ? 'caret-double-left' : 'caret-double-right';
 
   return (
     <Animated.View
@@ -148,13 +143,7 @@ function TrackLabel({
       <Text numberOfLines={1} className="flex-1 text-center text-button text-hero-text">
         {title}
       </Text>
-      <SymbolView
-        name={chevrons}
-        size={18}
-        weight="semibold"
-        tintColor={palette.dark['hero-text']}
-        style={{ opacity: 0.7 }}
-      />
+      <Icon name={chevrons} size={18} color={withAlpha(palette.dark['hero-text'], 0.7)} />
     </Animated.View>
   );
 }
@@ -171,13 +160,12 @@ function Knob({ offset, direction }: { offset: SharedValue<number>; direction: n
       className="items-center justify-center rounded-full bg-hero-logo-tile"
       style={[{ width: KNOB, height: KNOB }, knobStyle]}
     >
-      <SymbolView
-        name={HORSE_ICON}
+      {/* The drawn horse faces left, so it is turned round to face the way the handle slides. */}
+      <Icon
+        name="horse"
         size={26}
-        weight="semibold"
-        tintColor={palette.dark['hero-button-text']}
-        // The horse faces right; in Arabic it turns to face the way it slides.
-        style={I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
+        color={palette.dark['hero-button-text']}
+        mirrored={!I18nManager.isRTL}
       />
     </Animated.View>
   );

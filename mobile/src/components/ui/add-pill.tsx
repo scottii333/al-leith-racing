@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
 type AddPillProps = { title: string; onPress: () => void; testID?: string };
@@ -19,12 +19,7 @@ export function AddPill({ title, onPress, testID }: AddPillProps) {
       onPress={onPress}
       className="min-h-touch flex-row items-center gap-xs rounded-full border border-primary bg-surface px-md active:opacity-70"
     >
-      <SymbolView
-        name={{ ios: 'plus', android: 'add' }}
-        size={14}
-        weight="semibold"
-        tintColor={theme.primary}
-      />
+      <Icon name="plus" size={14} color={theme.primary} />
       <Text className="text-label font-semibold text-primary">{title}</Text>
     </Pressable>
   );

@@ -30,11 +30,7 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
     >
       <View className="gap-sm" style={{ width: contentWidth }}>
         <View className="items-end">
-          <GlassPill
-            label={t('team.close')}
-            icon={{ ios: 'xmark', android: 'close' }}
-            onPress={close}
-          />
+          <GlassPill label={t('team.close')} icon="close" onPress={close} />
         </View>
         <TrainerDetails member={member} width={contentWidth} />
       </View>

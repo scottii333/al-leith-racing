@@ -1,9 +1,9 @@
 import { GlassView } from 'expo-glass-effect';
 import { Link } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { radius, size } from '@/constants/theme';
 import { LABEL_BACKGROUND } from '@/features/home/photo-fade';
 import { pluralForm } from '@/features/races/race-text';
@@ -65,11 +65,10 @@ function CardBar({ horse, onPhoto }: { horse: StableHorse; onPhoto: boolean }) {
             : trainer}
         </Text>
       </View>
-      <SymbolView
+      <Icon
         name={arrowForward()}
         size={16}
-        weight="semibold"
-        tintColor={onPhoto ? theme['hero-text'] : theme.foreground}
+        color={onPhoto ? theme['hero-text'] : theme.foreground}
       />
     </View>
   );

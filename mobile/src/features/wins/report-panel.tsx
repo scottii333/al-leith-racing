@@ -43,11 +43,7 @@ export function ReportPanel({ win }: { win: Win }) {
           </Text>
           <Text className="text-caption text-muted">{t(`wins.${win.key}.race`)}</Text>
         </View>
-        <GlassPill
-          label={t('report.share')}
-          icon={{ ios: 'square.and.arrow.up', android: 'share' }}
-          onPress={() => shareWin(win)}
-        />
+        <GlassPill label={t('report.share')} icon="share" onPress={() => shareWin(win)} />
       </View>
       <FactsGrid facts={reportFacts(win, language)} />
       {detail ? <Text className="text-body text-foreground">{detail}</Text> : null}

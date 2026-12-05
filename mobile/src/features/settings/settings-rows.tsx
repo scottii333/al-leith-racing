@@ -1,8 +1,8 @@
-import { SymbolView } from 'expo-symbols';
 import { Children, Fragment, type ReactNode } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 
-import { arrowForward, type IconName } from '@/components/ui/arrow-icons';
+import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
 type GroupProps = { title?: string; footnote?: string; children: ReactNode };
@@ -83,24 +83,15 @@ function RowEnd({ value, kind, selected }: Pick<RowProps, 'value' | 'kind' | 'se
   const theme = useTheme();
   const arrow =
     kind === 'external'
-      ? ({ ios: 'arrow.up.right', android: 'open_in_new' } as const)
+      ? 'arrow-up-right'
       : kind === 'link' && selected === undefined
         ? arrowForward()
         : undefined;
   return (
     <>
       {value ? <Text className="text-body text-muted">{value}</Text> : null}
-      {selected ? (
-        <SymbolView
-          name={{ ios: 'checkmark', android: 'check' }}
-          size={16}
-          weight="bold"
-          tintColor={theme.primary}
-        />
-      ) : null}
-      {arrow ? (
-        <SymbolView name={arrow} size={14} weight="semibold" tintColor={theme.muted} />
-      ) : null}
+      {selected ? <Icon name="check" size={16} color={theme.primary} /> : null}
+      {arrow ? <Icon name={arrow} size={14} color={theme.muted} /> : null}
     </>
   );
 }
@@ -131,7 +122,7 @@ export function SettingsSwitchRow({ label, icon, sub, value, onChange }: SwitchR
 function RowIcon({ icon, color }: { icon: IconName; color: string }) {
   return (
     <View className="h-xl w-xl items-center justify-center rounded-md bg-tint">
-      <SymbolView name={icon} size={16} weight="medium" tintColor={color} />
+      <Icon name={icon} size={16} color={color} />
     </View>
   );
 }

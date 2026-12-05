@@ -13,7 +13,7 @@ export function TestingTools() {
       <SettingsRow
         label={t('settings.testNotifications')}
         sub={t('settings.testNotificationsSub')}
-        icon={{ ios: 'bell.badge', android: 'notifications_active' }}
+        icon="bell-ringing"
         onPress={() => router.push('/members/test-notifications')}
       />
     </SettingsGroup>

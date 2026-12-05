@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
 type ChoiceMarkProps = {
@@ -38,14 +38,7 @@ export function ChoiceMark({ state, shape }: ChoiceMarkProps) {
       className={`items-center justify-center rounded-sm border-2 ${on ? 'border-primary bg-primary' : 'border-border'}`}
       style={{ width: MARK, height: MARK }}
     >
-      {on ? (
-        <SymbolView
-          name={{ ios: 'checkmark', android: 'check' }}
-          size={13}
-          weight="bold"
-          tintColor={theme['on-primary']}
-        />
-      ) : null}
+      {on ? <Icon name="check" size={13} color={theme['on-primary']} /> : null}
     </View>
   );
 }

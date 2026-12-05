@@ -85,12 +85,12 @@ function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
   const end = own
     ? {
         label: t('profile.settings'),
-        icon: { ios: 'gearshape', android: 'settings' } as const,
+        icon: 'gear' as const,
         onPress: () => router.push('/members/settings'),
       }
     : {
         label: t('profile.more'),
-        icon: { ios: 'ellipsis', android: 'more_horiz' } as const,
+        icon: 'more' as const,
         onPress: () => showMore(name, t),
       };
 

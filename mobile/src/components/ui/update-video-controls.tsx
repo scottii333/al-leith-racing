@@ -1,10 +1,9 @@
 import { useEvent } from 'expo';
-import { SymbolView } from 'expo-symbols';
 import type { VideoPlayer } from 'expo-video';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { IconName } from '@/components/ui/arrow-icons';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { palette, withAlpha } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatClock, playedShare } from '@/lib/format-clock';
@@ -27,8 +26,8 @@ const SMALL = 36;
 // The same dark see-through shade over a photo as elsewhere, so the white marks stay readable.
 const SHADE = withAlpha(palette.dark['hero-scrim'], 0.55);
 const TRACK = withAlpha(palette.dark['hero-text'], 0.3);
-const SOUND_ON: IconName = { ios: 'speaker.wave.2.fill', android: 'volume_up' };
-const SOUND_OFF: IconName = { ios: 'speaker.slash.fill', android: 'volume_off' };
+const SOUND_ON: IconName = 'speaker-on';
+const SOUND_OFF: IconName = 'speaker-off';
 
 // The player's settings are changed through its own properties; kept here, outside any component.
 function setMuted(player: VideoPlayer, muted: boolean) {
@@ -65,11 +64,7 @@ export function UpdateVideoControls(props: ControlsProps) {
       {playing ? null : <PlayButton label={words.play} onPress={onToggle} />}
       <View className="absolute end-0 top-0 flex-row gap-xs p-compact">
         {started ? <SoundButton player={player} words={words} /> : null}
-        <CornerButton
-          label={words.fullScreen}
-          icon={{ ios: 'arrow.up.left.and.arrow.down.right', android: 'fullscreen' }}
-          onPress={onFullScreen}
-        />
+        <CornerButton label={words.fullScreen} icon="expand" onPress={onFullScreen} />
       </View>
       <TimeChip current={currentTime} total={total} started={started} />
       {withPositionBar ? (
@@ -94,11 +89,7 @@ function PlayButton({ label, onPress }: { label: string; onPress: () => void }) 
         className="active:opacity-80 items-center justify-center rounded-full bg-hero-logo-tile"
         style={{ width: BIG, height: BIG }}
       >
-        <SymbolView
-          name={{ ios: 'play.fill', android: 'play_arrow' }}
-          size={28}
-          tintColor={theme.primary}
-        />
+        <Icon name="play" size={28} color={theme.primary} filled />
       </Pressable>
     </View>
   );
@@ -134,7 +125,7 @@ function CornerButton({
       className="items-center justify-center rounded-full active:opacity-70"
       style={{ width: SMALL, height: SMALL, backgroundColor: SHADE }}
     >
-      <SymbolView name={icon} size={15} tintColor={theme['hero-text']} />
+      <Icon name={icon} size={15} color={theme['hero-text']} />
     </Pressable>
   );
 }

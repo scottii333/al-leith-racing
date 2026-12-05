@@ -1,9 +1,9 @@
-import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddPill } from '@/components/ui/add-pill';
+import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -162,11 +162,7 @@ function HorsesHeader({ count, onAdd }: HorsesHeaderProps) {
         {t('ownerHorses.title')}
       </Text>
       <View className="flex-row items-center gap-xs">
-        <SymbolView
-          name={{ ios: 'lock.fill', android: 'lock' }}
-          size={13}
-          tintColor={theme.muted}
-        />
+        <Icon name="lock" size={13} color={theme.muted} />
         <Text className="flex-1 text-caption text-muted">
           {t('horses.addedBy', { count: counted })}
         </Text>

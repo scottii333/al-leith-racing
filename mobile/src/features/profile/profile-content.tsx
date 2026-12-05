@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { HorsePhoto } from '@/features/horses/horse-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -28,8 +28,8 @@ export function ProfileTabs({
   const { t } = useTranslation();
   const theme = useTheme();
   const tabs = [
-    { tab: 'posts', icon: { ios: 'square.grid.3x3', android: 'grid_on' } },
-    { tab: 'horses', icon: { ios: 'figure.equestrian.sports', android: 'pets' } },
+    { tab: 'posts', icon: 'grid' },
+    { tab: 'horses', icon: 'horse' },
   ] as const;
 
   return (
@@ -51,7 +51,7 @@ export function ProfileTabs({
             onPress={() => onChange(tab)}
             className={`min-h-touch flex-1 flex-row items-center justify-center gap-xs border-b-2 ${on ? 'border-foreground' : 'border-transparent'}`}
           >
-            <SymbolView name={icon} size={16} tintColor={on ? theme.foreground : theme.muted} />
+            <Icon name={icon} size={16} color={on ? theme.foreground : theme.muted} />
             <Text className={`text-label ${on ? 'text-foreground' : 'text-muted'}`}>
               {t(`profile.${tab}`)}
             </Text>
@@ -100,12 +100,7 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   // A video shows its still; a photo shows itself.
   const still =
     first?.kind === 'video' ? (first.poster ? { uri: first.poster } : undefined) : photo;
-  const corner =
-    post.media.length > 1
-      ? ({ ios: 'square.fill.on.square.fill', android: 'collections' } as const)
-      : startsWithVideo
-        ? ({ ios: 'play.fill', android: 'play_arrow' } as const)
-        : undefined;
+  const corner = post.media.length > 1 ? 'photos' : startsWithVideo ? 'play' : undefined;
 
   return (
     <View className="bg-tint" style={{ width: tile, height: tile }}>
@@ -122,7 +117,7 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
       )}
       {corner ? (
         <View pointerEvents="none" className="absolute end-0 top-0 p-xs">
-          <SymbolView name={corner} size={16} tintColor={theme['hero-text']} />
+          <Icon name={corner} size={16} color={theme['hero-text']} filled />
         </View>
       ) : null}
     </View>

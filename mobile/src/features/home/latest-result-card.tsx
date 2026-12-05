@@ -48,12 +48,7 @@ export function LatestResultCard({ win, width, height }: LatestResultCardProps) 
       <View className="flex-1 justify-between p-md">
         <View className="flex-row items-start justify-between gap-sm">
           <GlassChip label={label} tone={win.grade === 'G1' ? 'gold' : 'glass'} />
-          <GlassPill
-            label={t('home.share')}
-            icon={{ ios: 'square.and.arrow.up', android: 'share' }}
-            onPhoto
-            onPress={() => shareWin(win)}
-          />
+          <GlassPill label={t('home.share')} icon="share" onPhoto onPress={() => shareWin(win)} />
         </View>
         <View className="gap-sm">
           <Text

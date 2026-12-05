@@ -15,6 +15,19 @@ A full-width-capable button.
 
 Pressing it dims it slightly, so a tap always gives feedback. It has fully rounded ends (a pill), like the other buttons of the app.
 
+## Icon — `src/components/ui/icon.tsx`
+
+Every icon in the app's screens, drawn from the Phosphor set, the same on iPhone and Android ([decision 0048](./decisions/0048-phosphor-icons.md)).
+
+| Option | What it does |
+|---|---|
+| `name` | Which icon, for example `bell`, `share` or `horse`. The list of names is in the file. |
+| `size`, `color` | How big, and which theme colour. |
+| `filled` | The solid drawing, for something chosen or switched on (a liked heart). Outline otherwise. |
+| `mirrored` | Turns the drawing round, for an icon that must face the other way. |
+
+To add an icon, find it on [phosphoricons.com](https://phosphoricons.com) and add one line to the list (and its import). The bottom menus use pictures instead: see [navigation.md](./navigation.md).
+
 ## GlassPill — `src/components/ui/glass-pill.tsx`
 
 A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Explore button) and on the top of Home (Back and Sign in).
@@ -23,7 +36,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 |---|---|
 | `label` | What a screen reader says. Always needed, because some pills show only an icon. |
 | `title` | The words on the pill. Leave out for an icon-only pill such as Back. |
-| `icon` | An icon with one name for iPhone (Apple's) and one for Android (Google's). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
+| `icon` | The name of one of the app's icons (see Icon below). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
 | `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |

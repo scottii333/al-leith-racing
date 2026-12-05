@@ -1,6 +1,6 @@
 # 0014 — Bottom navigation: the system's native tab bar
 
-**State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar). **Partly updated by [0040](./0040-icon-menus-and-trainer-plus.md)** (2026-11-14): icons only, a trainer's +, an Android horse icon.   **Date:** 2026-11-05
+**State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar). **Partly updated by [0040](./0040-icon-menus-and-trainer-plus.md)** (2026-11-14): icons only, a trainer's +, an Android horse icon. **Icons replaced by [0048](./0048-phosphor-icons.md)** (2026-12-05): Phosphor on both phones.   **Date:** 2026-11-05
 
 **In plain words:** the main places of the app (Home, Team, Achievements and Search) sit in a bar at the bottom of the screen, within thumb reach. On new iPhones the bar is drawn by the phone itself as a floating "Liquid Glass" pill, so it looks and behaves like the apps people already know.
 
@@ -9,7 +9,7 @@
 - **Four tabs,** each with an icon and a short word: Home, Team, Achievements and Search (changed from five on 2026-11-05 at the owner's request). On iPhone with iOS 26 or newer the system draws Search as its own round glass button beside the bar, as in the owner's reference picture. Search uses the system's own search bar (`Stack.SearchBar`), not a box we draw, so it behaves like Apple's apps. Horses, Calendar and News will be pages opened from Home.
 - On iPhone with iOS 26 or newer the system draws it as Liquid Glass. On Android it is the Material bottom bar. On the web there is a built-in fallback.
 - It stays full size while scrolling (`minimizeBehavior="never"`). The system's folding option collapses the bar into a single icon, which the owner does not want. A gentle shrink that keeps all five icons is not possible with the system bar.
-- **Each phone uses its own icons** (owner approved): Apple's SF Symbols on iPhone, Google's Material icons on Android.
+- **Each phone uses its own icons** (owner approved): Apple's SF Symbols on iPhone, Google's Material icons on Android. *Replaced by [0048](./0048-phosphor-icons.md): Phosphor on both phones.*
 - Decided after trying a bar we drew ourselves: its glass could not be made identical to the real iOS Liquid Glass, and Android has no Liquid Glass at all. The owner chose the real glass over the gentle shrink.
 - The selected tab uses the brand colour.
 - Native tabs draw no title bar. Screens will draw their own top bar (logo, buttons). When a tab needs detail screens (for example one horse), that tab gets its own stack of screens so the bar stays visible.

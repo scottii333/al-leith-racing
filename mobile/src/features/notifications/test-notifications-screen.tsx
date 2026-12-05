@@ -98,7 +98,7 @@ export function TestNotificationsScreen() {
             key={notice.key}
             label={t(`testNotifications.${notice.kind}`)}
             sub={preview(toLocalNotice(notice, language))}
-            icon={{ ios: 'bell.badge', android: 'notifications_active' }}
+            icon="bell-ringing"
             kind="action"
             onPress={() => void send([notice], 0)}
           />
@@ -107,7 +107,7 @@ export function TestNotificationsScreen() {
       <SettingsGroup footnote={t('testNotifications.sendAllSub')}>
         <SettingsRow
           label={t('testNotifications.sendAll')}
-          icon={{ ios: 'timer', android: 'timer' }}
+          icon="timer"
           kind="action"
           onPress={() => void send(notices, GAP_SECONDS)}
         />

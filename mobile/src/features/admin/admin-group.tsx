@@ -14,13 +14,13 @@ export function AdminGroup() {
       <SettingsRow
         label={t('admin.members')}
         sub={t('admin.membersSub')}
-        icon={{ ios: 'person.2', android: 'group' }}
+        icon="users-three"
         onPress={() => router.push('/members/admin-members')}
       />
       <SettingsRow
         label={t('admin.record')}
         sub={t('admin.recordSub')}
-        icon={{ ios: 'doc.text', android: 'history' }}
+        icon="file-text"
         onPress={() => router.push('/members/admin-record')}
       />
     </SettingsGroup>

@@ -41,21 +41,21 @@ export function ContactScreen() {
         <SettingsRow
           label={t('contact.whatsapp')}
           sub={t('contact.whatsappSub', { number: CONTACT.whatsappDisplay })}
-          icon={{ ios: 'phone.bubble', android: 'chat' }}
+          icon="whatsapp"
           kind="external"
           onPress={() => void Linking.openURL(whatsappLink())}
         />
         <SettingsRow
           label={t('contact.email')}
           sub={CONTACT.email}
-          icon={{ ios: 'envelope', android: 'mail' }}
+          icon="envelope"
           kind="external"
           onPress={() => void Linking.openURL(`mailto:${CONTACT.email}`)}
         />
         <SettingsRow
           label={t('contact.instagram')}
           sub={CONTACT.instagramHandle}
-          icon={{ ios: 'camera', android: 'photo_camera' }}
+          icon="instagram"
           kind="external"
           onPress={() => void Linking.openURL(CONTACT.instagramUrl)}
         />

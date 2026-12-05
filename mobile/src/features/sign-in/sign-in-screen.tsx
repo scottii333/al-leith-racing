@@ -154,7 +154,7 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
           onPhoto
           label={t('signIn.close')}
           title={t('signIn.close')}
-          icon={{ ios: 'xmark', android: 'close' }}
+          icon="close"
           onPress={onClose}
         />
       </View>
@@ -181,7 +181,7 @@ function SideBySide({ win, onClose, onSubmit, busy, error }: Props & { win: Win 
           <GlassPill
             label={t('signIn.close')}
             title={t('signIn.close')}
-            icon={{ ios: 'xmark', android: 'close' }}
+            icon="close"
             onPress={onClose}
           />
         </View>

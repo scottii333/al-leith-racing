@@ -37,7 +37,7 @@ function ReportButtons({ win, passed }: { win: Win; passed: boolean }) {
       start={{ label: t('report.back'), icon: arrowBack(), onPress: back }}
       end={{
         label: t('report.share'),
-        icon: { ios: 'square.and.arrow.up', android: 'share' },
+        icon: 'share' as const,
         onPress: () => shareWin(win),
       }}
     />

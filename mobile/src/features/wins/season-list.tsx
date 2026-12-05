@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { caretForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { radius, size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -61,14 +62,7 @@ function SeasonRow({ win, first, selected, onPress }: RowProps) {
           </Text>
           <Text className="text-caption text-muted">{place}</Text>
         </View>
-        <SymbolView
-          name={{
-            ios: 'chevron.forward',
-            android: I18nManager.isRTL ? 'chevron_left' : 'chevron_right',
-          }}
-          size={14}
-          tintColor={theme.muted}
-        />
+        <Icon name={caretForward()} size={14} color={theme.muted} />
       </View>
     </Pressable>
   );

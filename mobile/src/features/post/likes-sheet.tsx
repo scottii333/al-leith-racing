@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
 import { size } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type Person, personKey } from '@/lib/person';
 
@@ -56,11 +56,7 @@ function LikerRow({ person }: { person: Person }) {
     <View>
       <PersonAvatar person={person} size={AVATAR} />
       <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
-        <SymbolView
-          name={{ ios: 'heart.fill', android: 'favorite' }}
-          size={9}
-          tintColor={theme['hero-text']}
-        />
+        <Icon name="heart" size={9} color={theme['hero-text']} filled />
       </View>
     </View>
   );
@@ -97,7 +93,7 @@ function LikerRow({ person }: { person: Person }) {
     >
       {avatar}
       {words}
-      <SymbolView name={arrowForward()} size={14} weight="semibold" tintColor={theme.muted} />
+      <Icon name={arrowForward()} size={14} color={theme.muted} />
     </Pressable>
   );
 }

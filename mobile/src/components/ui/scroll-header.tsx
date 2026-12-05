@@ -3,9 +3,9 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { IconName } from '@/components/ui/arrow-icons';
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
+import type { IconName } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useSafePadding } from '@/hooks/use-safe-padding';

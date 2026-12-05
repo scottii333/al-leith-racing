@@ -1,6 +1,6 @@
-import { SymbolView } from 'expo-symbols';
 import { Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
+import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { initials } from '@/lib/initials';
 
@@ -45,11 +45,7 @@ export function InitialsAvatar(props: InitialsAvatarProps) {
           {letters}
         </Text>
       ) : (
-        <SymbolView
-          name={{ ios: 'person.fill', android: 'person' }}
-          size={iconSize}
-          tintColor={theme['on-primary']}
-        />
+        <Icon name="user" size={iconSize} color={theme['on-primary']} />
       )}
     </View>
   );
