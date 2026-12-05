@@ -1,6 +1,7 @@
 import {
   endSession,
   getSession,
+  isSystemAdmin,
   mayView,
   ownTrainerKey,
   postsUpdates,
@@ -21,6 +22,15 @@ describe('seesAllTrainers', () => {
 
   it('keeps a trainer to their own things', () => {
     expect(seesAllTrainers(trainer)).toBe(false);
+  });
+});
+
+describe('isSystemAdmin', () => {
+  it('shows the admin tools only to the system admin (R14)', () => {
+    expect(isSystemAdmin(admin)).toBe(true);
+    expect(isSystemAdmin(owner)).toBe(false);
+    expect(isSystemAdmin(trainer)).toBe(false);
+    expect(isSystemAdmin(undefined)).toBe(false);
   });
 });
 

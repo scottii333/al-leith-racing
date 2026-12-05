@@ -23,6 +23,11 @@ export function seesAllTrainers(session: Session): boolean {
   return session.role !== 'trainer';
 }
 
+/** True for the system admin, the only person who sees the admin tools (rule R14). Display only: the server checks too. */
+export function isSystemAdmin(session: Session | undefined): boolean {
+  return session?.role === 'system_admin';
+}
+
 /** The trainer whose things this person manages, or nothing for owners and the admin. */
 export function ownTrainerKey(session: Session): TeamKey | undefined {
   return session.role === 'trainer' ? session.trainerKey : undefined;

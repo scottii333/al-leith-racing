@@ -1,0 +1,73 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+
+import { TextField } from '@/components/ui/text-field';
+import { useTranslation } from '@/i18n';
+
+import {
+  checkInvite,
+  EMAIL_MAX,
+  type InviteForm,
+  type InviteProblem,
+  NAME_MAX,
+} from './member-input';
+import { sayNeedsServer } from './needs-server';
+import { RoleFields } from './role-fields';
+import { LockNote, SheetFrame } from './sheet-frame';
+
+/** Invite a member (system admin only, rule R14): the only way anyone gets an account. */
+export function InviteSheet() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
+  const [problems, setProblems] = useState<InviteProblem[]>([]);
+  const set = (change: Partial<InviteForm>) => setForm((before) => ({ ...before, ...change }));
+  const error = (...kinds: InviteProblem[]) => {
+    const found = problems.find((problem) => kinds.includes(problem));
+    return found ? t(`admin.errors.${found}`) : undefined;
+  };
+  const send = () => {
+    const found = checkInvite(form);
+    setProblems(found);
+    if (found.length === 0) sayNeedsServer(t, () => router.back());
+  };
+  return (
+    <SheetFrame
+      title={t('admin.inviteSheet.title')}
+      cancel={t('admin.cancel')}
+      onCancel={() => router.back()}
+      action={t('admin.inviteSheet.send')}
+      onAction={send}
+    >
+      <TextField
+        label={t('admin.fields.name')}
+        value={form.name}
+        onChangeText={(name) => set({ name })}
+        maxLength={NAME_MAX}
+        autoCapitalize="words"
+        autoCorrect={false}
+        autoComplete="off"
+        error={error('nameMissing', 'nameInitials', 'nameLetters', 'nameLong')}
+      />
+      <TextField
+        label={t('admin.fields.email')}
+        value={form.email}
+        onChangeText={(email) => set({ email })}
+        maxLength={EMAIL_MAX}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        error={error('emailMissing', 'emailWrong')}
+      />
+      <RoleFields
+        role={form.role}
+        trainer={form.trainer}
+        onRole={(role) => set({ role })}
+        onTrainer={(trainer) => set({ trainer })}
+        trainerError={error('trainerMissing')}
+      />
+      <LockNote text={t('admin.inviteSheet.note')} />
+    </SheetFrame>
+  );
+}

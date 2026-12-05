@@ -36,7 +36,7 @@
 | **Visitor** | Anyone who opens the app, not signed in | Nothing: public screens only |
 | **Trainer** | One of the 14 trainers on the team ([src/lib/data/team.ts](../src/lib/data/team.ts)) | An account the system admin invites, linked to their place on the team |
 | **Owner** ("Al Leith Racing Member") | The stable's owners | An account the system admin invites |
-| **System admin** | Runs the system and invites every account | An admin account; sees what an owner sees, plus the admin tools for accounts (Proposal). Does not add horses or races |
+| **System admin** | Runs the system and invites every account | An admin account; sees what an owner sees, plus the admin tools for accounts (screens built 2026-12-05; saving needs the server). Does not add horses or races |
 
 Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Security).
 
@@ -66,11 +66,11 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 **Account:**
 - Trainer, Built: their own profile (the Al Leith brand background, photo, updates, horses) and a Settings button.
 - Owner and admin, Built: the Account tab is Settings, shown directly, with the profile card on top that opens Edit profile ([decision 0038](./decisions/0038-account-is-settings.md)).
-- Settings, Built: change password, sign-in with Face ID or fingerprint (opens the app without the password, [decision 0013](./decisions/0013-sign-in-and-biometrics.md)), language, contact us, sign out.
+- Settings, Built: change password, sign-in with Face ID or fingerprint, language, contact us, sign out.
 - Test notifications, Built (development builds only, never in the store app): shows one notification of each kind on the phone itself, with the real words; a tap opens the matching page ([decision 0046](./decisions/0046-local-test-notifications.md)). Real push notifications are Planned (our server and a paid Apple account).
 - Edit profile, Built: the profile photo only; the name is read only and there is no cover to change.
 
-**Admin tools, Proposal (owner, 2026-12-05):** see every member, invite a member, correct a member's name, change a member's role, remove a member, and see the admin record (every invite, name correction, role change and removal, with who did it and when). The admin does not add horses or races: only the trainer adds their own.
+**Admin tools, Built 2026-12-05 (screens; saving needs our server), [admin.md](./admin.md):** see every member, invite a member, correct a member's name, change a member's role, remove a member, and see the admin record (every invite, name correction, role change and removal, with who did it and when). The admin does not add horses or races: only the trainer adds their own.
 
 **Saved on our server, Planned:** posts, likes, comments, races, horses, profile photos and notifications. Until then, likes, comments and views stay on the phone while the app is open ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
@@ -90,14 +90,13 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R10 | People never get notified about their own posts. Visitors are notified only about public wins, never members-only posts or horses. | Built | `src/features/notifications/notifications.test.ts` |
 | R11 | Sign-in needs a real-looking email and a password. A new password needs the current one, at least 8 characters, typed twice the same, and different from the current one. | Built | `src/features/sign-in/sign-in-check.test.ts`, `src/features/settings/password-check.test.ts` |
 | R12 | The signed-in pass is kept only in the phone's secure storage, and a damaged pass counts as signed out. | Built | `src/lib/auth/secure-storage.test.ts` |
-| R13 | Names and horses are set by Al Leith Racing: members cannot change their name. The admin types the name when inviting and is the only one who can correct it later; each correction goes in the admin record (Proposal). Nobody can change a cover; every profile uses the one Al Leith brand background. | Built | Name: Edit profile shows it read only (Maestro `horses-and-profiles.yaml`). Cover: `src/features/profile/profile-data.test.ts` (a profile has no cover of its own) |
-| R14 | Only the system admin invites accounts; people cannot sign up by themselves. | Built (sign-up off) · admin invite screens are a Proposal | Server rule: Planned |
+| R13 | Names and horses are set by Al Leith Racing: members cannot change their name. The admin types the name when inviting and is the only one who can correct it later; each correction goes in the admin record (Correct name screen built; saving Planned). Nobody can change a cover; every profile uses the one Al Leith brand background. | Built | Name: Edit profile shows it read only (Maestro `horses-and-profiles.yaml`). Cover: `src/features/profile/profile-data.test.ts` (a profile has no cover of its own) |
+| R14 | Only the system admin invites accounts; people cannot sign up by themselves. | Built (sign-up off) · admin screens built, saving Planned | `src/features/admin/member-input.test.ts`, `src/lib/session.test.ts` (`isSystemAdmin`), Maestro `admin.yaml`. Server rule: Planned |
 | R15 | Copy is fact only: no opinions, no invented numbers, full names (never initials). The brand name is never translated. | Built | `src/lib/data/wins.test.ts`, `team.test.ts`, `stable-stats.test.ts` (data checks); review |
 | R16 | Every word on screen exists in English and Arabic. | Built | `src/i18n/index.test.ts` |
 | R17 | Things that change while people watch (results, live status, notifications) use realtime, not polling. | Planned | [decision 0008](./decisions/0008-realtime.md); tests with the server |
 | R18 | Opening the app with a good pass in secure storage (also after a language reload) goes straight to the members' area, back on Language after a language reload, where Back returns to the person's Settings page and never to another tab; an expired or invalid pass goes to Welcome. A language change that keeps the reading direction never reloads the app. | Built | `src/features/launch/start-up.test.ts`, `src/features/settings/settings-href.test.ts`, `src/hooks/use-language-direction.test.ts`, `src/lib/language-choice.test.ts` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)) |
 | R19 | Back on every page returns to the page it belongs under, in the same tab: never another tab, and never the Welcome screen by surprise. A link opens a members' page in its own tab (a horse in Horses, the trainers list in Trainers for owners and the admin, the settings pages in Account, the rest in Updates). Android Back on Updates closes the app instead of leaving the members' area. | Built | `src/hooks/use-back.test.ts`, `src/features/launch/link-tab.test.ts`, `src/features/settings/settings-href.test.ts`, `src/features/members/member-tabs.test.ts`, `.maestro/links-back.yaml` ([decision 0047](./decisions/0047-back-everywhere.md), [where Back goes](./navigation.md#where-back-goes)) |
-| R20 | Face ID or fingerprint unlock is off until the person turns it on and passes one scan. With it on, the app asks when it opens (not after a language reload), and nothing in the members' area shows until the scan passes; "Use password instead" always works and signs out on this phone. A new face or fingerprint on the phone, or signing out, turns it off. | Built | `src/lib/auth/biometric-unlock.test.ts`, `src/features/launch/start-up.test.ts`; Maestro `face-id.yaml` ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
 
 **When the server exists:** every rule above that protects data (R1–R10, R13, R14) must also be enforced by the API, not only by the app. The app is never trusted ([security.md](./security.md)).
 
@@ -116,11 +115,11 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | See horses | No | Own | All | All |
 | See the trainers list and their profiles (Trainers tab) | No | No | Yes | Yes |
 | Change own name | No | No | No | No (set by Al Leith Racing) |
-| Correct a member's name | No | No | No | Yes, recorded in the admin record (Proposal) |
+| Correct a member's name | No | No | No | Yes, recorded in the admin record (screen built; saving needs the server) |
 | Change own profile photo | No | Yes | Yes | Yes |
 | Change own cover | No | No (one brand background) | No | No |
-| Invite, change the role of, or remove accounts | No | No | No | Yes (Proposal) |
-| See the admin record | No | No | No | Yes (Proposal) |
+| Invite, change the role of, or remove accounts | No | No | No | Yes (screens built; saving needs the server). Never their own role or access |
+| See the admin record | No | No | No | Yes (screen built; empty until the server writes it) |
 
 ## 6. How well it must work (quality targets)
 

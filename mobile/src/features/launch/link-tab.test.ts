@@ -16,6 +16,9 @@ describe('linkInTab', () => {
       expect(linkInTab(`/members/${page}`)).toBe(`/members/(account)/${page}`);
     }
     expect(linkInTab('/members/edit-profile')).toBe('/members/(account)/edit-profile');
+    expect(linkInTab('/members/admin-members')).toBe('/members/(account)/admin-members');
+    expect(linkInTab('/members/admin-member/burke')).toBe('/members/(account)/admin-member/burke');
+    expect(linkInTab('/members/admin-record')).toBe('/members/(account)/admin-record');
   });
 
   it('keeps the whole link around the page: scheme, key and query', () => {

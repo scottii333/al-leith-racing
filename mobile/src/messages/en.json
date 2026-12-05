@@ -1027,5 +1027,80 @@
     },
     "empty": "No horse matches your choice.",
     "title": "Horses"
+  },
+  "admin": {
+    "group": "Admin",
+    "members": "Members",
+    "membersSub": "Invite and manage accounts",
+    "record": "Admin record",
+    "recordSub": "Every invite, name, role and removal",
+    "back": "Back",
+    "invite": "Invite",
+    "search": "Search members",
+    "filters": {
+      "label": "Show",
+      "all": "All",
+      "trainer": "Trainers",
+      "owner": "Owners"
+    },
+    "count": "Accounts: {count} · A to Z",
+    "sections": {
+      "system_admin": "System admin",
+      "owner": "Owners",
+      "trainer": "Trainers"
+    },
+    "ownersLater": "Owners appear here once our server lists the accounts.",
+    "active": "Active",
+    "open": "Open {name}",
+    "noMatch": "No one matches your search.",
+    "notFound": "This account was not found.",
+    "detail": {
+      "account": "Account",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "trainerProfile": "Trainer profile",
+      "openProfile": "Open {name}’s profile",
+      "remove": "Remove access",
+      "selfNote": "You cannot remove your own access or change your own role, so you never lock yourself out.",
+      "removeTitle": "Remove {name}’s access?",
+      "removeText": "{name} is signed out on every phone and can no longer sign in. To give access back, send a new invite. This is saved in the admin record."
+    },
+    "nameSheet": {
+      "title": "Correct name",
+      "label": "Full name",
+      "help": "As Al Leith Racing writes it: the full name, never initials.",
+      "note": "Only the system admin can correct a name; members cannot change their own. The old and new name are saved in the admin record."
+    },
+    "roleSheet": {
+      "title": "Change role",
+      "note": "The new role starts the next time {name} opens the app. The change is saved in the admin record."
+    },
+    "inviteSheet": {
+      "title": "Invite a member",
+      "send": "Send",
+      "note": "Only the system admin can invite. People cannot sign up by themselves."
+    },
+    "fields": {
+      "name": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "trainer": "Trainer profile",
+      "trainerHelp": "Which trainer on the team this account belongs to."
+    },
+    "save": "Save",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "errors": {
+      "nameMissing": "Please type the full name.",
+      "nameInitials": "Please write the full name, not initials.",
+      "nameLetters": "Please use letters only.",
+      "nameLong": "Please use 80 characters or fewer.",
+      "emailMissing": "Please type the email address.",
+      "emailWrong": "Please check the email address.",
+      "trainerMissing": "Please choose which trainer this is."
+    },
+    "recordRule": "Our server writes an entry for every invite, name correction, role change and removal: who did it, when, and what changed. Nobody can edit or delete it, not even the system admin.",
+    "recordEmpty": "No entries yet. The record starts when our server is built."
   }
 }
