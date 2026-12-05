@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform } from 'react-native';
 
 import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
+import { useAppLocked } from '@/features/launch/app-lock';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
@@ -17,6 +18,11 @@ import { useSession } from '@/lib/session';
  * readers (docs/members-area.md).
  */
 export default function MembersLayout() {
+  // With Face ID on, a link straight into this area must still pass the unlock screen first.
+  return useAppLocked() ? <Redirect href="/" /> : <MembersTabs />;
+}
+
+function MembersTabs() {
   const { t } = useTranslation();
   const scheme = useScheme();
   const tabBarColors = useTabBarColors();

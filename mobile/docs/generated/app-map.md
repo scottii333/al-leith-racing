@@ -20,6 +20,7 @@ flowchart LR
   n_team --> n_sign_in
   n_["/"]
   n_ --> n_home
+  n_ --> n_sign_in
   n_members_account["/members/account"]
   n_members_account --> n_home
   n_members_account --> n_members_change_password
@@ -88,7 +89,7 @@ flowchart LR
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
-| `/` | `src/app/index.tsx` | `/home` |
+| `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
 | `/members/change-password` | `src/app/members/(home,trainers,horses,account)/change-password.tsx` | — |
 | `/members/comments/[key]` | `src/app/members/(home,trainers,horses,account)/comments/[key].tsx` | — |
@@ -170,6 +171,8 @@ flowchart TD
   nfeatures_horses["features/horses"] --> nlib["lib"]
   nfeatures_launch["features/launch"] --> ncomponents_ui["components/ui"]
   nfeatures_launch["features/launch"] --> nconstants["constants"]
+  nfeatures_launch["features/launch"] --> nfeatures_home["features/home"]
+  nfeatures_launch["features/launch"] --> nfeatures_sign_in["features/sign-in"]
   nfeatures_launch["features/launch"] --> nhooks["hooks"]
   nfeatures_launch["features/launch"] --> ni18n["i18n"]
   nfeatures_launch["features/launch"] --> nlib["lib"]
