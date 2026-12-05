@@ -16,8 +16,15 @@ import { getPerson } from '@/lib/data/community';
 import { useStableHorses } from '@/lib/data/stable-horses';
 import { mayView, ownTrainerKey, useSession } from '@/lib/session';
 
-import { HorsesGrid, PostsGrid, type ProfileTab, ProfileTabs } from './profile-content';
-import { buildProfile } from './profile-data';
+import {
+  HorsesGrid,
+  NoPosts,
+  PostsRow,
+  type ProfileTab,
+  ProfileTabs,
+  usePostTileSize,
+} from './profile-content';
+import { buildProfile, inRowsOf } from './profile-data';
 import { ProfileHeader, useProfileCoverHeight } from './profile-header';
 
 /**
@@ -37,9 +44,9 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   const [tab, setTab] = useState<ProfileTab>('posts');
   const session = useSession();
   const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
+  const tile = usePostTileSize();
   const found = getPerson(personKey);
   const person = found && mayView(session, [found.member.key]) ? found : undefined;
-  // Quick to build: a few dozen wins and horses at most.
   // Follows the horse list, so a horse a trainer adds shows on their profile at once.
   const horses = useStableHorses();
   const profile = person ? buildProfile(person, getAllPosts(), horses) : undefined;
@@ -49,19 +56,32 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
 
   return (
     <View className="flex-1 bg-background">
-      <Animated.ScrollView
+      {/* A list, so a trainer with many updates only draws the rows of photos on screen. */}
+      <Animated.FlatList
+        data={tab === 'posts' ? inRowsOf(profile.posts, 3) : []}
+        keyExtractor={(row) => row.map((post) => post.key).join()}
+        renderItem={({ item }) => <PostsRow posts={item} tile={tile} />}
+        ListHeaderComponent={
+          <View className="gap-md pb-md">
+            <ProfileHeader profile={profile} own={own} />
+            <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
+              <ProfileTabs value={tab} onChange={setTab} />
+            </View>
+          </View>
+        }
+        ListEmptyComponent={tab === 'posts' ? <NoPosts /> : undefined}
+        ListFooterComponent={
+          tab === 'horses' ? (
+            <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
+              <HorsesGrid profile={profile} />
+            </View>
+          ) : undefined
+        }
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="gap-md"
         contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
-      >
-        <ProfileHeader profile={profile} own={own} />
-        <View className="gap-md self-center tablet:max-w-form" style={{ width: '100%' }}>
-          <ProfileTabs value={tab} onChange={setTab} />
-          {tab === 'posts' ? <PostsGrid profile={profile} /> : <HorsesGrid profile={profile} />}
-        </View>
-      </Animated.ScrollView>
+      />
       <TopButtons
         passed={passed}
         own={own}

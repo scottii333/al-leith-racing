@@ -23,3 +23,12 @@ export function buildProfile(
   const key = person.member.key;
   return { person, posts: postsBy(posts, key), horses: stableHorsesOf(key, allHorses) };
 }
+
+/** Splits the posts into rows of three, so the grid can draw only the rows on screen. */
+export function inRowsOf<T>(items: readonly T[], perRow: number): T[][] {
+  const rows: T[][] = [];
+  for (let start = 0; start < items.length; start += perRow) {
+    rows.push(items.slice(start, start + perRow));
+  }
+  return rows;
+}
