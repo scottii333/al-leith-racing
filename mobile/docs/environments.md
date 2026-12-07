@@ -2,7 +2,7 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State:** development is set up (local Supabase practice copy and real sign-in, 2026-11-09). Preview and production are planned. **Since 2026-11-12 the backend is AWS only** ([decision 0035](./decisions/0035-aws-only.md)): the Supabase parts below stay only until the switch. Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State:** development is set up (local Supabase practice copy and real sign-in, 2026-11-09). Preview and production are planned. **Since 2026-11-12 the backend is AWS only** ([decision 0035](./decisions/0035-aws-only.md)): the Supabase parts below stay only until the switch, and "Development after the switch" says what replaces each one. Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
@@ -13,6 +13,37 @@
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile |
 
 Each AWS account has its own keys and data and a monthly budget alarm. Development never holds production keys. Cognito has no official local copy, which is why development uses its own AWS account.
+
+## Development after the switch: what runs where
+
+**In plain words:** when Supabase leaves, each thing it does today gets a replacement. The parts that cost money every hour (the server and the database) run on this computer for free. Only the parts that are charged per use run in the development AWS account, where light practice use costs almost nothing.
+
+| What the app needs | Today (Supabase practice copy) | After the switch, daily work | Where | Cost for daily work |
+|---|---|---|---|---|
+| Database | Supabase's Postgres | **PostgreSQL in Docker** | This computer | Free |
+| Who may do what (the rules) | Supabase row-level security | **Our NestJS server**, run with `npm run start:dev` | This computer | Free |
+| Sign-in | Supabase sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month |
+| Photos and videos | Supabase storage | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files |
+| Live updates | Supabase realtime | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use |
+| Push notifications | Local test notifications ([0046](./decisions/0046-local-test-notifications.md)) | **Amazon SNS** | Development AWS account | Free up to one million notifications a month |
+| Emails (invites, password reset) | Mailpit test inbox | **Amazon SES** (sandbox: sends only to checked addresses) | Development AWS account | Charged per email, cents with practice use |
+| Looking at the data | Supabase Studio | A database viewer app on this computer, chosen when `backend/` is built | This computer | Free |
+
+Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./decisions/0035-aws-only.md)).
+
+**What changes for daily work:**
+
+- Signing in during development now **needs the internet**, because Cognito lives in the development AWS account. The Supabase copy worked offline.
+- The full AWS setup (load balancer, Fargate server, Aurora Serverless v2 database) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
+
+## Keeping development almost free
+
+- **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.
+- **The full AWS setup costs money every hour it is on.** Rough estimate if left on all month: about **$35 to $65**, mostly the load balancer, the Fargate server, the database and public internet addresses. This comes from public prices for other regions (checked 2026-12-07) and must be confirmed in the AWS Pricing Calculator for the UAE region before anything is created.
+- **No NAT Gateway** (an hourly charge that is easy to miss), as decided in [0035](./decisions/0035-aws-only.md).
+- **A budget alarm is set before anything is created**, with emails at several amounts so a part left on by mistake is caught early.
+- **New-account credits:** AWS gives a new customer $100 in credits, and up to $100 more for finishing set-up activities (AWS Free Tier page, checked 2026-12-07). A "Free plan" account closes after 6 months or when the credits run out, so the development account is opened on the **Paid plan**, which still gets the credits. Joining an AWS Organization ends the credits at once, so plan when to do it ([0035](./decisions/0035-aws-only.md)).
+- **Production is separate and paid from day one:** it runs day and night with real data and gets its own estimate and budget alarm before launch.
 
 ## What Docker is for
 
@@ -26,6 +57,13 @@ Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 
 2. `brew install supabase/tap/supabase`: the Supabase command-line tool.
 3. `brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro`: the screen-testing tool. It also installs Java.
 4. From the repository root: `supabase start` (the first time downloads several GB and takes a few minutes). If it says a port is already in use, another project is using it: change the ports in `supabase/config.toml`.
+
+**After the switch**, the Supabase tool is no longer needed. Instead:
+
+- **Docker** (already installed) runs the local PostgreSQL.
+- **Node.js** runs our NestJS server.
+- **AWS CLI** signs this computer in to the development AWS account with single sign-on, so no AWS keys are stored in files. It is installed only when the owner says yes.
+- **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
 
 The `supabase/` and `backend/` folders live at the **repository root** (decided 2026-11-05). `supabase/` exists and is running (see below). `backend/` is not created yet. When it exists, the NestJS API runs on this computer with `npm run start:dev` and does not need Docker itself; only the Supabase copy does.
 
