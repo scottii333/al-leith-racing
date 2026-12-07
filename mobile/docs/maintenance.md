@@ -20,6 +20,25 @@
 - **Do not add abandoned tools.** If a tool has had no release for over a year and has no active maintainer, choose another.
 - **Every new tool gets a decision page** with pros and cons in [decisions/](./decisions/README.md) (see rule "Explain the why" in [conventions.md](./conventions.md)).
 - Check `npx expo-doctor` after every update.
+- **GitHub security alerts stay open until a real fix arrives.** We do not dismiss them, so the list always shows what is still waiting. Each one is checked: does it reach the app on people's phones or a server, and is there a safe fix?
+
+## Open GitHub security alerts (checked 2026-12-07)
+
+**In plain words:** GitHub lists 6 moderate alerts. None of them reaches the app on people's phones or any server. They sit in tools that run only on our computers and in the automatic checks, and they need someone to feed the tool a crafted file pattern; ours come only from our own settings. The full note on these findings is in [security.md](./security.md) ("Known issues").
+
+| Alert | Package | Pulled in by | Where it runs | The flaw |
+|---|---|---|---|---|
+| 17, 28 | `minimatch` | Expo's build fingerprint tool (`@expo/fingerprint`), Jest, ESLint | Our computers and the automatic checks | A crafted pattern can slow it down, or match the wrong file names |
+| 20, 27, 29 | `glob` | Jest and its test-coverage helper | Our computers and the automatic checks | An "ignore" pattern can be skipped, or a cancelled search can keep going |
+| 24 | `glob` | The website's development tools (`client/`) | Our computers and the automatic checks | Same as above |
+
+**Why they are not fixed yet:**
+
+- The fixes exist only in new major versions (`minimatch` 11, `glob` 14). The older versions that Jest and Expo use have no fixed release.
+- Forcing the new versions with npm "overrides" could break the tests and the build, because the old callers expect the old behaviour.
+- The automatic fix (`npm audit fix --force`) would downgrade Expo from 58 to 52, which would break the app.
+
+**What happens next:** when Expo or Jest move to the fixed versions, Dependabot opens a pull request and the alerts close when it is merged. Until then, recheck at the monthly `npm run deps:check` and at each Expo upgrade.
 
 ## What the tools are for
 
