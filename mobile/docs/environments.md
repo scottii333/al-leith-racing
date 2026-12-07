@@ -38,11 +38,28 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 
 ## Keeping development almost free
 
+**Cost estimate:** worked out from AWS's own price list for the UAE region on 2026-12-07, for 20 to 50 people: [Al Leith Racing app: AWS cost estimate (UAE region)](https://claude.ai/artifact/V5qqupMhXjfz1U3cjijMyB) (a private page, shared by the owner on request).
+
+| Setup | Cost (USD) |
+|---|---|
+| Development, daily work | Under 1 a month |
+| Development, full setup switched on for a test | About 0.09 an hour, about 7.43 for 10 test days of 8 hours in a month |
+| Development, full setup left on all month by mistake | About 16 a month if the database pauses when idle, about 68 if it never pauses |
+| Production, lean setup (recommended) | About 42 a month |
+| Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month |
+| Production, with a load balancer | About 70 a month |
+
 - **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.
-- **The full AWS setup costs money every hour it is on.** Rough estimate if left on all month: about **$35 to $65**, mostly the load balancer, the Fargate server, the database and public internet addresses. This comes from public prices for other regions (checked 2026-12-07) and must be confirmed in the AWS Pricing Calculator for the UAE region before anything is created.
+- **The full AWS setup costs money every hour it is on**, mostly the server, the database and the public internet address. It is switched off after each test.
 - **No NAT Gateway** (an hourly charge that is easy to miss), as decided in [0035](./decisions/0035-aws-only.md).
 - **A budget alarm is set before anything is created**, with emails at several amounts so a part left on by mistake is caught early.
-- **New-account credits:** AWS gives a new customer $100 in credits, and up to $100 more for finishing set-up activities (AWS Free Tier page, checked 2026-12-07). A "Free plan" account closes after 6 months or when the credits run out, so the development account is opened on the **Paid plan**, which still gets the credits. Joining an AWS Organization ends the credits at once, so plan when to do it ([0035](./decisions/0035-aws-only.md)).
+- **New-account credits:** AWS gives a new customer $100 in credits, and up to $100 more for finishing set-up activities (AWS Free Tier page, checked 2026-12-07). Development needs about $9 a month, so the credits cover it.
+- **The development account uses the AWS Free plan (owner's choice, 2026-12-07).** Nothing is charged to the card. The account closes after 6 months or when the credits run out, whichever comes first, and AWS keeps its content for 90 days. That risk is small here: the data is fake and the setup is code that rebuilds it. Guards:
+  - A reminder one month before the 6 months end, to decide whether to upgrade to the Paid plan.
+  - No AWS Organization while on the Free plan: joining one moves the account to the Paid plan and ends the credits at once ([0035](./decisions/0035-aws-only.md)).
+  - AWS Fargate is not named on the Free plan's service list, so the first full test confirms it works. If it does not, Fargate is tested after upgrading, or in the production account. Production uses Fargate either way.
+  - IAM Identity Center is not offered on the Free plan. Daily work uses an IAM user with MFA instead of the root account.
+  - Features that span more than one region are not offered on the Free plan. Development uses the UAE region only, so nothing is lost.
 - **Production is separate and paid from day one:** it runs day and night with real data and gets its own estimate and budget alarm before launch.
 
 ## What Docker is for
@@ -62,7 +79,7 @@ Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 
 
 - **Docker** (already installed) runs the local PostgreSQL.
 - **Node.js** runs our NestJS server.
-- **AWS CLI** signs this computer in to the development AWS account with single sign-on, so no AWS keys are stored in files. It is installed only when the owner says yes.
+- **AWS CLI** signs this computer in to the development AWS account with `aws login`, using the IAM user above. The access it gets is short-lived, so no AWS keys are stored in files. It is installed only when the owner says yes.
 - **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
 
 The `supabase/` and `backend/` folders live at the **repository root** (decided 2026-11-05). `supabase/` exists and is running (see below). `backend/` is not created yet. When it exists, the NestJS API runs on this computer with `npm run start:dev` and does not need Docker itself; only the Supabase copy does.
