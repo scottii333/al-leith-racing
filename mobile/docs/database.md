@@ -294,7 +294,7 @@ flowchart LR
   subgraph aws["Trust boundary 2 - AWS services: only with a pass, a key or a signed link"]
     P1(("1 Sign in - Cognito"))
     D3[("D3 Accounts - Cognito")]
-    LB["Load balancer and firewall - ALB, WAF"]
+    LB["Front door and firewall - CloudFront, WAF, API Gateway"]
     D2[("D2 Files - private S3")]
     CF(("4 File delivery - CloudFront"))
     P5(("5 Live channels - AppSync Events"))

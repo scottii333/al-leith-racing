@@ -1,6 +1,6 @@
 # 0035 — AWS only: the whole backend runs on Amazon's AWS, no Supabase
 
-**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
+**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Updated 2026-12-08: the server's front door is API Gateway (the lean setup), not a load balancer, until traffic needs one. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
 
 **In plain words:** everything behind the app (sign-in, our server, the database, photos and videos, live updates, notifications, email) now comes from one company: Amazon Web Services (AWS). We no longer use Supabase. The phone app and the website still never touch the database: they talk to our own NestJS server, which runs on AWS. Until the switch is built, the sign-in practice copy on this computer still uses the local Supabase, only for development.
 
@@ -9,7 +9,7 @@
 | What the app needs | AWS service | What it does for us |
 |---|---|---|
 | Sign-in | **Amazon Cognito** (user pool) | Email and password. Open sign-up is **off**: the system admin invites each person. The role (trainer, owner, system admin), the trainer link and the name go into the sign-in pass through a small "pre token generation" function, as the Supabase hook did. Face ID or fingerprint stays on the phone ([0013](./0013-sign-in-and-biometrics.md)). |
-| Our server (NestJS API) | **Amazon ECS on AWS Fargate**, behind an **Application Load Balancer** | Runs our server in a container that is always on. No slow first request. Starts with one small task; more are added when needed. |
+| Our server (NestJS API) | **Amazon ECS on AWS Fargate**, reached through **Amazon API Gateway** (HTTP API) | Runs our server in a container that is always on. No slow first request. Starts with one small task; more are added when needed. API Gateway is the front door and is paid per request, not per hour (see "The front door" below). |
 | Database | **Amazon RDS for PostgreSQL** | Still Postgres, so the tables we designed (profiles, roles, trainers) carry over. Not reachable from the internet: only our server can reach it. Automatic backups. |
 | Photos and videos | **Amazon S3** (private) + **Amazon CloudFront** | Files are locked. Our server hands out short-lived signed links, so only members see them. The phone uploads straight to S3 with a one-time link from our server. |
 | Video for phones | **AWS Elemental MediaConvert** (later) | Turns a video into versions that play smoothly on mobile data (HLS). Not at the start: short update clips are shrunk on the phone and served as MP4 first. |
@@ -24,6 +24,31 @@
 | Region | **Middle East (UAE), `me-central-1`** | Data stays in the UAE. Before creating anything, check each service above is offered there; if one is not, use the nearest region (Middle East, Bahrain, `me-south-1`) for that service only. |
 
 **Stays as it is (not backend):** Expo and EAS build the app and send it to the App Store and Google Play. GitHub Actions runs our checks and will reach AWS without stored keys (OIDC). The website stays on Vercel for now.
+
+## The front door: lean first, load balancer later (owner's choice, 2026-12-08)
+
+**In plain words:** every request from a phone needs a front door before it reaches our server. A load balancer is the usual door, but it is paid every hour even when nobody uses the app. API Gateway does the same job for us and is paid per request, which at our size is cents.
+
+How a request travels: the phone calls **our own address** (for example `api.al-leithracing.com`, the exact name is chosen when `infra/` is built) → **CloudFront**, with **AWS WAF** on production → **API Gateway** (HTTP API) → a private link (VPC link, which finds the server with **AWS Cloud Map**) → our server on **Fargate**.
+
+| Setup | Front door | Production cost for 20 to 50 people |
+|---|---|---|
+| **Lean (chosen)** | API Gateway, with WAF on CloudFront in front of it | About $42 a month |
+| Standard (later, only if needed) | Application Load Balancer, with WAF on it | About $70 a month (the load balancer is paid every hour, plus two more public addresses) |
+
+Prices from the cost estimate in [environments.md](../environments.md), read 2026-12-07.
+
+**Rules that keep the later move easy and safe:**
+- The app always calls our own address, never an address AWS made. Then the front door can change without a new app in the stores.
+- CloudFront adds a secret header, and our server refuses any request without it, so nobody can skip the firewall by calling API Gateway directly. The secret lives in SSM Parameter Store.
+- AWS requires the WAF rules for CloudFront to be created in US East (N. Virginia). They hold rules only, no member data.
+
+**Move to a load balancer when** (CloudWatch alarms watch each one):
+- traffic stays above about 23 million requests a month, where the load balancer becomes the cheaper door;
+- the server needs many copies, each checked on its own;
+- a request must run longer than 30 seconds, API Gateway's limit. Photos and videos go straight to S3, so they do not count.
+
+**How the move is done:** one change to the CDK code adds the load balancer next to API Gateway, our address is pointed at it, and API Gateway is removed once all is well. The server code and the app do not change.
 
 **Keeping the cost down with Fargate:**
 - One small task to start, more only when the numbers say so.
@@ -50,7 +75,7 @@
 - Cognito is free up to 10,000 active people a month, and SNS up to one million notifications a month (AWS pricing pages, checked 2026-11-12).
 
 ## Cons and risks (what it costs)
-- **A monthly bill even with few users:** the database, the load balancer and the Fargate task run day and night.
+- **A monthly bill even with few users:** the database and the Fargate task (with its public address) run day and night.
 - **More parts to set up and look after** than one Supabase project: this is our DevOps work now.
 - **Development is no longer all on this computer.** The database still runs here (Postgres in Docker), but Cognito has no official local copy, so development signs in against a Cognito pool in the **development AWS account**, with practice accounts and fake data only.
 - **Work already done is redone:** the sign-in code (`src/lib/auth`), the Supabase sign-in hook and the seed move to Cognito and RDS.

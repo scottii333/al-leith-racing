@@ -34,7 +34,7 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 **What changes for daily work:**
 
 - Signing in during development now **needs the internet**, because Cognito lives in the development AWS account. The Supabase copy worked offline.
-- The full AWS setup (load balancer, Fargate server, Aurora Serverless v2 database) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
+- The full AWS setup (API Gateway front door, Fargate server, Aurora Serverless v2 database) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
 
 ## Keeping development almost free
 
@@ -45,9 +45,9 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 | Development, daily work | Under 1 a month |
 | Development, full setup switched on for a test | About 0.09 an hour, about 7.43 for 10 test days of 8 hours in a month |
 | Development, full setup left on all month by mistake | About 16 a month if the database pauses when idle, about 68 if it never pauses |
-| Production, lean setup (recommended) | About 42 a month |
+| Production, lean setup (chosen 2026-12-08, [0035](./decisions/0035-aws-only.md)) | About 42 a month |
 | Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month |
-| Production, with a load balancer | About 70 a month |
+| Production, with a load balancer (later, only if traffic needs it) | About 70 a month |
 
 - **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.
 - **The full AWS setup costs money every hour it is on**, mostly the server, the database and the public internet address. It is switched off after each test.
