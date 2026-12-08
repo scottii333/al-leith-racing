@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { AuthModule } from './auth/auth.module.js';
+import { RateLimitModule } from './common/rate-limit.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
@@ -25,6 +26,7 @@ import { WinsModule } from './wins/wins.module.js';
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
     DatabaseModule,
     AuthenticationModule.forRoot({}),
+    RateLimitModule,
     AuthorizationModule.forRoot(),
     AuthModule,
     HealthModule,

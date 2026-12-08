@@ -9,6 +9,8 @@ import {
   type UnregisterDevice,
 } from './devices.schemas.js';
 import { DevicesService } from './devices.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 // Visitors register their phone too (new wins only), so sign-in is optional here; a wrong pass is still refused.
 @Controller('devices')
@@ -17,6 +19,7 @@ import { DevicesService } from './devices.service.js';
 export class DevicesController {
   constructor(private readonly devices: DevicesService) {}
 
+  @Throttle(POSTING_LIMIT)
   @Post()
   @HttpCode(204)
   register(
@@ -27,6 +30,7 @@ export class DevicesController {
   }
 
   // Called when push messages are turned off, and before signing out so the phone stops getting members' news.
+  @Throttle(POSTING_LIMIT)
   @Post('unregister')
   @HttpCode(204)
   unregister(

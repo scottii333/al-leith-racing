@@ -16,6 +16,8 @@ import { AdminPolicy } from '../common/admin.policy.js';
 import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
 import { createCommentSchema, type CreateComment } from './updates.schemas.js';
 import { UpdateCommentsService } from './update-comments.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 const uuid = { schema: z.uuid() };
 
@@ -34,6 +36,7 @@ export class UpdateCommentsController {
     return this.comments.list(member, updateId, page);
   }
 
+  @Throttle(POSTING_LIMIT)
   @Post()
   create(
     @CurrentUser() member: Member,

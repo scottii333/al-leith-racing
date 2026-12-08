@@ -67,12 +67,13 @@ flowchart TD
 |---|---|---|
 | `src/main.ts` | Starts the server: JSON logs with passwords masked, clean shutdown. | Built |
 | `src/app.module.ts` | Joins the feature folders together. | Built |
+| `src/app.setup.ts` | Security headers, CORS and the address list (`/docs`, not in production); used by the server and the tests alike. | Built |
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
 | `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
-| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`). | Built |
+| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
@@ -140,7 +141,7 @@ The admin never changes their own account or another admin's, so nobody can lock
 
 Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
 
-Planned: inviting a member (with Cognito), posting an update and profile photos (with S3), editing a win, push and live notifications, and the API description page (OpenAPI).
+Planned: inviting a member (with Cognito), posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
 
 ## Settings
 
@@ -151,3 +152,4 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 | `NODE_ENV` | `development`, `test` or `production` |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password |
+| `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |

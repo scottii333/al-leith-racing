@@ -21,6 +21,8 @@ import {
   type ListRaceEntries,
 } from './race-entries.schemas.js';
 import { RaceEntriesService } from './race-entries.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 @Controller('race-entries')
 export class RaceEntriesController {
@@ -36,6 +38,7 @@ export class RaceEntriesController {
     return this.entries.listUpcoming(member, query);
   }
 
+  @Throttle(POSTING_LIMIT)
   @Post()
   @Can(RaceEntryPolicy, 'create')
   create(

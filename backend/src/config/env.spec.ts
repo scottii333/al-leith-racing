@@ -9,6 +9,7 @@ describe('envSchema', () => {
       NODE_ENV: 'development',
       PORT: 4000,
       DATABASE_URL: url,
+      CORS_ORIGINS: [],
     });
   });
 
@@ -31,6 +32,21 @@ describe('envSchema', () => {
   it('refuses a port outside the valid range', () => {
     expect(
       envSchema.safeParse({ DATABASE_URL: url, PORT: '70000' }).success,
+    ).toBe(false);
+  });
+
+  it('reads the allowed websites as a list, https only', () => {
+    const env = envSchema.parse({
+      DATABASE_URL: url,
+      CORS_ORIGINS: 'https://alleithracing.com, https://www.alleithracing.com',
+    });
+    expect(env.CORS_ORIGINS).toEqual([
+      'https://alleithracing.com',
+      'https://www.alleithracing.com',
+    ]);
+    expect(
+      envSchema.safeParse({ DATABASE_URL: url, CORS_ORIGINS: 'http://a.com' })
+        .success,
     ).toBe(false);
   });
 });

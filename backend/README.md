@@ -13,7 +13,7 @@ Needs Node.js 26 and Docker Desktop.
 3. `npm run db:up`: starts PostgreSQL 18 in Docker, with fake data only.
 4. `npm run db:migrate` (once, and after each pull that adds a file in `drizzle/`): builds the tables.
 5. `npm run start:dev`: starts the server and restarts it on every save.
-6. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database).
+6. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database). Every address, with what it accepts, is listed at http://localhost:3000/docs (never shown in production).
 
 `npm run db:down` stops the database; its data stays for next time.
 

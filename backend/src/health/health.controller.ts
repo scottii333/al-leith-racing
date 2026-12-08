@@ -1,10 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
+import { SkipThrottle } from '@nestjs/throttler';
 import { DatabaseHealthIndicator } from './database.health.js';
 
-// AWS asks these two addresses whether to keep the server and whether to send it requests.
-// They are open without sign-in and say only up or down.
+// AWS asks these two addresses every few seconds whether to keep the server and send it requests.
+// They are open without sign-in, never rate limited, and say only up or down.
+@SkipThrottle()
 @Controller()
 @Public()
 export class HealthController {
