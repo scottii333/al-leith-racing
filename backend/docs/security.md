@@ -49,7 +49,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Removing an account takes effect on the next request and forgets its phones | `src/profiles/profiles.repository.ts`, `src/auth/` |
 | The team list shows team facts only, never emails or who has an account | `src/trainers/`, `test/trainers.e2e-spec.ts` |
 | Only the system admin adds or removes wins and race days, or brings back a hidden item | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |
-| A member's phone can only be forgotten by that member, and a visitor cannot unlink it, so a leaked push code cannot silence someone's messages | `src/devices/`, `test/devices.e2e-spec.ts` |
+| A member's phone can only be forgotten by that member, and a visitor cannot unlink it. Whoever signs in on the phone takes it over, because the phone itself says who is signed in | `src/devices/`, `test/devices.e2e-spec.ts` |
 | Notifications are written in the same step as the like, comment, win or race day, and never to the person who acted | `src/notifications/`, `test/notifications.e2e-spec.ts` |
 | The admin record (`audit_log`) refuses every change, delete or emptying; only a new, reviewed migration could lift that | `drizzle/20261208082957_audit_log_append_only/` |
 | Rate limits, security headers, CORS and the address list, tested on the real setup | `src/app.setup.ts`, `src/common/rate-limit.ts`, `test/protection.e2e-spec.ts` |

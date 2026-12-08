@@ -149,7 +149,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 
 | Setting | What it is |
 |---|---|
-| `NODE_ENV` | `development`, `test` or `production` |
+| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password |
 | `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |

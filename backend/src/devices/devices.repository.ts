@@ -29,7 +29,7 @@ export class DevicesRepository {
       });
   }
 
-  // Only the member it belongs to may forget a member's phone, so a leaked push code cannot silence it.
+  // A visitor or another member cannot forget a member's phone; whoever signs in on the phone takes it over at sign-in.
   async unregister(profileId: string | null, pushToken: string): Promise<void> {
     const owner =
       profileId === null
