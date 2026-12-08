@@ -1,12 +1,29 @@
 {
   "extraKnownMarketplaces": {
     "supabase-agent-skills": {
-      "source": { "source": "github", "repo": "supabase/agent-skills" }
+      "source": {
+        "source": "github",
+        "repo": "supabase/agent-skills"
+      }
+    },
+    "nestjs": {
+      "source": {
+        "source": "github",
+        "repo": "nestjs/agent-skills"
+      }
+    },
+    "android-skills": {
+      "source": {
+        "source": "github",
+        "repo": "android/skills"
+      }
     }
   },
   "enabledPlugins": {
     "expo@claude-plugins-official": true,
     "supabase@supabase-agent-skills": true,
-    "postgres-best-practices@supabase-agent-skills": true
+    "postgres-best-practices@supabase-agent-skills": true,
+    "nestjs@nestjs": true,
+    "android-skills@android-skills": true
   }
 }

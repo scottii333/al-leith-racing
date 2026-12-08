@@ -12,6 +12,8 @@
 | Supabase skills (official): `supabase`, `postgres-best-practices` | Correct use of the database, sign-in, RLS, storage, realtime; schema and query performance | `.claude/settings.json` |
 | Supabase docs MCP (comes with the skills) | Searches Supabase's docs. Set to `features=docs`: **no access to any database** | Comes with the plugin |
 | Maestro MCP (official) | Lets the assistant tap through the app in the simulator while writing screen tests | `.mcp.json` |
+| NestJS skills (official, added 2026-12-08) | Six skills from the NestJS team: starting a project, features, sign-in and permissions, databases (Drizzle), tests, production setup | `.claude/settings.json` |
+| Android skills (official, Google, added 2026-12-08) | Google's Android skills. The ones we use: `play-policy-insights` (checks the app against Google Play policies and the Data safety form before a release) and the Android permission and intent security checks. The others are for apps written in Kotlin, not ours | `.claude/settings.json` |
 
 ## Pros
 - The assistant follows each maker's current rules instead of old memory, so fewer mistakes.
@@ -28,5 +30,12 @@
 - **Community NestJS, Maestro or Supabase skills:** not official, quality and upkeep unknown, and official ones exist for Maestro and Supabase.
 - **Next.js and Lighthouse skills:** the website is reference-only for now.
 
+## Update 2026-12-08: NestJS, Google and Apple
+- **NestJS** now publishes official skills ([nestjs/agent-skills](https://github.com/nestjs/agent-skills), MIT), so they are added for `backend/`.
+- **Google** publishes official Android skills ([android/skills](https://github.com/android/skills), Apache-2.0). `play-policy-insights` checks our Android build against Play policies before a release. Its scripts only read the app's manifest and the public Play Store page.
+- **Apple** has no official skill that checks an app against the App Store Review Guidelines. The skills that come with Xcode 27 are for apps written in Swift and SwiftUI, not for our Expo app, so they are not added. The official App Store Review Guidelines stay in the release checklist ([standards.md](../standards.md), [releasing.md](../releasing.md)).
+- **Community store-review skills** (unofficial copies of the Apple or Google rules) are turned down for the same reason as before: unknown quality and upkeep, and they can fall behind the real rules.
+- No tool can promise that a store approves an app. The official rules, the release checklist and these checks lower the risk.
+
 ## Reconsider when
-`backend/` is created (look again for an official NestJS skill), the website becomes active again, or the app ships to a store.
+Apple publishes an official review or React Native skill, the website becomes active again, or the app ships to a store.
