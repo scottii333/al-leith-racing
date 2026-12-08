@@ -50,4 +50,8 @@ export class UpdateCommentsService {
     if (!(await this.comments.hide(member, id)))
       throw new NotFoundException('Comment not found');
   }
+  async restore(member: Member, updateId: string, id: string) {
+    if (!(await this.comments.restore(member, updateId, id)))
+      throw new NotFoundException('Hidden comment not found');
+  }
 }

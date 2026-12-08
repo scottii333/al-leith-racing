@@ -6,6 +6,7 @@ import {
   desc,
   eq,
   inArray,
+  isNotNull,
   isNull,
   lt,
   sql,
@@ -112,6 +113,25 @@ export class UpdatesRepository {
       await recordAudit(tx, {
         actorId: member.id,
         action: 'hide',
+        targetTable: 'updates',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+
+  // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
+  restore(member: Member, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(updates)
+        .set({ deletedAt: null })
+        .where(and(eq(updates.id, id), isNotNull(updates.deletedAt)))
+        .returning({ id: updates.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'restore',
         targetTable: 'updates',
         targetId: id,
       });

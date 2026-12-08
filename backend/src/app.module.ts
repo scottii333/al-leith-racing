@@ -6,7 +6,10 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AuditModule } from './audit/audit.module.js';
 import { DevicesModule } from './devices/devices.module.js';
+import { ProfilesModule } from './profiles/profiles.module.js';
+import { TrainersModule } from './trainers/trainers.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HorsesModule } from './horses/horses.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -32,6 +35,9 @@ import { WinsModule } from './wins/wins.module.js';
     RaceDaysModule,
     NotificationsModule,
     DevicesModule,
+    TrainersModule,
+    ProfilesModule,
+    AuditModule,
   ],
   // Every @Body, @Query and @Param schema is checked here, in the app and in the tests alike.
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],

@@ -35,6 +35,10 @@ export class WinsService {
     if (!(await this.wins.hide(member, id)))
       throw new NotFoundException('Win not found');
   }
+  async restore(member: Member, id: string) {
+    if (!(await this.wins.restore(member, id)))
+      throw new NotFoundException('Hidden win not found');
+  }
 
   // One query for every win's trainers, never one per win.
   private async withTrainers(rows: WinRow[]) {

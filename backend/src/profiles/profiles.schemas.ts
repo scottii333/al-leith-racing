@@ -1,0 +1,33 @@
+import { z } from 'zod';
+
+// The same rule as the app (mobile/src/features/admin/member-input.ts): letters in any alphabet, no initials.
+const NAME_WORD = /^[\p{L}][\p{L}\p{M}'’-]*$/u;
+const ONE_LETTER = /^\p{L}\p{M}*$/u;
+
+export const fullNameSchema = z
+  .string()
+  .transform((name) => name.trim().replace(/\s+/g, ' '))
+  .pipe(
+    z
+      .string()
+      .min(1)
+      .max(80)
+      .refine(
+        (name) => name.split(' ').every((word) => NAME_WORD.test(word)),
+        'Use letters only',
+      )
+      .refine(
+        (name) => !name.split(' ').some((word) => ONE_LETTER.test(word)),
+        'Write full names, never initials',
+      ),
+  );
+
+export const renameSchema = z.object({ fullName: fullNameSchema });
+export type Rename = z.infer<typeof renameSchema>;
+
+// A new system admin is made by Al Leith Racing, never in the app; a trainer account needs its trainer (R2).
+export const changeRoleSchema = z.discriminatedUnion('role', [
+  z.object({ role: z.literal('owner') }),
+  z.object({ role: z.literal('trainer'), trainerId: z.uuid() }),
+]);
+export type ChangeRole = z.infer<typeof changeRoleSchema>;

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
@@ -76,6 +76,31 @@ export class UpdateCommentsRepository {
       await recordAudit(tx, {
         actorId: member.id,
         action: 'hide',
+        targetTable: 'update_comments',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+
+  // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
+  restore(member: Member, updateId: string, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(updateComments)
+        .set({ deletedAt: null })
+        .where(
+          and(
+            eq(updateComments.id, id),
+            eq(updateComments.updateId, updateId),
+            isNotNull(updateComments.deletedAt),
+          ),
+        )
+        .returning({ id: updateComments.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'restore',
         targetTable: 'update_comments',
         targetId: id,
       });

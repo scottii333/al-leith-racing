@@ -41,6 +41,10 @@ export class UpdatesService {
     if (!(await this.updates.hide(member, id)))
       throw new NotFoundException('Update not found');
   }
+  async restore(member: Member, id: string) {
+    if (!(await this.updates.restore(member, id)))
+      throw new NotFoundException('Hidden update not found');
+  }
 
   async like(member: Member, id: string) {
     await this.findVisible(member, id);

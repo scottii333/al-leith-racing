@@ -12,6 +12,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
+import { AdminPolicy } from '../common/admin.policy.js';
 import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
 import { createCommentSchema, type CreateComment } from './updates.schemas.js';
 import { UpdateCommentsService } from './update-comments.service.js';
@@ -50,5 +51,17 @@ export class UpdateCommentsController {
     @Param('id', uuid) id: string,
   ) {
     return this.comments.remove(member, updateId, id);
+  }
+
+  // Only the system admin brings back a hidden item, and it goes in the admin record.
+  @Post(':id/restore')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  restore(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.comments.restore(member, updateId, id);
   }
 }

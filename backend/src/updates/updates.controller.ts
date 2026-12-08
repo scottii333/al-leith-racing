@@ -12,6 +12,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
+import { AdminPolicy } from '../common/admin.policy.js';
 import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
 import { UpdatesService } from './updates.service.js';
 
@@ -41,6 +42,14 @@ export class UpdatesController {
   @HttpCode(204)
   remove(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
     return this.updates.remove(member, id);
+  }
+
+  // Only the system admin brings back a hidden item, and it goes in the admin record.
+  @Post(':id/restore')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  restore(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
+    return this.updates.restore(member, id);
   }
 
   @Put(':id/like')

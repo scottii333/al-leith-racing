@@ -4,7 +4,16 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+} from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
 import { readDateCursor } from '../common/date-cursor.js';
@@ -139,6 +148,25 @@ export class WinsRepository {
       await recordAudit(tx, {
         actorId: member.id,
         action: 'hide',
+        targetTable: 'wins',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+
+  // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
+  restore(member: Member, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(wins)
+        .set({ deletedAt: null })
+        .where(and(eq(wins.id, id), isNotNull(wins.deletedAt)))
+        .returning({ id: wins.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'restore',
         targetTable: 'wins',
         targetId: id,
       });

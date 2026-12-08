@@ -57,4 +57,8 @@ export class RaceEntriesService {
     if (!(await this.entries.hide(member, id)))
       throw new NotFoundException('Race not found');
   }
+  async restore(member: Member, id: string) {
+    if (!(await this.entries.restore(member, id)))
+      throw new NotFoundException('Hidden race not found');
+  }
 }

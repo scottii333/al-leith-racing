@@ -57,4 +57,15 @@ export class WinsController {
   ) {
     return this.wins.remove(member, id);
   }
+
+  // Only the system admin brings back a hidden item, and it goes in the admin record.
+  @Post(':id/restore')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  restore(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.wins.restore(member, id);
+  }
 }
