@@ -19,6 +19,7 @@ export class DatabaseHealthIndicator {
       .attempt(async () => {
         await this.db.execute(sql`select 1`);
       })
+      .withFailureData({ message: 'unavailable' })
       .withTimeout('1s');
   }
 }

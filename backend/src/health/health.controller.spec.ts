@@ -45,8 +45,13 @@ describe('HealthController', () => {
       Promise.reject(new Error('connection refused')),
     );
 
-    await expect(controller.ready()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
+    const error = await controller.ready().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ServiceUnavailableException);
+    // The database's own error text (host, user name) never reaches the caller.
+    const body = JSON.stringify(
+      (error as ServiceUnavailableException).getResponse(),
     );
+    expect(body).toContain('unavailable');
+    expect(body).not.toContain('connection refused');
   });
 });
