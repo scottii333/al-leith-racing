@@ -1,0 +1,34 @@
+# Testing the API
+
+**In plain words:** we check the server in steps, like the app does. Fast checks run on every change; tests of the whole server against a real practice database run before every pull request, and again on GitHub. A change is not finished until its checks pass. The app's side is in [mobile testing](../../mobile/docs/testing.md).
+
+## The layers of checking
+
+| Layer | What it catches | Command | State |
+|---|---|---|---|
+| Types, code rules, format | Wrong types, risky code patterns, untidy files | `npm run check` (also runs the next row) | Built |
+| Unit tests (Vitest) | Wrong answers in one piece: settings, rules, who may do what | `npm test` | Built: 8 tests |
+| Whole-server tests | The real server, the real database, the real addresses | `npm run test:e2e` (needs `npm run db:up`) | Built: 2 tests |
+| Automatic check on GitHub | All of the above, plus the build, on every pull request and every push to `main`, with its own throwaway database | Runs by itself (`.github/workflows/backend-check.yml`) | Built |
+| Security review | Holes in sign-in, data and key changes | `/security-review` | Before merging those changes |
+
+## When each check runs
+
+1. **Every change:** `npm run check` passes. New or changed logic has its unit tests in the same change.
+2. **Before a pull request:** `npm run test:e2e` passes, and `npm run build` works.
+3. **Before merging:** the Backend check on GitHub is green. Sign-in, data and key changes also pass `/security-review`.
+
+## What every feature must test
+
+- **The happy path:** the right person gets the right answer.
+- **Someone else's item:** another person's id answers "not found" (OWASP API1, [security.md](./security.md)).
+- **The wrong role:** a member calling a trainer or admin action is refused.
+- **Bad input:** missing, too long, wrong type, and `null` are refused with a plain message.
+- **Duplicates:** a second like or a repeated entry answers "already exists" (409).
+- **Errors stay safe:** a failure never shows database or code details.
+
+## Where tests live
+
+- Unit tests sit beside the code they check: `src/health/health.controller.spec.ts` checks `health.controller.ts`. The database is replaced by a stand-in, so they run in under a second.
+- Whole-server tests live in `test/` and end in `.e2e-spec.ts`. They start the real server against the practice database in Docker, with fake data only.
+- Tests never use deployed data or deployed keys.

@@ -38,6 +38,9 @@ Needs Node.js 26 and Docker Desktop.
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
 | `drizzle/` | The database change files (created with the first table). |
 | `test/` | Tests of the whole server. |
+| `docs/` | How the server is built, its security and its tests, in plain words. |
 | `compose.yaml` | The practice database in Docker. |
+
+How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Testing: [docs/testing.md](./docs/testing.md).
 
 Rules for working here: [CLAUDE.md](./CLAUDE.md). NestJS notes: [AGENTS.md](./AGENTS.md). Why these tools: [decision 0049](../mobile/docs/decisions/0049-nestjs-api-setup.md).

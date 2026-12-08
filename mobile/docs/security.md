@@ -42,8 +42,8 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - Open outside links with `expo-web-browser`.
 - Treat anything inside a link that opens the app as untrusted input: check it, and never let it skip sign-in.
 
-### Our API (when it exists)
-- The standard for the API is the **OWASP API Security Top 10**.
+### Our API
+- The standard for the API is the **OWASP API Security Top 10**. Where we stand on each item: [backend security](../../backend/docs/security.md).
 - The API checks the sign-in pass on every request and decides, per person and per item, what is allowed. A missing or wrong pass is always refused.
 - Check every input with a schema, set limits on how often one person may call (rate limits), and send back safe errors without technical details.
 - Every secret (the database password, signing keys) lives only in AWS secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in an app. **No AWS access key ever ships in an app.**

@@ -7,7 +7,7 @@
 | Area | Standard, in plain words | How we use it | State |
 |---|---|---|---|
 | Phone app security | **OWASP MASVS 2.0** and the **OWASP Mobile Top 10**: A public checklist of what a secure mobile app must do | Standard level for everything, stricter level for sign-in and personal data. Not targeting protection against reverse engineering. See [security.md](./security.md). | Partly (no backend yet) |
-| Backend security | **OWASP ASVS** and **API Security Top 10**: The same idea for servers and APIs | Applies when the backend exists. See [security.md](./security.md). | Planned |
+| Backend security | **OWASP ASVS** and **API Security Top 10**: The same idea for servers and APIs | Level 2 for the API. Status per item in [backend security](../../backend/docs/security.md). | Partly (skeleton built, no sign-in or data yet) |
 | How we build safely | **NIST SSDF (SP 800-218)**: A government guide to safe software habits: review, test, check dependencies, no secrets | Checks on every change, dependency checks, no secrets in code. See [maintenance.md](./maintenance.md). | Partly |
 | Code we depend on | **Lockfile, `npm audit`, Dependabot** (common supply-chain practice): Know exactly which outside code we use and be told when it has a known problem | Locked versions, weekly update proposals, audit before release. See [maintenance.md](./maintenance.md). | Built |
 | Accessibility | **WCAG 2.2, level AA**: The international accessibility rulebook | Automatic colour-contrast tests, 44-point touch targets, labels, larger text. See [responsive.md](./responsive.md), [testing.md](./testing.md). | Partly |

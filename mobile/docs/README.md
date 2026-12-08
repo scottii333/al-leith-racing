@@ -6,7 +6,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 
 > **In plain words:** this folder explains the phone app so that anyone, including non-technical readers, can understand it. New to a word? See the [glossary](./glossary.md).
 >
-> **Where things stand (2026-11-05):** an early app with a Home screen and a Sign-in screen (look and feel only, no real sign-in yet). It works on small phones and tablets, in light and dark. The backend will run entirely on AWS ([decision 0035](./decisions/0035-aws-only.md)); until then, sign-in uses a Supabase practice copy on this computer.
+> **Where things stand (2026-12-08):** the app's screens, navigation, both languages and both themes are built, with real sign-in (and Face ID or fingerprint) on a practice copy on this computer. Our own API has its skeleton in `backend/` ([decision 0049](./decisions/0049-nestjs-api-setup.md)); its tables come next, then the move to AWS ([decision 0035](./decisions/0035-aws-only.md)). Status per part: [system-overview.md](./system-overview.md).
 
 ## Start here (rules and decisions)
 
@@ -28,6 +28,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [security.md](./security.md) | Before touching sign-in, data, keys or packages |
 | [testing.md](./testing.md) | Before calling anything done |
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
+| [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 
