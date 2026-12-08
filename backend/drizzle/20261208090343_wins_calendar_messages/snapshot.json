@@ -1,0 +1,2566 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "977dd3ed-7a75-4a3e-9370-f5ee261126b0",
+  "prevIds": [
+    "98e348ba-401f-4edc-96c4-5e2e0fc90a77"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_day_races"
+      ],
+      "writes": [
+        "s|tbl|public.race_day_races",
+        "n|tbl|public.race_day_races",
+        "e|tbl|public.race_day_races",
+        "n|rel|public.race_day_races",
+        "n|type|public.race_day_races",
+        "n|rel|public.race_day_races_pkey",
+        "n|rel|public.race_day_races_day_position_key",
+        "n|rel|public.race_day_races_day_number_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_days"
+      ],
+      "writes": [
+        "s|tbl|public.race_days",
+        "n|tbl|public.race_days",
+        "e|tbl|public.race_days",
+        "n|rel|public.race_days",
+        "n|type|public.race_days",
+        "n|rel|public.race_days_pkey",
+        "n|rel|public.race_days_date_venue_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "win_trainers"
+      ],
+      "writes": [
+        "s|tbl|public.win_trainers",
+        "n|tbl|public.win_trainers",
+        "e|tbl|public.win_trainers",
+        "n|rel|public.win_trainers",
+        "n|type|public.win_trainers",
+        "n|rel|public.win_trainers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "wins"
+      ],
+      "writes": [
+        "s|tbl|public.wins",
+        "n|tbl|public.wins",
+        "e|tbl|public.wins",
+        "n|rel|public.wins",
+        "n|type|public.wins",
+        "n|rel|public.wins_pkey",
+        "n|rel|public.wins_slug_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "devices"
+      ],
+      "writes": [
+        "s|tbl|public.devices",
+        "n|tbl|public.devices",
+        "e|tbl|public.devices",
+        "n|rel|public.devices",
+        "n|type|public.devices",
+        "n|rel|public.devices_pkey",
+        "n|rel|public.devices_push_token_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|tbl|public.notifications",
+        "n|tbl|public.notifications",
+        "e|tbl|public.notifications",
+        "n|rel|public.notifications",
+        "n|type|public.notifications",
+        "n|rel|public.notifications_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "win_trainers",
+        "win_trainers_trainer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.win_trainers_trainer_id_idx",
+        "n|idx|public.win_trainers_trainer_id_idx",
+        "e|idx|public.win_trainers_trainer_id_idx",
+        "n|rel|public.win_trainers_trainer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.win_trainers",
+        "n|sch|public",
+        "n|col|public.win_trainers.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wins",
+        "wins_horse_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.wins_horse_id_idx",
+        "n|idx|public.wins_horse_id_idx",
+        "e|idx|public.wins_horse_id_idx",
+        "n|rel|public.wins_horse_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wins",
+        "n|sch|public",
+        "n|col|public.wins.horse_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wins",
+        "wins_race_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.wins_race_date_idx",
+        "n|idx|public.wins_race_date_idx",
+        "e|idx|public.wins_race_date_idx",
+        "n|rel|public.wins_race_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wins",
+        "n|sch|public",
+        "n|col|public.wins.race_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "devices",
+        "devices_profile_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.devices_profile_id_idx",
+        "n|idx|public.devices_profile_id_idx",
+        "e|idx|public.devices_profile_id_idx",
+        "n|rel|public.devices_profile_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.devices.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_profile_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_profile_idx",
+        "n|idx|public.notifications_profile_idx",
+        "e|idx|public.notifications_profile_idx",
+        "n|rel|public.notifications_profile_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.profile_id",
+        "n|col|public.notifications.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_unread_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_unread_idx",
+        "n|idx|public.notifications_unread_idx",
+        "e|idx|public.notifications_unread_idx",
+        "n|rel|public.notifications_unread_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_actor_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_actor_id_idx",
+        "n|idx|public.notifications_actor_id_idx",
+        "e|idx|public.notifications_actor_id_idx",
+        "n|rel|public.notifications_actor_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.actor_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_update_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_update_id_idx",
+        "n|idx|public.notifications_update_id_idx",
+        "e|idx|public.notifications_update_id_idx",
+        "n|rel|public.notifications_update_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.update_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_horse_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_horse_id_idx",
+        "n|idx|public.notifications_horse_id_idx",
+        "e|idx|public.notifications_horse_id_idx",
+        "n|rel|public.notifications_horse_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.horse_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_win_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_win_id_idx",
+        "n|idx|public.notifications_win_id_idx",
+        "e|idx|public.notifications_win_id_idx",
+        "n|rel|public.notifications_win_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.win_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "notifications",
+        "notifications_race_day_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.notifications_race_day_id_idx",
+        "n|idx|public.notifications_race_day_id_idx",
+        "e|idx|public.notifications_race_day_id_idx",
+        "n|rel|public.notifications_race_day_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.race_day_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_day_races"
+      ],
+      "writes": [
+        "s|fk|public.race_day_races.race_day_races_race_day_id_race_days_id_fkey",
+        "n|fk|public.race_day_races.race_day_races_race_day_id_race_days_id_fkey",
+        "e|fk|public.race_day_races.race_day_races_race_day_id_race_days_id_fkey",
+        "n|con|public.race_day_races.race_day_races_race_day_id_race_days_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.race_day_races",
+        "n|sch|public",
+        "n|tbl|public.race_days",
+        "n|sch|public",
+        "n|col|public.race_day_races.race_day_id",
+        "n|col|public.race_days.id",
+        "e|uniqueness|public.race_days.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "win_trainers"
+      ],
+      "writes": [
+        "s|fk|public.win_trainers.win_trainers_win_id_wins_id_fkey",
+        "n|fk|public.win_trainers.win_trainers_win_id_wins_id_fkey",
+        "e|fk|public.win_trainers.win_trainers_win_id_wins_id_fkey",
+        "n|con|public.win_trainers.win_trainers_win_id_wins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.win_trainers",
+        "n|sch|public",
+        "n|tbl|public.wins",
+        "n|sch|public",
+        "n|col|public.win_trainers.win_id",
+        "n|col|public.wins.id",
+        "e|uniqueness|public.wins.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "win_trainers"
+      ],
+      "writes": [
+        "s|fk|public.win_trainers.win_trainers_trainer_id_trainers_id_fkey",
+        "n|fk|public.win_trainers.win_trainers_trainer_id_trainers_id_fkey",
+        "e|fk|public.win_trainers.win_trainers_trainer_id_trainers_id_fkey",
+        "n|con|public.win_trainers.win_trainers_trainer_id_trainers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.win_trainers",
+        "n|sch|public",
+        "n|tbl|public.trainers",
+        "n|sch|public",
+        "n|col|public.win_trainers.trainer_id",
+        "n|col|public.trainers.id",
+        "e|uniqueness|public.trainers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wins"
+      ],
+      "writes": [
+        "s|fk|public.wins.wins_horse_id_horses_id_fkey",
+        "n|fk|public.wins.wins_horse_id_horses_id_fkey",
+        "e|fk|public.wins.wins_horse_id_horses_id_fkey",
+        "n|con|public.wins.wins_horse_id_horses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wins",
+        "n|sch|public",
+        "n|tbl|public.horses",
+        "n|sch|public",
+        "n|col|public.wins.horse_id",
+        "n|col|public.horses.id",
+        "e|uniqueness|public.horses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "devices"
+      ],
+      "writes": [
+        "s|fk|public.devices.devices_profile_id_profiles_id_fkey",
+        "n|fk|public.devices.devices_profile_id_profiles_id_fkey",
+        "e|fk|public.devices.devices_profile_id_profiles_id_fkey",
+        "n|con|public.devices.devices_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.devices.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_profile_id_profiles_id_fkey",
+        "n|fk|public.notifications.notifications_profile_id_profiles_id_fkey",
+        "e|fk|public.notifications.notifications_profile_id_profiles_id_fkey",
+        "n|con|public.notifications.notifications_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.notifications.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_actor_id_profiles_id_fkey",
+        "n|fk|public.notifications.notifications_actor_id_profiles_id_fkey",
+        "e|fk|public.notifications.notifications_actor_id_profiles_id_fkey",
+        "n|con|public.notifications.notifications_actor_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.notifications.actor_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_update_id_updates_id_fkey",
+        "n|fk|public.notifications.notifications_update_id_updates_id_fkey",
+        "e|fk|public.notifications.notifications_update_id_updates_id_fkey",
+        "n|con|public.notifications.notifications_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.notifications.update_id",
+        "n|col|public.updates.id",
+        "e|uniqueness|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_horse_id_horses_id_fkey",
+        "n|fk|public.notifications.notifications_horse_id_horses_id_fkey",
+        "e|fk|public.notifications.notifications_horse_id_horses_id_fkey",
+        "n|con|public.notifications.notifications_horse_id_horses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.horses",
+        "n|sch|public",
+        "n|col|public.notifications.horse_id",
+        "n|col|public.horses.id",
+        "e|uniqueness|public.horses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_win_id_wins_id_fkey",
+        "n|fk|public.notifications.notifications_win_id_wins_id_fkey",
+        "e|fk|public.notifications.notifications_win_id_wins_id_fkey",
+        "n|con|public.notifications.notifications_win_id_wins_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.wins",
+        "n|sch|public",
+        "n|col|public.notifications.win_id",
+        "n|col|public.wins.id",
+        "e|uniqueness|public.wins.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|public.notifications.notifications_race_day_id_race_days_id_fkey",
+        "n|fk|public.notifications.notifications_race_day_id_race_days_id_fkey",
+        "e|fk|public.notifications.notifications_race_day_id_race_days_id_fkey",
+        "n|con|public.notifications.notifications_race_day_id_race_days_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|tbl|public.race_days",
+        "n|sch|public",
+        "n|col|public.notifications.race_day_id",
+        "n|col|public.race_days.id",
+        "e|uniqueness|public.race_days.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "race_day_races",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "race_days",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "win_trainers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "wins",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "devices",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "notifications",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "breed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_class",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "band",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "min_age",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "and_up",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "northern_age",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "southern_age",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "metres",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "surface",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "prize_aed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "race_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "venue",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "win_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "trainer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "horse_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "race_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "country",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "grade",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "surface",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "winning_time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "race_name_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "race_name_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "racecourse_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "racecourse_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "category_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "category_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "distance_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "distance_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "jockey_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "jockey_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "report_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "report_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "photo_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "photo_alt_en",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "photo_alt_ar",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "profile_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "platform",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "push_token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "sns_endpoint",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'en'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "last_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "profile_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "update_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "horse_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "win_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "race_day_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "win_trainers_trainer_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "trainer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_horse_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "horse_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_race_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "race_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_profile_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "profile_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_profile_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "profile_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_unread_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "profile_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"read_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_actor_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "actor_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_update_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "update_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_horse_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "horse_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_win_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "win_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_race_day_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "race_day_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_race_day_id_race_days_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "race_day_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "race_days",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "win_trainers_win_id_wins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "win_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "wins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "win_trainers_trainer_id_trainers_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "trainer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "trainers",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_horse_id_horses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "horse_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "horses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_profile_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "profile_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_profile_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "profile_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_actor_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_update_id_updates_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "update_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "updates",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_horse_id_horses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "horse_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "horses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_win_id_wins_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "win_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "wins",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_race_day_id_race_days_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "race_day_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "race_days",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "win_trainers",
+        "name": "win_trainers_pkey",
+        "columns": [
+          "win_id",
+          "trainer_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "race_days_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_day_position_key",
+        "nameExplicit": true,
+        "columns": [
+          "race_day_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_day_number_key",
+        "nameExplicit": true,
+        "columns": [
+          "race_day_id",
+          "number"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "race_days_date_venue_key",
+        "nameExplicit": true,
+        "columns": [
+          "race_date",
+          "venue"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_slug_key",
+        "nameExplicit": false,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_push_token_key",
+        "nameExplicit": false,
+        "columns": [
+          "push_token"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_position_positive",
+        "value": "\"position\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_number_positive",
+        "value": "\"number\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_name_length",
+        "value": "char_length(\"name\") between 1 and 120",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_breed",
+        "value": "\"breed\" in ('thoroughbred', 'arabian')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_class",
+        "value": "\"race_class\" in ('G1', 'G2', 'G3', 'listed', 'maiden', 'conditions', 'handicap')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_band",
+        "value": "\"band\" ~ '^[0-9]{1,3}-[0-9]{1,3}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_ages",
+        "value": "(\"min_age\" is not null and \"and_up\" is not null and \"northern_age\" is null and \"southern_age\" is null)\n        or (\"min_age\" is null and \"and_up\" is null and \"northern_age\" is not null and \"southern_age\" is not null)\n        or (\"min_age\" is null and \"and_up\" is null and \"northern_age\" is null and \"southern_age\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_metres",
+        "value": "\"metres\" between 800 and 7200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_surface",
+        "value": "\"surface\" in ('turf', 'dirt')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_day_races",
+        "name": "race_day_races_prize",
+        "value": "\"prize_aed\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "race_days",
+        "name": "race_days_venue",
+        "value": "\"venue\" in ('meydan', 'jebelali', 'abudhabi', 'alain', 'sharjah')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_slug_format",
+        "value": "\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_country",
+        "value": "\"country\" in ('uae', 'uk', 'france', 'morocco')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_grade",
+        "value": "\"grade\" in ('G1', 'G2', 'G3')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_surface",
+        "value": "\"surface\" in ('turf', 'dirt', 'all_weather')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_winning_time",
+        "value": "\"winning_time\" ~ '^([0-9]:)?[0-5]?[0-9]\\.[0-9]{1,2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_words_length",
+        "value": "char_length(\"race_name_en\") between 1 and 120 and char_length(\"race_name_ar\") between 1 and 120\n        and char_length(\"racecourse_en\") between 1 and 80 and char_length(\"racecourse_ar\") between 1 and 80\n        and char_length(\"category_en\") between 1 and 80 and char_length(\"category_ar\") between 1 and 80\n        and char_length(\"report_en\") between 1 and 2000 and char_length(\"report_ar\") between 1 and 2000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_distance_both_languages",
+        "value": "(\"distance_en\" is null) = (\"distance_ar\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_jockey_both_languages",
+        "value": "(\"jockey_en\" is null) = (\"jockey_ar\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wins",
+        "name": "wins_photo_alt_both_languages",
+        "value": "(\"photo_alt_en\" is null) = (\"photo_alt_ar\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_platform",
+        "value": "\"platform\" in ('ios', 'android')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_push_token_length",
+        "value": "char_length(\"push_token\") between 1 and 4096",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "devices",
+        "name": "devices_language",
+        "value": "\"language\" in ('en', 'ar')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_kind_target",
+        "value": "case \"kind\"\n        when 'newPost' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\") = 0\n        when 'postLiked' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\") = 0\n        when 'newComment' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\") = 0\n        when 'horseAdded' then \"horse_id\" is not null and num_nonnulls(\"update_id\", \"win_id\", \"race_day_id\") = 0\n        when 'newWin' then \"win_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"race_day_id\") = 0\n        when 'raceDay' then \"race_day_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\") = 0\n        else false end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "notifications",
+        "name": "notifications_not_own_action",
+        "value": "\"actor_id\" is distinct from \"profile_id\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

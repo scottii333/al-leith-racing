@@ -3,9 +3,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import {
   auditLog,
+  devices,
   horses,
   horseTrainers,
+  notifications,
   profiles,
+  raceDayRaces,
+  raceDays,
   raceEntries,
   trainers,
   updateComments,
@@ -13,6 +17,7 @@ import {
   updates,
   updateVideos,
   updateViews,
+  wins,
 } from '../src/database/schema/index.js';
 
 // Checks that the database itself refuses bad data, even if a bug gets past our API.
@@ -305,5 +310,158 @@ describe('Database rules (e2e)', () => {
     expect(
       await refusal(() => client.query('truncate audit_log cascade')),
     ).toBe(REFUSED);
+  });
+
+  it('keeps every word of a win in English and Arabic, and its facts in racing format (R15, R16)', async () => {
+    const win = {
+      slug: 'test-win',
+      horseId: s.horse.id,
+      raceDate: '2026-11-20',
+      country: 'uae',
+      raceNameEn: 'Test Stakes',
+      raceNameAr: 'سباق تجريبي',
+      racecourseEn: 'Meydan',
+      racecourseAr: 'ميدان',
+      categoryEn: 'Maiden race',
+      categoryAr: 'سباق مبتدئين',
+      reportEn: 'Won over 1,200m.',
+      reportAr: 'فاز على مسافة 1200 متر.',
+    };
+    const add = (change: Partial<typeof wins.$inferInsert>) =>
+      db.insert(wins).values({
+        ...win,
+        slug: `test-win-${Math.random().toString(36).slice(2, 8)}`,
+        ...change,
+      });
+    expect(
+      await refusal(() => add({ winningTime: '1:26.2', grade: 'G1' })),
+    ).toBeUndefined();
+    expect(await refusal(() => add({ winningTime: '55.08' }))).toBeUndefined();
+    expect(await refusal(() => add({ winningTime: '1:72.00' }))).toBe(CHECK);
+    expect(await refusal(() => add({ grade: 'G4' }))).toBe(CHECK);
+    expect(await refusal(() => add({ reportAr: '' }))).toBe(CHECK);
+    expect(await refusal(() => add({ jockeyEn: 'Test Jockey' }))).toBe(CHECK);
+  });
+
+  it('keeps one meeting per racecourse a day, with each race once on its card', async () => {
+    const [day] = await db
+      .insert(raceDays)
+      .values({ raceDate: '2026-12-04', venue: 'meydan' })
+      .returning();
+    expect(
+      await refusal(() =>
+        db.insert(raceDays).values({ raceDate: '2026-12-04', venue: 'meydan' }),
+      ),
+    ).toBe(UNIQUE);
+    const race = {
+      raceDayId: day!.id,
+      breed: 'thoroughbred',
+      metres: 1200,
+      surface: 'dirt',
+    };
+    expect(
+      await refusal(() =>
+        db.insert(raceDayRaces).values({
+          ...race,
+          position: 1,
+          number: 2,
+          northernAge: 2,
+          southernAge: 3,
+        }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db.insert(raceDayRaces).values({ ...race, position: 1 }),
+      ),
+    ).toBe(UNIQUE);
+    expect(
+      await refusal(() =>
+        db.insert(raceDayRaces).values({
+          ...race,
+          position: 2,
+          minAge: 3,
+          andUp: true,
+          northernAge: 2,
+        }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(raceDayRaces).values({ ...race, position: 3, band: 'high' }),
+      ),
+    ).toBe(CHECK);
+  });
+
+  it('points each notification at exactly its subject, never about your own action (R10)', async () => {
+    const note = { profileId: s.owner.id, actorId: s.trainerAccount.id };
+    expect(
+      await refusal(() =>
+        db
+          .insert(notifications)
+          .values({ ...note, kind: 'newPost', updateId: s.update.id }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({ ...note, kind: 'newPost' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({
+          ...note,
+          kind: 'horseAdded',
+          horseId: s.horse.id,
+          updateId: s.update.id,
+        }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db
+          .insert(notifications)
+          .values({ ...note, kind: 'unknown', updateId: s.update.id }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({
+          profileId: s.owner.id,
+          actorId: s.owner.id,
+          kind: 'postLiked',
+          updateId: s.update.id,
+        }),
+      ),
+    ).toBe(CHECK);
+  });
+
+  it('registers each phone once, on a known platform', async () => {
+    expect(
+      await refusal(() =>
+        db.insert(devices).values({ platform: 'ios', pushToken: 'test-token' }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db
+          .insert(devices)
+          .values({ platform: 'android', pushToken: 'test-token' }),
+      ),
+    ).toBe(UNIQUE);
+    expect(
+      await refusal(() =>
+        db
+          .insert(devices)
+          .values({ platform: 'windows', pushToken: 'other-token' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db
+          .insert(devices)
+          .values({ platform: 'ios', pushToken: 'third', language: 'fr' }),
+      ),
+    ).toBe(CHECK);
   });
 });

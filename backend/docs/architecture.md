@@ -53,9 +53,9 @@ flowchart TD
 | File | Tables | State |
 |---|---|---|
 | `people.ts` | `trainers`, `profiles` | Built |
-| `stable.ts` | `horses`, `horse_trainers`, `race_entries`; later `wins`, `win_trainers`, `race_days`, `race_day_races` | Members' part built |
+| `stable.ts` | `horses`, `horse_trainers`, `race_entries`, `wins`, `win_trainers`, `race_days`, `race_day_races` | Built |
 | `updates.ts` | `updates`, `update_videos`, `update_likes`, `update_comments`, `update_views` | Built |
-| `messages.ts` | `audit_log`; later `notifications`, `devices` | `audit_log` built |
+| `messages.ts` | `audit_log`, `notifications`, `devices` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |
 
@@ -68,7 +68,7 @@ flowchart TD
 | `src/main.ts` | Starts the server: JSON logs with passwords masked, clean shutdown. | Built |
 | `src/app.module.ts` | Joins the feature folders together. | Built |
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
-| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 11 tables |
+| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records. | Built |
@@ -76,7 +76,7 @@ flowchart TD
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
-| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 2 changes |
+| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature
