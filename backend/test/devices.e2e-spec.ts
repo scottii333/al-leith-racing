@@ -63,7 +63,31 @@ describe('Devices (e2e)', () => {
       .expect(400);
   });
 
-  it('forgets a phone when push messages are turned off', async () => {
+  it("never lets a visitor or another member unlink or silence a member's phone", async () => {
+    await request(server()).post('/devices').send(phone).expect(204);
+    await request(server())
+      .post('/devices/unregister')
+      .send({ pushToken: phone.pushToken })
+      .expect(204);
+    await request(server())
+      .post('/devices/unregister')
+      .set(as(s.token.one))
+      .send({ pushToken: phone.pushToken })
+      .expect(204);
+    expect(await row()).toMatchObject({ profileId: s.accounts.owner.id });
+  });
+
+  it('forgets a phone when its member turns push messages off or signs out', async () => {
+    await request(server())
+      .post('/devices/unregister')
+      .set(as(s.token.owner))
+      .send({ pushToken: phone.pushToken })
+      .expect(204);
+    expect(await row()).toBeUndefined();
+  });
+
+  it('forgets a visitor phone when push messages are turned off', async () => {
+    await request(server()).post('/devices').send(phone).expect(204);
     await request(server())
       .post('/devices/unregister')
       .send({ pushToken: phone.pushToken })

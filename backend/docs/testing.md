@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Types, code rules, format | Wrong types, risky code patterns, untidy files | `npm run check` (also runs the next row) | Built |
 | Unit tests (Vitest) | Wrong answers in one piece: settings, input checks, permission rules, paging, the date cursor, the UAE date | `npm test` | Built: 27 tests |
-| Whole-server tests | The real server and addresses on a real database: who sees what, who may change what, what is refused | `npm run test:e2e` (needs `npm run db:up`) | Built: 46 tests (sign-in, horses, race entries, updates, wins, race days, notifications, phones, health) |
+| Whole-server tests | The real server and addresses on a real database: who sees what, who may change what, what is refused | `npm run test:e2e` (needs `npm run db:up`) | Built: 48 tests (sign-in, horses, race entries, updates, wins, race days, notifications, phones, health) |
 | Database rules | The database itself refuses bad data, even if a bug gets past the server: limits, one like per person, a trainer's own horses only, the admin record locked | Part of `npm run test:e2e` (`test/database.e2e-spec.ts`) | Built: 14 tests |
 | Automatic check on GitHub | All of the above, plus the build, on every pull request and every push to `main`, with its own throwaway database | Runs by itself (`.github/workflows/backend-check.yml`) | Built |
 | Security review | Holes in sign-in, data and key changes | `/security-review` | Before merging those changes |

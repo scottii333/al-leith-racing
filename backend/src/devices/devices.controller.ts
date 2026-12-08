@@ -26,10 +26,13 @@ export class DevicesController {
     return this.devices.register(member, body);
   }
 
-  // Called when push messages are turned off on the phone.
+  // Called when push messages are turned off, and before signing out so the phone stops getting members' news.
   @Post('unregister')
   @HttpCode(204)
-  unregister(@Body({ schema: unregisterDeviceSchema }) body: UnregisterDevice) {
-    return this.devices.unregister(body.pushToken);
+  unregister(
+    @CurrentUser() member: Member | null,
+    @Body({ schema: unregisterDeviceSchema }) body: UnregisterDevice,
+  ) {
+    return this.devices.unregister(member, body.pushToken);
   }
 }

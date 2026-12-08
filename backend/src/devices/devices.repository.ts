@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { devices } from '../database/schema/index.js';
 import type { RegisterDevice } from './devices.schemas.js';
@@ -9,7 +9,7 @@ import type { RegisterDevice } from './devices.schemas.js';
 export class DevicesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // One row per phone: registering again updates who is signed in on it and its language.
+  // One row per phone: a member signing in takes it over; a visitor never unlinks a member's phone.
   async register(
     profileId: string | null,
     input: RegisterDevice,
@@ -25,10 +25,18 @@ export class DevicesRepository {
           language: input.language,
           lastSeenAt: sql`now()`,
         },
+        setWhere: profileId === null ? isNull(devices.profileId) : undefined,
       });
   }
 
-  async unregister(pushToken: string): Promise<void> {
-    await this.db.delete(devices).where(eq(devices.pushToken, pushToken));
+  // Only the member it belongs to may forget a member's phone, so a leaked push code cannot silence it.
+  async unregister(profileId: string | null, pushToken: string): Promise<void> {
+    const owner =
+      profileId === null
+        ? isNull(devices.profileId)
+        : or(isNull(devices.profileId), eq(devices.profileId, profileId));
+    await this.db
+      .delete(devices)
+      .where(and(eq(devices.pushToken, pushToken), owner));
   }
 }

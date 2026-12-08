@@ -12,7 +12,7 @@ export class DevicesService {
     return this.devices.register(member?.id ?? null, input);
   }
 
-  unregister(pushToken: string) {
-    return this.devices.unregister(pushToken);
+  unregister(member: Member | null, pushToken: string) {
+    return this.devices.unregister(member?.id ?? null, pushToken);
   }
 }

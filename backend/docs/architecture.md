@@ -122,8 +122,8 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins (publ
 | `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update or win drop out |
 | `GET /notifications/unread-count` | Every member, own only | The number for the badge |
 | `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
-| `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language; sending it again updates it |
-| `POST /devices/unregister` | Anyone with the phone's push code | Forgets the phone when push messages are turned off |
+| `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language. A member signing in on it takes it over; a visitor never unlinks a member's phone |
+| `POST /devices/unregister` | The member the phone belongs to; for a visitor's phone, anyone with its push code | Forgets the phone when push messages are turned off. The app calls it before signing out |
 
 Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
 

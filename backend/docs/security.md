@@ -46,6 +46,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Every address closed until sign-in is set up; permissions declared per address and tested | `src/auth/`, `src/*/*.policy.ts`, `test/auth.e2e-spec.ts` |
 | Removing a race, update, comment, win or race day hides or removes it and writes the admin record in the same step | `src/*/*.repository.ts`, `src/audit/` |
 | Only the system admin adds or removes wins and race days | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |
+| A member's phone can only be forgotten by that member, and a visitor cannot unlink it, so a leaked push code cannot silence someone's messages | `src/devices/`, `test/devices.e2e-spec.ts` |
 | Notifications are written in the same step as the like, comment, win or race day, and never to the person who acted | `src/notifications/`, `test/notifications.e2e-spec.ts` |
 | The admin record (`audit_log`) refuses every change, delete or emptying; only a new, reviewed migration could lift that | `drizzle/20261208082957_audit_log_append_only/` |
 | `.env` files never committed | `.gitignore` |
