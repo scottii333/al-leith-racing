@@ -1,8 +1,8 @@
 import { uaeToday } from '../common/uae-date.js';
+import { readDateCursor } from '../common/date-cursor.js';
 import {
   createRaceEntrySchema,
   listRaceEntriesSchema,
-  readCursor,
 } from './race-entries.schemas.js';
 
 const race = {
@@ -45,8 +45,8 @@ describe('listRaceEntriesSchema (R8)', () => {
     expect(
       listRaceEntriesSchema.safeParse({ after: 'not-a-cursor' }).success,
     ).toBe(false);
-    expect(readCursor(`2027-01-15_${id}`)).toEqual({
-      raceDate: '2027-01-15',
+    expect(readDateCursor(`2027-01-15_${id}`)).toEqual({
+      date: '2027-01-15',
       id,
     });
   });

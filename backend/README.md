@@ -2,7 +2,7 @@
 
 **In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
 
-**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the first addresses: horses, race entries and updates (likes, comments, "Seen by", removing). The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every address is closed until sign-in (Cognito) is set up with AWS, so the phone app keeps its sample data for now.
+**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the members' addresses: horses, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications and phones for push messages. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address is closed until sign-in (Cognito) is set up with AWS (reading wins is public), so the phone app keeps its sample data for now.
 
 ## Run it on this computer
 
@@ -38,7 +38,7 @@ Needs Node.js 26 and Docker Desktop.
 | `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema/`, one file per group: people, stable, updates, messages). |
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
 | `src/auth/` | Who is asking, and the stand-in that refuses every pass until Cognito. |
-| `src/horses/`, `src/race-entries/`, `src/updates/` | One folder per feature: address, rules, queries, input checks, permissions. |
+| `src/horses/`, `src/race-entries/`, `src/updates/`, `src/wins/`, `src/race-days/`, `src/notifications/`, `src/devices/` | One folder per feature: address, rules, queries, input checks, permissions. |
 | `src/audit/`, `src/common/` | The admin record, and small helpers two features share. |
 | `drizzle/` | The database change files, oldest first. Never edited after they have run. |
 | `test/` | Tests of the whole server. |

@@ -12,7 +12,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
-import { pageAfterIdSchema, type PageAfterId } from './updates.schemas.js';
+import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
 import { UpdatesService } from './updates.service.js';
 
 const updateId = { schema: z.uuid() };

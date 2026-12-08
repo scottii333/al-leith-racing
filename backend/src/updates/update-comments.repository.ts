@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
+import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { profiles, updateComments } from '../database/schema/index.js';
-import type { PageAfterId } from './updates.schemas.js';
+import type { PageAfterId } from '../common/paging.js';
 
 const commentColumns = {
   id: updateComments.id,
@@ -51,16 +52,16 @@ export class UpdateCommentsRepository {
     return row;
   }
 
-  async create(
-    updateId: string,
-    profileId: string,
-    body: string,
-  ): Promise<string> {
-    const [row] = await this.db
-      .insert(updateComments)
-      .values({ updateId, profileId, body })
-      .returning({ id: updateComments.id });
-    return row!.id;
+  // The comment and the trainer's notification are saved together (R10: never about your own action).
+  create(updateId: string, profileId: string, body: string): Promise<string> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(updateComments)
+        .values({ updateId, profileId, body })
+        .returning({ id: updateComments.id });
+      await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
+      return row!.id;
+    });
   }
 
   // Hidden, not deleted, and written in the admin record in the same step (decision 2).

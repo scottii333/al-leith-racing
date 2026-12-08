@@ -12,6 +12,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
+import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
@@ -24,7 +25,7 @@ import {
   updateVideos,
   updateViews,
 } from '../database/schema/index.js';
-import type { PageAfterId } from './updates.schemas.js';
+import type { PageAfterId } from '../common/paging.js';
 
 @Injectable()
 export class UpdatesRepository {
@@ -118,12 +119,17 @@ export class UpdatesRepository {
     });
   }
 
-  // R6: liking twice is the same as liking once, so a double tap never fails.
-  async like(updateId: string, profileId: string): Promise<void> {
-    await this.db
-      .insert(updateLikes)
-      .values({ updateId, profileId })
-      .onConflictDoNothing();
+  // R6: liking twice is the same as liking once, so a double tap never fails or notifies twice.
+  like(updateId: string, profileId: string): Promise<void> {
+    return this.db.transaction(async (tx) => {
+      const added = await tx
+        .insert(updateLikes)
+        .values({ updateId, profileId })
+        .onConflictDoNothing()
+        .returning({ updateId: updateLikes.updateId });
+      if (added.length > 0)
+        await notifyUpdateTrainer(tx, 'postLiked', updateId, profileId);
+    });
   }
 
   async unlike(updateId: string, profileId: string): Promise<void> {

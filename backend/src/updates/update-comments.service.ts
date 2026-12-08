@@ -4,7 +4,7 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdateCommentPolicy } from './updates.policy.js';
 import { UpdateCommentsRepository } from './update-comments.repository.js';
-import type { PageAfterId } from './updates.schemas.js';
+import type { PageAfterId } from '../common/paging.js';
 import { UpdatesService } from './updates.service.js';
 
 type CommentRow = NonNullable<

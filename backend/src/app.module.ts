@@ -6,10 +6,14 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { DevicesModule } from './devices/devices.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HorsesModule } from './horses/horses.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
+import { RaceDaysModule } from './race-days/race-days.module.js';
 import { RaceEntriesModule } from './race-entries/race-entries.module.js';
 import { UpdatesModule } from './updates/updates.module.js';
+import { WinsModule } from './wins/wins.module.js';
 
 // Sign-in must come before permissions: the permission check reads the member that sign-in found.
 // Together they close every address by default; health checks open themselves with @Public().
@@ -24,6 +28,10 @@ import { UpdatesModule } from './updates/updates.module.js';
     HorsesModule,
     RaceEntriesModule,
     UpdatesModule,
+    WinsModule,
+    RaceDaysModule,
+    NotificationsModule,
+    DevicesModule,
   ],
   // Every @Body, @Query and @Param schema is checked here, in the app and in the tests alike.
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],

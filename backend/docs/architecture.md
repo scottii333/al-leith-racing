@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows how a request travels through our server, which folder does which job, and the rule for adding a new feature. The whole system (app, website, AWS) is in [system-overview.md](../../mobile/docs/system-overview.md); this page is only the inside of the server.
 
-**State (2026-12-08):** settings, database link, health checks, the members' tables, and the first addresses: horses, race entries and updates (with likes, comments and "Seen by"). Every address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
+**State (2026-12-08):** settings, database link, health checks, the members' tables, and the members' addresses: horses, race entries, updates (with likes, comments and "Seen by"), wins, the race calendar, notifications and phones for push messages. Every members' address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
 
 ## The path of one request
 
@@ -72,10 +72,14 @@ flowchart TD
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records. | Built |
-| `src/common/` | Small helpers two or more features need, one job per file: paging, the UAE date. | Built |
+| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
+| `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
+| `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
+| `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, or the admin adds a win or race day | Built (push and live delivery planned) |
+| `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
@@ -83,13 +87,13 @@ flowchart TD
 
 1. Read the rule in [spec.md](../../mobile/docs/spec.md) and the table in [database.md](../../mobile/docs/database.md). If a rule is missing, ask the owner first.
 2. Add the tables to the right group file in `src/database/schema/`, run `npm run db:generate -- --name=<what changed>`, read the SQL file it writes, and run `npm run db:migrate`.
-3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only health checks are `@Public()`.
+3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only the health checks and public facts (reading wins) are `@Public()`.
 4. Write the tests in the same change ([testing.md](./testing.md)), including "someone else's row is not found".
 5. Check the [security list](./security.md) and update the docs the feature touches.
 
 ## The addresses
 
-All need a sign-in pass (`Authorization: Bearer ...`). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
+All need a sign-in pass (`Authorization: Bearer ...`), except reading wins (public facts, for the website and the app's public screens) and registering a phone (a visitor may get new-win messages, R10). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
 
 | Address | Who | What it does |
 |---|---|---|
@@ -108,8 +112,22 @@ All need a sign-in pass (`Authorization: Bearer ...`). Lists come in pages: `lim
 | `GET /updates/:id/comments` | Every member, own | Comments, oldest first |
 | `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
 | `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
+| `GET /wins` | Everyone, no sign-in | The wins, newest race first, in English and Arabic, with the horse and trainers |
+| `GET /wins/:slug` | Everyone, no sign-in | One win |
+| `POST /wins` | The system admin | Adds a win (R15, R16): every word in both languages, distance and time exactly as the race records give them, never in the future; tells every member (R10) |
+| `DELETE /wins/:id` | The system admin | Hides it and writes the admin record |
+| `GET /race-days` | Every member | The race calendar from today on, soonest first, each day with its races in order |
+| `POST /race-days` | The system admin | Adds a race day with its races; 409 if that racecourse already has a meeting that day; tells every member (R10) |
+| `DELETE /race-days/:id` | The system admin | Removes it and writes the admin record |
+| `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update or win drop out |
+| `GET /notifications/unread-count` | Every member, own only | The number for the badge |
+| `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
+| `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language; sending it again updates it |
+| `POST /devices/unregister` | Anyone with the phone's push code | Forgets the phone when push messages are turned off |
 
-Planned: posting an update (with the S3 upload link), bringing back a hidden item, the admin's screens, and the API description page (OpenAPI).
+Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
+
+Planned: posting an update (with the S3 upload link), editing a win, bringing back a hidden item, the admin's screens, push and live notifications, and the API description page (OpenAPI).
 
 ## Settings
 

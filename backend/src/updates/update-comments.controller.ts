@@ -12,12 +12,8 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
-import {
-  createCommentSchema,
-  pageAfterIdSchema,
-  type CreateComment,
-  type PageAfterId,
-} from './updates.schemas.js';
+import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
+import { createCommentSchema, type CreateComment } from './updates.schemas.js';
 import { UpdateCommentsService } from './update-comments.service.js';
 
 const uuid = { schema: z.uuid() };

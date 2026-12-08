@@ -2,7 +2,7 @@
 
 **In plain words:** our API is the only door to the members' data, so it decides on every request who is asking and what they may do. We check it against two public lists: the **OWASP API Security Top 10 (2023)**, the ten most common ways APIs get broken into, and **OWASP ASVS 5.0**, a longer checklist for servers. This page says where we stand on each. The rules for the whole repository are in the root `CLAUDE.md`; the app's side is in [mobile security](../../mobile/docs/security.md).
 
-**State (2026-12-08):** the members' tables and the first addresses (horses, race entries, updates) are built with their permission checks and tests. Sign-in itself waits for Cognito: until then the server refuses every pass, so no address is open ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Every row must be "built" before the API holds real data.
+**State (2026-12-08):** the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones) are built with their permission checks and tests. Sign-in itself waits for Cognito: until then the server refuses every pass, so no members' address is open; only the health checks, reading wins (public facts) and registering a phone are open ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Every row must be "built" before the API holds real data.
 
 ## The rules we always follow
 
@@ -19,8 +19,8 @@
 
 | # | Risk, in plain words | How we stop it | State |
 |---|---|---|---|
-| API1 | **Seeing someone else's item** by changing an id in the address | Every query is limited to what the caller may see, so another trainer's horse, race or update answers "not found" (tested per feature). Ids are UUIDv7. The database itself refuses a race entry or an update for a horse the trainer does not train. | Built |
-| API2 | **Weak sign-in** | Every address is closed by default (`@nestjs/authentication`); only the health checks are open. The member is loaded from our database on every request, so a removed account or changed role counts at once; the role is never read from the pass. Cognito will sign people in, and the server will check its pass with Cognito's public keys. No open sign-up. | Partly (guard built, refuses every pass; Cognito planned) |
+| API1 | **Seeing someone else's item** by changing an id in the address | Every query is limited to what the caller may see, so another trainer's horse, race or update, or another member's notification, answers "not found" (tested per feature). Ids are UUIDv7. The database itself refuses a race entry or an update for a horse the trainer does not train. | Built |
+| API2 | **Weak sign-in** | Every address is closed by default (`@nestjs/authentication`); only the health checks and reading wins are open, and registering a phone accepts visitors but refuses a wrong pass. The member is loaded from our database on every request, so a removed account or changed role counts at once; the role is never read from the pass. Cognito will sign people in, and the server will check its pass with Cognito's public keys. No open sign-up. | Partly (guard built, refuses every pass; Cognito planned) |
 | API3 | **Seeing or changing a field you should not** (for example your own role) | Answers are built from a fixed list of fields per address; input schemas list only the fields a person may send, and others are dropped. No address changes a role yet. | Built for today's addresses |
 | API4 | **Too many or too large requests** | Rate limits per person, a maximum body size, page sizes capped, a WAF in front on production, 1-second database check timeout. | Partly (health timeout built; the rest planned) |
 | API5 | **Using an admin action as a normal member** | Each address declares its permission (`@Can`, in `*.policy.ts`); an address that declares none is refused. Record rules ("only your own") are checked in the service once the item is found. | Built |
@@ -44,7 +44,9 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Practice database reachable only from this computer (`127.0.0.1`) | `compose.yaml` |
 | The database repeats every limit the app checks, and refuses a trainer's race entry or update for someone else's horse | `src/database/schema/`, tested in `test/database.e2e-spec.ts` |
 | Every address closed until sign-in is set up; permissions declared per address and tested | `src/auth/`, `src/*/*.policy.ts`, `test/auth.e2e-spec.ts` |
-| Removing a race, update or comment hides it and writes the admin record in the same step | `src/*/*.repository.ts` (`hide`), `src/audit/` |
+| Removing a race, update, comment, win or race day hides or removes it and writes the admin record in the same step | `src/*/*.repository.ts`, `src/audit/` |
+| Only the system admin adds or removes wins and race days | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |
+| Notifications are written in the same step as the like, comment, win or race day, and never to the person who acted | `src/notifications/`, `test/notifications.e2e-spec.ts` |
 | The admin record (`audit_log`) refuses every change, delete or emptying; only a new, reviewed migration could lift that | `drizzle/20261208082957_audit_log_append_only/` |
 | `.env` files never committed | `.gitignore` |
 | Checks on GitHub with read-only access | `.github/workflows/backend-check.yml` |

@@ -15,3 +15,10 @@ export function toPage<T>(
   const last = items.at(-1);
   return { items, next: rows.length > limit && last ? cursorOf(last) : null };
 }
+
+// For lists ordered by id: UUIDv7 ids follow time, so the last id seen is where the next page starts.
+export const pageAfterIdSchema = z.object({
+  limit: limitSchema,
+  after: z.uuid().optional(),
+});
+export type PageAfterId = z.infer<typeof pageAfterIdSchema>;

@@ -6,10 +6,10 @@ import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../database/errors.js';
 import { horses, raceEntries, trainers } from '../database/schema/index.js';
-import {
-  readCursor,
-  type CreateRaceEntry,
-  type ListRaceEntries,
+import { readDateCursor } from '../common/date-cursor.js';
+import type {
+  CreateRaceEntry,
+  ListRaceEntries,
 } from './race-entries.schemas.js';
 
 const entryColumns = {
@@ -52,14 +52,14 @@ export class RaceEntriesRepository {
 
   // R8: from today on, soonest first. One row more than asked tells if there is a next page.
   listUpcoming(member: Member, query: ListRaceEntries, today: string) {
-    const after = readCursor(query.after);
+    const after = readDateCursor(query.after);
     return this.selectEntries()
       .where(
         and(
           this.visibleTo(member, query.trainerId),
           gte(raceEntries.raceDate, today),
           after
-            ? sql`(${raceEntries.raceDate}, ${raceEntries.id}) > (${after.raceDate}, ${after.id})`
+            ? sql`(${raceEntries.raceDate}, ${raceEntries.id}) > (${after.date}, ${after.id})`
             : undefined,
         ),
       )

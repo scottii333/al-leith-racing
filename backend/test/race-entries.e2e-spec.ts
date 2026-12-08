@@ -2,17 +2,11 @@ import type { INestApplication } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { uaeToday } from '../src/common/uae-date.js';
 import type { Database } from '../src/database/database.js';
 import { auditLog } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
+import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
-
-const daysFromToday = (days: number) => {
-  const date = new Date(`${uaeToday()}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-};
 
 describe('Race entries (e2e)', () => {
   let app: INestApplication<App>;
