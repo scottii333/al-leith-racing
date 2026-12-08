@@ -24,8 +24,8 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
 | `supabase/` | Temporary: the local sign-in practice copy, until the switch to AWS (decision 0035) | `supabase/CLAUDE.md` | Leaving |
 | `infra/` | The AWS setup written as code (AWS CDK) | Written when the folder is created | Approved, not built |
-| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, written when the folder is created | Approved, not built |
-| `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile check built |
+| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Skeleton built (decision 0049); tables next |
+| `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile and backend checks built |
 
 - All new work goes in `mobile/` unless the owner asks for the website.
 - `client/` is the reference for brand and facts only: its tokens (`client/src/app/globals.css`), data (`client/src/lib/`) and copy (`client/messages/`). Do not edit it unless asked. Its tools (Next.js, Playwright, Lighthouse, GSAP, shadcn) do not apply to the app.
@@ -55,13 +55,13 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Everything behind the apps runs on AWS. No Supabase.** Our own NestJS API (`backend/`) on **ECS Fargate**, reached through **API Gateway** (the lean setup; a load balancer only when traffic needs one), **RDS for PostgreSQL**, **Cognito** for sign-in, **S3 + CloudFront** for photos and videos, **AppSync Events** for live updates, **SNS** for push notifications, **SES** for email, **CloudWatch** for logs and alarms, **WAF** on production, set up as code with the **AWS CDK** (`infra/`). Region: UAE (`me-central-1`), after checking each service is offered there. Shared by the app and the website. Reasons, costs and the switch plan: `mobile/docs/decisions/0035-aws-only.md` (replaces `0002`, updates `0012`).
 - **Cost:** estimate in the AWS Pricing Calculator and set a budget alarm before creating anything. No NAT Gateway by default.
 - Sign-in is email and password first, then optional Face ID or fingerprint (`mobile/docs/decisions/0013-sign-in-and-biometrics.md`).
-- Until the switch, `supabase/` keeps the local sign-in practice copy working. Add nothing new to it. `backend/` and `infra/` do not exist yet. Ask the owner before creating or installing anything for them, and before creating anything in an AWS account.
+- Until the switch, `supabase/` keeps the local sign-in practice copy working. Add nothing new to it. `backend/` has its skeleton (NestJS 12, Drizzle, PostgreSQL 18 in Docker, `mobile/docs/decisions/0049-nestjs-api-setup.md`); `infra/` does not exist yet. Ask the owner before adding a new package or service to either, and before creating anything in an AWS account.
 
 ## DevOps
 
 - **Environments:** development (this computer plus a development AWS account, fake data), preview (optional, for testers), production (live). Each has its own AWS account, keys and database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
-- **Database changes:** only as migration files (today `supabase/migrations/`; in `backend/` once it exists), applied locally first, then to deployed. Never edit deployed data or tables by hand.
-- **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/` on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
+- **Database changes:** only as migration files (Drizzle files in `backend/drizzle/` for every new table; `supabase/migrations/` only for the sign-in practice copy until it leaves), applied locally first, then to deployed. Never edit deployed data or tables by hand.
+- **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/`, and `.github/workflows/backend-check.yml` runs `npm run check`, the build and the full-server tests for `backend/`, on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
 - **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
 - **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: every push to it deploys the website on Vercel. So changes never go straight to `main`:
   1. **Branch** from an up-to-date `main`, named by kind and topic: `feature/sign-in`, `fix/search-warning`, `docs/…`, `ci/…`.

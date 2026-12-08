@@ -38,6 +38,18 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  # Our API. Major versions (NestJS 13, Drizzle 2) are done by hand after reading their upgrade guides.
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      backend:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   # Keeps the GitHub Actions used by .github/workflows up to date.
   - package-ecosystem: github-actions
     directory: /

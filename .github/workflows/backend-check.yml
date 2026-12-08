@@ -1,0 +1,57 @@
+# In plain words: every push to main and every pull request that touches our API
+# runs the same checks as `npm run check` on this computer, builds the server, and
+# tests the whole server against a real PostgreSQL 18 database with fake data.
+# A red X on GitHub means something is broken and must be fixed before merging.
+name: Backend check
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-check.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-check.yml"]
+
+# Only read access to the code: this job cannot change the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, now pointless, run.
+concurrency:
+  group: backend-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    # A throwaway database for this run only, with practice values that are not secret.
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: alr
+          POSTGRES_PASSWORD: alr_ci_only
+          POSTGRES_DB: alr
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U alr -d alr"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://alr:alr_ci_only@localhost:5433/alr
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run test:e2e

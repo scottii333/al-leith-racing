@@ -1,0 +1,43 @@
+# Al Leith Racing API
+
+**In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
+
+**State (2026-12-08):** the skeleton is built: settings checked at start, a link to the database, and two health addresses. The tables come next, from the plan in [database.md](../mobile/docs/database.md). Sign-in checks (Cognito) come with the AWS setup.
+
+## Run it on this computer
+
+Needs Node.js 26 and Docker Desktop.
+
+1. `cp .env.example .env` (once): local settings for the practice database.
+2. `npm install` (once, and after each pull).
+3. `npm run db:up`: starts PostgreSQL 18 in Docker, with fake data only.
+4. `npm run start:dev`: starts the server and restarts it on every save.
+5. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database).
+
+`npm run db:down` stops the database; its data stays for next time.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Types, code rules, formatting and the fast tests. Run before every commit. |
+| `npm run test:e2e` | Starts the whole server against the practice database and calls it. Needs `npm run db:up`. |
+| `npm run build` then `npm run start:prod` | Builds and runs the server the way AWS will. |
+| `npm run db:generate` | Writes a new SQL migration file in `drizzle/` from the tables in `src/database/schema.ts`. |
+| `npm run db:migrate` | Applies new migration files to the practice database. |
+| `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `src/main.ts` | Starts the server: JSON logs, clean shutdown. |
+| `src/app.module.ts` | Joins the parts together. |
+| `src/config/env.ts` | The settings the server needs, checked at start. |
+| `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema.ts`). |
+| `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
+| `drizzle/` | The database change files (created with the first table). |
+| `test/` | Tests of the whole server. |
+| `compose.yaml` | The practice database in Docker. |
+
+Rules for working here: [CLAUDE.md](./CLAUDE.md). NestJS notes: [AGENTS.md](./AGENTS.md). Why these tools: [decision 0049](../mobile/docs/decisions/0049-nestjs-api-setup.md).

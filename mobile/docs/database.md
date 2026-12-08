@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows the database the AWS backend will have: every table, how the tables link, who may read or change each one, and where data travels between the phone and AWS. It is the plan to agree on **before** anything is built.
 
-**State:** Proposal (2026-12-05), waiting for the owner's decisions at the end of this page. Nothing here exists yet: `backend/` and AWS are created only after the owner says yes ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` exists, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
+**State:** Plan agreed (owner's decisions 2026-12-08, section 8). `backend/` has its skeleton ([decision 0049](./decisions/0049-nestjs-api-setup.md)); the tables are built next, as Drizzle migration files. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` exists, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
 
 **The same plan as a page to view and share:** https://claude.ai/artifact/RHj3p6DeThJKu7TKheMURm
 
@@ -353,8 +353,8 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 
 Standards: PostgreSQL documentation (data types, constraints, indexes); the Postgres best-practices rules in our AI tools; OWASP Threat Modeling and the STRIDE method; OWASP API Security Top 10 (API1, broken object-level authorisation, is the trainer-sees-only-their-own rule).
 
-## 8. Decisions waiting for the owner
+## 8. Owner's decisions (2026-12-08)
 
-1. **Public facts in the database?** Wins, the trainer list and the race calendar are written in the app's code today. Moving them into the database lets the admin add a win without a new app release, and the website would read them from our API too. Recommended: yes.
-2. **Deleting:** may a trainer delete their own update and race, and a member their own comment? May the admin remove any comment?
+1. **Public facts move into the database: yes.** Wins, the trainer list and the race calendar move from the app's code into the database, so the admin adds a win without a new app release and the website reads them from our API too.
+2. **Deleting: all allowed.** A trainer may delete their own update and their own race entry, any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
 3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.

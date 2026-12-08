@@ -1,0 +1,21 @@
+import { ConsoleLogger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+import type { Env } from './config/env.js';
+
+async function bootstrap() {
+  // One JSON line per log, which CloudWatch can search; passwords and sign-in passes are masked.
+  const app = await NestFactory.create(AppModule, {
+    logger: new ConsoleLogger({
+      json: true,
+      redact: ['password', 'authorization'],
+    }),
+  });
+  // Lets AWS stop the old server cleanly during a release, closing database connections first.
+  app.enableShutdownHooks();
+
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  await app.listen(config.get('PORT', { infer: true }));
+}
+await bootstrap();
