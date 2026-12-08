@@ -1,0 +1,103 @@
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, asc, eq, exists, inArray, type SQL } from 'drizzle-orm';
+import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Database } from '../database/database.js';
+import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
+import { horses, horseTrainers, trainers } from '../database/schema/index.js';
+import { horseSlug, type CreateHorse } from './horses.schemas.js';
+
+const horseColumns = {
+  id: horses.id,
+  slug: horses.slug,
+  name: horses.name,
+  bredIn: horses.bredIn,
+  sex: horses.sex,
+  foaledYear: horses.foaledYear,
+  colour: horses.colour,
+  sire: horses.sire,
+  dam: horses.dam,
+};
+export type HorseRow = {
+  [K in keyof typeof horseColumns]: (typeof horses.$inferSelect)[K];
+};
+
+@Injectable()
+export class HorsesRepository {
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  // R3 in the query itself: a trainer's horses are only those they train, so others are simply not found.
+  private visibleTo(member: Member): SQL | undefined {
+    const trainerId = ownTrainerOnly(member);
+    if (!trainerId) return undefined;
+    return exists(
+      this.db
+        .select()
+        .from(horseTrainers)
+        .where(
+          and(
+            eq(horseTrainers.horseId, horses.id),
+            eq(horseTrainers.trainerId, trainerId),
+          ),
+        ),
+    );
+  }
+
+  // One stable is a few hundred horses at most, so the list comes in one answer.
+  list(member: Member): Promise<HorseRow[]> {
+    return this.db
+      .select(horseColumns)
+      .from(horses)
+      .where(this.visibleTo(member))
+      .orderBy(asc(horses.name));
+  }
+
+  async findBySlug(
+    member: Member,
+    slug: string,
+  ): Promise<HorseRow | undefined> {
+    const [row] = await this.db
+      .select(horseColumns)
+      .from(horses)
+      .where(and(eq(horses.slug, slug), this.visibleTo(member)));
+    return row;
+  }
+
+  trainersOf(horseIds: string[]) {
+    if (horseIds.length === 0) return Promise.resolve([]);
+    return this.db
+      .select({
+        horseId: horseTrainers.horseId,
+        id: trainers.id,
+        fullName: trainers.fullName,
+      })
+      .from(horseTrainers)
+      .innerJoin(trainers, eq(trainers.id, horseTrainers.trainerId))
+      .where(inArray(horseTrainers.horseId, horseIds))
+      .orderBy(asc(trainers.teamOrder));
+  }
+
+  // Insert, then catch the unique error: checking first would let two requests both pass (R9).
+  async create(
+    member: Member,
+    trainerId: string,
+    input: CreateHorse,
+  ): Promise<HorseRow> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [horse] = await tx
+          .insert(horses)
+          .values({ ...input, slug: horseSlug(input.name), addedBy: member.id })
+          .returning(horseColumns);
+        await tx
+          .insert(horseTrainers)
+          .values({ horseId: horse!.id, trainerId });
+        return horse!;
+      });
+    } catch (error) {
+      if (pgErrorCode(error) === UNIQUE_VIOLATION)
+        throw new ConflictException('This horse is already in the stable');
+      throw error;
+    }
+  }
+}

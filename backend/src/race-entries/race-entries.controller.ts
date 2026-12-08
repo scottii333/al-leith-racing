@@ -1,0 +1,57 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import { z } from 'zod';
+import type { Member } from '../auth/member.js';
+import { RaceEntryPolicy } from './race-entries.policy.js';
+import {
+  createRaceEntrySchema,
+  listRaceEntriesSchema,
+  type CreateRaceEntry,
+  type ListRaceEntries,
+} from './race-entries.schemas.js';
+import { RaceEntriesService } from './race-entries.service.js';
+
+@Controller('race-entries')
+export class RaceEntriesController {
+  constructor(private readonly entries: RaceEntriesService) {}
+
+  // Every member may ask; the service shows a trainer only their own races (R3).
+  @Get()
+  @Can.Anyone()
+  list(
+    @CurrentUser() member: Member,
+    @Query({ schema: listRaceEntriesSchema }) query: ListRaceEntries,
+  ) {
+    return this.entries.listUpcoming(member, query);
+  }
+
+  @Post()
+  @Can(RaceEntryPolicy, 'create')
+  create(
+    @CurrentUser() member: Member,
+    @Body({ schema: createRaceEntrySchema }) body: CreateRaceEntry,
+  ) {
+    return this.entries.create(member, body);
+  }
+
+  // Who may remove which race is checked in the service, once the race is found.
+  @Delete(':id')
+  @Can.Anyone()
+  @HttpCode(204)
+  remove(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.entries.remove(member, id);
+  }
+}

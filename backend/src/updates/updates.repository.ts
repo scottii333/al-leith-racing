@@ -1,0 +1,164 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
+import { recordAudit } from '../audit/audit.repository.js';
+import { ownTrainerOnly, type Member } from '../auth/member.js';
+import type { Database } from '../database/database.js';
+import {
+  horses,
+  profiles,
+  trainers,
+  updateComments,
+  updateLikes,
+  updates,
+  updateVideos,
+  updateViews,
+} from '../database/schema/index.js';
+import type { PageAfterId } from './updates.schemas.js';
+
+@Injectable()
+export class UpdatesRepository {
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown.
+  private visibleTo(member: Member): SQL | undefined {
+    const own = ownTrainerOnly(member);
+    return and(
+      isNull(updates.deletedAt),
+      own ? eq(updates.trainerId, own) : undefined,
+    );
+  }
+
+  // Counts come from the same query, never one query per update.
+  private selectUpdates(member: Member) {
+    return this.db
+      .select({
+        id: updates.id,
+        createdAt: updates.createdAt,
+        trainerId: updates.trainerId,
+        trainerName: trainers.fullName,
+        horseId: horses.id,
+        horseSlug: horses.slug,
+        horseName: horses.name,
+        likeCount: sql<number>`(select count(*)::int from ${updateLikes} where ${updateLikes.updateId} = ${updates.id})`,
+        commentCount: sql<number>`(select count(*)::int from ${updateComments} where ${updateComments.updateId} = ${updates.id} and ${updateComments.deletedAt} is null)`,
+        likedByMe: sql<boolean>`exists (select 1 from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${updateLikes.profileId} = ${member.id})`,
+      })
+      .from(updates)
+      .innerJoin(trainers, eq(trainers.id, updates.trainerId))
+      .innerJoin(horses, eq(horses.id, updates.horseId));
+  }
+
+  // Newest first, one row more than asked to tell if there is a next page.
+  feed(member: Member, page: PageAfterId) {
+    return this.selectUpdates(member)
+      .where(
+        and(
+          this.visibleTo(member),
+          page.after ? lt(updates.id, page.after) : undefined,
+        ),
+      )
+      .orderBy(desc(updates.id))
+      .limit(page.limit + 1);
+  }
+
+  async find(member: Member, id: string) {
+    const [row] = await this.selectUpdates(member).where(
+      and(eq(updates.id, id), this.visibleTo(member)),
+    );
+    return row;
+  }
+
+  // Only finished videos are shown; their play links come with the file storage (S3).
+  readyVideos(updateIds: string[]) {
+    if (updateIds.length === 0) return Promise.resolve([]);
+    return this.db
+      .select({
+        updateId: updateVideos.updateId,
+        id: updateVideos.id,
+        position: updateVideos.position,
+        seconds: updateVideos.seconds,
+      })
+      .from(updateVideos)
+      .where(
+        and(
+          inArray(updateVideos.updateId, updateIds),
+          eq(updateVideos.status, 'ready'),
+        ),
+      )
+      .orderBy(asc(updateVideos.position));
+  }
+
+  // Hidden, not deleted, and written in the admin record in the same step (decision 2).
+  hide(member: Member, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(updates)
+        .set({ deletedAt: sql`now()` })
+        .where(and(eq(updates.id, id), isNull(updates.deletedAt)))
+        .returning({ id: updates.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'hide',
+        targetTable: 'updates',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+
+  // R6: liking twice is the same as liking once, so a double tap never fails.
+  async like(updateId: string, profileId: string): Promise<void> {
+    await this.db
+      .insert(updateLikes)
+      .values({ updateId, profileId })
+      .onConflictDoNothing();
+  }
+
+  async unlike(updateId: string, profileId: string): Promise<void> {
+    await this.db
+      .delete(updateLikes)
+      .where(
+        and(
+          eq(updateLikes.updateId, updateId),
+          eq(updateLikes.profileId, profileId),
+        ),
+      );
+  }
+
+  // R5: one row per person; watching again only moves the time.
+  async recordView(updateId: string, profileId: string): Promise<void> {
+    await this.db
+      .insert(updateViews)
+      .values({ updateId, profileId })
+      .onConflictDoUpdate({
+        target: [updateViews.updateId, updateViews.profileId],
+        set: { lastSeenAt: sql`now()` },
+      });
+  }
+
+  // Bounded by the number of owners and admins, so it comes in one answer.
+  viewers(updateId: string) {
+    return this.db
+      .select({
+        id: profiles.id,
+        fullName: profiles.fullName,
+        lastSeenAt: updateViews.lastSeenAt,
+      })
+      .from(updateViews)
+      .innerJoin(profiles, eq(profiles.id, updateViews.profileId))
+      .where(eq(updateViews.updateId, updateId))
+      .orderBy(desc(updateViews.lastSeenAt));
+  }
+}

@@ -16,6 +16,7 @@ Our own API, shared by the phone app and the website. It is the only part that r
 | Database | PostgreSQL 18, Drizzle ORM | Tables live in `src/database/schema/<group>.ts`, the same groups as `mobile/docs/database.md` (people, stable, updates, messages). Load the `postgres-best-practices` and `nestjs-data` skills before changing them. Every limit the app checks is repeated as a database check, with a test in `test/database.e2e-spec.ts`. |
 | Database changes | Drizzle Kit migration files in `drizzle/` | Only `npm run db:generate -- --name=<what changed>` (or `-- --custom` for what Drizzle cannot write, like the audit log's lock), then read the SQL before committing. Never edit a migration that has run anywhere; add a new one. Never change a deployed database by hand. |
 | Input checks | Zod (`@Body({ schema })`) | Every input from outside is checked. Settings are checked at start (`src/config/env.ts`). |
+| Sign-in and permissions | `@nestjs/authentication`, `@nestjs/authorization` (decision 0050) | Every address declares `@Can(...)` or `@Can.Anyone()`; only health checks are `@Public()`. The member comes from `@CurrentUser()`, loaded from `profiles` on every request. Load the `nestjs-auth` skill before changing it. |
 | Health | `@nestjs/terminus` | `/health` never touches the database; `/ready` does. Answers say only up or down. |
 | Tests | Vitest | Unit tests beside the code (`*.spec.ts`); full-server tests in `test/` against the practice database. |
 | Code checks | oxlint, Prettier, TypeScript strict | `npm run check` must pass before every commit. |
@@ -27,7 +28,7 @@ Not used, on purpose: NestJS Observe (monitoring is decided with the owner, root
 Every kind of thing has one home, so a path can be guessed before searching. The full table is in `docs/architecture.md`, "Folders".
 
 - **Tables:** `src/database/schema/<group>.ts`. **Database changes:** `drizzle/`.
-- **A feature:** `src/<feature>/`, named after its main table in the plural (`src/horses/`), with `.controller.ts` (address and input), `.service.ts` (who may do what), `.repository.ts` (the only place with queries), `.schemas.ts` (Zod) and `.module.ts`.
+- **A feature:** `src/<feature>/`, named after its main table in the plural (`src/horses/`), with `.controller.ts` (address and input), `.service.ts` (the rules), `.policy.ts` (who may do what), `.repository.ts` (the only place with queries), `.schemas.ts` (Zod) and `.module.ts`. A table that belongs to another gets its own files there (`update-comments.*` in `src/updates/`).
 - **Layers only call down:** controller → service → repository → database. A controller never queries; a repository never decides who is allowed.
 - **Tests:** `*.spec.ts` beside the code; whole-server and database tests in `test/*.e2e-spec.ts`.
 - One file, one job. No shared "utils" file: a helper lives in the feature that uses it, and moves to its own folder only when a second feature needs it.

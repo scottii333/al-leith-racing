@@ -1,0 +1,26 @@
+import { Policy } from '@nestjs/authorization';
+import type { Member } from '../auth/member.js';
+
+const postedBy = (member: Member, update: { trainerId: string }) =>
+  member.role === 'trainer' && update.trainerId === member.trainerId;
+
+@Policy()
+export class UpdatePolicy {
+  // Decision 2: the trainer removes their own update, the system admin any.
+  delete(member: Member, update: { trainerId: string }) {
+    return member.role === 'system_admin' || postedBy(member, update);
+  }
+
+  // R5: "Seen by" is shown only to the trainer who posted.
+  seeViews(member: Member, update: { trainerId: string }) {
+    return postedBy(member, update);
+  }
+}
+
+@Policy()
+export class UpdateCommentPolicy {
+  // Decision 2: a member removes their own comment, the system admin any.
+  delete(member: Member, comment: { profileId: string }) {
+    return member.role === 'system_admin' || comment.profileId === member.id;
+  }
+}

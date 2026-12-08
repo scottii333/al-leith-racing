@@ -1,0 +1,31 @@
+import type { INestApplication } from '@nestjs/common';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import { Test } from '@nestjs/testing';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../../src/app.module.js';
+import { TokenVerifier } from '../../src/auth/token-verifier.js';
+import type { Database } from '../../src/database/database.js';
+
+// Stands in for Cognito: the pass is the Cognito account id itself. Everything after it
+// (loading the member, roles, permissions) is the real code.
+const testVerifier: TokenVerifier = {
+  verify: (token: string) => Promise.resolve(token),
+};
+
+export async function createTestApp(
+  options: { signIn: boolean } = { signIn: true },
+) {
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  if (options.signIn)
+    builder.overrideProvider(TokenVerifier).useValue(testVerifier);
+  const moduleRef = await builder.compile();
+  const app: INestApplication<App> = moduleRef.createNestApplication({
+    logger: false,
+  });
+  await app.init();
+  return { app, db: app.get<Database>(getDrizzleToken()) };
+}
+
+export const as = (cognitoId: string) => ({
+  Authorization: `Bearer ${cognitoId}`,
+});

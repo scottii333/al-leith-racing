@@ -1,0 +1,27 @@
+export const MEMBER_ROLES = ['trainer', 'owner', 'system_admin'] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+
+// The signed-in person, loaded from our database on every request, so a role change counts at once.
+export type Member = {
+  id: string;
+  fullName: string;
+  role: MemberRole;
+  trainerId: string | null;
+};
+
+declare module '@nestjs/authentication' {
+  interface AuthenticationTypes {
+    user: Member;
+  }
+}
+
+// R3: owners and the system admin see every trainer's things; a trainer sees only their own.
+export function ownTrainerOnly(member: Member): string | undefined {
+  return member.role === 'trainer'
+    ? (member.trainerId ?? undefined)
+    : undefined;
+}
+
+export function isMemberRole(role: string): role is MemberRole {
+  return (MEMBER_ROLES as readonly string[]).includes(role);
+}

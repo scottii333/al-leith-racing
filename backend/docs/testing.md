@@ -7,8 +7,8 @@
 | Layer | What it catches | Command | State |
 |---|---|---|---|
 | Types, code rules, format | Wrong types, risky code patterns, untidy files | `npm run check` (also runs the next row) | Built |
-| Unit tests (Vitest) | Wrong answers in one piece: settings, rules, who may do what | `npm test` | Built: 8 tests |
-| Whole-server tests | The real server, the real database, the real addresses | `npm run test:e2e` (needs `npm run db:up` and `npm run db:migrate`) | Built: 2 tests |
+| Unit tests (Vitest) | Wrong answers in one piece: settings, input checks, permission rules, paging, the UAE date | `npm test` | Built: 20 tests |
+| Whole-server tests | The real server and addresses on a real database: who sees what, who may change what, what is refused | `npm run test:e2e` (needs `npm run db:up`) | Built: 25 tests (sign-in, horses, race entries, updates, health) |
 | Database rules | The database itself refuses bad data, even if a bug gets past the server: limits, one like per person, a trainer's own horses only, the admin record locked | Part of `npm run test:e2e` (`test/database.e2e-spec.ts`) | Built: 10 tests |
 | Automatic check on GitHub | All of the above, plus the build, on every pull request and every push to `main`, with its own throwaway database | Runs by itself (`.github/workflows/backend-check.yml`) | Built |
 | Security review | Holes in sign-in, data and key changes | `/security-review` | Before merging those changes |
@@ -31,6 +31,8 @@
 ## Where tests live
 
 - Unit tests sit beside the code they check: `src/health/health.controller.spec.ts` checks `health.controller.ts`. The database is replaced by a stand-in, so they run in under a second.
-- Whole-server tests live in `test/` and end in `.e2e-spec.ts`. They start the real server against the practice database in Docker, with fake data only.
+- Whole-server tests live in `test/` and end in `.e2e-spec.ts`. Each run makes its own empty database (`alr_e2e`) from the migration files, runs the files one after another, and removes it at the end (`test/support/global-setup.ts`), so the practice data is never touched.
+- Sign-in in tests: a stand-in for Cognito takes the account id as the pass (`test/support/test-app.ts`). Everything after it (loading the member, roles, permissions) is the real code, and one test checks that the real server refuses every pass until Cognito is set up.
+- Each test file makes its own fake people and horses with `seedStable(db, '<tag>')` (`test/support/seed.ts`).
 - Database rule tests run each case inside a transaction that is undone at the end, so they never leave data behind. A new limit in `src/database/schema/` gets its test there in the same change.
 - Tests never use deployed data or deployed keys.

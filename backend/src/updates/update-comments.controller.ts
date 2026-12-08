@@ -1,0 +1,58 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import { z } from 'zod';
+import type { Member } from '../auth/member.js';
+import {
+  createCommentSchema,
+  pageAfterIdSchema,
+  type CreateComment,
+  type PageAfterId,
+} from './updates.schemas.js';
+import { UpdateCommentsService } from './update-comments.service.js';
+
+const uuid = { schema: z.uuid() };
+
+// Every member may comment on an update they can see (R6); removing is checked in the service.
+@Controller('updates/:updateId/comments')
+@Can.Anyone()
+export class UpdateCommentsController {
+  constructor(private readonly comments: UpdateCommentsService) {}
+
+  @Get()
+  list(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Query({ schema: pageAfterIdSchema }) page: PageAfterId,
+  ) {
+    return this.comments.list(member, updateId, page);
+  }
+
+  @Post()
+  create(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Body({ schema: createCommentSchema }) body: CreateComment,
+  ) {
+    return this.comments.create(member, updateId, body.body);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.comments.remove(member, updateId, id);
+  }
+}

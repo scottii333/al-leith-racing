@@ -2,7 +2,7 @@
 
 **In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
 
-**State (2026-12-08):** settings checked at start, a link to the database, two health addresses, and the members' 11 tables with their rules, from the plan in [database.md](../mobile/docs/database.md). The addresses that use the tables come next. Sign-in checks (Cognito) come with the AWS setup.
+**State (2026-12-08):** settings checked at start, health checks, the members' 11 tables, and the first addresses: horses, race entries and updates (likes, comments, "Seen by", removing). The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every address is closed until sign-in (Cognito) is set up with AWS, so the phone app keeps its sample data for now.
 
 ## Run it on this computer
 
@@ -22,7 +22,7 @@ Needs Node.js 26 and Docker Desktop.
 | Command | What it does |
 |---|---|
 | `npm run check` | Types, code rules, formatting and the fast tests. Run before every commit. |
-| `npm run test:e2e` | Starts the whole server against the practice database and calls it, and checks that the database refuses bad data. Needs `npm run db:up` and `npm run db:migrate`. |
+| `npm run test:e2e` | Starts the whole server on a throwaway test database and calls every address, and checks that the database refuses bad data. Needs `npm run db:up`. |
 | `npm run build` then `npm run start:prod` | Builds and runs the server the way AWS will. |
 | `npm run db:generate -- --name=<what changed>` | Writes a new SQL migration file in `drizzle/` from the tables in `src/database/schema/`. |
 | `npm run db:migrate` | Applies new migration files to the practice database. |
@@ -37,6 +37,9 @@ Needs Node.js 26 and Docker Desktop.
 | `src/config/env.ts` | The settings the server needs, checked at start. |
 | `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema/`, one file per group: people, stable, updates, messages). |
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
+| `src/auth/` | Who is asking, and the stand-in that refuses every pass until Cognito. |
+| `src/horses/`, `src/race-entries/`, `src/updates/` | One folder per feature: address, rules, queries, input checks, permissions. |
+| `src/audit/`, `src/common/` | The admin record, and small helpers two features share. |
 | `drizzle/` | The database change files, oldest first. Never edited after they have run. |
 | `test/` | Tests of the whole server. |
 | `docs/` | How the server is built, its security and its tests, in plain words. |

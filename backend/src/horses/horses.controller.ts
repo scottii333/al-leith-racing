@@ -1,0 +1,41 @@
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { CurrentUser } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
+import type { Member } from '../auth/member.js';
+import { HorsePolicy } from './horses.policy.js';
+import {
+  createHorseSchema,
+  horseSlugSchema,
+  type CreateHorse,
+} from './horses.schemas.js';
+import { HorsesService } from './horses.service.js';
+
+@Controller('horses')
+export class HorsesController {
+  constructor(private readonly horses: HorsesService) {}
+
+  // Every member may ask; the service shows a trainer only their own horses (R3).
+  @Get()
+  @Can.Anyone()
+  list(@CurrentUser() member: Member) {
+    return this.horses.list(member);
+  }
+
+  @Get(':slug')
+  @Can.Anyone()
+  findOne(
+    @CurrentUser() member: Member,
+    @Param('slug', { schema: horseSlugSchema }) slug: string,
+  ) {
+    return this.horses.findBySlug(member, slug);
+  }
+
+  @Post()
+  @Can(HorsePolicy, 'create')
+  create(
+    @CurrentUser() member: Member,
+    @Body({ schema: createHorseSchema }) body: CreateHorse,
+  ) {
+    return this.horses.create(member, body);
+  }
+}

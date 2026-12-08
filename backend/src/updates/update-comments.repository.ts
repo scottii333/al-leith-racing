@@ -1,0 +1,84 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, asc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { recordAudit } from '../audit/audit.repository.js';
+import type { Member } from '../auth/member.js';
+import type { Database } from '../database/database.js';
+import { profiles, updateComments } from '../database/schema/index.js';
+import type { PageAfterId } from './updates.schemas.js';
+
+const commentColumns = {
+  id: updateComments.id,
+  body: updateComments.body,
+  createdAt: updateComments.createdAt,
+  profileId: updateComments.profileId,
+  authorName: profiles.fullName,
+};
+
+@Injectable()
+export class UpdateCommentsRepository {
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  private selectComments() {
+    return this.db
+      .select(commentColumns)
+      .from(updateComments)
+      .innerJoin(profiles, eq(profiles.id, updateComments.profileId));
+  }
+
+  // Oldest first, like a conversation, one row more than asked to tell if there is a next page.
+  list(updateId: string, page: PageAfterId) {
+    return this.selectComments()
+      .where(
+        and(
+          eq(updateComments.updateId, updateId),
+          isNull(updateComments.deletedAt),
+          page.after ? gt(updateComments.id, page.after) : undefined,
+        ),
+      )
+      .orderBy(asc(updateComments.id))
+      .limit(page.limit + 1);
+  }
+
+  async find(updateId: string, id: string) {
+    const [row] = await this.selectComments().where(
+      and(
+        eq(updateComments.id, id),
+        eq(updateComments.updateId, updateId),
+        isNull(updateComments.deletedAt),
+      ),
+    );
+    return row;
+  }
+
+  async create(
+    updateId: string,
+    profileId: string,
+    body: string,
+  ): Promise<string> {
+    const [row] = await this.db
+      .insert(updateComments)
+      .values({ updateId, profileId, body })
+      .returning({ id: updateComments.id });
+    return row!.id;
+  }
+
+  // Hidden, not deleted, and written in the admin record in the same step (decision 2).
+  hide(member: Member, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(updateComments)
+        .set({ deletedAt: sql`now()` })
+        .where(and(eq(updateComments.id, id), isNull(updateComments.deletedAt)))
+        .returning({ id: updateComments.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'hide',
+        targetTable: 'update_comments',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+}

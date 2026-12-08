@@ -1,0 +1,47 @@
+import { z } from 'zod';
+import { uaeYear } from '../common/uae-date.js';
+
+// R9: the same rule as the app (mobile/src/lib/data/horse-input.ts), checked again because the app is never trusted.
+const NAME_LETTERS = /^[A-Za-zÀ-ÿ' .-]+$/;
+const OLDEST_YEAR_BACK = 25;
+
+// The horse's link is made from its name the same way the app makes it.
+export function horseSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+const horseName = z
+  .string()
+  .transform((name) => name.trim().replace(/\s+/g, ' '))
+  .pipe(
+    z
+      .string()
+      .min(1)
+      .max(30)
+      .regex(NAME_LETTERS, 'Use letters only')
+      .refine((name) => horseSlug(name) !== '', 'Use letters only'),
+  );
+
+const foaledYear = z
+  .number()
+  .int()
+  .refine((year) => {
+    const thisYear = uaeYear();
+    return year <= thisYear && year >= thisYear - OLDEST_YEAR_BACK;
+  }, 'Not a real year foaled');
+
+export const createHorseSchema = z.object({
+  name: horseName,
+  bredIn: z.enum(['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI']).optional(),
+  sex: z.enum(['colt', 'filly', 'gelding', 'mare', 'horse']).optional(),
+  foaledYear: foaledYear.optional(),
+});
+export type CreateHorse = z.infer<typeof createHorseSchema>;
+
+export const horseSlugSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  .max(60);
