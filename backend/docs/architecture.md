@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows how a request travels through our server, which folder does which job, and the rule for adding a new feature. The whole system (app, website, AWS) is in [system-overview.md](../../mobile/docs/system-overview.md); this page is only the inside of the server.
 
-**State (2026-12-08):** the skeleton is built (settings, database link, health checks), and the members' tables are in the database with their rules. The addresses that use them (controllers, services, repositories) come next, following this page.
+**State (2026-12-08):** settings, database link, health checks, the members' tables, and the first addresses: horses, race entries and updates (with likes, comments and "Seen by"). Every address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
 
 ## The path of one request
 
@@ -11,8 +11,9 @@ Each request goes down through these layers in order. A layer only calls the one
 ```mermaid
 flowchart TD
   App["Phone app or website"] -->|"HTTPS"| Door["Front door on AWS<br/>CloudFront, WAF, API Gateway<br/>(planned)"]
-  Door --> Guard["Sign-in check<br/>(planned, with Cognito)"]
-  Guard --> Controller["Controller<br/>reads the address and checks the input (Zod)"]
+  Door --> Guard["Sign-in check: who is asking<br/>(built, refuses every pass until Cognito)"]
+  Guard --> Policy["Permission check: may they call this address<br/>(built, *.policy.ts)"]
+  Policy --> Controller["Controller<br/>reads the address and checks the input (Zod)"]
   Controller --> Service["Service<br/>the business rules: who may do what"]
   Service --> Repository["Repository<br/>the only place that writes database queries"]
   Repository --> Drizzle["Drizzle ORM"]
@@ -23,6 +24,8 @@ flowchart TD
 
 | Layer | Its one job | Must never |
 |---|---|---|
+| **Sign-in check** | Find the member from the pass, loaded from `profiles` on every request (`src/auth/`). | Trust a role written in the pass. |
+| **Permission check** | Refuse an address the member may not call at all, like an owner adding a horse (`*.policy.ts`). | Be skipped: an address without a declared permission is refused. |
 | **Controller** | Match the address (for example `GET /horses/:id`), check the input with a Zod schema, pass it on, shape the answer. | Hold business rules or call the database. |
 | **Service** | Apply the rules from [spec.md](../../mobile/docs/spec.md) and [database.md](../../mobile/docs/database.md), section 4: who may see or change what. | Know about HTTP addresses or write SQL. |
 | **Repository** | Run the database queries, always limited to the caller's own rows where the rules say so. | Decide who is allowed (the service does). |
@@ -56,7 +59,7 @@ flowchart TD
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |
 
-**Each feature folder** holds the same kinds of file (`.controller.ts`, `.service.ts`, `.repository.ts`, `.schemas.ts`, `.module.ts`) and their tests, so a new one looks like every other one.
+**Each feature folder** holds the same kinds of file (`.controller.ts`, `.service.ts`, `.repository.ts`, `.schemas.ts`, `.policy.ts`, `.module.ts`) and their tests, so a new one looks like every other one. A table that belongs to another (like `update_comments` under `updates`) gets its own `update-comments.*` files in that feature's folder.
 
 **All folders:**
 
@@ -67,17 +70,46 @@ flowchart TD
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
 | `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 11 tables |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
-| `src/<feature>/` | For example `src/horses/`: `horses.controller.ts`, `horses.service.ts`, `horses.repository.ts`, `horses.schemas.ts` (Zod), and their `*.spec.ts` tests. | Planned |
+| `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
+| `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records. | Built |
+| `src/common/` | Small helpers two or more features need, one job per file: paging, the UAE date. | Built |
+| `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
+| `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
+| `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 2 changes |
-| `test/` | Tests of the whole server and of the database's own rules, against the practice database. | Built |
+| `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature
 
 1. Read the rule in [spec.md](../../mobile/docs/spec.md) and the table in [database.md](../../mobile/docs/database.md). If a rule is missing, ask the owner first.
 2. Add the tables to the right group file in `src/database/schema/`, run `npm run db:generate -- --name=<what changed>`, read the SQL file it writes, and run `npm run db:migrate`.
-3. Make the feature folder: schemas, repository, service, controller, module. Add the module to `app.module.ts`.
+3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only health checks are `@Public()`.
 4. Write the tests in the same change ([testing.md](./testing.md)), including "someone else's row is not found".
 5. Check the [security list](./security.md) and update the docs the feature touches.
+
+## The addresses
+
+All need a sign-in pass (`Authorization: Bearer ...`). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
+
+| Address | Who | What it does |
+|---|---|---|
+| `GET /horses` | Every member, own | The horses, by name, with their trainers |
+| `GET /horses/:slug` | Every member, own | One horse |
+| `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
+| `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` | Races from today on, soonest first (R8) |
+| `POST /race-entries` | Trainers | Enters one of their own horses (R7) |
+| `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
+| `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |
+| `GET /updates/:id` | Every member, own | One update |
+| `DELETE /updates/:id` | The trainer who posted it, the system admin | Hides it and writes the admin record |
+| `PUT /updates/:id/like`, `DELETE /updates/:id/like` | Every member | Like and unlike; doing it twice changes nothing (R6) |
+| `POST /updates/:id/views` | Every member | Counts a watch; only owners and the admin are counted (R5) |
+| `GET /updates/:id/views` | The trainer who posted it | "Seen by" (R5) |
+| `GET /updates/:id/comments` | Every member, own | Comments, oldest first |
+| `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
+| `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
+
+Planned: posting an update (with the S3 upload link), bringing back a hidden item, the admin's screens, and the API description page (OpenAPI).
 
 ## Settings
 

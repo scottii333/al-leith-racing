@@ -1,0 +1,220 @@
+import type { INestApplication } from '@nestjs/common';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import type { Database } from '../src/database/database.js';
+import { updates, updateVideos } from '../src/database/schema/index.js';
+import { as, createTestApp } from './support/test-app.js';
+import { seedStable } from './support/seed.js';
+
+describe('Updates (e2e)', () => {
+  let app: INestApplication<App>;
+  let db: Database;
+  let s: Awaited<ReturnType<typeof seedStable>>;
+  let updateId: string;
+  const server = () => app.getHttpServer();
+
+  // Posting needs the file storage (S3), so the test writes the update straight into the database.
+  async function postUpdate() {
+    const [update] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.trainerOne.id,
+        horseId: s.horseOne.id,
+        postedBy: s.accounts.one.id,
+      })
+      .returning();
+    await db.insert(updateVideos).values([
+      {
+        updateId: update!.id,
+        position: 1,
+        videoKey: `test/${update!.id}.mp4`,
+        seconds: 12,
+        status: 'ready',
+      },
+      {
+        updateId: update!.id,
+        position: 2,
+        videoKey: `test/${update!.id}-2.mp4`,
+        status: 'uploading',
+      },
+    ]);
+    return update!.id;
+  }
+
+  beforeAll(async () => {
+    ({ app, db } = await createTestApp());
+    s = await seedStable(db, 'updates');
+    updateId = await postUpdate();
+  });
+  afterAll(() => app.close());
+
+  it("hides another trainer's update, and shows owners every update with its ready videos (R3)", async () => {
+    const other = await request(server())
+      .get('/updates')
+      .set(as(s.token.two))
+      .expect(200);
+    expect(other.body.items).toEqual([]);
+    await request(server())
+      .get(`/updates/${updateId}`)
+      .set(as(s.token.two))
+      .expect(404);
+
+    const res = await request(server())
+      .get(`/updates/${updateId}`)
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(res.body).toMatchObject({
+      id: updateId,
+      trainer: { id: s.trainerOne.id },
+      horse: { id: s.horseOne.id },
+      likeCount: 0,
+      commentCount: 0,
+      likedByMe: false,
+    });
+    expect(res.body.videos).toHaveLength(1);
+  });
+
+  it('counts one like per person, and a second tap takes it back (R6)', async () => {
+    const like = () =>
+      request(server()).put(`/updates/${updateId}/like`).set(as(s.token.owner));
+    await like().expect(204);
+    await like().expect(204);
+    let res = await request(server())
+      .get(`/updates/${updateId}`)
+      .set(as(s.token.owner));
+    expect(res.body).toMatchObject({ likeCount: 1, likedByMe: true });
+
+    await request(server())
+      .delete(`/updates/${updateId}/like`)
+      .set(as(s.token.owner))
+      .expect(204);
+    res = await request(server())
+      .get(`/updates/${updateId}`)
+      .set(as(s.token.owner));
+    expect(res.body).toMatchObject({ likeCount: 0, likedByMe: false });
+  });
+
+  it('keeps comments trimmed and within 500 characters, with their author (R6)', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const res = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: '  Looks well  ' })
+      .expect(201);
+    expect(res.body).toMatchObject({
+      body: 'Looks well',
+      author: { id: s.accounts.owner.id },
+    });
+    await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: '   ' })
+      .expect(400);
+    await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'x'.repeat(501) })
+      .expect(400);
+    await request(server())
+      .post(comments)
+      .set(as(s.token.two))
+      .send({ body: 'Hidden' })
+      .expect(404);
+
+    const list = await request(server())
+      .get(comments)
+      .set(as(s.token.one))
+      .expect(200);
+    expect(list.body.items.map((c: { body: string }) => c.body)).toEqual([
+      'Looks well',
+    ]);
+  });
+
+  it('lets a member remove their own comment and the admin any comment, never others (decision 2)', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const { body: first } = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'First' });
+    const { body: second } = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'Second' });
+    await request(server())
+      .delete(`${comments}/${first.id}`)
+      .set(as(s.token.one))
+      .expect(403);
+    await request(server())
+      .delete(`${comments}/${first.id}`)
+      .set(as(s.token.owner))
+      .expect(204);
+    await request(server())
+      .delete(`${comments}/${second.id}`)
+      .set(as(s.token.admin))
+      .expect(204);
+    await request(server())
+      .delete(`${comments}/${second.id}`)
+      .set(as(s.token.admin))
+      .expect(404);
+  });
+
+  it('counts only owners and the admin in "Seen by", shown only to the trainer who posted (R5)', async () => {
+    const views = `/updates/${updateId}/views`;
+    await request(server()).post(views).set(as(s.token.one)).expect(204);
+    await request(server()).post(views).set(as(s.token.owner)).expect(204);
+    await request(server()).post(views).set(as(s.token.owner)).expect(204);
+
+    const seen = await request(server())
+      .get(views)
+      .set(as(s.token.one))
+      .expect(200);
+    expect(seen.body.items.map((v: { id: string }) => v.id)).toEqual([
+      s.accounts.owner.id,
+    ]);
+    await request(server()).get(views).set(as(s.token.owner)).expect(403);
+    await request(server()).get(views).set(as(s.token.two)).expect(404);
+  });
+
+  it('lets the trainer remove their own update and the admin any update, never owners (decision 2)', async () => {
+    await request(server())
+      .delete(`/updates/${updateId}`)
+      .set(as(s.token.owner))
+      .expect(403);
+    await request(server())
+      .delete(`/updates/${updateId}`)
+      .set(as(s.token.two))
+      .expect(404);
+    await request(server())
+      .delete(`/updates/${updateId}`)
+      .set(as(s.token.one))
+      .expect(204);
+    await request(server())
+      .get(`/updates/${updateId}`)
+      .set(as(s.token.owner))
+      .expect(404);
+
+    const another = await postUpdate();
+    await request(server())
+      .delete(`/updates/${another}`)
+      .set(as(s.token.admin))
+      .expect(204);
+  });
+
+  it('pages the feed newest first', async () => {
+    const ids = [await postUpdate(), await postUpdate(), await postUpdate()];
+    const first = await request(server())
+      .get('/updates?limit=2')
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(first.body.items.map((u: { id: string }) => u.id)).toEqual([
+      ids[2],
+      ids[1],
+    ]);
+    const rest = await request(server())
+      .get('/updates')
+      .query({ limit: 2, after: first.body.next })
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(rest.body.items.map((u: { id: string }) => u.id)).toEqual([ids[0]]);
+  });
+});

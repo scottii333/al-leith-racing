@@ -1,0 +1,53 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuthorizationService } from '@nestjs/authorization';
+import type { Member } from '../auth/member.js';
+import { toPage } from '../common/paging.js';
+import { UpdateCommentPolicy } from './updates.policy.js';
+import { UpdateCommentsRepository } from './update-comments.repository.js';
+import type { PageAfterId } from './updates.schemas.js';
+import { UpdatesService } from './updates.service.js';
+
+type CommentRow = NonNullable<
+  Awaited<ReturnType<UpdateCommentsRepository['find']>>
+>;
+
+function toView({ profileId, authorName, ...comment }: CommentRow) {
+  return { ...comment, author: { id: profileId, fullName: authorName } };
+}
+
+// Every action first finds the update as the caller sees it, so comments on a hidden update are "not found".
+@Injectable()
+export class UpdateCommentsService {
+  constructor(
+    private readonly comments: UpdateCommentsRepository,
+    private readonly updates: UpdatesService,
+    private readonly authorization: AuthorizationService,
+  ) {}
+
+  async list(member: Member, updateId: string, page: PageAfterId) {
+    await this.updates.findVisible(member, updateId);
+    const rows = await this.comments.list(updateId, page);
+    const { items, next } = toPage(rows, page.limit, (last) => last.id);
+    return { items: items.map(toView), next };
+  }
+
+  async create(member: Member, updateId: string, body: string) {
+    await this.updates.findVisible(member, updateId);
+    const id = await this.comments.create(updateId, member.id, body);
+    return toView((await this.comments.find(updateId, id))!);
+  }
+
+  async remove(member: Member, updateId: string, id: string) {
+    await this.updates.findVisible(member, updateId);
+    const comment = await this.comments.find(updateId, id);
+    if (!comment) throw new NotFoundException('Comment not found');
+    await this.authorization.authorize(
+      UpdateCommentPolicy,
+      'delete',
+      member,
+      comment,
+    );
+    if (!(await this.comments.hide(member, id)))
+      throw new NotFoundException('Comment not found');
+  }
+}

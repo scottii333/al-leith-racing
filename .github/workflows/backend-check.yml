@@ -54,6 +54,4 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      # The throwaway database starts empty: build its tables from the migration files first.
-      - run: npm run db:migrate
       - run: npm run test:e2e

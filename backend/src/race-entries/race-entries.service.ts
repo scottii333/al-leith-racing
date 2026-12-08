@@ -1,0 +1,61 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuthorizationService } from '@nestjs/authorization';
+import type { Member } from '../auth/member.js';
+import { toPage } from '../common/paging.js';
+import { uaeToday } from '../common/uae-date.js';
+import { RaceEntryPolicy } from './race-entries.policy.js';
+import { RaceEntriesRepository } from './race-entries.repository.js';
+import type {
+  CreateRaceEntry,
+  ListRaceEntries,
+} from './race-entries.schemas.js';
+
+type EntryRow = NonNullable<Awaited<ReturnType<RaceEntriesRepository['find']>>>;
+
+function toView(row: EntryRow) {
+  const { trainerId, trainerName, horseId, horseSlug, horseName, ...race } =
+    row;
+  return {
+    ...race,
+    trainer: { id: trainerId, fullName: trainerName },
+    horse: { id: horseId, slug: horseSlug, name: horseName },
+  };
+}
+
+@Injectable()
+export class RaceEntriesService {
+  constructor(
+    private readonly entries: RaceEntriesRepository,
+    private readonly authorization: AuthorizationService,
+  ) {}
+
+  async listUpcoming(member: Member, query: ListRaceEntries) {
+    const rows = await this.entries.listUpcoming(member, query, uaeToday());
+    const page = toPage(
+      rows,
+      query.limit,
+      (last) => `${last.raceDate}_${last.id}`,
+    );
+    return { items: page.items.map(toView), next: page.next };
+  }
+
+  async create(member: Member, input: CreateRaceEntry) {
+    // The policy lets only trainers in, and a trainer account always has its trainer (R2).
+    const id = await this.entries.create(member, member.trainerId!, input);
+    const row = await this.entries.find(member, id);
+    return toView(row!);
+  }
+
+  async remove(member: Member, id: string) {
+    const entry = await this.entries.find(member, id);
+    if (!entry) throw new NotFoundException('Race not found');
+    await this.authorization.authorize(
+      RaceEntryPolicy,
+      'delete',
+      member,
+      entry,
+    );
+    if (!(await this.entries.hide(member, id)))
+      throw new NotFoundException('Race not found');
+  }
+}
