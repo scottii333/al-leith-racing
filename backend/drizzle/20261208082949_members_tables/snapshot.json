@@ -1,0 +1,3049 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3782f77e-3d71-4a52-b499-1fe6ca406f8d",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "account_status"
+      ],
+      "writes": [
+        "s|enum|public.account_status",
+        "n|enum|public.account_status",
+        "e|enum|public.account_status",
+        "n|type|public.account_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "role"
+      ],
+      "writes": [
+        "s|enum|public.role",
+        "n|enum|public.role",
+        "e|enum|public.role",
+        "n|type|public.role"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|tbl|public.profiles",
+        "n|tbl|public.profiles",
+        "e|tbl|public.profiles",
+        "n|rel|public.profiles",
+        "n|type|public.profiles",
+        "n|rel|public.profiles_pkey",
+        "n|rel|public.profiles_cognito_id_key",
+        "n|rel|public.profiles_email_key",
+        "n|rel|public.profiles_trainer_id_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.role",
+        "n|enum|public.account_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "trainers"
+      ],
+      "writes": [
+        "s|tbl|public.trainers",
+        "n|tbl|public.trainers",
+        "e|tbl|public.trainers",
+        "n|rel|public.trainers",
+        "n|type|public.trainers",
+        "n|rel|public.trainers_pkey",
+        "n|rel|public.trainers_slug_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|tbl|public.horse_trainers",
+        "n|tbl|public.horse_trainers",
+        "e|tbl|public.horse_trainers",
+        "n|rel|public.horse_trainers",
+        "n|type|public.horse_trainers",
+        "n|rel|public.horse_trainers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "horses"
+      ],
+      "writes": [
+        "s|tbl|public.horses",
+        "n|tbl|public.horses",
+        "e|tbl|public.horses",
+        "n|rel|public.horses",
+        "n|type|public.horses",
+        "n|rel|public.horses_pkey",
+        "n|rel|public.horses_slug_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_entries"
+      ],
+      "writes": [
+        "s|tbl|public.race_entries",
+        "n|tbl|public.race_entries",
+        "e|tbl|public.race_entries",
+        "n|rel|public.race_entries",
+        "n|type|public.race_entries",
+        "n|rel|public.race_entries_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_comments"
+      ],
+      "writes": [
+        "s|tbl|public.update_comments",
+        "n|tbl|public.update_comments",
+        "e|tbl|public.update_comments",
+        "n|rel|public.update_comments",
+        "n|type|public.update_comments",
+        "n|rel|public.update_comments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_likes"
+      ],
+      "writes": [
+        "s|tbl|public.update_likes",
+        "n|tbl|public.update_likes",
+        "e|tbl|public.update_likes",
+        "n|rel|public.update_likes",
+        "n|type|public.update_likes",
+        "n|rel|public.update_likes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_videos"
+      ],
+      "writes": [
+        "s|tbl|public.update_videos",
+        "n|tbl|public.update_videos",
+        "e|tbl|public.update_videos",
+        "n|rel|public.update_videos",
+        "n|type|public.update_videos",
+        "n|rel|public.update_videos_pkey",
+        "n|rel|public.update_videos_update_position_key",
+        "n|rel|public.update_videos_video_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_views"
+      ],
+      "writes": [
+        "s|tbl|public.update_views",
+        "n|tbl|public.update_views",
+        "e|tbl|public.update_views",
+        "n|rel|public.update_views",
+        "n|type|public.update_views",
+        "n|rel|public.update_views_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "updates"
+      ],
+      "writes": [
+        "s|tbl|public.updates",
+        "n|tbl|public.updates",
+        "e|tbl|public.updates",
+        "n|rel|public.updates",
+        "n|type|public.updates",
+        "n|rel|public.updates_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_log"
+      ],
+      "writes": [
+        "s|tbl|public.audit_log",
+        "n|tbl|public.audit_log",
+        "e|tbl|public.audit_log",
+        "n|rel|public.audit_log",
+        "n|type|public.audit_log",
+        "n|rel|public.audit_log_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "horse_trainers",
+        "horse_trainers_trainer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.horse_trainers_trainer_id_idx",
+        "n|idx|public.horse_trainers_trainer_id_idx",
+        "e|idx|public.horse_trainers_trainer_id_idx",
+        "n|rel|public.horse_trainers_trainer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|col|public.horse_trainers.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "horses",
+        "horses_name_lower_key"
+      ],
+      "writes": [
+        "s|idx|public.horses_name_lower_key",
+        "n|idx|public.horses_name_lower_key",
+        "e|idx|public.horses_name_lower_key",
+        "n|rel|public.horses_name_lower_key"
+      ],
+      "reads": [
+        "n|tbl|public.horses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "horses",
+        "horses_added_by_idx"
+      ],
+      "writes": [
+        "s|idx|public.horses_added_by_idx",
+        "n|idx|public.horses_added_by_idx",
+        "e|idx|public.horses_added_by_idx",
+        "n|rel|public.horses_added_by_idx"
+      ],
+      "reads": [
+        "n|tbl|public.horses",
+        "n|sch|public",
+        "n|col|public.horses.added_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "race_entries",
+        "race_entries_horse_trainer_idx"
+      ],
+      "writes": [
+        "s|idx|public.race_entries_horse_trainer_idx",
+        "n|idx|public.race_entries_horse_trainer_idx",
+        "e|idx|public.race_entries_horse_trainer_idx",
+        "n|rel|public.race_entries_horse_trainer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|col|public.race_entries.horse_id",
+        "n|col|public.race_entries.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "race_entries",
+        "race_entries_upcoming_idx"
+      ],
+      "writes": [
+        "s|idx|public.race_entries_upcoming_idx",
+        "n|idx|public.race_entries_upcoming_idx",
+        "e|idx|public.race_entries_upcoming_idx",
+        "n|rel|public.race_entries_upcoming_idx"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|col|public.race_entries.race_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "race_entries",
+        "race_entries_trainer_upcoming_idx"
+      ],
+      "writes": [
+        "s|idx|public.race_entries_trainer_upcoming_idx",
+        "n|idx|public.race_entries_trainer_upcoming_idx",
+        "e|idx|public.race_entries_trainer_upcoming_idx",
+        "n|rel|public.race_entries_trainer_upcoming_idx"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|col|public.race_entries.trainer_id",
+        "n|col|public.race_entries.race_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "race_entries",
+        "race_entries_added_by_idx"
+      ],
+      "writes": [
+        "s|idx|public.race_entries_added_by_idx",
+        "n|idx|public.race_entries_added_by_idx",
+        "e|idx|public.race_entries_added_by_idx",
+        "n|rel|public.race_entries_added_by_idx"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|col|public.race_entries.added_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "update_comments",
+        "update_comments_update_idx"
+      ],
+      "writes": [
+        "s|idx|public.update_comments_update_idx",
+        "n|idx|public.update_comments_update_idx",
+        "e|idx|public.update_comments_update_idx",
+        "n|rel|public.update_comments_update_idx"
+      ],
+      "reads": [
+        "n|tbl|public.update_comments",
+        "n|sch|public",
+        "n|col|public.update_comments.update_id",
+        "n|col|public.update_comments.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "update_comments",
+        "update_comments_profile_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.update_comments_profile_id_idx",
+        "n|idx|public.update_comments_profile_id_idx",
+        "e|idx|public.update_comments_profile_id_idx",
+        "n|rel|public.update_comments_profile_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.update_comments",
+        "n|sch|public",
+        "n|col|public.update_comments.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "update_likes",
+        "update_likes_profile_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.update_likes_profile_id_idx",
+        "n|idx|public.update_likes_profile_id_idx",
+        "e|idx|public.update_likes_profile_id_idx",
+        "n|rel|public.update_likes_profile_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.update_likes",
+        "n|sch|public",
+        "n|col|public.update_likes.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "update_views",
+        "update_views_profile_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.update_views_profile_id_idx",
+        "n|idx|public.update_views_profile_id_idx",
+        "e|idx|public.update_views_profile_id_idx",
+        "n|rel|public.update_views_profile_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.update_views",
+        "n|sch|public",
+        "n|col|public.update_views.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "updates",
+        "updates_feed_idx"
+      ],
+      "writes": [
+        "s|idx|public.updates_feed_idx",
+        "n|idx|public.updates_feed_idx",
+        "e|idx|public.updates_feed_idx",
+        "n|rel|public.updates_feed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "updates",
+        "updates_trainer_feed_idx"
+      ],
+      "writes": [
+        "s|idx|public.updates_trainer_feed_idx",
+        "n|idx|public.updates_trainer_feed_idx",
+        "e|idx|public.updates_trainer_feed_idx",
+        "n|rel|public.updates_trainer_feed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.updates.trainer_id",
+        "n|col|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "updates",
+        "updates_horse_trainer_idx"
+      ],
+      "writes": [
+        "s|idx|public.updates_horse_trainer_idx",
+        "n|idx|public.updates_horse_trainer_idx",
+        "e|idx|public.updates_horse_trainer_idx",
+        "n|rel|public.updates_horse_trainer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.updates.horse_id",
+        "n|col|public.updates.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "updates",
+        "updates_posted_by_idx"
+      ],
+      "writes": [
+        "s|idx|public.updates_posted_by_idx",
+        "n|idx|public.updates_posted_by_idx",
+        "e|idx|public.updates_posted_by_idx",
+        "n|rel|public.updates_posted_by_idx"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.updates.posted_by"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_log",
+        "audit_log_actor_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_log_actor_id_idx",
+        "n|idx|public.audit_log_actor_id_idx",
+        "e|idx|public.audit_log_actor_id_idx",
+        "n|rel|public.audit_log_actor_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_log",
+        "n|sch|public",
+        "n|col|public.audit_log.actor_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "audit_log",
+        "audit_log_target_idx"
+      ],
+      "writes": [
+        "s|idx|public.audit_log_target_idx",
+        "n|idx|public.audit_log_target_idx",
+        "e|idx|public.audit_log_target_idx",
+        "n|rel|public.audit_log_target_idx"
+      ],
+      "reads": [
+        "n|tbl|public.audit_log",
+        "n|sch|public",
+        "n|col|public.audit_log.target_table",
+        "n|col|public.audit_log.target_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "n|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "e|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "n|con|public.profiles.profiles_trainer_id_trainers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|tbl|public.trainers",
+        "n|sch|public",
+        "n|col|public.profiles.trainer_id",
+        "n|col|public.trainers.id",
+        "e|uniqueness|public.trainers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|fk|public.horse_trainers.horse_trainers_horse_id_horses_id_fkey",
+        "n|fk|public.horse_trainers.horse_trainers_horse_id_horses_id_fkey",
+        "e|fk|public.horse_trainers.horse_trainers_horse_id_horses_id_fkey",
+        "n|con|public.horse_trainers.horse_trainers_horse_id_horses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|tbl|public.horses",
+        "n|sch|public",
+        "n|col|public.horse_trainers.horse_id",
+        "n|col|public.horses.id",
+        "e|uniqueness|public.horses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "n|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "e|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "n|con|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|tbl|public.trainers",
+        "n|sch|public",
+        "n|col|public.horse_trainers.trainer_id",
+        "n|col|public.trainers.id",
+        "e|uniqueness|public.trainers.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "horses"
+      ],
+      "writes": [
+        "s|fk|public.horses.horses_added_by_profiles_id_fkey",
+        "n|fk|public.horses.horses_added_by_profiles_id_fkey",
+        "e|fk|public.horses.horses_added_by_profiles_id_fkey",
+        "n|con|public.horses.horses_added_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.horses",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.horses.added_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_entries"
+      ],
+      "writes": [
+        "s|fk|public.race_entries.race_entries_added_by_profiles_id_fkey",
+        "n|fk|public.race_entries.race_entries_added_by_profiles_id_fkey",
+        "e|fk|public.race_entries.race_entries_added_by_profiles_id_fkey",
+        "n|con|public.race_entries.race_entries_added_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.race_entries.added_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_entries"
+      ],
+      "writes": [
+        "s|fk|public.race_entries.race_entries_horse_trainer_fkey",
+        "n|fk|public.race_entries.race_entries_horse_trainer_fkey",
+        "e|fk|public.race_entries.race_entries_horse_trainer_fkey",
+        "n|con|public.race_entries.race_entries_horse_trainer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.race_entries",
+        "n|sch|public",
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|col|public.race_entries.horse_id",
+        "n|col|public.race_entries.trainer_id",
+        "n|col|public.horse_trainers.horse_id",
+        "n|col|public.horse_trainers.trainer_id",
+        "e|uniqueness|public.horse_trainers.horse_id.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_comments"
+      ],
+      "writes": [
+        "s|fk|public.update_comments.update_comments_update_id_updates_id_fkey",
+        "n|fk|public.update_comments.update_comments_update_id_updates_id_fkey",
+        "e|fk|public.update_comments.update_comments_update_id_updates_id_fkey",
+        "n|con|public.update_comments.update_comments_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_comments",
+        "n|sch|public",
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.update_comments.update_id",
+        "n|col|public.updates.id",
+        "e|uniqueness|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_comments"
+      ],
+      "writes": [
+        "s|fk|public.update_comments.update_comments_profile_id_profiles_id_fkey",
+        "n|fk|public.update_comments.update_comments_profile_id_profiles_id_fkey",
+        "e|fk|public.update_comments.update_comments_profile_id_profiles_id_fkey",
+        "n|con|public.update_comments.update_comments_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_comments",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.update_comments.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_likes"
+      ],
+      "writes": [
+        "s|fk|public.update_likes.update_likes_update_id_updates_id_fkey",
+        "n|fk|public.update_likes.update_likes_update_id_updates_id_fkey",
+        "e|fk|public.update_likes.update_likes_update_id_updates_id_fkey",
+        "n|con|public.update_likes.update_likes_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_likes",
+        "n|sch|public",
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.update_likes.update_id",
+        "n|col|public.updates.id",
+        "e|uniqueness|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_likes"
+      ],
+      "writes": [
+        "s|fk|public.update_likes.update_likes_profile_id_profiles_id_fkey",
+        "n|fk|public.update_likes.update_likes_profile_id_profiles_id_fkey",
+        "e|fk|public.update_likes.update_likes_profile_id_profiles_id_fkey",
+        "n|con|public.update_likes.update_likes_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_likes",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.update_likes.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_videos"
+      ],
+      "writes": [
+        "s|fk|public.update_videos.update_videos_update_id_updates_id_fkey",
+        "n|fk|public.update_videos.update_videos_update_id_updates_id_fkey",
+        "e|fk|public.update_videos.update_videos_update_id_updates_id_fkey",
+        "n|con|public.update_videos.update_videos_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_videos",
+        "n|sch|public",
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.update_videos.update_id",
+        "n|col|public.updates.id",
+        "e|uniqueness|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_views"
+      ],
+      "writes": [
+        "s|fk|public.update_views.update_views_update_id_updates_id_fkey",
+        "n|fk|public.update_views.update_views_update_id_updates_id_fkey",
+        "e|fk|public.update_views.update_views_update_id_updates_id_fkey",
+        "n|con|public.update_views.update_views_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_views",
+        "n|sch|public",
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|col|public.update_views.update_id",
+        "n|col|public.updates.id",
+        "e|uniqueness|public.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_views"
+      ],
+      "writes": [
+        "s|fk|public.update_views.update_views_profile_id_profiles_id_fkey",
+        "n|fk|public.update_views.update_views_profile_id_profiles_id_fkey",
+        "e|fk|public.update_views.update_views_profile_id_profiles_id_fkey",
+        "n|con|public.update_views.update_views_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.update_views",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.update_views.profile_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "updates"
+      ],
+      "writes": [
+        "s|fk|public.updates.updates_posted_by_profiles_id_fkey",
+        "n|fk|public.updates.updates_posted_by_profiles_id_fkey",
+        "e|fk|public.updates.updates_posted_by_profiles_id_fkey",
+        "n|con|public.updates.updates_posted_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.updates.posted_by",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "updates"
+      ],
+      "writes": [
+        "s|fk|public.updates.updates_horse_trainer_fkey",
+        "n|fk|public.updates.updates_horse_trainer_fkey",
+        "e|fk|public.updates.updates_horse_trainer_fkey",
+        "n|con|public.updates.updates_horse_trainer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.updates",
+        "n|sch|public",
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|col|public.updates.horse_id",
+        "n|col|public.updates.trainer_id",
+        "n|col|public.horse_trainers.horse_id",
+        "n|col|public.horse_trainers.trainer_id",
+        "e|uniqueness|public.horse_trainers.horse_id.trainer_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_log"
+      ],
+      "writes": [
+        "s|fk|public.audit_log.audit_log_actor_id_profiles_id_fkey",
+        "n|fk|public.audit_log.audit_log_actor_id_profiles_id_fkey",
+        "e|fk|public.audit_log.audit_log_actor_id_profiles_id_fkey",
+        "n|con|public.audit_log.audit_log_actor_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.audit_log",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.audit_log.actor_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "profiles",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "trainers",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "horse_trainers",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "horses",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "race_entries",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "update_comments",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "update_likes",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "update_videos",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "update_views",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "updates",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "audit_log",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "account_status",
+      "values": [
+        "invited",
+        "active",
+        "removed"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "role",
+      "values": [
+        "user",
+        "trainer",
+        "owner",
+        "system_admin"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "cognito_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "email",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "full_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "role",
+      "type": "role",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'user'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "trainer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "status",
+      "type": "account_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'invited'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "photo_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "slug",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "full_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "country",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "known_for",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "photo_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "team_order",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "horse_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "trainer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "slug",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "bred_in",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "sex",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "foaled_year",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "colour",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "sire",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "dam",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "photo_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "added_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "horse_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "trainer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "racecourse",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "start_time",
+      "type": "time",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "metres",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_class",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "added_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "profile_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "body",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "update_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "profile_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "video_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "poster_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "seconds",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'uploading'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "update_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "profile_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "last_seen_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "uuidv7()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "trainer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "horse_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "posted_by",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "id",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "audit_log_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "actor_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "action",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "target_table",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "target_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "details",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "horse_trainers_trainer_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "trainer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_name_lower_key",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "lower(\"name\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_added_by_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "added_by",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_horse_trainer_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "horse_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "trainer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_upcoming_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "race_date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_trainer_upcoming_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "trainer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "race_date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_added_by_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "added_by",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_update_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "update_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_profile_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "profile_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "update_likes_profile_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "profile_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "update_views_profile_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "profile_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_feed_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_trainer_feed_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "trainer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_horse_trainer_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "horse_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "trainer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_posted_by_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "posted_by",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "audit_log_actor_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "actor_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "audit_log_target_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "target_table",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "target_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_trainer_id_trainers_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "trainer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "trainers",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "horse_trainers_horse_id_horses_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "horse_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "horses",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "horse_trainers_trainer_id_trainers_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "trainer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "trainers",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_added_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "added_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_added_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "added_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_horse_trainer_fkey",
+      "nameExplicit": true,
+      "columns": [
+        "horse_id",
+        "trainer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "horse_trainers",
+      "columnsTo": [
+        "horse_id",
+        "trainer_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_update_id_updates_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "update_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "updates",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_profile_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "profile_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "update_likes_update_id_updates_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "update_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "updates",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "update_likes_profile_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "profile_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_update_id_updates_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "update_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "updates",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "update_views_update_id_updates_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "update_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "updates",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "update_views_profile_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "profile_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_posted_by_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "posted_by"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_horse_trainer_fkey",
+      "nameExplicit": true,
+      "columns": [
+        "horse_id",
+        "trainer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "horse_trainers",
+      "columnsTo": [
+        "horse_id",
+        "trainer_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "audit_log_actor_id_profiles_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "actor_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "profiles",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "horse_trainers",
+      "name": "horse_trainers_pkey",
+      "columns": [
+        "horse_id",
+        "trainer_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "update_likes",
+      "name": "update_likes_pkey",
+      "columns": [
+        "update_id",
+        "profile_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "update_views",
+      "name": "update_views_pkey",
+      "columns": [
+        "update_id",
+        "profile_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "updates",
+      "name": "updates_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "audit_log_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_update_position_key",
+      "nameExplicit": true,
+      "columns": [
+        "update_id",
+        "position"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_cognito_id_key",
+      "nameExplicit": false,
+      "columns": [
+        "cognito_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_email_key",
+      "nameExplicit": false,
+      "columns": [
+        "email"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_trainer_id_key",
+      "nameExplicit": false,
+      "columns": [
+        "trainer_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_slug_key",
+      "nameExplicit": false,
+      "columns": [
+        "slug"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_slug_key",
+      "nameExplicit": false,
+      "columns": [
+        "slug"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_video_key_key",
+      "nameExplicit": false,
+      "columns": [
+        "video_key"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_email_format",
+      "value": "\"email\" = lower(\"email\") and char_length(\"email\") <= 254 and \"email\" ~ '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_full_name_length",
+      "value": "char_length(\"full_name\") between 1 and 80",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "profiles",
+      "name": "profiles_trainer_link",
+      "value": "(\"role\" = 'trainer') = (\"trainer_id\" is not null)",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_slug_format",
+      "value": "\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_full_name_length",
+      "value": "char_length(\"full_name\") between 1 and 80",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_country",
+      "value": "\"country\" in ('uae', 'uk', 'france')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "trainers",
+      "name": "trainers_team_order_positive",
+      "value": "\"team_order\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_slug_format",
+      "value": "\"slug\" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_name_format",
+      "value": "char_length(\"name\") between 1 and 30 and \"name\" ~ '^[A-Za-z\\u00C0-\\u00FF'' .-]+$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_bred_in",
+      "value": "\"bred_in\" in ('AE', 'FR', 'GB', 'IRE', 'USA', 'CHI')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_sex",
+      "value": "\"sex\" in ('colt', 'filly', 'gelding', 'mare', 'horse')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "horses",
+      "name": "horses_foaled_year",
+      "value": "\"foaled_year\" >= 1900",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_race_name_length",
+      "value": "char_length(\"race_name\") between 1 and 120",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_racecourse_length",
+      "value": "char_length(\"racecourse\") between 1 and 80",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_metres",
+      "value": "\"metres\" between 800 and 7200",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "race_entries",
+      "name": "race_entries_race_class_length",
+      "value": "char_length(\"race_class\") <= 40",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "update_comments",
+      "name": "update_comments_body",
+      "value": "\"body\" = btrim(\"body\") and char_length(\"body\") between 1 and 500",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_position_positive",
+      "value": "\"position\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_seconds_positive",
+      "value": "\"seconds\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "update_videos",
+      "name": "update_videos_status",
+      "value": "\"status\" in ('uploading', 'ready', 'failed')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "audit_log",
+      "name": "audit_log_action",
+      "value": "\"action\" in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore')",
+      "entityType": "checks"
+    }
+  ]
+}

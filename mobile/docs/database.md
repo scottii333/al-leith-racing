@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows the database the AWS backend will have: every table, how the tables link, who may read or change each one, and where data travels between the phone and AWS. It is the plan to agree on **before** anything is built.
 
-**State:** Plan agreed (owner's decisions 2026-12-08, section 8). `backend/` has its skeleton ([decision 0049](./decisions/0049-nestjs-api-setup.md)); the tables are built next, as Drizzle migration files. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` exists, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
+**State:** Plan agreed (owner's decisions 2026-12-08, section 8). **Members' tables built on 2026-12-08** in `backend/` (11 of 17: `trainers`, `profiles`, `horses`, `horse_trainers`, `race_entries`, the five `update*` tables and `audit_log`), as Drizzle migration files with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Still planned: `wins`, `win_trainers`, `race_days`, `race_day_races`, `notifications`, `devices`. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` exists, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
 
 **The same plan as a page to view and share:** https://claude.ai/artifact/RHj3p6DeThJKu7TKheMURm
 
@@ -39,7 +39,7 @@ There are three separate copies of the database: development (fake data), previe
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
-| Messages | `audit_log` | One admin action (invite, name correction, role change, removal) | R14: a record that cannot be changed |
+| Messages | `audit_log` | One admin action (invite, name correction, role change, account removal, hiding or bringing back an update, comment or race entry) | R14: a record that cannot be changed (the database refuses any change or delete) |
 
 ## 3. Table diagrams (ERD)
 
@@ -70,11 +70,11 @@ erDiagram
   profiles {
     uuid id PK
     text cognito_id UK "the account in Cognito"
-    citext email UK
+    text email UK "small letters only"
     text full_name "set by Al Leith Racing"
     role role "user, trainer, owner, system_admin"
     uuid trainer_id FK "needed when role is trainer"
-    status status "invited, active, removed"
+    account_status status "invited, active, removed"
     text photo_key "profile photo in S3"
     timestamptz created_at
   }
@@ -125,6 +125,7 @@ erDiagram
     text race_class "40 max, optional"
     uuid added_by FK
     timestamptz created_at
+    timestamptz deleted_at "empty unless removed"
   }
   race_days {
     uuid id PK
@@ -231,7 +232,7 @@ erDiagram
   audit_log {
     bigint id PK
     uuid actor_id FK
-    text action "invite, rename, change_role, remove"
+    text action "invite, rename, change_role, remove, hide, restore"
     text target_table
     uuid target_id
     jsonb details
@@ -345,7 +346,9 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **Every link has an index**, so lists stay fast as the data grows (PostgreSQL does not add these by itself).
 - **The database repeats the app's limits** as checks (lengths, 800 to 7,200 metres, one like per person), so bad data is refused even if a bug gets past our API.
 - **Times are stored with their time zone** (`timestamptz`); race days are plain dates, because a race happens on the local day.
-- **Emails are compared without caring about capital letters** (`citext`), so one person cannot get two accounts.
+- **Emails are stored in small letters only** (a database check refuses capitals, and the email is unique), so one person cannot get two accounts. This replaces the earlier `citext` idea: same result, no database add-on to install.
+- **A trainer's own horses only, in the database too:** a race entry or an update must match a row in `horse_trainers` (a two-column link), so a trainer cannot enter or post about another trainer's horse even if our API had a bug.
+- **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
 - **Least privilege:** our API's database user may only read and write these tables, never change their structure. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
 - **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.

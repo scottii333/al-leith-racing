@@ -2,7 +2,7 @@
 
 **In plain words:** our API is the only door to the members' data, so it decides on every request who is asking and what they may do. We check it against two public lists: the **OWASP API Security Top 10 (2023)**, the ten most common ways APIs get broken into, and **OWASP ASVS 5.0**, a longer checklist for servers. This page says where we stand on each. The rules for the whole repository are in the root `CLAUDE.md`; the app's side is in [mobile security](../../mobile/docs/security.md).
 
-**State (2026-12-08):** skeleton only. No sign-in and no members' data yet, so most rows below are "planned". Each one must be "built" before the API holds real data.
+**State (2026-12-08):** the members' tables exist with their database rules, but there is no sign-in and no address that uses them yet, so most rows below are "planned". Each one must be "built" before the API holds real data.
 
 ## The rules we always follow
 
@@ -19,7 +19,7 @@
 
 | # | Risk, in plain words | How we stop it | State |
 |---|---|---|---|
-| API1 | **Seeing someone else's item** by changing an id in the address | Queries limited to the caller's rows; a test per feature that someone else's id answers "not found". Ids are UUIDv7, not counting numbers. | Planned (first tables) |
+| API1 | **Seeing someone else's item** by changing an id in the address | Queries limited to the caller's rows; a test per feature that someone else's id answers "not found". Ids are UUIDv7, not counting numbers. The database itself refuses a race entry or an update for a horse the trainer does not train. | Partly (ids and database links built; queries planned) |
 | API2 | **Weak sign-in** | Amazon Cognito signs people in; the server checks the pass (JWT) on every request with Cognito's public keys. No open sign-up: the admin invites every account. | Planned (Cognito) |
 | API3 | **Seeing or changing a field you should not** (for example your own role) | Answers built from a fixed list of fields; input schemas list only the fields a person may send. | Planned |
 | API4 | **Too many or too large requests** | Rate limits per person, a maximum body size, page sizes capped, a WAF in front on production, 1-second database check timeout. | Partly (health timeout built; the rest planned) |
@@ -42,5 +42,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Passwords and sign-in passes masked in logs | `src/main.ts` |
 | `/ready` answers only "up" or "down", never the database error | `src/health/database.health.ts` |
 | Practice database reachable only from this computer (`127.0.0.1`) | `compose.yaml` |
+| The database repeats every limit the app checks, and refuses a trainer's race entry or update for someone else's horse | `src/database/schema/`, tested in `test/database.e2e-spec.ts` |
+| The admin record (`audit_log`) refuses every change, delete or emptying; only a new, reviewed migration could lift that | `drizzle/20261208082957_audit_log_append_only/` |
 | `.env` files never committed | `.gitignore` |
 | Checks on GitHub with read-only access | `.github/workflows/backend-check.yml` |

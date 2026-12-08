@@ -8,7 +8,8 @@
 |---|---|---|---|
 | Types, code rules, format | Wrong types, risky code patterns, untidy files | `npm run check` (also runs the next row) | Built |
 | Unit tests (Vitest) | Wrong answers in one piece: settings, rules, who may do what | `npm test` | Built: 8 tests |
-| Whole-server tests | The real server, the real database, the real addresses | `npm run test:e2e` (needs `npm run db:up`) | Built: 2 tests |
+| Whole-server tests | The real server, the real database, the real addresses | `npm run test:e2e` (needs `npm run db:up` and `npm run db:migrate`) | Built: 2 tests |
+| Database rules | The database itself refuses bad data, even if a bug gets past the server: limits, one like per person, a trainer's own horses only, the admin record locked | Part of `npm run test:e2e` (`test/database.e2e-spec.ts`) | Built: 10 tests |
 | Automatic check on GitHub | All of the above, plus the build, on every pull request and every push to `main`, with its own throwaway database | Runs by itself (`.github/workflows/backend-check.yml`) | Built |
 | Security review | Holes in sign-in, data and key changes | `/security-review` | Before merging those changes |
 
@@ -31,4 +32,5 @@
 
 - Unit tests sit beside the code they check: `src/health/health.controller.spec.ts` checks `health.controller.ts`. The database is replaced by a stand-in, so they run in under a second.
 - Whole-server tests live in `test/` and end in `.e2e-spec.ts`. They start the real server against the practice database in Docker, with fake data only.
+- Database rule tests run each case inside a transaction that is undone at the end, so they never leave data behind. A new limit in `src/database/schema/` gets its test there in the same change.
 - Tests never use deployed data or deployed keys.

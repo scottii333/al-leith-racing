@@ -1,0 +1,6 @@
+// Every table, one file per group, the same groups as mobile/docs/database.md, section 2.
+// Drizzle Kit reads this file to write the SQL migration files in ./drizzle.
+export * from './people.js';
+export * from './stable.js';
+export * from './updates.js';
+export * from './messages.js';
