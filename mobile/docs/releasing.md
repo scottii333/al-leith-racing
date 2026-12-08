@@ -46,4 +46,6 @@ When the app has its own ID, the website's pages (a race, a horse, news) should 
 
 ## Before the first release
 
+**Store accounts:** the Apple Developer Program and Google Play Console accounts belong to Midline Investment as organization accounts. The D-U-N-S number is ready (2026-12-08); only the fees wait for company approval. TestFlight, Google Play testing and the store steps above need them. See [system-overview.md](./system-overview.md).
+
 Done 2026-11-06: the app has its own ID (`com.alleithracing.app`), name and scheme, and the Maestro flows use it. Still needed: a real icon and launch picture (the current ones are Expo's defaults, with a blue that is not in the brand). Also decide tablet rotation: see [responsive.md](./responsive.md).
