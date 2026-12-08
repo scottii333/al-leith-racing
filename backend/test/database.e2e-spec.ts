@@ -1,0 +1,309 @@
+import { eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Client } from 'pg';
+import {
+  auditLog,
+  horses,
+  horseTrainers,
+  profiles,
+  raceEntries,
+  trainers,
+  updateComments,
+  updateLikes,
+  updates,
+  updateVideos,
+  updateViews,
+} from '../src/database/schema/index.js';
+
+// Checks that the database itself refuses bad data, even if a bug gets past our API.
+// Each test runs inside a transaction that is rolled back, so the practice data stays clean.
+if (!process.env.DATABASE_URL) process.loadEnvFile('.env');
+const client = new Client({ connectionString: process.env.DATABASE_URL });
+const db = drizzle({ client });
+
+const CHECK = '23514';
+const UNIQUE = '23505';
+const FOREIGN_KEY = '23503';
+const REFUSED = '42501';
+
+function pgCode(error: unknown): string | undefined {
+  for (
+    let e = error as { code?: string; cause?: unknown } | undefined;
+    e;
+    e = e.cause as typeof e
+  ) {
+    if (typeof e.code === 'string' && /^[0-9A-Z]{5}$/.test(e.code))
+      return e.code;
+  }
+  return undefined;
+}
+
+// A savepoint lets one test expect several refusals without ending its transaction.
+async function refusal(
+  run: () => PromiseLike<unknown>,
+): Promise<string | undefined> {
+  await client.query('savepoint attempt');
+  try {
+    await run();
+  } catch (error) {
+    await client.query('rollback to savepoint attempt');
+    return pgCode(error);
+  }
+  await client.query('release savepoint attempt');
+  return undefined;
+}
+
+async function seed() {
+  const [trainer, otherTrainer] = await db
+    .insert(trainers)
+    .values([
+      {
+        slug: 'test-trainer-one',
+        fullName: 'Test Trainer One',
+        country: 'uae',
+        teamOrder: 1,
+      },
+      {
+        slug: 'test-trainer-two',
+        fullName: 'Test Trainer Two',
+        country: 'uk',
+        teamOrder: 2,
+      },
+    ])
+    .returning();
+  const [trainerAccount, owner] = await db
+    .insert(profiles)
+    .values([
+      {
+        cognitoId: 'test-cognito-1',
+        email: 'trainer@example.com',
+        fullName: 'Test Trainer One',
+        role: 'trainer',
+        trainerId: trainer!.id,
+      },
+      {
+        cognitoId: 'test-cognito-2',
+        email: 'owner@example.com',
+        fullName: 'Test Owner',
+        role: 'owner',
+      },
+    ])
+    .returning();
+  const [horse] = await db
+    .insert(horses)
+    .values({
+      slug: 'test-horse',
+      name: 'Test Horse',
+      addedBy: trainerAccount!.id,
+    })
+    .returning();
+  await db
+    .insert(horseTrainers)
+    .values({ horseId: horse!.id, trainerId: trainer!.id });
+  const [update] = await db
+    .insert(updates)
+    .values({
+      trainerId: trainer!.id,
+      horseId: horse!.id,
+      postedBy: trainerAccount!.id,
+    })
+    .returning();
+  return {
+    trainer: trainer!,
+    otherTrainer: otherTrainer!,
+    trainerAccount: trainerAccount!,
+    owner: owner!,
+    horse: horse!,
+    update: update!,
+  };
+}
+
+describe('Database rules (e2e)', () => {
+  let s: Awaited<ReturnType<typeof seed>>;
+
+  beforeAll(() => client.connect());
+  afterAll(() => client.end());
+  beforeEach(async () => {
+    await client.query('begin');
+    s = await seed();
+  });
+  afterEach(() => client.query('rollback'));
+
+  it('makes time-ordered UUIDv7 ids by itself', () => {
+    expect(s.horse.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/);
+  });
+
+  it('keeps one account per email, in small letters only (profiles)', async () => {
+    const account = {
+      cognitoId: 'test-cognito-3',
+      fullName: 'Test Person',
+      role: 'owner' as const,
+    };
+    expect(
+      await refusal(() =>
+        db.insert(profiles).values({ ...account, email: 'Owner@Example.com' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(profiles).values({ ...account, email: 'owner@example.com' }),
+      ),
+    ).toBe(UNIQUE);
+    expect(
+      await refusal(() =>
+        db.insert(profiles).values({ ...account, email: 'not-an-email' }),
+      ),
+    ).toBe(CHECK);
+  });
+
+  it('links a trainer account to a trainer, and only a trainer account (R2)', async () => {
+    const account = {
+      cognitoId: 'test-cognito-3',
+      email: 'new@example.com',
+      fullName: 'Test Person',
+    };
+    expect(
+      await refusal(() =>
+        db.insert(profiles).values({ ...account, role: 'trainer' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db
+          .insert(profiles)
+          .values({ ...account, role: 'owner', trainerId: s.otherTrainer.id }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db
+          .insert(profiles)
+          .values({ ...account, role: 'trainer', trainerId: s.trainer.id }),
+      ),
+    ).toBe(UNIQUE);
+  });
+
+  it('accepts horse names of letters only, at most 30, once in the stable (R9)', async () => {
+    const horse = (name: string, slug: string) =>
+      db.insert(horses).values({ slug, name, addedBy: s.trainerAccount.id });
+    expect(
+      await refusal(() => horse("Étoile D'Or", 'etoile-d-or')),
+    ).toBeUndefined();
+    expect(await refusal(() => horse('Horse 123', 'horse-123'))).toBe(CHECK);
+    expect(await refusal(() => horse('A'.repeat(31), 'long-name'))).toBe(CHECK);
+    expect(await refusal(() => horse('TEST HORSE', 'test-horse-again'))).toBe(
+      UNIQUE,
+    );
+  });
+
+  it('lets a trainer enter only a horse they train, with checked limits (R7)', async () => {
+    const entry = {
+      horseId: s.horse.id,
+      raceName: 'Test Stakes',
+      racecourse: 'Test Racecourse',
+      raceDate: '2027-01-15',
+      addedBy: s.trainerAccount.id,
+    };
+    expect(
+      await refusal(() =>
+        db.insert(raceEntries).values({ ...entry, trainerId: s.trainer.id }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db
+          .insert(raceEntries)
+          .values({ ...entry, trainerId: s.otherTrainer.id }),
+      ),
+    ).toBe(FOREIGN_KEY);
+    expect(
+      await refusal(() =>
+        db
+          .insert(raceEntries)
+          .values({ ...entry, trainerId: s.trainer.id, metres: 799 }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(raceEntries).values({
+          ...entry,
+          trainerId: s.trainer.id,
+          raceName: 'x'.repeat(121),
+        }),
+      ),
+    ).toBe(CHECK);
+  });
+
+  it('lets a trainer post only about a horse they train (R4)', async () => {
+    expect(
+      await refusal(() =>
+        db.insert(updates).values({
+          trainerId: s.otherTrainer.id,
+          horseId: s.horse.id,
+          postedBy: s.trainerAccount.id,
+        }),
+      ),
+    ).toBe(FOREIGN_KEY);
+  });
+
+  it('keeps each video in its own place in an update', async () => {
+    const video = { updateId: s.update.id, position: 1 };
+    await db
+      .insert(updateVideos)
+      .values({ ...video, videoKey: 'test/one.mp4' });
+    expect(
+      await refusal(() =>
+        db.insert(updateVideos).values({ ...video, videoKey: 'test/two.mp4' }),
+      ),
+    ).toBe(UNIQUE);
+  });
+
+  it('counts one like and one view per person (R5, R6)', async () => {
+    const row = { updateId: s.update.id, profileId: s.owner.id };
+    await db.insert(updateLikes).values(row);
+    await db.insert(updateViews).values(row);
+    expect(await refusal(() => db.insert(updateLikes).values(row))).toBe(
+      UNIQUE,
+    );
+    expect(await refusal(() => db.insert(updateViews).values(row))).toBe(
+      UNIQUE,
+    );
+  });
+
+  it('keeps comments trimmed, not empty, at most 500 characters (R6)', async () => {
+    const comment = (body: string) =>
+      db
+        .insert(updateComments)
+        .values({ updateId: s.update.id, profileId: s.owner.id, body });
+    expect(await refusal(() => comment('x'.repeat(500)))).toBeUndefined();
+    expect(await refusal(() => comment(''))).toBe(CHECK);
+    expect(await refusal(() => comment(' padded '))).toBe(CHECK);
+    expect(await refusal(() => comment('x'.repeat(501)))).toBe(CHECK);
+  });
+
+  it('never lets anyone change or delete the admin record', async () => {
+    const [row] = await db
+      .insert(auditLog)
+      .values({
+        actorId: s.owner.id,
+        action: 'hide',
+        targetTable: 'updates',
+        targetId: s.update.id,
+      })
+      .returning();
+    expect(
+      await refusal(() =>
+        db
+          .update(auditLog)
+          .set({ action: 'restore' })
+          .where(eq(auditLog.id, row!.id)),
+      ),
+    ).toBe(REFUSED);
+    expect(
+      await refusal(() => db.delete(auditLog).where(eq(auditLog.id, row!.id))),
+    ).toBe(REFUSED);
+    expect(
+      await refusal(() => client.query('truncate audit_log cascade')),
+    ).toBe(REFUSED);
+  });
+});

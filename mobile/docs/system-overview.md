@@ -76,7 +76,7 @@ Development never touches live data. See [environments](./environments).
 | Sign-in screen with real sign-in (email and password, role from the pass) | Built on the local database (2026-11-09) |
 | Phone and tablet layouts, light and dark, tablet rotation | Built (rotation lock only logic-tested) |
 | Boundary layer `src/lib`: auth and config built; data and realtime planned | Partly built |
-| NestJS API (`backend/`) on ECS Fargate | Skeleton built on this computer (2026-12-08, [decision 0049](./decisions/0049-nestjs-api-setup.md)); tables next; AWS planned |
+| NestJS API (`backend/`) on ECS Fargate | Skeleton and the members' tables built on this computer (2026-12-08, [decision 0049](./decisions/0049-nestjs-api-setup.md)); the addresses that use them next; AWS planned |
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
 | Supabase on this computer (`supabase/`): sign-in practice copy with `profiles`, roles and practice accounts | **Running locally**, temporary until the switch to Cognito |
 | Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
