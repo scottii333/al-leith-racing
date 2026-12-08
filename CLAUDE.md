@@ -40,7 +40,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Facts only.** Copy is pure, sourced fact: no opinions, no invented numbers, full names, never initials.
 - **Live things are live.** Anything that changes while people are watching (race results, live status, notifications) uses realtime, not polling. Static facts use normal requests (`mobile/docs/decisions/0008-realtime.md`).
 - **Docs are living.** Each project's docs and diagrams are updated when a feature is finished, and always before it is merged.
-- **Test in steps.** Fast checks on every change, screen tests when a feature is finished, the full device or browser check before a release. Security, sign-in and data logic are tested in the same change, never later. Details per project (`mobile/docs/testing.md`).
+- **Test in steps.** Fast checks on every change, screen tests when a feature is finished, the full device or browser check before a release. Security, sign-in and data logic are tested in the same change, never later. Details per project (`mobile/docs/testing.md`, `backend/docs/testing.md`).
 
 ## Security (all projects)
 

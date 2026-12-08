@@ -2,6 +2,8 @@
 
 Rules for `backend/`. The root `CLAUDE.md` applies too; security rules only ever get stricter here. Read `AGENTS.md` (NestJS notes from the NestJS team) and use the official `nestjs` skills before writing code: NestJS changes faster than memory. Why it is built this way: `mobile/docs/decisions/0049-nestjs-api-setup.md`.
 
+**Docs:** `docs/architecture.md` (layers, folders, adding a feature), `docs/security.md` (OWASP API Top 10 status), `docs/testing.md` (what to test and when). Keep them current in the same pull request as the code.
+
 ## What this is
 
 Our own API, shared by the phone app and the website. It is the only part that reaches the database, the files and the push service. It runs on this computer for daily work and on AWS (ECS Fargate behind API Gateway) when deployed (`mobile/docs/decisions/0035-aws-only.md`).
@@ -35,4 +37,4 @@ Not used, on purpose: NestJS Observe (monitoring is decided with the owner, root
 ## Comments and docs
 
 - A code comment is at most 2 sentences, says why, in plain words. No commented-out code.
-- When a feature is finished, update `README.md`, the docs in `mobile/docs/` it touches (`database.md`, `spec.md`, `system-overview.md`) and any decision record, in the same pull request.
+- When a feature is finished, update `README.md`, `docs/` (its rows in `security.md` and the folder table in `architecture.md`), the docs in `mobile/docs/` it touches (`database.md`, `spec.md`, `system-overview.md`) and any decision record, in the same pull request.
