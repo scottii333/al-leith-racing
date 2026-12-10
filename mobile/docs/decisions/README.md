@@ -53,6 +53,7 @@
 | [0048](./0048-phosphor-icons.md) | One icon set on both phones: Phosphor, outline (Regular) and solid (Fill) when chosen; menu icons are Phosphor pictures | Accepted |
 | [0049](./0049-nestjs-api-setup.md) | Our API: NestJS 12, Drizzle with SQL migration files, Zod input checks, PostgreSQL 18 | Accepted, built |
 | [0050](./0050-api-sign-in-and-permissions.md) | Our API's sign-in and permission checks: NestJS's own packages, closed until Cognito | Accepted, built |
+| [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted, waits for `eas init` |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

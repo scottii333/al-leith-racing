@@ -7,16 +7,20 @@
     "icon": "./assets/images/icon.png",
     "scheme": "alleithracing",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
     "ios": {
-      "icon": "./assets/expo.icon",
       "supportsTablet": true,
-      "bundleIdentifier": "com.alleithracing.app"
+      "bundleIdentifier": "com.alleithracing.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#fdfbf6",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -57,14 +61,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Al Leith Racing opens your photos only when you choose a new profile or cover photo.",
+          "photosPermission": "Al Leith Racing opens your photos and videos only when you choose a profile photo, a cover photo or a video to post.",
           "cameraPermission": false,
           "microphonePermission": false
         }
       ],
       "expo-sqlite",
       "expo-video",
-      "expo-secure-store",
       [
         "expo-notifications",
         {
