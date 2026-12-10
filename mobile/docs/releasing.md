@@ -2,7 +2,7 @@
 
 **In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download.
 
-**State:** planned. Nothing here has been run yet.
+**State:** being prepared. The build types (`eas.json`) and the store answers in `app.json` exist; no build has been sent to a store yet.
 
 ## The pieces
 
@@ -13,9 +13,18 @@
 | Quick fixes | EAS Update (over the air) | Words, images and screen code only. Never for new phone features. |
 | Developer version of the app | `expo-dev-client`, `npx expo run:ios` (on this Mac) or `eas build --profile development` | Only when a trigger in [decision 0011](./decisions/0011-expo-go-until-needed.md) happens. Until then, Expo Go. |
 
-## Build types (`eas.json`, to be created)
+## Build types (`eas.json`)
 
-`development` (developer version), `preview` (testers), `production` (the stores; build number goes up by itself). Each has its own settings. See [environments.md](./environments.md).
+`development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
+
+- **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`), so two uploads never clash.
+- **Before the first cloud build:** sign in with `npx eas-cli@latest login` (account `midline-dev`), then `npx eas-cli@latest init` links the app to the `midline-application` organization on Expo. That adds `owner` and the project ID to `app.json`. Neither is a secret.
+
+## Store answers already in `app.json`
+
+- **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
+- **Photo access message:** says exactly what the app opens (a profile photo, a cover photo or a video to post). Apple rejects a message that does not match what the app does.
+- **Android permissions:** camera and microphone are blocked (`cameraPermission` and `microphonePermission` set to `false`), because the app only opens the phone's own photo picker.
 
 ## Version numbers (Semantic Versioning)
 
@@ -46,6 +55,6 @@ When the app has its own ID, the website's pages (a race, a horse, news) should 
 
 ## Before the first release
 
-**Store accounts:** the Apple Developer Program and Google Play Console accounts belong to Midline Investment as organization accounts. The D-U-N-S number is ready (2026-12-08); only the fees wait for company approval. TestFlight, Google Play testing and the store steps above need them. See [system-overview.md](./system-overview.md).
+**Store accounts:** the Apple Developer Program and Google Play Console accounts belong to Midline Investment as organization accounts. Both are paid (2026-12-10). Google is still checking the organization (identity, website, phone) before an app can be created there; the website check is done. See [system-overview.md](./system-overview.md).
 
-Done 2026-11-06: the app has its own ID (`com.alleithracing.app`), name and scheme, and the Maestro flows use it. Still needed: a real icon and launch picture (the current ones are Expo's defaults, with a blue that is not in the brand). Also decide tablet rotation: see [responsive.md](./responsive.md).
+Done 2026-11-06: the app has its own ID (`com.alleithracing.app`), name and scheme, and the Maestro flows use it. Still needed: a real icon and launch picture (the current ones are Expo's defaults, with a blue that is not in the brand). They need the logo at 1024 pixels or larger, ideally as a vector file: the copy in `src/assets/brand/` is 384 pixels and would look blurry. Also decide tablet rotation: see [responsive.md](./responsive.md).

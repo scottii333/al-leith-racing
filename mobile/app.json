@@ -10,7 +10,10 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "supportsTablet": true,
-      "bundleIdentifier": "com.alleithracing.app"
+      "bundleIdentifier": "com.alleithracing.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -57,14 +60,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Al Leith Racing opens your photos only when you choose a new profile or cover photo.",
+          "photosPermission": "Al Leith Racing opens your photos and videos only when you choose a profile photo, a cover photo or a video to post.",
           "cameraPermission": false,
           "microphonePermission": false
         }
       ],
       "expo-sqlite",
       "expo-video",
-      "expo-secure-store",
       [
         "expo-notifications",
         {
