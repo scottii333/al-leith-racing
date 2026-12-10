@@ -10,7 +10,7 @@
 |---|---|---|
 | Build and sign the app | EAS Build (`eas build`) | Every store release, and when phone features change |
 | Send to the stores | EAS Submit (`eas submit`) | After a production build passes the checklist |
-| Quick fixes | EAS Update (over the air) | Words, images and screen code only. Never for new phone features. |
+| Quick fixes | EAS Update (over the air), `expo-updates` in the app ([decision 0052](./decisions/0052-over-the-air-updates.md)) | Words, images and screen code only. Never for new phone features. |
 | Developer version of the app | `expo-dev-client`, `npx expo run:ios` (on this Mac) or `eas build --profile development` | Only when a trigger in [decision 0011](./decisions/0011-expo-go-until-needed.md) happens. Until then, Expo Go. |
 
 ## Build types (`eas.json`)
@@ -18,7 +18,7 @@
 `development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
 
 - **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`), so two uploads never clash.
-- **Before the first cloud build:** sign in with `npx eas-cli@latest login` (account `midline-dev`), then `npx eas-cli@latest init` links the app to the `midline-application` organization on Expo. That adds `owner` and the project ID to `app.json`. Neither is a secret.
+- **Before the first cloud build:** sign in with `npx eas-cli@latest login` (account `midline-dev`), then `npx eas-cli@latest init` links the app to the `midline-application` organization on Expo. That adds `owner` and the project ID to `app.json`. Neither is a secret. Then `npx eas-cli@latest update:configure` adds the update server's address, which switches on quick fixes ([decision 0052](./decisions/0052-over-the-air-updates.md)).
 
 ## Store answers already in `app.json`
 
