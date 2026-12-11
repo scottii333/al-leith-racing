@@ -1,7 +1,7 @@
 import { useEvent } from 'expo';
 import type { VideoPlayer } from 'expo-video';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { palette, withAlpha } from '@/constants/theme';
@@ -183,7 +183,9 @@ type PositionBarProps = { player: VideoPlayer; current: number; total: number; l
 function PositionBar({ player, current, total, label }: PositionBarProps) {
   const [barWidth, setBarWidth] = useState(0);
   const seekTo = (x: number) => {
-    if (barWidth > 0 && total > 0) seek(player, playedShare(x, barWidth) * total);
+    // The bar fills from the right in Arabic, but a touch is always measured from the left.
+    const fromStart = I18nManager.isRTL ? barWidth - x : x;
+    if (barWidth > 0 && total > 0) seek(player, playedShare(fromStart, barWidth) * total);
   };
   return (
     <View

@@ -37,7 +37,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('community.open', { name: t(`team.members.${author.key}.name`) })}
-          className="flex-row items-center gap-compact active:opacity-70"
+          className="min-h-touch flex-row items-center gap-compact active:opacity-70"
           style={{ paddingHorizontal: edge }}
         >
           <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} />

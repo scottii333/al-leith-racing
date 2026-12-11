@@ -1,5 +1,5 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { I18nManager, Pressable, Switch, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -91,7 +91,14 @@ function RowEnd({ value, kind, selected }: Pick<RowProps, 'value' | 'kind' | 'se
     <>
       {value ? <Text className="text-body text-muted">{value}</Text> : null}
       {selected ? <Icon name="check" size={16} color={theme.primary} /> : null}
-      {arrow ? <Icon name={arrow} size={14} color={theme.muted} /> : null}
+      {arrow ? (
+        <Icon
+          name={arrow}
+          size={14}
+          color={theme.muted}
+          mirrored={kind === 'external' && I18nManager.isRTL}
+        />
+      ) : null}
     </>
   );
 }

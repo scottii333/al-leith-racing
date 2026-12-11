@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert, Keyboard, Pressable, Text, View, type TextInputInstance } from 'react-native';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { checkSignInDetails } from '@/features/sign-in/sign-in-check';
@@ -79,15 +80,7 @@ export function SignInForm({ onSubmit, busy = false, error }: Props) {
       >
         <Text className="text-label text-primary">{t('signIn.forgot')}</Text>
       </Pressable>
-      {error && !problem ? (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          className="text-label text-error"
-        >
-          {error}
-        </Text>
-      ) : null}
+      <ErrorText text={problem ? undefined : error} />
       <Button title={t('signIn.submit')} onPress={submit} loading={busy} />
     </View>
   );

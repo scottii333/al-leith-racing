@@ -88,6 +88,7 @@ export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) 
       )}
       renderSectionHeader={({ section }) => (
         <Text
+          accessibilityRole="header"
           className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted`}
           style={column}
         >

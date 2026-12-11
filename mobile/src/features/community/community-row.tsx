@@ -20,7 +20,10 @@ export function CommunityRow({ edge }: { edge: number }) {
   return (
     <View className="gap-sm">
       <View className="flex-row items-center" style={{ paddingHorizontal: edge }}>
-        <Text className="flex-1 text-eyebrow uppercase tracking-widest text-muted">
+        <Text
+          accessibilityRole="header"
+          className="flex-1 text-eyebrow uppercase tracking-widest text-muted"
+        >
           {t('community.title')}
         </Text>
         <Link href="/members/(trainers)/trainers" asChild>

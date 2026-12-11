@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useTranslation } from '@/i18n';
 import { getTeam, type TeamKey } from '@/lib/data/team';
@@ -26,11 +27,7 @@ export function TrainerChoices({ value, onChange, error }: TrainerChoicesProps) 
           />
         ))}
       </SettingsGroup>
-      {error ? (
-        <Text accessibilityRole="alert" className="px-xs text-caption text-error">
-          {error}
-        </Text>
-      ) : null}
+      <ErrorText text={error} className="px-xs" />
     </View>
   );
 }

@@ -8,6 +8,7 @@ import {
   type TextInputProps,
 } from 'react-native';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { inputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -89,16 +90,7 @@ export function TextField({
         ) : null}
       </View>
 
-      {error ? (
-        <Text
-          selectable
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          className="text-caption text-error"
-        >
-          {error}
-        </Text>
-      ) : null}
+      <ErrorText text={error} />
     </View>
   );
 }

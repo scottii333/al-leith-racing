@@ -2,6 +2,7 @@ import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation, type Language } from '@/i18n';
 
@@ -50,11 +51,7 @@ export function DateField(props: DateFieldProps) {
         ) : null}
       </View>
       {open ? <AndroidDialog {...props} onClose={() => setOpen(false)} /> : null}
-      {error ? (
-        <Text accessibilityRole="alert" className="text-caption text-error">
-          {error}
-        </Text>
-      ) : null}
+      <ErrorText text={error} />
     </View>
   );
 }
