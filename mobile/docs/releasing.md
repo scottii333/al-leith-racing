@@ -2,7 +2,27 @@
 
 **In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download.
 
-**State:** being prepared. The build types (`eas.json`) and the store answers in `app.json` exist; no build has been sent to a store yet.
+**State:** being prepared. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`) and the store answers in `app.json` exist. No build has been sent to a store yet.
+
+## Accounts
+
+Al Leith Racing and Midline Hub (the company's staff app) are the first apps on the company's accounts, so what is set up here is the pattern for the next ones. All three accounts are run with the company email appdev@midline-investment.com.
+
+| Account | What it holds | Notes |
+|---|---|---|
+| Expo: user `midline-dev` ([expo.dev/accounts/midline-dev](https://expo.dev/accounts/midline-dev)) | The project [`@midline-dev/al-leith-racing`](https://expo.dev/accounts/midline-dev/projects/al-leith-racing), next to `@midline-dev/midline-hub` | The only Expo account. Turn it into an Expo organization only when a second person needs access: nothing breaks and the name stays. |
+| Apple Developer Program (organization) | App Store Connect, TestFlight, certificates | The distribution certificate and the push key belong to the whole team and are shared with Midline Hub: reuse them, never revoke them for one app. |
+| Google Play Console (organization) | The store listing and testing tracks | One account-type check covers both apps. Check the public developer name (Settings, Developer account) says Midline Investment before the first public listing. |
+
+Three different names on Expo, so they are not mixed up:
+
+1. **Project name** `al-leith-racing`: comes from `slug` in `app.json`. Keep it.
+2. **Account name** `midline-dev`: used in `owner`, in every expo.dev address and in `@midline-dev/…`. Never change it: every project's link would break.
+3. **Display name** "midline-application": only a label on the Expo dashboard. Safe to change (for example to "Midline Investment").
+
+## How the app is offered
+
+Decided 2026-12-11: a **public listing** on both stores. Anyone can download the app and use its public screens (Home, Team, Wins). Members sign in with accounts the stable creates. Because the public screens work without an account, the app is not a private business tool for Apple's guideline 3.2. If Apple still rejects it under that rule, the fallback is Apple's unlisted distribution, without changing the app.
 
 ## The pieces
 
@@ -18,7 +38,9 @@
 `development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
 
 - **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`), so two uploads never clash.
-- **Before the first cloud build:** sign in with `npx eas-cli@latest login` (account `midline-dev`), then `npx eas-cli@latest init` links the app to the `midline-application` organization on Expo. That adds `owner` and the project ID to `app.json`. Neither is a secret. Then `npx eas-cli@latest update:configure` adds the update server's address, which switches on quick fixes ([decision 0052](./decisions/0052-over-the-air-updates.md)).
+- **Update channels:** each build type listens to the channel of the same name (`development`, `preview`, `production`), so a quick fix sent to testers never reaches the stores' users.
+- **Linked to Expo (done 2026-12-11):** `npx eas-cli@latest init --account midline-dev` created the project and added `owner` and the project ID to `app.json`. `npx eas-cli@latest update:configure` added the update server's address (`updates.url`) and the channels. None of these is a secret.
+- **Watch out when running those commands again:** they also write settings that the plugins already produce (iPhone languages, router settings), and repeat them on a second run. After each one, check the `app.json` change and keep only `owner`, `extra.eas.projectId` and `updates.url`. Keep `runtimeVersion` on `fingerprint` ([decision 0052](./decisions/0052-over-the-air-updates.md)).
 
 ## Store answers already in `app.json`
 
@@ -37,8 +59,21 @@
 1. Everything in "Definition of done" in [testing.md](./testing.md) passes.
 2. "Before any release" in [security.md](./security.md) is done, and [maintenance.md](./maintenance.md) update check is current.
 3. The production build uses production settings only. Check it in a preview build first.
-4. Store listing, screenshots and privacy answers are ready in English and Arabic, and match what is really collected. Apple and Google policies are checked (see [standards.md](./standards.md)).
-5. Tag the release in git.
+4. Store listing, screenshots and privacy answers are ready in English and Arabic, and match what is really collected (see "Privacy answers" below). Apple and Google policies are checked (see [standards.md](./standards.md)).
+5. For Android, run Google's `play-policy-insights` check (the `android-skills` plugin) on a fresh `npx expo prebuild`.
+6. Reviewers can get in: a working review account for the members' area is in the review notes (Apple) and in "App access" (Google), and a separate test account is in Google's pre-launch report settings.
+7. Tag the release in git.
+
+## Privacy answers
+
+The store privacy forms cover every library in the app, not only our own code. Quick fixes (`expo-updates`) send Expo a random install ID, the IDs of the updates and the error that stopped a launch ([Expo's guide](https://docs.expo.dev/eas-update/store-privacy-declarations/)). So the answers include at least:
+
+| Store | Data type | Answers |
+|---|---|---|
+| Google Play, Data safety | Device or other IDs; App info and performance, Crash logs | Collected, not shared; required. IDs: app functionality and analytics. Crash logs: analytics |
+| App Store, App Privacy | Identifiers, Device ID; Diagnostics, Crash Data | Not linked to the person, not used for tracking. Device ID: app functionality and analytics. Crash Data: app functionality |
+
+Add what the rest of the app collects (the members' account details, photos and videos they post, the phone's notification address) when the backend is live.
 
 ## Store listing (App Store Optimization)
 

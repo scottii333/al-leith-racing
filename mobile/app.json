@@ -81,6 +81,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c5e180eb-3cc8-4000-8b4a-ac65432d450d"
+      }
+    },
+    "owner": "midline-dev",
+    "updates": {
+      "url": "https://u.expo.dev/c5e180eb-3cc8-4000-8b4a-ac65432d450d"
     }
   }
 }
