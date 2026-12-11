@@ -41,4 +41,8 @@ jobs:
       # (Expo's own rule), so the robot writes the same line before checking types.
       - name: Create Expo type file
         run: printf '/// <reference types="expo/types" />\n' > expo-env.d.ts
+      # The list of screen addresses is also written only by Expo's own tools. Without it a
+      # misspelled address would pass the type check, so the robot writes it first.
+      - name: Write the screen address types
+        run: npx expo customize tsconfig.json < /dev/null
       - run: npm run check
