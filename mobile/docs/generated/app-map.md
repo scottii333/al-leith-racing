@@ -293,6 +293,7 @@ flowchart TD
   nfeatures_wins["features/wins"] --> ncomponents_ui["components/ui"]
   nfeatures_wins["features/wins"] --> ncomponents_wins["components/wins"]
   nfeatures_wins["features/wins"] --> nconstants["constants"]
+  nfeatures_wins["features/wins"] --> nfeatures_races["features/races"]
   nfeatures_wins["features/wins"] --> nhooks["hooks"]
   nfeatures_wins["features/wins"] --> ni18n["i18n"]
   nfeatures_wins["features/wins"] --> nlib["lib"]

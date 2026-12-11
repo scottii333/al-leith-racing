@@ -40,8 +40,8 @@ export function LaunchOverlay() {
     played = true;
   }, []);
 
-  // The phone answers "is a screen reader on?" a moment after the first draw, so this is checked each draw.
-  // Once skipped it stays skipped, so turning the screen reader off later never plays it mid-use.
+  // The screen reader answer comes a moment after the first draw, so it is checked each draw. Once
+  // skipped, the motion stays skipped, so turning the screen reader off never plays it mid-use.
   const skip = reduceMotion || screenReaderOn;
   if (skip && !done) setDone(true);
   if (done || skip) return null;
