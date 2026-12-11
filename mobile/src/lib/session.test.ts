@@ -97,4 +97,24 @@ describe('the session store', () => {
     endSession();
     expect(clean).toHaveBeenCalledTimes(1);
   });
+
+  it('empties them too when another account signs in without signing out first (R12)', () => {
+    const clean = jest.fn();
+    clearOnSignOut(clean);
+    startSession({ role: 'owner', userId: 'first' });
+    startSession({ role: 'owner', userId: 'second' });
+    expect(clean).toHaveBeenCalledTimes(1);
+    startSession(trainer);
+    expect(clean).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps them when the same person's pass is refreshed", () => {
+    const clean = jest.fn();
+    clearOnSignOut(clean);
+    startSession({ role: 'owner', userId: 'same', fullName: 'A' });
+    startSession({ role: 'owner', userId: 'same', fullName: 'B' });
+    startSession(trainer);
+    startSession(trainer);
+    expect(clean).toHaveBeenCalledTimes(1);
+  });
 });
