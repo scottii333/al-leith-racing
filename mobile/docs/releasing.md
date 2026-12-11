@@ -10,15 +10,15 @@ Al Leith Racing and Midline Hub (the company's staff app) are the first apps on 
 
 | Account | What it holds | Notes |
 |---|---|---|
-| Expo: organization `midline-dev` ([expo.dev/accounts/midline-dev](https://expo.dev/accounts/midline-dev)) | The project [`@midline-dev/al-leith-racing`](https://expo.dev/accounts/midline-dev/projects/al-leith-racing), next to `@midline-dev/midline-hub` | Became an organization on 2026-12-11 (free plan). Its Owner is the user `midline-appdev` (appdev@ sign-in, two-step sign-in on). Anyone else joins as a member with their own login and two-step sign-in, with the lowest role they need. Nobody shares the `midline-appdev` login. |
+| Expo: organization `midline-application` ([expo.dev/accounts/midline-application](https://expo.dev/accounts/midline-application)) | The project [`@midline-application/al-leith-racing`](https://expo.dev/accounts/midline-application/projects/al-leith-racing), next to `@midline-application/midline-hub` | Became an organization on 2026-12-11 (free plan), then was renamed from `midline-dev` the same day. Its Owner is the user `midline-appdev` (appdev@ sign-in, two-step sign-in on). Anyone else joins as a member with their own login and two-step sign-in, with the lowest role they need. Nobody shares the `midline-appdev` login. |
 | Apple Developer Program (organization) | App Store Connect, TestFlight, certificates | The distribution certificate and the push key belong to the whole team and are shared with Midline Hub: reuse them, never revoke them for one app. |
 | Google Play Console (organization) | The store listing and testing tracks | One account-type check covers both apps. Check the public developer name (Settings, Developer account) says Midline Investment before the first public listing. |
 
 Three different names on Expo, so they are not mixed up:
 
 1. **Project name** `al-leith-racing`: comes from `slug` in `app.json`. Keep it.
-2. **Organization name** `midline-dev`: used in `owner`, in every expo.dev address and in `@midline-dev/…`. Never rename it: every project's link would break. The person signed in is a different name (`midline-appdev`), so `eas whoami` shows that user, a member of `midline-dev`.
-3. **Display name** "midline-application": only a label on the Expo dashboard (Settings, General). Safe to change (for example to "Midline Investment").
+2. **Organization name** `midline-application`: used in `owner`, in every expo.dev address and in `@midline-application/…`. Do not rename it again: Expo allows only a few renames, and every app's `owner` must then change too or its Expo commands stop working (this happened once, 2026-12-11). The project ID, the update address and push are not affected. The person signed in is a different name (`midline-appdev`), so `eas whoami` shows that user, a member of `midline-application`.
+3. **Display name**: only a label on the Expo dashboard (Settings, General). Today it is the same as the organization name. Safe to change (for example to "Midline Investment").
 
 ## How the app is offered
 
@@ -39,7 +39,7 @@ Decided 2026-12-11: a **public listing** on both stores. Anyone can download the
 
 - **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`), so two uploads never clash.
 - **Update channels:** each build type listens to the channel of the same name (`development`, `preview`, `production`), so a quick fix sent to testers never reaches the stores' users.
-- **Linked to Expo (done 2026-12-11):** `npx eas-cli@latest init --account midline-dev` created the project and added `owner` and the project ID to `app.json`. `npx eas-cli@latest update:configure` added the update server's address (`updates.url`) and the channels. None of these is a secret.
+- **Linked to Expo (done 2026-12-11):** `npx eas-cli@latest init --account midline-dev` (the organization's name at the time) created the project and added `owner` and the project ID to `app.json`. `npx eas-cli@latest update:configure` added the update server's address (`updates.url`) and the channels. None of these is a secret.
 - **Watch out when running those commands again:** they also write settings that the plugins already produce (iPhone languages, router settings), and repeat them on a second run. After each one, check the `app.json` change and keep only `owner`, `extra.eas.projectId` and `updates.url`. Keep `runtimeVersion` on `fingerprint` ([decision 0052](./decisions/0052-over-the-air-updates.md)).
 
 ## Store answers already in `app.json`
