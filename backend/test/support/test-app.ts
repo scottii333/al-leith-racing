@@ -3,6 +3,7 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../../src/app.module.js';
+import { setUpApp } from '../../src/app.setup.js';
 import { TokenVerifier } from '../../src/auth/token-verifier.js';
 import type { Database } from '../../src/database/database.js';
 
@@ -22,6 +23,7 @@ export async function createTestApp(
   const app: INestApplication<App> = moduleRef.createNestApplication({
     logger: false,
   });
+  setUpApp(app);
   await app.init();
   return { app, db: app.get<Database>(getDrizzleToken()) };
 }

@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { writeDateCursor } from '../common/date-cursor.js';
 import { toPage } from '../common/paging.js';
 import { uaeToday } from '../common/uae-date.js';
 import { RaceEntryPolicy } from './race-entries.policy.js';
@@ -31,10 +32,8 @@ export class RaceEntriesService {
 
   async listUpcoming(member: Member, query: ListRaceEntries) {
     const rows = await this.entries.listUpcoming(member, query, uaeToday());
-    const page = toPage(
-      rows,
-      query.limit,
-      (last) => `${last.raceDate}_${last.id}`,
+    const page = toPage(rows, query.limit, (last) =>
+      writeDateCursor(last.raceDate, last.id),
     );
     return { items: page.items.map(toView), next: page.next };
   }
@@ -57,5 +56,9 @@ export class RaceEntriesService {
     );
     if (!(await this.entries.hide(member, id)))
       throw new NotFoundException('Race not found');
+  }
+  async restore(member: Member, id: string) {
+    if (!(await this.entries.restore(member, id)))
+      throw new NotFoundException('Hidden race not found');
   }
 }

@@ -12,6 +12,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
+import { AdminPolicy } from '../common/admin.policy.js';
 import { RaceEntryPolicy } from './race-entries.policy.js';
 import {
   createRaceEntrySchema,
@@ -20,6 +21,8 @@ import {
   type ListRaceEntries,
 } from './race-entries.schemas.js';
 import { RaceEntriesService } from './race-entries.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 @Controller('race-entries')
 export class RaceEntriesController {
@@ -35,6 +38,7 @@ export class RaceEntriesController {
     return this.entries.listUpcoming(member, query);
   }
 
+  @Throttle(POSTING_LIMIT)
   @Post()
   @Can(RaceEntryPolicy, 'create')
   create(
@@ -53,5 +57,16 @@ export class RaceEntriesController {
     @Param('id', { schema: z.uuid() }) id: string,
   ) {
     return this.entries.remove(member, id);
+  }
+
+  // Only the system admin brings back a hidden item, and it goes in the admin record.
+  @Post(':id/restore')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  restore(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.entries.restore(member, id);
   }
 }

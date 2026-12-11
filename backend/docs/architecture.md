@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows how a request travels through our server, which folder does which job, and the rule for adding a new feature. The whole system (app, website, AWS) is in [system-overview.md](../../mobile/docs/system-overview.md); this page is only the inside of the server.
 
-**State (2026-12-08):** settings, database link, health checks, the members' tables, and the first addresses: horses, race entries and updates (with likes, comments and "Seen by"). Every address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
+**State (2026-12-08):** settings, database link, health checks, the members' tables, and the members' addresses: horses, race entries, updates (with likes, comments and "Seen by"), wins, the race calendar, notifications, phones for push messages. Every members' address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
 
 ## The path of one request
 
@@ -53,9 +53,9 @@ flowchart TD
 | File | Tables | State |
 |---|---|---|
 | `people.ts` | `trainers`, `profiles` | Built |
-| `stable.ts` | `horses`, `horse_trainers`, `race_entries`; later `wins`, `win_trainers`, `race_days`, `race_day_races` | Members' part built |
+| `stable.ts` | `horses`, `horse_trainers`, `race_entries`, `wins`, `win_trainers`, `race_days`, `race_day_races` | Built |
 | `updates.ts` | `updates`, `update_videos`, `update_likes`, `update_comments`, `update_views` | Built |
-| `messages.ts` | `audit_log`; later `notifications`, `devices` | `audit_log` built |
+| `messages.ts` | `audit_log`, `notifications`, `devices` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |
 
@@ -67,29 +67,36 @@ flowchart TD
 |---|---|---|
 | `src/main.ts` | Starts the server: JSON logs with passwords masked, clean shutdown. | Built |
 | `src/app.module.ts` | Joins the feature folders together. | Built |
+| `src/app.setup.ts` | Security headers, CORS and the address list (`/docs`, not in production); used by the server and the tests alike. | Built |
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
-| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 11 tables |
+| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
-| `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records. | Built |
-| `src/common/` | Small helpers two or more features need, one job per file: paging, the UAE date. | Built |
+| `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
+| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
-| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 2 changes |
+| `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
+| `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
+| `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, or the admin adds a win or race day | Built (push and live delivery planned) |
+| `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
+| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, change a role, remove access | Built (inviting waits for Cognito; profile photos wait for S3) |
+| `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
+| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature
 
 1. Read the rule in [spec.md](../../mobile/docs/spec.md) and the table in [database.md](../../mobile/docs/database.md). If a rule is missing, ask the owner first.
 2. Add the tables to the right group file in `src/database/schema/`, run `npm run db:generate -- --name=<what changed>`, read the SQL file it writes, and run `npm run db:migrate`.
-3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only health checks are `@Public()`.
+3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only the health checks and public facts (reading wins) are `@Public()`.
 4. Write the tests in the same change ([testing.md](./testing.md)), including "someone else's row is not found".
 5. Check the [security list](./security.md) and update the docs the feature touches.
 
 ## The addresses
 
-All need a sign-in pass (`Authorization: Bearer ...`). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
+All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and the team (public facts, for the website and the app's public screens) and registering a phone (a visitor may get new-win messages, R10). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
 
 | Address | Who | What it does |
 |---|---|---|
@@ -108,8 +115,33 @@ All need a sign-in pass (`Authorization: Bearer ...`). Lists come in pages: `lim
 | `GET /updates/:id/comments` | Every member, own | Comments, oldest first |
 | `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
 | `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
+| `POST /updates/:id/restore`, `POST /updates/:id/comments/:commentId/restore`, `POST /race-entries/:id/restore`, `POST /wins/:id/restore` | The system admin | Brings back a hidden item and writes the admin record |
+| `GET /wins` | Everyone, no sign-in | The wins, newest race first, in English and Arabic, with the horse and trainers |
+| `GET /wins/:slug` | Everyone, no sign-in | One win |
+| `POST /wins` | The system admin | Adds a win (R15, R16): every word in both languages, distance and time exactly as the race records give them, never in the future; tells every member (R10) |
+| `DELETE /wins/:id` | The system admin | Hides it and writes the admin record |
+| `GET /race-days` | Every member | The race calendar from today on, soonest first, each day with its races in order |
+| `POST /race-days` | The system admin | Adds a race day with its races; 409 if that racecourse already has a meeting that day; tells every member (R10) |
+| `DELETE /race-days/:id` | The system admin | Removes it and writes the admin record |
+| `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update or win drop out |
+| `GET /notifications/unread-count` | Every member, own only | The number for the badge |
+| `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
+| `GET /trainers` | Everyone, no sign-in | The team in its order: name, country, known for. Never whether a trainer has an account |
+| `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
+| `GET /me` | Every member | Their own account: name, email, role, status and, for a trainer, their place on the team |
+| `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
+| `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record keeps the old and new name |
+| `PATCH /members/:id/role` | The system admin | Owner, or trainer with their place on the team (R2); one account per trainer (409). Counts at once |
+| `DELETE /members/:id` | The system admin | Removes access at once and forgets the person's phones; the account stays for the admin record |
+| `GET /audit-log` | The system admin | The admin record, newest first, with who did what |
+| `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language. A member signing in on it takes it over; a visitor never unlinks a member's phone |
+| `POST /devices/unregister` | The member the phone belongs to; for a visitor's phone, anyone with its push code | Forgets the phone when push messages are turned off. The app calls it before signing out |
 
-Planned: posting an update (with the S3 upload link), bringing back a hidden item, the admin's screens, and the API description page (OpenAPI).
+The admin never changes their own account or another admin's, so nobody can lock the system admin out (403). A new system admin is never made through the API.
+
+Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
+
+Planned: inviting a member (with Cognito), posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
 
 ## Settings
 
@@ -117,6 +149,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 
 | Setting | What it is |
 |---|---|
-| `NODE_ENV` | `development`, `test` or `production` |
+| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password |
+| `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |

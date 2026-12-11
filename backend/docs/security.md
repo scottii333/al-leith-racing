@@ -2,7 +2,7 @@
 
 **In plain words:** our API is the only door to the members' data, so it decides on every request who is asking and what they may do. We check it against two public lists: the **OWASP API Security Top 10 (2023)**, the ten most common ways APIs get broken into, and **OWASP ASVS 5.0**, a longer checklist for servers. This page says where we stand on each. The rules for the whole repository are in the root `CLAUDE.md`; the app's side is in [mobile security](../../mobile/docs/security.md).
 
-**State (2026-12-08):** the members' tables and the first addresses (horses, race entries, updates) are built with their permission checks and tests. Sign-in itself waits for Cognito: until then the server refuses every pass, so no address is open ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Every row must be "built" before the API holds real data.
+**State (2026-12-08):** the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, accounts, the admin tools and the admin record) are built with their permission checks and tests. Sign-in itself waits for Cognito: until then the server refuses every pass, so no members' address is open; only the health checks, reading wins and the team (public facts) and registering a phone are open ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Every row must be "built" before the API holds real data.
 
 ## The rules we always follow
 
@@ -19,15 +19,15 @@
 
 | # | Risk, in plain words | How we stop it | State |
 |---|---|---|---|
-| API1 | **Seeing someone else's item** by changing an id in the address | Every query is limited to what the caller may see, so another trainer's horse, race or update answers "not found" (tested per feature). Ids are UUIDv7. The database itself refuses a race entry or an update for a horse the trainer does not train. | Built |
-| API2 | **Weak sign-in** | Every address is closed by default (`@nestjs/authentication`); only the health checks are open. The member is loaded from our database on every request, so a removed account or changed role counts at once; the role is never read from the pass. Cognito will sign people in, and the server will check its pass with Cognito's public keys. No open sign-up. | Partly (guard built, refuses every pass; Cognito planned) |
-| API3 | **Seeing or changing a field you should not** (for example your own role) | Answers are built from a fixed list of fields per address; input schemas list only the fields a person may send, and others are dropped. No address changes a role yet. | Built for today's addresses |
-| API4 | **Too many or too large requests** | Rate limits per person, a maximum body size, page sizes capped, a WAF in front on production, 1-second database check timeout. | Partly (health timeout built; the rest planned) |
+| API1 | **Seeing someone else's item** by changing an id in the address | Every query is limited to what the caller may see, so another trainer's horse, race or update, or another member's notification, answers "not found" (tested per feature). Ids are UUIDv7. The database itself refuses a race entry or an update for a horse the trainer does not train. | Built |
+| API2 | **Weak sign-in** | Every address is closed by default (`@nestjs/authentication`); only the health checks and reading wins and the team are open, and registering a phone accepts visitors but refuses a wrong pass. The member is loaded from our database on every request, so a removed account or changed role counts at once; the role is never read from the pass. Cognito will sign people in, and the server will check its pass with Cognito's public keys. No open sign-up. | Partly (guard built, refuses every pass; Cognito planned) |
+| API3 | **Seeing or changing a field you should not** (for example your own role) | Answers are built from a fixed list of fields per address; input schemas list only the fields a person may send, and others are dropped. Only the system admin changes a role, through `PATCH /members/:id/role`, which accepts owner or trainer only: nobody can make themselves or anyone else an admin. | Built for today's addresses |
+| API4 | **Too many or too large requests** | Rate limits per person: 120 requests a minute, 20 a minute when posting (`src/common/rate-limit.ts`, [decision 0051](../../mobile/docs/decisions/0051-api-protection.md)); request bodies at most 100 kB (the NestJS default); pages at most 50 items; a 1-second database check timeout; a WAF in front on production. | Partly (WAF planned with `infra/`) |
 | API5 | **Using an admin action as a normal member** | Each address declares its permission (`@Can`, in `*.policy.ts`); an address that declares none is refused. Record rules ("only your own") are checked in the service once the item is found. | Built |
-| API6 | **Abusing a normal action in bulk** (for example mass comments) | Limits per person per minute on posting and liking. | Planned |
+| API6 | **Abusing a normal action in bulk** (for example mass comments) | Limits per person per minute: 20 posts (comments, horses, races, phones) and 120 other requests, likes included; members are counted by account. | Built |
 | API7 | **Making our server fetch a web address an attacker chose** | The server only calls fixed AWS services; it never fetches a link sent by a user. | Built (by design) |
-| API8 | **Wrong settings** (open debug pages, missing security headers) | Settings checked at start; JSON logs; no debug pages; safe error answers; `/ready` never shows database details. Security headers and CORS come with the first real endpoints. | Partly |
-| API9 | **Forgotten old addresses** | One list of addresses (OpenAPI description) with the first real endpoints; development and production are separate AWS accounts. | Planned |
+| API8 | **Wrong settings** (open debug pages, missing security headers) | Settings checked at start; JSON logs; no debug pages; safe error answers; `/ready` never shows database details. Security headers on every answer (`app.useSecurityHeaders()`); CORS only for the websites listed in `CORS_ORIGINS` (none today). | Built |
+| API9 | **Forgotten old addresses** | One list of every address, made from the code (`/docs`, OpenAPI), shown only outside production; development and production are separate AWS accounts. | Built (accounts planned) |
 | API10 | **Trusting other services blindly** | Answers from AWS services are checked before use; only HTTPS. | Planned |
 
 ## OWASP ASVS 5.0
@@ -44,7 +44,14 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Practice database reachable only from this computer (`127.0.0.1`) | `compose.yaml` |
 | The database repeats every limit the app checks, and refuses a trainer's race entry or update for someone else's horse | `src/database/schema/`, tested in `test/database.e2e-spec.ts` |
 | Every address closed until sign-in is set up; permissions declared per address and tested | `src/auth/`, `src/*/*.policy.ts`, `test/auth.e2e-spec.ts` |
-| Removing a race, update or comment hides it and writes the admin record in the same step | `src/*/*.repository.ts` (`hide`), `src/audit/` |
+| Removing a race, update, comment, win or race day hides or removes it and writes the admin record in the same step | `src/*/*.repository.ts`, `src/audit/` |
+| Only the system admin manages accounts, never their own or another admin's, and every change goes in the admin record | `src/profiles/`, `test/profiles.e2e-spec.ts` |
+| Removing an account takes effect on the next request and forgets its phones | `src/profiles/profiles.repository.ts`, `src/auth/` |
+| The team list shows team facts only, never emails or who has an account | `src/trainers/`, `test/trainers.e2e-spec.ts` |
+| Only the system admin adds or removes wins and race days, or brings back a hidden item | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |
+| A member's phone can only be forgotten by that member, and a visitor cannot unlink it. Whoever signs in on the phone takes it over, because the phone itself says who is signed in | `src/devices/`, `test/devices.e2e-spec.ts` |
+| Notifications are written in the same step as the like, comment, win or race day, and never to the person who acted | `src/notifications/`, `test/notifications.e2e-spec.ts` |
 | The admin record (`audit_log`) refuses every change, delete or emptying; only a new, reviewed migration could lift that | `drizzle/20261208082957_audit_log_append_only/` |
+| Rate limits, security headers, CORS and the address list, tested on the real setup | `src/app.setup.ts`, `src/common/rate-limit.ts`, `test/protection.e2e-spec.ts` |
 | `.env` files never committed | `.gitignore` |
 | Checks on GitHub with read-only access | `.github/workflows/backend-check.yml` |

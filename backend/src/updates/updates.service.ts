@@ -4,7 +4,7 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
-import type { PageAfterId } from './updates.schemas.js';
+import type { PageAfterId } from '../common/paging.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
 
@@ -40,6 +40,10 @@ export class UpdatesService {
     await this.authorization.authorize(UpdatePolicy, 'delete', member, update);
     if (!(await this.updates.hide(member, id)))
       throw new NotFoundException('Update not found');
+  }
+  async restore(member: Member, id: string) {
+    if (!(await this.updates.restore(member, id)))
+      throw new NotFoundException('Hidden update not found');
   }
 
   async like(member: Member, id: string) {

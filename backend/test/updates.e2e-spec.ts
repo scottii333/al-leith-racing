@@ -201,10 +201,16 @@ describe('Updates (e2e)', () => {
   });
 
   it('pages the feed newest first', async () => {
-    const ids = [await postUpdate(), await postUpdate(), await postUpdate()];
+    // The trainer sees only their own updates, so other test files' updates never land on these pages (R3).
+    // Sorted, because the feed follows the ids, not the order the rows were written.
+    const ids = [
+      await postUpdate(),
+      await postUpdate(),
+      await postUpdate(),
+    ].sort();
     const first = await request(server())
       .get('/updates?limit=2')
-      .set(as(s.token.owner))
+      .set(as(s.token.one))
       .expect(200);
     expect(first.body.items.map((u: { id: string }) => u.id)).toEqual([
       ids[2],
@@ -213,7 +219,7 @@ describe('Updates (e2e)', () => {
     const rest = await request(server())
       .get('/updates')
       .query({ limit: 2, after: first.body.next })
-      .set(as(s.token.owner))
+      .set(as(s.token.one))
       .expect(200);
     expect(rest.body.items.map((u: { id: string }) => u.id)).toEqual([ids[0]]);
   });

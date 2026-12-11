@@ -9,6 +9,8 @@ import {
   type CreateHorse,
 } from './horses.schemas.js';
 import { HorsesService } from './horses.service.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 @Controller('horses')
 export class HorsesController {
@@ -30,6 +32,7 @@ export class HorsesController {
     return this.horses.findBySlug(member, slug);
   }
 
+  @Throttle(POSTING_LIMIT)
   @Post()
   @Can(HorsePolicy, 'create')
   create(

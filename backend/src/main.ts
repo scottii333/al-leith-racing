@@ -2,6 +2,7 @@ import { ConsoleLogger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { setUpApp } from './app.setup.js';
 import type { Env } from './config/env.js';
 
 async function bootstrap() {
@@ -12,6 +13,7 @@ async function bootstrap() {
       redact: ['password', 'authorization'],
     }),
   });
+  setUpApp(app);
   // Lets AWS stop the old server cleanly during a release, closing database connections first.
   app.enableShutdownHooks();
 

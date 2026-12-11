@@ -1,0 +1,31 @@
+# 0051 — How our API protects itself: rate limits, security headers, CORS and the address list
+
+**State:** Accepted (the owner asked for "the standard way nowadays", 2026-12-08). Built in `backend/src/common/rate-limit.ts` and `backend/src/app.setup.ts`. **Date:** 2026-12-08
+
+**In plain words:** four protections every public API is expected to have. A person who sends too many requests too fast is asked to wait. Every answer carries the browser safety labels. Only our own websites may call the API from a browser. Developers get one page listing every address, and production never shows it.
+
+## What we decided
+
+| Piece | Choice | Why |
+|---|---|---|
+| Rate limits (OWASP API4, API6) | **`@nestjs/throttler`** (the NestJS team's package) | 120 requests a minute per person on any address, and 20 a minute on posting (comments, horses, races, phones). Members are counted by account, visitors by internet address, so people on one phone network never block each other. Health checks are never limited. Too fast answers 429 with "try again after". |
+| Security headers (OWASP API8) | **NestJS's own `app.useSecurityHeaders()`** (NestJS 12.1 and later), no package | The same values as Helmet 8, the long-standing standard, now built into NestJS ([security headers](https://docs.nestjs.com/security/helmet)). One package fewer to keep updated. |
+| CORS (which websites may call from a browser) | NestJS's own `enableCors`, with the list in the `CORS_ORIGINS` setting (https only) | The phone app does not need CORS. Empty today, so no website can call from a browser until we list ours. Never "any website". |
+| Address list (OpenAPI, API9) | **`@nestjs/swagger`** (the NestJS team's package) at `/docs` | Built from the code and our Zod input checks, so it never goes out of date. Served only outside production: in production it is 404. |
+
+## Pros
+- Standard, documented tools from the framework's makers; little code of our own.
+- Every protection is tested in `backend/test/protection.e2e-spec.ts`, on the same setup the real server uses.
+
+## Cons and risks
+- The rate limit counts in each server's memory. With several servers on AWS each counts on its own; the WAF on production adds a shared limit per internet address (planned with `infra/`). A shared store (Redis) only if that is not enough.
+- The address list's viewer (`swagger-ui-dist`) ships a small analytics package (`@scarf/scarf`) whose install script asks to send a ping. npm blocks install scripts by default and we leave it blocked.
+- Behind API Gateway the server must trust its forwarded internet address (`trust proxy`) so visitors are told apart; set with `infra/`.
+
+## Other options we turned down
+- **The `helmet` package:** the same headers, but one more package now that NestJS has them built in.
+- **Rate limits only in the WAF:** counts by internet address only, so it cannot limit one member, and does not exist on this computer.
+- **Writing the address list by hand:** goes out of date.
+
+## Reconsider when
+More than one server runs on AWS (shared rate limit store), or the website starts calling the API from the browser (list it in `CORS_ORIGINS`).

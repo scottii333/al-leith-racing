@@ -4,7 +4,7 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdateCommentPolicy } from './updates.policy.js';
 import { UpdateCommentsRepository } from './update-comments.repository.js';
-import type { PageAfterId } from './updates.schemas.js';
+import type { PageAfterId } from '../common/paging.js';
 import { UpdatesService } from './updates.service.js';
 
 type CommentRow = NonNullable<
@@ -49,5 +49,9 @@ export class UpdateCommentsService {
     );
     if (!(await this.comments.hide(member, id)))
       throw new NotFoundException('Comment not found');
+  }
+  async restore(member: Member, updateId: string, id: string) {
+    if (!(await this.comments.restore(member, updateId, id)))
+      throw new NotFoundException('Hidden comment not found');
   }
 }

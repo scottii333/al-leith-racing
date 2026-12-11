@@ -2,7 +2,7 @@
 
 **In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
 
-**State (2026-12-08):** settings checked at start, health checks, the members' 11 tables, and the first addresses: horses, race entries and updates (likes, comments, "Seen by", removing). The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every address is closed until sign-in (Cognito) is set up with AWS, so the phone app keeps its sample data for now.
+**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the members' addresses: horses, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications, phones for push messages, the team, each member's account, and the admin's tools and record. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address is closed until sign-in (Cognito) is set up with AWS (reading wins and the team is public), so the phone app keeps its sample data for now.
 
 ## Run it on this computer
 
@@ -13,7 +13,7 @@ Needs Node.js 26 and Docker Desktop.
 3. `npm run db:up`: starts PostgreSQL 18 in Docker, with fake data only.
 4. `npm run db:migrate` (once, and after each pull that adds a file in `drizzle/`): builds the tables.
 5. `npm run start:dev`: starts the server and restarts it on every save.
-6. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database).
+6. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database). Every address, with what it accepts, is listed at http://localhost:3000/docs (never shown in production).
 
 `npm run db:down` stops the database; its data stays for next time.
 
@@ -38,7 +38,7 @@ Needs Node.js 26 and Docker Desktop.
 | `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema/`, one file per group: people, stable, updates, messages). |
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
 | `src/auth/` | Who is asking, and the stand-in that refuses every pass until Cognito. |
-| `src/horses/`, `src/race-entries/`, `src/updates/` | One folder per feature: address, rules, queries, input checks, permissions. |
+| `src/horses/`, `src/race-entries/`, `src/updates/`, `src/wins/`, `src/race-days/`, `src/notifications/`, `src/devices/`, `src/trainers/`, `src/profiles/` | One folder per feature: address, rules, queries, input checks, permissions. |
 | `src/audit/`, `src/common/` | The admin record, and small helpers two features share. |
 | `drizzle/` | The database change files, oldest first. Never edited after they have run. |
 | `test/` | Tests of the whole server. |

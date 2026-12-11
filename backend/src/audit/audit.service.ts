@@ -1,0 +1,21 @@
+import { Injectable } from '@nestjs/common';
+import { toPage } from '../common/paging.js';
+import { AuditRepository } from './audit.repository.js';
+import type { AuditPage } from './audit.schemas.js';
+
+@Injectable()
+export class AuditService {
+  constructor(private readonly audit: AuditRepository) {}
+
+  async list(page: AuditPage) {
+    const rows = await this.audit.list(page);
+    const { items, next } = toPage(rows, page.limit, (last) => String(last.id));
+    return {
+      items: items.map(({ actorId, actorName, ...entry }) => ({
+        ...entry,
+        actor: { id: actorId, fullName: actorName },
+      })),
+      next,
+    };
+  }
+}

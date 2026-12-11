@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateCursorSchema } from '../common/date-cursor.js';
 import { limitSchema } from '../common/paging.js';
 import { uaeToday } from '../common/uae-date.js';
 
@@ -26,13 +27,9 @@ export const createRaceEntrySchema = z.object({
 });
 export type CreateRaceEntry = z.infer<typeof createRaceEntrySchema>;
 
-// The next page starts after this race: its date and id, as "2027-01-15_<id>".
-const CURSOR =
-  /^(\d{4}-\d{2}-\d{2})_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-
 export const listRaceEntriesSchema = z.object({
   limit: limitSchema,
-  after: z.string().regex(CURSOR).optional(),
+  after: dateCursorSchema.optional(),
   // R8: owners and the admin may tick trainers; a repeated ?trainerId= arrives as a list.
   trainerId: z
     .preprocess(
@@ -42,8 +39,3 @@ export const listRaceEntriesSchema = z.object({
     .optional(),
 });
 export type ListRaceEntries = z.infer<typeof listRaceEntriesSchema>;
-
-export function readCursor(after: string | undefined) {
-  const match = after ? CURSOR.exec(after) : null;
-  return match ? { raceDate: match[1]!, id: match[2]! } : undefined;
-}

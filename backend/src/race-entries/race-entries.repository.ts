@@ -1,15 +1,25 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, gte, inArray, isNull, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../database/errors.js';
 import { horses, raceEntries, trainers } from '../database/schema/index.js';
-import {
-  readCursor,
-  type CreateRaceEntry,
-  type ListRaceEntries,
+import { readDateCursor } from '../common/date-cursor.js';
+import type {
+  CreateRaceEntry,
+  ListRaceEntries,
 } from './race-entries.schemas.js';
 
 const entryColumns = {
@@ -52,14 +62,14 @@ export class RaceEntriesRepository {
 
   // R8: from today on, soonest first. One row more than asked tells if there is a next page.
   listUpcoming(member: Member, query: ListRaceEntries, today: string) {
-    const after = readCursor(query.after);
+    const after = readDateCursor(query.after);
     return this.selectEntries()
       .where(
         and(
           this.visibleTo(member, query.trainerId),
           gte(raceEntries.raceDate, today),
           after
-            ? sql`(${raceEntries.raceDate}, ${raceEntries.id}) > (${after.raceDate}, ${after.id})`
+            ? sql`(${raceEntries.raceDate}, ${raceEntries.id}) > (${after.date}, ${after.id})`
             : undefined,
         ),
       )
@@ -105,6 +115,25 @@ export class RaceEntriesRepository {
       await recordAudit(tx, {
         actorId: member.id,
         action: 'hide',
+        targetTable: 'race_entries',
+        targetId: id,
+      });
+      return true;
+    });
+  }
+
+  // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
+  restore(member: Member, id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(raceEntries)
+        .set({ deletedAt: null })
+        .where(and(eq(raceEntries.id, id), isNotNull(raceEntries.deletedAt)))
+        .returning({ id: raceEntries.id });
+      if (!row) return false;
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'restore',
         targetTable: 'race_entries',
         targetId: id,
       });

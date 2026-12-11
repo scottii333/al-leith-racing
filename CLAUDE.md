@@ -24,7 +24,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
 | `supabase/` | Temporary: the local sign-in practice copy, until the switch to AWS (decision 0035) | `supabase/CLAUDE.md` | Leaving |
 | `infra/` | The AWS setup written as code (AWS CDK) | Written when the folder is created | Approved, not built |
-| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and first addresses built (horses, races, updates); sign-in waits for Cognito (decisions 0049, 0050) |
+| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and their addresses built (horses, races, updates, wins, race days, notifications, phones, team, accounts, admin tools); sign-in waits for Cognito (decisions 0049, 0050) |
 | `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile and backend checks built |
 
 - All new work goes in `mobile/` unless the owner asks for the website.

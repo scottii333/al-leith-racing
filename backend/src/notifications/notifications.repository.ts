@@ -1,0 +1,169 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { MEMBER_ROLES } from '../auth/member.js';
+import type { PageAfterId } from '../common/paging.js';
+import type { Database, Transaction } from '../database/database.js';
+import {
+  horses,
+  notifications,
+  profiles,
+  raceDays,
+  updates,
+  wins,
+} from '../database/schema/index.js';
+
+type NewNotification = Omit<typeof notifications.$inferInsert, 'profileId'>;
+
+// Members are a few dozen people, so the list of who gets it is read first, then written in one step.
+async function notify(
+  tx: Transaction,
+  recipientIds: string[],
+  row: NewNotification,
+) {
+  if (recipientIds.length === 0) return;
+  await tx
+    .insert(notifications)
+    .values(recipientIds.map((profileId) => ({ ...row, profileId })));
+}
+
+const notRemoved = ne(profiles.status, 'removed');
+
+// A like or comment tells the trainer who posted, never the person who did it (R10).
+export async function notifyUpdateTrainer(
+  tx: Transaction,
+  kind: 'postLiked' | 'newComment',
+  updateId: string,
+  actorId: string,
+): Promise<void> {
+  const recipients = await tx
+    .select({ id: profiles.id })
+    .from(profiles)
+    .innerJoin(updates, eq(updates.trainerId, profiles.trainerId))
+    .where(and(eq(updates.id, updateId), notRemoved, ne(profiles.id, actorId)));
+  await notify(
+    tx,
+    recipients.map((r) => r.id),
+    { kind, updateId, actorId },
+  );
+}
+
+// News from the club (a new win, a new race day) goes to every member except the admin who added it.
+export async function notifyMembers(
+  tx: Transaction,
+  row:
+    | { kind: 'newWin'; winId: string; actorId: string }
+    | { kind: 'raceDay'; raceDayId: string; actorId: string },
+): Promise<void> {
+  const recipients = await tx
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(
+      and(
+        notRemoved,
+        inArray(profiles.role, [...MEMBER_ROLES]),
+        ne(profiles.id, row.actorId),
+      ),
+    );
+  await notify(
+    tx,
+    recipients.map((r) => r.id),
+    row,
+  );
+}
+
+const actor = alias(profiles, 'actor');
+const updateHorse = alias(horses, 'update_horse');
+const winHorse = alias(horses, 'win_horse');
+
+@Injectable()
+export class NotificationsRepository {
+  constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  // Only the caller's own, and never about an update or a win that was removed since.
+  private ownAndShown(profileId: string) {
+    return and(
+      eq(notifications.profileId, profileId),
+      or(isNull(notifications.updateId), isNull(updates.deletedAt)),
+      or(isNull(notifications.winId), isNull(wins.deletedAt)),
+    );
+  }
+
+  // Everything a line in Notifications needs, in one query.
+  list(profileId: string, page: PageAfterId) {
+    return this.db
+      .select({
+        id: notifications.id,
+        kind: notifications.kind,
+        createdAt: notifications.createdAt,
+        readAt: notifications.readAt,
+        actorId: actor.id,
+        actorName: actor.fullName,
+        updateId: updates.id,
+        updateHorseSlug: updateHorse.slug,
+        updateHorseName: updateHorse.name,
+        horseSlug: horses.slug,
+        horseName: horses.name,
+        winSlug: wins.slug,
+        winRaceNameEn: wins.raceNameEn,
+        winRaceNameAr: wins.raceNameAr,
+        winRacecourseEn: wins.racecourseEn,
+        winRacecourseAr: wins.racecourseAr,
+        winHorseName: winHorse.name,
+        raceDayId: raceDays.id,
+        raceDayDate: raceDays.raceDate,
+        raceDayVenue: raceDays.venue,
+      })
+      .from(notifications)
+      .leftJoin(actor, eq(actor.id, notifications.actorId))
+      .leftJoin(updates, eq(updates.id, notifications.updateId))
+      .leftJoin(updateHorse, eq(updateHorse.id, updates.horseId))
+      .leftJoin(horses, eq(horses.id, notifications.horseId))
+      .leftJoin(wins, eq(wins.id, notifications.winId))
+      .leftJoin(winHorse, eq(winHorse.id, wins.horseId))
+      .leftJoin(raceDays, eq(raceDays.id, notifications.raceDayId))
+      .where(
+        and(
+          this.ownAndShown(profileId),
+          page.after ? lt(notifications.id, page.after) : undefined,
+        ),
+      )
+      .orderBy(desc(notifications.id))
+      .limit(page.limit + 1);
+  }
+
+  async unreadCount(profileId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(notifications)
+      .leftJoin(updates, eq(updates.id, notifications.updateId))
+      .leftJoin(wins, eq(wins.id, notifications.winId))
+      .where(and(this.ownAndShown(profileId), isNull(notifications.readAt)));
+    return row?.count ?? 0;
+  }
+
+  // Limited to the caller's own row, so someone else's notification is simply not found.
+  async markRead(profileId: string, id: string): Promise<boolean> {
+    const rows = await this.db
+      .update(notifications)
+      .set({ readAt: sql`coalesce(${notifications.readAt}, now())` })
+      .where(
+        and(eq(notifications.id, id), eq(notifications.profileId, profileId)),
+      )
+      .returning({ id: notifications.id });
+    return rows.length > 0;
+  }
+
+  async markAllRead(profileId: string): Promise<void> {
+    await this.db
+      .update(notifications)
+      .set({ readAt: sql`now()` })
+      .where(
+        and(
+          eq(notifications.profileId, profileId),
+          isNull(notifications.readAt),
+        ),
+      );
+  }
+}
