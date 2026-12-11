@@ -10,15 +10,15 @@ Al Leith Racing and Midline Hub (the company's staff app) are the first apps on 
 
 | Account | What it holds | Notes |
 |---|---|---|
-| Expo: user `midline-dev` ([expo.dev/accounts/midline-dev](https://expo.dev/accounts/midline-dev)) | The project [`@midline-dev/al-leith-racing`](https://expo.dev/accounts/midline-dev/projects/al-leith-racing), next to `@midline-dev/midline-hub` | The only Expo account. Turn it into an Expo organization only when a second person needs access: nothing breaks and the name stays. |
+| Expo: organization `midline-dev` ([expo.dev/accounts/midline-dev](https://expo.dev/accounts/midline-dev)) | The project [`@midline-dev/al-leith-racing`](https://expo.dev/accounts/midline-dev/projects/al-leith-racing), next to `@midline-dev/midline-hub` | Became an organization on 2026-12-11 (free plan). Its Owner is the user `midline-appdev` (appdev@ sign-in, two-step sign-in on). Anyone else joins as a member with their own login and two-step sign-in, with the lowest role they need. Nobody shares the `midline-appdev` login. |
 | Apple Developer Program (organization) | App Store Connect, TestFlight, certificates | The distribution certificate and the push key belong to the whole team and are shared with Midline Hub: reuse them, never revoke them for one app. |
 | Google Play Console (organization) | The store listing and testing tracks | One account-type check covers both apps. Check the public developer name (Settings, Developer account) says Midline Investment before the first public listing. |
 
 Three different names on Expo, so they are not mixed up:
 
 1. **Project name** `al-leith-racing`: comes from `slug` in `app.json`. Keep it.
-2. **Account name** `midline-dev`: used in `owner`, in every expo.dev address and in `@midline-dev/…`. Never change it: every project's link would break.
-3. **Display name** "midline-application": only a label on the Expo dashboard. Safe to change (for example to "Midline Investment").
+2. **Organization name** `midline-dev`: used in `owner`, in every expo.dev address and in `@midline-dev/…`. Never rename it: every project's link would break. The person signed in is a different name (`midline-appdev`), so `eas whoami` shows that user, a member of `midline-dev`.
+3. **Display name** "midline-application": only a label on the Expo dashboard (Settings, General). Safe to change (for example to "Midline Investment").
 
 ## How the app is offered
 
