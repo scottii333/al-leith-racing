@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { pluralForm } from '@/features/races/race-text';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { radius, size } from '@/constants/theme';
@@ -77,7 +78,7 @@ type SeasonListProps = {
 
 /** One season: a small heading with the number of wins, then the wins as a tidy list. */
 export function SeasonList({ year, wins, selected, onOpen }: SeasonListProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   return (
     <View className="gap-sm">
       <View className="flex-row justify-between px-xs">
@@ -88,7 +89,7 @@ export function SeasonList({ year, wins, selected, onOpen }: SeasonListProps) {
           {t('winsPage.season', { year })}
         </Text>
         <Text className="text-caption text-muted">
-          {t('winsPage.seasonCount', { count: String(wins.length) })}
+          {t(`horses.wins.${pluralForm(wins.length, language)}`, { count: String(wins.length) })}
         </Text>
       </View>
       <View className="overflow-hidden rounded-xl border border-hairline bg-surface">

@@ -524,7 +524,6 @@
       "country": "{country} {count}"
     },
     "season": "{year} season",
-    "seasonCount": "{count} wins",
     "empty": "No wins match this choice."
   },
   "members": {
