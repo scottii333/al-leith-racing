@@ -49,10 +49,15 @@ export function splitName(listed: string): { name: string; bredIn?: BredIn } {
 
 /** A link-safe key from a name: "N. Au Dessus" becomes "n-au-dessus". */
 export function horseKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  return (
+    name
+      // Accents come off first, so "Étoile" keeps its "e" (rule R9 allows accented names).
+      .normalize('NFD')
+      .replace(/\p{Mn}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+  );
 }
 
 /**

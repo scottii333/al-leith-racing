@@ -33,6 +33,12 @@ describe('stable horses', () => {
     expect(horseKey("Ska de l'Aigle")).toBe('ska-de-l-aigle');
   });
 
+  it('keeps accented letters as plain ones, so "Étoile" never clashes with "Toile" (R9)', () => {
+    expect(horseKey("Étoile D'Or")).toBe('etoile-d-or');
+    expect(horseKey('Zoé')).toBe('zoe');
+    expect(horseKey('Éé')).toBe('ee');
+  });
+
   it('lists a horse shared by two trainers once, with both trainers', () => {
     const horses = buildStableHorses(
       { cintra: ['Vercors (IRE)'], olascoaga: ['Vercors (IRE)', 'Lamar (USA)'] } as never,

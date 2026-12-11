@@ -8,14 +8,8 @@ describe('createHorseSchema (R9)', () => {
     );
   });
 
-  it('refuses numbers, markup, an empty name, more than 30 letters and a name with no plain letter', () => {
-    for (const name of [
-      'Horse 7',
-      'Star<script>',
-      '   ',
-      'A'.repeat(31),
-      'Éé',
-    ]) {
+  it('refuses numbers, markup, an empty name and more than 30 letters', () => {
+    for (const name of ['Horse 7', 'Star<script>', '   ', 'A'.repeat(31)]) {
       expect(createHorseSchema.safeParse({ name }).success).toBe(false);
     }
   });
@@ -39,6 +33,7 @@ describe('createHorseSchema (R9)', () => {
 describe('horseSlug', () => {
   it('makes the same link as the app', () => {
     expect(horseSlug('Miss Yechance')).toBe('miss-yechance');
-    expect(horseSlug("Étoile D'Or")).toBe('toile-d-or');
+    expect(horseSlug("Étoile D'Or")).toBe('etoile-d-or');
+    expect(horseSlug('Zoé')).toBe('zoe');
   });
 });
