@@ -1,6 +1,7 @@
 import '../../global.css';
 
-import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from '@expo-google-fonts/fraunces';
+import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
 import { type Href, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -39,7 +40,7 @@ export default function RootLayout() {
   const { t } = useTranslation();
   useOrientationLock();
   useLanguageDirection();
-  const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Fraunces_700Bold });
   const [started, setStarted] = useState(false);
   // If the font fails to load, the app still opens with the phone's own font.
   const ready = (fontsLoaded || fontError !== null) && started;
