@@ -67,7 +67,12 @@ function MembersTabs() {
           hidden={!tabs.includes('new-update')}
           disabled
           accessibilityLabel={t('members.newPost')}
-          listeners={{ tabPress: () => router.push(newUpdateHref(segments)) }}
+          listeners={{
+            // On Android the menu stays visible over New update; a second tap must not cover the draft.
+            tabPress: () => {
+              if (segments.at(-1) !== 'new-post') router.push(newUpdateHref(segments));
+            },
+          }}
         >
           <NativeTabs.Trigger.Icon {...plusTabIcon(scheme)} />
           <NativeTabs.Trigger.Label hidden />

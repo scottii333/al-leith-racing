@@ -19,6 +19,7 @@ import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useNotificationTaps } from '@/lib/notifications';
+import { getSession } from '@/lib/session';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
@@ -30,7 +31,8 @@ export const unstable_settings = { anchor: 'index' };
 function openTappedPage(path: string) {
   // The same tab as a link from outside the app, so Back stays in that tab.
   const page = linkInTab(path) as Href;
-  if (isAppLocked()) openAfterUnlock(page);
+  // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
+  if (isAppLocked() && getSession()) openAfterUnlock(page);
   else router.push(page);
 }
 
@@ -54,7 +56,10 @@ export default function RootLayout() {
 
   // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {
-    void startUp().then(() => setStarted(true));
+    // Even if start-up fails, the app must open (signed out) rather than keep the launch picture up.
+    void startUp()
+      .catch(() => undefined)
+      .finally(() => setStarted(true));
   }, []);
 
   if (!ready) return null;

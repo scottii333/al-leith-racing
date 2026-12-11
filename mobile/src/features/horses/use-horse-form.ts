@@ -17,7 +17,7 @@ const PROBLEMS_OF: Partial<Record<keyof HorseInput, readonly HorseProblem[]>> = 
 export function useHorseForm(trainer: TeamKey, onDone: () => void) {
   const [form, setForm] = useState<HorseInput>(EMPTY);
   const [problems, setProblems] = useState<readonly HorseProblem[]>([]);
-  const [photoProblem, setPhotoProblem] = useState<'tooLarge' | 'wrongType'>();
+  const [photoProblem, setPhotoProblem] = useState<'tooLarge' | 'wrongType' | 'pickFailed'>();
 
   // Changing a box clears its own problem, so the red goes away as soon as it is fixed.
   const set = <K extends keyof HorseInput>(key: K, value: HorseInput[K]) => {
@@ -27,7 +27,12 @@ export function useHorseForm(trainer: TeamKey, onDone: () => void) {
   };
 
   const choosePhoto = async () => {
-    const picked = await pickPhoto([4, 3]);
+    // The picker can fail on a photo the phone cannot read; the person is told instead of nothing happening.
+    const picked = await pickPhoto([4, 3]).catch(() => 'failed' as const);
+    if (picked === 'failed') {
+      setPhotoProblem('pickFailed');
+      return;
+    }
     if (!picked) return;
     if (!picked.ok) {
       setPhotoProblem(picked.problem);
