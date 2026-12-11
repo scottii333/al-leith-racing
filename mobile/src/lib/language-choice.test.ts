@@ -4,6 +4,7 @@ import {
   getLanguageChoice,
   markLanguageReload,
   parseLanguageChoice,
+  RELOAD_NOTE_LASTS_MS,
   saveLanguageChoice,
   takeLanguageReload,
 } from './language-choice';
@@ -46,6 +47,19 @@ describe('takeLanguageReload', () => {
   it('is true once after a language reload, then forgotten', () => {
     markLanguageReload();
     expect(takeLanguageReload()).toBe(true);
+    expect(takeLanguageReload()).toBe(false);
+  });
+
+  it('ignores a note left by a reload that never happened, so Face ID is still asked', () => {
+    markLanguageReload(1000);
+    expect(takeLanguageReload(1000 + RELOAD_NOTE_LASTS_MS + 1)).toBe(false);
+    expect(Storage.getItemSync('language-reload')).toBeNull();
+  });
+
+  it('ignores a note that is not a time, such as one written by an older version', () => {
+    Storage.setItemSync('language-reload', '1');
+    expect(takeLanguageReload(Date.now())).toBe(false);
+    Storage.setItemSync('language-reload', 'soon');
     expect(takeLanguageReload()).toBe(false);
   });
 });
