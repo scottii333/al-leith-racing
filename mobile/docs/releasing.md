@@ -2,7 +2,7 @@
 
 **In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download.
 
-**State:** being prepared. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`) and the store answers in `app.json` exist. No build has been sent to a store yet.
+**State:** being prepared. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`) and the store answers in `app.json` exist. No build has been sent to a store yet. **Next: the AWS backend first** (sign-in must work before reviewers can test the members' area, [decision 0035](./decisions/0035-aws-only.md)), then the first build goes to TestFlight and Google Play internal testing.
 
 ## Accounts
 
@@ -11,8 +11,8 @@ Al Leith Racing and Midline Hub (the company's staff app) are the first apps on 
 | Account | What it holds | Notes |
 |---|---|---|
 | Expo: organization `midline-application` ([expo.dev/accounts/midline-application](https://expo.dev/accounts/midline-application)) | The project [`@midline-application/al-leith-racing`](https://expo.dev/accounts/midline-application/projects/al-leith-racing), next to `@midline-application/midline-hub` | Became an organization on 2026-12-11 (free plan), then was renamed from `midline-dev` the same day. Its Owner is the user `midline-appdev` (appdev@ sign-in, two-step sign-in on). Anyone else joins as a member with their own login and two-step sign-in, with the lowest role they need. Nobody shares the `midline-appdev` login. |
-| Apple Developer Program (organization) | App Store Connect, TestFlight, certificates | The distribution certificate and the push key belong to the whole team and are shared with Midline Hub: reuse them, never revoke them for one app. |
-| Google Play Console (organization) | The store listing and testing tracks | One account-type check covers both apps. Check the public developer name (Settings, Developer account) says Midline Investment before the first public listing. |
+| Apple Developer Program (organization) | App Store Connect, TestFlight, certificates | Seller: MIDLINE INVESTMENT L.L.C (Business Bay, Dubai), checked 2026-12-11. Free Apps Agreement active until 2027-12-10. The Paid Apps Agreement is not needed (the app is free, with nothing to buy inside). Declared an EU trader (Digital Services Act, 27 countries): the company's name, address, phone, email and D-U-N-S number are public in the EU. The distribution certificate and the push key belong to the whole team and are shared with Midline Hub: reuse them, never revoke them for one app. |
+| Google Play Console (organization) | The store listing and testing tracks | Developer name "Midline Investment" (MIDLINE INVESTMENT L.L.C), checked 2026-12-11. Organization accounts skip the 12-tester, 14-day test. Trader status shows the company email and phone on the app's page, so they stay company contacts. Before the first Android release: register the package name under "Android developer verification", and upload the first build by hand (Google's API cannot create the first release). |
 
 Three different names on Expo, so they are not mixed up:
 
@@ -90,6 +90,6 @@ When the app has its own ID, the website's pages (a race, a horse, news) should 
 
 ## Before the first release
 
-**Store accounts:** the Apple Developer Program and Google Play Console accounts belong to Midline Investment as organization accounts. Both are paid (2026-12-10). Google is still checking the organization (identity, website, phone) before an app can be created there; the website check is done. See [system-overview.md](./system-overview.md).
+**Store accounts:** approved and checked on 2026-12-11; see "Accounts" above.
 
 Done 2026-11-06: the app has its own ID (`com.alleithracing.app`), name and scheme, and the Maestro flows use it. Done 2026-12-10: the app icon is the website's icon (the stable's logo on the brand cream `#fdfbf6`), made from `src/assets/brand/leith-logo.png`: `assets/images/icon.png` for iPhone and the stores, and the Android foreground and one-colour pictures (the logo sits inside the circle every Android launcher shape shows). The launch picture was already the brand's ([decision 0024](./decisions/0024-launch-animation.md)). The logo file is 384 pixels, so the 1024-pixel icon is enlarged from it: when a larger or vector logo exists, make the icons again from it for a sharper result. Also decide tablet rotation: see [responsive.md](./responsive.md).
