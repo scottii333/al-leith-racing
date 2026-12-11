@@ -46,17 +46,25 @@ export function useLanguageChoice(): LanguageChoice {
   return useSyncExternalStore(subscribe, getLanguageChoice);
 }
 
-/** Notes that the app is about to reload for a language change. */
-export function markLanguageReload(): void {
-  Storage.setItemSync(RELOAD_KEY, '1');
+/** A reload takes a second or two; an older note is from a reload that never happened. */
+export const RELOAD_NOTE_LASTS_MS = 15_000;
+
+/** Notes that the app is about to reload for a language change, with the time it was written. */
+export function markLanguageReload(now = Date.now()): void {
+  Storage.setItemSync(RELOAD_KEY, String(now));
 }
 
-/** True once, right after a reload for a language change; the note is then forgotten. */
-export function takeLanguageReload(): boolean {
+/**
+ * True once, right after a reload for a language change; the note is then forgotten. An old note
+ * does not count, because this start skips the Face ID lock and a stale note must never do that.
+ */
+export function takeLanguageReload(now = Date.now()): boolean {
   try {
-    const reloaded = Storage.getItemSync(RELOAD_KEY) === '1';
-    if (reloaded) Storage.removeItemSync(RELOAD_KEY);
-    return reloaded;
+    const saved = Storage.getItemSync(RELOAD_KEY);
+    if (saved === null) return false;
+    Storage.removeItemSync(RELOAD_KEY);
+    const age = now - Number(saved);
+    return age >= 0 && age <= RELOAD_NOTE_LASTS_MS;
   } catch {
     return false;
   }

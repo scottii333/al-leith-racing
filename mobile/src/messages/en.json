@@ -524,7 +524,6 @@
       "country": "{country} {count}"
     },
     "season": "{year} season",
-    "seasonCount": "{count} wins",
     "empty": "No wins match this choice."
   },
   "members": {
@@ -842,7 +841,9 @@
     "whatsapp": "WhatsApp",
     "whatsappSub": "{number} · the quickest way",
     "email": "Email",
-    "instagram": "Instagram"
+    "instagram": "Instagram",
+    "cannotOpen": "This could not be opened on this phone. Please use another way to reach us.",
+    "ok": "OK"
   },
   "password": {
     "title": "Change password",
@@ -922,7 +923,8 @@
       "duplicate": "This horse is already in the stable.",
       "foaled": "Write the year it was born, for example 2023.",
       "tooLarge": "This photo is larger than 10 MB. Choose a smaller one.",
-      "wrongType": "Choose a JPEG, PNG or HEIC photo."
+      "wrongType": "Choose a JPEG, PNG or HEIC photo.",
+      "pickFailed": "The photo could not be opened. Please try again."
     },
     "short": "Add horse"
   },

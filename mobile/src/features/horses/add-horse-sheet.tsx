@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
@@ -58,11 +59,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
         <PhotoBox uri={photoUri(form.photo)} onPress={choosePhoto} />
-        {photoProblem ? (
-          <Text accessibilityRole="alert" className="text-caption text-error">
-            {t(`addHorse.errors.${photoProblem}`)}
-          </Text>
-        ) : null}
+        <ErrorText text={photoProblem ? t(`addHorse.errors.${photoProblem}`) : undefined} />
         <TextField
           label={t('addHorse.name')}
           value={form.name}

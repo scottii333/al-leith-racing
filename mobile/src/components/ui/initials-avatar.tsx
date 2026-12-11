@@ -33,7 +33,10 @@ export function InitialsAvatar(props: InitialsAvatarProps) {
   // Arabic names have no capital letters, so they show a person sign instead of an empty circle.
   const iconSize = typeof size === 'number' ? Math.round(size * 0.5) : 32;
   return (
+    // The name is always written next to the avatar, so the letters are not read aloud twice.
     <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       className={`items-center justify-center ${props.className ?? ''}`}
       style={[
         { width: size, height, borderRadius: corner, backgroundColor: theme.primary },

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { DateField } from '@/components/ui/date-field';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
@@ -136,11 +137,7 @@ function HorseField({
         </Text>
         <Text className="text-label text-primary">›</Text>
       </Pressable>
-      {error ? (
-        <Text accessibilityRole="alert" className="text-caption text-error">
-          {error}
-        </Text>
-      ) : null}
+      <ErrorText text={error} />
     </View>
   );
 }

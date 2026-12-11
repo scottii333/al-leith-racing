@@ -5,7 +5,7 @@
 **In plain words:** titles (the stable's name, section titles, big numbers, race headlines) use Fraunces, the website's display font, so the app feels like the same brand. All other text uses the phone's own font: San Francisco on iPhone and Roboto on Android.
 
 ## What we decided
-- **Fraunces** (two weights, semi-bold and bold) from `@expo-google-fonts/fraunces`, loaded when the app starts. The launch picture stays up until it is ready, so titles never flash in another font. If it fails to load, the app opens with the phone's font.
+- **Fraunces** (one weight, bold) from `@expo-google-fonts/fraunces`, loaded when the app starts. Only that one font file is imported (`@expo-google-fonts/fraunces/700Bold`): importing from the package's front door would put all 18 of its font files (1.4 MB) in the app. The semi-bold weight was loaded but never used, and was removed on 2026-12-11. The launch picture stays up until it is ready, so titles never flash in another font. If it fails to load, the app opens with the phone's font.
 - **Body text stays the phone's font**, not Geist (the website's body font). The approved preview showed Geist on iPhone; this is the one difference.
 
 ## Pros

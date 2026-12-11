@@ -103,6 +103,10 @@ The lines under a sideways list (Home's Latest results, a post's photos). The op
 
 A country's flag, using the phone's own flag emoji (Libya, UAE, UK, France, Morocco), so no images are needed. Hidden from screen readers, because the country's name sits next to it. Used in Home's Our story.
 
+## Error message — `src/components/ui/error-text.tsx`
+
+A form's red message line, read aloud by a screen reader the moment it appears (WCAG 4.1.3). Android reads it on its own; iPhone does not read new text by itself, so the piece tells VoiceOver directly. TextField and the date field use it, and so do Sign in, Add a horse, Add a race and the admin's trainer choice. Every new form message should use it too, so no error is ever silent (added 2026-12-11).
+
 ## Date field — `src/components/ui/date-field.tsx`
 
 A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose the race day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).

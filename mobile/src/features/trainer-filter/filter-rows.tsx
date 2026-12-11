@@ -15,7 +15,12 @@ type SectionProps = { title: string; one: boolean; children: ReactNode };
 export function SheetSection({ title, one, children }: SectionProps) {
   return (
     <View className="gap-xs pt-sm">
-      <Text className="text-eyebrow uppercase tracking-widest text-muted">{title}</Text>
+      <Text
+        accessibilityRole="header"
+        className="text-eyebrow uppercase tracking-widest text-muted"
+      >
+        {title}
+      </Text>
       <View accessibilityRole={one ? 'radiogroup' : undefined} accessibilityLabel={title}>
         {children}
       </View>

@@ -22,13 +22,15 @@ type PostMediaProps = {
   height: number;
   /** In the feed: a tap opens the post. Left out on the post's page, where a double-tap likes it. */
   onOpen?: () => void;
+  /** False once the post is scrolled out of view: its video pauses. */
+  onScreen?: boolean;
 };
 
 /**
  * The video or photo, or a sideways strip of them with "1/2" and dots, and a sample says so on it.
  * Each item handles its own tap, so a sideways swipe always reaches the strip.
  */
-export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
+export function PostMedia({ post, width, height, onOpen, onScreen = true }: PostMediaProps) {
   const { t } = useTranslation();
   const { media } = post;
   const { progress, index, onScroll } = usePageProgress(width, media.length);
@@ -51,7 +53,7 @@ export function PostMedia({ post, width, height, onOpen }: PostMediaProps) {
               item={item}
               postKey={post.key}
               horse={post.horse}
-              active={position === index}
+              active={onScreen && position === index}
               width={width}
               height={height}
               onOpen={onOpen}

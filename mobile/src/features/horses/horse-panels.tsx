@@ -53,14 +53,20 @@ export function HorseRecordPanel({ horse }: { horse: StableHorse }) {
       </View>
       {record.best ? (
         <View className="gap-sm">
-          <Text className="text-eyebrow uppercase tracking-widest text-muted">
+          <Text
+            accessibilityRole="header"
+            className="text-eyebrow uppercase tracking-widest text-muted"
+          >
             {t('horses.bestWin')}
           </Text>
           <WinRow win={record.best} />
         </View>
       ) : null}
       <View className="gap-sm">
-        <Text className="text-eyebrow uppercase tracking-widest text-muted">
+        <Text
+          accessibilityRole="header"
+          className="text-eyebrow uppercase tracking-widest text-muted"
+        >
           {t('horses.everyWin')}
         </Text>
         {horse.wins.map((win) => (

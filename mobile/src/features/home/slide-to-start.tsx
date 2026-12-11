@@ -140,7 +140,13 @@ function TrackLabel({
       className="absolute inset-0 flex-row items-center"
       style={[{ paddingStart: KNOB + INSET * 2, paddingEnd: INSET * 3 }, fadeStyle]}
     >
-      <Text numberOfLines={1} className="flex-1 text-center text-button text-hero-text">
+      {/* On a 320-wide phone or with larger text the words shrink a little instead of being cut off. */}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        className="flex-1 text-center text-button text-hero-text"
+      >
         {title}
       </Text>
       <Icon name={chevrons} size={18} color={withAlpha(palette.dark['hero-text'], 0.7)} />

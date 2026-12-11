@@ -68,8 +68,18 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/** Who the session belongs to: the same person after a refreshed pass, someone else otherwise. */
+function personOf(session: Session): string {
+  return session.role === 'trainer'
+    ? `trainer:${session.trainerKey}`
+    : `${session.role}:${session.userId ?? ''}`;
+}
+
 export function startSession(session: Session) {
+  // A different account signing in without a sign-out first must not see the last person's things.
+  const someoneElse = current !== undefined && personOf(current) !== personOf(session);
   current = session;
+  if (someoneElse) cleaners.forEach((clean) => clean());
   emit();
 }
 

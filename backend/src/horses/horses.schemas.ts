@@ -7,10 +7,15 @@ const OLDEST_YEAR_BACK = 25;
 
 // The horse's link is made from its name the same way the app makes it.
 export function horseSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+  return (
+    name
+      // Accents come off first, so "Étoile" keeps its "e" (rule R9 allows accented names).
+      .normalize('NFD')
+      .replace(/\p{Mn}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+  );
 }
 
 const horseName = z
