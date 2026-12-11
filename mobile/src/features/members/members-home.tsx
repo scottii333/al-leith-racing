@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { FlatList, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, type ListViewToken, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,6 +28,24 @@ function rise(order: number) {
 const LOGO = 32;
 // The feed stops growing on a tablet, so a photo never stretches across a wide screen.
 const FEED_MAX = size.form;
+// A post counts as on screen while a fifth of it shows; below that its video pauses.
+const ON_SCREEN_PERCENT = 20;
+
+/**
+ * Which posts are on screen, so a video scrolled out of view stops playing instead of looping
+ * with sound. The list does not allow these settings to change, so they are made once.
+ */
+function useOnScreenPosts() {
+  const [onScreen, setOnScreen] = useState<ReadonlySet<string>>(new Set());
+  const [pairs] = useState(() => [
+    {
+      viewabilityConfig: { itemVisiblePercentThreshold: ON_SCREEN_PERCENT },
+      onViewableItemsChanged: ({ viewableItems }: { viewableItems: ListViewToken[] }) =>
+        setOnScreen(new Set(viewableItems.map((item) => item.key))),
+    },
+  ]);
+  return { onScreen, viewabilityConfigCallbackPairs: pairs };
+}
 
 /**
  * The Updates tab: a trainer sees only their own updates (decision 0027). Owners and the admin see
@@ -40,6 +59,7 @@ export function MembersHome() {
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const feed = useOwnerFeed();
   const { trainer, filtering } = feed;
+  const { onScreen, viewabilityConfigCallbackPairs } = useOnScreenPosts();
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
@@ -49,6 +69,8 @@ export function MembersHome() {
         className="bg-background"
         data={feed.posts}
         keyExtractor={(post) => post.key}
+        extraData={onScreen}
+        viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
         renderItem={({ item, index }) => (
           <Animated.View
             entering={index < RISING_POSTS ? rise(2 + index) : undefined}
@@ -61,6 +83,7 @@ export function MembersHome() {
               width={feedWidth}
               photoHeight={Math.round(feedWidth * 0.92)}
               edge={paddingLeft}
+              onScreen={onScreen.has(item.key)}
             />
           </Animated.View>
         )}

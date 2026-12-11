@@ -18,10 +18,12 @@ type PostCardProps = {
   edge: number;
   /** The post's own page, opened by tapping the photo. Left out on that page itself. */
   openHref?: Href;
+  /** False once the post is scrolled out of view, so its video stops playing. */
+  onScreen?: boolean;
 };
 
 /** One update: who posted it, the video (or videos) from edge to edge, the actions and the words. */
-export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardProps) {
+export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }: PostCardProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const { author } = post;
@@ -56,6 +58,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref }: PostCardP
         width={width}
         height={photoHeight}
         onOpen={openHref ? () => router.push(openHref) : undefined}
+        onScreen={onScreen}
       />
       <PostActions postKey={post.key} edge={edge} />
       <SeenBy postKey={post.key} author={post.author.key} edge={edge} />
