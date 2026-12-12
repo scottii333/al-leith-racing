@@ -13,6 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.alleithracing.app",
+      "appleTeamId": "Z7LML2783H",
       "config": {
         "usesNonExemptEncryption": false
       }

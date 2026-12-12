@@ -42,6 +42,17 @@ Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They ap
 3. **Never create, replace or revoke the Apple distribution certificate or the push key.** They belong to the whole Apple team and Midline Hub uses them too.
 4. **Before the first release, make the `production` channel a protected channel in Expo.** Then only the owner (Owner role) can publish to it, not a Developer-role login.
 
+## Try it on your own iPhone
+
+A development build installed straight from this Mac. It does not use Expo's monthly cloud builds. It works for about 7 days, and then it is installed again the same way. Testers on other phones get the app through TestFlight or Google Play internal testing instead, once our server is online.
+
+1. **Once per iPhone:** Developer Mode is on (Settings, Privacy and Security), and the phone is paired with this Mac by cable.
+2. **Once per Mac:** Xcode, Settings, Apple Accounts is signed in with appdev@midline-investment.com, team MIDLINE INVESTMENT L.L.C. A personal Apple ID cannot sign the app, because personal teams do not allow push notifications.
+3. `app.json` has `ios.appleTeamId` `Z7LML2783H` (the Midline team, not a secret). After changing `app.json`, run `CI=1 npx expo prebuild --platform ios --clean`. The `ios/` folder is made from `app.json`, so an old one keeps old settings such as the template icon.
+4. Build once with Xcode's command line. It registers the phone with the team and makes the signing profile: `xcodebuild -workspace ios/AlLeithRacing.xcworkspace -scheme AlLeithRacing -configuration Debug -destination id=<phone ID> -allowProvisioningUpdates -allowProvisioningDeviceRegistration build`. Then install it with `xcrun devicectl device install app --device <phone ID> <the .app in Xcode's DerivedData>` while the phone is unlocked.
+5. The first time, the phone asks to trust the developer: Settings, General, VPN and Device Management, MIDLINE INVESTMENT L.L.C, Trust. Midline Hub already did this on the owner's iPhone.
+6. The phone cannot reach `localhost`, so it opens the dev server at the Mac's Wi-Fi address (for example `http://192.168.70.188:8082`), on the same Wi-Fi. The practice sign-in uses the same address (`mobile/.env.development.local`).
+
 ## Build types (`eas.json`)
 
 `development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
