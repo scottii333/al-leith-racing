@@ -8,7 +8,7 @@
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data. Today: the Supabase practice copy | The Expo dev server and our development build (`com.alleithracing.app`) |
+| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data. Today: the Supabase practice copy | The Expo dev server and our development build (`com.alleithracing.app`) |
 | **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile |
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile |
 
@@ -59,7 +59,7 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
   - No AWS Organization while on the Free plan: joining one moves the account to the Paid plan and ends the credits at once ([0035](./decisions/0035-aws-only.md)).
   - AWS Fargate is not named on the Free plan's service list, so the first full test confirms it works. If it does not, Fargate is tested after upgrading, or in the production account. Production uses Fargate either way.
   - IAM Identity Center is not offered on the Free plan. Daily work uses an IAM user with MFA instead of the root account.
-  - Features that span more than one region are not offered on the Free plan. Development uses the UAE region only, so nothing is lost.
+  - Features that span more than one region are not offered on the Free plan. Development uses one region only (Stockholm for now), so nothing is lost.
 - **Production is separate and paid from day one:** it runs day and night with real data and gets its own estimate and budget alarm before launch.
 
 ## What Docker is for

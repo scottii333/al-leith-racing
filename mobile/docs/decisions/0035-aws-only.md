@@ -21,7 +21,7 @@
 | Watching | **Amazon CloudWatch** | Logs, alarms when something breaks. |
 | Setup written as code | **AWS CDK** (TypeScript) | The whole AWS setup lives in the repository, can be rebuilt and reviewed like any code. |
 | Separate environments | Separate **AWS accounts** for development, preview and production | Real and fake data never mix, and each has its own keys. |
-| Region | **Middle East (UAE), `me-central-1`** | Data stays in the UAE. Before creating anything, check each service above is offered there; if one is not, use the nearest region (Middle East, Bahrain, `me-south-1`) for that service only. |
+| Region | **Middle East (UAE), `me-central-1`** for production; development in Stockholm (`eu-north-1`) for now ([0054](./0054-aws-development-in-stockholm.md)) | Data stays in the UAE. Before creating anything, check each service above is offered there; if one is not, use the nearest region (Middle East, Bahrain, `me-south-1`) for that service only. |
 
 **Stays as it is (not backend):** Expo and EAS build the app and send it to the App Store and Google Play. GitHub Actions runs our checks and will reach AWS without stored keys (OIDC). The website stays on Vercel for now.
 
