@@ -9,9 +9,13 @@
 | [`mobile/`](./mobile/) | The phone and tablet app (iPhone, iPad, Android) | Expo, React Native | Being built (current focus) |
 | [`client/`](./client/) | The website | Next.js | Reference for brand and facts |
 | [`supabase/`](./supabase/) | Temporary: the local sign-in practice copy, until the switch to AWS | Supabase (Postgres) | Leaving ([decision 0035](./mobile/docs/decisions/0035-aws-only.md)) |
-| `backend/` | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Approved, not built |
+| [`backend/`](./backend/) | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Members' tables and addresses built; sign-in waits for Cognito |
 | `infra/` | The AWS setup written as code | AWS CDK | Approved, not built |
-| [`.github/`](./.github/) | Automatic checks on every push and pull request, weekly update proposals | GitHub Actions, Dependabot | Mobile check built |
+| [`.github/`](./.github/) | Automatic checks on every push and pull request, weekly update proposals | GitHub Actions, Dependabot | Mobile and backend checks built |
+
+**Related private repositories** (kept outside this one because of their size): [`scottii333/alr-game`](https://github.com/scottii333/alr-game), the 3D work for the members' racing game (Blender scenes and scripts), and [`scottii333/alr-video`](https://github.com/scottii333/alr-video), the app's promo video (recording, voice-over and mix scripts). On this Mac they sit next to this folder, in `../alr-game` and `../alr-video`.
+
+**Work still to do** (tasks, bugs, next steps) is in [GitHub Issues](https://github.com/scottii333/al-leith-racing/issues) (`gh issue list`).
 
 ## How the parts connect
 
