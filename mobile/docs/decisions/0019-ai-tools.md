@@ -37,5 +37,14 @@
 - **Community store-review skills** (unofficial copies of the Apple or Google rules) are turned down for the same reason as before: unknown quality and upkeep, and they can fall behind the real rules.
 - No tool can promise that a store approves an app. The official rules, the release checklist and these checks lower the risk.
 
+## Update 2026-12-12: AWS Agent Toolkit (official, AWS)
+- **What:** AWS's own Agent Toolkit: the AWS CLI (installed with Homebrew), about 28 AWS skills (Cognito, CDK, databases, billing and more) in `~/.claude/skills`, and the AWS MCP server, which searches AWS's docs and skills and can run AWS commands.
+- **Where:** the MCP server is added for this folder only, on this Mac (`claude mcp add aws-mcp -s local`, profile `al-leith-racing-dev`), so it never reaches Midline Hub's account. It is not in `.mcp.json`, because each person signs in with their own AWS login.
+- **Sign-in:** `aws login --profile al-leith-racing-dev` opens the browser. Access lasts 12 hours and renews for up to 90 days, with no stored access keys. Only the development project, never a live account.
+- **Guards** in `.claude/settings.json`: reading docs, skills and Regions needs no question. The tools that can change something on AWS (`run_script`, `get_presigned_url`) always ask first. Reading secret values (Secrets Manager, SSM) is refused. The owner's own settings also require a yes in the chat for any AWS create, change, start, stop or delete.
+- **Not taken:** the toolkit's suggested rules for CLAUDE.md. They are written for beginners' projects and conflict with decisions 0035 and 0054. The parts that apply (one Region per project, check the budget) are already in our docs.
+- **Pros:** current AWS guidance instead of old memory, and checks such as "is this service in this Region" answered from AWS itself.
+- **Cons:** the development login can do anything in that account, so the guards above matter. The skills update from AWS without our review.
+
 ## Reconsider when
 Apple publishes an official review or React Native skill, the website becomes active again, or the app ships to a store.

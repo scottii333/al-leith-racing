@@ -92,6 +92,7 @@ Use the matching skill before working in its area: it holds the tool maker's cur
 | Design | `ui-ux-pro-max`, `frontend-design` (on the owner's computer) | — |
 | Our API (NestJS) | `nestjs` plugin (6 skills: project, features, auth, data, testing, production) | NestJS, official |
 | Google Play rules, Android security | `android-skills` plugin: `play-policy-insights` before each Android release, Android permission and intent checks | Google, official |
+| AWS (infra, Cognito, CDK, costs) | AWS Agent Toolkit: AWS skills and the AWS MCP server, development project only (`al-leith-racing-dev`); changes always asked first, secrets never read | AWS, official |
 | Security | `/security-review` before any sign-in, data or key change is merged | Built into Claude Code |
 
-Never connect an AI tool to a deployed database, a deployed AWS account or deployed keys. Apple has no official skill for its App Store Review Guidelines: they are checked from Apple's own page in the release checklist. AWS tools are chosen and asked for when `infra/` is created.
+Never connect an AI tool to a deployed database, a deployed AWS account or deployed keys. Apple has no official skill for its App Store Review Guidelines: they are checked from Apple's own page in the release checklist. AWS tools: decision 0019, update 2026-12-12.
