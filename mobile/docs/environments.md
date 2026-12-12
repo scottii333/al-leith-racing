@@ -62,6 +62,12 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
   - Features that span more than one region are not offered on the Free plan. Development uses one region only (Stockholm for now), so nothing is lost.
 - **Production is separate and paid from day one:** it runs day and night with real data and gets its own estimate and budget alarm before launch.
 
+## Signing in to AWS from this Mac
+
+- `aws login --profile al-leith-racing-dev` opens the browser for the appdev@ AWS Builder ID. Access lasts 12 hours and renews for up to 90 days, and no access key is stored. Check who is signed in with `aws sts get-caller-identity --profile al-leith-racing-dev`.
+- The profile points to the **Al Leith Racing Development** project in Stockholm (`eu-north-1`, [0054](./decisions/0054-aws-development-in-stockholm.md)). Midline Hub uses its own profile, `midline-hub-dev`.
+- Claude's AWS tools use the same profile, for this folder only ([0019](./decisions/0019-ai-tools.md), update 2026-12-12).
+
 ## What Docker is for
 
 Docker runs small, sealed "boxes" on this computer. The Supabase command-line tool (`supabase start`) uses it to start a private copy of everything Supabase offers: database, sign-in, file storage, realtime updates and a dashboard. Docker is needed **only** for this practice copy (and, after the switch, for the local Postgres). It is not needed to run the app, the tests or the docs website. A hosted development project is a possible alternative without Docker, but it needs the internet and is easier to mix up with live data, so local Docker is the default.
