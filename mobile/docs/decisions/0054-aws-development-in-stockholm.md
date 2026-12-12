@@ -12,7 +12,7 @@
 ## What we decided
 - **Now:** development uses the existing Stockholm project. Its data is fake, and the server and database still run on this computer.
 - **Before the live release:** activate advanced features (one decision with Midline Hub), then create the live accounts in the UAE, and move development to the UAE as well, so testing matches live. The team name is the company's ("Midline-Investment"), not a person's.
-- **Before anything is created:** a zero-spend budget in the project (`al-leith-racing-dev-zero-spend`, alerts to appdev@), and MFA on the Builder ID.
+- **Before anything is created:** a zero-spend budget in the project (`al-leith-racing-dev-zero-spend`, alerts to appdev@; created 2026-12-12), and MFA on the Builder ID (on).
 - Everything we create on AWS is written as code (AWS CDK, `infra/`), so it can be built again in the UAE in minutes.
 
 ## Pros (what we gain)
