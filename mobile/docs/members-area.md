@@ -69,7 +69,8 @@ flowchart LR
 | Part | File | Job |
 |---|---|---|
 | Who is signed in and their role (with tests) | `src/lib/session.ts` | Kept while the app is open; real sign-in fills it later |
-| The tabs, the trainer's +, the owners' Trainers, and the gate (signed in only) | `src/app/members/_layout.tsx` | The bar (Liquid Glass on iPhone, Material on Android), icons only. Android Back on Updates closes the app ([where Back goes](./navigation.md#where-back-goes)) |
+| The gate (signed in only) and Android Back | `src/app/members/_layout.tsx` | Android Back on Updates closes the app ([where Back goes](./navigation.md#where-back-goes)) |
+| The tabs, the trainer's +, the owners' Trainers | `src/features/members/members-navigator.tsx` (iPhone, Liquid Glass) and `members-navigator.android.tsx` (Android, the floating capsule, [decision 0053](./decisions/0053-android-floating-capsule.md)) | Icons only; a tab added to one file goes in the other too |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
 | Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
 | One history for each of Home, Trainers, Horses and Account | `src/app/members/(home,trainers,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
@@ -80,7 +81,7 @@ flowchart LR
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
 | One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
 | Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
-| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` | Navy chosen icon on both phones (navy for every icon on Android); Android's bar and pill in brand colours |
+| Menu colours, shared with the public tabs | `src/hooks/use-tab-bar-colors.ts` (iPhone), `src/components/navigation/floating-tab-bar.tsx` (Android) | Navy chosen icon on both phones (navy for every icon on Android) |
 | Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.mjs`) | Phosphor on both phones ([0048](./decisions/0048-phosphor-icons.md)); filled icon for the chosen tab; the always-navy + |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
 

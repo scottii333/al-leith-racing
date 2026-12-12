@@ -65,6 +65,7 @@ Two kinds of diagrams, both kept current by rule:
 | The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
+| Android's bottom menu (the floating capsule) | `src/components/navigation/floating-tab-bar.tsx` | [navigation.md](./navigation.md) |
 | The words in English and Arabic | `src/messages/` | [translations.md](./translations.md) |
 | Settings files (not features) | Config files | [config-files.md](./config-files.md) |
 
@@ -77,6 +78,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `src/app/` | Screens. One file = one address. `_layout.tsx` is the frame. | Yes |
 | `src/features/<name>/` | Everything for one feature | Yes: `sign-in/`, `home/` |
 | `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
+| `src/components/navigation/` | Android's floating bottom menu (`FloatingTabBar`) and its tested tap rules | Yes: the menu's look ([decision 0053](./decisions/0053-android-floating-capsule.md)) |
 | `src/components/shared/` | Larger shared pieces | Not yet |
 | `src/hooks/` | Shared helpers that read the phone's settings | Yes |
 | `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Not yet |
