@@ -74,6 +74,22 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 - Reduced motion: animated things show a still state.
 - Touch targets at least 44×44.
 
+## Working beside Midline Hub on one Mac
+
+The company's two apps are often open on this Mac at the same time, each with its own Claude session. To keep them apart (agreed 2026-12-12):
+
+| | Al Leith Racing | Midline Hub |
+|---|---|---|
+| iPhone simulator | iPhone 17 Pro Max | iPhone 17 Pro |
+| Android emulator | `Pixel_8_API_35_ALR` (emulator-5556) | `Pixel_8_API_35` (emulator-5554) |
+| Dev server (Metro) | `npx expo start --port 8082` | port 8081, and its API on 4000 |
+
+- **Open the app on the 8082 server:** `alleithracing://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082`, after `adb -s emulator-5556 reverse tcp:8082 tcp:8082` on Android. Always name the device (`adb -s emulator-5556`, the simulator's ID). Never stop the other app's server or devices.
+- **A new route file** (for example `_layout.android.tsx`) is only seen after the dev server restarts with `--clear`. If a new file still "cannot be resolved", reset the file watcher for this folder: `watchman watch-del <repo>` then `watchman watch-project <repo>`.
+- **Maestro flows** set `DEV_SERVER` to 8081 inside each file, and a value passed from outside does not replace it. To run them on 8082, run copies with the port changed. On emulator-5556 the welcome slide needs a slower swipe (`start: 13%, 91%`, `end: 97%, 91%`, `duration: 1500`).
+- **Known emulator quirk:** `Pixel_8_API_35_ALR` uses Gboard's floating keyboard, where Maestro's `hideKeyboard` acts as Back. `posts-and-settings.yaml` then closes the comments sheet one step too far.
+- **A real iPhone:** see "Try it on your own iPhone" in [releasing.md](./releasing.md).
+
 ## Notes
 
 - The app now runs as a development build, so the real right-to-left Arabic layout can be checked. Screens built before 2026-11-06 were made in Expo Go and still need that check.

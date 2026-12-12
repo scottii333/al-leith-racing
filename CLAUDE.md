@@ -40,6 +40,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Facts only.** Copy is pure, sourced fact: no opinions, no invented numbers, full names, never initials.
 - **Live things are live.** Anything that changes while people are watching (race results, live status, notifications) uses realtime, not polling. Static facts use normal requests (`mobile/docs/decisions/0008-realtime.md`).
 - **Docs are living.** Each project's docs and diagrams are updated when a feature is finished, and always before it is merged.
+- **Work still to do lives in GitHub Issues** (`gh issue list`): tasks, bugs, next steps. Docs hold what is decided; issues hold what is not done yet. The commit that finishes an issue closes it with `Fixes #N` in its body. Facts that only live in Claude's memory on one computer are moved into the docs.
 - **Test in steps.** Fast checks on every change, screen tests when a feature is finished, the full device or browser check before a release. Security, sign-in and data logic are tested in the same change, never later. Details per project (`mobile/docs/testing.md`, `backend/docs/testing.md`).
 
 ## Security (all projects)

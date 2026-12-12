@@ -21,6 +21,8 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 ## Rules
 
+- **The Stockholm development project holds fake data only**, never real member data. Real data waits for the live accounts in the UAE ([decision 0054](./decisions/0054-aws-development-in-stockholm.md)).
+
 ### Secrets and keys
 - Nothing secret goes in the app. Every value whose name starts with `EXPO_PUBLIC_` is copied into the app file and can be read by anyone. Only public values may use that prefix: the server address and the public ("anon") key.
 - Never put a server key, admin key, database password or API secret in the app. Those stay on a server.
