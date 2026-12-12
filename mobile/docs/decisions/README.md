@@ -55,6 +55,7 @@
 | [0050](./0050-api-sign-in-and-permissions.md) | Our API's sign-in and permission checks: NestJS's own packages, closed until Cognito | Accepted, built |
 | [0051](./0051-api-protection.md) | Our API's rate limits, security headers, CORS and address list | Accepted, built |
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted, waits for `eas init` |
+| [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

@@ -8,6 +8,7 @@ An arrow means the screen has a link or navigation call to the other screen.
 
 ```mermaid
 flowchart LR
+  n__layout_android["/_layout.android"]
   n_achievements["/achievements"]
   n_achievements --> n_sign_in
   n_home["/home"]
@@ -100,6 +101,7 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
+| `/_layout.android` | `src/app/(tabs)/_layout.android.tsx` | — |
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | `/sign-in` |
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
@@ -143,6 +145,7 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 
 ```mermaid
 flowchart TD
+  napp["app"] --> ncomponents_navigation["components/navigation"]
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_admin["features/admin"]
   napp["app"] --> nfeatures_community["features/community"]
@@ -163,6 +166,8 @@ flowchart TD
   napp["app"] --> nhooks["hooks"]
   napp["app"] --> ni18n["i18n"]
   napp["app"] --> nlib["lib"]
+  ncomponents_navigation["components/navigation"] --> nconstants["constants"]
+  ncomponents_navigation["components/navigation"] --> nhooks["hooks"]
   ncomponents_ui["components/ui"] --> nconstants["constants"]
   ncomponents_ui["components/ui"] --> nhooks["hooks"]
   ncomponents_ui["components/ui"] --> ni18n["i18n"]
@@ -206,6 +211,7 @@ flowchart TD
   nfeatures_launch["features/launch"] --> nhooks["hooks"]
   nfeatures_launch["features/launch"] --> ni18n["i18n"]
   nfeatures_launch["features/launch"] --> nlib["lib"]
+  nfeatures_members["features/members"] --> ncomponents_navigation["components/navigation"]
   nfeatures_members["features/members"] --> ncomponents_ui["components/ui"]
   nfeatures_members["features/members"] --> nconstants["constants"]
   nfeatures_members["features/members"] --> nfeatures_community["features/community"]
