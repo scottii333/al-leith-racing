@@ -33,6 +33,15 @@ Decided 2026-12-11: a **public listing** on both stores. Anyone can download the
 | Quick fixes | EAS Update (over the air), `expo-updates` in the app ([decision 0052](./decisions/0052-over-the-air-updates.md)) | Words, images and screen code only. Never for new phone features. |
 | Developer version of the app | `expo-dev-client`, `npx expo run:ios` (on this Mac) or `eas build --profile development` | Only when a trigger in [decision 0011](./decisions/0011-expo-go-until-needed.md) happens. Until then, Expo Go. |
 
+## Rules for builds, submissions and quick fixes
+
+Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They apply to anyone working on the app, including Claude through the terminal or the Expo connector (which has the Developer role in the Expo organization):
+
+1. **Ask the owner before every build, store submission or quick fix.** Builds on the free Expo plan are limited (15 iPhone and 15 Android cloud builds a month, probably shared with Midline Hub). Builds made on this Mac with `npx expo run:ios` are free and not counted.
+2. **Nothing goes to the `production` channel (the people using the store app) without the owner's yes.**
+3. **Never create, replace or revoke the Apple distribution certificate or the push key.** They belong to the whole Apple team and Midline Hub uses them too.
+4. **Before the first release, make the `production` channel a protected channel in Expo.** Then only the owner (Owner role) can publish to it, not a Developer-role login.
+
 ## Build types (`eas.json`)
 
 `development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
