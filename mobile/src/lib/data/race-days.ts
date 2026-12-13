@@ -45,9 +45,20 @@ export function getUpcomingRaceDays(
   return days.filter((day) => day.date >= today).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Today as "YYYY-MM-DD" in the phone's own time. */
+/** The UAE is 4 hours ahead of UTC all year: it has no summer time. */
+const UAE_OFFSET_MS = 4 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Today as "YYYY-MM-DD" on the UAE calendar, the same day our server uses
+ * (backend/src/common/uae-date.ts), so the app and the server agree on what has passed.
+ */
 export function todayIso(now: Date = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+  return new Date(now.getTime() + UAE_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** How long until the next UAE day starts, so a screen can move on to it. */
+export function msUntilNextDay(now: Date = new Date()): number {
+  const uae = now.getTime() + UAE_OFFSET_MS;
+  return DAY_MS - (uae % DAY_MS);
 }

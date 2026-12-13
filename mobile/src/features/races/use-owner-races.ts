@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
+import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
-import { todayIso } from '@/lib/data/race-days';
 import { getTeam, type TeamKey } from '@/lib/data/team';
 import type { TrainerRace } from '@/lib/data/trainer-races';
 import { appliedTrainers } from '@/lib/trainer-choice';
@@ -19,7 +19,7 @@ export function useOwnerRaces(races: readonly TrainerRace[]) {
   const [choice, setChoice] = useState<RacesChoice>(DEFAULT_RACES);
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
-  const today = todayIso();
+  const today = useToday();
 
   const found = useMemo(() => {
     const trainerName = (key: TeamKey) => t(`team.members.${key}.name`);
