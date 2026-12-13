@@ -1,6 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
+import { plusTabIcon, tabIcon } from '@/constants/tab-icons';
 import type { MemberTab } from '@/features/members/member-tabs';
 import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
@@ -30,7 +30,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         disableAutomaticContentInsets
         accessibilityLabel={t('members.tabs.home')}
       >
-        <NativeTabs.Trigger.Icon {...tabIcons.updates} />
+        <NativeTabs.Trigger.Icon {...tabIcon('updates', scheme)} />
         <NativeTabs.Trigger.Label hidden />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
@@ -38,7 +38,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         disableAutomaticContentInsets
         accessibilityLabel={t('members.tabs.races')}
       >
-        <NativeTabs.Trigger.Icon {...tabIcons.races} />
+        <NativeTabs.Trigger.Icon {...tabIcon('races', scheme)} />
         <NativeTabs.Trigger.Label hidden />
       </NativeTabs.Trigger>
       {/* Trainers only. "disabled" stops the phone selecting it, so a tap opens New update and the tab they were on stays chosen. */}
@@ -60,7 +60,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         disableAutomaticContentInsets
         accessibilityLabel={t('members.tabs.trainers')}
       >
-        <NativeTabs.Trigger.Icon {...tabIcons.team} />
+        <NativeTabs.Trigger.Icon {...tabIcon('team', scheme)} />
         <NativeTabs.Trigger.Label hidden />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
@@ -68,7 +68,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         disableAutomaticContentInsets
         accessibilityLabel={t('members.tabs.horses')}
       >
-        <NativeTabs.Trigger.Icon {...tabIcons.horses} />
+        <NativeTabs.Trigger.Icon {...tabIcon('horses', scheme)} />
         <NativeTabs.Trigger.Label hidden />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
@@ -76,7 +76,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         disableAutomaticContentInsets
         accessibilityLabel={t('members.tabs.account')}
       >
-        <NativeTabs.Trigger.Icon {...tabIcons.account} />
+        <NativeTabs.Trigger.Icon {...tabIcon('account', scheme)} />
         <NativeTabs.Trigger.Label hidden />
       </NativeTabs.Trigger>
     </NativeTabs>

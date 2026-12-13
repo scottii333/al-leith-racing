@@ -50,7 +50,7 @@
 | [0045](./0045-owner-trainers-tab.md) | Owners and the admin get a Trainers tab in the middle of the menu (where trainers have the +); "See all" on Updates switches to it | Accepted |
 | [0046](./0046-local-test-notifications.md) | Test notifications on the phone now (local, development builds only, no push permission); real push later with SNS and a paid Apple account | Accepted |
 | [0047](./0047-back-everywhere.md) | Back everywhere: links open in their own tab (`+native-intent`), Back buttons check their own stack (`useBack`), settings pages return to Settings | Accepted |
-| [0048](./0048-phosphor-icons.md) | One icon set on both phones: Phosphor, outline (Regular) and solid (Fill) when chosen; menu icons are Phosphor pictures | Accepted |
+| [0048](./0048-phosphor-icons.md) | One icon set on both phones: Phosphor, outline (Regular) and solid (Fill) when chosen; menu icons are Phosphor pictures | Accepted, menu icons updated by 0056 |
 | [0049](./0049-nestjs-api-setup.md) | Our API: NestJS 12, Drizzle with SQL migration files, Zod input checks, PostgreSQL 18 | Accepted, built |
 | [0050](./0050-api-sign-in-and-permissions.md) | Our API's sign-in and permission checks: NestJS's own packages, closed until Cognito | Accepted, built |
 | [0051](./0051-api-protection.md) | Our API's rate limits, security headers, CORS and address list | Accepted, built |
@@ -58,6 +58,7 @@
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted |
 | [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
+| [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

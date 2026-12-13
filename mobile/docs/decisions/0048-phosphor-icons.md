@@ -1,6 +1,6 @@
 # 0048 — One icon set on both phones: Phosphor
 
-**State:** Accepted (owner's request, 2026-12-05). Replaces the icon parts of [0014](./0014-bottom-navigation.md) and [0040](./0040-icon-menus-and-trainer-plus.md).   **Date:** 2026-12-05
+**State:** Accepted (owner's request, 2026-12-05). The bottom menus' icons are 3D since [0056](./0056-3d-tab-icons.md) (2026-12-13). Replaces the icon parts of [0014](./0014-bottom-navigation.md) and [0040](./0040-icon-menus-and-trainer-plus.md).   **Date:** 2026-12-05
 
 **In plain words:** the app now draws every icon from one set, [Phosphor](https://phosphoricons.com), so an icon looks the same on iPhone and Android. Before this, iPhone used Apple's icons and Android used Google's, so the same button looked different on each phone. Icons are outlines (Phosphor "Regular"), and turn solid (Phosphor "Fill") when something is chosen or switched on, such as the chosen tab or a liked post.
 
