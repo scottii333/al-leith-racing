@@ -81,7 +81,7 @@ export function TextField({
             accessibilityRole="button"
             accessibilityLabel={hidden ? passwordToggle.showLabel : passwordToggle.hideLabel}
             onPress={() => setHidden((value) => !value)}
-            className="min-h-control min-w-touch items-center justify-center ps-sm"
+            className="min-h-control min-w-touch items-center justify-center ps-sm active:opacity-70"
           >
             <Text className="text-label text-primary">
               {hidden ? passwordToggle.show : passwordToggle.hide}

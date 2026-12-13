@@ -115,7 +115,7 @@ function PanelSwitch({ value, onChange }: { value: Panel; onChange: (panel: Pane
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(panel)}
-            className={`min-h-touch flex-1 items-center justify-center rounded-full ${on ? 'bg-surface' : ''}`}
+            className={`min-h-touch flex-1 items-center justify-center rounded-full active:opacity-70 ${on ? 'bg-surface' : ''}`}
           >
             <Text className={`text-label ${on ? 'text-foreground' : 'text-muted'}`}>
               {t(`horses.tabs.${panel}`)}

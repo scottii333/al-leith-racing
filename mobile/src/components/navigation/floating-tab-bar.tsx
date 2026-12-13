@@ -44,7 +44,7 @@ function TabButton({ options, focused, onPress, onLongPress }: TabButtonProps) {
       testID={options.tabBarButtonTestID}
       onPress={onPress}
       onLongPress={onLongPress}
-      className="min-h-touch flex-1 items-center justify-center"
+      className="min-h-touch flex-1 items-center justify-center active:opacity-70"
     >
       {/* A new key when the pill changes stops Android redrawing it with square corners. */}
       <View
