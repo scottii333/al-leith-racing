@@ -1,3 +1,5 @@
+import { AppState, type AppStateStatus } from 'react-native';
+
 import { getSession } from '@/lib/session';
 
 type AuthEvent = 'SIGNED_OUT' | 'TOKEN_REFRESHED';
@@ -27,6 +29,11 @@ const trainerPass = {
 };
 const noRolePass = { data: { claims: { app_role: 'user' } }, error: null };
 
+/** Lets the promises started by an event run to the end. */
+async function settle() {
+  for (let step = 0; step < 10; step += 1) await Promise.resolve();
+}
+
 beforeEach(async () => {
   jest.clearAllMocks();
   await signOut();
@@ -43,6 +50,12 @@ describe('signIn', () => {
   it('gives one message for a wrong email or password, so emails cannot be tested', async () => {
     mockAuth.signInWithPassword.mockResolvedValue({ error: { status: 400 } });
     await expect(signIn('who@example.com', 'wrong')).resolves.toBe('wrong-details');
+    expect(getSession()).toBeUndefined();
+  });
+
+  it('says when there were too many tries, so the person waits instead of retrying', async () => {
+    mockAuth.signInWithPassword.mockResolvedValue({ error: { status: 429 } });
+    await expect(signIn('a@example.com', 'x')).resolves.toBe('too-many');
     expect(getSession()).toBeUndefined();
   });
 
@@ -117,6 +130,30 @@ describe('restoreSignIn', () => {
     await jest.runAllTimersAsync();
     expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
     jest.useRealTimers();
+  });
+
+  it('tries the kept pass again when the person comes back to an app opened offline', async () => {
+    const watch = jest.spyOn(AppState, 'addEventListener');
+    mockAuth.getSession.mockResolvedValue({ data: { session: {} } });
+    mockAuth.getClaims.mockResolvedValue({ data: null, error: { message: 'offline' } });
+    await restoreSignIn();
+    expect(getSession()).toBeUndefined();
+    mockAuth.getClaims.mockResolvedValue(trainerPass);
+    const onChange = watch.mock.calls.at(-1)?.[1] as (state: AppStateStatus) => void;
+    onChange('active');
+    await settle();
+    expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
+  });
+
+  it('stays signed out on coming back when no pass is kept', async () => {
+    const watch = jest.spyOn(AppState, 'addEventListener');
+    mockAuth.getSession.mockResolvedValue({ data: { session: null } });
+    await restoreSignIn();
+    const onChange = watch.mock.calls.at(-1)?.[1] as (state: AppStateStatus) => void;
+    onChange('active');
+    await settle();
+    expect(mockAuth.getClaims).not.toHaveBeenCalled();
+    expect(getSession()).toBeUndefined();
   });
 
   it('ends the session when Supabase says the person signed out', async () => {
