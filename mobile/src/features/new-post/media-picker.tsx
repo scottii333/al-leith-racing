@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { UpdateVideo } from '@/components/ui/update-video';
 import { size } from '@/constants/theme';
 import { useVideoWords } from '@/features/post/video-words';
+import { usePressOnce } from '@/hooks/use-press-once';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type PickedMedia, pickMedia } from '@/lib/pick-photo';
@@ -34,6 +35,8 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
       Alert.alert(t('newPost.pickFailed'));
     }
   };
+  // The picker only opens once, even if Add is tapped twice.
+  const { press: openPicker } = usePressOnce(add);
   const first = media[0];
 
   if (!first) {
@@ -41,7 +44,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('newPost.addMedia')}
-        onPress={() => void add()}
+        onPress={openPicker}
         className="items-center justify-center gap-sm rounded-card border border-dashed border-border bg-tint active:opacity-70"
         style={{ height: previewHeight }}
       >
@@ -77,7 +80,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('newPost.addMore')}
-            onPress={() => void add()}
+            onPress={openPicker}
             className="items-center justify-center rounded-lg border border-dashed border-border active:opacity-70"
             style={{ width: THUMB, height: THUMB }}
           >

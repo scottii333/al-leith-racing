@@ -7,6 +7,7 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
+import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { signOut, unlockHere } from '@/lib/auth';
@@ -26,14 +27,11 @@ export function UnlockScreen() {
   return win ? <UnlockOverPhoto win={win} /> : null;
 }
 
-/** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
-function UnlockOverPhoto({ win }: { win: Win }) {
+/** Face ID (or fingerprint) asked once on arrival, and the password way in, each safe from double taps. */
+function useUnlock() {
   const { t } = useTranslation();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const caption = usePhotoCaption(win);
-  const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
-  const page = useSafePadding({ bottom: spacing.lg, side: spacing.md });
 
   const signInWithPassword = useCallback(async () => {
     await signOut();
@@ -43,8 +41,13 @@ function UnlockOverPhoto({ win }: { win: Win }) {
 
   const unlock = useCallback(async () => {
     setBusy(true);
-    const result = await unlockHere(t('unlock.prompt'));
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof unlockHere>>;
+    try {
+      result = await unlockHere(t('unlock.prompt'));
+    } finally {
+      // Even an unexpected failure frees the button, so the person can try again.
+      setBusy(false);
+    }
     // A cancel keeps the lock; after a change the person is already signed out, so there is nothing to lock.
     if (result !== 'cancelled') setAppLocked(false);
     if (result === 'changed') {
@@ -54,6 +57,9 @@ function UnlockOverPhoto({ win }: { win: Win }) {
     }
   }, [t, router]);
 
+  // Signing out twice, or opening Sign in twice, would happen on a double tap.
+  const usePassword = usePressOnce(signInWithPassword);
+
   // Ask once, straight away, as other apps do; the button is there to try again after a cancel.
   const asked = useRef(false);
   useEffect(() => {
@@ -61,6 +67,17 @@ function UnlockOverPhoto({ win }: { win: Win }) {
     asked.current = true;
     void unlock();
   }, [unlock]);
+
+  return { busy, unlock, usePassword };
+}
+
+/** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
+function UnlockOverPhoto({ win }: { win: Win }) {
+  const { t } = useTranslation();
+  const { busy, unlock, usePassword } = useUnlock();
+  const caption = usePhotoCaption(win);
+  const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
+  const page = useSafePadding({ bottom: spacing.lg, side: spacing.md });
 
   return (
     <View className="flex-1 bg-hero-scrim">
@@ -93,7 +110,7 @@ function UnlockOverPhoto({ win }: { win: Win }) {
             />
             <Pressable
               accessibilityRole="button"
-              onPress={() => void signInWithPassword()}
+              onPress={usePassword.press}
               className="active:opacity-60 min-h-touch items-center justify-center"
             >
               <Text className="text-label text-primary">{t('unlock.usePassword')}</Text>

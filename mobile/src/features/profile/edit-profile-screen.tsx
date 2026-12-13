@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
+import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import { type PickedPhoto, pickPhoto } from '@/lib/pick-photo';
@@ -79,7 +80,9 @@ function PickButton({ label, onPicked }: PickButtonProps) {
       Alert.alert(t('profile.edit.pickFailed'));
     }
   };
-  return <GlassPill label={label} title={label} onPress={() => void choose()} />;
+  // The picker only opens once, even if the button is tapped twice.
+  const { press } = usePressOnce(choose);
+  return <GlassPill label={label} title={label} onPress={press} />;
 }
 
 /** The name, which only Al Leith Racing can change, with a note that says so. */
