@@ -18,6 +18,7 @@ const win = (horse: string, grade?: Win['grade'], isoDate = '2026-01-01'): Win =
   grade,
   trainers: [],
   photo: { uri: `${horse}-${isoDate}` },
+  thumb: { uri: `${horse}-${isoDate}-thumb` },
 });
 
 describe('stable horses', () => {

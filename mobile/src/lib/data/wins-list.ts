@@ -47,6 +47,8 @@ export type Win = {
   /** Trainers in the Team list; empty when the trainer is not on the team. */
   trainers: readonly TeamKey[];
   photo: ImageSource;
+  /** A small copy of the photo for list rows (scripts/make-thumbnails.mjs). */
+  thumb: ImageSource;
   /** A different photo for the race report, when the website uses one. */
   newsPhoto?: ImageSource;
   /** Where to centre the photo when it is cropped, so the horse stays in view. */

@@ -40,7 +40,7 @@ function SeasonRow({ win, first, selected, onPress }: RowProps) {
     >
       <View className="py-compact">
         <Image
-          source={win.photo}
+          source={win.thumb}
           alt={t(`wins.${win.key}.alt`)}
           contentFit="cover"
           contentPosition={win.focus ?? 'center'}

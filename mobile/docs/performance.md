@@ -23,6 +23,11 @@
 - Load data only for what is on screen, with caching (see [data-flow.md](./data-flow.md)). Live data uses realtime, not repeated requests.
 - Nothing slow runs before the first screen appears.
 
+## Review of 2026-12-13
+
+- **Small copies of photos:** list rows and avatars (64 to 96 points) used the full photos, up to 5 times their shown size. They now use small copies in `thumbs/` (`node scripts/make-thumbnails.mjs`), sized for the largest thumbnail on a phone with 3 pixels to a point. The copies add about 0.8 MB to the download.
+- **Home on Android (issue #132):** the sideways rows keep every card drawn (`removeClippedSubviews={false}`), because Android's default could leave a photo blank until the row was scrolled. The team row draws its first 3 cards, not 10, so fewer photos load at once. Every Home photo fades in instead of popping in.
+
 ## Review of 2026-12-05
 
 - **Feed videos:** a player is made only when someone taps Play. Before, every update in the list made its own player up front. If a video fails to load, the next tap loads it again.

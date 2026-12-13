@@ -22,7 +22,7 @@ export function WinRow({ win }: { win: Win }) {
       className="flex-row items-center gap-compact active:opacity-70"
     >
       <Image
-        source={win.photo}
+        source={win.thumb}
         alt={t(`wins.${win.key}.alt`)}
         contentFit="cover"
         contentPosition={win.focus ?? 'center'}
