@@ -127,7 +127,7 @@ function CommentBox({ postKey }: { postKey: string }) {
         accessibilityState={{ disabled: !text.trim() }}
         disabled={!text.trim()}
         onPress={send}
-        className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${text.trim() ? 'opacity-100' : 'opacity-40'}`}
+        className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${text.trim() ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
       >
         <Icon name="arrow-up" size={18} color={theme['on-primary']} />
       </Pressable>
