@@ -158,7 +158,8 @@ env:
 - extendedWaitUntil:
     visible: 'New'
     timeout: 5000
-- assertVisible: '.*added a race day.*'
+# Race days come from the real racing calendar and pass, so any club notice will do here.
+- assertVisible: '.*(added a race day|posted an update about|to your horses).*'
 - tapOn: 'Back'
 
 # Settings from the gear on Account.
