@@ -37,6 +37,8 @@ export function LatestResults({ width }: LatestResultsProps) {
         keyExtractor={(win) => win.key}
         renderItem={({ item }) => <LatestResultCard win={item} width={cardWidth} height={height} />}
         ItemSeparatorComponent={() => <View style={{ width: spacing.compact }} />}
+        // Android's default hides cards it thinks are off screen; here it can leave a photo blank.
+        removeClippedSubviews={false}
         showsHorizontalScrollIndicator={false}
         snapToInterval={step}
         decelerationRate="fast"

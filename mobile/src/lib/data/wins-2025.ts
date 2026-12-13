@@ -10,6 +10,7 @@ export const WINS_2025: readonly Win[] = [
     country: 'uk',
     trainers: [],
     photo: require('../../assets/wins/yechanceCatterick.jpg'),
+    thumb: require('../../assets/wins/thumbs/yechanceCatterick.jpg'),
   },
   {
     key: 'rakaan',
@@ -18,6 +19,7 @@ export const WINS_2025: readonly Win[] = [
     country: 'uae',
     trainers: ['olascoaga'],
     photo: require('../../assets/wins/rakaanJebelAli.jpg'),
+    thumb: require('../../assets/wins/thumbs/rakaanJebelAli.jpg'),
   },
   {
     key: 'antrimNewcastle',
@@ -26,6 +28,7 @@ export const WINS_2025: readonly Win[] = [
     country: 'uk',
     trainers: ['burke'],
     photo: require('../../assets/wins/antrimMeydan.jpg'),
+    thumb: require('../../assets/wins/thumbs/antrimMeydan.jpg'),
   },
   {
     key: 'alLaith',
@@ -34,6 +37,7 @@ export const WINS_2025: readonly Win[] = [
     country: 'uae',
     trainers: ['mehairbi'],
     photo: require('../../assets/wins/alLaithAbuDhabi.jpg'),
+    thumb: require('../../assets/wins/thumbs/alLaithAbuDhabi.jpg'),
     focus: { left: '45%' },
   },
 ];

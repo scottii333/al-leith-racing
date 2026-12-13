@@ -38,6 +38,9 @@ export function LatestWins() {
           keyExtractor={(win) => win.key}
           renderItem={({ item }) => <WinCard win={item} width={size.winCard} />}
           ItemSeparatorComponent={() => <View style={{ width: spacing.compact }} />}
+          // Android's default hides cards it thinks are off screen; in a sideways row inside the page it
+          // can leave a photo blank until the row is scrolled.
+          removeClippedSubviews={false}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: spacing.edge }}
         />

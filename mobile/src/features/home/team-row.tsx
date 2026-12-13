@@ -37,6 +37,11 @@ export function TeamRow() {
             <TeamCard member={item} onPress={openTeam} width={size.teamCard} />
           )}
           ItemSeparatorComponent={() => <View style={{ width: spacing.compact }} />}
+          // Android's default hides cards it thinks are off screen; in a sideways row inside the page it
+          // can leave a photo blank until the row is scrolled.
+          removeClippedSubviews={false}
+          // About two cards fit on a phone, so the other photos load as the row is scrolled.
+          initialNumToRender={3}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: spacing.edge }}
         />

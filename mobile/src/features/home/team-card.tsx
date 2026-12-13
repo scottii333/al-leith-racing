@@ -27,6 +27,7 @@ export function TeamCard({ member, onPress, width }: TeamCardProps) {
         <Image
           source={member.photo}
           contentFit="cover"
+          transition={200}
           style={photo}
           accessibilityIgnoresInvertColors
         />

@@ -24,6 +24,7 @@ export function OurStory() {
           source={require('../../assets/about/trophy-presentation.jpg')}
           alt={t('home.story.imageAlt')}
           contentFit="cover"
+          transition={200}
           style={isTablet ? { flex: 1, minHeight: size.storyPhoto } : { height: size.storyPhoto }}
         />
         <View className={`gap-sm p-edge ${isTablet ? 'flex-1 justify-center' : ''}`}>

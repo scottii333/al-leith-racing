@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
-import { radius } from '@/constants/theme';
+import { radius, size as sizes } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
 
@@ -16,6 +16,9 @@ export function TrainerPhoto({
   const { t } = useTranslation();
   const name = t(`team.members.${member.key}.name`);
   const box = { width: size, height, borderRadius: corner };
+  // Avatars use the small copy; the big portrait is only for large photos.
+  const source =
+    Math.max(size, height) <= sizes.thumbLarge ? (member.thumb ?? member.photo) : member.photo;
 
   if (!member.photo) {
     return (
@@ -30,7 +33,7 @@ export function TrainerPhoto({
   }
   return (
     <Image
-      source={member.photo}
+      source={source}
       contentFit="cover"
       contentPosition="top"
       style={box}

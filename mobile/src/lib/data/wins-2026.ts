@@ -10,6 +10,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['mehairbi'],
     photo: require('../../assets/wins/alLaithAlAin.jpg'),
+    thumb: require('../../assets/wins/thumbs/alLaithAlAin.jpg'),
     focus: { left: '12%' },
   },
   {
@@ -19,6 +20,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['cintra', 'olascoaga'],
     photo: require('../../assets/wins/yechanceDpWorld.jpg'),
+    thumb: require('../../assets/wins/thumbs/yechanceDpWorld.jpg'),
   },
   {
     key: 'antrim',
@@ -27,6 +29,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['burke'],
     photo: require('../../assets/wins/antrimMeydan.jpg'),
+    thumb: require('../../assets/wins/thumbs/antrimMeydan.jpg'),
   },
   {
     key: 'vercors',
@@ -35,6 +38,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['cintra', 'olascoaga'],
     photo: require('../../assets/wins/vercorsMeydan.jpg'),
+    thumb: require('../../assets/wins/thumbs/vercorsMeydan.jpg'),
   },
   {
     key: 'thunder',
@@ -43,6 +47,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: [],
     photo: require('../../assets/wins/thunderJebelAli.jpg'),
+    thumb: require('../../assets/wins/thumbs/thunderJebelAli.jpg'),
     focus: { left: '40%' },
   },
   {
@@ -52,6 +57,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uk',
     trainers: ['burke'],
     photo: require('../../assets/wins/yechanceYork.jpg'),
+    thumb: require('../../assets/wins/thumbs/yechanceYork.jpg'),
   },
   {
     key: 'buraak',
@@ -61,6 +67,7 @@ export const WINS_2026: readonly Win[] = [
     grade: 'G3',
     trainers: [],
     photo: require('../../assets/wins/buraakAnfa.jpg'),
+    thumb: require('../../assets/wins/thumbs/buraakAnfa.jpg'),
     focus: { left: '60%' },
   },
   {
@@ -71,6 +78,7 @@ export const WINS_2026: readonly Win[] = [
     grade: 'G3',
     trainers: ['burke'],
     photo: require('../../assets/wins/yechanceReturn.jpg'),
+    thumb: require('../../assets/wins/thumbs/yechanceReturn.jpg'),
   },
   {
     key: 'laithStrasbourg',
@@ -79,6 +87,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'france',
     trainers: ['reynier'],
     photo: require('../../assets/wins/laithStrasbourg.jpg'),
+    thumb: require('../../assets/wins/thumbs/laithStrasbourg.jpg'),
     focus: { left: '40%' },
   },
   {
@@ -89,6 +98,7 @@ export const WINS_2026: readonly Win[] = [
     grade: 'G1',
     trainers: ['burke'],
     photo: require('../../assets/wins/abbayePresentation.jpg'),
+    thumb: require('../../assets/wins/thumbs/abbayePresentation.jpg'),
     focus: { left: '100%' },
   },
   {
@@ -99,6 +109,7 @@ export const WINS_2026: readonly Win[] = [
     grade: 'G3',
     trainers: ['demeaulte'],
     photo: require('../../assets/wins/spareoToulouse.jpg'),
+    thumb: require('../../assets/wins/thumbs/spareoToulouse.jpg'),
     newsPhoto: require('../../assets/wins/spareoPresentation.jpg'),
     focus: { left: '25%' },
   },
@@ -109,6 +120,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'france',
     trainers: ['reynier'],
     photo: require('../../assets/wins/karamaMarseille.jpg'),
+    thumb: require('../../assets/wins/thumbs/karamaMarseille.jpg'),
     newsPhoto: require('../../assets/wins/karamaParade.jpg'),
   },
   {
@@ -118,6 +130,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['cintra', 'olascoaga'],
     photo: require('../../assets/wins/majdMeydan.jpg'),
+    thumb: require('../../assets/wins/thumbs/majdMeydan.jpg'),
     newsPhoto: require('../../assets/wins/majdFinish.jpg'),
     focus: { left: '90%' },
   },
@@ -128,6 +141,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['alaoui'],
     photo: require('../../assets/wins/mossoulAbuDhabi.jpg'),
+    thumb: require('../../assets/wins/thumbs/mossoulAbuDhabi.jpg'),
     focus: { left: '45%' },
   },
   {
@@ -137,6 +151,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uk',
     trainers: ['burke'],
     photo: require('../../assets/wins/ezzSouthwell.jpg'),
+    thumb: require('../../assets/wins/thumbs/ezzSouthwell.jpg'),
     focus: { left: '45%' },
   },
   {
@@ -146,6 +161,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['cintra', 'olascoaga'],
     photo: require('../../assets/wins/warriorJebelAli.jpg'),
+    thumb: require('../../assets/wins/thumbs/warriorJebelAli.jpg'),
     focus: { left: '40%' },
   },
   {
@@ -155,6 +171,7 @@ export const WINS_2026: readonly Win[] = [
     country: 'uae',
     trainers: ['cintra', 'olascoaga'],
     photo: require('../../assets/wins/shadowMeydan.jpg'),
+    thumb: require('../../assets/wins/thumbs/shadowMeydan.jpg'),
     focus: { left: '68%' },
   },
 ];

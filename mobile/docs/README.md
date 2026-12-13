@@ -85,7 +85,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `src/constants/` | `tokens.json` (every design value) and `theme.ts` | Yes |
 | `src/i18n/`, `src/messages/` | The words, English and Arabic | Yes |
 | `assets/images/` | App icon, launch picture (photos later) | Yes (icons only) |
-| `src/assets/` | Pictures used on screens: logo, photos, the profile cover (`profile/cover.jpg`), and our own menu icons (`icons/`, the Android horse) | Yes |
+| `src/assets/` | Pictures used on screens: logo, photos, the profile cover (`profile/cover.jpg`), and our own menu icons (`icons/`, the Android horse). The win and team photos have small copies in `thumbs/`: after adding or changing one of those photos, run `node scripts/make-thumbnails.mjs` and add its `thumb` next to its `photo` in `src/lib/data/` | Yes |
 | `.maestro/` | Automatic checks that tap through the app | Yes: sign-in |
 | `docs/` | This guide | Yes |
 
