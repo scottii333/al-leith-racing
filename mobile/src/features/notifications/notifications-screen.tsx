@@ -12,8 +12,9 @@ import { getAllPosts } from '@/features/post/all-posts';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
-import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
+import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
 import { ownTrainerKey, useSession } from '@/lib/session';
 import type { TeamMember } from '@/lib/data/team';
@@ -43,17 +44,18 @@ function useNotices(visitor: boolean): Notice[] {
   const session = useSession();
   // A trainer hears about their own horses; owners and the admin hear about every update.
   const trainer = session ? ownTrainerKey(session) : undefined;
+  const today = useToday();
   return useMemo(
     () =>
       visitor
         ? buildVisitorNotices(getLatestWins(VISITOR_WINS))
         : buildNotices({
-            raceDays: getUpcomingRaceDays(todayIso()),
+            raceDays: getUpcomingRaceDays(today),
             myHorses: trainer ? stableHorsesOf(trainer) : [],
             posts: getAllPosts(),
             me: trainer,
           }),
-    [visitor, trainer],
+    [visitor, trainer, today],
   );
 }
 
