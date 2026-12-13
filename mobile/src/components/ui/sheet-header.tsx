@@ -1,14 +1,17 @@
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
+import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
+import { useTheme } from '@/hooks/use-theme';
 
 type SheetHeaderProps = {
   title: string;
   cancel: string;
   onCancel: () => void;
   action: string;
-  onAction: () => void;
+  /** May return a promise: the action then shows a spinner and ignores taps until it ends. */
+  onAction: () => unknown;
   /** For screen tests. */
   actionTestID?: string;
 };
@@ -23,6 +26,8 @@ export function SheetHeader({
   actionTestID,
 }: SheetHeaderProps) {
   const top = useSheetTop(spacing.sm);
+  const theme = useTheme();
+  const { busy, press } = usePressOnce(onAction);
   return (
     <View className="flex-row items-center gap-xs px-md py-sm" style={top}>
       <Pressable
@@ -41,10 +46,17 @@ export function SheetHeader({
       <Pressable
         testID={actionTestID}
         accessibilityRole="button"
-        onPress={onAction}
+        accessibilityLabel={action}
+        accessibilityState={{ busy, disabled: busy }}
+        disabled={busy}
+        onPress={press}
         className="min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70"
       >
-        <Text className="text-label font-semibold text-on-primary">{action}</Text>
+        {busy ? (
+          <ActivityIndicator color={theme['on-primary']} />
+        ) : (
+          <Text className="text-label font-semibold text-on-primary">{action}</Text>
+        )}
       </Pressable>
     </View>
   );

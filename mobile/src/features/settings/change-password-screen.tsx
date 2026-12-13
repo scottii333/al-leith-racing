@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
+import { useNextField } from '@/hooks/use-next-field';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -76,6 +77,7 @@ type FieldsProps = {
 /** The three password boxes, each with Show/Hide and its own message when something is wrong. */
 function PasswordFields({ values: { current, next, repeat }, setters, problem }: FieldsProps) {
   const { t } = useTranslation();
+  const field = useNextField(3);
   const min = String(PASSWORD_MIN);
   const toggle = {
     show: t('password.show'),
@@ -92,6 +94,9 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         autoComplete="current-password"
         textContentType="password"
         passwordToggle={toggle}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...field(0)}
         error={problem === 'missing' ? t('password.missing') : undefined}
       />
       <TextField
@@ -101,6 +106,9 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         autoComplete="new-password"
         textContentType="newPassword"
         passwordToggle={toggle}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...field(1)}
         error={
           problem === 'tooShort' || problem === 'same'
             ? t(`password.${problem}`, { min })
@@ -114,6 +122,9 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         autoComplete="new-password"
         textContentType="newPassword"
         passwordToggle={toggle}
+        autoCapitalize="none"
+        autoCorrect={false}
+        {...field(2)}
         error={problem === 'mismatch' ? t('password.mismatch') : undefined}
       />
     </>

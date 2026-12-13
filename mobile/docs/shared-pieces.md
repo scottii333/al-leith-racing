@@ -68,6 +68,16 @@ A label, a box to type in, and a message line under it.
 | `ref` | Lets the screen move the cursor into this box (used for "next"). |
 | anything a normal text box accepts | Keyboard type, autofill hints, "next/go" key, etc. (not `style` or `className`) |
 
+**A form with several boxes** uses `useNextField(count)` (`src/hooks/use-next-field.ts`): spread `{...field(0)}`, `{...field(1)}` and so on on the boxes. The keyboard's Next key then moves to the next box, and the last box shows Done. A password box also gets `autoCapitalize="none"` and `autoCorrect={false}`, so a shown password is never changed by the keyboard (added 2026-12-13).
+
+## Taps that save — `src/hooks/use-press-once.ts`
+
+A save must never run twice. `Button` and the action of `SheetHeader` (Save, Add, Send) use `usePressOnce` already:
+- **An action that waits** (it returns a promise, such as a call to our server): the button shows a spinner and ignores taps until it ends, even if it fails.
+- **A quick action:** a second tap within half a second is ignored, so a double tap cannot add the same thing twice.
+
+Any other button that saves, sends or opens a picker uses `usePressOnce` too (the Post button and the photo pickers do). Added 2026-12-13.
+
 The box has fully rounded ends. Its edge is deep navy (warm beige in dark mode), with a slightly thicker outline while the user is typing in it, and red on error.
 
 ### Typed words are never cut off (every typing box)

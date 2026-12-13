@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
+import { usePressOnce } from '@/hooks/use-press-once';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
@@ -42,10 +43,11 @@ export function NewPostScreen() {
   // An update is a video (rule R4), so words alone are not enough to post.
   const ready = media.length > 0;
   const session = useSession();
-  const post = () =>
+  const post = usePressOnce(() =>
     Alert.alert(t('newPost.notSaved'), undefined, [
       { text: t('newPost.ok'), onPress: () => router.back() },
-    ]);
+    ]),
+  );
 
   // Only trainers post (rule R4); anyone else who reaches this page by a link goes back to Updates.
   if (!session || !postsUpdates(session)) return <Redirect href="/members/home" />;
@@ -71,7 +73,7 @@ export function NewPostScreen() {
           accessibilityRole="button"
           accessibilityState={{ disabled: !ready }}
           disabled={!ready}
-          onPress={post}
+          onPress={post.press}
           className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${ready ? 'opacity-100' : 'opacity-40'}`}
         >
           <Text className="text-label font-semibold text-on-primary">{t('newPost.post')}</Text>

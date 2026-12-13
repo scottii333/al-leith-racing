@@ -12,7 +12,7 @@ type SheetFrameProps = {
   cancel: string;
   onCancel: () => void;
   action: string;
-  onAction: () => void;
+  onAction: () => unknown;
   children: ReactNode;
 };
 

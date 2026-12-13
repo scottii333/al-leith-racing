@@ -23,8 +23,13 @@ export default function SignInRoute() {
   const onSubmit = async (email: string, password: string) => {
     setBusy(true);
     setError(undefined);
-    const problem = await signIn(email, password);
-    setBusy(false);
+    let problem: Awaited<ReturnType<typeof signIn>>;
+    try {
+      problem = await signIn(email, password);
+    } finally {
+      // Even an unexpected failure frees the button, so the person can try again.
+      setBusy(false);
+    }
     if (problem) {
       setError(problem);
       return;
