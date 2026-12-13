@@ -90,12 +90,12 @@ A development build installed straight from this Mac. It does not use Expo's mon
 
 ## Privacy answers
 
-The store privacy forms cover every library in the app, not only our own code. Quick fixes (`expo-updates`) send Expo a random install ID, the IDs of the updates and the error that stopped a launch ([Expo's guide](https://docs.expo.dev/eas-update/store-privacy-declarations/)). So the answers include at least:
+The store privacy forms cover every library in the app, not only our own code. Quick fixes (`expo-updates`) send Expo a random install ID, the IDs of the updates and the error that stopped a launch ([Expo's guide](https://docs.expo.dev/eas-update/store-privacy-declarations/)). Speed numbers (`expo-observe`, [decision 0055](./decisions/0055-eas-observe.md)) send Expo the same random install ID with start-up and screen times, errors and crashes; its own Apple privacy file declares them as not linked to the person and not used for tracking. So the answers include at least:
 
 | Store | Data type | Answers |
 |---|---|---|
-| Google Play, Data safety | Device or other IDs; App info and performance, Crash logs | Collected, not shared; required. IDs: app functionality and analytics. Crash logs: analytics |
-| App Store, App Privacy | Identifiers, Device ID; Diagnostics, Crash Data | Not linked to the person, not used for tracking. Device ID: app functionality and analytics. Crash Data: app functionality |
+| Google Play, Data safety | Device or other IDs; App info and performance: Crash logs, Diagnostics | Collected, not shared; required. IDs: app functionality and analytics. Crash logs and Diagnostics: app functionality and analytics |
+| App Store, App Privacy | Identifiers, Device ID; Diagnostics: Crash Data, Performance Data, Other Diagnostic Data | Not linked to the person, not used for tracking. Device ID: app functionality and analytics. Diagnostics: app functionality |
 
 Add what the rest of the app collects (the members' account details, photos and videos they post, the phone's notification address) when the backend is live.
 
