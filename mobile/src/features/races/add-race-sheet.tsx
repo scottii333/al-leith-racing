@@ -8,6 +8,7 @@ import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
 import { spacing } from '@/constants/theme';
 import { HorsePicker } from '@/features/horses/horse-picker';
+import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
@@ -151,6 +152,9 @@ type RaceFieldsProps = {
 /** The race's own boxes: name, racecourse, date, then the optional time, distance and class. */
 function RaceFields({ form, set, problems }: RaceFieldsProps) {
   const { t } = useTranslation();
+  // The date and time pickers sit between the two pairs of boxes, so each pair has its own Next.
+  const named = useNextField(2);
+  const extra = useNextField(2);
   const error = (problem: RaceProblem) =>
     problems.includes(problem) ? t(`trainerRaces.errors.${problem}`) : undefined;
   const optional = (key: 'time' | 'distance' | 'raceClass') =>
@@ -163,6 +167,7 @@ function RaceFields({ form, set, problems }: RaceFieldsProps) {
         value={form.race}
         onChangeText={(text) => set('race', text)}
         maxLength={RACE_LIMITS.race}
+        {...named(0)}
         error={error('race')}
       />
       <TextField
@@ -170,6 +175,7 @@ function RaceFields({ form, set, problems }: RaceFieldsProps) {
         value={form.racecourse}
         onChangeText={(text) => set('racecourse', text)}
         maxLength={RACE_LIMITS.racecourse}
+        {...named(1)}
         error={error('racecourse')}
       />
       <DateField
@@ -195,6 +201,7 @@ function RaceFields({ form, set, problems }: RaceFieldsProps) {
         onChangeText={(text) => set('metres', text.replace(/[^0-9]/g, ''))}
         keyboardType="number-pad"
         maxLength={4}
+        {...extra(0)}
         error={error('metres')}
       />
       <TextField
@@ -202,6 +209,7 @@ function RaceFields({ form, set, problems }: RaceFieldsProps) {
         value={form.raceClass}
         onChangeText={(text) => set('raceClass', text)}
         maxLength={RACE_LIMITS.raceClass}
+        {...extra(1)}
         error={error('raceClass')}
       />
     </>

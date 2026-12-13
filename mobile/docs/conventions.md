@@ -71,6 +71,7 @@ No abbreviations a new reader would have to guess (`btn`, `cfg`). No initials fo
 - Every call that can fail is handled where a person can be told, with a plain message from `src/messages`.
 - Log with `console.warn` or `console.error` only **(robot)**. Never log passwords, tokens or personal data.
 - Never hide an error with an empty `catch`.
+- A busy state (`setBusy(true)`) is always turned off in a `finally`, so an unexpected error never leaves a button spinning. A tap that saves goes through `usePressOnce` ([shared-pieces.md](./shared-pieces.md)).
 
 ## 9. Words and accessibility
 

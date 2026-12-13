@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { TextField } from '@/components/ui/text-field';
+import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 
 import {
@@ -21,6 +22,7 @@ export function InviteSheet() {
   const router = useRouter();
   const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
   const [problems, setProblems] = useState<InviteProblem[]>([]);
+  const field = useNextField(2);
   const set = (change: Partial<InviteForm>) => setForm((before) => ({ ...before, ...change }));
   const error = (...kinds: InviteProblem[]) => {
     const found = problems.find((problem) => kinds.includes(problem));
@@ -47,6 +49,7 @@ export function InviteSheet() {
         autoCapitalize="words"
         autoCorrect={false}
         autoComplete="off"
+        {...field(0)}
         error={error('nameMissing', 'nameInitials', 'nameLetters', 'nameLong')}
       />
       <TextField
@@ -58,6 +61,7 @@ export function InviteSheet() {
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="off"
+        {...field(1)}
         error={error('emailMissing', 'emailWrong')}
       />
       <RoleFields

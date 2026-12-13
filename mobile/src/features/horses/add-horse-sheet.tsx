@@ -6,6 +6,7 @@ import { ErrorText } from '@/components/ui/error-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
+import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import { BRED_IN_CHOICES, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
 import type { TeamKey } from '@/lib/data/team';
@@ -40,6 +41,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
   const { form, set, problems, photoProblem, choosePhoto, save, cancel } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const field = useNextField(2);
   const nameProblem = problems.find((problem) => problem === 'name' || problem === 'duplicate');
 
   return (
@@ -67,6 +69,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
           maxLength={NAME_MAX}
           autoCapitalize="words"
           autoCorrect={false}
+          {...field(0)}
           error={nameProblem ? t(`addHorse.errors.${nameProblem}`) : undefined}
         />
         <Choices
@@ -82,6 +85,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
           onChangeText={(text) => set('foaled', text.replace(/[^0-9]/g, ''))}
           keyboardType="number-pad"
           maxLength={4}
+          {...field(1)}
           error={problems.includes('foaled') ? t('addHorse.errors.foaled') : undefined}
         />
         <Choices
