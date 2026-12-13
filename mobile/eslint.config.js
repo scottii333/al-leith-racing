@@ -29,6 +29,7 @@ const providerSdks = {
     'firebase',
     'firebase/*',
     'expo-notifications',
+    'expo-observe',
   ],
   message: 'Provider SDKs are only imported inside src/lib, so the provider can be swapped there.',
 };

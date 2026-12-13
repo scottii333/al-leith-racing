@@ -57,6 +57,7 @@
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted, waits for `eas init` |
 | [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted |
+| [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

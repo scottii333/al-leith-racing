@@ -19,6 +19,7 @@ import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useNotificationTaps } from '@/lib/notifications';
+import { withObserve } from '@/lib/observe';
 import { getSession } from '@/lib/session';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
@@ -36,7 +37,7 @@ function openTappedPage(path: string) {
   else router.push(page);
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const navigationTheme = useNavigationTheme();
   const scheme = useScheme();
   const { t } = useTranslation();
@@ -106,3 +107,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default withObserve(RootLayout);
