@@ -13,7 +13,7 @@ import {
 import { sessionFromClaims } from '@/lib/auth/claims';
 import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
 import { supabaseConfig } from '@/lib/config';
-import { endSession, startSession } from '@/lib/session';
+import { endSession, getSession, startSession } from '@/lib/session';
 
 /**
  * Sign-in, sign-out and keeping the pass fresh: the only things the app asks Supabase directly
@@ -21,7 +21,7 @@ import { endSession, startSession } from '@/lib/session';
  */
 
 /** Why sign-in did not work, in words the screen turns into a message. */
-export type SignInError = 'wrong-details' | 'no-access' | 'unavailable' | 'network';
+export type SignInError = 'wrong-details' | 'too-many' | 'no-access' | 'unavailable' | 'network';
 
 let client: SupabaseClient | undefined;
 
@@ -52,14 +52,22 @@ async function applyPass(supabase: SupabaseClient): Promise<SignInError | undefi
   return undefined;
 }
 
+/** What the sign-in service's answer means for the person. */
+function refusal(status: number | undefined): SignInError {
+  // The same message for a wrong email and a wrong password, so nobody can test which emails exist.
+  if (status === 400) return 'wrong-details';
+  // The service turns away many tries in a short time; saying so stops people retrying at once.
+  if (status === 429) return 'too-many';
+  return 'network';
+}
+
 /** Signs in with email and password. Nothing is returned on success. */
 export async function signIn(email: string, password: string): Promise<SignInError | undefined> {
   const supabase = getClient();
   if (!supabase) return 'unavailable';
   try {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    // The same message for a wrong email and a wrong password, so nobody can test which emails exist.
-    if (error) return error.status === 400 ? 'wrong-details' : 'network';
+    if (error) return refusal(error.status);
     const problem = await applyPass(supabase);
     // Never leave a half sign-in behind: a pass the app could not read is thrown away.
     if (problem) await supabase.auth.signOut({ scope: 'local' });
@@ -79,6 +87,12 @@ export async function signOut(): Promise<void> {
   await turnOffBiometricUnlock(SecureStore);
 }
 
+/** Starts the session from the pass kept on the phone, if there is one. */
+async function signInFromPhone(supabase: SupabaseClient): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) await applyPass(supabase);
+}
+
 /**
  * When the app opens, signs the person back in from the pass kept on the phone, if it is still
  * good. Also refreshes the pass only while the app is on screen, as Supabase advises for phones.
@@ -87,8 +101,13 @@ export async function restoreSignIn(): Promise<void> {
   const supabase = getClient();
   if (!supabase) return;
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') supabase.auth.startAutoRefresh();
-    else supabase.auth.stopAutoRefresh();
+    if (state !== 'active') {
+      supabase.auth.stopAutoRefresh();
+      return;
+    }
+    supabase.auth.startAutoRefresh();
+    // An app opened without internet stays signed out; coming back to it tries the kept pass again.
+    if (!getSession()) void signInFromPhone(supabase).catch(endSession);
   });
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') endSession();
@@ -98,8 +117,7 @@ export async function restoreSignIn(): Promise<void> {
       setTimeout(() => void applyPass(supabase).catch(endSession), 0);
   });
   try {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) await applyPass(supabase);
+    await signInFromPhone(supabase);
   } catch {
     endSession();
   }

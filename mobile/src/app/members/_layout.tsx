@@ -1,8 +1,17 @@
-import { Redirect, usePreventRemove, useRouter, useSegments } from 'expo-router';
+import {
+  type Href,
+  Redirect,
+  usePathname,
+  usePreventRemove,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform } from 'react-native';
 
 import { useAppLocked } from '@/features/launch/app-lock';
+import { linkInTab } from '@/features/launch/link-tab';
+import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
@@ -24,11 +33,17 @@ function MembersTabs() {
   const session = useSession();
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
   // Android's Back on Updates closes the app, as on any tab root, instead of showing the public Home or Welcome.
   usePreventRemove(session !== undefined && isMembersStart(segments), () => {
     if (Platform.OS === 'android') BackHandler.exitApp();
   });
 
+  if (!session && isRestoringSignIn()) {
+    // On a slow network the kept pass may still be read: the page waits on Welcome and opens after.
+    openWhenSignedIn(linkInTab(pathname) as Href);
+    return <Redirect href="/" />;
+  }
   // Nobody gets in without signing in first, so a link to this area goes back to the public app.
   if (!session) return <Redirect href="/home" />;
   const tabs = memberTabs(session);

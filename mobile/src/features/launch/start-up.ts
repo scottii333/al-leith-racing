@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 
 import { biometricUnlockIsOn, restoreSignIn } from '@/lib/auth';
 import { takeLanguageReload } from '@/lib/language-choice';
+import { getSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
 
@@ -9,6 +10,12 @@ import { setAppLocked } from './app-lock';
 export const RESTORE_TIME_LIMIT_MS = 3000;
 
 let landing: Href = '/members/home';
+let restoring = true;
+
+/** True until the first try to sign in from the pass kept on the phone has ended, even past the limit. */
+export function isRestoringSignIn(): boolean {
+  return restoring;
+}
 
 /** Where a signed-in person lands when the app opens: back on Language after a language reload. */
 export function signedInLanding(afterLanguageReload: boolean): Href {
@@ -35,16 +42,22 @@ export async function withTimeLimit(work: Promise<void>, ms: number): Promise<vo
 export async function startUp(): Promise<void> {
   const afterLanguageReload = takeLanguageReload();
   landing = signedInLanding(afterLanguageReload);
+  restoring = true;
+  const restore = restoreSignIn().finally(() => {
+    restoring = false;
+    // A page kept for a pass that turned out bad is dropped, so the next sign-in starts afresh.
+    if (!getSession()) landing = signedInLanding(afterLanguageReload);
+  });
   const [, faceIdOn] = await Promise.all([
-    withTimeLimit(restoreSignIn(), RESTORE_TIME_LIMIT_MS),
+    withTimeLimit(restore, RESTORE_TIME_LIMIT_MS),
     biometricUnlockIsOn(),
   ]);
   // A language switch reloads the app mid-use, so it does not ask for Face ID again.
   setAppLocked(faceIdOn && !afterLanguageReload);
 }
 
-/** A page tapped while Face ID is being asked for: it opens straight after the unlock. */
-export function openAfterUnlock(page: Href) {
+/** A page tapped while Face ID is asked for or sign-in is still restored: it opens straight after. */
+export function openWhenSignedIn(page: Href) {
   landing = page;
 }
 

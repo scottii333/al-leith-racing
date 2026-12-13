@@ -8,6 +8,7 @@ import { signIn, type SignInError } from '@/lib/auth';
 
 const ERROR_WORDS: Record<SignInError, MessageKey> = {
   'wrong-details': 'signIn.errors.wrongDetails',
+  'too-many': 'signIn.errors.tooMany',
   'no-access': 'signIn.errors.noAccess',
   unavailable: 'signIn.errors.unavailable',
   network: 'signIn.errors.network',
