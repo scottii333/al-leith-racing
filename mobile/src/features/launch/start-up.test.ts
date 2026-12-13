@@ -4,7 +4,8 @@ import { takeLanguageReload } from '@/lib/language-choice';
 import { isAppLocked } from './app-lock';
 import {
   getSignedInLanding,
-  openAfterUnlock,
+  isRestoringSignIn,
+  openWhenSignedIn,
   signedInLanding,
   startUp,
   withTimeLimit,
@@ -69,6 +70,17 @@ describe('startUp', () => {
     expect(isAppLocked()).toBe(false);
   });
 
+  it('says sign-in is being restored until the restore itself ends, not the time limit', async () => {
+    tookReload.mockReturnValue(false);
+    let finish = () => undefined as void;
+    restore.mockReturnValueOnce(new Promise<void>((resolve) => (finish = resolve)));
+    const started = startUp();
+    expect(isRestoringSignIn()).toBe(true);
+    finish();
+    await started;
+    expect(isRestoringSignIn()).toBe(false);
+  });
+
   it('does not lock when Face ID is off', async () => {
     tookReload.mockReturnValue(false);
     await startUp();
@@ -76,9 +88,9 @@ describe('startUp', () => {
   });
 });
 
-describe('openAfterUnlock', () => {
+describe('openWhenSignedIn', () => {
   it('lands on a page tapped while Face ID was asked for', () => {
-    openAfterUnlock('/members/(horses)/horse/miss-yechance');
+    openWhenSignedIn('/members/(horses)/horse/miss-yechance');
     expect(getSignedInLanding()).toBe('/members/(horses)/horse/miss-yechance');
   });
 });

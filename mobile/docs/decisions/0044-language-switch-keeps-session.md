@@ -21,7 +21,7 @@ The pass was never lost: it stayed in the phone's secure storage. But every star
 - No new package.
 
 ## Cons and risks (what it costs)
-- The launch picture can stay up to 3 seconds longer on a very slow network. If restoring finishes later, the person is moved to the members' area from Welcome.
+- The launch picture can stay up to 3 seconds longer on a very slow network. If restoring finishes later, the person is moved to the members' area from Welcome. A link into the members' area opened during that time waits and opens after (added 2026-12-13).
 - With only English and Arabic today, a change that keeps the direction is rare (for example "Same as my phone" to the language the phone already uses). It matters more when a third language is added.
 
 ## Other options we turned down, and why

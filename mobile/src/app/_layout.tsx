@@ -12,7 +12,7 @@ import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { linkInTab } from '@/features/launch/link-tab';
-import { openAfterUnlock, startUp } from '@/features/launch/start-up';
+import { openWhenSignedIn, startUp } from '@/features/launch/start-up';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
@@ -33,7 +33,7 @@ function openTappedPage(path: string) {
   // The same tab as a link from outside the app, so Back stays in that tab.
   const page = linkInTab(path) as Href;
   // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
-  if (isAppLocked() && getSession()) openAfterUnlock(page);
+  if (isAppLocked() && getSession()) openWhenSignedIn(page);
   else router.push(page);
 }
 
