@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 
 import { biometricUnlockIsOn, restoreSignIn } from '@/lib/auth';
 import { takeLanguageReload } from '@/lib/language-choice';
+import { getSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
 
@@ -44,6 +45,8 @@ export async function startUp(): Promise<void> {
   restoring = true;
   const restore = restoreSignIn().finally(() => {
     restoring = false;
+    // A page kept for a pass that turned out bad is dropped, so the next sign-in starts afresh.
+    if (!getSession()) landing = signedInLanding(afterLanguageReload);
   });
   const [, faceIdOn] = await Promise.all([
     withTimeLimit(restore, RESTORE_TIME_LIMIT_MS),

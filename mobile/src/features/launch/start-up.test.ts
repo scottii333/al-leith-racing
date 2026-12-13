@@ -81,6 +81,17 @@ describe('startUp', () => {
     expect(isRestoringSignIn()).toBe(false);
   });
 
+  it('drops a page kept during the restore when no one turned out to be signed in', async () => {
+    tookReload.mockReturnValue(false);
+    let finish = () => undefined as void;
+    restore.mockReturnValueOnce(new Promise<void>((resolve) => (finish = resolve)));
+    const started = startUp();
+    openWhenSignedIn('/members/(horses)/horse/miss-yechance');
+    finish();
+    await started;
+    expect(getSignedInLanding()).toBe('/members/home');
+  });
+
   it('does not lock when Face ID is off', async () => {
     tookReload.mockReturnValue(false);
     await startUp();
