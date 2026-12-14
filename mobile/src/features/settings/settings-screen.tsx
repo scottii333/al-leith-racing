@@ -164,7 +164,13 @@ function AccountActions() {
     ]);
   return (
     <SettingsGroup>
-      <SettingsRow label={t('settings.signOut')} icon="sign-out" kind="action" onPress={signOut} />
+      <SettingsRow
+        label={t('settings.signOut')}
+        icon="sign-out"
+        kind="action"
+        danger
+        onPress={signOut}
+      />
     </SettingsGroup>
   );
 }
