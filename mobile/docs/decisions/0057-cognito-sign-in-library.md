@@ -1,12 +1,12 @@
 # 0057 — The app signs in to Cognito with amazon-cognito-identity-js version 10
 
-**State:** Accepted (owner's choice, 2026-12-14). Not built yet (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
+**State:** Accepted (owner's choice, 2026-12-14). Installed and proven on both phones on 2026-12-14; the app's sign-in is not switched yet (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
 
 **In plain words:** Cognito is the AWS service that keeps the members' accounts. The app needs a ready-made piece of code (a library) to talk to it: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass every hour. We use AWS's own `amazon-cognito-identity-js`, version 10. It is free and open source, and it lives only inside `src/lib/auth`, so no screen knows about it.
 
 ## What we decided
 - **Library:** `amazon-cognito-identity-js` **10.0.2** (latest on npm, released 2026-12-11; checked 2026-12-14), pinned to that exact version because it is new. It is plain JavaScript with no native code. Repository: `aws/amazon-cognito-identity-js`, Apache 2.0.
-- **Secure random numbers:** the library needs `crypto.getRandomValues`. Its README uses `react-native-get-random-values`; Expo's own `expo-crypto` is the other choice. Picked at the install step, after checking both are current.
+- **Secure random numbers:** the library needs `crypto.getRandomValues`. We use `react-native-get-random-values`, the helper its README names (installed with it in pull request #171). It is imported once, before the library.
 - **Sign-in method:** SRP, the library's default and the only method the app client allows ([aws-setup.md](../aws-setup.md)). The password itself never leaves the phone.
 - **Where the pass is kept:** in `expo-secure-store` (the phone's Keychain or Keystore), through the library's three-method storage adapter (`getItem`, `setItem`, `removeItem`). Never in AsyncStorage, which is not encrypted. A test checks it.
 - **Boundaries:** only `src/lib/auth` imports the library (the layer rule in [architecture.md](../architecture.md)). Screens keep calling our own `signIn`, `signOut` and `restoreSignIn`.
@@ -22,6 +22,25 @@ AWS tests version 10 in Node, in a browser and in web sample apps, but has no Re
 5. The "set a new password" step after an invite works.
 
 If any of these fails and cannot be fixed in our code, we switch to Amplify (see "Reconsider when").
+
+### Result (2026-12-14): all passed on both phones
+A throwaway check screen (never merged) ran against the development pool with the system admin account, on the iPhone 17 Pro Max simulator and the Android emulator (Pixel 8). The owner typed every password; no password was shared or stored anywhere else.
+
+| Check | iPhone | Android |
+|---|---|---|
+| 1. Secure random numbers | Passed | Passed |
+| 2. SRP sign-in; wrong password and unknown email both say "Incorrect username or password." | Passed | Passed |
+| 3. Pass kept in secure storage, still there after closing and reopening the app | Passed | Passed |
+| 4. Forced renewal gives a new pass; sign-out empties secure storage | Passed | Passed |
+| 5. "Set a new password" after the invite (Cognito then shows the account as confirmed) | Passed | Not repeated: it happens once per account, and the code is the same |
+| Extra: "Forgot password" (code by email, then a new password) | Passed | Not repeated: same code; Android then signed in with that new password |
+
+What the real screens must handle, learned from the check:
+- **Sign-in and "set a new password" must happen in one run of the app.** The waiting step is kept in memory only, so a reload loses it, and Cognito waits only about 3 minutes. The screen offers to sign in again when that happens.
+- **The refresh pass is about 1,850 characters**, longer than one 1,800-character piece of our secure storage (some iPhones refuse values above about 2,048 bytes). So the existing split-into-pieces storage (`src/lib/auth/secure-storage.ts`) is needed, and it is reused.
+- **Sign-out takes a few seconds**, because it also cancels the pass at Cognito. The button shows that it is working.
+- **After several wrong passwords in a row, Cognito blocks the account for a while** (from 1 second, doubling up to about 15 minutes). The message must say to wait, without saying whether the email exists.
+- **Forms move up when the keyboard opens**, so no field or button is hidden ([responsive.md](../responsive.md)).
 
 ## Pros (what we gain)
 - Made by AWS. Version 10 uses the same function names as Amplify (`signIn`, `confirmSignIn`, `resetPassword`, `fetchAuthSession`), so the code reads like AWS's own examples.
