@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
-| Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | The owner's figures, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
+| Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | Results at a glance, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
 | Search | `/search` | `src/app/(tabs)/search/index.tsx` | The system's search bar, with matching wins and trainers as photo cards. See [search-screen.md](./search-screen.md). |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.

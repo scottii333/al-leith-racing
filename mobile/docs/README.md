@@ -51,7 +51,7 @@ Two kinds of diagrams, both kept current by rule:
 | What visitors see on Home: latest result, latest wins, numbers, team, our story | `src/features/home/` | [home-screen.md](./home-screen.md) |
 | The page for one win: photo, facts, the account of the race | `src/features/wins/` | [race-report.md](./race-report.md) |
 | The trainers by country, and a trainer's sheet with bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
-| Wins: the owner's figures, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
+| Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/features/search/` | [search-screen.md](./search-screen.md) |

@@ -1,12 +1,18 @@
 # Wins screen
 
-**In plain words:** the Wins tab (the address is still `/achievements`, like the website's page) shows the stable's results for any visitor: the Group 1 win at the top, the owner's figures, then every win with full race records, by season, with filters. Every win opens its race report. The design (layout 1, count option A) was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/AWb1h6BjmGAsKy4zhVyt38)).
+**In plain words:** the Wins tab (the address is still `/achievements`, like the website's page) shows the stable's results for any visitor: the Group 1 win at the top, the results at a glance, then every win with full race records, by season, with filters. Every win opens its race report. The design (layout 1, count option A) was approved by the owner on 2026-11-06 ([preview](https://claude.ai/artifact/AWb1h6BjmGAsKy4zhVyt38)).
 
 ## What the person sees
 
 1. **Title** "Wins" and "29 since July 2025 · 22 with full race records", with Sign in. Both numbers are explained below.
 2. **Feature card:** Miss Yechance's Group 1, the Prix de l'Abbaye de Longchamp (gold label).
-3. **Results at a glance** (the owner's figures, as on the website): 16 wins in the UAE from 53 runs plus 11 more placings; 13 in France and the UK (8 and 5) plus 28 more placings; AED 1,554,510 in UAE prize money.
+3. **Results at a glance** (as on the website): 16 wins in the UAE from 82 runs plus 19 more placings, and AED 2,280,470 in UAE prize money, from the Emirates Racing Authority to 12 December 2026; 13 in France and the UK (8 and 5) plus 28 more placings, the owner's figures (October 2026).
+
+## Where the UAE figures come from
+
+Checked on 14 December 2026. The owner's October 2026 figures (11 wins, 53 runs, 11 placings, AED 1,554,510) are the same as the stable's whole 2025/26 season on Emirates Racing: its career there is 16 wins from 82 runs, and the 2026/27 season so far is 5 wins from 29 runs, 8 placings (three 2nd, two 3rd, three 4th) and AED 725,960. Adding the two gives the figures above. Update them from the Al Leith Racing owner page on Emirates Racing after each UAE race.
+
+Each UAE win's race report also shows the prize **to the winner** (the 1st share of the race's prize, from the official result), as the owner asked on 14 December 2026; this replaces the 30 November 2026 rule of writing no prize money. Al Laith's Al Ain win (3 January 2026) has none yet: its result page on Emirates Racing does not open. Wins in the UK, France and Morocco show no prize yet.
 4. **Filters:** All, Group races, and one chip per country, each with its count. The counts are worked out from the list, so they always match.
 5. **2026 season** and **2025 season** as tidy lists: a small photo, the level (gold for Group 1, navy for Group 3), the horse, the race, and where and when.
 6. **A tapped win** opens its race report ([race-report.md](./race-report.md)).
@@ -29,7 +35,7 @@ The owner counts 29 wins since July 2025: 23 in the October 2026 figures, plus M
 |---|---|
 | The tab | `src/app/(tabs)/achievements.tsx`, `src/features/wins/wins-screen.tsx` |
 | Feature card | `wins-feature.tsx` |
-| The owner's figures | `results-glance.tsx`, figures in `src/lib/data/stable-stats.ts` (`OWNER_RESULTS`) |
+| Results at a glance | `results-glance.tsx`, figures in `src/lib/data/stable-stats.ts` (`OWNER_RESULTS`) |
 | Filters | `win-filters.tsx`, logic in `src/lib/data/wins-filter.ts` (tested) |
 | Season lists | `season-list.tsx`, grouping in `wins-filter.ts` (`groupBySeason`) |
 | Report panel (sideways tablets) | `report-panel.tsx` |
@@ -52,7 +58,7 @@ flowchart LR
 
 | To... | Do this |
 |---|---|
-| Change the owner's figures | `OWNER_RESULTS` and `STABLE_STATS` in `src/lib/data/stable-stats.ts` |
+| Change the figures in Results at a glance | `OWNER_RESULTS` and `STABLE_STATS` in `src/lib/data/stable-stats.ts` |
 | Add a win | Add it to the file for its year (`src/lib/data/wins-2026.ts`) with its photo (1000 wide, JPG) and its words in both `src/messages` files (see [home-screen.md](./home-screen.md)). Facts come from the website's `client/src/lib/achievements.ts` or the official race card and result |
 | Change the featured win | `FEATURED` in `wins-screen.tsx` |
 
