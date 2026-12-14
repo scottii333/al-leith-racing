@@ -103,7 +103,8 @@
         "time": "1:43.27",
         "margin": "2.57 lengths",
         "surface": "Turf",
-        "field": "16 runners"
+        "field": "16 runners",
+        "prize": "AED 300,000 to the winner"
       }
     },
     "shadow": {
@@ -116,7 +117,8 @@
         "jockey": "Daniel Tudhope",
         "distance": "1,200m",
         "time": "1:12.90",
-        "surface": "Dirt"
+        "surface": "Dirt",
+        "prize": "AED 99,000 to the winner"
       }
     },
     "warrior": {
@@ -131,7 +133,8 @@
         "time": "1:12.75",
         "margin": "0.74 lengths",
         "surface": "Dirt",
-        "field": "5 runners"
+        "field": "5 runners",
+        "prize": "AED 43,200 to the winner"
       }
     },
     "ezz": {
@@ -162,7 +165,8 @@
         "time": "2:31.59",
         "margin": "3.29 lengths",
         "surface": "Turf",
-        "field": "14 runners"
+        "field": "14 runners",
+        "prize": "AED 39,600 to the winner"
       }
     },
     "majd": {
@@ -274,7 +278,8 @@
       "facts": {
         "distance": "1,000m",
         "margin": "6½ lengths",
-        "field": "14 runners"
+        "field": "14 runners",
+        "prize": "AED 43,200 to the winner"
       }
     },
     "vercors": {
@@ -286,7 +291,8 @@
       "facts": {
         "distance": "1,400m",
         "surface": "Turf",
-        "odds": "18/1"
+        "odds": "18/1",
+        "prize": "AED 105,000 to the winner"
       }
     },
     "antrim": {
@@ -298,7 +304,8 @@
       "facts": {
         "distance": "1 mile 3 furlongs",
         "margin": "3¼ lengths",
-        "odds": "17/2"
+        "odds": "17/2",
+        "prize": "AED 114,000 to the winner"
       }
     },
     "yechanceDubai": {
@@ -310,7 +317,8 @@
       "facts": {
         "distance": "1,000m",
         "surface": "Turf",
-        "odds": "18/1"
+        "odds": "18/1",
+        "prize": "AED 114,000 to the winner"
       }
     },
     "alLaithAlAin": {
@@ -330,11 +338,11 @@
       "race": "UAE Breeders' Cup for Arabian Purebreds",
       "venue": "Abu Dhabi",
       "alt": "Al Laith and jockey Richard Mullen, in blue, racing past the UAE President Cup banner at Abu Dhabi",
-      "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
+      "detail": "AED 300,000 to the winner, over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
       "facts": {
         "distance": "1,600m",
         "surface": "Turf",
-        "prize": "AED 500,000"
+        "prize": "AED 300,000 to the winner"
       }
     },
     "antrimNewcastle": {
@@ -358,7 +366,8 @@
       "facts": {
         "distance": "1,200m",
         "margin": "A head",
-        "odds": "12/1"
+        "odds": "12/1",
+        "prize": "AED 43,200 to the winner"
       }
     },
     "yechanceCatterick": {
@@ -531,7 +540,7 @@
       "europeText": "{france} in France, {uk} in the UK, plus {placings} more placings",
       "prizeTitle": "UAE prize money",
       "prizeValue": "AED {amount}",
-      "source": "The owner's figures"
+      "source": "Emirates Racing Authority, to 12 December 2026"
     },
     "filters": {
       "label": "Show",

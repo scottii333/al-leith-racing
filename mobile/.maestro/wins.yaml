@@ -1,4 +1,4 @@
-# The Wins tab: the owner's figures, the filters, the seasons, and a win's race report.
+# The Wins tab: results at a glance, the filters, the seasons, and a win's race report.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/wins.yaml
@@ -73,6 +73,8 @@ env:
     timeout: 10000
 - assertVisible: '29 since July 2025 · 22 with full race records'
 - assertVisible: 'Wins in the UAE.*16.*'
+- assertVisible: 'Wins in the UAE.*from 82 runs, plus 19 more placings.*'
+- assertVisible: 'UAE prize money.*AED 2,280,470.*Emirates Racing Authority.*'
 # The filters: Group races leaves only the four Group wins.
 # Bring the chips to the middle first: near the bottom they sit behind the floating tab bar.
 - scrollUntilVisible:

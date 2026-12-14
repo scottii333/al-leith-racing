@@ -24,11 +24,10 @@ export function getStatFigures(): { key: keyof typeof STABLE_STATS; value: strin
 }
 
 /**
- * The owner's results figures (October 2026), shown in "Results at a glance" on Wins, the same
- * as the website's Achievements summary (client/src/lib/stable-stats.ts). They are the owner's
- * own count, so they are larger than the list of wins with full race records.
+ * "Results at a glance" on Wins: the UAE figures are the Emirates Racing Authority's to 12 December 2026,
+ * and Europe stays the owner's own count (docs/wins-screen.md says how they add up).
  */
 export const OWNER_RESULTS = {
-  uae: { wins: 16, runs: 53, placings: 11, prizeMoneyAed: 1_554_510 },
+  uae: { wins: 16, runs: 82, placings: 19, prizeMoneyAed: 2_280_470 },
   europe: { franceWins: 8, ukWins: 5, placings: 28 },
 } as const;
