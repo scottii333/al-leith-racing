@@ -1,37 +1,48 @@
-# 0057 — The app signs in to Cognito with AWS Amplify (sign-in part only)
+# 0057 — The app signs in to Cognito with amazon-cognito-identity-js version 10
 
-**State:** Accepted (owner's choice, 2026-12-14). Not built yet (issue #128).   **Date:** 2026-12-14
+**State:** Accepted (owner's choice, 2026-12-14). Not built yet (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
 
-**In plain words:** the app needs a ready-made piece of code (a library) that talks to Amazon Cognito: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass every hour. We use AWS's own library, Amplify, and only its sign-in part. It is free and open source. It lives only inside `src/lib/auth`, so no screen knows about it.
+**In plain words:** Cognito is the AWS service that keeps the members' accounts. The app needs a ready-made piece of code (a library) to talk to it: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass every hour. We use AWS's own `amazon-cognito-identity-js`, version 10. It is free and open source, and it lives only inside `src/lib/auth`, so no screen knows about it.
 
 ## What we decided
-- **Library:** `aws-amplify` (version 6), only its sign-in part (`aws-amplify/auth`), with `@aws-amplify/react-native` and the small helpers it needs (`@react-native-community/netinfo`, `@react-native-async-storage/async-storage`, `react-native-get-random-values`). Installed with `npx expo install`, in its own step, asked first.
-- **Sign-in method:** SRP only, the method the app client allows ([aws-setup.md](../aws-setup.md)). The password itself never leaves the phone.
-- **Where the pass is kept:** in `expo-secure-store` (the phone's Keychain or Keystore), never in Amplify's default storage, which is not encrypted. Amplify lets us plug in our own storage; a test checks that the pass goes there.
-- **Boundaries:** only `src/lib/auth` imports Amplify (the layer rule in [architecture.md](../architecture.md)). Screens keep calling our own `signIn`, `signOut` and `restoreSignIn`.
-- **New screens:** "Set a new password" (after an invite) and "Forgot password". This updates [0035](./0035-aws-only.md), switch step 4, which said screens would not change.
-- **Not used:** the AWS login page, Amplify's ready-made screens, Amplify Hosting or any paid Amplify service.
+- **Library:** `amazon-cognito-identity-js` **10.0.2** (latest on npm, released 2026-12-11; checked 2026-12-14), pinned to that exact version because it is new. It is plain JavaScript with no native code. Repository: `aws/amazon-cognito-identity-js`, Apache 2.0.
+- **Secure random numbers:** the library needs `crypto.getRandomValues`. Its README uses `react-native-get-random-values`; Expo's own `expo-crypto` is the other choice. Picked at the install step, after checking both are current.
+- **Sign-in method:** SRP, the library's default and the only method the app client allows ([aws-setup.md](../aws-setup.md)). The password itself never leaves the phone.
+- **Where the pass is kept:** in `expo-secure-store` (the phone's Keychain or Keystore), through the library's three-method storage adapter (`getItem`, `setItem`, `removeItem`). Never in AsyncStorage, which is not encrypted. A test checks it.
+- **Boundaries:** only `src/lib/auth` imports the library (the layer rule in [architecture.md](../architecture.md)). Screens keep calling our own `signIn`, `signOut` and `restoreSignIn`.
+- **New screens:** "Set a new password" (after an invite) and "Forgot password". This updates [0035](./0035-aws-only.md), switch step 4.
+- **Not used:** the AWS login page, passkeys (not offered on React Native), and the library's server part (our API's pass check is decided separately, [0050](./0050-api-sign-in-and-permissions.md)).
+
+## Proven on our phones before any screen is built
+AWS tests version 10 in Node, in a browser and in web sample apps, but has no React Native sample app (its repository, checked 2026-12-14). So working on the web is not proof for us. Right after installing, a small sign-in check runs in the development build on the iPhone simulator and the Android emulator, against our development pool, and must show:
+1. Secure random numbers work (no `MissingPolyfill` error) on both phones.
+2. SRP sign-in with a test account succeeds against the real pool, and a wrong password gives the same message as an unknown email.
+3. The pass is written to and read back from `expo-secure-store`, and survives closing and reopening the app.
+4. The pass renews by itself (tested with a forced refresh), and signing out clears it.
+5. The "set a new password" step after an invite works.
+
+If any of these fails and cannot be fixed in our code, we switch to Amplify (see "Reconsider when").
 
 ## Pros (what we gain)
-- Made and kept up to date by AWS, and the library AWS points to today.
-- SRP, new password, forgot password and pass renewal come ready and tested, so we write and maintain less security code.
-- Hidden behind `src/lib/auth`, so it can be swapped later without touching screens.
-- Free (Apache 2.0 licence). Cognito itself is free up to 10,000 active people a month on the Essentials plan.
+- Made by AWS. Version 10 uses the same function names as Amplify (`signIn`, `confirmSignIn`, `resetPassword`, `fetchAuthSession`), so the code reads like AWS's own examples.
+- Only two new packages (this one and the random-numbers helper), against five for Amplify.
+- The pass goes straight into secure storage through a tiny adapter.
+- SRP, new password, forgot password, pass renewal and sign-out (which also revokes the refresh token) come ready, so we write less security code.
+- Free. Cognito itself is free up to 10,000 active people a month on the Essentials plan.
 
 ## Cons and risks (what it costs)
-- Five new packages, some with native code: the development build must be rebuilt (`npx expo run:ios`, then Android) after install.
-- A bigger app than a tiny library would make. Only the sign-in part is imported, to keep it small.
-- Amplify releases often: watch Dependabot, and check a new major version on both phones before merging.
-- No guide covers Expo SDK 58 directly, so the first step after installing is a sign-in test on the simulator before any screen work.
-- Very long values can be refused by secure storage on some phones; the pass is stored in small pieces (one item per token), and the test covers it.
+- **Very new:** version 10.0.0 came out on 2026-12-10, with three releases in two days. Early bugs are likely. So: the exact version is pinned (no automatic updates), the sign-in is tested on the simulator before any screen work, and each update is read (release notes) before it is taken.
+- If version 10 fails us, moving to Amplify is small: the function names match, and only `src/lib/auth` changes.
+- The random-numbers helper may have native code, so the development build is rebuilt after install.
+- A signed-out phone's pass still works on our API until it expires (60 minutes): it is a signed token. Short pass lifetimes keep this small.
 
 ## Other options we turned down, and why
-- **`amazon-cognito-identity-js`:** smaller, but AWS's own npm page tells users to move to Amplify version 6, so it is on its way out.
-- **Our own code with the AWS SDK and our own SRP maths:** fewest packages, but writing security maths ourselves is easy to get subtly wrong (OWASP MASVS: use proven libraries for crypto).
-- **The AWS login page in a browser (hosted UI):** turned down earlier; the owner wants the app's own sign-in screen ([aws-setup.md](../aws-setup.md)).
+- **AWS Amplify (`aws-amplify` 6.22.2, released 2026-10-13):** mature and also by AWS, but five packages, its default storage is not encrypted, and it is much more than we need. Kept as the fallback.
+- **Our own code with the AWS SDK and our own SRP maths:** writing security maths ourselves is easy to get subtly wrong (OWASP MASVS: use proven libraries for crypto).
+- **The AWS login page in a browser (hosted UI):** the owner wants the app's own sign-in screen ([aws-setup.md](../aws-setup.md)).
 
 ## Reconsider when
-- Amplify stops supporting React Native or Expo, or AWS names a different library for apps.
-- The app needs only a small part of it and a lighter official option appears.
+- Version 10 shows a bug we cannot work around, or stops getting releases: move to Amplify.
+- AWS names a different library for React Native apps.
 
-Sources: [Amplify React Native setup](https://docs.amplify.aws/react-native/start/getting-started/setup), [Amplify: move from version 5 to 6](https://docs.amplify.aws/react-native/build-a-backend/troubleshooting/migrate-from-javascript-v5-to-v6/), [amazon-cognito-identity-js on npm](https://npmjs.com/package/amazon-cognito-identity-js). Read 2026-12-14.
+Sources (read 2026-12-14): [amazon-cognito-identity-js on npm](https://npmjs.com/package/amazon-cognito-identity-js) (version 10 README: React Native, Storage, Signing out), [its repository](https://github.com/aws/amazon-cognito-identity-js), [Amplify React Native setup](https://docs.amplify.aws/react-native/start/getting-started/setup).
