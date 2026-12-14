@@ -37,7 +37,7 @@ test("the summary gives the owner's results: UAE, Europe and the countries", asy
   const summary = page.getByRole("region", { name: "Results at a glance" });
   await expect(summary).toContainText("Wins in the UAE");
   await expect(summary).toContainText(
-    "From 53 runs, plus 11 more placings — second, third and fourth — and AED 1,554,510 in UAE prize money.",
+    "From 82 runs, plus 19 more placings — second, third and fourth — and AED 2,280,470 in UAE prize money.",
   );
   await expect(summary).toContainText("Wins in France and the UK");
   await expect(summary).toContainText(
