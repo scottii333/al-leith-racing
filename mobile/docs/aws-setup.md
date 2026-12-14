@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State:** development sign-in (Cognito) is set up and checked, 2026-12-14. Nothing else exists in AWS yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State:** development sign-in (Cognito) is set up and checked, and the system admin account is invited, 2026-12-14. Nothing else exists in AWS yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
@@ -28,7 +28,7 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Self sign-up | Off | Only the system admin invites accounts (root rules, Security) |
 | Password | At least 12 characters, no forced symbols, capitals or numbers | Length makes a password hard to guess; forced symbols lead to weak ones like "Password1!" (NIST SP 800-63B) |
 | Reuse of old passwords | Not blocked | Not required by NIST; forcing new ones leads to weaker passwords |
-| Temporary password (invite) | Expires after 7 days | Long enough to accept an invite, short enough to limit risk. Create real accounts only when the app can sign in. |
+| Temporary password (invite) | Expires after 7 days | Long enough to accept an invite, short enough to limit risk. Invite someone only when they can sign in within those 7 days. |
 | Deletion protection | Active | The pool cannot be deleted by a slip |
 | Feature plan | Essentials | Free up to 10,000 active people a month |
 | Multi-factor sign-in (MFA) | Off | Face ID or fingerprint on the phone is the second step ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)) |
@@ -57,9 +57,18 @@ Subject: "Your invitation to Al Leith Racing". The message (HTML) says the perso
 
 This one setting was changed by Claude with a command, at the owner's request, after checking that no other setting changed.
 
+### Users
+
+The first account is created by hand once. Every later owner or trainer is invited from the app (Account, Admin, Members, Invite): our server asks Cognito to send the invite. The role (system admin, owner, trainer) lives in our database, not in Cognito.
+
+| Account | Created | State | Why |
+|---|---|---|---|
+| `appdev@midline-investment.com` (system admin) | 2026-12-14, by the owner in the console: email invitation, email marked as verified, generated temporary password | Must choose a new password at first sign-in. Invite email received. | Used to prove the new sign-in on our phones (issue #128). Its temporary password expires on 2026-12-21; after that, the owner resends the invite from the console. |
+
+Its Cognito ID ("sub") is `10bc199c-1071-7077-1503-27a21402ba6e`. Our database links this ID to the system admin profile. It is an ID, not a secret. Development holds only this account and test accounts.
+
 ### Still to do
 
-- The system admin account (`appdev@midline-investment.com`): invite with "mark email as verified", when the app can sign in (issue #128). Development holds only this account and test accounts.
 - A permission for our server to invite members, limited to this one pool and to the few actions the admin tools need. The owner creates it with issue #128.
 
 ## How to check it (read-only)
@@ -67,6 +76,7 @@ This one setting was changed by Claude with a command, at the owner's request, a
 ```
 aws cognito-idp describe-user-pool --user-pool-id eu-north-1_iZByxbCxz --region eu-north-1 --profile al-leith-racing-dev
 aws cognito-idp describe-user-pool-client --user-pool-id eu-north-1_iZByxbCxz --client-id 82grtij1d98if5jc703e5n9vj --region eu-north-1 --profile al-leith-racing-dev
+aws cognito-idp list-users --user-pool-id eu-north-1_iZByxbCxz --region eu-north-1 --profile al-leith-racing-dev
 ```
 
 Red "403 Forbidden" or "AccessDenied" notes about SNS or SMS on the Authentication methods page are expected: the development login has no SMS permission, and we do not use SMS.
