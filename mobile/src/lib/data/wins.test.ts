@@ -34,7 +34,7 @@ describe('the wins on Home', () => {
   it('gives as many latest wins as asked for, newest first', () => {
     const latest = getLatestWins(3);
     expect(latest).toHaveLength(3);
-    expect(latest[0]?.key).toBe('shadow');
+    expect(latest[0]?.key).toBe('alLaith2026');
   });
 
   it('can skip the newest wins, so a win is not shown twice on Home', () => {
@@ -46,9 +46,9 @@ describe('the wins on Home', () => {
 });
 
 describe('the full list', () => {
-  it('holds the 21 wins confirmed in race records, each with a country and a photo', () => {
+  it('holds the 22 wins confirmed in race records, each with a country and a photo', () => {
     const all = getAllWins();
-    expect(all).toHaveLength(21);
+    expect(all).toHaveLength(22);
     expect(all.every((win) => win.country && win.photo)).toBe(true);
   });
 

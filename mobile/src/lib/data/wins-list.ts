@@ -30,7 +30,8 @@ export type WinKey =
   | 'mossoul'
   | 'ezz'
   | 'warrior'
-  | 'shadow';
+  | 'shadow'
+  | 'alLaith2026';
 
 export type Grade = 'G1' | 'G2' | 'G3';
 export type WinCountry = 'uae' | 'uk' | 'france' | 'morocco';

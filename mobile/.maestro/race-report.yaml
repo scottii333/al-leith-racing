@@ -70,11 +70,11 @@ env:
 - tapOn: 'Read the report'
 # The report: the headline, then the facts we hold. A screen reader reads each box as "label, value".
 - extendedWaitUntil:
-    visible: 'ARN'
+    visible: "UAE Breeders' Cup for Arabian Purebreds"
     timeout: 10000
-- assertVisible: 'Racecourse.*Meydan'
-- assertVisible: 'Trainer.*Antonio Cintra, Julio Olascoaga'
-- assertVisible: 'Distance.*1,200m'
+- assertVisible: 'Racecourse.*Abu Dhabi'
+- assertVisible: 'Trainer.*Ahmed Al Mehairbi'
+- assertVisible: 'Distance.*1,600m'
 - assertVisible: 'Share'
 # Back returns to Home.
 - tapOn: 'Back'

@@ -92,7 +92,7 @@ env:
 # The top of Home: the name, Sign in, then the latest result as a big card.
 - assertVisible: 'Al Leith Racing'
 - assertVisible: 'Sign in'
-- assertVisible: 'Al Leith Shadow wins at Meydan'
+- assertVisible: 'Al Laith wins at Abu Dhabi'
 - assertVisible: 'Read the report'
 
 - tapOn: 'Team'
