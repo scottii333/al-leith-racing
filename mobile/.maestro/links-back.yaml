@@ -6,8 +6,8 @@
 #   maestro --device <simulator-id> test .maestro/links-back.yaml
 appId: com.alleithracing.app
 env:
-  # The dev server address, URL-encoded (http://localhost:8081).
-  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
 - stopApp
 - openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
