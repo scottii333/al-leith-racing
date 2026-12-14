@@ -3,16 +3,16 @@ import { STABLE_COUNTRIES, type RacingCountry } from "./countries";
 import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
 
 /**
- * Results figures given by the owner (October 2026, plus the wins of Majd Al
- * Leith, Mossoul, Ezz Al Leith and Al Leith Warrior from 20 to 28 November
- * 2026, Al Leith Shadow on 4 December 2026 and Al Laith on 12 December
- * 2026), shown in the summary at
- * the top of the Achievements page. They are the owner's own count and are not
- * yet matched to the win cards below, which list only the wins confirmed in
- * public race records.
+ * Results figures shown in the summary at the top of the Achievements page.
+ * The UAE figures are the Emirates Racing Authority's, to 12 December 2026:
+ * the owner's October 2026 figure (the 2025/26 season: 11 wins, 53 runs, 11
+ * placings, AED 1,554,510) plus the 2026/27 season on Emirates Racing (5 wins,
+ * 29 runs, 8 placings, AED 725,960). France and the UK are the owner's own
+ * count, so they are larger than the win cards, which list only the wins
+ * confirmed in public race records.
  */
 export const OWNER_RESULTS = {
-  uae: { wins: 16, runs: 53, placings: 11, prizeMoneyAed: 1_554_510 },
+  uae: { wins: 16, runs: 82, placings: 19, prizeMoneyAed: 2_280_470 },
   europe: { franceWins: 8, ukWins: 5, placings: 28 },
 } as const;
 

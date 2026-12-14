@@ -96,7 +96,8 @@
         "facts": {
           "distance": "1,200m",
           "margin": "A head",
-          "odds": "12/1"
+          "odds": "12/1",
+          "prize": "AED 43,200 to the winner"
         }
       },
       "antrimNewcastle": {
@@ -114,11 +115,11 @@
         "category": "Purebred Arabian · UAE",
         "race": "UAE Breeders' Cup for Arabian Purebreds",
         "venue": "Abu Dhabi",
-        "detail": "AED 500,000 prize over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
+        "detail": "AED 300,000 to the winner, over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
         "facts": {
           "distance": "1,600m",
           "surface": "Turf",
-          "prize": "AED 500,000"
+          "prize": "AED 300,000 to the winner"
         }
       },
       "alLaithAlAin": {
@@ -140,7 +141,8 @@
         "facts": {
           "distance": "1,000m",
           "surface": "Turf",
-          "odds": "18/1"
+          "odds": "18/1",
+          "prize": "AED 114,000 to the winner"
         }
       },
       "antrim": {
@@ -151,7 +153,8 @@
         "facts": {
           "distance": "1 mile 3 furlongs",
           "margin": "3¼ lengths",
-          "odds": "17/2"
+          "odds": "17/2",
+          "prize": "AED 114,000 to the winner"
         }
       },
       "vercors": {
@@ -162,7 +165,8 @@
         "facts": {
           "distance": "1,400m",
           "surface": "Turf",
-          "odds": "18/1"
+          "odds": "18/1",
+          "prize": "AED 105,000 to the winner"
         }
       },
       "thunder": {
@@ -173,7 +177,8 @@
         "facts": {
           "distance": "1,000m",
           "margin": "6½ lengths",
-          "field": "14 runners"
+          "field": "14 runners",
+          "prize": "AED 43,200 to the winner"
         }
       },
       "yechanceYork": {
@@ -274,7 +279,8 @@
           "jockey": "Daniel Tudhope",
           "distance": "2,200m",
           "margin": "3.29 lengths",
-          "time": "2:31.59"
+          "time": "2:31.59",
+          "prize": "AED 39,600 to the winner"
         }
       },
       "ezz": {
@@ -298,7 +304,8 @@
           "jockey": "Daniel Tudhope",
           "distance": "1,200m",
           "margin": "0.74 lengths",
-          "time": "1:12.75"
+          "time": "1:12.75",
+          "prize": "AED 43,200 to the winner"
         }
       },
       "shadow": {
@@ -310,7 +317,8 @@
           "jockey": "Daniel Tudhope",
           "distance": "1,200m",
           "surface": "Dirt",
-          "time": "1:12.90"
+          "time": "1:12.90",
+          "prize": "AED 99,000 to the winner"
         }
       },
       "alLaith2026": {
@@ -322,7 +330,8 @@
           "jockey": "Connor Beasley",
           "distance": "1,600m",
           "margin": "2.57 lengths",
-          "time": "1:43.27"
+          "time": "1:43.27",
+          "prize": "AED 300,000 to the winner"
         }
       }
     },
@@ -369,7 +378,7 @@
     "heading": "A Libyan stable, from Libya to the UAE, the UK and France.",
     "paragraphs": [
       "Al Leith Racing is a Libyan-owned racing stable. Its horses race as Al Leith Racing in the UAE and as Al Leith Racing Club in Europe. It has at least 103 horses at 14 stables in Libya, the United Arab Emirates, the United Kingdom and France — over 50 of them at Leith Stable, its home stable in Libya — with trainers including Karl Burke, Doug Watson and Jérôme Reynier.",
-      "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of October 2026, the stable has earned AED 1,554,510 in UAE prize money."
+      "On 4 October 2026, Miss Yechance won the Group 1 Prix de l'Abbaye de Longchamp at ParisLongchamp for trainer Karl Burke. “Today is a huge achievement for Libya, for the Libyan people and for the Libyan racing industry,” said the stable's racing manager, Dr Ahmed Saleh Ali Al Ansari. As of 12 December 2026, the stable has earned AED 2,280,470 in UAE prize money."
     ],
     "cta": "Our story",
     "tagline": "A global presence, with horse racing across the world and countless victories in different countries!",
@@ -826,7 +835,7 @@
         },
         "arabians": {
           "title": "Purebred Arabian racing",
-          "text": "In the UAE the stable races Purebred Arabians. As of October 2026, the stable has earned AED 1,554,510 in UAE prize money, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
+          "text": "In the UAE the stable races Purebred Arabians. As of 12 December 2026, the stable has earned AED 2,280,470 in UAE prize money, including the UAE Breeders' Cup for Arabian Purebreds at Abu Dhabi.",
           "cta": "See the Abu Dhabi win"
         },
         "trainers": {
@@ -854,8 +863,8 @@
           "text": "Rakaan won the 2yo Maiden Stakes by a head at 12/1 over 1,200m on dirt."
         },
         "alLaith": {
-          "title": "AED 500,000 at Abu Dhabi",
-          "text": "Al Laith won the UAE Breeders' Cup for Arabian Purebreds over 1,600m on turf."
+          "title": "AED 300,000 at Abu Dhabi",
+          "text": "Al Laith won the AED 500,000 UAE Breeders' Cup for Arabian Purebreds over 1,600m on turf, taking AED 300,000."
         },
         "yechanceDubai": {
           "title": "Opening night of the Dubai Racing Carnival",

@@ -105,6 +105,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.prnewswire.com/news-releases/under-the-patronage-of-his-highness-sheikh-mansour-bin-zayed-al-nahyan-his-excellency-sheikh-khalifa-bin-tahnoon-bin-mohammed-al-nahyan-attends-the-grand-finale-of-the-33rd-uae-president-cup-for-arabian-purebred-horses-at-abu-dha-302645619.html",
       "https://emiratesracing.com/horses/2084930",
+      "https://emiratesracing.com/racecard/2025-12-06/4/results",
     ],
   },
   {
@@ -126,6 +127,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-09/meydan/897916/race-8-dp-world-express-handicap-turf",
       "https://www.khaleejtimes.com/sports/horse-racing/global-trainers-show-their-strength-in-dubai-racing-carnivals-explosive-start-to-the-new-year",
+      "https://emiratesracing.com/racecard/2026-01-09/8/results",
     ],
   },
   {
@@ -138,6 +140,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.sportinglife.com/racing/results/2026-01-16/meydan/899033/azizi-milan-handicap-dirt",
       "https://emiratesracing.com/horses/h-76332",
+      "https://emiratesracing.com/racecard/2026-01-16/5/results",
     ],
   },
   {
@@ -150,6 +153,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.skysports.com/racing/results/full-result/1355782/meydan/06-03-2026/race-8-emaar-velocity-handicap-turf",
       "https://emiratesracing.com/horses/h-73758",
+      "https://emiratesracing.com/racecard/2026-03-06/8/results",
     ],
   },
   {
@@ -162,6 +166,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://myracing.com/results/915722/2026-03-15/jebel-ali/race-3-ess-maiden-cup-dirt/",
       "https://emiratesracing.com/horses/h-75914",
+      "https://emiratesracing.com/racecard/2026-03-15/3/results",
     ],
   },
   {
@@ -269,6 +274,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     newsPhoto: "majdTimingBoard",
     sources: [
       "https://drcwebblob.blob.core.windows.net/drcwebmediacontent/2026/11/2026-11-20_Racecard_E_Azizi_Interactive_compressed.pdf",
+      "https://emiratesracing.com/racecard/2026-11-20/4/results",
     ],
   },
   {
@@ -281,6 +287,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://emiratesracing.com/horses/h-77490",
       "https://emiratesracing.com/owners/acc-00032175-01012025",
+      "https://emiratesracing.com/racecard/2026-10-29/3/results",
     ],
   },
   {
@@ -317,6 +324,7 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     sources: [
       "https://www.instagram.com/p/DgiYo76EYo6/",
       "https://emiratesracing.com/owners/acc-00032175-01012025",
+      "https://emiratesracing.com/racecard/2026-12-04/1/results",
     ],
   },
   {
