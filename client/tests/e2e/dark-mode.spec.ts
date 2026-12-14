@@ -139,7 +139,7 @@ for (const path of ["/en", "/en/contact", "/ar", "/en/team"]) {
 
 test("the Featured Wins cards stay light in dark mode", async ({ page }) => {
   await page.goto("/en");
-  const card = page.getByRole("heading", { name: "Buraak" }).first();
+  const card = page.getByRole("heading", { name: "Al Leith Warrior" }).first();
   await card.scrollIntoViewIfNeeded();
   expect(await surfaceBrightness(card)).toBeGreaterThan(0.85);
   await expect(card).toHaveCSS("color", /rgb\(\d+, \d+, \d+\)/);
@@ -159,9 +159,9 @@ test("team cards, news cards and the calendar panels stay light", async ({
     if (name === "Latest news") continue; // section heading sits on the dark page
     expect(await surfaceBrightness(el)).toBeGreaterThan(0.85);
   }
-  const month = page.getByText("October 2026").first();
-  await month.scrollIntoViewIfNeeded();
-  expect(await surfaceBrightness(month)).toBeGreaterThan(0.85);
+  const calendar = page.getByRole("heading", { name: "Season calendar" }).first();
+  await calendar.scrollIntoViewIfNeeded();
+  expect(await surfaceBrightness(calendar)).toBeGreaterThan(0.85);
 });
 
 test("buttons on the page are light, not dark", async ({ page }) => {

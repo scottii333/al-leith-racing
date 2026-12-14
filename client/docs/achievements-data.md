@@ -8,11 +8,11 @@
 
 The complete list of Al Leith Racing's wins that could be confirmed in public race records — official results, the Emirates Racing Authority, France Galop, Racing Post and press releases — oldest first. Each win has a link to where it was checked.
 
-The homepage's "Featured Wins" only shows the Group race wins and the three newest, newest first (the file itself stays oldest first — the homepage flips the order). The rest are kept for the Achievements page, which isn't built yet.
+The homepage's "Featured Wins" only shows the three newest wins in the UAE, newest first (the file itself stays oldest first — the homepage flips the order). The rest are kept for the Achievements page, which isn't built yet.
 
 ## How it decides what's "featured"
 
-Featured Wins is chosen by a rule, not by hand (owner's choice, 30 November 2026): **every Group race win, plus the three newest wins**, newest first (`featuredWins` in `src/lib/achievements.ts`). Today that is 7 cards. A new win features itself and pushes the oldest of the three newest off, so the section stays short. To change how many newest wins join, change `FEATURED_NEWEST` in the same file.
+Featured Wins is chosen by a rule, not by hand (owner's choice, 14 December 2026): **the three newest wins in the UAE**, newest first (`featuredWins` in `src/lib/achievements.ts`). A new UAE win features itself and pushes the oldest of the three off. Wins abroad, the Group wins included, are only on the Achievements page. To change how many wins show, change `FEATURED_COUNT` in the same file. (From 30 November to 14 December 2026 the rule was every Group race win plus the three newest wins.)
 
 ## What's in it now (December 2026)
 
@@ -51,11 +51,11 @@ On 14 December 2026 the owner asked to show each UAE win's prize to the winner, 
 | 6 Mar 2026 | Vercors | Emaar Velocity Handicap, Meydan | UAE | No |
 | 15 Mar 2026 | Al Leith Thunder | ESS Maiden Cup, Jebel Ali | UAE | No |
 | 19 Aug 2026 | Miss Yechance | Irish Thoroughbred Marketing Handicap, York | UK | No |
-| 19 Sep 2026 | Buraak | Group 3 UAE President Cup for Purebred Arabians, Casablanca-Anfa (14th leg of the 33rd edition) | Morocco | Yes |
-| 19 Sep 2026 | Miss Yechance | Group 3 World Trophy, Newbury | UK | Yes |
+| 19 Sep 2026 | Buraak | Group 3 UAE President Cup for Purebred Arabians, Casablanca-Anfa (14th leg of the 33rd edition) | Morocco | No |
+| 19 Sep 2026 | Miss Yechance | Group 3 World Trophy, Newbury | UK | No |
 | 20 Sep 2026 | Laith | Prix Alsace Lait (Prix du Rhin), conditions race, Strasbourg | France | No |
-| 4 Oct 2026 | Miss Yechance | Group 1 Prix de l'Abbaye, ParisLongchamp (also earned a Breeders' Cup Turf Sprint place) | France | Yes |
-| 1 Nov 2026 | Spareo | Group 3 Prix Mushrae (3-year-old Purebred Arabian colts and geldings), Toulouse | France | Yes |
+| 4 Oct 2026 | Miss Yechance | Group 1 Prix de l'Abbaye, ParisLongchamp (also earned a Breeders' Cup Turf Sprint place) | France | No |
+| 1 Nov 2026 | Spareo | Group 3 Prix Mushrae (3-year-old Purebred Arabian colts and geldings), Toulouse | France | No |
 | 5 Nov 2026 | Karama Al Leith | Prix du Clos Guiot, maiden race for 3-year-olds, Marseille (Pont de Vivaux) — her first win | France | No |
 | 20 Nov 2026 | Majd Al Leith | Azizi Riviera, maiden race for 2-year-olds, Meydan — won on his first start | UAE | No |
 | 26 Nov 2026 | Mossoul | Al Asayl Maiden, Abu Dhabi — his first win, at his second start | UAE | No |
