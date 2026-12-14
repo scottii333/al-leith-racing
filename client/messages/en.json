@@ -312,6 +312,18 @@
           "surface": "Dirt",
           "time": "1:12.90"
         }
+      },
+      "alLaith2026": {
+        "category": "Purebred Arabian · UAE",
+        "race": "UAE Breeders' Cup for Arabian Purebreds",
+        "venue": "Abu Dhabi",
+        "detail": "Won his second UAE Breeders' Cup in a row, by 2.57 lengths in 1:43.27 over 1,600m on turf, in a 16-runner race for UAE-bred Purebred Arabians, trained by Ahmed Al Mehairbi and ridden by Connor Beasley.",
+        "facts": {
+          "jockey": "Connor Beasley",
+          "distance": "1,600m",
+          "margin": "2.57 lengths",
+          "time": "1:43.27"
+        }
       }
     },
     "photos": {
@@ -338,7 +350,8 @@
       "mossoulAbuDhabi": "Mossoul, number 4, and jockey Daniel Tudhope, in blue and white silks, galloping on the turf in front of the Abu Dhabi Turf Club board",
       "ezzSouthwell": "Ezz Al Leith and his jockey, in black silks and a red cap, cantering on an all-weather track under the lights",
       "warriorJebelAli": "Al Leith Warrior, number 1, and jockey Daniel Tudhope, in blue and white silks, galloping on the dirt at Jebel Ali just ahead of a rival",
-      "shadowMeydan": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board"
+      "shadowMeydan": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board",
+      "alLaithBreedersCup": "Al Laith, a grey horse in a red hood, and jockey Connor Beasley, in blue silks, walking back after the race with a groom wearing the Abu Dhabi Turf Club number 4 bib"
     },
     "factLabels": {
       "distance": "Distance",

@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * Search-engine and AI-answer checks for a newly added win, using Al Leith
- * Shadow's ARN (maiden race, Meydan, 4 December 2026) — the newest win. What
+ * Search-engine and AI-answer checks for a newly added win, using Al Laith's
+ * UAE Breeders' Cup (Purebred Arabian, Abu Dhabi, 12 December 2026) — the newest win. What
  * the structured data says must match what a visitor reads on the page.
  */
 
@@ -38,18 +38,23 @@ const listOf = async <T>(page: Page) =>
     )["@graph"][0].mainEntity.itemListElement as { item: T }[]
   ).map((entry) => entry.item);
 
+const RACE: Record<"en" | "ar", string> = {
+  en: "UAE Breeders' Cup for Arabian Purebreds",
+  ar: "كأس بريدرز الإمارات للخيل العربية الأصيلة",
+};
+
 const WORDS = {
   en: {
-    venue: "Meydan",
-    category: "Maiden race · UAE",
-    headline: "Al Leith Shadow wins at Meydan",
-    jockey: "Daniel Tudhope",
+    venue: "Abu Dhabi",
+    category: "Purebred Arabian · UAE",
+    headline: "Al Laith wins at Abu Dhabi",
+    jockey: "Connor Beasley",
   },
   ar: {
-    venue: "ميدان",
-    category: "سباق مبتدئين · الإمارات",
-    headline: "فوز Al Leith Shadow في ميدان",
-    jockey: "دانيال تدهوب",
+    venue: "أبوظبي",
+    category: "خيل عربية أصيلة · الإمارات",
+    headline: "فوز Al Laith في أبوظبي",
+    jockey: "كونور بيزلي",
   },
 } as const;
 
@@ -57,31 +62,33 @@ for (const locale of ["en", "ar"] as const) {
   const words = WORDS[locale];
 
   test.describe(`/${locale}`, () => {
-    test("Achievements describes Al Leith Shadow's win as a race, with its race type, place and own link", async ({
+    test("Achievements describes Al Laith's 2026 win as a race, with its race type, place and own link", async ({
       page,
     }) => {
       await page.goto(`/${locale}/achievements`);
       const [event] = await listOf<Event>(page);
       expect(event["@type"]).toBe("SportsEvent");
-      expect(event.name).toBe("ARN");
-      expect(event.startDate).toBe("2026-12-04");
-      expect(event.endDate).toBe("2026-12-04");
-      expect(event.performer.name).toBe("Al Leith Shadow");
+      expect(event.name).toBe(RACE[locale]);
+      expect(event.startDate).toBe("2026-12-12");
+      expect(event.endDate).toBe("2026-12-12");
+      expect(event.performer.name).toBe("Al Laith");
       expect(event.location.name).toBe(words.venue);
       expect(event.location.address.addressCountry).toBe("AE");
       // The race type a visitor reads is also in the structured data.
       expect(event.description).toContain(words.category);
       expect(event.description).toContain(words.jockey);
       expect(event.url).toMatch(
-        new RegExp(`/${locale}/achievements#win-shadow$`),
+        new RegExp(`/${locale}/achievements#win-alLaith2026$`),
       );
-      expect(event.image).toMatch(/^https?:\/\/.+al-leith-shadow-meydan\./);
+      expect(event.image).toMatch(
+        /^https?:\/\/.+al-laith-uae-breeders-cup-2026\./,
+      );
       // …and that link lands on a card that says the same thing.
-      const card = page.locator("#win-shadow");
+      const card = page.locator("#win-alLaith2026");
       await expect(card).toContainText(words.category);
       await expect(card.locator("time")).toHaveAttribute(
         "datetime",
-        "2026-12-04",
+        "2026-12-12",
       );
     });
 
@@ -89,12 +96,12 @@ for (const locale of ["en", "ar"] as const) {
       page,
     }) => {
       await page.goto(`/${locale}/calendar`);
-      await expect(page.locator("#day-shadow")).toHaveCount(0);
+      await expect(page.locator("#day-alLaith2026")).toHaveCount(0);
       const graph = await page
         .locator('script[type="application/ld+json"]')
         .first()
         .textContent();
-      expect(graph).not.toContain("ARN");
+      expect(graph).not.toContain("Breeders");
     });
 
     test("News publishes it first, as an article with its race photo and the race it is about", async ({
@@ -104,15 +111,17 @@ for (const locale of ["en", "ar"] as const) {
       const [article] = await listOf<Article>(page);
       expect(article["@type"]).toBe("NewsArticle");
       expect(article.headline).toBe(words.headline);
-      expect(article.datePublished).toBe("2026-12-04");
-      expect(article.url).toMatch(new RegExp(`/${locale}/news#report-shadow$`));
+      expect(article.datePublished).toBe("2026-12-12");
+      expect(article.url).toMatch(
+        new RegExp(`/${locale}/news#report-alLaith2026$`),
+      );
       // Without a News photo of its own, the article uses the win card's photo.
-      expect(article.image).toMatch(/al-leith-shadow-meydan\./);
+      expect(article.image).toMatch(/al-laith-uae-breeders-cup-2026\./);
       expect(article.about["@type"]).toBe("SportsEvent");
-      expect(article.about.name).toBe("ARN");
+      expect(article.about.name).toBe(RACE[locale]);
       expect(article.about.description).toContain(words.category);
       expect(article.about.location.address.addressCountry).toBe("AE");
-      await expect(page.locator("#report-shadow h2")).toHaveText(
+      await expect(page.locator("#report-alLaith2026 h2")).toHaveText(
         words.headline,
       );
     });
@@ -125,9 +134,9 @@ test("the News description carries the live win count", async ({ page }) => {
     return page.locator('meta[name="description"]').getAttribute("content");
   };
   expect(await description("/en/news")).toContain(
-    "all 21 Al Leith Racing wins",
+    "all 22 Al Leith Racing wins",
   );
-  expect(await description("/ar/news")).toContain("الـ21");
+  expect(await description("/ar/news")).toContain("الـ22");
 });
 
 test("the sitemap says when the pages built from the wins last changed, and guesses for no others", async ({
@@ -142,7 +151,7 @@ test("the sitemap says when the pages built from the wins last changed, and gues
     "/ar/achievements",
     "/ar/news",
   ]) {
-    expect(entry(path), path).toContain("<lastmod>2026-12-04</lastmod>");
+    expect(entry(path), path).toContain("<lastmod>2026-12-12</lastmod>");
   }
   for (const path of [
     "/",
@@ -157,27 +166,28 @@ test("the sitemap says when the pages built from the wins last changed, and gues
   }
 });
 
-test("search finds Al Leith Shadow by horse or race, and opens his report and win card", async ({
+test("search finds Al Laith's 2026 win by jockey or race, and opens his report and win card", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/team");
   await page.getByRole("button", { name: "Search" }).click();
   const dialog = page.getByRole("dialog");
-  for (const query of ["shadow", "arn meydan"]) {
+  // Al Laith has two Abu Dhabi reports, so these words find only the 2026 one.
+  for (const query of ["beasley", "connor beasley abu dhabi"]) {
     await dialog.getByRole("searchbox").fill(query);
     await expect(
       dialog
         .getByRole("list", { name: "Race reports" })
-        .getByRole("link", { name: /Al Leith Shadow wins at Meydan/ }),
+        .getByRole("link", { name: /Al Laith wins at Abu Dhabi/ }),
       query,
     ).toBeVisible();
   }
-  await dialog.getByRole("searchbox").fill("shadow");
+  await dialog.getByRole("searchbox").fill("beasley");
   await dialog
     .getByRole("list", { name: "Wins" })
-    .getByRole("link", { name: /ARN/ })
+    .getByRole("link", { name: /UAE Breeders' Cup for Arabian Purebreds/ })
     .click();
-  await expect(page).toHaveURL(/\/en\/achievements#win-shadow$/);
-  await expect(page.locator("#win-shadow")).toBeInViewport();
+  await expect(page).toHaveURL(/\/en\/achievements#win-alLaith2026$/);
+  await expect(page.locator("#win-alLaith2026")).toBeInViewport();
 });
