@@ -13,7 +13,7 @@ import { TeamRow } from '@/features/home/team-row';
 import { WinRow } from '@/components/wins/win-row';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getLatestWins } from '@/lib/data/wins';
+import { getLatestUaeWins } from '@/lib/data/wins';
 
 /** A sideways tablet: the big result on the left, the next wins as a list on the right. */
 function WideTop({ width }: { width: number }) {
@@ -31,7 +31,7 @@ function WideTop({ width }: { width: number }) {
           edgeToEdge
         >
           <View className="gap-md">
-            {getLatestWins(4, RESULT_COUNT).map((win) => (
+            {getLatestUaeWins(4, RESULT_COUNT).map((win) => (
               <WinRow key={win.key} win={win} />
             ))}
           </View>

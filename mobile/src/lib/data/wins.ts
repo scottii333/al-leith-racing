@@ -28,6 +28,16 @@ export function getLatestWins(count: number, skip = 0): Win[] {
 }
 
 /**
+ * The latest wins in the UAE, newest first: Home and the Wins feature show only these (owner's
+ * choice, 14 December 2026, as on the website). `skip` works as in `getLatestWins`.
+ */
+export function getLatestUaeWins(count: number, skip = 0): Win[] {
+  return newestFirst(WINS)
+    .filter((win) => win.country === 'uae')
+    .slice(skip, skip + count);
+}
+
+/**
  * One win by its key, or nothing. The key often comes from a link (untrusted), so only a key
  * that is really in the list finds a win.
  */

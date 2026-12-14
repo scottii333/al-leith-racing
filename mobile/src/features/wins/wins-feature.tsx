@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/format-date';
 const scrim = palette.dark['hero-scrim'];
 const FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0)} 35%, ${withAlpha(scrim, 0.85)} 100%)`;
 
-/** The big card at the top of Wins: the stable's Group 1 win. */
+/** The big card at the top of Wins: the stable's latest win in the UAE. */
 export function WinsFeature({ win, onPress }: { win: Win; onPress: () => void }) {
   const { t, language } = useTranslation();
   const line = `${t(`wins.${win.key}.race`)} · ${formatDate(win.isoDate, language)}`;
