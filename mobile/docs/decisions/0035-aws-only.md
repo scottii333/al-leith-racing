@@ -85,7 +85,7 @@ Claude never creates, changes or deletes anything in AWS, and never reads secret
 1. These docs and rules (this decision).
 2. The AWS accounts for Midline Investment (the owner creates or grants access). Note: joining an AWS Organization ends the new-account Free Tier credits at once, so plan when to do it.
 3. The development account, set up by hand by the owner (see above): Cognito first (user pool created 2026-12-14, issue #127), then the database, S3, AppSync Events and SNS. `infra/` with the AWS CDK follows for preview and production.
-4. The app's sign-in moves from Supabase to Cognito inside `src/lib/auth`. Screens do not change. The library is chosen and recorded then.
+4. The app's sign-in moves from Supabase to Cognito inside `src/lib/auth`, with AWS Amplify ([0057](./0057-cognito-sign-in-library.md)). Two screens are added: "Set a new password" after an invite, and "Forgot password".
 5. `backend/` (NestJS on Fargate): the data the app now keeps on the phone (updates, races, horses, who watched) moves to the server.
 6. Then the `supabase/` folder, the Supabase package and the Supabase AI tools are removed.
 
