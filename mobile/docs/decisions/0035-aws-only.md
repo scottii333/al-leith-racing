@@ -1,6 +1,6 @@
 # 0035 — AWS only: the whole backend runs on Amazon's AWS, no Supabase
 
-**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Updated 2026-12-08: the server's front door is API Gateway (the lean setup), not a load balancer, until traffic needs one. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
+**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Updated 2026-12-08: the server's front door is API Gateway (the lean setup), not a load balancer, until traffic needs one. Updated 2026-12-14: the owner sets up the development account by hand in the AWS console, step by step, and the CDK starts with preview and production. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
 
 **In plain words:** everything behind the app (sign-in, our server, the database, photos and videos, live updates, notifications, email) now comes from one company: Amazon Web Services (AWS). We no longer use Supabase. The phone app and the website still never touch the database: they talk to our own NestJS server, which runs on AWS. Until the switch is built, the sign-in practice copy on this computer still uses the local Supabase, only for development.
 
@@ -59,10 +59,32 @@ Prices from the cost estimate in [environments.md](../environments.md), read 202
 - Videos start as MP4 shrunk on the phone; MediaConvert is added when longer videos need it.
 - A cost estimate in the AWS Pricing Calculator and a monthly **budget alarm** before anything is created.
 
+## Who sets it up: the owner, step by step (owner's choice, 2026-12-14)
+
+**In plain words:** the owner makes every AWS change with their own clicks in the AWS console, to learn how AWS works. Claude is the guide and the checker, never the one who changes AWS.
+
+How each step goes:
+1. Claude explains one small step: what the AWS part is, why we need it, what each setting means, and what it costs.
+2. The owner does it in the console (development: project "Al Leith Racing Development", region `eu-north-1`, decision [0054](./0054-aws-development-in-stockholm.md)) and says "done".
+3. Claude checks with read-only commands (describe, list, get) and reports what matches and what does not.
+4. The settings are written down in `mobile/docs/aws-setup.md`, so the next person can repeat them.
+
+Claude never creates, changes or deletes anything in AWS, and never reads secret values. If the sign-in to AWS has expired, the owner runs `aws login --profile al-leith-racing-dev`.
+
+**Development by hand, preview and production as code.** The rule above (everything set up as code with the CDK) changes for the development account only:
+
+| Account | How it is set up | Why |
+|---|---|---|
+| Development | By hand in the console, by the owner | Learning AWS by doing it. Development holds only fake data, so a mistake costs little. |
+| Preview and production | As code with the AWS CDK (`infra/`), copied from the settings in `aws-setup.md` | Production must be exact, reviewed in a pull request, and easy to rebuild or roll back. |
+
+- **Pros:** the owner learns each part of AWS; nothing is built that the owner has not seen; mistakes stay in the development account.
+- **Cons:** clicks are not reviewed in a pull request, and development can drift from what the CDK later builds. To limit this, every setting goes into `aws-setup.md` in the same step, and the CDK for preview and production is written from that record. Development may be moved into the CDK later if drift becomes a problem.
+
 ## The switch, in order (each step is its own pull request, each asked first)
 1. These docs and rules (this decision).
 2. The AWS accounts for Midline Investment (the owner creates or grants access). Note: joining an AWS Organization ends the new-account Free Tier credits at once, so plan when to do it.
-3. `infra/` with the AWS CDK: Cognito, the database, S3, AppSync Events, SNS, in the development account first.
+3. The development account, set up by hand by the owner (see above): Cognito first (user pool created 2026-12-14, issue #127), then the database, S3, AppSync Events and SNS. `infra/` with the AWS CDK follows for preview and production.
 4. The app's sign-in moves from Supabase to Cognito inside `src/lib/auth`. Screens do not change. The library is chosen and recorded then.
 5. `backend/` (NestJS on Fargate): the data the app now keeps on the phone (updates, races, horses, who watched) moves to the server.
 6. Then the `supabase/` folder, the Supabase package and the Supabase AI tools are removed.
