@@ -15,17 +15,17 @@ test("shows the four latest race reports, newest first, from the confirmed wins"
   const news = section(page);
   const headlines = news.getByRole("heading", { level: 3 });
   await expect(headlines).toHaveCount(4);
-  await expect(headlines.first()).toHaveText("Al Leith Shadow wins at Meydan");
-  await expect(headlines.nth(1)).toHaveText(
+  await expect(headlines.first()).toHaveText("Al Laith wins at Abu Dhabi");
+  await expect(headlines.nth(1)).toHaveText("Al Leith Shadow wins at Meydan");
+  await expect(headlines.nth(2)).toHaveText(
     "Al Leith Warrior wins at Jebel Ali",
   );
-  await expect(headlines.nth(2)).toHaveText("Ezz Al Leith wins at Southwell");
-  await expect(headlines.nth(3)).toHaveText("Mossoul wins at Abu Dhabi");
+  await expect(headlines.nth(3)).toHaveText("Ezz Al Leith wins at Southwell");
   await expect(news.locator("time").first()).toHaveAttribute(
     "datetime",
-    "2026-12-04",
+    "2026-12-12",
   );
-  await expect(news.getByText("4 December 2026")).toBeVisible();
+  await expect(news.getByText("12 December 2026")).toBeVisible();
   await expect(
     news.getByText(/Antonio Cintra on preparing|settles in/),
   ).toHaveCount(0);
@@ -59,7 +59,7 @@ test("shows translated content in Arabic", async ({ page }) => {
     news.getByRole("link", { name: "عرض جميع الأخبار" }),
   ).toBeVisible();
   await expect(news.getByRole("heading", { level: 3 }).first()).toContainText(
-    "Al Leith Shadow",
+    "Al Laith",
   );
 });
 

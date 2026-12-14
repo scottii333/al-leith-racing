@@ -37,7 +37,8 @@ export type AchievementPhoto =
   | "mossoulAbuDhabi"
   | "ezzSouthwell"
   | "warriorJebelAli"
-  | "shadowMeydan";
+  | "shadowMeydan"
+  | "alLaithBreedersCup";
 
 export type AchievementRecord = {
   key: string;
@@ -315,6 +316,19 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
     photo: "shadowMeydan",
     sources: [
       "https://www.instagram.com/p/DgiYo76EYo6/",
+      "https://emiratesracing.com/owners/acc-00032175-01012025",
+    ],
+  },
+  {
+    key: "alLaith2026",
+    horse: "Al Laith",
+    isoDate: "2026-12-12",
+    country: "uae",
+    trainers: ["mehairbi"],
+    photo: "alLaithBreedersCup",
+    sources: [
+      "https://emiratesracing.com/racecard/2026-12-12/3/results",
+      "https://emiratesracing.com/horses/2084930",
       "https://emiratesracing.com/owners/acc-00032175-01012025",
     ],
   },

@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/en");
 });
 
-test("shows the heading, intro, and the seven featured wins (the Group wins and the three newest), newest first, Al Leith Shadow first", async ({
+test("shows the heading, intro, and the seven featured wins (the Group wins and the three newest), newest first, Al Laith first", async ({
   page,
 }) => {
   await expect(
@@ -27,10 +27,12 @@ test("shows the heading, intro, and the seven featured wins (the Group wins and 
   const list = wins(page).getByRole("list");
   const cards = list.getByRole("listitem");
   await expect(cards).toHaveCount(7);
-  await expect(cards.nth(0)).toContainText("Al Leith Shadow");
-  await expect(cards.nth(0)).toContainText("ARN · Meydan");
-  await expect(cards.nth(1)).toContainText("The Ghaf Tree Stakes · Jebel Ali");
-  await expect(cards.nth(2)).toContainText("EBF Novice Stakes · Southwell");
+  await expect(cards.nth(0)).toContainText("Al Laith");
+  await expect(cards.nth(0)).toContainText(
+    "UAE Breeders' Cup for Arabian Purebreds · Abu Dhabi",
+  );
+  await expect(cards.nth(1)).toContainText("ARN · Meydan");
+  await expect(cards.nth(2)).toContainText("The Ghaf Tree Stakes · Jebel Ali");
   await expect(cards.nth(3)).toContainText("Prix Mushrae · Toulouse");
   await expect(cards.nth(4)).toContainText(
     "Prix de l'Abbaye de Longchamp · ParisLongchamp",
@@ -46,14 +48,14 @@ test("shows the heading, intro, and the seven featured wins (the Group wins and 
 test("each card shows the horse, race, venue, category, and date", async ({
   page,
 }) => {
-  await expect(wins(page).getByText("Ezz Al Leith")).toBeVisible();
+  await expect(wins(page).getByText("Al Leith Warrior")).toBeVisible();
   await expect(
-    wins(page).getByText("EBF Novice Stakes · Southwell"),
+    wins(page).getByText("The Ghaf Tree Stakes · Jebel Ali"),
   ).toBeVisible();
-  await expect(wins(page).getByText("Novice Stakes · UK")).toBeVisible();
+  await expect(wins(page).getByText("Maiden race · UAE").first()).toBeVisible();
   await expect(
-    wins(page).locator("time", { hasText: "27 November 2026" }),
-  ).toHaveAttribute("datetime", "2026-11-27");
+    wins(page).locator("time", { hasText: "28 November 2026" }),
+  ).toHaveAttribute("datetime", "2026-11-28");
 
   const abbaye = wins(page)
     .getByRole("listitem")
@@ -83,9 +85,9 @@ test("shows translated content in Arabic", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 2, name: "أبرز الانتصارات" }),
   ).toBeVisible();
-  await expect(wins(page).getByText("Al Leith Shadow")).toBeVisible();
+  await expect(wins(page).getByText("Al Laith")).toBeVisible();
   await expect(
-    wins(page).getByText("سباق مبتدئين · الإمارات").first(),
+    wins(page).getByText("خيل عربية أصيلة · الإمارات").first(),
   ).toBeVisible();
   await page.getByRole("link", { name: "عرض جميع الإنجازات" }).click();
   await expect(page).toHaveURL(/\/ar\/achievements$/);
@@ -129,7 +131,8 @@ test("the pinned image changes to match the win being read", async ({
   page,
 }) => {
   const buraak = /Buraak and jockey Mohcine Lafram/;
-  const winner = /Al Leith Shadow, number 1, and jockey Daniel Tudhope/;
+  const winner =
+    /Al Laith, a grey horse in a red hood, and jockey Connor Beasley/;
   await page
     .getByRole("heading", { level: 2, name: "Featured Wins" })
     .scrollIntoViewIfNeeded();
@@ -222,7 +225,7 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the tall photo keeps each horse in view: Buraak's, Spareo's, Ezz Al Leith's, Al Leith Warrior's and Al Leith Shadow's photos are centred on the horse", async ({
+test("the tall photo keeps each horse in view: Buraak's, Spareo's, Al Leith Warrior's, Al Leith Shadow's and Al Laith's photos are centred on the horse", async ({
   page,
 }) => {
   const pinned = (name: RegExp) =>
@@ -238,14 +241,13 @@ test("the tall photo keeps each horse in view: Buraak's, Spareo's, Ezz Al Leith'
     "object-position",
     "25% 50%",
   );
-  await expect(pinned(/Ezz Al Leith and his jockey, in black silks/)).toHaveCSS(
-    "object-position",
-    "45% 50%",
-  );
   await expect(
     pinned(/Al Leith Warrior, number 1, and jockey Daniel Tudhope/),
   ).toHaveCSS("object-position", "40% 50%");
   await expect(
     pinned(/Al Leith Shadow, number 1, and jockey Daniel Tudhope/),
   ).toHaveCSS("object-position", "68% 50%");
+  await expect(
+    pinned(/Al Laith, a grey horse in a red hood, and jockey Connor Beasley/),
+  ).toHaveCSS("object-position", "53% 50%");
 });
