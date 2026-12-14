@@ -342,19 +342,20 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
   },
 ];
 
-/** How many of the newest wins join the Group wins in Featured Wins. */
-const FEATURED_NEWEST = 3;
+/** How many wins Featured Wins shows. */
+const FEATURED_COUNT = 3;
 
 /**
- * The homepage "Featured Wins", newest first: every Group race win plus the
- * newest wins, so a new win features itself and the list stays short.
+ * The homepage "Featured Wins": the newest wins in the UAE, newest first
+ * (owner's choice, 14 December 2026), so a new UAE win features itself.
  */
 export function featuredWins(
   wins: readonly AchievementRecord[] = ACHIEVEMENTS,
 ): AchievementRecord[] {
-  const newestFirst = [...wins].reverse();
-  const newest = new Set(newestFirst.slice(0, FEATURED_NEWEST));
-  return newestFirst.filter((win) => win.grade || newest.has(win));
+  return [...wins]
+    .reverse()
+    .filter((win) => win.country === "uae")
+    .slice(0, FEATURED_COUNT);
 }
 
 /** One win, worded for a page: what the win cards and the roadmaps show. */

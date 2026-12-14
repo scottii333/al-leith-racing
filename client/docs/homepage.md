@@ -53,14 +53,10 @@ The wins are connected by a dotted line that winds side to side like a snake (no
 
 The path and knight were taken out for a day in November 2026 by mistake and put back at the owner's request.
 
-The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **every Group race win, plus the three newest wins**, newest first (owner's choice, 30 November 2026, to keep the section short to scroll). Right now that is seven:
+The wins shown here are chosen by a rule from the full list of Al Leith Racing results in `src/lib/achievements.ts` (see [achievements-data.md](./achievements-data.md)): **the three newest wins in the UAE**, newest first (owner's choice, 14 December 2026; before that it was every Group race win plus the three newest). Group wins abroad, such as Miss Yechance's Prix de l'Abbaye, Spareo's Prix Mushrae and Buraak's UAE President Cup, stay on the Achievements page. The section's intro says "The stable's newest wins in the UAE." Right now the three are:
 1. **Al Laith** — UAE Breeders' Cup for Arabian Purebreds, Abu Dhabi, 12 December 2026
 2. **Al Leith Shadow** — ARN, Meydan, 4 December 2026
 3. **Al Leith Warrior** — The Ghaf Tree Stakes, Jebel Ali, 28 November 2026
-4. **Spareo** — Group 3 Prix Mushrae, Toulouse, 1 November 2026
-5. **Miss Yechance** — Group 1 Prix de l'Abbaye, ParisLongchamp, 4 October 2026
-6. **Miss Yechance** — Group 3 World Trophy, Newbury, 19 September 2026
-7. **Buraak** — Group 3 UAE President Cup, Casablanca-Anfa, 19 September 2026
 
 The dates are written out by the site itself in each language (from the date stored in the data file), not typed by hand.
 
