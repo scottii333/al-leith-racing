@@ -91,6 +91,21 @@
     }
   },
   "wins": {
+    "alLaith2026": {
+      "category": "Purebred Arabian · UAE",
+      "race": "UAE Breeders' Cup for Arabian Purebreds",
+      "venue": "Abu Dhabi",
+      "alt": "Al Laith, a grey horse in a red hood, and jockey Connor Beasley, in blue silks, walking back after the race with a groom wearing the Abu Dhabi Turf Club number 4 bib",
+      "detail": "Won his second UAE Breeders' Cup in a row, by 2.57 lengths in 1:43.27 over 1,600m on turf, in a 16-runner race for UAE-bred Purebred Arabians, trained by Ahmed Al Mehairbi and ridden by Connor Beasley.",
+      "facts": {
+        "jockey": "Connor Beasley",
+        "distance": "1,600m",
+        "time": "1:43.27",
+        "margin": "2.57 lengths",
+        "surface": "Turf",
+        "field": "16 runners"
+      }
+    },
     "shadow": {
       "category": "Maiden race · UAE",
       "race": "ARN",

@@ -174,4 +174,14 @@ export const WINS_2026: readonly Win[] = [
     thumb: require('../../assets/wins/thumbs/shadowMeydan.jpg'),
     focus: { left: '68%' },
   },
+  {
+    key: 'alLaith2026',
+    horse: 'Al Laith',
+    isoDate: '2026-12-12',
+    country: 'uae',
+    trainers: ['mehairbi'],
+    photo: require('../../assets/wins/alLaithBreedersCup.jpg'),
+    thumb: require('../../assets/wins/thumbs/alLaithBreedersCup.jpg'),
+    focus: { left: '53%' },
+  },
 ];
