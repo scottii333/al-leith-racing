@@ -13,6 +13,16 @@
 - **New screens:** "Set a new password" (after an invite) and "Forgot password". This updates [0035](./0035-aws-only.md), switch step 4.
 - **Not used:** the AWS login page, passkeys (not offered on React Native), and the library's server part (our API's pass check is decided separately, [0050](./0050-api-sign-in-and-permissions.md)).
 
+## Proven on our phones before any screen is built
+AWS tests version 10 in Node, in a browser and in web sample apps, but has no React Native sample app (its repository, checked 2026-12-14). So working on the web is not proof for us. Right after installing, a small sign-in check runs in the development build on the iPhone simulator and the Android emulator, against our development pool, and must show:
+1. Secure random numbers work (no `MissingPolyfill` error) on both phones.
+2. SRP sign-in with a test account succeeds against the real pool, and a wrong password gives the same message as an unknown email.
+3. The pass is written to and read back from `expo-secure-store`, and survives closing and reopening the app.
+4. The pass renews by itself (tested with a forced refresh), and signing out clears it.
+5. The "set a new password" step after an invite works.
+
+If any of these fails and cannot be fixed in our code, we switch to Amplify (see "Reconsider when").
+
 ## Pros (what we gain)
 - Made by AWS. Version 10 uses the same function names as Amplify (`signIn`, `confirmSignIn`, `resetPassword`, `fetchAuthSession`), so the code reads like AWS's own examples.
 - Only two new packages (this one and the random-numbers helper), against five for Amplify.
