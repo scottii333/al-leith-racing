@@ -14,11 +14,9 @@ import { WinsFeature } from '@/features/wins/wins-feature';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getAllWins, getWin, type WinKey } from '@/lib/data/wins';
+import { getAllWins, getLatestUaeWins, getWin, type WinKey } from '@/lib/data/wins';
 import { filterWins, groupBySeason, type WinFilter } from '@/lib/data/wins-filter';
 import { STABLE_STATS } from '@/lib/data/stable-stats';
-
-const FEATURED: WinKey = 'yechance';
 
 function WinsHeader({ recorded }: { recorded: number }) {
   const { t } = useTranslation();
@@ -79,16 +77,16 @@ function Seasons({
   return <View className="gap-lg">{lists}</View>;
 }
 
-/** Wins: the Group 1 card, the owner's figures, filters, then every recorded win by season. */
+/** Wins: the latest UAE win, results at a glance, filters, then every recorded win by season. */
 export function WinsScreen() {
   const insets = useSafeAreaInsets();
   const openWin = useOpenWin();
   const { isWide } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
   const [filter, setFilter] = useState<WinFilter>('all');
-  const [selected, setSelected] = useState<WinKey>(FEATURED);
   const all = getAllWins();
-  const featured = getWin(FEATURED);
+  const featured = getLatestUaeWins(1)[0] ?? all[0];
+  const [selected, setSelected] = useState<WinKey | undefined>(featured?.key);
   const chosen = getWin(selected);
   const open = (key: WinKey) => (isWide ? setSelected(key) : openWin(key));
 
@@ -104,7 +102,7 @@ export function WinsScreen() {
       >
         <View style={{ paddingLeft, paddingRight }} className="gap-xl">
           <WinsHeader recorded={all.length} />
-          {featured ? <WinsFeature win={featured} onPress={() => open(FEATURED)} /> : null}
+          {featured ? <WinsFeature win={featured} onPress={() => open(featured.key)} /> : null}
           <ResultsGlance />
         </View>
         <View className="gap-lg">

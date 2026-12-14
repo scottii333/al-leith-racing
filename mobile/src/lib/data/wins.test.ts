@@ -1,4 +1,12 @@
-import { getAllWins, getLatestWins, getWin, gradeRank, newestFirst, type Win } from './wins';
+import {
+  getAllWins,
+  getLatestUaeWins,
+  getLatestWins,
+  getWin,
+  gradeRank,
+  newestFirst,
+  type Win,
+} from './wins';
 
 const win = (key: string, isoDate: string, grade?: Win['grade']): Win =>
   ({ key, horse: key, isoDate, grade, photo: 0 }) as unknown as Win;
@@ -42,6 +50,27 @@ describe('the wins on Home', () => {
     const next = getLatestWins(4, 3).map((win) => win.key);
     expect(next).toHaveLength(4);
     expect(next.some((key) => shownFirst.includes(key))).toBe(false);
+  });
+});
+
+describe('the UAE wins on Home and the Wins feature', () => {
+  it('gives only wins in the UAE, newest first', () => {
+    const latest = getLatestUaeWins(8);
+    expect(latest.every((win) => win.country === 'uae')).toBe(true);
+    expect(latest.map((win) => win.key).slice(0, 3)).toEqual(['alLaith2026', 'shadow', 'warrior']);
+  });
+
+  it('leaves out the Group wins abroad', () => {
+    const keys = getLatestUaeWins(50).map((win) => win.key);
+    expect(keys).not.toContain('yechance');
+    expect(keys).not.toContain('spareo');
+    expect(keys).not.toContain('buraak');
+  });
+
+  it('can skip the ones already shown in the big cards', () => {
+    const next = getLatestUaeWins(5, 3).map((win) => win.key);
+    expect(next[0]).toBe('mossoul');
+    expect(next).not.toContain('alLaith2026');
   });
 });
 

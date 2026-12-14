@@ -8,7 +8,7 @@ import { LatestResultCard } from '@/features/home/latest-result-card';
 import { usePageProgress } from '@/hooks/use-page-progress';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getLatestWins } from '@/lib/data/wins';
+import { getLatestUaeWins } from '@/lib/data/wins';
 
 /** How many results the big card swipes through. */
 export const RESULT_COUNT = 3;
@@ -24,7 +24,7 @@ export function LatestResults({ width }: LatestResultsProps) {
   const { isTablet } = useScreenSize();
   const cardWidth = width - spacing.md * 2;
   const height = isTablet ? size.heroCardTablet : size.heroCard;
-  const results = getLatestWins(RESULT_COUNT);
+  const results = getLatestUaeWins(RESULT_COUNT);
   const step = cardWidth + spacing.compact;
   const { progress, index, onScroll } = usePageProgress(step, results.length);
 

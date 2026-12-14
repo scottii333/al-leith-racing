@@ -7,7 +7,7 @@ import { RESULT_COUNT } from '@/features/home/latest-results';
 import { WinCard } from '@/features/home/win-card';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { getLatestWins } from '@/lib/data/wins';
+import { getLatestUaeWins } from '@/lib/data/wins';
 
 /** How many wins the row holds, after the ones already in the big card above. */
 const ROW_COUNT = 5;
@@ -17,7 +17,7 @@ export function LatestWins() {
   const { t } = useTranslation();
   const router = useRouter();
   const { isTablet } = useScreenSize();
-  const wins = getLatestWins(ROW_COUNT, RESULT_COUNT);
+  const wins = getLatestUaeWins(ROW_COUNT, RESULT_COUNT);
 
   return (
     <HomeSection

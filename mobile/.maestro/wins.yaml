@@ -72,6 +72,8 @@ env:
     visible: 'Results at a glance'
     timeout: 10000
 - assertVisible: '29 since July 2025 · 22 with full race records'
+# The feature card is the latest win in the UAE, not a Group win abroad.
+- assertVisible: 'Latest win in the UAE.*Al Laith.*'
 - assertVisible: 'Wins in the UAE.*16.*'
 - assertVisible: 'Wins in the UAE.*from 82 runs, plus 19 more placings.*'
 - assertVisible: 'UAE prize money.*AED 2,280,470.*Emirates Racing Authority.*'
