@@ -6,8 +6,8 @@
 #   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
 appId: com.alleithracing.app
 env:
-  # The dev server address, URL-encoded (http://localhost:8081).
-  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
 - stopApp
 - openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
@@ -35,40 +35,61 @@ env:
       visible: 'Runtime version.*'
     commands:
       - tapOn: 'Close'
-# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), unless it is already open.
+# The development build reopens where it was left. If that is the members' area, sign out first.
+- runFlow:
+    when:
+      visible: 'Account'
+    commands:
+      - tapOn: 'Account'
+      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
+      - tapOn:
+          text: 'Settings'
+          optional: true
+      - scrollUntilVisible:
+          element: 'Sign out'
+          direction: DOWN
+          # Bring it to the middle: on Android the bottom bar can sit over it.
+          centerElement: true
+      - tapOn: 'Sign out'
+      # Sign out asks first.
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
 - runFlow:
     when:
       visible: 'Explore Al Leith Racing'
     commands:
       # The welcome slide only starts with a slide: drag the handle along the track to the end.
       - swipe:
-          start: 12%, 90%
-          end: 95%, 90%
-          duration: 500
-      - extendedWaitUntil:
-          visible: 'Team'
-          timeout: 15000
-      - tapOn: 'Sign in'
-      - extendedWaitUntil:
-          visible: 'Welcome back'
-          timeout: 10000
-      # The label and the box share the name; the second one is the box.
-      - tapOn:
-          text: 'Email'
-          index: 1
-      - eraseText: 40
-      - inputText: 'trainer11@example.com'
-      # Let the form slide up above the keyboard, then tap the password box (the second "Password").
-      - waitForAnimationToEnd:
-          timeout: 2000
-      - tapOn:
-          text: 'Password'
-          index: 1
-      - inputText: '1234567890'
-      # Forgot password closes the keyboard; OK puts its message away.
-      - tapOn: 'Forgot password\?'
-      - tapOn: 'OK'
-      - tapOn: 'Sign in'
+          start: 13%, 90%
+          end: 97%, 90%
+          duration: 1500
+# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), after signing out whoever is.
+- extendedWaitUntil:
+    visible: 'Team'
+    timeout: 15000
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: 'trainer11@example.com'
+# Let the form slide up above the keyboard, then tap the password box (the second "Password").
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- inputText: '1234567890'
+# Forgot password closes the keyboard; OK puts its message away.
+- tapOn: 'Forgot password\?'
+- tapOn: 'OK'
+- tapOn: 'Sign in'
 # iPhone offers to save the password; say Not Now so the test can go on.
 - runFlow:
     when:
@@ -241,6 +262,11 @@ env:
     visible: 'Search trainers'
     timeout: 5000
 - assertNotVisible: 'Back'
+# Back reopens the keyboard over the menu, where a tap hits its microphone key; the title closes it.
+- tapOn:
+    text: 'Trainers'
+    above:
+      text: 'Search trainers'
 
 # The menu's Trainers tab (owners and the admin, in the middle) opens the same list.
 - tapOn: 'Account'

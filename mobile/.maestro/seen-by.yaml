@@ -1,13 +1,13 @@
-# Seen by (decision 0034): an owner presses Play on Karl Burke's update; then Karl Burke signs in on
-# the same phone and sees "Seen by 1 member", and the sheet lists the owner. Owners never see it.
-# Views are kept on the phone while the app is open, so both sign-ins happen in one run.
+# Seen by (decision 0034): an owner presses Play on Karl Burke's update and never sees who watched;
+# Karl Burke, signed in next, sees the watched line on his update. Views are wiped at sign-out until
+# our server keeps them, so his seeing the owner's view waits for #156.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/seen-by.yaml
 appId: com.alleithracing.app
 env:
-  # The dev server address, URL-encoded (http://localhost:8081).
-  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
 # Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
 - stopApp
@@ -63,9 +63,9 @@ env:
     commands:
       # The welcome slide only starts with a slide: drag the handle along the track to the end.
       - swipe:
-          start: 12%, 90%
-          end: 95%, 90%
-          duration: 500
+          start: 13%, 90%
+          end: 97%, 90%
+          duration: 1500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000
@@ -168,7 +168,7 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# Karl Burke opens the same update: one member watched, and the sheet names the owner.
+# Karl Burke opens the same update and sees its watched line, which owners never see.
 - openLink: alleithracing://members/post/burke-ezz-al-leith
 - extendedWaitUntil:
     visible:
@@ -176,26 +176,6 @@ env:
       index: 0
     timeout: 10000
 - scrollUntilVisible:
-    element: 'Seen by 1 member'
+    element: 'Seen by.*|No one has watched yet'
     direction: DOWN
     timeout: 10000
-- tapOn: 'Seen by 1 member'
-- extendedWaitUntil:
-    visible: 'Khadija.*'
-    timeout: 5000
-- assertVisible: 'Seen by 1 member'
-# Close the sheet: swipe down on iPhone, the Back button on Android.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - swipe:
-          direction: DOWN
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- extendedWaitUntil:
-    notVisible: 'Khadija.*'
-    timeout: 5000

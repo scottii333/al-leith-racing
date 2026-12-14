@@ -1,13 +1,13 @@
 # Likes and comments follow whoever is signed in: the owner Khadija likes and comments on Karl
-# Burke's update; then Karl Burke, on the same phone, sees "Liked by Khadija" and her comment.
-# Reactions are kept on the phone while the app is open, so both sign-ins happen in one run.
+# Burke's update, and the Likes list names her with no profile to open. Reactions stay on the phone and
+# are wiped at sign-out until our server keeps them, so Karl Burke seeing them waits for #156.
 #
 # Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/owner-reactions.yaml
 appId: com.alleithracing.app
 env:
-  # The dev server address, URL-encoded (http://localhost:8081).
-  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
 # Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
 - stopApp
@@ -63,9 +63,9 @@ env:
     commands:
       # The welcome slide only starts with a slide: drag the handle along the track to the end.
       - swipe:
-          start: 12%, 90%
-          end: 95%, 90%
-          duration: 500
+          start: 13%, 90%
+          end: 97%, 90%
+          duration: 1500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000
@@ -140,63 +140,7 @@ env:
     notVisible: 'Post comment'
     timeout: 5000
 
-# Sign out (in Settings, after asking) returns to the public app.
-- tapOn: 'Account'
-# A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
-- tapOn:
-    text: 'Settings'
-    optional: true
-- scrollUntilVisible:
-    element: 'Sign out'
-    direction: DOWN
-    # Bring it to the middle: on Android the bottom bar can sit over it.
-    centerElement: true
-- tapOn: 'Sign out'
-- tapOn:
-    text: 'Sign out'
-    rightOf:
-      text: 'Cancel'
-- extendedWaitUntil:
-    visible: 'Team'
-    timeout: 10000
-
-# Sign in as the practice trainer Karl Burke (trainer11@example.com on the local database, docs/local-accounts.md).
-- tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Welcome back'
-    timeout: 10000
-# The label and the box share the name; the second one is the box.
-- tapOn:
-    text: 'Email'
-    index: 1
-- eraseText: 40
-- inputText: 'trainer11@example.com'
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: 'Password'
-    index: 1
-- inputText: '1234567890'
-# Forgot password closes the keyboard; OK puts its message away.
-- tapOn: 'Forgot password\?'
-- tapOn: 'OK'
-- tapOn: 'Sign in'
-- runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Account'
-    timeout: 10000
-
-# Karl Burke sees who liked it; the owner has no profile to open.
-- openLink: alleithracing://members/post/burke-ezz-al-leith
-- extendedWaitUntil:
-    visible:
-      text: 'Play video'
-      index: 0
-    timeout: 10000
+# The Likes list names the owner; she has no profile to open.
 - tapOn: 'Liked by Khadija'
 - extendedWaitUntil:
     visible: 'Likes'

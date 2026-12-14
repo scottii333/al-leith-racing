@@ -126,7 +126,7 @@ On a phone, `localhost` means the phone itself, not this computer. Use this comp
 
 ## The Android emulator with the database on this computer
 
-On the emulator too, `127.0.0.1` means the emulator itself. Run `adb reverse tcp:57321 tcp:57321` (the database) and `adb reverse tcp:8081 tcp:8081` (the dev server) once after the emulator starts, and sign-in works with the same `.env.development.local`.
+On the emulator too, `127.0.0.1` means the emulator itself. Run `adb reverse tcp:57321 tcp:57321` (the database) and `adb -s emulator-5556 reverse tcp:8082 tcp:8082` (the dev server) once after the emulator starts, and sign-in works with the same `.env.development.local`.
 
 ## Files (when set up)
 

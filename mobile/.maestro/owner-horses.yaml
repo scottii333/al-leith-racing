@@ -5,8 +5,8 @@
 #   maestro --device <simulator-id> test .maestro/owner-horses.yaml
 appId: com.alleithracing.app
 env:
-  # The dev server address, URL-encoded (http://localhost:8081).
-  DEV_SERVER: http%3A%2F%2Flocalhost%3A8081
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
 # Start fresh, so the flow does not begin inside the members' area left open by an earlier run.
 - stopApp
@@ -62,9 +62,9 @@ env:
     commands:
       # The welcome slide only starts with a slide: drag the handle along the track to the end.
       - swipe:
-          start: 12%, 90%
-          end: 95%, 90%
-          duration: 500
+          start: 13%, 90%
+          end: 97%, 90%
+          duration: 1500
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000
