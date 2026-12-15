@@ -168,8 +168,16 @@ env:
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-# The same name again is refused before anything is sent.
-- tapOn: 'Add horse'
+# The same name again is refused before anything is sent. The list now has a horse, so the one Add is the pill at the top.
+- scrollUntilVisible:
+    element:
+      id: 'horses-add-top'
+    direction: UP
+    timeout: 10000
+- assertNotVisible:
+    id: 'horses-add-empty'
+- tapOn:
+    id: 'horses-add-top'
 - extendedWaitUntil:
     visible: 'Country bred \(optional\)'
     timeout: 5000

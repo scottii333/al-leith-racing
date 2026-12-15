@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { AddPill } from '@/components/ui/add-pill';
 import { Button } from '@/components/ui/button';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { addPlace } from '@/features/members/add-place';
 import { PhotoNote } from '@/features/members/photo-note';
 import { pluralForm } from '@/features/races/race-text';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -37,7 +38,7 @@ export function TrainerHorsesScreen() {
   const state = loadState({ loaded: server.horses !== undefined, slow, failed: server.failed });
   const loaded = state === 'ready';
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
-  const empty = loaded && horses.length === 0;
+  const place = addPlace(state, horses.length === 0);
   const [adding, setAdding] = useState(false);
   const [pulled, setPulled] = useState(false);
 
@@ -53,15 +54,16 @@ export function TrainerHorsesScreen() {
         fadeIn
         header={
           <TrainerHorsesHeader
-            count={loaded && !empty ? horses.length : undefined}
-            onAdd={empty ? undefined : () => setAdding(true)}
+            count={loaded && place === 'top' ? horses.length : undefined}
+            onAdd={place === 'top' ? () => setAdding(true) : undefined}
             stale={loaded && server.failed}
           />
         }
         empty={
-          empty ? (
+          place === 'note' ? (
             <PhotoNote text={t('addHorse.empty')}>
               <Button
+                variant="onPhoto"
                 title={t('addHorse.short')}
                 onPress={() => setAdding(true)}
                 testID="horses-add-empty"

@@ -7,6 +7,7 @@ import { AddPill } from '@/components/ui/add-pill';
 import { Button } from '@/components/ui/button';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size, spacing } from '@/constants/theme';
+import { addPlace } from '@/features/members/add-place';
 import { PhotoNote } from '@/features/members/photo-note';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -60,6 +61,7 @@ export function TrainerRacesScreen() {
     [races, slow, failed, today],
   );
   const loaded = view.state === 'ready';
+  const place = addPlace(view.state, view.empty);
   const pick = useHorsesToPick();
   const [adding, setAdding] = useState(false);
   const [pulled, setPulled] = useState(false);
@@ -94,14 +96,15 @@ export function TrainerRacesScreen() {
         }}
         ListHeaderComponent={
           <TrainerRacesHeader
-            onAdd={view.empty ? undefined : () => setAdding(true)}
+            onAdd={place === 'top' ? () => setAdding(true) : undefined}
             stale={view.stale}
           />
         }
         ListEmptyComponent={
-          view.empty ? (
+          place === 'note' ? (
             <PhotoNote text={t('trainerRaces.empty')}>
               <Button
+                variant="onPhoto"
                 title={t('trainerRaces.addShort')}
                 onPress={() => setAdding(true)}
                 testID="trainer-races-add-empty"

@@ -9,7 +9,7 @@ A full-width-capable button.
 | Option | What it does |
 |---|---|
 | `title` | The words on the button (also what a screen reader says) |
-| `variant` | `primary` = filled, the one main action on a screen. `secondary` = outline only. |
+| `variant` | `primary` = filled, the one main action on a screen. `secondary` = outline only. `onPhoto` = white with dark words in both themes, for a button on a photo's dark fade (navy on the fade was too faint in light mode). |
 | `loading` | Shows a spinner instead of words and ignores taps. Screen readers still hear the title and "busy". |
 | `disabled` | Faded and ignores taps |
 | `testID` | An id for screen tests, such as `trainer-races-add-empty` |
