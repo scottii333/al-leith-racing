@@ -1,4 +1,4 @@
-import { readSupabaseConfig } from '@/lib/config';
+import { readCognitoConfig, readSupabaseConfig } from '@/lib/config';
 
 describe('readSupabaseConfig', () => {
   it('reads a good address and key, without a trailing slash', () => {
@@ -24,5 +24,24 @@ describe('readSupabaseConfig', () => {
       url: 'https://example.supabase.co',
       publishableKey: 'key',
     });
+  });
+});
+
+describe('readCognitoConfig', () => {
+  it('reads a good pool ID and app client ID', () => {
+    expect(readCognitoConfig('eu-north-1_AbC123', 'abc123def456')).toEqual({
+      userPoolId: 'eu-north-1_AbC123',
+      clientId: 'abc123def456',
+    });
+  });
+
+  it('gives nothing when a setting is missing, so sign-in says it is not available', () => {
+    expect(readCognitoConfig(undefined, 'abc123')).toBeUndefined();
+    expect(readCognitoConfig('eu-north-1_AbC123', '')).toBeUndefined();
+  });
+
+  it('gives nothing for a pool ID without its region, or a malformed client ID', () => {
+    expect(readCognitoConfig('AbC123', 'abc123')).toBeUndefined();
+    expect(readCognitoConfig('eu-north-1_AbC123', 'abc 123')).toBeUndefined();
   });
 });

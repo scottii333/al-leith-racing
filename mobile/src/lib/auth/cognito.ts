@@ -1,0 +1,111 @@
+// Cognito's sign-in maths needs secure random numbers, so this must load before the library.
+import 'react-native-get-random-values';
+
+import { CognitoAuth, CognitoAuthError, type SignInOutput } from 'amazon-cognito-identity-js';
+import * as SecureStore from 'expo-secure-store';
+
+import type { SignInError } from '@/lib/auth';
+import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
+import { cognitoConfig } from '@/lib/config';
+
+/**
+ * Talks to Cognito, where the members' accounts live (decision 0057). Not used by any screen yet:
+ * the switch from Supabase happens in one change once our API can give the person's role (#128).
+ */
+
+/** What happened after the email and password were sent. */
+export type SignInAnswer = 'signed-in' | 'new-password' | 'reset-password' | SignInError;
+
+/** Whether this phone holds a working pass. Offline keeps the pass, so it can be tried again later. */
+export type KeptSignIn =
+  { kind: 'signed-in'; userId: string } | { kind: 'signed-out' } | { kind: 'offline' };
+
+let auth: CognitoAuth | undefined;
+
+function getAuth(): CognitoAuth | undefined {
+  if (!cognitoConfig) return undefined;
+  auth ??= new CognitoAuth(
+    { ...cognitoConfig, tokenStorage: createChunkedSecureStore(SecureStore) },
+    undefined,
+    false,
+  );
+  return auth;
+}
+
+function isOffline(error: unknown): boolean {
+  if (!(error instanceof CognitoAuthError)) return true;
+  return error.name === 'NetworkError' || error.name === 'RequestTimeoutError';
+}
+
+/** What Cognito's refusal means for the person. */
+export function signInRefusal(error: unknown): SignInError {
+  if (isOffline(error)) return 'network';
+  const { name, message } = error as CognitoAuthError;
+  // Cognito locks an account for a while after many wrong passwords; this message is its only sign.
+  if (name === 'NotAuthorizedException' && /attempts exceeded/i.test(message)) return 'too-many';
+  // The same answer for a wrong password and an unknown email, so nobody can test which emails exist.
+  if (name === 'NotAuthorizedException' || name === 'UserNotFoundException') return 'wrong-details';
+  if (name === 'TooManyRequestsException' || name === 'TooManyFailedAttemptsException')
+    return 'too-many';
+  return 'unavailable';
+}
+
+function nextStep(output: SignInOutput): SignInAnswer {
+  if (output.isSignedIn) return 'signed-in';
+  const step = output.nextStep.signInStep;
+  // An invited person must choose their own password before their first pass is given.
+  if (step === 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED') return 'new-password';
+  if (step === 'RESET_PASSWORD') return 'reset-password';
+  // Codes and other extra steps are switched off in our pool, so meeting one means a setup mistake.
+  return 'unavailable';
+}
+
+/** A pass left from an earlier person would make Cognito refuse a new sign-in, so it goes first. */
+async function forgetEarlierSignIn(cognito: CognitoAuth): Promise<void> {
+  const earlier = await cognito.getCurrentUser().catch(() => undefined);
+  if (earlier) await cognito.signOut();
+}
+
+/** Signs in with email and password. The password never leaves the phone (SRP). */
+export async function signInWithCognito(email: string, password: string): Promise<SignInAnswer> {
+  const cognito = getAuth();
+  if (!cognito) return 'unavailable';
+  try {
+    await forgetEarlierSignIn(cognito);
+    return nextStep(await cognito.signIn({ username: email, password }));
+  } catch (error) {
+    return signInRefusal(error);
+  }
+}
+
+/** Reads the pass kept on the phone, renewing it when it is about to run out. */
+export async function keptSignIn(): Promise<KeptSignIn> {
+  const cognito = getAuth();
+  if (!cognito) return { kind: 'signed-out' };
+  try {
+    const { tokens, userSub } = await cognito.fetchAuthSession();
+    return tokens && userSub ? { kind: 'signed-in', userId: userSub } : { kind: 'signed-out' };
+  } catch (error) {
+    // A pass Cognito has cancelled is already removed by the library; anything else may be the network.
+    return isOffline(error) ? { kind: 'offline' } : { kind: 'signed-out' };
+  }
+}
+
+/** The short-lived pass our API checks, or nothing when signed out or offline. */
+export async function passForApi(): Promise<string | undefined> {
+  const cognito = getAuth();
+  if (!cognito) return undefined;
+  try {
+    const { tokens } = await cognito.fetchAuthSession();
+    return tokens?.accessToken.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Forgets the pass on this phone and asks Cognito to cancel it, so a copy stops working too. */
+export async function signOutOfCognito(): Promise<void> {
+  await getAuth()
+    ?.signOut()
+    .catch(() => undefined);
+}
