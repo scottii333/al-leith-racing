@@ -125,7 +125,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Invite, change the role of, or remove accounts | No | No | No | Yes (screens built; server built, inviting since 2026-12-15; the app is connected screen by screen). Never their own role or access |
 | Delete own account | No | Yes | Yes | Yes, unless they are the last system admin (Planned, decision 0066) |
 | Delete a member's account on their request | No | No | No | Yes (Planned, decision 0066) |
-| See the admin record | No | No | No | Yes (screen built; empty until the server writes it) |
+| See the admin record | No | No | No | Yes (screen built; the server writes it, the app does not read it yet) |
 
 ## 6. How well it must work (quality targets)
 

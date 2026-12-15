@@ -1092,9 +1092,7 @@
   "admin": {
     "group": "Admin",
     "members": "Members",
-    "membersSub": "Invite and manage accounts",
     "record": "Admin record",
-    "recordSub": "Every invite, name, role and removal",
     "back": "Back",
     "invite": "Invite",
     "search": "Search members",
@@ -1110,7 +1108,7 @@
       "owner": "Owners",
       "trainer": "Trainers"
     },
-    "ownersLater": "Owners appear here once our server lists the accounts.",
+    "ownersLater": "Owners are not listed here yet.",
     "active": "Active",
     "open": "Open {name}",
     "noMatch": "No one matches your search.",
@@ -1123,34 +1121,31 @@
       "trainerProfile": "Trainer profile",
       "openProfile": "Open {name}’s profile",
       "remove": "Remove access",
-      "selfNote": "You cannot remove your own access or change your own role, so you never lock yourself out.",
+      "selfNote": "You cannot change your own role or access.",
       "removeTitle": "Remove {name}’s access?",
-      "removeText": "{name} is signed out on every phone and can no longer sign in. To give access back, send a new invite. This is saved in the admin record."
+      "removeText": "{name} is signed out on every phone. Send a new invite to give access back."
     },
     "nameSheet": {
       "title": "Correct name",
-      "label": "Full name",
-      "help": "As Al Leith Racing writes it: the full name, never initials.",
-      "note": "Only the system admin can correct a name; members cannot change their own. The old and new name are saved in the admin record."
+      "label": "Full name"
     },
     "roleSheet": {
       "title": "Change role",
-      "note": "The new role starts the next time {name} opens the app. The change is saved in the admin record."
+      "note": "Starts the next time {name} opens the app."
     },
     "inviteSheet": {
       "title": "Invite a member",
       "send": "Send",
-      "note": "Only the system admin can invite. People cannot sign up by themselves.",
       "confirm": "Send an invite to {email}?",
-      "confirmNote": "{name} joins as {role} and gets an email with a temporary password that works for 7 days.",
+      "confirmNote": "{name} joins as {role} and gets a 7-day temporary password by email.",
       "sent": "Invite sent to {email}",
       "sentNote": "If they cannot find it, ask them to check Junk.",
       "errors": {
-        "taken": "This email already has an account. Nothing was sent.",
-        "signedOut": "Your sign-in has ended. Sign in again, then send the invite.",
-        "refused": "Our server did not accept this invite. Nothing was sent.",
-        "network": "Could not reach Al Leith Racing. Check your connection and try again.",
-        "unavailable": "Inviting is not available right now. Try again in a few minutes."
+        "taken": "This email already has an account.",
+        "signedOut": "Your sign-in ended. Sign in again.",
+        "refused": "Our server refused this invite. Nothing was sent.",
+        "network": "No connection. Try again.",
+        "unavailable": "Not available right now. Try again soon."
       }
     },
     "fields": {
@@ -1169,7 +1164,7 @@
       "emailMissing": "Please type the email address.",
       "emailWrong": "Please check the email address."
     },
-    "recordRule": "Our server writes an entry for every invite, name correction, role change and removal: who did it, when, and what changed. Nobody can edit or delete it, not even the system admin.",
-    "recordEmpty": "No entries yet. The record starts when our server is built."
+    "recordRule": "Every invite, name, role and removal: who, when and what. Nobody can edit or delete it.",
+    "recordEmpty": "Entries are not shown here yet."
   }
 }

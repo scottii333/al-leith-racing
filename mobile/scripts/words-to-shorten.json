@@ -1,15 +1,4 @@
 {
-  "admin.detail.removeText": [
-    "explanation: 28 words (at most 16)",
-    "explanation: 3 sentences (at most 2)"
-  ],
-  "admin.detail.selfNote": ["note: 17 words (at most 12)"],
-  "admin.inviteSheet.confirmNote": ["note: 17 words (at most 12)"],
-  "admin.inviteSheet.errors.network": ["same words as signIn.errors.network"],
-  "admin.inviteSheet.note": ["note: 2 sentences (at most 1)"],
-  "admin.nameSheet.note": ["note: 24 words (at most 12)", "note: 2 sentences (at most 1)"],
-  "admin.recordRule": ["explanation: 32 words (at most 16)"],
-  "admin.roleSheet.note": ["note: 19 words (at most 12)", "note: 2 sentences (at most 1)"],
   "forgotPassword.back": ["button: 4 words (at most 3)"],
   "forgotPassword.resend": ["button: 4 words (at most 3)"],
   "forgotPassword.save": ["button: 4 words (at most 3)", "same words as setPassword.save"],
@@ -24,7 +13,6 @@
   "setPassword.save": ["button: 4 words (at most 3)", "same words as forgotPassword.save"],
   "setPassword.timeUpHint": ["note: 16 words (at most 12)"],
   "settings.faceIdPrompt": ["label: 7 words (at most 6)"],
-  "signIn.errors.network": ["same words as admin.inviteSheet.errors.network"],
   "team.featureLine": ["label: 7 words (at most 6)"],
   "trainerFilter.showHorses.zero": ["button: 4 words (at most 3)"],
   "trainerFilter.showRaces.zero": ["button: 4 words (at most 3)"],

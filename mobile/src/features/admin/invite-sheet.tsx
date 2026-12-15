@@ -14,7 +14,7 @@ import {
 } from './member-input';
 import { RoleFields } from './role-fields';
 import { sendInvite } from './send-invite';
-import { LockNote, SheetFrame } from './sheet-frame';
+import { SheetFrame } from './sheet-frame';
 
 /** Invite a member (system admin only, rule R14): the only way anyone gets an account (decision 0060). */
 export function InviteSheet() {
@@ -66,7 +66,6 @@ export function InviteSheet() {
         error={error('emailMissing', 'emailWrong')}
       />
       <RoleFields role={form.role} onRole={(role) => set({ role })} />
-      <LockNote text={t('admin.inviteSheet.note')} />
     </SheetFrame>
   );
 }
