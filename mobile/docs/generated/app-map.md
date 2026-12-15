@@ -288,6 +288,7 @@ flowchart TD
   nfeatures_search["features/search"] --> nhooks["hooks"]
   nfeatures_search["features/search"] --> ni18n["i18n"]
   nfeatures_search["features/search"] --> nlib["lib"]
+  nfeatures_search["features/search"] --> nmessages["messages"]
   nfeatures_settings["features/settings"] --> ncomponents_navigation["components/navigation"]
   nfeatures_settings["features/settings"] --> ncomponents_ui["components/ui"]
   nfeatures_settings["features/settings"] --> nconstants["constants"]

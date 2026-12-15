@@ -450,7 +450,7 @@
     }
   },
   "search": {
-    "hint": "Search wins and the team by horse, trainer, race or place.",
+    "places": "Places",
     "noResultsTitle": "No Search Results",
     "noResultsBody": "No results matching the search term “{query}” could be found. Try another search term.",
     "filters": {
