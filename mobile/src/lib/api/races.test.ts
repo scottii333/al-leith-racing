@@ -85,6 +85,16 @@ describe('loadUpcomingRaces', () => {
     expect(call).toHaveBeenCalledTimes(10);
   });
 
+  it('stops between pages once the load is cancelled, as at sign-out', async () => {
+    const stop = new AbortController();
+    const call = jest.fn(async () => {
+      stop.abort();
+      return page([row], 'page-2');
+    });
+    await expect(loadUpcomingRaces(call, stop.signal)).rejects.toThrow('cancelled');
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
   it('says why when our API gives nothing back', async () => {
     const call = jest.fn().mockResolvedValue({ ok: false, problem: 'network' });
     await expect(loadUpcomingRaces(call)).rejects.toEqual(new ApiFailure('network'));

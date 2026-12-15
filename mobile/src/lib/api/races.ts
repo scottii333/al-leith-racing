@@ -87,10 +87,15 @@ export function readRacePage(data: unknown): { races: UpcomingRace[]; next?: str
 }
 
 /** Every upcoming race the person may see, page after page. Our server shows a trainer only their own (R3). */
-export async function loadUpcomingRaces(call: ApiCall): Promise<UpcomingRace[]> {
+export async function loadUpcomingRaces(
+  call: ApiCall,
+  signal?: AbortSignal,
+): Promise<UpcomingRace[]> {
   const races: UpcomingRace[] = [];
   let after: string | undefined;
   for (let page = 0; page < MAX_PAGES; page += 1) {
+    // A sign-out cancels the load; stopping here means no later page goes out with the next person's pass.
+    if (signal?.aborted) throw new Error('The races load was cancelled');
     const from = after ? `&after=${encodeURIComponent(after)}` : '';
     const answer = await call(`/race-entries?limit=${PAGE_SIZE}${from}`);
     if (!answer.ok) throw new ApiFailure(answer.problem);
@@ -113,7 +118,7 @@ export function useUpcomingRaces() {
   const person = session?.role === 'trainer' ? undefined : session?.userId;
   const query = useQuery({
     queryKey: ['races', 'upcoming', person],
-    queryFn: () => loadUpcomingRaces(callApi),
+    queryFn: ({ signal }) => loadUpcomingRaces(callApi, signal),
     enabled: person !== undefined,
   });
   return {
