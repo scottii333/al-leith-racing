@@ -1,6 +1,4 @@
-import type { CognitoAuthError } from 'amazon-cognito-identity-js';
-
-import { getAuth, isOffline, signInWithCognito } from '@/lib/auth/cognito';
+import { cognitoErrorName, getAuth, isOffline, signInWithCognito } from '@/lib/auth/cognito';
 
 /**
  * "Forgot password" with Cognito (decision 0057): a code goes to the person's email, then the code
@@ -37,7 +35,7 @@ const HIDES_ACCOUNT = [
 /** What Cognito's refusal to send a code means for the person. */
 export function resetCodeRefusal(error: unknown): ResetCodeAnswer {
   if (isOffline(error)) return 'network';
-  const { name } = error as CognitoAuthError;
+  const name = cognitoErrorName(error) ?? '';
   if (TOO_MANY.includes(name)) return 'too-many';
   // "Sent" for an unknown or not yet active account too, so nobody can test which emails are members.
   if (HIDES_ACCOUNT.includes(name)) return 'sent';
@@ -47,7 +45,7 @@ export function resetCodeRefusal(error: unknown): ResetCodeAnswer {
 /** What Cognito's refusal of the code and new password means for the person. */
 export function resetRefusal(error: unknown): ResetAnswer {
   if (isOffline(error)) return 'network';
-  const { name } = error as CognitoAuthError;
+  const name = cognitoErrorName(error) ?? '';
   if (name === 'CodeMismatchException') return 'wrong-code';
   if (name === 'ExpiredCodeException') return 'expired-code';
   if (name === 'InvalidPasswordException') return 'weak-password';

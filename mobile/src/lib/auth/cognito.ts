@@ -33,16 +33,25 @@ export function getAuth(): CognitoAuth | undefined {
   return auth;
 }
 
-/** True when the error means Cognito could not be reached, not that it said no. */
+/** Cognito's name for the error, or nothing when the error came from inside the app instead. */
+export function cognitoErrorName(error: unknown): string | undefined {
+  return error instanceof CognitoAuthError ? error.name : undefined;
+}
+
+/**
+ * True only when Cognito could not be reached: the library reports every network failure with one
+ * of these two names. Any other error is a fault in the app, not the person's connection.
+ */
 export function isOffline(error: unknown): boolean {
-  if (!(error instanceof CognitoAuthError)) return true;
-  return error.name === 'NetworkError' || error.name === 'RequestTimeoutError';
+  const name = cognitoErrorName(error);
+  return name === 'NetworkError' || name === 'RequestTimeoutError';
 }
 
 /** What Cognito's refusal means for the person. */
 export function signInRefusal(error: unknown): SignInError {
   if (isOffline(error)) return 'network';
-  const { name, message } = error as CognitoAuthError;
+  const name = cognitoErrorName(error);
+  const message = error instanceof Error ? error.message : '';
   // Cognito locks an account for a while after many wrong passwords; this message is its only sign.
   if (name === 'NotAuthorizedException' && /attempts exceeded/i.test(message)) return 'too-many';
   // The same answer for a wrong password and an unknown email, so nobody can test which emails exist.
@@ -87,7 +96,7 @@ export type NewPasswordAnswer =
 /** What Cognito's refusal of a new password means for the person. */
 export function newPasswordRefusal(error: unknown): NewPasswordAnswer {
   if (isOffline(error)) return 'network';
-  const { name } = error as CognitoAuthError;
+  const name = cognitoErrorName(error);
   if (name === 'InvalidPasswordException') return 'weak-password';
   // The waiting step lives only in this run of the app, and Cognito keeps it about 3 minutes.
   if (
@@ -119,8 +128,11 @@ export async function keptSignIn(): Promise<KeptSignIn> {
     const { tokens, userSub } = await cognito.fetchAuthSession();
     return tokens && userSub ? { kind: 'signed-in', userId: userSub } : { kind: 'signed-out' };
   } catch (error) {
-    // A pass Cognito has cancelled is already removed by the library; anything else may be the network.
-    return isOffline(error) ? { kind: 'offline' } : { kind: 'signed-out' };
+    // Only Cognito's own refusal signs out (the library already removed the cancelled pass). The
+    // network or a fault in the app keeps the pass, so it is tried again later.
+    return cognitoErrorName(error) && !isOffline(error)
+      ? { kind: 'signed-out' }
+      : { kind: 'offline' };
   }
 }
 
