@@ -22,7 +22,7 @@
 ## Cons and risks
 - Both packages are new (1.0.0, December 2026). Exact versions are pinned and Dependabot proposes updates.
 - Until the phone app signs in with Cognito and each profile is linked to its Cognito account (issue #128), the app cannot use these addresses; it keeps its sample data.
-- A pass stays valid until it runs out (Cognito's default: 1 hour), even after signing out. A removed account is refused at once by the database check; a shorter pass life is for the owner to decide (#128).
+- A pass stays valid until it runs out, even after signing out: 15 minutes since 2026-12-15 (the owner shortened it from Cognito's 1 hour, [aws-setup.md](../aws-setup.md)). A removed account is refused at once by the database check.
 - The Cognito-specific checks (`token_use`, `client_id`) are our own two lines, with tests, because the package does not know Cognito.
 
 ## Other options we turned down

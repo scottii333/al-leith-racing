@@ -2,7 +2,7 @@
 
 **State:** Accepted (owner's choice, 2026-12-14). Installed and proven on both phones on 2026-12-14; the app's sign-in is not switched yet (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
 
-**In plain words:** Cognito is the AWS service that keeps the members' accounts. The app needs a ready-made piece of code (a library) to talk to it: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass every hour. We use AWS's own `amazon-cognito-identity-js`, version 10. It is free and open source, and it lives only inside `src/lib/auth`, so no screen knows about it.
+**In plain words:** Cognito is the AWS service that keeps the members' accounts. The app needs a ready-made piece of code (a library) to talk to it: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass (every 15 minutes since 2026-12-15). We use AWS's own `amazon-cognito-identity-js`, version 10. It is free and open source, and it lives only inside `src/lib/auth`, so no screen knows about it.
 
 ## What we decided
 - **Library:** `amazon-cognito-identity-js` **10.0.2** (latest on npm, released 2026-12-11; checked 2026-12-14), pinned to that exact version because it is new. It is plain JavaScript with no native code. Repository: `aws/amazon-cognito-identity-js`, Apache 2.0.
@@ -53,7 +53,7 @@ What the real screens must handle, learned from the check:
 - **Very new:** version 10.0.0 came out on 2026-12-10, with three releases in two days. Early bugs are likely. So: the exact version is pinned (no automatic updates), the sign-in is tested on the simulator before any screen work, and each update is read (release notes) before it is taken.
 - If version 10 fails us, moving to Amplify is small: the function names match, and only `src/lib/auth` changes.
 - The random-numbers helper may have native code, so the development build is rebuilt after install.
-- A signed-out phone's pass still works on our API until it expires (60 minutes): it is a signed token. Short pass lifetimes keep this small.
+- A signed-out phone's pass still works on our API until it expires (15 minutes since 2026-12-15, [aws-setup.md](../aws-setup.md)): it is a signed token. Short pass lifetimes keep this small.
 
 ## Other options we turned down, and why
 - **AWS Amplify (`aws-amplify` 6.22.2, released 2026-10-13):** mature and also by AWS, but five packages, its default storage is not encrypted, and it is much more than we need. Kept as the fallback.
