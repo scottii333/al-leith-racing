@@ -30,8 +30,9 @@
 - iPhone 17 Pro Max simulator (iOS 26), light and dark: Apple's bar with all four icons, shrinking while scrolling and growing back. Maestro `tabs.yaml`, `search.yaml`, `team.yaml` and `wins.yaml` pass (`team.yaml` once failed on the welcome slide's timing and passed when run again).
 - The owner's iPhone: a new build with the module, checked by the owner.
 - Pixel 8 emulator (Android): the app's capsule as before; the same four Maestro flows pass.
+- Arabic, on the same simulator: the bar is mirrored (Home on the right, Sign in on the left), and the tabs have their Arabic names for screen readers. Tapping Wins opens it and moves the highlight; it shrinks while scrolling; Sign in opens the Arabic sign-in screen, and after closing it the highlight stays on Wins.
 - `npm run check` passes.
-- **Not checked yet:** Arabic on Apple's bar, VoiceOver on a real phone, iPad, Reduce Transparency and Reduce Motion switched on.
+- **Not checked yet:** VoiceOver on a real phone, iPad, Reduce Transparency and Reduce Motion switched on.
 
 ## Reconsider when
 - Apple's own menu can shrink while keeping every icon; then the public menu could go back to the system bar.
