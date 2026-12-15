@@ -19,7 +19,7 @@ export class HorsesService {
   }
 
   async create(member: Member, input: CreateHorse) {
-    // The policy lets only trainers in, and the new horse is linked to the trainer's own account.
+    // Always the caller's own account, never one from the request, so nobody adds a horse for another trainer.
     const horse = await this.horses.create(member, member.id, input);
     const [withTrainers] = await this.withTrainers([horse]);
     return withTrainers!;

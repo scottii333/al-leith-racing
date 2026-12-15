@@ -122,4 +122,37 @@ describe('Race entries (e2e)', () => {
     expect(records).toHaveLength(1);
     expect(records[0]!.actorId).toBe(s.accounts.one.id);
   });
+
+  it('keeps a trainer made an owner on their old races, without a trainer’s say over them (decision 0063)', async () => {
+    const { body: entry } = await add(s.token.two, {
+      horseId: s.horseTwo.id,
+      raceName: 'Role Change Test',
+    }).expect(201);
+    const makeRole = (role: string) =>
+      request(server())
+        .patch(`/members/${s.accounts.two.id}/role`)
+        .set(as(s.token.admin))
+        .send({ role })
+        .expect(200);
+    await makeRole('owner');
+    try {
+      const list = await request(server())
+        .get('/race-entries')
+        .query({ trainerId: s.accounts.two.id })
+        .set(as(s.token.two))
+        .expect(200);
+      expect(list.body.items).toEqual([
+        expect.objectContaining({
+          id: entry.id,
+          trainer: { id: s.accounts.two.id, fullName: 'Races Trainer Two' },
+        }),
+      ]);
+      await request(server())
+        .delete(`/race-entries/${entry.id}`)
+        .set(as(s.token.two))
+        .expect(403);
+    } finally {
+      await makeRole('trainer');
+    }
+  });
 });

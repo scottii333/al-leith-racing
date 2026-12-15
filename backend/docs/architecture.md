@@ -106,7 +106,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /horses` | Every member, own | The horses, by name, with their trainers |
 | `GET /horses/:slug` | Every member, own | One horse |
 | `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
-| `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` | Races from today on, soonest first (R8) |
+| `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7) |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
 | `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |
