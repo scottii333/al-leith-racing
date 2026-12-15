@@ -62,9 +62,10 @@ These are the only places we add a thin layer on purpose, so the backend company
 | Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to the sign-in service (today the Supabase practice copy, Amazon Cognito after the switch), and only for signing in, out and refreshing the pass. |
 | File storage (photos) | `src/lib/storage/` | `getImageUrl()`, `uploadImage()`. Asks our API for safe upload and download links. |
 | Data | `src/lib/data/` | `getHorses()`, `getRaceDays()` (our own names and shapes). Calls our NestJS API. |
+| Our API | `src/lib/api/` | `createApiClient()` (built 2026-12-15): adds the person's Cognito pass to each call, gives up after 15 seconds, and says why a call gave nothing (signed out, refused, no internet, unavailable). Each caller checks the answer's shape before using it, as `sessionFromProfile` in `src/lib/auth/profile.ts` does for `GET /me`. |
 | Live updates | `src/lib/realtime/` | `subscribeToRaceUpdates()` (our own names; read only; connects only while a screen needs it). Listens to AWS AppSync Events channels. |
 | Speed numbers | `src/lib/observe.ts` | `withObserve`, `<ScreenReady />`. Sends start-up and screen times to EAS Observe ([0055](./decisions/0055-eas-observe.md)). |
-| Settings | `src/lib/config.ts` | `config.apiUrl`. Reads the environment variables once at start and stops with a clear message if one is missing. |
+| Settings | `src/lib/config.ts` | `apiUrl`, `cognitoConfig`. Reads the environment variables once at start; a missing or malformed one gives nothing, and the screen says it is not available instead of crashing. |
 
 **Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0012](./decisions/0012-nestjs-api-on-aws.md) and [decision 0035](./decisions/0035-aws-only.md). This is also why the switch from Supabase to AWS touches only `src/lib`.
 
