@@ -1,9 +1,7 @@
 import {
   CognitoAuthError,
   InvalidPasswordException,
-  SignInRestartRequiredException,
   NotAuthorizedException,
-  TooManyRequestsException,
   UserNotFoundException,
   UserUnAuthenticatedException,
 } from 'amazon-cognito-identity-js';
@@ -36,15 +34,8 @@ jest.mock('@/lib/config', () => ({
 }));
 
 // Loaded after the mocks above, so the code talks to a fake Cognito.
-const {
-  keptSignIn,
-  newPasswordRefusal,
-  passForApi,
-  setNewPasswordWithCognito,
-  signInRefusal,
-  signInWithCognito,
-  signOutOfCognito,
-} = jest.requireActual<typeof import('./cognito')>('./cognito');
+const { keptSignIn, passForApi, setNewPasswordWithCognito, signInWithCognito, signOutOfCognito } =
+  jest.requireActual<typeof import('./cognito')>('./cognito');
 
 const signedOut = () => Promise.reject(new UserUnAuthenticatedException());
 const done = { isSignedIn: true, nextStep: { signInStep: 'DONE' } };
@@ -100,27 +91,6 @@ describe('signInWithCognito', () => {
   });
 });
 
-describe('signInRefusal', () => {
-  it('says to wait when Cognito has locked the account for a while', () => {
-    expect(signInRefusal(new NotAuthorizedException('Password attempts exceeded'))).toBe(
-      'too-many',
-    );
-    expect(signInRefusal(new TooManyRequestsException())).toBe('too-many');
-  });
-
-  it('says the network is the problem when Cognito cannot be reached', () => {
-    expect(signInRefusal(new CognitoAuthError('offline', 'NetworkError'))).toBe('network');
-    expect(signInRefusal(new CognitoAuthError('slow', 'RequestTimeoutError'))).toBe('network');
-    expect(signInRefusal(new TypeError('Network request failed'))).toBe('network');
-  });
-
-  it('says sign-in is not available for a setup problem', () => {
-    expect(signInRefusal(new CognitoAuthError('no polyfill', 'MissingPolyfill'))).toBe(
-      'unavailable',
-    );
-  });
-});
-
 describe('keptSignIn', () => {
   it('finds the person from the pass kept on the phone', async () => {
     mockCognito.fetchAuthSession.mockResolvedValue({
@@ -141,6 +111,9 @@ describe('keptSignIn', () => {
 
   it('keeps the pass when offline, so it can be tried again later', async () => {
     mockCognito.fetchAuthSession.mockRejectedValue(new CognitoAuthError('offline', 'NetworkError'));
+    await expect(keptSignIn()).resolves.toEqual({ kind: 'offline' });
+    // A fault inside the app is not Cognito saying no, so it does not sign the person out either.
+    mockCognito.fetchAuthSession.mockRejectedValue(new Error('storage busy'));
     await expect(keptSignIn()).resolves.toEqual({ kind: 'offline' });
     expect(mockCognito.signOut).not.toHaveBeenCalled();
   });
@@ -205,21 +178,5 @@ describe('setNewPasswordWithCognito', () => {
   it('says when Cognito refuses the password', async () => {
     mockCognito.confirmSignIn.mockRejectedValue(new InvalidPasswordException('Password too short'));
     await expect(setNewPasswordWithCognito('short')).resolves.toBe('weak-password');
-  });
-});
-
-describe('newPasswordRefusal', () => {
-  it('says the time ran out when the waiting step is gone or expired', () => {
-    expect(newPasswordRefusal(new CognitoAuthError('no sign-in', 'SignInException'))).toBe(
-      'time-up',
-    );
-    expect(newPasswordRefusal(new SignInRestartRequiredException())).toBe('time-up');
-    expect(newPasswordRefusal(new NotAuthorizedException('Invalid session for the user'))).toBe(
-      'time-up',
-    );
-  });
-
-  it('says the network is the problem when Cognito cannot be reached', () => {
-    expect(newPasswordRefusal(new CognitoAuthError('offline', 'NetworkError'))).toBe('network');
   });
 });

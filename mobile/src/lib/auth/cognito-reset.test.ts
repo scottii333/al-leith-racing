@@ -11,8 +11,8 @@ const mockCognito = { resetPassword: jest.fn(), confirmResetPassword: jest.fn() 
 const mockSignIn = jest.fn();
 
 jest.mock('@/lib/auth/cognito', () => ({
+  ...jest.requireActual<object>('./cognito'),
   getAuth: () => mockCognito,
-  isOffline: jest.requireActual<typeof import('./cognito')>('./cognito').isOffline,
   signInWithCognito: (...args: unknown[]) => mockSignIn(...args),
 }));
 jest.mock('react-native-get-random-values', () => ({}));
@@ -84,6 +84,8 @@ describe('resetPasswordAndSignIn', () => {
       [new ExpiredCodeException(), 'expired-code'],
       [new InvalidPasswordException(), 'weak-password'],
       [offline, 'network'],
+      // A fault inside the app is not the person's connection (issue #184).
+      [new Error('module missing'), 'unavailable'],
     ];
     for (const [error, answer] of cases) {
       mockCognito.confirmResetPassword.mockRejectedValueOnce(error);
