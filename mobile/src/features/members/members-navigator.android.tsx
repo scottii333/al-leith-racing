@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
-import { plusTabIcon, tabIcon } from '@/constants/tab-icons';
+import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
 import type { MembersNavigatorProps } from '@/features/members/members-navigator';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -12,9 +12,8 @@ import { useTranslation } from '@/i18n';
  */
 export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
   const { t } = useTranslation();
-  const scheme = useScheme();
-  const { src: plusPicture, renderingMode } = plusTabIcon(scheme);
-  const plus = { src: { default: plusPicture, selected: plusPicture }, renderingMode };
+  const plusPicture = plusTabIcon(useScheme()).src;
+  const plus = { src: { default: plusPicture, selected: plusPicture } };
 
   return (
     <Tabs tabBar={(props) => <FloatingTabBar {...props} />} screenOptions={{ headerShown: false }}>
@@ -22,14 +21,14 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         name="(home)"
         options={{
           tabBarAccessibilityLabel: t('members.tabs.home'),
-          tabBarIcon: capsuleIcon(tabIcon('updates', scheme)),
+          tabBarIcon: capsuleIcon(tabIcons.updates),
         }}
       />
       <Tabs.Screen
         name="races"
         options={{
           tabBarAccessibilityLabel: t('members.tabs.races'),
-          tabBarIcon: capsuleIcon(tabIcon('races', scheme)),
+          tabBarIcon: capsuleIcon(tabIcons.races),
         }}
       />
       {/* Trainers only. The tap opens New update instead, so the tab they were on stays chosen. */}
@@ -52,21 +51,21 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         options={{
           hidden: !tabs.includes('trainers'),
           tabBarAccessibilityLabel: t('members.tabs.trainers'),
-          tabBarIcon: capsuleIcon(tabIcon('team', scheme)),
+          tabBarIcon: capsuleIcon(tabIcons.team),
         }}
       />
       <Tabs.Screen
         name="(horses)"
         options={{
           tabBarAccessibilityLabel: t('members.tabs.horses'),
-          tabBarIcon: capsuleIcon(tabIcon('horses', scheme)),
+          tabBarIcon: capsuleIcon(tabIcons.horses),
         }}
       />
       <Tabs.Screen
         name="(account)"
         options={{
           tabBarAccessibilityLabel: t('members.tabs.account'),
-          tabBarIcon: capsuleIcon(tabIcon('account', scheme)),
+          tabBarIcon: capsuleIcon(tabIcons.account),
         }}
       />
     </Tabs>

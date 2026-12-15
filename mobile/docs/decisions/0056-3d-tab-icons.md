@@ -1,6 +1,6 @@
 # 0056 — 3D icons in the bottom menus
 
-**State:** Accepted (owner's choice, 2026-12-13: option A, navy). Updates the menu part of [0048](./0048-phosphor-icons.md).   **Date:** 2026-12-13
+**State:** Replaced by [0058](./0058-flat-tab-icons-again.md) on 2026-12-15 (owner's choice: flat icons again). Was accepted on 2026-12-13 (option A, navy). Updates the menu part of [0048](./0048-phosphor-icons.md).   **Date:** 2026-12-13
 
 **In plain words:** the icons in the bottom menus are now small 3D pictures instead of flat outlines, in the same style as the Midline Hub app but in Al Leith colours. An icon is matte grey when its tab is not chosen, and glossy navy when it is (cream in dark mode, where navy would disappear). The shapes are the same Phosphor drawings as before, so each tab still means the same thing. The owner compared flat (today), navy and gold on the App UI canvas ("3D tab icons (13 Dec)") and chose navy.
 

@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
-import { tabIcon } from '@/constants/tab-icons';
+import { tabIcons } from '@/constants/tab-icons';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -26,28 +26,28 @@ export default function TabsLayout() {
           name="home"
           options={{
             tabBarAccessibilityLabel: t('tabs.home'),
-            tabBarIcon: capsuleIcon(tabIcon('home', scheme)),
+            tabBarIcon: capsuleIcon(tabIcons.home),
           }}
         />
         <Tabs.Screen
           name="team"
           options={{
             tabBarAccessibilityLabel: t('tabs.team'),
-            tabBarIcon: capsuleIcon(tabIcon('team', scheme)),
+            tabBarIcon: capsuleIcon(tabIcons.team),
           }}
         />
         <Tabs.Screen
           name="achievements"
           options={{
             tabBarAccessibilityLabel: t('tabs.achievements'),
-            tabBarIcon: capsuleIcon(tabIcon('wins', scheme)),
+            tabBarIcon: capsuleIcon(tabIcons.wins),
           }}
         />
         <Tabs.Screen
           name="search"
           options={{
             tabBarAccessibilityLabel: t('tabs.search'),
-            tabBarIcon: capsuleIcon(tabIcon('search', scheme)),
+            tabBarIcon: capsuleIcon(tabIcons.search),
           }}
         />
       </Tabs>
