@@ -80,7 +80,8 @@ env:
     visible: 'Horses with Doug Watson.*'
     timeout: 10000
 - assertVisible: 'Trainer · UAE'
-- assertVisible: 'Al Leith Glory \(USA\)'
+# His first horse, so the chip is on screen even on a small phone.
+- assertVisible: 'RB Blynd Date \(USA\)'
 - tapOn: 'Close'
 - extendedWaitUntil:
     visible: 'Trainer of our Group 1 winner.*'
