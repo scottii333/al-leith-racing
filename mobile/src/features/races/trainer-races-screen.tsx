@@ -126,7 +126,7 @@ export function TrainerRacesScreen() {
 }
 
 /**
- * "Your races", its line, the outlined "+ Add race", and the note when the cards are a saved copy.
+ * "Your races", the outlined "+ Add race", and the note when the cards are a saved copy.
  * No pill when the list is empty: the note's button is then the one Add on the screen.
  */
 function TrainerRacesHeader({ onAdd, stale }: { onAdd: (() => void) | undefined; stale: boolean }) {
@@ -134,12 +134,9 @@ function TrainerRacesHeader({ onAdd, stale }: { onAdd: (() => void) | undefined;
   return (
     <View className="gap-sm pb-sm">
       <View className="flex-row items-center gap-sm">
-        <View className="flex-1 gap-xs">
-          <Text accessibilityRole="header" className="font-display text-hero text-foreground">
-            {t('trainerRaces.title')}
-          </Text>
-          <Text className="text-caption text-muted">{t('trainerRaces.intro')}</Text>
-        </View>
+        <Text accessibilityRole="header" className="flex-1 font-display text-hero text-foreground">
+          {t('trainerRaces.title')}
+        </Text>
         {onAdd ? (
           <AddPill
             title={t('trainerRaces.addShort')}

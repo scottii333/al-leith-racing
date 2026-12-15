@@ -4,7 +4,7 @@
 
 ## An owner's Races
 
-1. **"Races"** and one line: "Every trainer's upcoming races. Read only."
+1. **"Races"**, the title alone. Until 2026-12-15 a line under it said "Every trainer's upcoming races. Read only."; the owner removed it to keep the words short.
 2. **"Search races, horses or trainers"**: typing narrows the list at once. It looks at the trainer, the horse, the race and the racecourse.
 3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer A to Z), **Trainer** (tick several; only the trainers who have upcoming races, A to Z, each with their initials), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged. A trainer account is not the public Team page ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)), so the sheet lists the trainers found in the races, not the team.
 4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first". The count shows once our server has answered.
@@ -49,10 +49,10 @@ flowchart LR
 
 ## A trainer's Races
 
-1. **"Your races"** and one line: "Only the races you add for your horses. A race leaves the list after its day."
+1. **"Your races"**, the title alone. Until 2026-12-15 a line under it explained which races are listed; the owner removed it to keep the words short. A race still leaves the list after its day.
 2. **The races, soonest first** (earlier time first on the same day), from our server. Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence. The cards fade in where the shapes were.
 3. **One "Add race" on the screen at any time.** When there are races, while they load and after a failed load, it is the outlined "+ Add race" pill at the top. When the list has loaded with no race, the pill is gone and the empty note holds a filled "Add race" button instead. Either one opens **Add a race**: a sheet that slides up, with Cancel and Add. Until 2026-12-15 a dashed "+ Add a race" also sat under the list; the owner removed it so each screen has one Add ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
-   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. Since 2026-12-15 these are the horses linked to the trainer's account on our server, the same list as their Horses tab (issue #156). While they load the page shows two tile shapes and no count; if they cannot load, "Could not load horses" with Try again. A trainer with no horses yet sees "No horses have been added to this account yet."
+   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. Since 2026-12-15 these are the horses linked to the trainer's account on our server, the same list as their Horses tab (issue #156). While they load the page shows two tile shapes and no count; if they cannot load, "Could not load horses" with Try again. A trainer with no horses yet sees "No horses yet." (the same words as their Horses tab since 2026-12-15, issue #240).
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
    - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
    - **Add** checks everything first. A problem turns its box red and says what to fix, for example "The race day cannot be in the past.", and nothing is sent.

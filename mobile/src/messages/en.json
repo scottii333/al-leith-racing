@@ -669,7 +669,6 @@
   },
   "horses": {
     "title": "Your horses",
-    "addedBy": "{count} · Added by Al Leith Racing",
     "count": {
       "zero": "No horses",
       "one": "1 horse",
@@ -686,7 +685,7 @@
       "many": "{count} wins",
       "other": "{count} wins"
     },
-    "empty": "No horses have been added to this account yet.",
+    "empty": "No horses yet.",
     "logoAlt": "Al Leith Racing logo: no photo of {horse} yet",
     "photoAlt": "{horse} after a win",
     "open": "Open {horse}",
@@ -933,7 +932,6 @@
   },
   "trainerRaces": {
     "title": "Your races",
-    "intro": "Only the races you add for your horses. A race leaves the list after its day.",
     "empty": "No races yet.",
     "cardLabel": "{horse}, {race} at {racecourse}, {date}",
     "form": {
@@ -986,8 +984,7 @@
       "duplicate": "This horse is already in the stable.",
       "foaled": "Write the year it was born, for example 2023."
     },
-    "short": "Add horse",
-    "empty": "No horses yet."
+    "short": "Add horse"
   },
   "seenBy": {
     "title": "Seen by",
@@ -1064,7 +1061,6 @@
   },
   "ownerRaces": {
     "title": "Races",
-    "intro": "Every trainer's upcoming races. Read only.",
     "search": "Search races, horses or trainers",
     "empty": "No upcoming races yet.",
     "noMatch": "No race matches your choice.",

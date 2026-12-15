@@ -78,12 +78,13 @@ export function OwnerRacesScreen() {
         }}
         ListHeaderComponent={
           <View className="gap-sm pb-sm">
-            <View className="gap-xs">
-              <Text accessibilityRole="header" className="font-display text-hero text-foreground">
-                {t('ownerRaces.title')}
-              </Text>
-              <Text className="text-caption text-muted">{t('ownerRaces.intro')}</Text>
-            </View>
+            <Text
+              accessibilityRole="header"
+              className="font-display text-hero text-foreground"
+              testID="owner-races-title"
+            >
+              {t('ownerRaces.title')}
+            </Text>
             <RacesFilterBar races={races} loaded={loaded} />
             {loaded && server.failed ? (
               <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
