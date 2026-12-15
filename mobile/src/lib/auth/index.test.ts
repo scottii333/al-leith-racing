@@ -14,7 +14,10 @@ const mockCognito = {
 
 jest.mock('@/lib/api/client', () => ({ createApiClient: () => mockGet }));
 jest.mock('@/lib/auth/cognito', () => mockCognito);
-jest.mock('expo-secure-store', () => ({ deleteItemAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(() => Promise.resolve(null)),
+  deleteItemAsync: jest.fn(() => Promise.resolve()),
+}));
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the sign-in code talks to the fake Cognito and API.
@@ -129,5 +132,23 @@ describe('signOut', () => {
     const faceIdOff = jest.mocked(SecureStore.deleteItemAsync).mock.invocationCallOrder[0] ?? 0;
     expect(cancelled).toBeGreaterThan(0);
     expect(faceIdOff).toBeGreaterThan(cancelled);
+  });
+});
+
+describe('Face ID belongs to the person who turned it on (issue #185)', () => {
+  const faceIdOwner = (owner: string | null) =>
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(owner);
+
+  it.each([
+    ['another person signs in', 'someone-else', true],
+    ['the same person signs in again', 'p1', false],
+    ['an older switch has no name', 'yes', true],
+    ['it is off', null, false],
+  ])('when %s, turns it off: %s', async (_, owner, turnsOff) => {
+    faceIdOwner(owner);
+    mockCognito.signInWithCognito.mockResolvedValue('signed-in');
+    mockGet.mockResolvedValue(found(admin));
+    await expect(signIn('appdev@example.com', 'secret')).resolves.toBeUndefined();
+    expect(jest.mocked(SecureStore.deleteItemAsync).mock.calls.length > 0).toBe(turnsOff);
   });
 });

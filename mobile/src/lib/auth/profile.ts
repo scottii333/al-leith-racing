@@ -2,7 +2,8 @@ import { getMember } from '@/lib/data/team';
 import type { Session } from '@/lib/session';
 
 /** What our API's `GET /me` says about a person, or why they cannot come in. */
-export type ProfileResult = { kind: 'member'; session: Session } | { kind: 'no-access' };
+export type ProfileResult =
+  { kind: 'member'; session: Session; profileId: string } | { kind: 'no-access' };
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
@@ -28,13 +29,17 @@ export function sessionFromProfile(profile: unknown): ProfileResult {
   if (!userId) return { kind: 'no-access' };
 
   if (role === 'owner' || role === 'system_admin') {
-    return { kind: 'member', session: { role, fullName: text(values.fullName), userId } };
+    return {
+      kind: 'member',
+      session: { role, fullName: text(values.fullName), userId },
+      profileId: userId,
+    };
   }
   if (role === 'trainer') {
     // Only a trainer who is really on the team gets in; the slug must match one we know.
     const member = getMember(text(record(values.trainer)?.slug) ?? '');
     return member
-      ? { kind: 'member', session: { role, trainerKey: member.key } }
+      ? { kind: 'member', session: { role, trainerKey: member.key }, profileId: userId }
       : { kind: 'no-access' };
   }
   return { kind: 'no-access' };

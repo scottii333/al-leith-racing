@@ -1,4 +1,5 @@
 import {
+  biometricUnlockOwner,
   isBiometricUnlockOn,
   turnOffBiometricUnlock,
   turnOnBiometricUnlock,
@@ -40,13 +41,21 @@ function fakeStore({ canUse = true } = {}) {
 }
 
 describe('biometric unlock', () => {
+  it('remembers whose unlock it is, and still counts an older switch without a name as on', async () => {
+    const store = fakeStore();
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
+    expect(await biometricUnlockOwner(store.api)).toBe('p1');
+    store.values.set('biometric-unlock.on', 'yes');
+    expect(await isBiometricUnlockOn(store.api)).toBe(true);
+  });
+
   it('starts off', async () => {
     expect(await isBiometricUnlockOn(fakeStore().api)).toBe(false);
   });
 
   it('turns on only after the person proves Face ID works', async () => {
     const store = fakeStore();
-    expect(await turnOnBiometricUnlock(store.api, 'Turn on')).toBe('on');
+    expect(await turnOnBiometricUnlock(store.api, 'Turn on', 'p1')).toBe('on');
     expect(store.prompts()).toBe(1);
     expect(await isBiometricUnlockOn(store.api)).toBe(true);
   });
@@ -54,20 +63,20 @@ describe('biometric unlock', () => {
   it('stays off, with nothing left behind, when the prompt is cancelled', async () => {
     const store = fakeStore();
     store.setFace('cancel');
-    expect(await turnOnBiometricUnlock(store.api, 'Turn on')).toBe('cancelled');
+    expect(await turnOnBiometricUnlock(store.api, 'Turn on', 'p1')).toBe('cancelled');
     expect(await isBiometricUnlockOn(store.api)).toBe(false);
     expect(store.values.size).toBe(0);
   });
 
   it('says so when the phone has no Face ID or fingerprint set up', async () => {
     const store = fakeStore({ canUse: false });
-    expect(await turnOnBiometricUnlock(store.api, 'Turn on')).toBe('not-set-up');
+    expect(await turnOnBiometricUnlock(store.api, 'Turn on', 'p1')).toBe('not-set-up');
     expect(await isBiometricUnlockOn(store.api)).toBe(false);
   });
 
   it('unlocks with a matching face, and a cancel keeps it locked but on', async () => {
     const store = fakeStore();
-    await turnOnBiometricUnlock(store.api, 'Turn on');
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
     const signOut = jest.fn(async () => undefined);
     expect(await unlockWithBiometrics(store.api, 'Open', signOut)).toBe('unlocked');
     store.setFace('cancel');
@@ -78,7 +87,7 @@ describe('biometric unlock', () => {
 
   it('signs out at once after a new face or fingerprint, without waiting for the message', async () => {
     const store = fakeStore();
-    await turnOnBiometricUnlock(store.api, 'Turn on');
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
     store.newEnrolment();
     // Like the real sign-out: the pass goes first, then the switch.
     const steps: string[] = [];
@@ -93,7 +102,7 @@ describe('biometric unlock', () => {
 
   it('turns off completely', async () => {
     const store = fakeStore();
-    await turnOnBiometricUnlock(store.api, 'Turn on');
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
     await turnOffBiometricUnlock(store.api);
     expect(store.values.size).toBe(0);
   });
