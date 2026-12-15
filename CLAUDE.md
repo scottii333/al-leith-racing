@@ -92,6 +92,7 @@ Use the matching skill before working in its area: it holds the tool maker's cur
 | Database (Postgres) | `postgres-best-practices` skill | Supabase, official (general Postgres rules, fits RDS) |
 | Local sign-in practice copy (until the switch) | `supabase` skill, Supabase docs MCP (docs only) | Supabase, official. Removed with Supabase (decision 0035) |
 | Screen tests | Maestro MCP (drives the simulator to write and check `.maestro/` flows) | Maestro, official |
+| Checking a change live | `agent-device` MCP (opens, reads, taps, logs and measures the running app on the simulator or emulator), pinned to 0.22.4 in `.mcp.json`. Never types a real password or saves data without the owner's go | Callstack (listed in Expo's docs) |
 | Design | `ui-ux-pro-max`, `frontend-design` (on the owner's computer) | — |
 | Our API (NestJS) | `nestjs` plugin (6 skills: project, features, auth, data, testing, production) | NestJS, official |
 | Google Play rules, Android security | `android-skills` plugin: `play-policy-insights` before each Android release, Android permission and intent checks | Google, official |

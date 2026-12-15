@@ -12,6 +12,7 @@
 | Supabase skills (official): `supabase`, `postgres-best-practices` | Correct use of the database, sign-in, RLS, storage, realtime; schema and query performance | `.claude/settings.json` |
 | Supabase docs MCP (comes with the skills) | Searches Supabase's docs. Set to `features=docs`: **no access to any database** | Comes with the plugin |
 | Maestro MCP (official) | Lets the assistant tap through the app in the simulator while writing screen tests | `.mcp.json` |
+| agent-device (Callstack, added 2026-12-15) | Lets the assistant open, read, tap, log and measure the running app to check a change live. Pinned to 0.22.4 | `.mcp.json` |
 | NestJS skills (official, added 2026-12-08) | Six skills from the NestJS team: starting a project, features, sign-in and permissions, databases (Drizzle), tests, production setup | `.claude/settings.json` |
 | Android skills (official, Google, added 2026-12-08) | Google's Android skills. The ones we use: `play-policy-insights` (checks the app against Google Play policies and the Data safety form before a release) and the Android permission and intent security checks. The others are for apps written in Kotlin, not ours | `.claude/settings.json` |
 
@@ -52,6 +53,16 @@
 - **First use:** the Cognito sign-in change (pull request #181). It found three real problems before merge: a sign-out that an answer from our API could undo, an invited person who could get stuck on Set your password, and eight Maestro flows broken by the new Forgot password.
 - **Pros:** a second look that is not the author's, every time, with the same checklist.
 - **Cons:** it costs extra time and AI use per change, and it can miss what a person on a real phone would see, so the device checks stay.
+
+## Update 2026-12-15: agent-device, to check the app live (Callstack)
+- **What:** `agent-device` by Callstack (MIT licence), approved by the owner on 2026-12-15. It lets the coding assistant open the app on the simulator or emulator, read what is on screen (the names of buttons and texts, the same list a screen reader uses), tap, take screenshots, read logs and measure speed. Expo's own docs list it as a recommended agent tool (docs.expo.dev/agents/agent-device).
+- **Where:** in `.mcp.json`, so everyone who opens the project gets it, pinned to version 0.22.4 (`npx -y agent-device@0.22.4 mcp`). The same version is installed on this Mac (`npm install -g agent-device@0.22.4`) for use from the terminal. Its optional skill is not added: the server gives its own short instructions when it connects, and the skill would need another install tool.
+- **Why this one:** used most and kept up most. In the week 2026-12-08 to 2026-12-14 it was downloaded 1,913,379 times, it has 5,749 stars on GitHub and 1,810 changes in the last 90 days. It works on iPhone and Android, which we both ship.
+- **How it sits next to Maestro:** Maestro stays for our written screen tests in `.maestro/`, which run the same way every time. `agent-device` is for checking a change live while it is being built: look at the screen, tap through once, catch a problem early. It does not replace a Maestro flow.
+- **Usage data:** none. Its code and its security page (agent-device.dev/docs/security-trust) show no usage reporting. The only thing it sends out is a check on npm for a newer version, which we turn off with `AGENT_DEVICE_NO_UPDATE_NOTIFIER=1` because the version is pinned.
+- **Safety:** it runs on this Mac only, through a helper that listens on the Mac itself and not the network. Screenshots and logs can show private data, so they stay out of the repository. The assistant still never types a real password and never taps anything that saves data without the owner's go.
+- **Cons and risks:** it is young and changes fast (version 0.x, a new release every few days), so a new version could change how it works. That is why it is pinned: we move up on purpose, after reading its release notes. It also asks for one approval per person, like Maestro.
+- **Turned down:** **Argent** (Software Mansion) and **Expo's `@expo/agent-cli`** (119,921 downloads the same week) do similar work, but one tool is enough and `agent-device` is the most used and the most active. **Vercel's agent skills** are made for websites, not phone apps.
 
 ## Reconsider when
 Apple publishes an official review or React Native skill, the website becomes active again, or the app ships to a store.

@@ -7,6 +7,18 @@
         "mcp"
       ],
       "env": {}
+    },
+    "agent-device": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "agent-device@0.22.4",
+        "mcp"
+      ],
+      "env": {
+        "AGENT_DEVICE_NO_UPDATE_NOTIFIER": "1"
+      }
     }
   }
 }
