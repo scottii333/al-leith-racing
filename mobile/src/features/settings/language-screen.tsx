@@ -60,7 +60,7 @@ export function LanguageScreen() {
         backLabel={t('language.back')}
         backTo={settingsHref(session)}
       />
-      <SettingsGroup footnote={t('language.note')}>
+      <SettingsGroup>
         {CHOICES.map((choice) => (
           <SettingsRow
             key={choice}

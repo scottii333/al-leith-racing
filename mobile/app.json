@@ -36,7 +36,7 @@
       [
         "expo-secure-store",
         {
-          "faceIDPermission": "Al Leith Racing uses Face ID only to open the app without your password."
+          "faceIDPermission": "Used only to open the app without your password."
         }
       ],
       [
@@ -62,7 +62,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Al Leith Racing opens your photos and videos only when you choose a profile photo, a cover photo or a video to post.",
+          "photosPermission": "Used only when you pick a profile photo or a video to post.",
           "cameraPermission": false,
           "microphonePermission": false
         }

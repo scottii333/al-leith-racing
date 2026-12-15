@@ -98,9 +98,6 @@ function UnlockOverPhoto({ win }: { win: Win }) {
             >
               {t('signIn.welcome')}
             </Text>
-            <Text className="opacity-90 text-body text-hero-text">
-              {t(ANDROID ? 'unlock.subtitleAndroid' : 'unlock.subtitle')}
-            </Text>
           </View>
           <View className="gap-md rounded-hero bg-surface p-edge">
             <Button

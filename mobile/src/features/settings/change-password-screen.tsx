@@ -54,7 +54,6 @@ export function ChangePasswordScreen() {
         }}
       >
         <PageHeader title={t('password.title')} backLabel={t('password.back')} backTo={settings} />
-        <Text className="text-body text-muted">{t('password.intro')}</Text>
         <PasswordFields
           values={{ current, next, repeat }}
           setters={{ current: setCurrent, next: setNext, repeat: setRepeat }}

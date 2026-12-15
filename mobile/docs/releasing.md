@@ -69,7 +69,9 @@ A development build installed straight from this Mac. It does not use Expo's mon
 ## Store answers already in `app.json`
 
 - **Encryption:** the app only uses the phone's standard encryption (HTTPS and the secure store), so `usesNonExemptEncryption` is `false`. Apple then stops asking the export question on every upload.
-- **Photo access message:** says exactly what the app opens (a profile photo, a cover photo or a video to post). Apple rejects a message that does not match what the app does.
+- **Photo access message:** "Used only when you pick a profile photo or a video to post." It says exactly what the app opens; Apple rejects a message that does not match what the app does. Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
+- **Face ID message:** "Used only to open the app without your password."
+- These two messages are part of the native app, so a change to them reaches phones only with the next build, never with an over-the-air update.
 - **Android permissions:** camera and microphone are blocked (`cameraPermission` and `microphonePermission` set to `false`), because the app only opens the phone's own photo picker.
 
 ## Version numbers (Semantic Versioning)
