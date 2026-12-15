@@ -37,7 +37,7 @@ flowchart TB
   features --> lib
   lib --> secure
   lib -->|"sign in only (development AWS account)"| cognito
-  lib -->|"HTTPS + sign-in pass (GET /me today)"| api
+  lib -->|"HTTPS + sign-in pass (GET /me and the invite today)"| api
   lib -.->|"listens while open"| live
   visitor -.-> api
   api -->|"checks the pass; invites members (borrowed role, decision 0060)"| cognito

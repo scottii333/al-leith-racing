@@ -2,7 +2,7 @@
 
 **In plain words:** the system admin runs the accounts. Only they can invite someone, correct a member's name, change a member's role or remove a member's access, and every one of those changes goes in the admin record, which nobody can edit or delete. The admin does not add horses or races: trainers add their own. The owner chose this on 2026-12-05; the designs are on page "5. System admin" of the design canvas (https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE).
 
-**State (2026-12-15):** the screens are built and every check runs on the phone. **Saving needs our server**: its addresses are built in `backend/` (list, correct a name, change a role, remove access, the admin record, bringing back a hidden item; 2026-12-08) and inviting since 2026-12-15 ([decision 0060](./decisions/0060-invite-members-through-our-server.md)), but the app is not connected yet. Until then each Save says so honestly and nothing changes. The Members list shows the signed-in admin and the 14 trainers on the team; owners appear once the server lists the accounts.
+**State (2026-12-15):** the screens are built and every check runs on the phone. **Invite works with our server since 2026-12-15** ([decision 0060](./decisions/0060-invite-members-through-our-server.md)): Send shows the email once more to confirm, then our server has Cognito make the account and email the invite, and the screen says how it went. **The other saves still need connecting**: their addresses are built in `backend/` (list, correct a name, change a role, remove access, the admin record, bringing back a hidden item; 2026-12-08), but until each is connected its Save says so honestly and nothing changes. The Members list shows the signed-in admin and the 14 trainers on the team; owners appear once the server lists the accounts.
 
 ## Where it is
 
@@ -37,11 +37,13 @@ flowchart LR
   member -->|"Role"| role["Change role"]
   member -->|"Remove access"| confirm{"Remove access? (asked first)"}
   member -->|"a trainer"| profile["Trainer's profile"]
-  invite -->|"Send"| api["Our API (built, app not connected): checks the admin, Cognito makes the account, saves, writes the admin record, Cognito emails the invite"]
-  name -->|"Save"| api
+  invite -->|"Send"| ask{"Send an invite to this email? (asked first)"}
+  ask -->|"Send"| invited["Our API, POST /members (built, connected): checks the admin, Cognito makes the account, saves, writes the admin record, Cognito emails the invite"]
+  invited -->|"answer"| said["Invite sent, or why not: email or trainer taken, trainer not on the server yet, no internet, not available"]
+  name -->|"Save"| api["Our API (built, app not connected)"]
   role -->|"Save"| api
   confirm -->|"Remove access"| api
-  api -.->|"until it exists"| notice["'This needs our server' message; nothing changes"]
+  api -.->|"until connected"| notice["'This needs our server' message; nothing changes"]
 ```
 
 ## How it was checked

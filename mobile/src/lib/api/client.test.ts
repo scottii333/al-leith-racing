@@ -42,8 +42,10 @@ describe('createApiClient', () => {
 
   it.each([
     [401, 'signed-out'],
+    [400, 'refused'],
     [403, 'refused'],
-    [404, 'refused'],
+    [404, 'not-found'],
+    [409, 'conflict'],
     [500, 'unavailable'],
     [503, 'unavailable'],
   ])('turns the answer %i into %s', async (status, problem) => {
@@ -73,5 +75,33 @@ describe('createApiClient', () => {
       );
     const get = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: stuck, timeoutMs: 10 });
     await expect(get('/me')).resolves.toEqual({ ok: false, problem: 'network' });
+  });
+
+  it('posts JSON with the pass, and reads only by default', async () => {
+    const send = answer(201, { id: 'new' });
+    const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: send });
+    await expect(call('/members', { post: { role: 'owner' } })).resolves.toEqual({
+      ok: true,
+      data: { id: 'new' },
+    });
+    expect(send).toHaveBeenCalledWith(
+      `${BASE}/members`,
+      expect.objectContaining({
+        method: 'POST',
+        body: '{"role":"owner"}',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer the-pass',
+          'Content-Type': 'application/json',
+        }) as unknown,
+      }),
+    );
+    await call('/me');
+    expect(send).toHaveBeenLastCalledWith(`${BASE}/me`, expect.objectContaining({ method: 'GET' }));
+  });
+
+  it('takes an answer with no body as a yes', async () => {
+    const empty = () => Promise.resolve(new Response(null, { status: 204 }));
+    const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: empty });
+    await expect(call('/members/1')).resolves.toEqual({ ok: true, data: null });
   });
 });

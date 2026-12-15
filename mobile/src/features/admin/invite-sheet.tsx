@@ -12,11 +12,11 @@ import {
   type InviteProblem,
   NAME_MAX,
 } from './member-input';
-import { sayNeedsServer } from './needs-server';
 import { RoleFields } from './role-fields';
+import { sendInvite } from './send-invite';
 import { LockNote, SheetFrame } from './sheet-frame';
 
-/** Invite a member (system admin only, rule R14): the only way anyone gets an account. */
+/** Invite a member (system admin only, rule R14): the only way anyone gets an account (decision 0060). */
 export function InviteSheet() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -28,10 +28,11 @@ export function InviteSheet() {
     const found = problems.find((problem) => kinds.includes(problem));
     return found ? t(`admin.errors.${found}`) : undefined;
   };
+  // Returns the sending, so the Send button shows its spinner and ignores taps until it ends.
   const send = () => {
     const found = checkInvite(form);
     setProblems(found);
-    if (found.length === 0) sayNeedsServer(t, () => router.back());
+    return found.length === 0 ? sendInvite(t, form, () => router.back()) : undefined;
   };
   return (
     <SheetFrame

@@ -28,6 +28,13 @@ describe('checkEmail', () => {
     expect(checkEmail('')).toBe('emailMissing');
     expect(checkEmail('someone@example')).toBe('emailWrong');
     expect(checkEmail('some one@example.com')).toBe('emailWrong');
+    // The server refuses these, so the app does too (backend emailSchema).
+    expect(checkEmail('a@b.c')).toBe('emailWrong');
+    expect(checkEmail('a@sub_domain.com')).toBe('emailWrong');
+    expect(checkEmail('a..b@example.com')).toBe('emailWrong');
+    expect(checkEmail('appdev+owner@midline-investment.com')).toBeUndefined();
+    expect(checkEmail(`${'a'.repeat(116)}@example.com`)).toBeUndefined();
+    expect(checkEmail(`${'a'.repeat(117)}@example.com`)).toBe('emailWrong');
   });
 });
 

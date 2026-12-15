@@ -1136,7 +1136,20 @@
     "inviteSheet": {
       "title": "Invite a member",
       "send": "Send",
-      "note": "Only the system admin can invite. People cannot sign up by themselves."
+      "note": "Only the system admin can invite. People cannot sign up by themselves.",
+      "confirm": "Send an invite to {email}?",
+      "confirmNote": "{name} joins as {role} and gets an email with a temporary password that works for 7 days.",
+      "sent": "Invite sent to {email}",
+      "sentNote": "If it is not in the inbox, it may be in Junk.",
+      "errors": {
+        "taken": "This email already has an account. Nothing was sent.",
+        "takenTrainer": "This email or this trainer already has an account. Nothing was sent.",
+        "trainerUnknown": "This trainer is not on our server's team list yet. Nothing was sent.",
+        "signedOut": "Your sign-in has ended. Sign in again, then send the invite.",
+        "refused": "Our server did not accept this invite. Nothing was sent.",
+        "network": "Could not reach Al Leith Racing. Check your connection and try again.",
+        "unavailable": "Inviting is not available right now. Try again in a few minutes."
+      }
     },
     "fields": {
       "name": "Full name",
