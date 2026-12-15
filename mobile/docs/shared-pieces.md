@@ -137,7 +137,17 @@ A person's initials in place of a missing photo: white letters on navy in light 
 
 The stable's logo (a copy of the website's, in `src/assets/brand/`). Give it a `size` and a description for screen readers. It has black parts, so use it on a light background (the welcome screen puts it on a light tile).
 
+## Skeleton — `src/components/ui/skeleton.tsx`
+
+What a screen shows while it waits for our server: soft shapes where the content will be, with a band of light sweeping across them in the reading direction (left to right in English, right to left in Arabic), [decision 0064](./decisions/0064-skeleton-loading.md). Wrap the screen's own placeholder in `Skeleton` and build it from `SkeletonBlock`s, each sized with classes so it copies the real layout. One band runs for all the shapes. With Reduce Motion on the shapes stand still, and screen readers hear "Loading" once. Show it only through `useSlowWait` (below), so a fast answer never flashes grey. The owners' Races placeholder is the first: `src/features/races/race-card-placeholder.tsx`.
+
+## Load problem — `src/components/ui/load-problem.tsx`
+
+When a screen could not load: a tinted card with a short title (each screen gives its own, for example "Could not load races"), "Check your connection, then try again." and a **Try again** button. When a saved copy is already showing, a screen keeps it and adds the one line "Could not update, pull down to try again." (`loadProblem.savedNote`) instead.
+
 ## Helpers — `src/hooks/`
+
+- **use-slow-wait.ts** — `useSlowWait(waiting)` says when to show the `Skeleton`: only after 0.3 seconds of waiting, and then for at least 0.5 seconds so it never flickers. The rule is a plain function, `nextSlowWaitStep`, with tests.
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
 - **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.

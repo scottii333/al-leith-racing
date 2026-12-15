@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChoiceMark } from '@/components/ui/choice-mark';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { size } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
@@ -49,6 +50,44 @@ export function OptionRow({ label, hint, on, onPress }: OptionRowProps) {
       </Pressable>
       <Divider />
     </>
+  );
+}
+
+type AccountTrainerSectionProps = {
+  trainers: readonly { id: string; name: string }[];
+  chosen: readonly string[];
+  onPick: (id: string) => void;
+};
+
+/**
+ * Trainer accounts to tick, for lists from our server. An account has no Team page photo
+ * (decision 0063), so it shows initials; with no trainers the section is left out.
+ */
+export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrainerSectionProps) {
+  const { t } = useTranslation();
+  if (trainers.length === 0) return null;
+  return (
+    <SheetSection title={t('trainerFilter.trainer')} one={false}>
+      {trainers.map(({ id, name }) => (
+        <Fragment key={id}>
+          <Pressable
+            testID={`pick-trainer-${id}`}
+            accessibilityRole="checkbox"
+            accessibilityLabel={name}
+            accessibilityState={{ checked: chosen.includes(id) }}
+            onPress={() => onPick(id)}
+            className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
+          >
+            <InitialsAvatar name={name} size={AVATAR} textClassName="text-caption font-semibold" />
+            <Text className="flex-1 text-label text-foreground" numberOfLines={1}>
+              {name}
+            </Text>
+            <ChoiceMark state={chosen.includes(id) ? 'on' : 'off'} shape="box" />
+          </Pressable>
+          <Divider />
+        </Fragment>
+      ))}
+    </SheetSection>
   );
 }
 

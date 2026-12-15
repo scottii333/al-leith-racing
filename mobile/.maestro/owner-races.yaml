@@ -1,9 +1,11 @@
-# The owner's Races (all trainers, decision 0043): Khadija sees every trainer's races, read only,
-# searches, filters and sorts. Races stay on the phone and are wiped at sign-out until our server
-# keeps them, so the list starts empty here.
+# The owner's Races (all trainers, decision 0043): an owner or the admin sees every trainer's races
+# from our server (GET /race-entries), read only, and searches, filters and sorts them. Our API must
+# run (`npm run start:dev` in backend/). The development database holds no race yet, so the list
+# may be empty; the trainer ticks come back to this flow once a trainer adds races (issue #156).
+# Use a development owner or admin account only: Maestro writes typed text, the password too, to its logs.
 #
-# Run (Maestro installed, the local database running with supabase start, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/owner-races.yaml
+# Run (Maestro installed, the app open in a simulator, `npx expo start` running), typing the password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e EMAIL=<email> -e PASSWORD="$PASSWORD" .maestro/owner-races.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
   # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
@@ -70,7 +72,7 @@ env:
     visible: 'Team'
     timeout: 15000
 
-# Sign in as the practice owner Khadija (khadija@example.com on the local database, docs/local-accounts.md).
+# Sign in with the owner or admin account passed in.
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
@@ -80,13 +82,14 @@ env:
     text: 'Email'
     index: 1
 - eraseText: 40
-- inputText: 'khadija@example.com'
+- inputText: ${EMAIL}
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
     text: 'Password'
     index: 1
-- inputText: '1234567890'
+- eraseText: 30
+- inputText: ${PASSWORD}
 - tapOn:
     text: 'Sign in'
     below:
@@ -100,14 +103,17 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# Races: no calendar and no Add race; every trainer's races in one list, soonest first.
+# Races: no calendar and no Add race; every trainer's races in one list, soonest first. The count
+# shows once our server has answered.
 - tapOn: 'Races'
 - extendedWaitUntil:
     visible: 'Every trainer.*upcoming races.*'
     timeout: 5000
 - assertNotVisible: 'Upcoming races'
 - assertNotVisible: 'Add race'
-- assertVisible: '(No races|\d+ races?) · Soonest first'
+- extendedWaitUntil:
+    visible: '(No races|\d+ races?) · Soonest first'
+    timeout: 10000
 
 # A search with nothing matching shows the empty note.
 - tapOn: 'Search races, horses or trainers'
@@ -119,23 +125,15 @@ env:
 # Tapping plain words closes the keyboard (hideKeyboard is unreliable on iPhone).
 - tapOn: 'Every trainer.*upcoming races.*'
 
-# The Filter and sort sheet: Clear all, the sorts and trainer tick boxes; Antonio Cintra only.
+# The Filter and sort sheet: Clear all and the sorts. Its trainer ticks list only trainers who have
+# races, so they are not checked here yet.
 - tapOn: 'Filter and sort'
 - extendedWaitUntil:
     visible: 'Clear all'
     timeout: 5000
 - assertVisible: 'Latest first'
-- tapOn:
-    id: 'pick-trainer-cintra'
-- tapOn: 'Show \d+ races?|No races to show'
-- extendedWaitUntil:
-    visible: 'Filter and sort, 1 on'
-    timeout: 5000
-- assertVisible: '.* · Antonio Cintra · Soonest first'
 
-# Clear all and Latest first: every trainer again, still read only.
-- tapOn: 'Filter and sort, 1 on'
-- tapOn: 'Clear all'
+# Latest first: every trainer, still read only.
 - tapOn: 'Latest first'
 - tapOn: 'Show \d+ races?|No races to show'
 - extendedWaitUntil:

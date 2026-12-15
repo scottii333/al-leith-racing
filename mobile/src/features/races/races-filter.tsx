@@ -1,5 +1,9 @@
 import { FilterBar } from '@/features/trainer-filter/filter-bar';
-import { OptionRow, SheetSection, TrainerSection } from '@/features/trainer-filter/filter-rows';
+import {
+  AccountTrainerSection,
+  OptionRow,
+  SheetSection,
+} from '@/features/trainer-filter/filter-rows';
 import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
 import { summaryLine, trainersPart } from '@/features/trainer-filter/filter-summary';
 import { useTranslation } from '@/i18n';
@@ -11,16 +15,23 @@ import { DEFAULT_RACES, type useOwnerRaces } from './use-owner-races';
 
 type OwnerRaces = ReturnType<typeof useOwnerRaces>;
 
+type RacesFilterBarProps = {
+  races: OwnerRaces;
+  /** False until the first answer: the line then says only the sort, never "No races". */
+  loaded: boolean;
+};
+
 /** The owner's search bar, Filter and sort button, and the "12 races · Soonest first" line. */
-export function RacesFilterBar({ races }: { races: OwnerRaces }) {
+export function RacesFilterBar({ races, loaded }: RacesFilterBarProps) {
   const { t, language } = useTranslation();
   const count = races.shown.length;
+  const nameOf = (id: string) => races.trainers.find((trainer) => trainer.id === id)?.name ?? '';
   const summary = summaryLine([
-    t(`trainerFilter.races.${pluralForm(count, language)}`, { count: String(count) }),
-    trainersPart(
-      races.choice.trainers,
-      (key) => t(`team.members.${key}.name`),
-      (n) => t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
+    loaded
+      ? t(`trainerFilter.races.${pluralForm(count, language)}`, { count: String(count) })
+      : undefined,
+    trainersPart(races.choice.trainers, nameOf, (n) =>
+      t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
     ),
     t(`ownerRaces.sorts.${races.choice.sort}`),
   ]);
@@ -67,7 +78,8 @@ export function RacesFilterSheet({ races }: { races: OwnerRaces }) {
               />
             ))}
           </SheetSection>
-          <TrainerSection
+          <AccountTrainerSection
+            trainers={races.trainers}
             chosen={choice.trainers}
             onPick={(key) =>
               setChoice({ ...choice, trainers: toggleTrainer(choice.trainers, key) })
