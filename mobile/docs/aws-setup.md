@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State:** development sign-in (Cognito) is set up and checked, and the system admin account is invited, 2026-12-14. Nothing else exists in AWS yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State:** development sign-in (Cognito) is set up and checked, and the system admin account is invited, 2026-12-14. Our server's permission to manage member accounts (a policy and a role in IAM) was added 2026-12-15. Nothing else exists in AWS yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
@@ -79,9 +79,45 @@ The owner and trainer test accounts use "plus addresses" of the appdev@ mailbox,
 
 The mail server (cPanel) delivers `appdev+word@` to the appdev@ mailbox and puts it in a folder named after the word, creating the folder if it is missing. Checked 2026-12-15: a test email to `appdev+test@` arrived in a new folder **test**. These emails do not land in the Inbox, so open the folder after each invite. Invites come from `no-reply@verificationemail.com`; if one is missing, check Junk too. The accounts are not invited yet.
 
-### Still to do
+## IAM: our server's permission to manage member accounts (built 2026-12-15, issue #128)
 
-- A permission for our server to invite members, limited to this one pool and to the few actions the admin tools need. The owner creates it with issue #128.
+**In plain words:** when the system admin invites someone from the app, the app asks our server, and our server asks Cognito to create the account and email the invite. The app never holds an AWS key. Our server gets a permission that can do only five things, only in this one user pool. On this computer it borrows the permission for one hour at a time, through a "role", instead of keeping a stored key.
+
+Why a role and not an access key: a stored key works until someone deletes it, so a leaked copy stays useful. A role hands out a pass that ends by itself after one hour. In AWS, the server will use the same kind of role, given to it by ECS, so the code does not change.
+
+### Step 1: the policy (the list of allowed actions)
+
+| Setting | Value | Why |
+|---|---|---|
+| Name | `alr-dev-api-cognito-members` | Says who uses it (the dev API) and for what (member accounts) |
+| Type | Customer managed (our own) | AWS's ready-made Cognito policies allow far more than we need |
+| Allowed actions | `AdminCreateUser` (invite), `AdminGetUser` (look up), `AdminDisableUser` (block), `AdminDeleteUser` (delete, also to undo a failed invite), `AdminUserGlobalSignOut` (sign out everywhere when someone is removed) | Only what the admin tools need (least privilege) |
+| Where | Only the dev user pool: `arn:aws:cognito-idp:eu-north-1:627368817173:userpool/eu-north-1_iZByxbCxz` | It cannot touch any other pool or any other AWS service |
+
+### Step 2: the role (who may borrow the policy)
+
+| Setting | Value | Why |
+|---|---|---|
+| Name | `alr-dev-api-local` | The dev API, running on the developer computer |
+| Trusted entity | This AWS account (`627368817173`, shown by AWS as `:root`, which means "this account", not the root user) | Only logins inside our own account that are allowed to use roles, such as the owner's `aws login`. Nobody outside. |
+| Extra conditions | None (no external ID, no MFA) | Those guard against other companies' accounts; there are none here |
+| Permissions | `alr-dev-api-cognito-members` only | Nothing else attached, and no hidden policy inside the role (checked) |
+| Pass length | 1 hour (the default) | The server asks for a new one by itself |
+
+### Step 3: the shortcut on the developer computer
+
+Four lines at the end of `~/.aws/config` (a settings file on the computer, not in the repository, and with no secret in it):
+
+```
+[profile alr-dev-api]
+role_arn = arn:aws:iam::627368817173:role/alr-dev-api-local
+source_profile = al-leith-racing-dev
+region = eu-north-1
+```
+
+`alr-dev-api` means: sign in with the owner's `aws login`, then borrow the role. The server will start with `AWS_PROFILE=alr-dev-api`. Check: `aws sts get-caller-identity --profile alr-dev-api` shows `assumed-role/alr-dev-api-local/…`.
+
+Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 
 ## How to check it (read-only)
 
@@ -89,6 +125,9 @@ The mail server (cPanel) delivers `appdev+word@` to the appdev@ mailbox and puts
 aws cognito-idp describe-user-pool --user-pool-id eu-north-1_iZByxbCxz --region eu-north-1 --profile al-leith-racing-dev
 aws cognito-idp describe-user-pool-client --user-pool-id eu-north-1_iZByxbCxz --client-id 82grtij1d98if5jc703e5n9vj --region eu-north-1 --profile al-leith-racing-dev
 aws cognito-idp list-users --user-pool-id eu-north-1_iZByxbCxz --region eu-north-1 --profile al-leith-racing-dev
+aws iam get-role --role-name alr-dev-api-local --profile al-leith-racing-dev
+aws iam list-attached-role-policies --role-name alr-dev-api-local --profile al-leith-racing-dev
+aws sts get-caller-identity --profile alr-dev-api
 ```
 
 Red "403 Forbidden" or "AccessDenied" notes about SNS or SMS on the Authentication methods page are expected: the development login has no SMS permission, and we do not use SMS.
