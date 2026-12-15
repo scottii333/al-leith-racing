@@ -6,25 +6,39 @@
 
 1. **"Races"** and one line: "Every trainer's upcoming races. Read only."
 2. **"Search races, horses or trainers"**: typing narrows the list at once. It looks at the trainer, the horse, the race and the racecourse.
-3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer in team order), **Trainer** (tick several, in team order, Karl Burke first), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged.
-4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first".
-5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's name above the horse. No Add.
+3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer A to Z), **Trainer** (tick several; only the trainers who have upcoming races, A to Z, each with their initials), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged. A trainer account is not the public Team page ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)), so the sheet lists the trainers found in the races, not the team.
+4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first". The count shows once our server has answered.
+5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's full name above the horse. No Add. They fade in where the shapes were.
 6. **Empty:** a note over the latest win's photo, "No upcoming races yet." when no trainer has added one, or "No race matches your choice." when the search or filter leaves nothing.
+
+**Where the races come from (2026-12-15, issue #156):** our server, `GET /race-entries`, in pages of 50 (at most 10 pages). The server decides who sees what: owners and the admin get every trainer's races. The app keeps the answer in memory for 30 seconds before asking again, and wipes it at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
+
+- **Waiting:** nothing for the first 0.3 seconds, then race-card shapes with a soft shine that sweeps across them (the shimmer, [decision 0064](./decisions/0064-skeleton-loading.md)). Once shown, the shapes stay at least 0.5 seconds so they do not flicker. With Reduce Motion on, the shapes stay still. A screen reader hears "Loading" once.
+- **No answer:** the app tries twice more (after 1 and 2 seconds) when the network or the server is down, then shows "Could not load races", "Check your connection, then try again." and **Try again**.
+- **A refresh that fails** keeps the races already shown and adds one line: "Could not update, pull down to try again."
+- **Pull down** asks our server again.
 
 | Part | File |
 |---|---|
 | Which Races tab (trainer, or owner and admin) | `src/app/members/races.tsx` |
 | The owner's screen | `src/features/races/owner-races-screen.tsx` |
+| Loading the races from our server (with tests) | `src/lib/api/races.ts` |
+| The race-card shapes while waiting | `src/features/races/race-card-placeholder.tsx` |
+| The shimmer, the problem card and the 0.3 s / 0.5 s timing (shared) | `src/components/ui/skeleton.tsx`, `src/components/ui/load-problem.tsx`, `src/hooks/use-slow-wait.ts` (with tests) |
 | The owner's choices (sort, trainers, search) | `src/features/races/use-owner-races.ts` |
 | The search, filter and sort rules (with tests) | `src/features/races/race-filter.ts` |
 | The owner's bar and the Filter and sort sheet | `src/features/races/races-filter.tsx` |
 | The bar, the sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
 | The note over a photo | `src/features/members/photo-note.tsx` |
-| Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `trainerFilter.*`) |
+| Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `trainerFilter.*`, `loadProblem.*`, `common.loading`) |
 
 ```mermaid
 flowchart LR
-  tab["Owner taps Races"] --> races["Every trainer's races, soonest first, read only (built)"]
+  tab["Owner taps Races"] --> server["Our server: GET /race-entries"]
+  server -->|"slower than 0.3 s"| shapes["Race-card shapes with the shimmer"] --> server
+  server -->|"no answer after 3 tries"| problem["Could not load races + Try again"] -->|"Try again"| server
+  server -->|"answer"| races["Every trainer's races, soonest first, read only (built)"]
+  races -->|"pull down"| server
   races -->|"type in Search"| races
   races -->|"Filter"| sheet["Filter and sort sheet: Sort, Trainer (tick several), Clear all (built)"]
   sheet -->|"Show N races"| races
@@ -73,6 +87,7 @@ flowchart LR
 
 ## What was checked, and what was not
 
+- **Checked (2026-12-15), an owner's Races from our server (issue #156):** `npm run check` (538 tests, 19 new: loading the races, the 0.3 s / 0.5 s timing, the trainers found in the races). iPhone 17 Pro Max simulator, signed in as the development admin, through a small test relay in front of the local API that could answer with sample races, wait 20 seconds, or fail: 4 sample races and "4 races · Soonest first"; the shimmer in light and dark; three tries, then "Could not load races" and Try again; Try again loads the races; the sheet lists Antonio Cintra, Doug Watson and Karl Burke with initials and "Show 4 races". Against the real local API (no race in the database yet): "No races · Soonest first" and the empty note, and the Races part of `.maestro/owner-races.yaml` passes. **Not checked yet:** the whole flow with sign-in (it now takes the account's email and password, like `sign-in.yaml`), Android, Arabic (the shine should sweep right to left), Reduce Motion on a phone, and the trainer ticks with real races (the development database holds none until trainers add races through our server).
 - **Checked (2026-11-10), a trainer's Races:** `npm run check` (213 tests, 13 new for races). iPhone 18 Pro simulator, English, light, signed in as Karl Burke: empty list, Add with nothing filled in (every required box says what is missing), the horse page (his 4 horses), a message clears once its box is fixed, the phone's date picker, a race added and shown in the list. Maestro `.maestro/trainer-races.yaml` (new) passes. **Not checked yet:** Arabic, dark mode, Android's date dialog, tablets.
 
 - **Checked (2026-11-12), an owner's Races:** `npm run check`. iPhone 18 Pro simulator, English, light: Karl Burke adds a race, then the owner Khadija sees "Choose a trainer", opens the list (round buttons, no All trainers), chooses Karl Burke, Apply, and sees "Karl Burke's races" with his race and no Add. Maestro `.maestro/owner-races.yaml` (new, runs `trainer-races.yaml` first) passes.

@@ -1,6 +1,6 @@
 # 0064 — While a screen loads from our server, a shimmer in the shape of what is coming
 
-**State:** Accepted (owner's choice, 2026-12-15), not built yet: it is built with the first screen that loads from our API (issue #156)   **Date:** 2026-12-15
+**State:** Accepted (owner's choice, 2026-12-15). Built the same day on the owners' Races, the first screen that loads from our API (issue #156); checked on the iPhone simulator in light and dark, Android and Arabic still to check   **Date:** 2026-12-15
 
 **In plain words:** when a screen has to wait for our server, it does not stay blank or show a spinning wheel. It shows soft grey shapes where the rows, photos and titles will appear, with a slow band of light passing over them (a "shimmer", as in Instagram and Facebook). When the content arrives, it fades in, in the same place, so nothing jumps. The owner compared a calm pulse and a shimmer on the design canvas ("Skeleton loading: pulse or shimmer", 15 December) and chose the shimmer.
 
@@ -45,6 +45,13 @@ Every screen today shows facts stored inside the app (horses, races, updates, wi
 - **`expo-linear-gradient`** (58.0.4, December 2026) for the band: it is native code, so the app would need a rebuild, while React Native now draws the same fade itself.
 - **Apple's own placeholder look** (SwiftUI's "redacted" style): it only works on SwiftUI screens; ours are React Native, and Android has none.
 - **Adding it now to the screens that do not wait:** it would only show with a fake delay.
+
+## How it is built (2026-12-15)
+
+- `src/components/ui/skeleton.tsx`: `Skeleton` wraps a screen's placeholder, runs one band for all its shapes and says "Loading" once; `SkeletonBlock` is one shape.
+- `src/hooks/use-slow-wait.ts`: the 0.3-second and 0.5-second timing, with tests.
+- `src/components/ui/load-problem.tsx`: the title, sentence and "Try again" when loading fails.
+- The owners' Races placeholder: `src/features/races/race-card-placeholder.tsx`. See [races-screen.md](../races-screen.md).
 
 ## Reconsider when
 

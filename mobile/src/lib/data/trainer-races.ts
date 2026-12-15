@@ -122,8 +122,10 @@ export function checkRace(
   };
 }
 
+type RaceTime = Pick<TrainerRace, 'date' | 'time'>;
+
 /** Soonest first: the earlier day, then the earlier time; a race without a time ends its day. */
-export function bySoonest(a: TrainerRace, b: TrainerRace): number {
+export function bySoonest(a: RaceTime, b: RaceTime): number {
   return a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99');
 }
 

@@ -93,7 +93,13 @@
     "signIn": "Sign in"
   },
   "common": {
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "loading": "Loading"
+  },
+  "loadProblem": {
+    "note": "Check your connection, then try again.",
+    "retry": "Try again",
+    "savedNote": "Could not update, pull down to try again."
   },
   "welcome": {
     "brandLine": "Al Leith Racing · Libyan-owned Thoroughbred Stables",
@@ -1066,7 +1072,8 @@
       "soonest": "Soonest first",
       "latest": "Latest first",
       "trainer": "By trainer"
-    }
+    },
+    "cantLoad": "Could not load races"
   },
   "ownerHorses": {
     "search": "Search horses or trainers",

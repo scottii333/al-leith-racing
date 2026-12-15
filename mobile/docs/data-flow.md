@@ -97,30 +97,33 @@ flowchart TD
 
 The unlock screen sits in front of the app; the pass stays in secure storage that only this app can read. The password is always available instead. See [decision 0013](./decisions/0013-sign-in-and-biometrics.md).
 
-## 5. Showing data, for example a list of horses (planned)
+## 5. Showing a list from our server, for example the owner's Races (built 2026-12-15)
 
 ```mermaid
 sequenceDiagram
   actor P as Person
-  participant Sc as Screen (src/app)
-  participant H as Feature hook
-  participant D as lib/data
+  participant Sc as Screen (owner-races-screen.tsx)
+  participant H as Hook (src/lib/api/races.ts)
+  participant Q as Copy in memory (TanStack Query)
   participant N as Our NestJS API (AWS, ECS Fargate)
-  participant B as RDS PostgreSQL
-  P->>Sc: Opens the screen
-  Sc->>H: Ask for horses
-  H->>D: getHorses()
-  D->>N: Request over HTTPS with the sign-in pass
-  N->>N: Check the pass, check permission, check the input
-  N->>B: Read the rows
-  B-->>N: Rows
-  N-->>D: Horses in our shape, or a safe error
-  D-->>H: Horses, or an error
-  H-->>Sc: loading, empty, error or data
-  Sc-->>P: Draws the matching state
+  participant B as PostgreSQL (RDS when deployed)
+  P->>Sc: Opens Races
+  Sc->>H: useUpcomingRaces()
+  H->>Q: Races for this person?
+  alt A copy younger than 30 seconds
+    Q-->>Sc: The copy, drawn at once
+  else No copy, or an older one
+    Q->>N: GET /race-entries over HTTPS with the sign-in pass
+    N->>N: Check the pass and who may see what
+    N->>B: Read the rows
+    B-->>N: Rows
+    N-->>Q: Races in our shape (pages of 50), or a safe error
+    Q-->>Sc: waiting, races, or failed (after two more tries)
+  end
+  Sc-->>P: Shapes with a shimmer after 0.3 s, then the races, the empty note or Try again
 ```
 
-Every screen must draw all four situations: loading, empty, error and data.
+Every screen must draw all four situations: loading, empty, error and data. The copy lives only in memory and is wiped at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)); the waiting shapes follow [decision 0064](./decisions/0064-skeleton-loading.md).
 
 ## 6. A live update arrives while the screen is open (planned)
 
@@ -168,6 +171,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock in front of it, built 2026-12-05) | Built (2026-11-09) |
 | Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063); the app still needs one for a trainer until issue #200 is done | The person (own profile only); roles set only by the server | Built for development |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
+| Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries`; a copy in the phone's memory while the app is open, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for owners and the admin (2026-12-15); a trainer's own list and Add race are not connected yet (issue #156) |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
 | Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
