@@ -69,10 +69,11 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 - Trainer, Built: their own profile (the Al Leith brand background, photo, updates, horses) and a Settings button.
 - Owner and admin, Built: the Account tab is Settings, shown directly, with the profile card on top that opens Edit profile ([decision 0038](./decisions/0038-account-is-settings.md)).
 - Settings, Built: change password, sign-in with Face ID or fingerprint, language, contact us, sign out.
+- Delete my account, Planned (before the first store release): at the bottom of Settings; the member types their password and the account is deleted right away (rule R21, [decision 0066](./decisions/0066-account-deletion.md), issue #205).
 - Test notifications, Built (development builds only, never in the store app): shows one notification of each kind on the phone itself, with the real words; a tap opens the matching page ([decision 0046](./decisions/0046-local-test-notifications.md)). Real push notifications are Planned (our server and a paid Apple account).
 - Edit profile, Built: the profile photo only; the name is read only and there is no cover to change.
 
-**Admin tools, Built 2026-12-05 (screens; saving needs our server), [admin.md](./admin.md):** see every member, invite a member, correct a member's name, change a member's role, remove a member, and see the admin record (every invite, name correction, role change and removal, with who did it and when). The admin does not add horses or races: only the trainer adds their own.
+**Admin tools, Built 2026-12-05 (screens; saving needs our server), [admin.md](./admin.md):** see every member, invite a member, correct a member's name, change a member's role, remove (block) a member, delete a member's account on their request from the website (Planned, [decision 0066](./decisions/0066-account-deletion.md)), and see the admin record (every invite, name correction, role change and removal, with who did it and when). The admin does not add horses or races: only the trainer adds their own.
 
 **Saved on our server, Planned:** posts, likes, comments, races, horses, profile photos and notifications. Until then, likes, comments and views stay on the phone while the app is open ([decision 0021](./decisions/0021-members-area-before-backend.md)).
 
@@ -99,8 +100,9 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | R17 | Things that change while people watch (results, live status, notifications) use realtime, not polling. | Planned | [decision 0008](./decisions/0008-realtime.md); tests with the server |
 | R18 | Opening the app with a good pass in secure storage (also after a language reload) goes straight to the members' area, back on Language after a language reload, where Back returns to the person's Settings page and never to another tab; an expired or invalid pass goes to Welcome. A language change that keeps the reading direction never reloads the app. | Built | `src/features/launch/start-up.test.ts`, `src/features/settings/settings-href.test.ts`, `src/hooks/use-language-direction.test.ts`, `src/lib/language-choice.test.ts` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)) |
 | R19 | Back on every page returns to the page it belongs under, in the same tab: never another tab, and never the Welcome screen by surprise. A link opens a members' page in its own tab (a horse in Horses, the trainers list in Trainers for owners and the admin, the settings pages in Account, the rest in Updates). Android Back on Updates closes the app instead of leaving the members' area. | Built | `src/hooks/use-back.test.ts`, `src/features/launch/link-tab.test.ts`, `src/features/settings/settings-href.test.ts`, `src/features/members/member-tabs.test.ts`, `.maestro/links-back.yaml` ([decision 0047](./decisions/0047-back-everywhere.md), [where Back goes](./navigation.md#where-back-goes)) |
+| R21 | A member deletes their own account from Settings after typing their password, with no approval; our server deletes it right away and signs it out on every phone. Deleted: the sign-in, the profile (name, email, role, photo), their updates with the video and photo files, their comments, likes and views, their notifications and push token. Stays: public content, and the horses and race entries a trainer added (shown with no trainer until the system admin assigns one); the admin record keeps its entries with "Deleted account" instead of the name and email. A deleted account cannot be brought back; the system admin may invite the person again. The last system admin cannot delete their own account. Block (can be undone) and Delete (final) are different actions. | Planned ([decision 0066](./decisions/0066-account-deletion.md), issue #205) | Planned: server and app tests in the same change (sign-in and data logic are never tested later) |
 
-**When the server exists:** every rule above that protects data (R1–R10, R13, R14) must also be enforced by the API, not only by the app. The app is never trusted ([security.md](./security.md)).
+**When the server exists:** every rule above that protects data (R1–R10, R13, R14, R21) must also be enforced by the API, not only by the app. The app is never trusted ([security.md](./security.md)).
 
 ## 5. Who may do what
 
@@ -121,6 +123,8 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Change own profile photo | No | Yes | Yes | Yes |
 | Change own cover | No | No (one brand background) | No | No |
 | Invite, change the role of, or remove accounts | No | No | No | Yes (screens built; server built, inviting since 2026-12-15; the app is connected screen by screen). Never their own role or access |
+| Delete own account | No | Yes | Yes | Yes, unless they are the last system admin (Planned, decision 0066) |
+| Delete a member's account on their request | No | No | No | Yes (Planned, decision 0066) |
 | See the admin record | No | No | No | Yes (screen built; empty until the server writes it) |
 
 ## 6. How well it must work (quality targets)
