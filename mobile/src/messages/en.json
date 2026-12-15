@@ -1140,7 +1140,7 @@
       "confirm": "Send an invite to {email}?",
       "confirmNote": "{name} joins as {role} and gets an email with a temporary password that works for 7 days.",
       "sent": "Invite sent to {email}",
-      "sentNote": "If it is not in the inbox, it may be in Junk.",
+      "sentNote": "If they cannot find it, ask them to check Junk.",
       "errors": {
         "taken": "This email already has an account. Nothing was sent.",
         "takenTrainer": "This email or this trainer already has an account. Nothing was sent.",

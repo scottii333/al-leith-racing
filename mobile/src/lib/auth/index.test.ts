@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import type { ApiAnswer } from '@/lib/api/client';
+import type { ApiAnswer, ApiProblem } from '@/lib/api/client';
 import { getSession } from '@/lib/session';
 
 const mockGet = jest.fn<Promise<ApiAnswer>, [string]>();
@@ -27,12 +27,7 @@ const { finishSignIn, restoreSignIn, setNewPassword, signIn, signOut, turnOnBiom
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
 const trainer = { id: 'p2', role: 'trainer', status: 'active', trainer: { slug: 'burke' } };
 const found = (data: unknown): ApiAnswer => ({ ok: true, data });
-const problem = (
-  kind: 'no-pass' | 'signed-out' | 'refused' | 'network' | 'unavailable',
-): ApiAnswer => ({
-  ok: false,
-  problem: kind,
-});
+const problem = (kind: ApiProblem): ApiAnswer => ({ ok: false, problem: kind });
 
 beforeEach(async () => {
   await signOut();
@@ -69,6 +64,8 @@ describe('signIn', () => {
   it.each([
     ['an account without a profile', problem('signed-out'), 'no-access'],
     ['a refused account', problem('refused'), 'no-access'],
+    ['an account our API cannot find', problem('not-found'), 'no-access'],
+    ['an answer of conflict', problem('conflict'), 'no-access'],
     ['a profile with no access yet (R2)', found({ ...admin, role: 'user' }), 'no-access'],
     ['no internet', problem('network'), 'network'],
     ['a pass that could not be renewed offline', problem('no-pass'), 'network'],

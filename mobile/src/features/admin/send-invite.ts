@@ -11,9 +11,10 @@ type T = ReturnType<typeof useTranslation>['t'];
 export function detailsOf(form: InviteForm): InviteDetails {
   const fullName = tidyName(form.name);
   const email = form.email.trim();
-  return form.role === 'trainer' && form.trainer
-    ? { role: 'trainer', trainer: form.trainer, fullName, email }
-    : { role: 'owner', fullName, email };
+  if (form.role === 'owner') return { role: 'owner', fullName, email };
+  // A trainer invite with no trainer must never go out quietly as an owner invite.
+  if (!form.trainer) throw new Error('A trainer invite needs a trainer; run checkInvite first.');
+  return { role: 'trainer', trainer: form.trainer, fullName, email };
 }
 
 /** Which words explain a failed invite; a trainer's 409 may be the email or the trainer. */

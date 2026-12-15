@@ -1,7 +1,7 @@
 // Staying signed in: the pass kept on the phone, and asking our API again on each return to the app.
 import { AppState, type AppStateStatus } from 'react-native';
 
-import type { ApiAnswer } from '@/lib/api/client';
+import type { ApiAnswer, ApiProblem } from '@/lib/api/client';
 import { getSession } from '@/lib/session';
 
 const mockGet = jest.fn<Promise<ApiAnswer>, [string]>();
@@ -24,12 +24,7 @@ const { restoreSignIn, signIn, signOut } = jest.requireActual<typeof import('./i
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
 const trainer = { id: 'p2', role: 'trainer', status: 'active', trainer: { slug: 'burke' } };
 const found = (data: unknown): ApiAnswer => ({ ok: true, data });
-const problem = (
-  kind: 'no-pass' | 'signed-out' | 'refused' | 'network' | 'unavailable',
-): ApiAnswer => ({
-  ok: false,
-  problem: kind,
-});
+const problem = (kind: ApiProblem): ApiAnswer => ({ ok: false, problem: kind });
 
 /** Lets the promises started by an event run to the end. */
 async function settle() {
@@ -112,6 +107,18 @@ describe('restoreSignIn', () => {
     mockGet.mockResolvedValue(problem('signed-out'));
     await backOnScreen();
     expect(getSession()).toBeUndefined();
+  });
+
+  it('ends the session when our API no longer finds the account on return', async () => {
+    const backOnScreen = comingBack();
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    mockGet.mockResolvedValue(found(admin));
+    await restoreSignIn();
+    expect(getSession()).toBeDefined();
+    mockGet.mockResolvedValue(problem('not-found'));
+    await backOnScreen();
+    expect(getSession()).toBeUndefined();
+    expect(mockCognito.signOutOfCognito).toHaveBeenCalled();
   });
 
   it('does not ask our API again when only the Face ID prompt covered the app', async () => {
