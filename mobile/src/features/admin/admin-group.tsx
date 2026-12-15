@@ -13,13 +13,11 @@ export function AdminGroup() {
     <SettingsGroup title={t('admin.group')}>
       <SettingsRow
         label={t('admin.members')}
-        sub={t('admin.membersSub')}
         icon="users-three"
         onPress={() => router.push('/members/admin-members')}
       />
       <SettingsRow
         label={t('admin.record')}
-        sub={t('admin.recordSub')}
         icon="file-text"
         onPress={() => router.push('/members/admin-record')}
       />

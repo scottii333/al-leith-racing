@@ -2,8 +2,8 @@ import { getMember, getTeam, type TeamKey } from '@/lib/data/team';
 import { matchesQuery } from '@/lib/search-match';
 
 /**
- * One account in the admin's Members list. Until our server lists the accounts, the list is the
- * signed-in admin and the trainers on the team; owners appear once the server sends them.
+ * One account in the admin's Members list. Until the app reads our server's list of accounts, it is
+ * the signed-in admin and the trainers on the team, so owners are not listed yet.
  */
 export type AdminMember = { key: 'me'; kind: 'system_admin' } | { key: TeamKey; kind: 'trainer' };
 

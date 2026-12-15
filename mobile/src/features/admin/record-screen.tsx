@@ -11,7 +11,7 @@ import { LockNote } from './sheet-frame';
 
 /**
  * Account › Admin record (system admin only): every invite, name correction, role change and
- * removal. Only our server writes it, so it stays empty until the server exists.
+ * removal. Our server writes it; the app does not read it yet, so the screen says so.
  */
 export function RecordScreen() {
   const { t } = useTranslation();
