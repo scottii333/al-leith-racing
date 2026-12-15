@@ -34,6 +34,7 @@
 
 ## Checked
 - 2026-12-15, iPhone 17 Pro Max simulator and Pixel 8 emulator: the shrink and grow, the sliding highlight, light and dark; screen tests `tabs`, `search`, `team` and `wins` pass on both. Press and slide checked on the Pixel 8 with a simulated finger (Home to Wins, and onto Sign in and back); tap again to the top checked on the iPhone.
+- 2026-12-15, Pixel 8 emulator with Remove animations on (Android's Reduce Motion): the capsule stays full size while the page scrolls. The same check on iPhone is in [0062](./0062-apple-tab-bar-on-its-own.md).
 
 ## Reconsider when
 - Apple's own menu can shrink while keeping every icon; then the public menu could go back to the system bar.
