@@ -1,7 +1,6 @@
 {
   "home": {
     "title": "Al Leith Racing",
-    "goToSignIn": "تسجيل الدخول",
     "latestResult": "آخر نتيجة",
     "headline": "فوز {horse} في {venue}",
     "readReport": "اقرأ تقرير السباق",
@@ -90,7 +89,8 @@
     "home": "الرئيسية",
     "team": "الفريق",
     "achievements": "الانتصارات",
-    "search": "بحث"
+    "search": "بحث",
+    "signIn": "تسجيل الدخول"
   },
   "common": {
     "comingSoon": "قريبًا"

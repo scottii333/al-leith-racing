@@ -21,11 +21,11 @@ flowchart TD
   home --> words["Words picked by the phone's language<br/>Arabic, otherwise English"]
 ```
 
-## 2. Tapping "Sign in" on Home (built)
+## 2. Tapping "Sign in" in the public menu (built)
 
 ```mermaid
 flowchart LR
-  tap["Tap the Sign in link"] --> router["Expo Router opens /sign-in"]
+  tap["Tap Sign in in the menu"] --> router["Expo Router opens /sign-in"]
   router --> screen["sign-in.tsx"]
   screen --> layout["SignInScreen: latest win photo from src/lib/data/wins"]
   layout --> form["SignInForm shows Email, Password, Sign in"]

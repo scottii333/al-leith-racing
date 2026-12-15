@@ -6,7 +6,7 @@
 
 ## What we decided
 - **Android draws its own menu**, `FloatingTabBar` in `src/components/navigation/floating-tab-bar.tsx`, with Expo Router's JavaScript tabs (`expo-router/js-tabs`). iPhone keeps the system's Liquid Glass bar (`NativeTabs`).
-- **Two Android-only files** hold the menus: `src/app/(tabs)/_layout.android.tsx` (Home, Team, Wins, Search) and `src/features/members/members-navigator.android.tsx` (Updates, Races, + or Trainers, Horses, Account). The members' gate, the Face ID lock and Android Back stay in one place, `src/app/members/_layout.tsx`, for both phones.
+- **Two Android-only files** hold the menus: `src/app/(tabs)/_layout.android.tsx` (Home, Team, Wins, Sign in since [0059](./0059-public-menu-sign-in-and-search.md)) and `src/features/members/members-navigator.android.tsx` (Updates, Races, + or Trainers, Horses, Account). The members' gate, the Face ID lock and Android Back stay in one place, `src/app/members/_layout.tsx`, for both phones.
 - **The look:** 64 high, 16 from each side, 12 above the gesture bar, at most 480 wide on tablets. Icons only, in navy (beige in dark mode). The chosen tab is its solid icon on a soft pill. The trainers' + is a larger navy circle in the middle and never stays chosen.
 - **The page ends above the capsule**, instead of scrolling under it. No screen needs extra room at the bottom, and nothing can hide behind the menu.
 - **While the keyboard is open the capsule steps aside**, as Android's own bar did.

@@ -1,4 +1,4 @@
-# The Search tab: the hint shows first, typing finds wins and trainers as photo cards, the chips
+# Search, opened from Home: the hint shows first, typing finds wins and trainers as photo cards, the chips
 # filter them, and a word that matches nothing says so.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -75,10 +75,7 @@ env:
     visible: 'Search wins and the team by horse, trainer, race or place.'
     timeout: 10000
 
-# A horse's name finds its win.
-- tapOn:
-    text: 'Search'
-    index: 0
+# A horse's name finds its win. The box is ready to type in as soon as Search opens.
 - inputText: 'Buraak'
 - extendedWaitUntil:
     visible: 'Buraak'
@@ -97,6 +94,17 @@ env:
 - tapOn: 'Team 1'
 - assertVisible: '.*Karl Burke.*'
 - tapOn: 'All 6'
+
+# A win opens its race report; Back returns to the same results, with the keyboard put away.
+- tapOn: '.*Prix de l.Abbaye de Longchamp.*'
+- extendedWaitUntil:
+    visible: 'Miss Yechance wins at ParisLongchamp'
+    timeout: 5000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'All 6'
+    timeout: 5000
+- tapOn: 'Yechance'
 
 # A word that matches nothing shows the "no results" message.
 - eraseText: 20

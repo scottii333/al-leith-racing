@@ -54,8 +54,8 @@ Two kinds of diagrams, both kept current by rule:
 | The trainers by country, and a trainer's sheet with bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
-| The bottom tab bar (Home, Team, Achievements) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
-| Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/features/search/` | [search-screen.md](./search-screen.md) |
+| The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
+| Search: wins and trainers as photo cards, with All / Wins / Team chips | `src/app/search.tsx`, `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
 | Members' Races tab: a trainer's own races and Add a race; an owner sees every trainer's races, with search, filter and sort | `src/features/races/`, `src/lib/data/trainer-races.ts` | [races-screen.md](./races-screen.md) |
 | The members' area after sign-in: Home feed, Races, Trainers (owners), Horses, Account, and which menu items each role gets | `src/app/members/`, `src/features/members/` | [members-area.md](./members-area.md) |

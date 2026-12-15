@@ -2,7 +2,7 @@
 
 **In plain words:** the screen where a member types their email and password to sign in. Amazon Cognito checks the password; then our API says who the person is and what role they have (since 2026-12-15, [issue #128](https://github.com/scottii333/al-leith-racing/issues/128)).
 
-**Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" button in the top corner. It opens this screen, which **slides up from the bottom and covers the whole screen**. The Close button in the top corner puts it away. (Before 2026-11-07 it was a smaller sheet; the owner chose this "Race Day" design from three previews.)
+**Where to find it:** the address is `/sign-in`. The **Sign in** item (a person icon) in the public bottom menu opens it, on every public page (since 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md); before, it was a button at the top of Home, Team and Wins). The screen which **slides up from the bottom and covers the whole screen**. The Close button in the top corner puts it away. (Before 2026-11-07 it was a smaller sheet; the owner chose this "Race Day" design from three previews.)
 
 ## What the user sees and can do
 
@@ -59,7 +59,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 
 ```mermaid
 flowchart LR
-  home["Home: tap Sign in"] --> screen["Sign in slides up, full screen"]
+  home["Public menu: tap Sign in"] --> screen["Sign in slides up, full screen"]
   screen --> photo["Latest win photo (from the wins data)"]
   screen --> form["Card: Email, Password, Sign in"]
   form -->|"tap a box: keyboard opens"| typing["Win line and heading fade out; card moves above the keyboard"]

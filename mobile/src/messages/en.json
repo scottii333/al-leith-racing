@@ -1,7 +1,6 @@
 {
   "home": {
     "title": "Al Leith Racing",
-    "goToSignIn": "Sign in",
     "latestResult": "Latest result",
     "headline": "{horse} wins at {venue}",
     "readReport": "Read the report",
@@ -90,7 +89,8 @@
     "home": "Home",
     "team": "Team",
     "achievements": "Wins",
-    "search": "Search"
+    "search": "Search",
+    "signIn": "Sign in"
   },
   "common": {
     "comingSoon": "Coming soon"

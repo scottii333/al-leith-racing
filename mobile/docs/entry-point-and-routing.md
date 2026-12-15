@@ -10,8 +10,9 @@ Inside `src/app/`, **every file is a screen, and the file's name is its address.
 |---|---|---|
 | `src/app/index.tsx` | `/` | The welcome screen: full-screen photos and one "Explore" button. See [welcome-screen.md](./welcome-screen.md). A person still signed in goes straight to the members' area instead ([decision 0044](./decisions/0044-language-switch-keeps-session.md)). |
 | `src/app/(tabs)/home.tsx` | `/home` | Home tab: a top bar with Back and Sign in, then a temporary "Coming soon" |
-| `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | Two tabs: temporary "Coming soon" pages. See [navigation.md](./navigation.md). |
-| `src/app/(tabs)/search/index.tsx` | `/search` | The Search tab: the system's search bar and the matching wins. See [navigation.md](./navigation.md). |
+| `src/app/(tabs)/team.tsx`, `achievements.tsx` | `/team`, `/achievements` | The Team and Wins tabs. See [team-screen.md](./team-screen.md) and [wins-screen.md](./wins-screen.md). |
+| `src/app/search.tsx` | `/search` | Search, opened from Home: the system's search bar and the matching wins and trainers. See [search-screen.md](./search-screen.md). |
+| `src/app/(tabs)/sign-in-tab.tsx` | (never shown) | The Sign in item in the public menu; a tap opens `/sign-in`. See [navigation.md](./navigation.md). |
 | `src/app/sign-in.tsx` | `/sign-in` | The sign-in screen. See [sign-in.md](./sign-in.md). |
 | `src/app/_layout.tsx` | — | Not a screen. The frame around all screens. |
 | `src/app/+native-intent.tsx` | — | Not a screen. Every link that opens the app (a notification, the website) passes here first, so a members' page opens in its own tab. See [where Back goes](./navigation.md#where-back-goes). |

@@ -1,10 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOpenWin } from '@/components/wins/open-win';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { ReportPanel } from '@/features/wins/report-panel';
 import { ResultsGlance } from '@/features/wins/results-glance';
@@ -20,7 +18,6 @@ import { STABLE_STATS } from '@/lib/data/stable-stats';
 
 function WinsHeader({ recorded }: { recorded: number }) {
   const { t } = useTranslation();
-  const router = useRouter();
   return (
     <View className="flex-row items-end gap-md">
       <View className="flex-1 gap-xs">
@@ -34,7 +31,6 @@ function WinsHeader({ recorded }: { recorded: number }) {
           {t('winsPage.subtitle', { total: String(STABLE_STATS.wins), recorded: String(recorded) })}
         </Text>
       </View>
-      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
     </View>
   );
 }

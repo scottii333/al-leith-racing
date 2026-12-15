@@ -1,6 +1,7 @@
-import { Stack, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Platform, Text, View } from 'react-native';
+import { type NativeStackNavigationProp, Stack, useNavigation, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Keyboard, Platform, Text, View } from 'react-native';
+import type { SearchBarCommands } from 'react-native-screens';
 
 import { spacing } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
@@ -23,15 +24,19 @@ import {
 
 const GAP = spacing.compact;
 
-/** The Search tab: type in the system's search bar and matching wins and trainers appear as photo cards. */
+/** Search: type in the system's search bar and matching wins and trainers appear as photo cards. */
 export function SearchScreen() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SearchFilter>('all');
-  // On iPhone the header is see-through, so the page keeps clear of the notch itself. On Android
-  // the header is solid and already below the notch, so only the gap is added.
+  // iPhone moves the list clear of its see-through header and the home bar itself; Android's header
+  // is solid and already below the notch. So only the gaps and the sides are added here.
   const safe = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.edge });
-  const padding = Platform.OS === 'ios' ? safe : { ...safe, paddingTop: spacing.md };
+  const padding = {
+    ...safe,
+    paddingTop: spacing.md,
+    paddingBottom: Platform.OS === 'ios' ? spacing.xl : safe.paddingBottom,
+  };
   const { width, isTablet } = useScreenSize();
   const columns = isTablet ? 3 : 2;
   const cardWidth =
@@ -95,7 +100,7 @@ export function SearchScreen() {
             <Message title={t('tabs.search')} body={t('search.hint')} />
           )
         }
-        contentInsetAdjustmentBehavior="never"
+        contentInsetAdjustmentBehavior="automatic"
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={padding}
@@ -110,6 +115,8 @@ function useOpenResult() {
   const openWin = useOpenWin();
   return useCallback(
     (result: SearchResult) => {
+      // Otherwise the phone brings the keyboard back over the results when people come Back.
+      Keyboard.dismiss();
       if (result.kind === 'win') openWin(result.win.key);
       else router.push({ pathname: '/trainer/[key]', params: { key: result.member.key } });
     },
@@ -136,12 +143,26 @@ function Message({ title, body }: { title: string; body: string }) {
 function SystemSearchBar({ onType }: { onType: (text: string) => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const searchBar = useRef<SearchBarCommands>(null);
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
+  const focusedOnce = useRef(false);
+  // Search is opened on purpose, so the box is ready to type in. Only on opening: coming Back from a result keeps the results in view.
+  useEffect(
+    () =>
+      navigation.addListener('transitionEnd', (event) => {
+        if (event.data.closing || focusedOnce.current) return;
+        focusedOnce.current = true;
+        searchBar.current?.focus();
+      }),
+    [navigation],
+  );
   return (
     <Stack.SearchBar
+      ref={searchBar}
+      // Keeps Back on screen while typing, so leaving Search is one tap.
+      hideNavigationBar={false}
       placeholder={t('tabs.search')}
-      // Android folds the search bar into a header icon; on the Search tab it opens at once,
-      // so people can type straight away as on iPhone.
-      autoFocus={Platform.OS === 'android'}
+      autoFocus
       textColor={theme.foreground}
       hintTextColor={theme.muted}
       headerIconColor={theme.foreground}

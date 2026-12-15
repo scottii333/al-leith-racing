@@ -7,7 +7,7 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { formatToday } from '@/lib/format-date';
 
-/** The top of Home: today's date, the stable's name in the display font, Notifications and Sign in. */
+/** The top of Home: today's date, the stable's name in the display font, Notifications and Search (Sign in is in the menu). */
 export function HomeHeader() {
   const { t, language } = useTranslation();
   const router = useRouter();
@@ -34,7 +34,7 @@ export function HomeHeader() {
         icon="bell"
         onPress={() => router.push('/notifications')}
       />
-      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
+      <GlassPill label={t('tabs.search')} icon="search" onPress={() => router.push('/search')} />
     </View>
   );
 }

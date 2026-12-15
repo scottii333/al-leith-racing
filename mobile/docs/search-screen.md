@@ -1,6 +1,6 @@
 # Search screen
 
-**In plain words:** the Search tab. People type a horse, a trainer, a race or a place, and the matching **wins and trainers** appear as photo cards. Chips above the cards (**All**, **Wins**, **Team**, each with a count) narrow the list. The owner chose this design ("option B, photo cards") on 2026-11-07 from three previews.
+**In plain words:** the Search page, opened from the Search button beside the bell on Home (it was a tab until 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)). The search box is ready to type in as soon as it opens. People type a horse, a trainer, a race or a place, and the matching **wins and trainers** appear as photo cards. Chips above the cards (**All**, **Wins**, **Team**, each with a count) narrow the list. The owner chose this design ("option B, photo cards") on 2026-11-07 from three previews.
 
 ## What the person sees and can do
 
@@ -28,7 +28,7 @@ The words come from the app's own data and translation files, so Arabic searches
 
 ```mermaid
 flowchart LR
-  tab["Tap Search"] --> bar["Type in the search bar"]
+  tab["Tap Search on Home"] --> bar["Type in the search bar (keyboard ready)"]
   bar --> find["Matching trainers, then wins (src/features/search)"]
   find --> chips["Chips: All / Wins / Team"]
   chips --> cards["Photo cards"]
@@ -40,8 +40,7 @@ flowchart LR
 
 | Part | File | Job |
 |---|---|---|
-| The route | `src/app/(tabs)/search/index.tsx` | Shows the screen. Nothing else. |
-| The search bar's place in the header | `src/app/(tabs)/search/_layout.tsx` | The tab's own stack, so the system can draw its search bar |
+| The route and its header | `src/app/search.tsx` | Shows the screen and sets its header (see-through on iPhone, solid on Android), so the system can draw its search bar |
 | The screen | `src/features/search/search-screen.tsx` | Search bar, chips, the grid of cards, the messages, and what a tap opens |
 | Finding and filtering (with tests) | `src/features/search/search-results.ts` | Which wins and trainers match, the chip counts. Tested in `search-results.test.ts` |
 | The chips | `src/features/search/search-chips.tsx` | All, Wins, Team |
