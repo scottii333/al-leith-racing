@@ -129,7 +129,10 @@ async function signInFromPhone(): Promise<void> {
   if (kept.kind === 'signed-out') forgetSession();
   if (kept.kind !== 'signed-in') return;
   // No internet keeps things as they are; coming back to the app tries again.
-  if ((await loadSession(started)) === 'no-access') {
+  const problem = await loadSession(started);
+  // Also here: an app closed mid sign-in kept the new person's pass but never checked Face ID.
+  if (!problem) await keepFaceIdForItsOwner();
+  if (problem === 'no-access') {
     forgetSession();
     await signOutOfCognito();
   }

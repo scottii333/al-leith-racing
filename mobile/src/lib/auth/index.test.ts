@@ -21,7 +21,7 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the sign-in code talks to the fake Cognito and API.
-const { finishSignIn, setNewPassword, signIn, signOut } =
+const { finishSignIn, restoreSignIn, setNewPassword, signIn, signOut, turnOnBiometricUnlockHere } =
   jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
@@ -150,5 +150,18 @@ describe('Face ID belongs to the person who turned it on (issue #185)', () => {
     mockGet.mockResolvedValue(found(admin));
     await expect(signIn('appdev@example.com', 'secret')).resolves.toBeUndefined();
     expect(jest.mocked(SecureStore.deleteItemAsync).mock.calls.length > 0).toBe(turnsOff);
+  });
+
+  it("turns it off when the app restores someone else's pass, after a sign-in cut short", async () => {
+    faceIdOwner('someone-else');
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    mockGet.mockResolvedValue(found(admin));
+    await restoreSignIn();
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalled();
+  });
+
+  it('cannot be turned on without a signed-in person', async () => {
+    await signOut();
+    await expect(turnOnBiometricUnlockHere('Turn on')).resolves.toBe('cancelled');
   });
 });
