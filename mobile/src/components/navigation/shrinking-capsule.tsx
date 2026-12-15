@@ -50,17 +50,30 @@ function bottomGap(inset: number): number {
 type ShrinkingCapsuleProps = {
   /** The chosen tab: a new tab starts with the full menu. */
   chosen?: string;
+  /** Apple's own bar is inside: it draws its own glass and tells screen readers it is a tab bar. */
+  systemBar?: boolean;
   children: ReactNode;
 };
+
+/** The capsule behind the app's own buttons: real glass on newer iPhones, solid elsewhere. */
+function CapsuleSurface({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const glass = useLiquidGlass();
+  return glass ? (
+    <GlassView isInteractive glassEffectStyle="regular" style={capsuleShape}>
+      {children}
+    </GlassView>
+  ) : (
+    <View style={solidCapsule(theme)}>{children}</View>
+  );
+}
 
 /**
  * The public menu floating over the page, so photos scroll behind it: real glass on newer iPhones,
  * solid elsewhere. It shrinks while the page scrolls down, but stays still with Reduce Motion on.
  */
-export function ShrinkingCapsule({ chosen, children }: ShrinkingCapsuleProps) {
+export function ShrinkingCapsule({ chosen, systemBar = false, children }: ShrinkingCapsuleProps) {
   const insets = useSafeAreaInsets();
-  const theme = useTheme();
-  const glass = useLiquidGlass();
   const shrunk = useTabBarShrink();
   const reduceMotion = useReducedMotion();
 
@@ -76,21 +89,19 @@ export function ShrinkingCapsule({ chosen, children }: ShrinkingCapsuleProps) {
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 bottom-0 items-center px-md"
-      style={{ paddingBottom: bottomGap(insets.bottom) }}
+      className={
+        systemBar ? 'absolute inset-x-0 bottom-0' : 'absolute inset-x-0 bottom-0 items-center px-md'
+      }
+      // Apple's bar sets its own size and distance from the bottom, as in Apple's apps.
+      style={systemBar ? undefined : { paddingBottom: bottomGap(insets.bottom) }}
     >
       <Animated.View
-        {...TAB_LIST}
-        className="w-full max-w-form"
+        {...(systemBar ? {} : TAB_LIST)}
+        pointerEvents="box-none"
+        className={systemBar ? 'w-full' : 'w-full max-w-form'}
         style={[{ transformOrigin: 'bottom' }, shrink]}
       >
-        {glass ? (
-          <GlassView isInteractive glassEffectStyle="regular" style={capsuleShape}>
-            {children}
-          </GlassView>
-        ) : (
-          <View style={solidCapsule(theme)}>{children}</View>
-        )}
+        {systemBar ? children : <CapsuleSurface>{children}</CapsuleSurface>}
       </Animated.View>
     </View>
   );

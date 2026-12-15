@@ -1,19 +1,16 @@
+import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import type { BottomTabBarProps, BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { useState } from 'react';
-import {
-  type ColorValue,
-  Image,
-  type ImageSourcePropType,
-  Platform,
-  Pressable,
-  View,
-} from 'react-native';
+import { type ColorValue, Image, Platform, Pressable, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
-import { pressTab, visibleRoutes } from '@/components/navigation/capsule-tabs';
+import { GlassTabBar } from '../../../modules/glass-tab-bar';
+import { pressRoute, visibleRoutes } from '@/components/navigation/capsule-tabs';
 import { useMenuDrag } from '@/components/navigation/menu-drag';
+import { NativeTabButtons } from '@/components/navigation/native-tab-buttons';
 import { ShrinkingCapsule, solidCapsule } from '@/components/navigation/shrinking-capsule';
 import { settlePill, SlidingPill, usePillMotion } from '@/components/navigation/sliding-pill';
+import type { TabPicture } from '@/constants/tab-icons';
 import { spacing, withAlpha } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useScheme, useTheme } from '@/hooks/use-theme';
@@ -22,7 +19,6 @@ import { useScheme, useTheme } from '@/hooks/use-theme';
 const ICON = 28;
 const PLUS_ICON = 44;
 
-type TabPicture = { src: { default: ImageSourcePropType; selected: ImageSourcePropType } };
 type Route = BottomTabBarProps['state']['routes'][number];
 
 /** A tab's icon for the capsule: the solid drawing when the tab is chosen, the outline otherwise. */
@@ -88,14 +84,7 @@ function CapsuleButtons({
   const chosenIndex = routes.findIndex((route) => route.key === chosen);
   const motion = usePillMotion({ index: chosenIndex, count: routes.length, width, glide });
 
-  const press = (route: Route) =>
-    pressTab({
-      focused: route.key === chosen,
-      emitPress: () =>
-        emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
-          .defaultPrevented,
-      navigate: () => navigateToTab(route.key),
-    });
+  const press = (route: Route) => pressRoute({ emitter, navigateToTab }, route.key, chosen);
   // A drag that ends on the chosen tab, or on Sign in, leaves the highlight where it was.
   const release = (index: number) => {
     const route = routes[index];
@@ -133,22 +122,32 @@ function CapsuleButtons({
 type FloatingTabBarProps = BottomTabBarProps & {
   /** The public menu: floats over the page and shrinks while scrolling down, on both phones. */
   floating?: boolean;
+  /** Each tab's pictures by route name, for Apple's own bar on newer iPhones. */
+  pictures?: Record<string, TabPicture>;
 };
+
+/** Apple's own bar comes with iOS 26's glass; older iPhones and Android keep the app's capsule. */
+const SYSTEM_BAR = Platform.OS === 'ios' && GlassTabBar !== null && isLiquidGlassAvailable();
 
 /**
  * The capsule menu (decision 0053). The members' Android menu sits below the page; the public menu
  * on both phones floats over it and shrinks while scrolling (decision 0061).
  */
-export function FloatingTabBar({ floating = false, ...props }: FloatingTabBarProps) {
+export function FloatingTabBar({ floating = false, pictures, ...props }: FloatingTabBarProps) {
   const theme = useTheme();
   const keyboardOpen = useKeyboardOpen();
   // Like Android's own bar: while typing, the keyboard needs the room and the menu is not used.
   if (keyboardOpen) return null;
 
   if (floating) {
+    const systemBar = SYSTEM_BAR && pictures !== undefined;
     return (
-      <ShrinkingCapsule chosen={props.state.routes[props.state.index]?.key}>
-        <CapsuleButtons {...props} glide />
+      <ShrinkingCapsule chosen={props.state.routes[props.state.index]?.key} systemBar={systemBar}>
+        {systemBar ? (
+          <NativeTabButtons {...props} pictures={pictures} />
+        ) : (
+          <CapsuleButtons {...props} glide />
+        )}
       </ShrinkingCapsule>
     );
   }

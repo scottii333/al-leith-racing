@@ -1,0 +1,39 @@
+import ExpoModulesCore
+
+/// One tab: its name for screen readers and the two pictures (outline, and solid when chosen).
+struct GlassTab: Record {
+  @Field var key: String = ""
+  @Field var label: String = ""
+  @Field var icon: String = ""
+  @Field var selectedIcon: String = ""
+}
+
+public class GlassTabBarModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("GlassTabBar")
+
+    View(GlassTabBarView.self) {
+      Events("onSelect")
+
+      Prop("items") { (view: GlassTabBarView, items: [GlassTab]) in
+        view.setItems(items)
+      }
+      Prop("selectedKey") { (view: GlassTabBarView, key: String?) in
+        view.setSelectedKey(key)
+      }
+      Prop("iconSize") { (view: GlassTabBarView, size: Double) in
+        view.iconSize = CGFloat(size)
+      }
+      Prop("tint") { (view: GlassTabBarView, color: UIColor?) in
+        view.setTint(color)
+      }
+      Prop("rightToLeft") { (view: GlassTabBarView, rightToLeft: Bool) in
+        view.setRightToLeft(rightToLeft)
+      }
+
+      AsyncFunction("restoreSelection") { (view: GlassTabBarView) in
+        view.restoreSelection()
+      }.runOnQueue(.main)
+    }
+  }
+}
