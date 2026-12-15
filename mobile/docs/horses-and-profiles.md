@@ -18,7 +18,7 @@
 - Big photo cards, one per row on a phone, two on a tablet. Tapping one opens the horse: on iPhone the card grows into the page, on Android the page slides in ([decision 0025](./decisions/0025-in-app-motion.md)). Each card has the horse's name on a glass bar, with the trainer and the number of wins.
 - **No photo yet:** the card shows the Al Leith logo on a cream circle. (The logo has black parts, so it always sits on cream, also in dark mode.)
 - The photo is the one the trainer chose when adding the horse, otherwise the horse's newest win photo, from the wins list.
-- **A trainer** sees the title **"Your horses"**, "4 horses · Add more with Add horse", an outlined **"+ Add horse"** at the top (it was a small + until 2026-11-14) and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. **Until our server keeps horses (issue #156), Add then says "This needs our server, which is being built. Nothing was changed."** and nothing is added (owner's choice 2026-12-15). Until 2026-12-15 an added horse was kept on the phone while the app was open. The sheet measures its own safe area, so on iPhone the space under the last box is the home bar only, not the tab bar it covers (fixed 2026-11-14, as in the Filter sheet). Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
+- **A trainer** sees the title **"Your horses"** and how many, "No horses · Add more with Add horse" until our server lists a trainer's horses (issue #156), an outlined **"+ Add horse"** at the top (it was a small + until 2026-11-14) and "+ Add a horse" under the cards. **Add a horse** slides up: an optional photo, the **Name** (required), **Country bred** and **Sex** as round chips, and **Year foaled**. Add checks the name (registered name in English letters, not already in the stable) and the year; a message clears once its box is fixed. **Until our server keeps horses (issue #156), Add then says "This needs our server, which is being built. Nothing was changed."** and nothing is added (owner's choice 2026-12-15). Until 2026-12-15 an added horse was kept on the phone while the app was open. The sheet measures its own safe area, so on iPhone the space under the last box is the home bar only, not the tab bar it covers (fixed 2026-11-14, as in the Filter sheet). Files: `add-horse-sheet.tsx`, `use-horse-form.ts`, `src/lib/data/horse-input.ts` (checks, with tests).
 
 ### An owner's Horses: search, filter and sort (built 2026-11-12, redesigned 2026-11-14)
 
@@ -81,7 +81,7 @@ flowchart LR
   home -->|"who posted"| profile
   horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
   horses -->|"Filter (owners)"| sheet["Filter and sort sheet (built)"] -->|"Show N horses"| horses
-  horses -->|"+ Add horse (trainers)"| add["Add a horse (built)"] --> horses
+  horses -->|"+ Add horse (trainers)"| add["Add a horse (built)"] -->|"Add, all correct"| server["This needs our server: nothing kept"] --> horses
   profile -->|"Horses tab, a horse"| horse
   account["Account (trainer: your profile)"] -->|"Horses tab, a horse"| horse
   account -->|"Edit profile"| edit["Edit profile (photo only)"]

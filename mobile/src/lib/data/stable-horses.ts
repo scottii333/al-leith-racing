@@ -91,10 +91,8 @@ function addHorse(
   }
 }
 
-const LISTED_HORSES = buildStableHorses(TEAM_HORSES, getAllWins());
-
-// The owner's list. Horses a trainer adds wait for our server (issue #156), so their Save says so.
-const allHorses: readonly StableHorse[] = LISTED_HORSES;
+// Horses a trainer adds wait for our server (issue #156), so their Add says so and this list stays fixed.
+const allHorses: readonly StableHorse[] = buildStableHorses(TEAM_HORSES, getAllWins());
 
 /** Every horse of the stable. */
 export function getStableHorses(): readonly StableHorse[] {

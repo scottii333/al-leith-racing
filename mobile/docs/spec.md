@@ -51,13 +51,13 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 **Trainers (owner and admin), Built (2026-11-14):** the Trainers tab is every trainer, with a search box; a tap opens the trainer's profile inside the tab, and Back returns to the list. The Trainers photo row stays on Updates, and its "See all" switches to this tab. Trainers do not get this tab.
 
 **Updates:**
-- Trainer, Built: their own video updates, posted with the + in the menu.
+- Trainer, Built: their own video updates, posted with the + in the menu; a trainer's account has none until our server keeps updates (issue #156).
 - Owner and admin, Built: every trainer's updates, with a search bar, one Filter button beside it and one Filter sheet (Show: All or Unseen; trainers in team order) ([decision 0039](./decisions/0039-one-filter-sheet.md)).
 - Everyone signed in, Built: like, comment, and see who liked.
 - Trainer, Built: see who watched each update.
 
 **Races:**
-- Trainer, Built: adds their own horses' races with "+ Add race"; until our server keeps races (issue #156), Add checks the form and says it needs our server.
+- Trainer, Built: adds their own horses' races with "+ Add race"; until our server keeps races (issue #156), Add checks the form and says it needs our server. With no horses listed yet, Add stops at "Choose one of your horses."
 - Owner and admin, Built: every trainer's upcoming races from our server in one list, soonest first, read only, each card naming its trainer; a search bar (trainer, horse, race, racecourse) and one Filter and sort sheet (Sort: Soonest first, Latest first, By trainer; the trainers who have races, A to Z) ([decision 0043](./decisions/0043-owner-races-all-trainers.md)). While it loads, race-card shapes with a shimmer ([decision 0064](./decisions/0064-skeleton-loading.md)); if it cannot load, "Try again".
 
 **Horses:**
