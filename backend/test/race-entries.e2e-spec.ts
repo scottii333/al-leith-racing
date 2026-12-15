@@ -156,30 +156,34 @@ describe('Race entries (e2e)', () => {
     }
   });
 
+  // Trainers may post 20 times a minute, so these cases share the posting between both trainers.
   it('refuses the same race twice, whatever the capitals and spaces (R7)', async () => {
-    const same = { raceName: 'Double Tap Stakes', raceDate: daysFromToday(10) };
-    await add(s.token.one, same).expect(201);
-    const again = await add(s.token.one, same).expect(409);
+    const same = {
+      horseId: s.horseTwo.id,
+      raceName: 'Double Tap Stakes',
+      raceDate: daysFromToday(10),
+    };
+    await add(s.token.two, same).expect(201);
+    const again = await add(s.token.two, same).expect(409);
     expect(again.body.message).toBe('This race is already added');
-    await add(s.token.one, {
+    await add(s.token.two, {
       ...same,
       raceName: '  double tap STAKES ',
     }).expect(409);
 
-    await add(s.token.one, { ...same, raceDate: daysFromToday(11) }).expect(
+    await add(s.token.two, { ...same, raceDate: daysFromToday(11) }).expect(
       201,
     );
-    await add(s.token.two, { ...same, horseId: s.horseTwo.id }).expect(201);
+    await add(s.token.one, { ...same, horseId: s.horseOne.id }).expect(201);
   });
 
   it("still answers 'not found' when another trainer's horse already has that race (R3, R7)", async () => {
     const theirs = {
-      horseId: s.horseTwo.id,
       raceName: 'Their Own Stakes',
       raceDate: daysFromToday(14),
     };
-    await add(s.token.two, theirs).expect(201);
-    const res = await add(s.token.one, theirs).expect(404);
+    await add(s.token.one, theirs).expect(201);
+    const res = await add(s.token.two, theirs).expect(404);
     expect(res.body.message).toBe('Horse not found');
   });
 
@@ -204,15 +208,16 @@ describe('Race entries (e2e)', () => {
 
   it('lets a removed race be added again, and keeps the old one hidden while the new one stays (R7)', async () => {
     const same = {
+      horseId: s.horseTwo.id,
       raceName: 'Second Chance Stakes',
       raceDate: daysFromToday(13),
     };
-    const { body: old } = await add(s.token.one, same).expect(201);
+    const { body: old } = await add(s.token.two, same).expect(201);
     await request(server())
       .delete(`/race-entries/${old.id}`)
-      .set(as(s.token.one))
+      .set(as(s.token.two))
       .expect(204);
-    const { body: added } = await add(s.token.one, same).expect(201);
+    const { body: added } = await add(s.token.two, same).expect(201);
 
     const restore = () =>
       request(server())
@@ -235,8 +240,9 @@ describe('Race entries (e2e)', () => {
 
     await request(server())
       .delete(`/race-entries/${added.id}`)
-      .set(as(s.token.one))
+      .set(as(s.token.two))
       .expect(204);
     await restore().expect(204);
+    await restore().expect(404);
   });
 });
