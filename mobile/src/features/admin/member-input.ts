@@ -1,5 +1,3 @@
-import type { TeamKey } from '@/lib/data/team';
-
 /** The roles the admin can give. A new system admin is made by Al Leith Racing, not in the app. */
 export const INVITE_ROLES = ['trainer', 'owner'] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
@@ -19,7 +17,7 @@ const EMAIL =
 
 export type NameProblem = 'nameMissing' | 'nameInitials' | 'nameLetters' | 'nameLong';
 export type EmailProblem = 'emailMissing' | 'emailWrong';
-export type InviteProblem = NameProblem | EmailProblem | 'trainerMissing';
+export type InviteProblem = NameProblem | EmailProblem;
 
 /** The name as it will be saved: trimmed, with single spaces. */
 export function tidyName(name: string): string {
@@ -42,18 +40,11 @@ export function checkEmail(raw: string): EmailProblem | undefined {
   return email.length <= EMAIL_MAX && EMAIL.test(email) ? undefined : 'emailWrong';
 }
 
-/** A trainer account must be linked to a trainer on the team (rule R2). */
-export function checkTrainerLink(role: InviteRole, trainer: TeamKey | undefined) {
-  return role === 'trainer' && !trainer ? 'trainerMissing' : undefined;
-}
-
-export type InviteForm = { name: string; email: string; role: InviteRole; trainer?: TeamKey };
+export type InviteForm = { name: string; email: string; role: InviteRole };
 
 /** Every problem in the invite, in the order the boxes appear. */
 export function checkInvite(form: InviteForm): InviteProblem[] {
-  return [
-    checkFullName(form.name),
-    checkEmail(form.email),
-    checkTrainerLink(form.role, form.trainer),
-  ].filter((problem): problem is InviteProblem => problem !== undefined);
+  return [checkFullName(form.name), checkEmail(form.email)].filter(
+    (problem): problem is InviteProblem => problem !== undefined,
+  );
 }

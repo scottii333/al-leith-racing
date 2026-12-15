@@ -26,29 +26,15 @@ beforeEach(() => {
 });
 
 describe('detailsOf', () => {
-  it('sends the tidy name and email, and the trainer only for a trainer', () => {
+  it('sends the role with the tidy name and email', () => {
     expect(
-      detailsOf({
-        name: '  Karl   Burke ',
-        email: ' a@example.com ',
-        role: 'trainer',
-        trainer: 'burke',
-      }),
-    ).toEqual({
-      role: 'trainer',
-      trainer: 'burke',
-      fullName: 'Karl Burke',
-      email: 'a@example.com',
+      detailsOf({ name: '  Karl   Burke ', email: ' a@example.com ', role: 'trainer' }),
+    ).toEqual({ role: 'trainer', fullName: 'Karl Burke', email: 'a@example.com' });
+    expect(detailsOf({ name: 'Khadija', email: 'b@example.com', role: 'owner' })).toEqual({
+      role: 'owner',
+      fullName: 'Khadija',
+      email: 'b@example.com',
     });
-    expect(
-      detailsOf({ name: 'Khadija', email: 'b@example.com', role: 'owner', trainer: 'burke' }),
-    ).toEqual({ role: 'owner', fullName: 'Khadija', email: 'b@example.com' });
-  });
-
-  it('never turns a trainer invite without a trainer into an owner invite', () => {
-    expect(() =>
-      detailsOf({ name: 'Karl Burke', email: 'a@example.com', role: 'trainer' }),
-    ).toThrow();
   });
 });
 
@@ -99,19 +85,22 @@ describe('sendInvite', () => {
     expect(alert.mock.calls[1]?.[2]).toEqual([{ text: 'admin.ok' }]);
     expect(done).not.toHaveBeenCalled();
   });
+
+  it('blames the email when a trainer invite comes back taken, never a Team page link', async () => {
+    mockInvite.mockResolvedValue('taken');
+    const sending = sendInvite(t, { ...form, role: 'trainer' }, jest.fn());
+    tap(0, 'admin.inviteSheet.send');
+    await sending;
+    expect(alert.mock.calls[1]?.[0]).toBe('admin.inviteSheet.errors.taken');
+  });
 });
 
 describe('failureKey', () => {
-  it("says a trainer's 409 may be the email or the trainer", () => {
-    expect(failureKey('taken', 'owner')).toBe('taken');
-    expect(failureKey('taken', 'trainer')).toBe('takenTrainer');
-  });
-
-  it('has words for every other failure', () => {
-    expect(failureKey('trainer-unknown', 'trainer')).toBe('trainerUnknown');
-    expect(failureKey('signed-out', 'owner')).toBe('signedOut');
-    expect(failureKey('refused', 'owner')).toBe('refused');
-    expect(failureKey('network', 'owner')).toBe('network');
-    expect(failureKey('unavailable', 'owner')).toBe('unavailable');
+  it('has words for every failure; a 409 is always the email', () => {
+    expect(failureKey('taken')).toBe('taken');
+    expect(failureKey('signed-out')).toBe('signedOut');
+    expect(failureKey('refused')).toBe('refused');
+    expect(failureKey('network')).toBe('network');
+    expect(failureKey('unavailable')).toBe('unavailable');
   });
 });

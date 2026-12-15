@@ -150,6 +150,7 @@ env:
 
 - tapOn: 'Role.*'
 - assertVisible: 'Change role'
+- assertNotVisible: 'Trainer profile'
 - tapOn: 'Save'
 - assertVisible: 'This needs our server.*'
 - tapOn: 'OK'
@@ -161,10 +162,12 @@ env:
 - assertVisible: 'Remove Karl Burke.*access\?'
 - tapOn: 'Cancel'
 
-# Back to Members, then Invite: empty boxes are refused with a reason each.
+# Back to Members, then Invite: empty boxes are refused with a reason each. No trainer list: an
+# account stands on its own, apart from the Team page (decision 0063).
 - tapOn: 'Back'
 - tapOn: 'Invite'
 - assertVisible: 'Invite a member'
+- assertNotVisible: 'Trainer profile'
 - tapOn: 'Send'
 - assertVisible: 'Please type the full name.'
 - assertVisible: 'Please type the email address.'

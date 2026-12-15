@@ -1,4 +1,4 @@
-import { checkEmail, checkFullName, checkInvite, checkTrainerLink, tidyName } from './member-input';
+import { checkEmail, checkFullName, checkInvite, tidyName } from './member-input';
 
 describe('checkFullName', () => {
   it('accepts full names, in Latin or Arabic letters', () => {
@@ -38,28 +38,20 @@ describe('checkEmail', () => {
   });
 });
 
-describe('checkTrainerLink', () => {
-  it('needs a trainer on the team only for a trainer account (R2)', () => {
-    expect(checkTrainerLink('trainer', undefined)).toBe('trainerMissing');
-    expect(checkTrainerLink('trainer', 'burke')).toBeUndefined();
-    expect(checkTrainerLink('owner', undefined)).toBeUndefined();
-  });
-});
-
 describe('checkInvite', () => {
   it('lists every problem in the order of the boxes', () => {
     expect(checkInvite({ name: '', email: 'x', role: 'trainer' })).toEqual([
       'nameMissing',
       'emailWrong',
-      'trainerMissing',
     ]);
+  });
+
+  it('needs only the full name and email, for a trainer as for an owner (decision 0063)', () => {
     expect(
-      checkInvite({
-        name: 'Karl Burke',
-        email: 'someone@example.com',
-        role: 'trainer',
-        trainer: 'burke',
-      }),
+      checkInvite({ name: 'Karl Burke', email: 'someone@example.com', role: 'trainer' }),
     ).toEqual([]);
+    expect(checkInvite({ name: 'Khadija Ahmed', email: 'b@example.com', role: 'owner' })).toEqual(
+      [],
+    );
   });
 });
