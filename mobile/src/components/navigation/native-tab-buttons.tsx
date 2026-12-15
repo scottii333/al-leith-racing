@@ -9,7 +9,7 @@ import { size, spacing } from '@/constants/theme';
 import type { TabPicture } from '@/constants/tab-icons';
 import { useTheme } from '@/hooks/use-theme';
 
-/** Phosphor's tab drawings are 28 points (decision 0048). */
+/** Phosphor's tab drawings are 28 points (decision 0048): the size for a picture that does not give its own. */
 const ICON = 28;
 
 export type NativeTabButtonsProps = BottomTabBarProps & {
@@ -17,8 +17,10 @@ export type NativeTabButtonsProps = BottomTabBarProps & {
   pictures: Record<string, TabPicture>;
 };
 
-function addressOf(source: ImageSourcePropType): string {
-  return Image.resolveAssetSource(source)?.uri ?? '';
+/** A picture's address, and the size it was drawn at: 28 for a tab, larger for the trainers' +. */
+function drawn(source: ImageSourcePropType): { uri: string; size?: number } {
+  const asset = Image.resolveAssetSource(source);
+  return { uri: asset?.uri ?? '', size: asset?.width };
 }
 
 /**
@@ -36,8 +38,10 @@ export function NativeTabButtons({ pictures, ...props }: NativeTabButtonsProps) 
     const picture = pictures[route.name];
     if (!picture) return [];
     const label = descriptors[route.key]?.options.tabBarAccessibilityLabel ?? route.name;
-    const icon = addressOf(picture.src.default);
-    return [{ key: route.key, label, icon, selectedIcon: addressOf(picture.src.selected) }];
+    const { uri: icon, size } = drawn(picture.src.default);
+    const selectedIcon = drawn(picture.src.selected).uri;
+    const keepsOwnColour = picture.renderingMode === 'original';
+    return [{ key: route.key, label, icon, selectedIcon, size, keepsOwnColour }];
   });
 
   // A tab that opens a page instead (Sign in) does not switch, so the bar shows the chosen tab again.

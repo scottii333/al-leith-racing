@@ -42,7 +42,9 @@ final class GlassTabBarView: ExpoView, UITabBarDelegate {
   }
 
   func setItems(_ items: [GlassTab]) {
-    let next = items.map { "\($0.key)|\($0.label)|\($0.icon)|\($0.selectedIcon)" }
+    let next = items.map {
+      "\($0.key)|\($0.label)|\($0.icon)|\($0.selectedIcon)|\($0.size ?? 0)|\($0.keepsOwnColour)"
+    }
     // The menu sends its tabs on every render; rebuilding them would reload the pictures and reset the bar.
     guard next != signature else { return }
     signature = next
@@ -86,26 +88,35 @@ final class GlassTabBarView: ExpoView, UITabBarDelegate {
   private func makeTab(_ item: GlassTab, tag: Int) -> UITabBarItem {
     let tab = UITabBarItem(title: nil, image: nil, tag: tag)
     tab.accessibilityLabel = item.label
-    loadPicture(item.icon) { [weak tab] picture in tab?.image = picture }
-    loadPicture(item.selectedIcon) { [weak tab] picture in tab?.selectedImage = picture }
+    let side = item.size.map { CGFloat($0) } ?? iconSize
+    // The bar tints a picture unless told to keep it as drawn: the trainers' + has its own colours.
+    let mode: UIImage.RenderingMode = item.keepsOwnColour ? .alwaysOriginal : .alwaysTemplate
+    loadPicture(item.icon, side: side, mode: mode) { [weak tab] picture in tab?.image = picture }
+    loadPicture(item.selectedIcon, side: side, mode: mode) { [weak tab] picture in
+      tab?.selectedImage = picture
+    }
     return tab
   }
 
-  /// Loads a tab picture from the app's bundle (or the dev server while developing), sized and tinted by the bar.
-  private func loadPicture(_ uri: String, apply: @escaping (UIImage) -> Void) {
-    if let cached = pictures[uri] {
+  /// Loads a tab picture from the app's bundle (or the dev server while developing), at the size given.
+  private func loadPicture(
+    _ uri: String, side: CGFloat, mode: UIImage.RenderingMode,
+    apply: @escaping (UIImage) -> Void
+  ) {
+    // One picture can be asked for in two ways, so each way is kept apart.
+    let name = "\(uri)|\(side)|\(mode.rawValue)"
+    if let cached = pictures[name] {
       apply(cached)
       return
     }
     guard let url = URL(string: uri) else { return }
-    let side = iconSize
     URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
       guard let data, let cgImage = UIImage(data: data)?.cgImage else { return }
       let picture = UIImage(
         cgImage: cgImage, scale: CGFloat(cgImage.width) / side, orientation: .up
-      ).withRenderingMode(.alwaysTemplate)
+      ).withRenderingMode(mode)
       DispatchQueue.main.async {
-        self?.pictures[uri] = picture
+        self?.pictures[name] = picture
         apply(picture)
       }
     }.resume()
