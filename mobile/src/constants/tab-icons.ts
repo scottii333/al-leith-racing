@@ -3,6 +3,8 @@ import { type ImageSourcePropType, Platform } from 'react-native';
 import type { ThemeScheme } from '@/constants/theme';
 
 /** A tab's outline picture, and its solid one for when the tab is chosen. */
+export type TabPicture = { src: { default: ImageSourcePropType; selected: ImageSourcePropType } };
+
 function pair(defaultSrc: ImageSourcePropType, selected: ImageSourcePropType) {
   return { src: { default: defaultSrc, selected }, renderingMode: 'template' as const };
 }

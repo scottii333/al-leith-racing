@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
 import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
-import { tabIcons } from '@/constants/tab-icons';
+import { type TabPicture, tabIcons } from '@/constants/tab-icons';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -12,6 +12,14 @@ import { useTranslation } from '@/i18n';
  * The public menu on both phones: one capsule drawn by the app, icons only (each still named for
  * screen readers), that shrinks while the page scrolls down (decision 0061).
  */
+/** Each tab's pictures, by route name: the app's capsule and Apple's own bar both use them. */
+const PICTURES: Record<string, TabPicture> = {
+  home: tabIcons.home,
+  team: tabIcons.team,
+  achievements: tabIcons.wins,
+  'sign-in-tab': tabIcons.account,
+};
+
 export default function TabsLayout() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -22,7 +30,7 @@ export default function TabsLayout() {
       {/* The welcome screen made the clock white, and Android does not switch it back by itself. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Tabs
-        tabBar={(props) => <FloatingTabBar {...props} floating />}
+        tabBar={(props) => <FloatingTabBar {...props} floating pictures={PICTURES} />}
         screenOptions={{ headerShown: false }}
       >
         <Tabs.Screen
