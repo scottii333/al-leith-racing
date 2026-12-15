@@ -85,6 +85,14 @@ describe('sendInvite', () => {
     expect(alert.mock.calls[1]?.[2]).toEqual([{ text: 'admin.ok' }]);
     expect(done).not.toHaveBeenCalled();
   });
+
+  it('blames the email when a trainer invite comes back taken, never a Team page link', async () => {
+    mockInvite.mockResolvedValue('taken');
+    const sending = sendInvite(t, { ...form, role: 'trainer' }, jest.fn());
+    tap(0, 'admin.inviteSheet.send');
+    await sending;
+    expect(alert.mock.calls[1]?.[0]).toBe('admin.inviteSheet.errors.taken');
+  });
 });
 
 describe('failureKey', () => {

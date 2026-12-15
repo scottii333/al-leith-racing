@@ -1,6 +1,6 @@
 # 0060 — Inviting members: our server asks Cognito, with a role and no key
 
-**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite asks only full name, email and role: built on our server, the app's Invite screen still to change (issue #200).   **Date:** 2026-12-15
+**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite asks only full name, email and role: built on our server and in the app's Invite screen (PR #219).   **Date:** 2026-12-15
 
 **In plain words:** when the system admin invites someone in the app, the app sends the name, email and role to our server. Our server checks that the caller is the system admin, asks Cognito to make the sign-in account, saves the person in our database as "invited", writes the admin record, and only then has Cognito email the invite. The server reaches Cognito with AWS's official library and a borrowed one-hour permission (an IAM role), never a stored key.
 
@@ -32,7 +32,7 @@
 ## Other options we turned down, and why
 
 - **The app calls Cognito itself:** inviting needs an AWS permission, and anything inside the app can be dug out by whoever downloads it.
-- **Cognito emails at once, then we save:** if the save fails (for example the trainer already has an account), the person would get an invite for an account we then delete.
+- **Cognito emails at once, then we save:** if the save fails (for example the email already has an account), the person would get an invite for an account we then delete.
 - **A stored AWS access key in `.env`:** it works until someone deletes it and can be copied. A role is the AWS standard (least privilege, short-lived access).
 
 ## Reconsider when

@@ -150,6 +150,7 @@ env:
 
 - tapOn: 'Role.*'
 - assertVisible: 'Change role'
+- assertNotVisible: 'Trainer profile'
 - tapOn: 'Save'
 - assertVisible: 'This needs our server.*'
 - tapOn: 'OK'

@@ -45,6 +45,7 @@ describe('inviteMember', () => {
     ['network', 'network'],
     ['no-pass', 'network'],
     ['unavailable', 'unavailable'],
+    ['not-found', 'refused'],
   ])('turns the problem %s into %s', async (problem, result) => {
     const call = server({ '/members': no(problem) });
     await expect(inviteMember(owner, call)).resolves.toBe(result);
