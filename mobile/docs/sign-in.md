@@ -26,7 +26,7 @@
 
 When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the Cognito pass kept in the phone's secure storage and asks our API for their profile again, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome.
 
-- **Every return to the app** asks our API again, so a role the system admin changed, or a removed account, takes effect without a new sign-in. A removed account is signed out (2026-12-15).
+- **Every return from the background** (not the Face ID prompt, Control Center or the app switcher) asks our API again, so a role the system admin changed, or a removed account, takes effect without a new sign-in. A removed account is signed out (2026-12-15).
 
 - **Slow network:** if restoring takes longer than the 3 seconds, Welcome shows and the person is moved into the members' area as soon as it ends. A link or tapped notification into the members' area during that time waits on Welcome and opens straight after, in its own tab, instead of being lost on the public Home (2026-12-13).
 - **Opened without internet:** the pass cannot be checked, so the person starts signed out. Each time they come back to the app, it tries the kept pass again. Losing the internet while signed in keeps the person signed in. Nothing is asked of the person (2026-12-13).
@@ -87,7 +87,7 @@ flowchart LR
   setpw -->|"Close"| home["Home"]
 ```
 
-Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Sign in opens it when Cognito asks for a new password (2026-12-15). After saving, the app asks our API for the profile, like Sign in. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
+Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Sign in opens it when Cognito asks for a new password (2026-12-15). After saving, the app asks our API for the profile, like Sign in. If our API gives no session, the password is still saved, so the screen says so and returns to Sign in. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
 
 ## Forgot password
 

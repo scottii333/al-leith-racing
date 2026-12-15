@@ -19,7 +19,7 @@ jest.mock('expo-secure-store', () => ({ deleteItemAsync: jest.fn(() => Promise.r
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the sign-in code talks to the fake Cognito and API.
-const { restoreSignIn, signOut } = jest.requireActual<typeof import('./index')>('./index');
+const { restoreSignIn, signIn, signOut } = jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
 const trainer = { id: 'p2', role: 'trainer', status: 'active', trainer: { slug: 'burke' } };
@@ -155,5 +155,45 @@ describe('restoreSignIn', () => {
     mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-out' });
     await backOnScreen();
     expect(getSession()).toBeUndefined();
+  });
+});
+
+describe('a sign-in racing a reload', () => {
+  const waiting = () => {
+    let answerNow: (answer: ApiAnswer) => void = () => undefined;
+    return {
+      promise: new Promise<ApiAnswer>((resolve) => (answerNow = resolve)),
+      answer: (a: ApiAnswer) => answerNow(a),
+    };
+  };
+
+  it('keeps nobody in when the person signs out while Sign in waits for our API', async () => {
+    mockCognito.signInWithCognito.mockResolvedValue('signed-in');
+    const call = waiting();
+    mockGet.mockReturnValue(call.promise);
+    const signingIn = signIn('appdev@example.com', 'secret');
+    await settle();
+    await signOut();
+    call.answer(found(admin));
+    await expect(signingIn).resolves.toBe('network');
+    expect(getSession()).toBeUndefined();
+  });
+
+  it("never lets an older reload replace the new person's session", async () => {
+    const watch = jest.spyOn(AppState, 'addEventListener');
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    mockGet.mockResolvedValue(found(admin));
+    await restoreSignIn();
+    const reload = waiting();
+    mockGet.mockReturnValueOnce(reload.promise).mockResolvedValueOnce(found(trainer));
+    const onChange = watch.mock.calls.at(-1)?.[1] as (state: AppStateStatus) => void;
+    onChange('background');
+    onChange('active');
+    await settle();
+    mockCognito.signInWithCognito.mockResolvedValue('signed-in');
+    await signIn('trainer@example.com', 'secret');
+    reload.answer(found(admin));
+    await settle();
+    expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
   });
 });
