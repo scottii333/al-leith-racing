@@ -11,6 +11,7 @@
 - **Screen-reader names are set again** each time the bar redraws its buttons, because Apple's bar drops them.
 - **The shrink is still ours:** the same spring and rule as 0061, applied to Apple's bar from the outside.
 - **Sign in** still opens its screen; the bar then shows the tab people were on again.
+- **A tab can have its own size and keep its own colours (since 2026-12-15, issue #230, step 1).** The bar shows each picture at the size it was drawn (28 points for a tab) and tints it, unless the picture is marked `renderingMode: 'original'`, which is shown as drawn. This is for the trainers' +, a ready-coloured 44-point circle ([0040](./0040-icon-menus-and-trainer-plus.md)); no menu uses it yet, the members' menu will (issue #230). An app built before this change ignores the two new fields and shows every picture at 28 points, tinted. Checked on the iPhone 17 Pro Max simulator (iOS 26.5) with a trial trainer menu, light and dark: the + is navy and 44 points, a tap opens New update, and Updates stays chosen after Cancel. The public menu is unchanged: `.maestro/tabs.yaml` passes on the iPhone 18 Pro simulator (iOS 27).
 
 ## Pros
 - Apple's real glass and its lens that follows the finger, as on Instagram, with every icon still there while it shrinks.

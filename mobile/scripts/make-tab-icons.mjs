@@ -22,6 +22,8 @@ const TABS = [
   'user-circle',
 ];
 const SIZE = 28;
+// The iPhone + is the menu's one action, so its circle is larger than a tab's icon (decision 0040).
+const PLUS_SIZE = 44;
 // Android picks from all five sizes, iPhone from 1x, 2x and 3x.
 const SCALES = { '': 1, '@1.5x': 1.5, '@2x': 2, '@3x': 3, '@4x': 4 };
 
@@ -40,11 +42,16 @@ function save(svg, file, px) {
     .toFile(path.join(OUT, file));
 }
 
-/** The + as a ready-coloured picture: the theme's primary circle with the plus in the colour on top of it. */
+/**
+ * The + as a ready-coloured picture: the theme's primary circle with the plus in the colour on top of it.
+ * Phosphor leaves a margin around its circle; the picture is cut to the circle so it fills its size.
+ */
 function colouredPlus(scheme) {
   const { primary, 'on-primary': onPrimary } = tokens.colors[scheme];
   const circle = `<circle cx="128" cy="128" r="80" fill="${onPrimary}"/>`;
-  return drawing('plus-circle', 'fill', primary).replace(/<svg([^>]*)>/, `<svg$1>${circle}`);
+  return drawing('plus-circle', 'fill', primary)
+    .replace('viewBox="0 0 256 256"', 'viewBox="24 24 208 208"')
+    .replace(/<svg([^>]*)>/, `<svg$1>${circle}`);
 }
 
 rmSync(OUT, { recursive: true, force: true });
@@ -58,6 +65,6 @@ for (const [suffix, scale] of Object.entries(SCALES)) {
   // Android tints the white + itself; iPhone's glass bar would draw it black, so it gets coloured ones.
   await save(drawing('plus-circle', 'fill', '#ffffff'), `plus-circle-fill${suffix}.png`, px);
   for (const scheme of ['light', 'dark']) {
-    await save(colouredPlus(scheme), `plus-${scheme}${suffix}.png`, px);
+    await save(colouredPlus(scheme), `plus-${scheme}${suffix}.png`, Math.round(PLUS_SIZE * scale));
   }
 }
