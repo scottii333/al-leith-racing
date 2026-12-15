@@ -79,7 +79,7 @@ flowchart TD
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
-| `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
+| `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
 | `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, a trainer adds a horse or race, or the admin adds a win or race day | Built (push and live delivery planned) |
