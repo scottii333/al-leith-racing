@@ -5,14 +5,17 @@ export const INVITE_ROLES = ['trainer', 'owner'] as const;
 export type InviteRole = (typeof INVITE_ROLES)[number];
 
 export const NAME_MAX = 80;
-export const EMAIL_MAX = 254;
+/** Cognito's limit for an account name, which is the email (decision 0060). */
+export const EMAIL_MAX = 128;
 
 /**
  * Letters in any alphabet (Arabic too), with the spaces, hyphens and apostrophes names use. No dots
  * and no one-letter words, so initials cannot be saved (facts rule: full names, never initials).
  */
 const NAME_WORD = /^[\p{L}][\p{L}\p{M}'’-]*$/u;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The same rule as our server (Zod's email check), so the app never lets through what the server refuses. */
+const EMAIL =
+  /^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
 
 export type NameProblem = 'nameMissing' | 'nameInitials' | 'nameLetters' | 'nameLong';
 export type EmailProblem = 'emailMissing' | 'emailWrong';

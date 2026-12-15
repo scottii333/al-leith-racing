@@ -1,5 +1,6 @@
 # The system admin's tools (docs/admin.md): Members, a member's page, Correct name, Change role,
-# Remove access, Invite and the Admin record. Saving needs our server, so each save says so.
+# Remove access, Invite and the Admin record. Invite sends through our server (it is not sent here);
+# the other saves still say they need our server.
 # Needs the local database running (supabase start) to sign in as the practice admin.
 #
 # Run (Maestro installed, the app open in a simulator, `npx expo start` running):

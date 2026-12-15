@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
-import { createApiClient } from '@/lib/api/client';
+import { callApi } from '@/lib/api/our-api';
 import {
   biometricUnlockOwner,
   isBiometricUnlockOn,
@@ -13,14 +13,12 @@ import {
 } from '@/lib/auth/biometric-unlock';
 import {
   keptSignIn,
-  passForApi,
   setNewPasswordWithCognito,
   signInWithCognito,
   signOutOfCognito,
   type NewPasswordAnswer,
 } from '@/lib/auth/cognito';
 import { sessionFromProfile } from '@/lib/auth/profile';
-import { apiUrl } from '@/lib/config';
 import { endSession, startSession } from '@/lib/session';
 
 /**
@@ -43,8 +41,6 @@ export type SessionProblem = Extract<SignInError, 'no-access' | 'network' | 'una
  */
 export type NewPasswordResult = Exclude<NewPasswordAnswer, 'signed-in'> | 'saved' | undefined;
 
-const getFromApi = createApiClient({ baseUrl: apiUrl, getPass: passForApi });
-
 /** Our profile id for the person signed in now, from `GET /me`; Face ID is tied to it. */
 let signedInAs: string | undefined;
 
@@ -65,12 +61,13 @@ let round = 0;
 
 /** Asks our API who this is and fills the session; `stale` when a sign-out or sign-in came first. */
 async function loadSession(started = round): Promise<SessionProblem | 'stale' | undefined> {
-  const answer = await getFromApi('/me');
+  const answer = await callApi('/me');
   if (started !== round) return 'stale';
   if (!answer.ok) {
-    if (answer.problem === 'signed-out' || answer.problem === 'refused') return 'no-access';
-    // No internet, our API down, or a pass that could not be renewed offline: try again later.
-    return answer.problem === 'unavailable' ? 'unavailable' : 'network';
+    if (answer.problem === 'unavailable') return 'unavailable';
+    // No internet, or a pass that could not be renewed offline: try again later.
+    if (answer.problem === 'network' || answer.problem === 'no-pass') return 'network';
+    return 'no-access';
   }
   const result = sessionFromProfile(answer.data);
   if (result.kind === 'no-access') return 'no-access';

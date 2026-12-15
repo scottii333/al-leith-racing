@@ -1,5 +1,6 @@
 /** Why a call to our API gave nothing back, in words a screen turns into a message. */
-export type ApiProblem = 'no-pass' | 'signed-out' | 'refused' | 'network' | 'unavailable';
+export type ApiProblem =
+  'no-pass' | 'signed-out' | 'refused' | 'not-found' | 'conflict' | 'network' | 'unavailable';
 
 export type ApiAnswer = { ok: true; data: unknown } | { ok: false; problem: ApiProblem };
 
@@ -17,8 +18,23 @@ const TIMEOUT_MS = 15_000;
 
 function problemFor(status: number): ApiProblem {
   if (status === 401) return 'signed-out';
+  if (status === 404) return 'not-found';
+  if (status === 409) return 'conflict';
   if (status >= 500) return 'unavailable';
   return 'refused';
+}
+
+/** What a call sends: nothing for reading, or a JSON body to post. */
+export type ApiRequest = { post?: unknown };
+
+function httpParts(pass: string, request: ApiRequest): RequestInit {
+  const headers = { Authorization: `Bearer ${pass}`, Accept: 'application/json' };
+  if (request.post === undefined) return { method: 'GET', headers };
+  return {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify(request.post),
+  };
 }
 
 /**
@@ -29,7 +45,7 @@ export function createApiClient(parts: ApiClientParts) {
   const send = parts.fetch ?? fetch;
   const timeoutMs = parts.timeoutMs ?? TIMEOUT_MS;
 
-  return async function get(path: string): Promise<ApiAnswer> {
+  return async function call(path: string, request: ApiRequest = {}): Promise<ApiAnswer> {
     // A path must stay on our API: one without a leading slash could join the address to another host.
     if (!parts.baseUrl || !/^\/(?!\/)/.test(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
@@ -39,11 +55,12 @@ export function createApiClient(parts: ApiClientParts) {
     const timer = setTimeout(() => stop.abort(), timeoutMs);
     try {
       const response = await send(`${parts.baseUrl}${path}`, {
-        headers: { Authorization: `Bearer ${pass}`, Accept: 'application/json' },
+        ...httpParts(pass, request),
         signal: stop.signal,
       });
       if (!response.ok) return { ok: false, problem: problemFor(response.status) };
-      return { ok: true, data: await response.json() };
+      // A removal answers 204 with no body, which is not JSON but is still a yes.
+      return { ok: true, data: response.status === 204 ? null : await response.json() };
     } catch {
       // No internet, a timeout and an answer that is not JSON all mean: try again later.
       return { ok: false, problem: 'network' };
