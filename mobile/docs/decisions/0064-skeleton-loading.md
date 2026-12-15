@@ -16,7 +16,7 @@ Every screen today shows facts stored inside the app (horses, races, updates, wi
 - **Built with our existing tools:** the band is a colour fade drawn by React Native itself (its `backgroundImage` style, new in recent versions) and moved by Reanimated. Only the band moves, only sideways (`transform`), as the motion rule asks. No new package.
 - **Reduce Motion on:** the shapes stand still, with no band, and the content appears without a fade.
 - **The content fades in** over about 0.2 seconds (opacity only), as Home photos already do.
-- **A saved copy is shown at once:** when the app has already loaded this list, it shows that copy straight away and updates it quietly. The shimmer is only for a first load with nothing saved. How the copy is saved is decided with issue #156.
+- **A saved copy is shown at once:** when the app has already loaded this list, it shows that copy straight away and updates it quietly. The shimmer is only for a first load with nothing saved. The copy is kept in memory while the app is open ([decision 0067](./0067-server-data-tanstack-query.md)).
 - **Photos:** a shape the size of the photo until it arrives, then `expo-image` fades it in. Photos from our server will later carry a tiny blurred preview, shown first, so the shape becomes a soft picture before the sharp one.
 - **When loading fails:** the shapes give way to a short title, one sentence and a "Try again" button, within the word limits (decision 0065). With a saved copy, the copy stays and a short note says it could not update.
 - **Screen readers:** VoiceOver and TalkBack hear "Loading" once for the whole area, not each shape, and then the content.

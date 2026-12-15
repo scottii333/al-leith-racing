@@ -4,6 +4,17 @@ export type ApiProblem =
 
 export type ApiAnswer = { ok: true; data: unknown } | { ok: false; problem: ApiProblem };
 
+/** What a list's loader throws when our API gave nothing, so the shared rules can tell a passing problem from a refusal. */
+export class ApiFailure extends Error {
+  readonly problem: ApiProblem;
+
+  constructor(problem: ApiProblem) {
+    super(`Our API gave nothing back: ${problem}`);
+    this.name = 'ApiFailure';
+    this.problem = problem;
+  }
+}
+
 export type ApiClientParts = {
   /** Our API's address, or nothing when this build has none. */
   baseUrl: string | undefined;
