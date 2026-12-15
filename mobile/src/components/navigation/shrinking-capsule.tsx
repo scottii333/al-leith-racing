@@ -1,0 +1,97 @@
+import { GlassView } from 'expo-glass-effect';
+import { type ReactNode, useEffect } from 'react';
+import { Platform, View, type ViewStyle } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useDerivedValue,
+  useReducedMotion,
+  withSpring,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTabBarShrink } from '@/components/navigation/tab-bar-shrink';
+import { palette, radius, size, spacing, type Palette } from '@/constants/theme';
+import { useLiquidGlass } from '@/hooks/use-liquid-glass';
+import { useTheme } from '@/hooks/use-theme';
+
+/** How small the menu gets while scrolling down: every icon stays, like Instagram's. */
+const SMALL_SCALE = 0.84;
+const SPRING = { damping: 20, stiffness: 220, mass: 0.8 };
+
+const capsuleShape: ViewStyle = {
+  height: size.tabBar,
+  borderRadius: radius.full,
+  flexDirection: 'row',
+  alignItems: 'center',
+  paddingHorizontal: spacing.sm,
+};
+
+/** The solid capsule, for Android, older iPhones and Reduce Transparency. Android draws the shadow only from a background set here. */
+export function solidCapsule(theme: Palette): ViewStyle {
+  return {
+    ...capsuleShape,
+    borderWidth: spacing.hair,
+    borderColor: theme.hairline,
+    backgroundColor: theme.surface,
+    elevation: 8,
+    shadowColor: palette.light['hero-scrim'],
+  };
+}
+
+/** VoiceOver reads the tabs' places ("1 of 4") only from the older tab bar role; Android reads "tablist". */
+const TAB_LIST =
+  Platform.OS === 'ios' ? { accessibilityRole: 'tabbar' as const } : { role: 'tablist' as const };
+
+/** iPhone's home bar area is tall enough to sit the menu partly inside it; Android's gesture bar is not. */
+function bottomGap(inset: number): number {
+  return Platform.OS === 'ios' ? Math.max(inset - spacing.sm, spacing.md) : inset + spacing.compact;
+}
+
+type ShrinkingCapsuleProps = {
+  /** The chosen tab: a new tab starts with the full menu. */
+  chosen?: string;
+  children: ReactNode;
+};
+
+/**
+ * The public menu floating over the page, so photos scroll behind it: real glass on newer iPhones,
+ * solid elsewhere. It shrinks while the page scrolls down, but stays still with Reduce Motion on.
+ */
+export function ShrinkingCapsule({ chosen, children }: ShrinkingCapsuleProps) {
+  const insets = useSafeAreaInsets();
+  const theme = useTheme();
+  const glass = useLiquidGlass();
+  const shrunk = useTabBarShrink();
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => shrunk?.set(0), [chosen, shrunk]);
+
+  const progress = useDerivedValue(() =>
+    reduceMotion || !shrunk ? 0 : withSpring(shrunk.get(), SPRING),
+  );
+  const shrink = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 - (1 - SMALL_SCALE) * progress.get() }],
+  }));
+
+  return (
+    <View
+      pointerEvents="box-none"
+      className="absolute inset-x-0 bottom-0 items-center px-md"
+      style={{ paddingBottom: bottomGap(insets.bottom) }}
+    >
+      <Animated.View
+        {...TAB_LIST}
+        className="w-full max-w-form"
+        style={[{ transformOrigin: 'bottom' }, shrink]}
+      >
+        {glass ? (
+          <GlassView isInteractive glassEffectStyle="regular" style={capsuleShape}>
+            {children}
+          </GlassView>
+        ) : (
+          <View style={solidCapsule(theme)}>{children}</View>
+        )}
+      </Animated.View>
+    </View>
+  );
+}

@@ -19,20 +19,20 @@ describe('visibleRoutes', () => {
 describe('pressTab', () => {
   it('switches to a tab that is not chosen', () => {
     const navigate = jest.fn();
-    pressTab({ focused: false, emitPress: () => false, navigate });
+    expect(pressTab({ focused: false, emitPress: () => false, navigate })).toBe(true);
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 
   it('stays put on the tab that is already chosen', () => {
     const navigate = jest.fn();
-    pressTab({ focused: true, emitPress: () => false, navigate });
+    expect(pressTab({ focused: true, emitPress: () => false, navigate })).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
   });
 
   it('stays put when the tab handles the tap itself, like the trainers +', () => {
     const navigate = jest.fn();
     const emitPress = jest.fn(() => true);
-    pressTab({ focused: false, emitPress, navigate });
+    expect(pressTab({ focused: false, emitPress, navigate })).toBe(false);
     expect(emitPress).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalled();
   });

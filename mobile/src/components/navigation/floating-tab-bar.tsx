@@ -1,17 +1,29 @@
 import type { BottomTabBarProps, BottomTabNavigationOptions } from 'expo-router/js-tabs';
-import { type ColorValue, Image, type ImageSourcePropType, Pressable, View } from 'react-native';
+import { useState } from 'react';
+import {
+  type ColorValue,
+  Image,
+  type ImageSourcePropType,
+  Platform,
+  Pressable,
+  View,
+} from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import { pressTab, visibleRoutes } from '@/components/navigation/capsule-tabs';
-import { palette, radius, size, spacing, withAlpha } from '@/constants/theme';
+import { useMenuDrag } from '@/components/navigation/menu-drag';
+import { ShrinkingCapsule, solidCapsule } from '@/components/navigation/shrinking-capsule';
+import { settlePill, SlidingPill, usePillMotion } from '@/components/navigation/sliding-pill';
+import { spacing, withAlpha } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
-/** Phosphor's tab drawings are 28 on Android (decision 0048); the trainers' + is a larger circle. */
+/** Phosphor's tab drawings are 28 in the capsule (decision 0048); the trainers' + is a larger circle. */
 const ICON = 28;
 const PLUS_ICON = 44;
-const PILL = { width: 60, height: 48 };
 
 type TabPicture = { src: { default: ImageSourcePropType; selected: ImageSourcePropType } };
+type Route = BottomTabBarProps['state']['routes'][number];
 
 /** A tab's icon for the capsule: the solid drawing when the tab is chosen, the outline otherwise. */
 export function capsuleIcon(picture: TabPicture, large = false) {
@@ -33,92 +45,124 @@ type TabButtonProps = {
   onLongPress: () => void;
 };
 
+/** VoiceOver ignores the "tab" role, so on iPhone each tab is a button inside a tab bar, as in Expo Router's own bar. */
+const TAB_ROLE = Platform.OS === 'ios' ? 'button' : 'tab';
+
 function TabButton({ options, focused, onPress, onLongPress }: TabButtonProps) {
   const theme = useTheme();
-  const pillColor = withAlpha(theme.primary, useScheme() === 'dark' ? 0.18 : 0.12);
   return (
     <Pressable
-      role="tab"
+      role={TAB_ROLE}
       accessibilityLabel={options.tabBarAccessibilityLabel}
       accessibilityState={{ selected: focused }}
+      // An icon-only menu: with large text, holding a tab shows its name in large type.
+      accessibilityShowsLargeContentViewer
+      accessibilityLargeContentTitle={options.tabBarAccessibilityLabel}
       testID={options.tabBarButtonTestID}
       onPress={onPress}
       onLongPress={onLongPress}
-      className="min-h-touch flex-1 items-center justify-center active:opacity-70"
+      className="min-h-touch flex-1 items-center justify-center self-stretch active:opacity-70"
     >
-      {/* A new key when the pill changes stops Android redrawing it with square corners. */}
-      <View
-        key={focused ? 'on' : 'off'}
-        className="items-center justify-center rounded-full"
-        style={{ ...PILL, backgroundColor: focused ? pillColor : 'transparent' }}
-      >
-        {options.tabBarIcon?.({ focused, color: theme.primary, size: ICON })}
-      </View>
+      {options.tabBarIcon?.({ focused, color: theme.primary, size: ICON })}
     </Pressable>
   );
 }
 
-/**
- * Android's bottom menu: a capsule floating above the page, like the iPhone's glass bar (decision
- * 0053). The page ends above it, so no screen needs extra room at the bottom.
- */
-export function FloatingTabBar({
+type CapsuleButtonsProps = BottomTabBarProps & {
+  /** The public menu: the highlight glides, and press-and-slide switches tabs. */
+  glide: boolean;
+};
+
+function CapsuleButtons({
   state,
   descriptors,
   emitter,
   navigateToTab,
-  insets,
-}: BottomTabBarProps) {
+  glide,
+}: CapsuleButtonsProps) {
   const theme = useTheme();
-  const keyboardOpen = useKeyboardOpen();
+  const pillColor = withAlpha(theme.primary, useScheme() === 'dark' ? 0.18 : 0.12);
+  const [width, setWidth] = useState(0);
   const chosen = state.routes[state.index]?.key;
   const routes = visibleRoutes(state.routes, (key) => descriptors[key]?.options.hidden === true);
+  const chosenIndex = routes.findIndex((route) => route.key === chosen);
+  const motion = usePillMotion({ index: chosenIndex, count: routes.length, width, glide });
+
+  const press = (route: Route) =>
+    pressTab({
+      focused: route.key === chosen,
+      emitPress: () =>
+        emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
+          .defaultPrevented,
+      navigate: () => navigateToTab(route.key),
+    });
+  // A drag that ends on the chosen tab, or on Sign in, leaves the highlight where it was.
+  const release = (index: number) => {
+    const route = routes[index];
+    if (index === chosenIndex || !route || !press(route)) settlePill(motion);
+  };
+  const drag = useMenuDrag({
+    motion,
+    count: routes.length,
+    width,
+    enabled: glide,
+    onRelease: release,
+  });
+
+  return (
+    <GestureDetector gesture={drag}>
+      <View
+        className="flex-1 flex-row items-center self-stretch"
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
+        <SlidingPill motion={motion} color={pillColor} />
+        {routes.map((route) => (
+          <TabButton
+            key={route.key}
+            options={descriptors[route.key]?.options ?? {}}
+            focused={route.key === chosen}
+            onPress={() => press(route)}
+            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
+          />
+        ))}
+      </View>
+    </GestureDetector>
+  );
+}
+
+type FloatingTabBarProps = BottomTabBarProps & {
+  /** The public menu: floats over the page and shrinks while scrolling down, on both phones. */
+  floating?: boolean;
+};
+
+/**
+ * The capsule menu (decision 0053). The members' Android menu sits below the page; the public menu
+ * on both phones floats over it and shrinks while scrolling (decision 0061).
+ */
+export function FloatingTabBar({ floating = false, ...props }: FloatingTabBarProps) {
+  const theme = useTheme();
+  const keyboardOpen = useKeyboardOpen();
   // Like Android's own bar: while typing, the keyboard needs the room and the menu is not used.
   if (keyboardOpen) return null;
 
+  if (floating) {
+    return (
+      <ShrinkingCapsule chosen={props.state.routes[props.state.index]?.key}>
+        <CapsuleButtons {...props} glide />
+      </ShrinkingCapsule>
+    );
+  }
   return (
     <View
       className="items-center px-md"
       style={{
         paddingTop: spacing.sm,
-        paddingBottom: insets.bottom + spacing.compact,
+        paddingBottom: props.insets.bottom + spacing.compact,
         backgroundColor: theme.background,
       }}
     >
-      <View
-        role="tablist"
-        className="w-full max-w-form flex-row items-center px-sm"
-        // Set here, not as classes: Android draws the shadow only from a background set on the view itself.
-        style={{
-          height: size.tabBar,
-          borderRadius: radius.full,
-          borderWidth: spacing.hair,
-          borderColor: theme.hairline,
-          backgroundColor: theme.surface,
-          elevation: 8,
-          shadowColor: palette.light['hero-scrim'],
-        }}
-      >
-        {routes.map((route) => {
-          const focused = route.key === chosen;
-          const press = () =>
-            pressTab({
-              focused,
-              emitPress: () =>
-                emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
-                  .defaultPrevented,
-              navigate: () => navigateToTab(route.key),
-            });
-          return (
-            <TabButton
-              key={route.key}
-              options={descriptors[route.key]?.options ?? {}}
-              focused={focused}
-              onPress={press}
-              onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-            />
-          );
-        })}
+      <View role="tablist" className="w-full max-w-form" style={solidCapsule(theme)}>
+        <CapsuleButtons {...props} glide={false} />
       </View>
     </View>
   );

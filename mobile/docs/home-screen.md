@@ -15,8 +15,8 @@
 
 | Screen | Layout |
 |---|---|
-| Phone | One column as above. The bar floats at the bottom (Liquid Glass on iPhone, Material on Android). |
-| Tablet upright (744 and wider) | Wins in three columns, numbers in one row of four, six team cards in a row, Our story with photo and words side by side. The iPad tab bar sits at the top (iPadOS). |
+| Phone | One column as above. The menu floats at the bottom and gets smaller while scrolling down (Liquid Glass on newer iPhones, a solid capsule on Android; [navigation.md](./navigation.md)). |
+| Tablet upright (744 and wider) | Wins in three columns, numbers in one row of four, six team cards in a row, Our story with photo and words side by side. The menu is the same capsule at the bottom, at most 480 wide. |
 | Tablet sideways (1024 and wider) | The latest result on the left, the next wins as a list on the right. |
 
 ## Where things are

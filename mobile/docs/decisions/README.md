@@ -12,12 +12,12 @@
 | [0006](./0006-quality-tooling.md) | TypeScript strict, ESLint rules, Prettier | Accepted |
 | [0007](./0007-dependency-maintenance.md) | Keep tools updated with locked versions, audits and Dependabot | Accepted |
 | [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted (provider replaced by 0035) |
-| [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted, updated by 0042 |
+| [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted, updated by 0042; rule 1 partly updated by 0061 |
 | [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Accepted |
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Partly replaced by 0035 |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
-| [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted, partly updated by 0040; icons replaced by 0048; public tabs updated by 0059 |
+| [0014](./0014-bottom-navigation.md) | Bottom navigation: the system's native tab bar (Liquid Glass) | Accepted, partly updated by 0040; icons replaced by 0048; public tabs updated by 0059; public bar replaced by 0061 |
 | [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 | [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted (moves to AWS with 0035) |
@@ -55,15 +55,16 @@
 | [0050](./0050-api-sign-in-and-permissions.md) | Our API's sign-in and permission checks: NestJS's own packages, closed until Cognito | Accepted, built |
 | [0051](./0051-api-protection.md) | Our API's rate limits, security headers, CORS and address list | Accepted, built |
 | [0052](./0052-over-the-air-updates.md) | Quick fixes over the air with `expo-updates`, matched to builds by fingerprint | Accepted, waits for `eas init` |
-| [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built |
+| [0053](./0053-android-floating-capsule.md) | Android's bottom menu is a floating capsule drawn by the app; iPhone keeps Liquid Glass | Accepted, built; updated by 0061 (public menu on both phones) |
 | [0054](./0054-aws-development-in-stockholm.md) | AWS development in the Stockholm project until advanced features are activated for the live setup in the UAE | Accepted |
 | [0055](./0055-eas-observe.md) | Speed numbers from real phones with EAS Observe (start-up, each screen, errors) | Accepted |
 | [0056](./0056-3d-tab-icons.md) | 3D icons in the bottom menus: grey, glossy navy when chosen (cream in dark mode), made in Blender from Phosphor's shapes | Replaced by 0058 |
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, proven on both phones; sign-in not switched yet (#128) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
 | [0059](./0059-public-menu-sign-in-and-search.md) | Public menu is Home, Team, Wins, Sign in; Search moves to a button beside the bell on Home | Accepted, built |
-| [0060](./0060-invite-members-through-our-server.md) | Inviting members: the app asks our server, which asks Cognito with a borrowed role (no AWS key); account made quietly, saved, then emailed | Accepted, built; what Invite asks for updated by 0061 |
-| [0061](./0061-public-content-and-app-accounts-apart.md) | Public content (Team page trainers, public horses, wins, race calendar) and the app's people (accounts and their data) kept apart: one database, two schemas; an account is no longer linked to the Team page, and Invite asks only full name, email and role | Accepted, not built (issue #200) |
+| [0060](./0060-invite-members-through-our-server.md) | Inviting members: the app asks our server, which asks Cognito with a borrowed role (no AWS key); account made quietly, saved, then emailed | Accepted, built; what Invite asks for updated by 0062 |
+| [0061](./0061-public-menu-shrinks-on-scroll.md) | Public menu is one app-drawn capsule on both phones (real glass on iPhone) that shrinks while scrolling, like Instagram; hold and slide to switch tabs | Accepted, built |
+| [0062](./0062-public-content-and-app-accounts-apart.md) | Public content (Team page trainers, public horses, wins, race calendar) and the app's people (accounts and their data) kept apart: one database, two schemas; an account is no longer linked to the Team page, and Invite asks only full name, email and role | Accepted, not built (issue #200) |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

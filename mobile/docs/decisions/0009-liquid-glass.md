@@ -1,6 +1,6 @@
 # 0009 — Liquid Glass: use the system's, with a solid fallback
 
-**State:** Accepted (approved by the project owner, 2026-11-05), updated by [0042](./0042-buttons-over-a-scrolling-cover.md)   **Date:** 2026-11-05
+**State:** Accepted (approved by the project owner, 2026-11-05), updated by [0042](./0042-buttons-over-a-scrolling-cover.md); rule 1 partly updated by [0061](./0061-public-menu-shrinks-on-scroll.md) (2026-12-15): the public menu is a `GlassView` capsule the app draws, because the system bar cannot shrink and keep every icon   **Date:** 2026-11-05
 
 **In plain words:** "Liquid Glass" is Apple's new look for iPhones (iOS 26 and newer): bars and buttons that look like clear glass. It comes from the iPhone's own system, not from Expo. We use the system's glass wherever the iPhone provides it, and we add our own glass only for a few floating controls.
 

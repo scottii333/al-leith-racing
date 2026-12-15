@@ -1,55 +1,66 @@
 import { useRouter } from 'expo-router';
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
+import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
+import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
 import { tabIcons } from '@/constants/tab-icons';
-import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /**
- * The iPhone menu is drawn by the phone, real Liquid Glass with icons only and each name kept for
- * screen readers; Android uses the capsule in `_layout.android.tsx` (decision 0053).
+ * The public menu on both phones: one capsule drawn by the app, icons only (each still named for
+ * screen readers), that shrinks while the page scrolls down (decision 0061).
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
   const router = useRouter();
   const scheme = useScheme();
-  const tabBarColors = useTabBarColors();
 
   return (
-    <>
-      {/* Dark clock and battery on the light page (and the reverse in dark mode). The welcome screen made them white, and Android does not switch back by itself. */}
+    <TabBarShrinkProvider>
+      {/* The welcome screen made the clock white, and Android does not switch it back by itself. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
-        {/* Home draws its own strip at the top and handles the notch itself, so the system must not add space there too. */}
-        <NativeTabs.Trigger
+      <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} floating />}
+        screenOptions={{ headerShown: false }}
+      >
+        <Tabs.Screen
           name="home"
-          disableAutomaticContentInsets
-          accessibilityLabel={t('tabs.home')}
-        >
-          <NativeTabs.Trigger.Icon {...tabIcons.home} />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="team" accessibilityLabel={t('tabs.team')}>
-          <NativeTabs.Trigger.Icon {...tabIcons.team} />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="achievements" accessibilityLabel={t('tabs.achievements')}>
-          <NativeTabs.Trigger.Icon {...tabIcons.wins} />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        {/* "disabled" stops the phone selecting it, so a tap opens the full-screen Sign in and the tab people were on stays chosen. */}
-        <NativeTabs.Trigger
+          options={{
+            tabBarAccessibilityLabel: t('tabs.home'),
+            tabBarIcon: capsuleIcon(tabIcons.home),
+          }}
+        />
+        <Tabs.Screen
+          name="team"
+          options={{
+            tabBarAccessibilityLabel: t('tabs.team'),
+            tabBarIcon: capsuleIcon(tabIcons.team),
+          }}
+        />
+        <Tabs.Screen
+          name="achievements"
+          options={{
+            tabBarAccessibilityLabel: t('tabs.achievements'),
+            tabBarIcon: capsuleIcon(tabIcons.wins),
+          }}
+        />
+        {/* The tap opens the full-screen Sign in instead, so the tab people were on stays chosen. */}
+        <Tabs.Screen
           name="sign-in-tab"
-          disabled
-          accessibilityLabel={t('tabs.signIn')}
-          listeners={{ tabPress: () => router.push('/sign-in') }}
-        >
-          <NativeTabs.Trigger.Icon {...tabIcons.account} />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    </>
+          options={{
+            tabBarAccessibilityLabel: t('tabs.signIn'),
+            tabBarIcon: capsuleIcon(tabIcons.account),
+          }}
+          listeners={{
+            tabPress: (event) => {
+              event.preventDefault();
+              router.push('/sign-in');
+            },
+          }}
+        />
+      </Tabs>
+    </TabBarShrinkProvider>
   );
 }

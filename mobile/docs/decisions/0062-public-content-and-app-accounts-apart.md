@@ -1,4 +1,4 @@
-# 0061 — Public content and the app's people are kept apart: one database, two schemas
+# 0062 — Public content and the app's people are kept apart: one database, two schemas
 
 **State:** Accepted (owner's choice, 2026-12-15), not built yet (issue #200). Updates [0060](./0060-invite-members-through-our-server.md) (what Invite asks for) and rule R2 in [spec.md](../spec.md).   **Date:** 2026-12-15
 
