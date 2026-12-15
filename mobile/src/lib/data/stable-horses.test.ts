@@ -60,6 +60,20 @@ describe('stable horses', () => {
     ]);
   });
 
+  it('finds a horse from our server by the account that trains it, never by a Team page key', () => {
+    const fromServer = {
+      key: 'sample-star',
+      name: 'Sample Star',
+      trainers: [],
+      accounts: [{ id: 'account-1', name: 'Karl Burke' }],
+      details: {},
+      wins: [],
+    };
+    expect(stableHorsesOf('account-1', [fromServer])).toEqual([fromServer]);
+    expect(stableHorsesOf('account-2', [fromServer])).toEqual([]);
+    expect(stableHorsesOf('burke', [fromServer])).toEqual([]);
+  });
+
   it('finds a horse only by a real key (keys come from links)', () => {
     expect(getHorse('miss-yechance')?.name).toBe('Miss Yechance');
     expect(getHorse('not-a-horse')).toBeUndefined();

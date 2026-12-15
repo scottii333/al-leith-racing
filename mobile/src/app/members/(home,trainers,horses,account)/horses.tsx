@@ -1,6 +1,10 @@
-import { HorsesScreen } from '@/features/horses/horses-screen';
+import { OwnerHorsesScreen } from '@/features/horses/owner-horses-screen';
+import { TrainerHorsesScreen } from '@/features/horses/trainer-horses-screen';
+import { useSession } from '@/lib/session';
 
-/** Members' Horses tab. The screen lives in src/features/horses. */
+/** Members' Horses tab. A trainer sees and adds their own horses; owners and the admin see every horse. */
 export default function MembersHorsesRoute() {
-  return <HorsesScreen />;
+  const session = useSession();
+  if (session?.role === 'trainer') return <TrainerHorsesScreen />;
+  return <OwnerHorsesScreen />;
 }

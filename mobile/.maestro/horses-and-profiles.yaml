@@ -100,13 +100,14 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# Horses tab: none yet, until our server lists a trainer's horses (issue #156).
+# Horses tab: his own horses from our server (issue #156), however many the development database holds.
 - tapOn: 'Horses'
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-- assertVisible: 'No horses · Add more with Add horse'
-- assertVisible: 'No horses have been added to this account yet.'
+- extendedWaitUntil:
+    visible: '.* · Add more with Add horse'
+    timeout: 8000
 
 # Account: his own profile, made from his account (Updates and Horses, no bio); Edit profile opens and closes.
 - tapOn: 'Account'

@@ -46,6 +46,7 @@ describe('createApiClient', () => {
     [403, 'refused'],
     [404, 'not-found'],
     [409, 'conflict'],
+    [429, 'unavailable'],
     [500, 'unavailable'],
     [503, 'unavailable'],
   ])('turns the answer %i into %s', async (status, problem) => {

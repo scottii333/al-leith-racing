@@ -31,7 +31,8 @@ function problemFor(status: number): ApiProblem {
   if (status === 401) return 'signed-out';
   if (status === 404) return 'not-found';
   if (status === 409) return 'conflict';
-  if (status >= 500) return 'unavailable';
+  // Too many requests in a minute: the advice is the same as for a busy server, try again shortly.
+  if (status === 429 || status >= 500) return 'unavailable';
   return 'refused';
 }
 

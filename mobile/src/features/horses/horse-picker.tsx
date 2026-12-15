@@ -3,16 +3,21 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { LoadProblem } from '@/components/ui/load-problem';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { inputText, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { HorsePhoto } from './horse-photo';
 
 type HorsePickerProps = {
   horses: readonly StableHorse[];
+  /** Where the horses stand, as they come from our server. */
+  load: Loadable;
   /** The horse chosen before, ticked when the page opens. */
   value?: string;
   onPick: (key: string) => void;
@@ -24,7 +29,7 @@ type HorsePickerProps = {
  * (approved in the 2026-11-09 preview). It opens inside the form's sheet, because a second sheet on
  * top does not open reliably.
  */
-export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps) {
+export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePickerProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -43,11 +48,14 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
           <Text accessibilityRole="header" className="font-display text-title text-foreground">
             {t('horsePicker.title')}
           </Text>
-          <Text className="text-caption text-muted">
-            {t(`horses.count.${pluralForm(horses.length, language)}`, {
-              count: String(horses.length),
-            })}
-          </Text>
+          {/* No count until the horses are in, so it never says "No horses" by mistake. */}
+          {load.state === 'ready' ? (
+            <Text className="text-caption text-muted">
+              {t(`horses.count.${pluralForm(horses.length, language)}`, {
+                count: String(horses.length),
+              })}
+            </Text>
+          ) : null}
         </View>
         <Pressable
           accessibilityRole="button"
@@ -68,7 +76,7 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
         style={inputText}
       />
       <FlatList
-        data={shown}
+        data={load.state === 'ready' ? shown : []}
         numColumns={2}
         keyExtractor={(horse) => horse.key}
         keyboardShouldPersistTaps="handled"
@@ -77,11 +85,7 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
         renderItem={({ item }) => (
           <HorseTile horse={item} on={item.key === picked} onPress={() => setPicked(item.key)} />
         )}
-        ListEmptyComponent={
-          <Text className="text-body text-muted">
-            {t(horses.length > 0 ? 'horsePicker.none' : 'horses.empty')}
-          </Text>
-        }
+        ListEmptyComponent={<NoTiles load={load} searching={horses.length > 0} />}
       />
       <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
         <Button
@@ -93,6 +97,30 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
         />
       </View>
     </View>
+  );
+}
+
+/** What takes the tiles' place: the two empty notes, two tile shapes while loading, or the problem with Try again. */
+function NoTiles({ load, searching }: { load: Loadable; searching: boolean }) {
+  const { t } = useTranslation();
+  if (load.state === 'ready') {
+    return (
+      <Text className="text-body text-muted">
+        {t(searching ? 'horsePicker.none' : 'horses.empty')}
+      </Text>
+    );
+  }
+  if (load.state === 'problem') {
+    return <LoadProblem title={t('horses.cantLoad')} onRetry={load.retry} />;
+  }
+  if (load.state !== 'shimmer') return null;
+  return (
+    <Skeleton>
+      <View className="flex-row gap-sm" style={{ height: size.thumbLarge + spacing.lg }}>
+        <SkeletonBlock className="h-full flex-1 rounded-card" />
+        <SkeletonBlock className="h-full flex-1 rounded-card" />
+      </View>
+    </Skeleton>
   );
 }
 

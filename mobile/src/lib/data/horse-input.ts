@@ -1,6 +1,4 @@
-import type { ImageSource } from 'expo-image';
-
-import { type BredIn, horseKey, type StableHorse } from '@/lib/data/stable-horses';
+import { type BredIn, horseKey } from '@/lib/data/stable-horses';
 
 /** The countries a trainer can pick, the same codes as the owner's list. */
 export const BRED_IN_CHOICES: readonly BredIn[] = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'];
@@ -22,8 +20,10 @@ export type HorseInput = {
   bredIn?: BredIn;
   sex?: HorseSex;
   foaled?: string;
-  photo?: ImageSource;
 };
+
+/** A horse that passed the checks, as our server takes it (rule R9). */
+export type CheckedHorse = { name: string; bredIn?: BredIn; sex?: HorseSex; foaled?: number };
 
 export type HorseProblem = 'name' | 'duplicate' | 'foaled';
 
@@ -36,7 +36,7 @@ const NAME_LETTERS = /^[A-Za-z\u00C0-\u00FF' .-]+$/;
 function nameProblem(
   name: string,
   key: string,
-  existing: readonly StableHorse[],
+  existing: readonly { key: string }[],
 ): HorseProblem | undefined {
   if (name === '' || name.length > NAME_MAX || !NAME_LETTERS.test(name) || key === '')
     return 'name';
@@ -51,14 +51,14 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
 }
 
 /**
- * Checks Add a horse: a name in Latin letters with the marks horse names use, not already in the
- * stable. The year foaled is optional but must be a real one.
+ * Checks Add a horse before our server checks again: a name in Latin letters with the marks horse
+ * names use, not already among the trainer's horses, and a real year foaled if one is given.
  */
 export function checkHorse(
   input: HorseInput,
-  existing: readonly StableHorse[],
+  existing: readonly { key: string }[],
   thisYear: number,
-): { ok: true; horse: Omit<StableHorse, 'trainers'> } | { ok: false; problems: HorseProblem[] } {
+): { ok: true; horse: CheckedHorse } | { ok: false; problems: HorseProblem[] } {
   const name = input.name.trim().replace(/\s+/g, ' ');
   const key = horseKey(name);
   const foaledText = input.foaled?.trim() ?? '';
@@ -67,15 +67,5 @@ export function checkHorse(
     (problem): problem is HorseProblem => problem !== undefined,
   );
   if (problems.length > 0) return { ok: false, problems };
-  return {
-    ok: true,
-    horse: {
-      key,
-      name,
-      bredIn: input.bredIn,
-      details: { sex: input.sex, foaled },
-      wins: [],
-      photo: input.photo,
-    },
-  };
+  return { ok: true, horse: { name, bredIn: input.bredIn, sex: input.sex, foaled } };
 }

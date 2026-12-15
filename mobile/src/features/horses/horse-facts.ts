@@ -19,7 +19,7 @@ export type FactNames = {
 
 /**
  * The Overview lines: age, sex, breed, sire and dam always show ("Not added yet" when missing),
- * colour only once entered. Bred in and trainer come from the owner's list.
+ * colour only once entered. Bred in and trainer come with the horse: from the owner's list, or from our server for a trainer's own.
  */
 export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   const { sex, breed, sire, dam, colour } = horse.details;
@@ -33,7 +33,7 @@ export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   ];
   if (colour) facts.push({ key: 'colour', value: colour });
   if (horse.bredIn) facts.push({ key: 'bredIn', value: names.bredIn(horse.bredIn) });
-  facts.push({ key: 'trainer', value: trainerNames(horse.trainers, names.trainer) });
+  facts.push({ key: 'trainer', value: trainerNames(horse, names.trainer) });
   return facts;
 }
 
@@ -44,7 +44,11 @@ function ageOf(horse: StableHorse, year: number | undefined): number | undefined
   return foaled !== undefined && year !== undefined ? year - foaled : undefined;
 }
 
-/** "Antonio Cintra, Julio Olascoaga". */
-export function trainerNames(keys: readonly TeamKey[], nameOf: (key: TeamKey) => string): string {
-  return keys.map(nameOf).join(', ');
+/** "Antonio Cintra, Julio Olascoaga": the accounts' names on a horse from our server, else the Team page names. */
+export function trainerNames(
+  horse: Pick<StableHorse, 'trainers' | 'accounts'>,
+  nameOf: (key: TeamKey) => string,
+): string {
+  const names = horse.accounts?.map((account) => account.name) ?? horse.trainers.map(nameOf);
+  return names.join(', ');
 }

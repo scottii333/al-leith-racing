@@ -1,5 +1,14 @@
 import { ApiFailure } from '@/lib/api/client';
-import { addHorse, loadHorses, readHorse, readHorseList } from '@/lib/api/horses';
+import {
+  addHorse,
+  loadHorses,
+  ownHorsesQuery,
+  readHorse,
+  readHorseList,
+  refreshesHorses,
+  toStableHorse,
+} from '@/lib/api/horses';
+import { getAllWins } from '@/lib/data/wins';
 
 const row = {
   id: '01900000-0000-7000-8000-000000000001',
@@ -52,6 +61,78 @@ describe('readHorse', () => {
   ])('refuses a row with %s', (_, bad) => {
     expect(readHorse(bad)).toBeUndefined();
   });
+});
+
+describe('toStableHorse', () => {
+  it('keeps the facts the trainer gave and names the trainers by their accounts', () => {
+    const horse = readHorse(row);
+    if (!horse) throw new Error('The sample row should read as a horse');
+    expect(toStableHorse(horse, [])).toEqual({
+      key: 'sample-star',
+      name: 'Sample Star',
+      bredIn: 'GB',
+      trainers: [],
+      accounts: [{ id: 'trainer-1', name: 'Karl Burke' }],
+      details: { sex: 'colt', foaled: 2023 },
+      wins: [],
+    });
+  });
+});
+
+describe('toStableHorse and the wins list', () => {
+  const [win] = getAllWins();
+
+  it('gives a horse its wins by name, whatever the capitals or spacing', () => {
+    if (!win) throw new Error('The wins list should not be empty');
+    const horse = readHorse({ ...row, name: `  ${win.horse.toLowerCase()} ` });
+    if (!horse) throw new Error('The sample row should read as a horse');
+    const wins = toStableHorse(horse).wins;
+    expect(wins.length).toBeGreaterThan(0);
+    expect(wins.every((own) => own.horse === win.horse)).toBe(true);
+  });
+
+  it('gives no wins to a horse the wins list does not name', () => {
+    const horse = readHorse(row);
+    if (!horse) throw new Error('The sample row should read as a horse');
+    expect(toStableHorse(horse).wins).toEqual([]);
+  });
+});
+
+describe('ownHorsesQuery', () => {
+  it("asks for a trainer, under that trainer's own label", () => {
+    expect(ownHorsesQuery({ role: 'trainer', userId: 'trainer-1' })).toEqual({
+      key: ['horses', 'trainer-1'],
+      on: true,
+    });
+  });
+
+  it('keeps two trainers on the same phone under different labels', () => {
+    const first = ownHorsesQuery({ role: 'trainer', userId: 'trainer-1' }).key;
+    const second = ownHorsesQuery({ role: 'trainer', userId: 'trainer-2' }).key;
+    expect(first).not.toEqual(second);
+  });
+
+  it.each([
+    ['an owner', { role: 'owner', userId: 'owner-1' } as const],
+    ['the system admin', { role: 'system_admin', userId: 'admin-1' } as const],
+    ['nobody signed in', undefined],
+  ])('does not ask for %s', (_, session) => {
+    expect(ownHorsesQuery(session).on).toBe(false);
+  });
+});
+
+describe('refreshesHorses', () => {
+  it('asks for the list again after a save, and after "already in the stable"', () => {
+    expect(refreshesHorses('added')).toBe(true);
+    expect(refreshesHorses('duplicate')).toBe(true);
+  });
+
+  it.each(['signed-out', 'refused', 'network', 'unavailable'] as const)(
+    'leaves the list alone when the save failed with %s',
+    (problem) => {
+      expect(refreshesHorses(problem)).toBe(false);
+    },
+  );
 });
 
 describe('readHorseList', () => {

@@ -1,6 +1,8 @@
-# A trainer's Horses (development build only, signed in as Karl Burke, local database running):
-# no horses yet, "+ Add horse", Add with nothing filled in, a name already in the stable, then a new horse with country
-# and sex, which our server must keep (issue #156), so nothing is added.
+# A trainer's Horses (development build only, signed in as Karl Burke, the local API and database running):
+# "+ Add horse", Add with nothing filled in, then a new horse with country and sex, which our server keeps
+# (issue #156): its card, its page, and the same name refused the second time.
+#
+# Our server keeps every horse, so each run adds one with a new made-up name ("Test" and 8 letters).
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/trainer-horses.yaml
@@ -102,10 +104,10 @@ env:
 
 - tapOn: 'Horses'
 - extendedWaitUntil:
-    visible: 'No horses · Add more with Add horse'
+    visible: 'Your horses'
     timeout: 8000
-- assertVisible: 'Your horses'
-- assertVisible: 'No horses have been added to this account yet.'
+# A horse's name is letters only, so the new name is "Test" and 8 random letters.
+- evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters;}
 # "+ Add horse" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
@@ -121,19 +123,14 @@ env:
 - extendedWaitUntil:
     visible: 'Country bred \(optional\)'
     timeout: 5000
-# Add with nothing filled in: the name says what is missing.
+# Add with nothing filled in: the name says what is missing, and nothing is sent.
 - tapOn:
     id: 'add-horse-save'
 - assertVisible: '.*registered name in English letters.*'
 - tapOn:
     text: 'Name'
     index: 1
-- inputText: 'Miss Yechance'
-- tapOn:
-    id: 'add-horse-save'
-- assertVisible: 'This horse is already in the stable.'
-- eraseText: 20
-- inputText: 'Sample Star'
+- inputText: ${output.horseName}
 # A drag on the form closes the keyboard.
 - swipe:
     start: '50%,45%'
@@ -142,12 +139,31 @@ env:
 - tapOn: 'Colt'
 - tapOn:
     id: 'add-horse-save'
-# Every box is right, but only our server can keep the horse.
+# Our server keeps the horse: the sheet closes and the list shows its card.
+- scrollUntilVisible:
+    element: 'Open ${output.horseName}'
+    direction: DOWN
+    timeout: 10000
+# Its page shows what was given, inside the Horses tab.
+- tapOn: 'Open ${output.horseName}'
 - extendedWaitUntil:
-    visible: 'This needs our server, which is being built. Nothing was changed.'
+    visible: 'Great Britain'
     timeout: 5000
-- tapOn: 'OK'
+- assertVisible: 'Colt'
+- tapOn: 'Back'
 - extendedWaitUntil:
-    visible: 'No horses · Add more with Add horse'
+    visible: 'Your horses'
     timeout: 5000
-- assertNotVisible: '.*Sample Star.*'
+# The same name again is refused before anything is sent.
+- tapOn: 'Add horse'
+- extendedWaitUntil:
+    visible: 'Country bred \(optional\)'
+    timeout: 5000
+- tapOn:
+    text: 'Name'
+    index: 1
+- inputText: ${output.horseName}
+- tapOn:
+    id: 'add-horse-save'
+- assertVisible: 'This horse is already in the stable.'
+- tapOn: 'Cancel'

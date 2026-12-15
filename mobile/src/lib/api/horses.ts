@@ -1,11 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { ApiFailure, type ApiAnswer, type ApiProblem, type ApiRequest } from '@/lib/api/client';
+import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, wholeNumber } from '@/lib/api/read';
-import { BRED_IN_CHOICES, isHorseSex, type HorseSex } from '@/lib/data/horse-input';
-import type { BredIn } from '@/lib/data/stable-horses';
-import { useSession } from '@/lib/session';
+import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
+import {
+  BRED_IN_CHOICES,
+  type CheckedHorse,
+  isHorseSex,
+  type HorseSex,
+} from '@/lib/data/horse-input';
+import { type BredIn, type StableHorse, winsOfHorse } from '@/lib/data/stable-horses';
+import type { Win } from '@/lib/data/wins';
+import { ownTrainerId, type Session, useSession } from '@/lib/session';
 
 /** A horse from our server. Its trainers are accounts (decision 0063), not Team page keys. */
 export type ServerHorse = {
@@ -75,55 +82,84 @@ export async function loadHorses(call: Call = callApi): Promise<ServerHorse[]> {
   return horses;
 }
 
-/** The horses from our server. The saved copy is labelled with the person, so it is never shown to someone else. */
-export function useHorses() {
-  const person = useSession()?.userId;
-  const query = useQuery({
-    queryKey: ['horses', person],
-    queryFn: () => loadHorses(),
-    enabled: person !== undefined,
-  });
+/**
+ * A server horse in the shape the horse cards and the horse page draw. Its wins and photo come from
+ * the app's wins list by name, until our server keeps wins per horse.
+ */
+export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): StableHorse {
+  return {
+    key: horse.key,
+    name: horse.name,
+    bredIn: horse.bredIn,
+    trainers: [],
+    accounts: horse.trainers,
+    details: { sex: horse.sex, foaled: horse.foaled },
+    wins: winsOfHorse(horse.name, wins),
+  };
+}
+
+/** A list of server horses in the cards' shape; an empty list while nothing is loaded. */
+export function toStableHorses(horses: readonly ServerHorse[] | undefined): StableHorse[] {
+  return (horses ?? []).map((horse) => toStableHorse(horse));
+}
+
+/** The saved copy's label and whether to ask at all: only a trainer asks, and the label is their own account. */
+export function ownHorsesQuery(session: Session | undefined) {
+  const trainer = session ? ownTrainerId(session) : undefined;
+  return { key: ['horses', trainer] as const, on: trainer !== undefined };
+}
+
+/**
+ * A trainer's own horses from our server, saved under that person's label. Off for owners and the
+ * admin, whose Horses still show the stable's listed horses (issue #156).
+ */
+export function useOwnHorses() {
+  const { key, on } = ownHorsesQuery(useSession());
+  const query = useQuery({ queryKey: key, queryFn: () => loadHorses(), enabled: on });
   return {
     horses: query.data,
     /** True while the first answer is on its way and nothing is saved yet. */
     waiting: query.data === undefined && query.fetchStatus === 'fetching',
     /** True when the last try failed: with no saved copy the screen says so, with one it shows a note. */
     failed: query.isError,
-    reload: () => query.refetch(),
+    // Off for owners and the admin, so a stray call never loads every horse under no one's label.
+    reload: async () => {
+      if (on) await query.refetch();
+    },
   };
 }
 
-/** What a trainer adds, already checked by the form (rule R9). */
-export type NewHorse = { name: string; bredIn?: BredIn; sex?: HorseSex; foaled?: number };
-
 /** How Add a horse ended, in words the form turns into a message. */
-export type AddHorseResult =
-  'added' | 'duplicate' | 'signed-out' | 'refused' | 'network' | 'unavailable';
-
-function addResultFor(problem: ApiProblem): AddHorseResult {
-  switch (problem) {
-    case 'conflict':
-      return 'duplicate';
-    case 'signed-out':
-      return 'signed-out';
-    case 'network':
-    case 'no-pass':
-      return 'network';
-    case 'unavailable':
-      return 'unavailable';
-    default:
-      return 'refused';
-  }
-}
+export type AddHorseResult = 'added' | 'duplicate' | SaveProblem;
 
 /**
  * Asks our server to add a horse for the signed-in trainer. The server checks the rules again and
  * always links the horse to the caller's own account, never to one the app names.
  */
-export async function addHorse(horse: NewHorse, call: Call = callApi): Promise<AddHorseResult> {
+export async function addHorse(horse: CheckedHorse, call: Call = callApi): Promise<AddHorseResult> {
   const { name, bredIn: country, sex: horseSex, foaled } = horse;
   const answer = await call('/horses', {
     post: { name, bredIn: country, sex: horseSex, foaledYear: foaled },
   });
-  return answer.ok ? 'added' : addResultFor(answer.problem);
+  if (answer.ok) return 'added';
+  // Our server refuses a name already in the stable, whoever trains that horse (rule R9).
+  return answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem);
+}
+
+/**
+ * True when the list must be asked again after Add. "Already in the stable" counts too: an earlier
+ * try may have saved the horse while its answer was lost on the way back.
+ */
+export function refreshesHorses(result: AddHorseResult): boolean {
+  return result === 'added' || result === 'duplicate';
+}
+
+/** Add a horse, then ask for the list again, so the new horse shows as our server keeps it. */
+export function useAddHorse() {
+  const client = useQueryClient();
+  return async (horse: CheckedHorse): Promise<AddHorseResult> => {
+    const result = await addHorse(horse);
+    if (refreshesHorses(result)) void client.invalidateQueries({ queryKey: ['horses'] });
+    return result;
+  };
 }

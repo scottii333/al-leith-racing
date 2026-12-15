@@ -1,5 +1,4 @@
 {
-  "addHorse.errors.pickFailed": ["same words as profile.edit.pickFailed"],
   "admin.detail.removeText": [
     "explanation: 28 words (at most 16)",
     "explanation: 3 sentences (at most 2)"
@@ -26,7 +25,6 @@
   "members.post.viewComments.two": ["button: 4 words (at most 3)"],
   "members.post.viewComments.zero": ["button: 4 words (at most 3)"],
   "ownerRaces.intro": ["note: 2 sentences (at most 1)"],
-  "profile.edit.pickFailed": ["same words as addHorse.errors.pickFailed"],
   "setPassword.save": ["button: 4 words (at most 3)", "same words as forgotPassword.save"],
   "setPassword.timeUpHint": ["note: 16 words (at most 12)"],
   "settings.faceIdPrompt": ["label: 7 words (at most 6)"],

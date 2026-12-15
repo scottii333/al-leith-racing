@@ -1,26 +1,29 @@
 # 0033 — Trainers add their own horses
 
-**State:** Accepted (owner's preview approved, 2026-11-09); updated 2026-12-15: nothing is kept on the phone   **Date:** 2026-11-10
+**State:** Accepted (owner's preview approved, 2026-11-09); updated 2026-12-15: our server keeps the horses, and the photo waits for our photo storage   **Date:** 2026-11-10
 
-**In plain words:** a trainer's Horses tab starts with their horses from the owner's list, and they add more themselves with **+** or "+ Add a horse". Owners and the admin still see every horse, read only. This replaces the older rule that only the system admin gives horses ([decision 0027](./0027-trainer-and-owner-roles.md) asked for the change). Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (screens 6 and 7).
+**In plain words:** a trainer's Horses tab shows the horses linked to their own account on our server, and they add more themselves with **+ Add horse** or "+ Add a horse". Owners and the admin still see every horse, read only. This replaces the older rule that only the system admin gives horses ([decision 0027](./0027-trainer-and-owner-roles.md) asked for the change). Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (screens 6 and 7).
 
 ## What we decided
-- **Add a horse:** the **name** is required. A **photo**, the **country bred**, the **year foaled** and the **sex** are optional.
+- **Add a horse:** the **name** is required. The **country bred**, the **year foaled** and the **sex** are optional. A **photo** was part of the first design; it is left out until our server can keep photos (see Photo below).
 - **Name:** the horse's registered name in Latin letters (accents allowed) and the marks horse names use (' . -), up to 30 characters, because racing registers names that way and the horse's link is made from it. A name already in the stable is refused ("This horse is already in the stable.").
 - **Country bred** and **sex** are round chips with a few fixed choices (the same country codes as the owner's list; colt, filly, gelding, mare, horse), so nothing is mistyped. Tap again to clear.
 - **Year foaled:** a real year, from 25 years ago to this year. The horse page shows the **age** worked out from it, as racing does (this year minus the year foaled).
-- **Photo:** the phone's own photo picker (already in the app), the same 10 MB and JPEG/PNG/HEIC checks as profile photos. Without one, the Al Leith logo shows.
-- Once our server keeps horses, the new horse appears at once in Horses, on its page (trainer, sex, country), and in **Add a race**.
-- **Until our server keeps horses** (issue #156), Add checks the form and then says "This needs our server, which is being built. Nothing was changed." Nothing is kept on the phone (owner's choice 2026-12-15, when trainers began signing in with their own account, [0063](./0063-public-content-and-app-accounts-apart.md)). Checks: `checkHorse` in `src/lib/data/horse-input.ts`, with tests. The server must check again.
+- **Photo (waiting, owner's choice 2026-12-15):** Add a horse has no photo box for now, because a photo kept only on one phone would not reach owners or the trainer's other phones. It comes back with our photo storage (S3, [decision 0035](./0035-aws-only.md)), with the same 10 MB and JPEG/PNG/HEIC checks as profile photos. Until then the horse shows its newest win photo from the wins list (matched by name), or the Al Leith logo. The other choice shown to the owner (keep the box and say the photo is not saved) was not taken: a box that does nothing misleads.
+- **Our server keeps the horses (built 2026-12-15, issue #156).** Add checks the form on the phone, then sends the name, country, sex and year to our server (`POST /horses`). The server checks the same rules again, links the horse to the trainer's own account, and refuses a name already in the stable. The new horse then appears in Horses, on its page (trainer, sex, country, age) and in **Add a race**. A trainer's list is only their own horses (`GET /horses`).
+- **When saving fails,** the sheet stays open with what was typed and one line says why: no connection, the sign-in ended, the server did not accept it, or saving is not available right now.
+- Checks on the phone: `checkHorse` in `src/lib/data/horse-input.ts`, with tests. Checks on the server: `backend/src/horses/horses.schemas.ts`, with tests. The phone is never trusted, so the server's check is the one that counts.
+- **For a short time (2026-12-15)** Add said "This needs our server" and kept nothing, between trainers getting their own account ([0063](./0063-public-content-and-app-accounts-apart.md)) and the app being connected.
 
 ## Pros (what we gain)
 - Trainers keep their own list up to date, as the owner asked.
 - Fixed choices keep the data clean for owners' filters later.
 
 ## Cons and risks (what it costs)
-- Horses disappear when the app is closed, until the server stores them.
-- Horses cannot be changed or removed yet; that comes with the server.
+- Adding needs a connection: with no internet the sheet says so and nothing is kept for later.
+- Owners and the admin do not see a trainer's added horses yet; their Horses still shows the listed horses until that list also comes from our server (issue #156).
+- Horses cannot be changed or removed yet; the server has no address for that yet.
 - Names in Arabic letters are refused. Racing registers names in Latin letters, so this matches the official name; the Arabic spelling can be added as a separate field later if the owner wants it.
 
 ## Reconsider when
-Our server stores horses: then the admin can also correct details, and edit and delete are added.
+Our photo storage is built (the photo box returns), or a trainer needs to correct or remove a horse (the server then gets edit and delete, with the admin able to correct details).

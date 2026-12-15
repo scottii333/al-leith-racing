@@ -69,7 +69,14 @@ describe('horseFacts', () => {
     ]);
   });
 
-  it('joins trainer names with commas', () => {
-    expect(trainerNames(['burke'], names.trainer)).toBe('Name of burke');
+  it('joins the Team page names of a listed horse with commas', () => {
+    expect(trainerNames({ trainers: ['burke', 'cintra'] }, names.trainer)).toBe(
+      'Name of burke, Name of cintra',
+    );
+  });
+
+  it("uses the accounts' own names on a horse from our server", () => {
+    const accounts = [{ id: 'account-1', name: 'Karl Burke' }];
+    expect(trainerNames({ trainers: [], accounts }, names.trainer)).toBe('Karl Burke');
   });
 });
