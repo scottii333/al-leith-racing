@@ -342,7 +342,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 
 | Threat | Example here | What stops it |
 |---|---|---|
-| **S**poofing: pretending to be someone | A stolen sign-in pass | Short-lived passes from Cognito, kept in secure storage (R12), Face ID option (R20), refresh can be cancelled by the admin |
+| **S**poofing: pretending to be someone | A stolen sign-in pass | Short-lived passes from Cognito, kept in secure storage (R12), Face ID option (R11), refresh can be cancelled by the admin |
 | **T**ampering: changing data on the way or sending bad data | A trainer edits a request to add a race for someone else's horse | Our API checks every input and that the horse is theirs (R7); the database repeats the limits as checks |
 | **R**epudiation: denying an action | "I never changed that role" | `audit_log`, written by our API, never changed |
 | **I**nformation disclosure: seeing what you should not | A trainer opens another trainer's update by its link | Our API checks the role on every read (R3); ids cannot be guessed; files only through short-lived signed links; the database is not on the internet |
