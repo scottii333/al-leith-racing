@@ -71,7 +71,6 @@ export function UpdatesFilterSheet({ feed }: { feed: Feed }) {
             />
             <OptionRow
               label={t('trainerFilter.unseen')}
-              hint={t('trainerFilter.unseenHint')}
               on={choice.unseen}
               onPress={() => setChoice({ ...choice, unseen: true })}
             />

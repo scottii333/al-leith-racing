@@ -29,23 +29,20 @@ export function SheetSection({ title, one, children }: SectionProps) {
   );
 }
 
-type OptionRowProps = { label: string; hint?: string; on: boolean; onPress: () => void };
+type OptionRowProps = { label: string; on: boolean; onPress: () => void };
 
 /** A "pick one" row with a round button at the end, such as All or Unseen, or a sort. */
-export function OptionRow({ label, hint, on, onPress }: OptionRowProps) {
+export function OptionRow({ label, on, onPress }: OptionRowProps) {
   return (
     <>
       <Pressable
         accessibilityRole="radio"
-        accessibilityLabel={hint ? `${label}, ${hint}` : label}
+        accessibilityLabel={label}
         accessibilityState={{ checked: on }}
         onPress={onPress}
         className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
       >
-        <View className="flex-1">
-          <Text className="text-body text-foreground">{label}</Text>
-          {hint ? <Text className="text-caption text-muted">{hint}</Text> : null}
-        </View>
+        <Text className="flex-1 text-body text-foreground">{label}</Text>
         <ChoiceMark state={on ? 'on' : 'off'} shape="round" />
       </Pressable>
       <Divider />

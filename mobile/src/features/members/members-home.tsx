@@ -96,7 +96,7 @@ export function MembersHome() {
             {filtering ? (
               <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
             ) : (
-              <PhotoNote text={t('members.noUpdates')} />
+              <PhotoNote text={t('profile.noPosts')} />
             )}
           </View>
         }

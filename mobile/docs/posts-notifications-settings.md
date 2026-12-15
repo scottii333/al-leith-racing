@@ -45,7 +45,7 @@ Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decisio
 - **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
 - **Description:** up to 2,200 characters.
 - "Only Al Leith Racing members can see it."
-- **Post** is ready once there is a photo, a video or words. Sending needs our server, so it says the post was not sent.
+- **Post** is ready once there is a photo, a video or words. Sending needs our server, so it says "Not available yet. Nothing was sent."
 
 ## Settings (the Account tab for owners and the admin; the gear on a trainer's Account)
 

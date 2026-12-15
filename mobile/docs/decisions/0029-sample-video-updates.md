@@ -11,7 +11,7 @@
 - **The clips:** six clips from Mixkit (`src/lib/data/sample-videos.ts`): a groom adjusting a bridle, horses being prepared in a stable, a rider getting ready. Every one is under the **Mixkit Stock Video Free License** (commercial use allowed, no credit needed), checked on each clip's page on 2026-11-09.
 - **Clips under Mixkit's Restricted License are never used.** Mixkit describes that licence as personal, non-commercial use only, which does not fit a company's app. The first six horse clips found were all Restricted, so they were turned down.
 - **Streamed, not packed into the app:** each clip is 4 to 8 MB, so the app plays it from Mixkit's file service instead of carrying about 35 MB. Only the clip on screen plays ([0026](./0026-videos-in-posts.md)).
-- **Honest words:** a sample has no date (it says "Sample video" where the date would be), a "Sample video" label on the clip, and the words "A sample video, not of this horse. The trainer's own videos will replace it."
+- **Honest words:** a sample has no date (it says "Sample video" where the date would be), a "Sample video" label on the clip, and the words "Sample video, not of this horse." (shortened on 2026-12-15).
 
 ## Pros (what we gain)
 
