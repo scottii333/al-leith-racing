@@ -63,9 +63,9 @@ The first account is created by hand once. Every later owner or trainer is invit
 
 | Account | Created | State | Why |
 |---|---|---|---|
-| `appdev@midline-investment.com` (system admin) | 2026-12-14, by the owner in the console: email invitation, email marked as verified, generated temporary password | Must choose a new password at first sign-in. Invite email received. | Used to prove the new sign-in on our phones (issue #128). Its temporary password expires on 2026-12-21; after that, the owner resends the invite from the console. |
+| `appdev@midline-investment.com` (system admin) | 2026-12-14, by the owner in the console: email invitation, email marked as verified, generated temporary password | Confirmed: the owner chose its own password during the sign-in proof on 2026-12-14 (and reset it once with Forgot password), [decision 0057](./decisions/0057-cognito-sign-in-library.md). | Used to prove the new sign-in on our phones (issue #128). |
 
-Its Cognito ID ("sub") is `10bc199c-1071-7077-1503-27a21402ba6e`. Our database links this ID to the system admin profile. It is an ID, not a secret. Development holds only this account and test accounts.
+Its Cognito ID ("sub") is `10bc199c-1071-7077-1503-27a21402ba6e`. Our database links this ID to the system admin profile (Angel Scott De Leon): in the practice database since 2026-12-15, with `npm run admin:first` in `backend/`. A real sign-in as this account then got its own profile from `GET /me`, and its ID pass was refused. It is an ID, not a secret. Development holds only this account and test accounts.
 
 ### Still to do
 

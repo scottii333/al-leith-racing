@@ -81,7 +81,7 @@ flowchart TD
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
 | `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, or the admin adds a win or race day | Built (push and live delivery planned) |
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
-| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, change a role, remove access | Built (inviting waits for Cognito; profile photos wait for S3) |
+| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting waits for Cognito; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |

@@ -27,6 +27,7 @@ Needs Node.js 26 and Docker Desktop.
 | `npm run db:generate -- --name=<what changed>` | Writes a new SQL migration file in `drizzle/` from the tables in `src/database/schema/`. |
 | `npm run db:migrate` | Applies new migration files to the practice database. |
 | `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
+| `npm run build` then `npm run admin:first -- --email <email> --name "<full name>" --cognito-id <sub>` | Creates the first system admin profile, linked to their Cognito account (the "sub" from the Cognito console). Run once per database: it refuses while a system admin exists, so every later member is invited from the app. |
 
 ## Where things are
 
