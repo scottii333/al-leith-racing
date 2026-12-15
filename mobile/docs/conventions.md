@@ -64,7 +64,7 @@ No abbreviations a new reader would have to guess (`btn`, `cfg`). No initials fo
 
 - Use the `@/` shortcut, never `../../`.
 - Only import downwards through the layers in [architecture.md](./architecture.md) **(robot)**.
-- Backend company libraries are imported only inside `src/lib` **(robot)**.
+- Backend company libraries and the data-loading library (TanStack Query, [decision 0067](./decisions/0067-server-data-tanstack-query.md)) are imported only inside `src/lib` **(robot)**.
 
 ## 8. Errors
 

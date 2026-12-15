@@ -30,8 +30,10 @@ const providerSdks = {
     'firebase/*',
     'expo-notifications',
     'expo-observe',
+    '@tanstack/*',
   ],
-  message: 'Provider SDKs are only imported inside src/lib, so the provider can be swapped there.',
+  message:
+    'Provider SDKs and the data-loading library are only imported inside src/lib, so either can be swapped there.',
 };
 
 /** A layer may only use the layers below it: app, features, components and hooks, then lib. */
