@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { inputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -45,17 +46,15 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const edgeClass = error ? 'border-error' : focused ? 'border-primary' : 'border-border';
-  const ringColor = error ? theme.error : theme.primary;
+  const box = { error: Boolean(error), focused, disabled: inputProps.editable === false };
 
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">{label}</Text>
 
       <View
-        className={`min-h-control flex-row items-center rounded-full border px-lg ${edgeClass}`}
-        // A thin outline shows while typing, without moving anything on the screen.
-        style={{ boxShadow: focused ? `0 0 0 1px ${ringColor}` : undefined }}
+        className={`flex-row items-center ${fieldBoxClass(box)}`}
+        style={fieldBoxStyle(box, theme)}
       >
         <TextInput
           {...inputProps}

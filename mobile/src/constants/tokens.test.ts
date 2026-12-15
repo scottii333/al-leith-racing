@@ -40,6 +40,8 @@ describe('colours', () => {
       ['foreground', 'surface'],
       ['muted', 'surface'],
       ['muted', 'tint'],
+      ['foreground', 'field'],
+      ['muted', 'field'],
       ['on-gold', 'gold'],
     ])('%s text on %s is at least 4.5 to 1 (WCAG AA)', (text, behind) => {
       expect(contrast(get(text), get(behind))).toBeGreaterThanOrEqual(4.5);
@@ -47,6 +49,16 @@ describe('colours', () => {
 
     it('box edges stand out from the page at least 3 to 1', () => {
       expect(contrast(get('border'), get('background'))).toBeGreaterThanOrEqual(3);
+    });
+
+    it.each([
+      ['field-edge', 'field'],
+      ['field-edge', 'background'],
+      ['field-edge', 'surface'],
+      ['primary', 'field'],
+      ['error', 'field'],
+    ])('%s edge on %s is at least 3 to 1 (WCAG 1.4.11)', (edge, behind) => {
+      expect(contrast(get(edge), get(behind))).toBeGreaterThanOrEqual(3);
     });
   });
 });

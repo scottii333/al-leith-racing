@@ -78,7 +78,7 @@ A save must never run twice. `Button` and the action of `SheetHeader` (Save, Add
 
 Any other button that saves, sends or opens a picker uses `usePressOnce` too (the Post button and the photo pickers do). Added 2026-12-13.
 
-The box has fully rounded ends. Its edge is deep navy (warm beige in dark mode), with a slightly thicker outline while the user is typing in it, and red on error.
+The box is the shared field box (see "Field box" below): a soft sand fill (deep navy in dark mode), a thin grey-blue edge and 16-point corners. While the user types, the edge turns navy (beige in dark mode) and doubles in thickness; on an error it turns red the same way. A box that cannot be changed (`editable={false}`) is faded (changed 2026-12-15, [decision 0070](./decisions/0070-filled-input-fields.md)).
 
 ### Typed words are never cut off (every typing box)
 
@@ -124,6 +124,21 @@ The one line a form shows when our server could not save: no connection, the sig
 ## Date field — `src/components/ui/date-field.tsx`
 
 A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose the race day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
+
+The box looks like every other form box: the shared field box below, with a red edge and ring on an error.
+
+## Field box — `src/components/ui/field-box.ts`
+
+The one look for every box you type in or choose from, so forms never drift apart ([decision 0070](./decisions/0070-filled-input-fields.md), 2026-12-15). `fieldBoxClass` gives the classes and `fieldBoxStyle` the outer line; each takes whether the box is in use (`focused`), wrong (`error`) or locked (`disabled`).
+
+| State | Look |
+|---|---|
+| At rest | Soft fill (`field`), thin edge (`field-edge`), corners `rounded-lg` 16, at least 48 tall (`min-h-control`), no shadow |
+| Typing | Edge and a second thin outer line in `primary`, about 2 points in all; nothing moves |
+| Wrong | The same in `error`, with the message under the box |
+| Locked | Faded to 40% |
+
+The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race and the search in the horse picker. The search bars, the comment box and New update's description follow in the next step ([issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 

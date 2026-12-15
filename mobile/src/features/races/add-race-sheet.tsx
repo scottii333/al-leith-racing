@@ -11,10 +11,12 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
 import { HorsePicker } from '@/features/horses/horse-picker';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type ServerHorse, toStableHorses } from '@/lib/api/horses';
 import type { Loadable } from '@/lib/api/load-state';
@@ -145,7 +147,9 @@ function HorseField({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const shown = name ?? t('horsePicker.title');
+  const box = { error: Boolean(error) };
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">{t('trainerRaces.form.horse')}</Text>
@@ -155,7 +159,8 @@ function HorseField({
         accessibilityLabel={`${t('trainerRaces.form.horse')}: ${shown}`}
         accessibilityHint={error}
         onPress={onPress}
-        className={`min-h-control flex-row items-center rounded-full border px-lg active:opacity-70 ${error ? 'border-error' : 'border-border'}`}
+        className={`flex-row items-center active:opacity-70 ${fieldBoxClass(box)}`}
+        style={fieldBoxStyle(box, theme)}
       >
         <Text className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}>
           {shown}
