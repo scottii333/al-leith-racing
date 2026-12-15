@@ -125,6 +125,36 @@ sequenceDiagram
 
 Every screen must draw all four situations: loading, empty, error and data. The copy lives only in memory and is wiped at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)); the waiting shapes follow [decision 0064](./decisions/0064-skeleton-loading.md).
 
+The system admin's Members list works the same way (built 2026-12-15, `src/lib/api/members.ts`): `GET /members` gives every account in one answer, A to Z, and a member's page asks `GET /members/<id>` only for an id of the shape our server makes. Opened from the list, the page starts from the list's copy, so it shows at once. A sent invite marks the Members copy as old, so the new person appears.
+
+```mermaid
+sequenceDiagram
+  actor A as System admin
+  participant Sc as Members screens (src/features/admin)
+  participant H as Hooks (src/lib/api/members.ts)
+  participant Q as Copy in memory (TanStack Query)
+  participant N as Our NestJS API
+  A->>Sc: Opens Members
+  Sc->>H: useMembers()
+  H->>Q: Accounts, labelled with this admin's account
+  Q->>N: GET /members (only the system admin is answered)
+  N-->>Q: Every account: id, full name, email, role, status
+  Q-->>Sc: Bad rows left out; shapes, the list, or Try again
+  A->>Sc: Taps a person
+  Sc->>H: useMember(id from the link)
+  alt Not an id our server makes
+    H-->>Sc: "This account was not found."
+  else A real id
+    H->>Q: Starts from the list's copy
+    Q->>N: GET /members/id when the copy is old
+    N-->>Q: The account, or 404, shown as "not found"
+  end
+  A->>Sc: Sends an invite
+  Sc->>N: POST /members
+  N-->>Sc: Sent
+  Sc->>Q: Mark Members as old, so it loads again
+```
+
 ## 6. Saving something through our server, for example a trainer's Add a horse (built 2026-12-15)
 
 Add a race works the same way (built 2026-12-15): `checkRace` on the phone, then `POST /race-entries` with the horse's server id, a 409 shown as "This race is already added." when the same horse, day and race name is already kept, and a 404 (not the trainer's own horse) shown on the Horse box. See [races-screen.md](./races-screen.md).
@@ -209,7 +239,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Data | Where | Who can read it | State |
 |---|---|---|---|
 | Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock in front of it, built 2026-12-05) | Built (2026-11-09) |
-| Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063): the app knows every role, a trainer included, by their account | The person (own profile only); roles set only by the server | Built for development |
+| Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063): the app knows every role, a trainer included, by their account. The admin's Members list reads `GET /members`; a copy in the phone's memory under the admin's own account, wiped at sign-out | The person (own profile only); the system admin: every account (checked in our API). Roles set only by the server | Built for development; the admin's Members list and pages read our server since 2026-12-15 (issue #156) |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries` and added by a trainer through `POST /race-entries`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own, and only for their own horses (checked in our API) | Built (2026-12-15): the owner's and admin's Races, and a trainer's Races with Add a race (issue #156) |
 | A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses` and added through `POST /horses`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker. Owners and the admin still see the listed horses in the app (issue #156) |

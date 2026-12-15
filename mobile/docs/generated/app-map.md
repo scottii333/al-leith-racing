@@ -39,7 +39,6 @@ flowchart LR
   n_members_admin_member__key_["/members/admin-member/[key]"]
   n_members_admin_member__key_ --> n_members_admin_name__key_
   n_members_admin_member__key_ --> n_members_admin_role__key_
-  n_members_admin_member__key_ --> n_members_member__key_
   n_members_admin_members["/members/admin-members"]
   n_members_admin_members --> n_members_admin_invite
   n_members_admin_members --> n_members_admin_member__key_
@@ -117,7 +116,7 @@ flowchart LR
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
 | `/members/admin-invite` | `src/app/members/(home,trainers,horses,account)/admin-invite.tsx` | — |
-| `/members/admin-member/[key]` | `src/app/members/(home,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]`, `/members/admin-role/[key]`, `/members/member/[key]` |
+| `/members/admin-member/[key]` | `src/app/members/(home,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]`, `/members/admin-role/[key]` |
 | `/members/admin-members` | `src/app/members/(home,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
 | `/members/admin-name/[key]` | `src/app/members/(home,trainers,horses,account)/admin-name/[key].tsx` | — |
 | `/members/admin-record` | `src/app/members/(home,trainers,horses,account)/admin-record.tsx` | — |
@@ -189,9 +188,7 @@ flowchart TD
   ncomponents_wins["components/wins"] --> nlib["lib"]
   nfeatures_admin["features/admin"] --> ncomponents_ui["components/ui"]
   nfeatures_admin["features/admin"] --> nconstants["constants"]
-  nfeatures_admin["features/admin"] --> nfeatures_profile["features/profile"]
   nfeatures_admin["features/admin"] --> nfeatures_settings["features/settings"]
-  nfeatures_admin["features/admin"] --> nfeatures_team["features/team"]
   nfeatures_admin["features/admin"] --> nhooks["hooks"]
   nfeatures_admin["features/admin"] --> ni18n["i18n"]
   nfeatures_admin["features/admin"] --> nlib["lib"]

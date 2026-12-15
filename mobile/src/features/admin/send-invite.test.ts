@@ -86,6 +86,15 @@ describe('sendInvite', () => {
     expect(done).not.toHaveBeenCalled();
   });
 
+  it('sends through the invite it is given, the one that refreshes the Members list', async () => {
+    const invite = jest.fn().mockResolvedValue('sent');
+    const sending = sendInvite(t, form, jest.fn(), invite);
+    tap(0, 'admin.inviteSheet.send');
+    await sending;
+    expect(invite).toHaveBeenCalledTimes(1);
+    expect(mockInvite).not.toHaveBeenCalled();
+  });
+
   it('blames the email when a trainer invite comes back taken, never a Team page link', async () => {
     mockInvite.mockResolvedValue('taken');
     const sending = sendInvite(t, { ...form, role: 'trainer' }, jest.fn());

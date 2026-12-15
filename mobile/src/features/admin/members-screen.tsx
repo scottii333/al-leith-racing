@@ -1,32 +1,31 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddPill } from '@/components/ui/add-pill';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { SearchBar } from '@/components/ui/search-bar';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
+import { loadState, type LoadState } from '@/lib/api/load-state';
+import { type Account, useMembers } from '@/lib/api/members';
 
 import { ChoiceChips } from './choice-chips';
-import {
-  type AdminMember,
-  filterMembers,
-  getAdminMembers,
-  MEMBER_FILTERS,
-  type MemberFilter,
-  sectionMembers,
-} from './member-list';
+import { filterMembers, MEMBER_FILTERS, type MemberFilter, sectionMembers } from './member-list';
+import { MemberPlaceholders } from './member-placeholders';
 import { MemberRow } from './member-row';
-import { useMemberName } from './use-member-name';
+
+const NONE: readonly Account[] = [];
 
 /**
- * Account › Members (system admin only): every account, with search, a filter and Invite. A short
- * list for now; when our server sends hundreds of accounts it becomes a scrolling list that loads in pages.
+ * Account › Members (system admin only): every account from our server, with search, a filter and
+ * Invite. Tens of accounts come in one answer, so a plain scrolling page is enough.
  */
 export function MembersScreen() {
   const { t } = useTranslation();
@@ -34,10 +33,18 @@ export function MembersScreen() {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  const nameOf = useMemberName();
+  const server = useMembers();
+  const slow = useSlowWait(server.waiting);
+  const state = loadState({ loaded: server.members !== undefined, slow, failed: server.failed });
   const [filter, setFilter] = useState<MemberFilter>('all');
   const [query, setQuery] = useState('');
-  const shown = filterMembers(getAdminMembers(), filter, query, nameOf);
+  const [pulled, setPulled] = useState(false);
+  const shown = filterMembers(server.members ?? NONE, filter, query);
+
+  const refresh = () => {
+    setPulled(true);
+    void server.reload().finally(() => setPulled(false));
+  };
 
   return (
     <ScrollView
@@ -50,6 +57,9 @@ export function MembersScreen() {
         width: '100%',
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
+      refreshControl={
+        state === 'ready' ? <RefreshControl refreshing={pulled} onRefresh={refresh} /> : undefined
+      }
     >
       <PageHeader
         title={t('admin.members')}
@@ -66,22 +76,34 @@ export function MembersScreen() {
       />
       <View className="flex-row items-center gap-sm">
         <Text className="flex-1 px-xs text-caption text-muted">
-          {t('admin.count', { count: String(shown.length) })}
+          {state === 'ready' ? t('admin.count', { count: String(shown.length) }) : null}
         </Text>
         <AddPill title={t('admin.invite')} onPress={() => router.push('/members/admin-invite')} />
       </View>
-      <MemberSections
-        members={shown}
-        onOpen={(member) => router.push(`/members/admin-member/${member.key}`)}
-      />
-      {filter !== 'trainer' ? (
-        <Text className="px-xs text-caption text-muted">{t('admin.ownersLater')}</Text>
+      {state === 'ready' && server.failed ? (
+        <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
       ) : null}
+      {state === 'ready' ? (
+        <MemberSections
+          members={shown}
+          onOpen={(member) => router.push(`/members/admin-member/${member.id}`)}
+        />
+      ) : (
+        <NotLoaded state={state} onRetry={server.reload} />
+      )}
     </ScrollView>
   );
 }
 
-type SectionsProps = { members: readonly AdminMember[]; onOpen: (member: AdminMember) => void };
+/** What stands in for the list before it loads: nothing for 0.3 seconds, then shapes, or the problem. */
+function NotLoaded({ state, onRetry }: { state: LoadState; onRetry: () => unknown }) {
+  const { t } = useTranslation();
+  if (state === 'shimmer') return <MemberPlaceholders />;
+  if (state === 'problem') return <LoadProblem title={t('admin.cantLoad')} onRetry={onRetry} />;
+  return null;
+}
+
+type SectionsProps = { members: readonly Account[]; onOpen: (member: Account) => void };
 
 function MemberSections({ members, onOpen }: SectionsProps) {
   const { t } = useTranslation();
@@ -94,7 +116,7 @@ function MemberSections({ members, onOpen }: SectionsProps) {
       {sections.map(({ section, members: inSection }) => (
         <SettingsGroup key={section} title={t(`admin.sections.${section}`)}>
           {inSection.map((member) => (
-            <MemberRow key={member.key} member={member} onPress={() => onOpen(member)} />
+            <MemberRow key={member.id} member={member} onPress={() => onOpen(member)} />
           ))}
         </SettingsGroup>
       ))}
