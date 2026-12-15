@@ -1,0 +1,544 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e622dfea-04ce-4cb6-952b-064c83bf505d",
+  "prevIds": [
+    "081d07ff-7fe3-432e-b883-81ee1038c568"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "app"
+      ],
+      "writes": [
+        "s|sch|app",
+        "n|sch|app",
+        "e|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "account_status"
+      ],
+      "writes": [
+        "s|enum|public.account_status",
+        "n|enum|public.account_status",
+        "n|type|public.account_status",
+        "s|enum|app.account_status",
+        "n|enum|app.account_status",
+        "n|type|app.account_status"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "role"
+      ],
+      "writes": [
+        "s|enum|public.role",
+        "n|enum|public.role",
+        "n|type|public.role",
+        "s|enum|app.role",
+        "n|enum|app.role",
+        "n|type|app.role"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|tbl|public.profiles",
+        "n|tbl|public.profiles",
+        "n|rel|public.profiles",
+        "n|type|public.profiles",
+        "s|tbl|app.profiles",
+        "n|tbl|app.profiles",
+        "n|rel|app.profiles",
+        "n|type|app.profiles",
+        "e|tbl|public.profiles",
+        "e|tbl|app.profiles",
+        "n|rel|public.profiles_cognito_id_key",
+        "n|rel|app.profiles_cognito_id_key",
+        "n|rel|public.profiles_email_key",
+        "n|rel|app.profiles_email_key",
+        "n|rel|public.profiles_pkey",
+        "n|rel|app.profiles_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|tbl|public.horse_trainers",
+        "n|tbl|public.horse_trainers",
+        "n|rel|public.horse_trainers",
+        "n|type|public.horse_trainers",
+        "s|tbl|app.horse_trainers",
+        "n|tbl|app.horse_trainers",
+        "n|rel|app.horse_trainers",
+        "n|type|app.horse_trainers",
+        "e|tbl|public.horse_trainers",
+        "e|tbl|app.horse_trainers",
+        "n|rel|public.horse_trainers_pkey",
+        "n|rel|app.horse_trainers_pkey",
+        "n|rel|public.horse_trainers_trainer_id_idx",
+        "n|rel|app.horse_trainers_trainer_id_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "horses"
+      ],
+      "writes": [
+        "s|tbl|public.horses",
+        "n|tbl|public.horses",
+        "n|rel|public.horses",
+        "n|type|public.horses",
+        "s|tbl|app.horses",
+        "n|tbl|app.horses",
+        "n|rel|app.horses",
+        "n|type|app.horses",
+        "e|tbl|public.horses",
+        "e|tbl|app.horses",
+        "n|rel|public.horses_added_by_idx",
+        "n|rel|app.horses_added_by_idx",
+        "n|rel|public.horses_name_lower_key",
+        "n|rel|app.horses_name_lower_key",
+        "n|rel|public.horses_pkey",
+        "n|rel|app.horses_pkey",
+        "n|rel|public.horses_slug_key",
+        "n|rel|app.horses_slug_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "race_entries"
+      ],
+      "writes": [
+        "s|tbl|public.race_entries",
+        "n|tbl|public.race_entries",
+        "n|rel|public.race_entries",
+        "n|type|public.race_entries",
+        "s|tbl|app.race_entries",
+        "n|tbl|app.race_entries",
+        "n|rel|app.race_entries",
+        "n|type|app.race_entries",
+        "e|tbl|public.race_entries",
+        "e|tbl|app.race_entries",
+        "n|rel|public.race_entries_added_by_idx",
+        "n|rel|app.race_entries_added_by_idx",
+        "n|rel|public.race_entries_horse_trainer_idx",
+        "n|rel|app.race_entries_horse_trainer_idx",
+        "n|rel|public.race_entries_pkey",
+        "n|rel|app.race_entries_pkey",
+        "n|rel|public.race_entries_trainer_upcoming_idx",
+        "n|rel|app.race_entries_trainer_upcoming_idx",
+        "n|rel|public.race_entries_upcoming_idx",
+        "n|rel|app.race_entries_upcoming_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_comments"
+      ],
+      "writes": [
+        "s|tbl|public.update_comments",
+        "n|tbl|public.update_comments",
+        "n|rel|public.update_comments",
+        "n|type|public.update_comments",
+        "s|tbl|app.update_comments",
+        "n|tbl|app.update_comments",
+        "n|rel|app.update_comments",
+        "n|type|app.update_comments",
+        "e|tbl|public.update_comments",
+        "e|tbl|app.update_comments",
+        "n|rel|public.update_comments_pkey",
+        "n|rel|app.update_comments_pkey",
+        "n|rel|public.update_comments_profile_id_idx",
+        "n|rel|app.update_comments_profile_id_idx",
+        "n|rel|public.update_comments_update_idx",
+        "n|rel|app.update_comments_update_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_likes"
+      ],
+      "writes": [
+        "s|tbl|public.update_likes",
+        "n|tbl|public.update_likes",
+        "n|rel|public.update_likes",
+        "n|type|public.update_likes",
+        "s|tbl|app.update_likes",
+        "n|tbl|app.update_likes",
+        "n|rel|app.update_likes",
+        "n|type|app.update_likes",
+        "e|tbl|public.update_likes",
+        "e|tbl|app.update_likes",
+        "n|rel|public.update_likes_pkey",
+        "n|rel|app.update_likes_pkey",
+        "n|rel|public.update_likes_profile_id_idx",
+        "n|rel|app.update_likes_profile_id_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_videos"
+      ],
+      "writes": [
+        "s|tbl|public.update_videos",
+        "n|tbl|public.update_videos",
+        "n|rel|public.update_videos",
+        "n|type|public.update_videos",
+        "s|tbl|app.update_videos",
+        "n|tbl|app.update_videos",
+        "n|rel|app.update_videos",
+        "n|type|app.update_videos",
+        "e|tbl|public.update_videos",
+        "e|tbl|app.update_videos",
+        "n|rel|public.update_videos_pkey",
+        "n|rel|app.update_videos_pkey",
+        "n|rel|public.update_videos_update_position_key",
+        "n|rel|app.update_videos_update_position_key",
+        "n|rel|public.update_videos_video_key_key",
+        "n|rel|app.update_videos_video_key_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "update_views"
+      ],
+      "writes": [
+        "s|tbl|public.update_views",
+        "n|tbl|public.update_views",
+        "n|rel|public.update_views",
+        "n|type|public.update_views",
+        "s|tbl|app.update_views",
+        "n|tbl|app.update_views",
+        "n|rel|app.update_views",
+        "n|type|app.update_views",
+        "e|tbl|public.update_views",
+        "e|tbl|app.update_views",
+        "n|rel|public.update_views_pkey",
+        "n|rel|app.update_views_pkey",
+        "n|rel|public.update_views_profile_id_idx",
+        "n|rel|app.update_views_profile_id_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "updates"
+      ],
+      "writes": [
+        "s|tbl|public.updates",
+        "n|tbl|public.updates",
+        "n|rel|public.updates",
+        "n|type|public.updates",
+        "s|tbl|app.updates",
+        "n|tbl|app.updates",
+        "n|rel|app.updates",
+        "n|type|app.updates",
+        "e|tbl|public.updates",
+        "e|tbl|app.updates",
+        "n|rel|public.updates_feed_idx",
+        "n|rel|app.updates_feed_idx",
+        "n|rel|public.updates_horse_trainer_idx",
+        "n|rel|app.updates_horse_trainer_idx",
+        "n|rel|public.updates_pkey",
+        "n|rel|app.updates_pkey",
+        "n|rel|public.updates_posted_by_idx",
+        "n|rel|app.updates_posted_by_idx",
+        "n|rel|public.updates_trainer_feed_idx",
+        "n|rel|app.updates_trainer_feed_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "audit_log"
+      ],
+      "writes": [
+        "s|tbl|public.audit_log",
+        "n|tbl|public.audit_log",
+        "n|rel|public.audit_log",
+        "n|type|public.audit_log",
+        "s|tbl|app.audit_log",
+        "n|tbl|app.audit_log",
+        "n|rel|app.audit_log",
+        "n|type|app.audit_log",
+        "e|tbl|public.audit_log",
+        "e|tbl|app.audit_log",
+        "n|rel|public.audit_log_actor_id_idx",
+        "n|rel|app.audit_log_actor_id_idx",
+        "n|rel|public.audit_log_pkey",
+        "n|rel|app.audit_log_pkey",
+        "n|rel|public.audit_log_target_idx",
+        "n|rel|app.audit_log_target_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "devices"
+      ],
+      "writes": [
+        "s|tbl|public.devices",
+        "n|tbl|public.devices",
+        "n|rel|public.devices",
+        "n|type|public.devices",
+        "s|tbl|app.devices",
+        "n|tbl|app.devices",
+        "n|rel|app.devices",
+        "n|type|app.devices",
+        "e|tbl|public.devices",
+        "e|tbl|app.devices",
+        "n|rel|public.devices_pkey",
+        "n|rel|app.devices_pkey",
+        "n|rel|public.devices_profile_id_idx",
+        "n|rel|app.devices_profile_id_idx",
+        "n|rel|public.devices_push_token_key",
+        "n|rel|app.devices_push_token_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "move_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|tbl|public.notifications",
+        "n|tbl|public.notifications",
+        "n|rel|public.notifications",
+        "n|type|public.notifications",
+        "s|tbl|app.notifications",
+        "n|tbl|app.notifications",
+        "n|rel|app.notifications",
+        "n|type|app.notifications",
+        "e|tbl|public.notifications",
+        "e|tbl|app.notifications",
+        "n|rel|public.notifications_actor_id_idx",
+        "n|rel|app.notifications_actor_id_idx",
+        "n|rel|public.notifications_horse_id_idx",
+        "n|rel|app.notifications_horse_id_idx",
+        "n|rel|public.notifications_pkey",
+        "n|rel|app.notifications_pkey",
+        "n|rel|public.notifications_profile_idx",
+        "n|rel|app.notifications_profile_idx",
+        "n|rel|public.notifications_race_day_id_idx",
+        "n|rel|app.notifications_race_day_id_idx",
+        "n|rel|public.notifications_unread_idx",
+        "n|rel|app.notifications_unread_idx",
+        "n|rel|public.notifications_update_id_idx",
+        "n|rel|app.notifications_update_id_idx",
+        "n|rel|public.notifications_win_id_idx",
+        "n|rel|app.notifications_win_id_idx"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|sch|app"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "enums\u0000[\"public\",\"account_status\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "enums\u0000[\"public\",\"role\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"profiles\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"horse_trainers\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"horses\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"race_entries\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"update_comments\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"update_likes\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"update_videos\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"update_views\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"updates\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"audit_log\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"devices\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"notifications\"]",
+      "set": {
+        "schema": "app"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "name": "app",
+        "entityType": "schemas"
+      }
+    }
+  ]
+}

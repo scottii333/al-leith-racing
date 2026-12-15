@@ -290,7 +290,7 @@ describe('Database rules (e2e)', () => {
       await refusal(() => db.delete(auditLog).where(eq(auditLog.id, row!.id))),
     ).toBe(REFUSED);
     expect(
-      await refusal(() => client.query('truncate audit_log cascade')),
+      await refusal(() => client.query('truncate app.audit_log cascade')),
     ).toBe(REFUSED);
   });
 
@@ -416,6 +416,53 @@ describe('Database rules (e2e)', () => {
         }),
       ),
     ).toBe(CHECK);
+  });
+
+  it("keeps the app's tables, value lists and admin lock in the app schema, apart from the public content (decision 0063)", async () => {
+    const { rows } = await client.query<{
+      kind: string;
+      schema: string;
+      name: string;
+    }>(
+      `select 'table' as kind, table_schema as schema, table_name as name from information_schema.tables
+         where table_schema in ('public', 'app') and table_type = 'BASE TABLE'
+       union all
+       select 'list', n.nspname, t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
+         where t.typtype = 'e' and n.nspname in ('public', 'app')
+       union all
+       select 'function', n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname in ('public', 'app')`,
+    );
+    const namesOf = (kind: string, schema: string) =>
+      rows
+        .filter((row) => row.kind === kind && row.schema === schema)
+        .map((row) => row.name)
+        .sort();
+    expect(namesOf('table', 'app')).toEqual([
+      'audit_log',
+      'devices',
+      'horse_trainers',
+      'horses',
+      'notifications',
+      'profiles',
+      'race_entries',
+      'update_comments',
+      'update_likes',
+      'update_videos',
+      'update_views',
+      'updates',
+    ]);
+    expect(namesOf('table', 'public')).toEqual([
+      'race_day_races',
+      'race_days',
+      'trainers',
+      'win_trainers',
+      'wins',
+    ]);
+    expect(namesOf('list', 'app')).toEqual(['account_status', 'role']);
+    expect(namesOf('function', 'app')).toEqual(['audit_log_refuse_change']);
+    expect(namesOf('list', 'public')).toEqual([]);
+    expect(namesOf('function', 'public')).toEqual([]);
   });
 
   it('registers each phone once, on a known platform', async () => {

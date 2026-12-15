@@ -4,19 +4,19 @@ import {
   check,
   index,
   jsonb,
-  pgTable,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 import { profiles } from './people.js';
 import { horses, raceDays, wins } from './stable.js';
 import { updates } from './updates.js';
 
 // R14 and decision 2: a record of every admin action and every removal that nobody can change.
-// The block on changing or deleting rows is in the migration drizzle/*_audit_log_append_only.
-export const auditLog = pgTable(
+// The block on changing or deleting rows is in the migrations drizzle/*_audit_log_append_only and *_audit_lock_in_app_schema.
+export const auditLog = app.table(
   'audit_log',
   {
     // A counting number is fine here: nobody outside ever sees it.
@@ -43,7 +43,7 @@ export const auditLog = pgTable(
 );
 
 // One notification for one member; visitors get only push messages about new wins (R10), never a row here.
-export const notifications = pgTable(
+export const notifications = app.table(
   'notifications',
   {
     id: id(),
@@ -97,7 +97,7 @@ export const notifications = pgTable(
 );
 
 // One phone that receives push messages; a visitor's phone has no profile (new wins only, R10).
-export const devices = pgTable(
+export const devices = app.table(
   'devices',
   {
     id: id(),
