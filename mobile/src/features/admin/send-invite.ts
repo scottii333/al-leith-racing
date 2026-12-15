@@ -9,19 +9,13 @@ type T = ReturnType<typeof useTranslation>['t'];
 
 /** The form as our API takes it. Call only after `checkInvite` found no problem. */
 export function detailsOf(form: InviteForm): InviteDetails {
-  const fullName = tidyName(form.name);
-  const email = form.email.trim();
-  if (form.role === 'owner') return { role: 'owner', fullName, email };
-  // A trainer invite with no trainer must never go out quietly as an owner invite.
-  if (!form.trainer) throw new Error('A trainer invite needs a trainer; run checkInvite first.');
-  return { role: 'trainer', trainer: form.trainer, fullName, email };
+  return { role: form.role, fullName: tidyName(form.name), email: form.email.trim() };
 }
 
-/** Which words explain a failed invite; a trainer's 409 may be the email or the trainer. */
-export function failureKey(result: Exclude<InviteResult, 'sent'>, role: InviteDetails['role']) {
-  if (result === 'taken') return role === 'trainer' ? 'takenTrainer' : 'taken';
+/** Which words explain a failed invite. */
+export function failureKey(result: Exclude<InviteResult, 'sent'>) {
   const keys = {
-    'trainer-unknown': 'trainerUnknown',
+    taken: 'taken',
     'signed-out': 'signedOut',
     refused: 'refused',
     network: 'network',
@@ -61,7 +55,7 @@ export async function sendInvite(t: T, form: InviteForm, done: () => void): Prom
     );
     return;
   }
-  Alert.alert(t(`admin.inviteSheet.errors.${failureKey(result, details.role)}`), undefined, [
+  Alert.alert(t(`admin.inviteSheet.errors.${failureKey(result)}`), undefined, [
     { text: t('admin.ok') },
   ]);
 }

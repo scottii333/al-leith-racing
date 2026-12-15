@@ -65,13 +65,7 @@ export function InviteSheet() {
         {...field(1)}
         error={error('emailMissing', 'emailWrong')}
       />
-      <RoleFields
-        role={form.role}
-        trainer={form.trainer}
-        onRole={(role) => set({ role })}
-        onTrainer={(trainer) => set({ trainer })}
-        trainerError={error('trainerMissing')}
-      />
+      <RoleFields role={form.role} onRole={(role) => set({ role })} />
       <LockNote text={t('admin.inviteSheet.note')} />
     </SheetFrame>
   );

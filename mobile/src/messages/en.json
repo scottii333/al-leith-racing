@@ -1143,8 +1143,6 @@
       "sentNote": "If they cannot find it, ask them to check Junk.",
       "errors": {
         "taken": "This email already has an account. Nothing was sent.",
-        "takenTrainer": "This email or this trainer already has an account. Nothing was sent.",
-        "trainerUnknown": "This trainer is not on our server's team list yet. Nothing was sent.",
         "signedOut": "Your sign-in has ended. Sign in again, then send the invite.",
         "refused": "Our server did not accept this invite. Nothing was sent.",
         "network": "Could not reach Al Leith Racing. Check your connection and try again.",
@@ -1154,9 +1152,7 @@
     "fields": {
       "name": "Full name",
       "email": "Email",
-      "role": "Role",
-      "trainer": "Trainer profile",
-      "trainerHelp": "Which trainer on the team this account belongs to."
+      "role": "Role"
     },
     "save": "Save",
     "cancel": "Cancel",
@@ -1167,8 +1163,7 @@
       "nameLetters": "Please use letters only.",
       "nameLong": "Please use 80 characters or fewer.",
       "emailMissing": "Please type the email address.",
-      "emailWrong": "Please check the email address.",
-      "trainerMissing": "Please choose which trainer this is."
+      "emailWrong": "Please check the email address."
     },
     "recordRule": "Our server writes an entry for every invite, name correction, role change and removal: who did it, when, and what changed. Nobody can edit or delete it, not even the system admin.",
     "recordEmpty": "No entries yet. The record starts when our server is built."
