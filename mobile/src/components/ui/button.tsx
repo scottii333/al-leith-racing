@@ -7,16 +7,26 @@ type ButtonProps = {
   title: string;
   /** May return a promise: the button then shows a spinner and ignores taps until it ends. */
   onPress?: () => unknown;
-  /** `primary` is the one main action on a screen; `secondary` is an outline only. */
-  variant?: 'primary' | 'secondary';
+  /**
+   * `primary` is the one main action on a screen; `secondary` is an outline only; `onPhoto` is light
+   * on a dark photo.
+   */
+  variant?: 'primary' | 'secondary' | 'onPhoto';
   /** Shows a spinner and ignores taps. Screen readers still hear the title. */
   loading?: boolean;
   disabled?: boolean;
+  testID?: string;
 };
 
 const LOOK = {
-  primary: { box: 'bg-primary', text: 'text-on-primary', spinner: 'on-primary' },
-  secondary: { box: 'bg-transparent', text: 'text-primary', spinner: 'primary' },
+  primary: { box: 'border-primary bg-primary', text: 'text-on-primary', spinner: 'on-primary' },
+  secondary: { box: 'border-primary bg-transparent', text: 'text-primary', spinner: 'primary' },
+  // The same light button in both themes, because the photo's fade under it is dark in both.
+  onPhoto: {
+    box: 'border-hero-button bg-hero-button',
+    text: 'text-hero-button-text',
+    spinner: 'hero-button-text',
+  },
 } as const;
 
 export function Button({
@@ -25,6 +35,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled = false,
+  testID,
 }: ButtonProps) {
   const theme = useTheme();
   const look = LOOK[variant];
@@ -34,12 +45,13 @@ export function Button({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: blocked, busy: spinning }}
       disabled={blocked}
       onPress={press}
-      className={`min-h-control items-center justify-center rounded-full border border-primary px-lg active:opacity-70 ${look.box} ${disabled ? 'opacity-40' : 'opacity-100'}`}
+      className={`min-h-control items-center justify-center rounded-full border px-lg active:opacity-70 ${look.box} ${disabled ? 'opacity-40' : 'opacity-100'}`}
     >
       {spinning ? (
         <ActivityIndicator color={theme[look.spinner]} />

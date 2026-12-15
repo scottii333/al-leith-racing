@@ -28,7 +28,6 @@ type HorsesListProps = {
   header: ReactElement;
   /** What stands in the list's place when there are no cards: a note, the loading shapes or a problem. */
   empty: ReactElement | null;
-  footer?: ReactElement;
   /** True for a list loaded from our server, so its cards fade in. */
   fadeIn?: boolean;
   refreshing?: boolean;
@@ -37,7 +36,7 @@ type HorsesListProps = {
 
 /** The Horses tab's big photo cards, under the header each role gets. */
 export function HorsesList(props: HorsesListProps) {
-  const { horses, header, empty, footer, fadeIn, refreshing, onRefresh } = props;
+  const { horses, header, empty, fadeIn, refreshing, onRefresh } = props;
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
@@ -64,7 +63,6 @@ export function HorsesList(props: HorsesListProps) {
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={empty ?? undefined}
-      ListFooterComponent={footer}
       refreshing={refreshing ?? false}
       onRefresh={onRefresh}
       keyboardShouldPersistTaps="handled"

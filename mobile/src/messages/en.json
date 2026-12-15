@@ -934,8 +934,7 @@
   "trainerRaces": {
     "title": "Your races",
     "intro": "Only the races you add for your horses. A race leaves the list after its day.",
-    "add": "Add a race",
-    "empty": "No races yet. Add your horses' next races with Add race.",
+    "empty": "No races yet.",
     "cardLabel": "{horse}, {race} at {racecourse}, {date}",
     "form": {
       "title": "Add a race",
@@ -977,7 +976,6 @@
     "title": "Add a horse",
     "cancel": "Cancel",
     "save": "Add",
-    "intro": "{count} · Add more with Add horse",
     "name": "Name",
     "bredIn": "Country bred",
     "foaled": "Year foaled",
@@ -988,7 +986,8 @@
       "duplicate": "This horse is already in the stable.",
       "foaled": "Write the year it was born, for example 2023."
     },
-    "short": "Add horse"
+    "short": "Add horse",
+    "empty": "No horses yet."
   },
   "seenBy": {
     "title": "Seen by",

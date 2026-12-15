@@ -29,7 +29,7 @@
 | The search, filter and sort rules (with tests) | `src/features/races/race-filter.ts` |
 | The owner's bar and the Filter and sort sheet | `src/features/races/races-filter.tsx` |
 | The bar, the sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
-| The note over a photo | `src/features/members/photo-note.tsx` |
+| The note over a photo (it can hold one button under its words, as a trainer's empty Races and Horses do; it is then taller, 4:3, with a darker fade so the white words stay readable) | `src/features/members/photo-note.tsx` |
 | Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `races.cantLoad`, `trainerFilter.*`, `loadProblem.*`, `common.loading`) |
 
 ```mermaid
@@ -51,7 +51,7 @@ flowchart LR
 
 1. **"Your races"** and one line: "Only the races you add for your horses. A race leaves the list after its day."
 2. **The races, soonest first** (earlier time first on the same day), from our server. Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence. The cards fade in where the shapes were.
-3. **"+ Add race" at the top (an outlined pill), and "+ Add a race" under the list** (once the races are in), open **Add a race**: a sheet that slides up, with Cancel and Add.
+3. **One "Add race" on the screen at any time.** When there are races, while they load and after a failed load, it is the outlined "+ Add race" pill at the top. When the list has loaded with no race, the pill is gone and the empty note holds a filled "Add race" button instead. Either one opens **Add a race**: a sheet that slides up, with Cancel and Add. Until 2026-12-15 a dashed "+ Add a race" also sat under the list; the owner removed it so each screen has one Add ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
    - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. Since 2026-12-15 these are the horses linked to the trainer's account on our server, the same list as their Horses tab (issue #156). While they load the page shows two tile shapes and no count; if they cannot load, "Could not load horses" with Try again. A trainer with no horses yet sees "No horses have been added to this account yet."
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
    - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
@@ -61,7 +61,7 @@ flowchart LR
    - **If saving fails,** one line at the top of the sheet says why (no connection, sign-in ended, not accepted, or not available right now, which also covers too many tries in a minute) and nothing is lost from the boxes. After no connection or a busy server the list loads again too, since our server may have kept the race. A horse our server does not know as the trainer's own turns the Horse box red ("Choose one of your horses.") and the horse list loads again. An answer that arrives after Cancel changes nothing on the sheet.
    - Until 2026-12-15 Add said "This needs our server, which is being built. Nothing was changed."; before that the race was kept on the phone while the app was open.
    - The sheet measures its own safe area, so on iPhone the space under the last box and under "Use …" is the home bar only. Before 2026-11-14 it also counted the tab bar the sheet covers, leaving a large empty gap (the same fix as the Filter sheet).
-4. With no races yet: "No races yet. Add your horses' next races with Add race." It shows only once our server has answered, never while waiting or after a failure.
+4. With no races yet: the latest win's photo with "No races yet." and one light **Add race** button, the same in light and dark so it stands out on the dark fade (the same photo note as the owner's Races). It shows only once our server has answered, never while waiting or after a failure.
 
 **Where the races come from (2026-12-15, issue #156):** our server, `GET /race-entries`, the same address as the owner's list. The server gives a trainer only their own races, from today on (UAE), soonest first. The app keeps the answer in memory under the trainer's own account, so another person on the same phone never sees it, and wipes it at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
 
@@ -73,7 +73,8 @@ flowchart LR
 | Part | File |
 |---|---|
 | Which Races tab (trainer or not) | `src/app/members/races.tsx` |
-| The trainer's list | `src/features/races/trainer-races-screen.tsx` |
+| The trainer's list, and its one Add | `src/features/races/trainer-races-screen.tsx` |
+| Where the one Add sits, at the top or in the empty note (shared with Horses, with tests) | `src/features/members/add-place.ts` |
 | What the list shows while it loads, fails or is empty (with tests) | `src/features/races/own-races.ts` |
 | One race card (with tests) | `src/features/races/trainer-race-card.tsx` |
 | Add a race | `src/features/races/add-race-sheet.tsx`, `race-fields.tsx`, `use-race-form.ts` |
@@ -92,7 +93,9 @@ flowchart LR
   server -->|"no answer after 3 tries"| problem["Could not load races + Try again"] -->|"Try again"| server
   server -->|"answer"| list["Your races, soonest first (built)"]
   list -->|"pull down"| server
-  list -->|"+ Add race"| form["Add a race"]
+  server -->|"answer, no race"| empty["No races yet. + Add race button (built)"]
+  list -->|"+ Add race pill at the top"| form["Add a race"]
+  empty -->|"Add race"| form
   form -->|"Horse"| picker["Choose a horse (own horses, from our server)"] --> form
   form -->|"Add, a problem"| fix["Red box + what to fix, nothing sent"] --> form
   form -->|"Add, all correct"| post["Our server: POST /race-entries (built)"]
@@ -111,6 +114,7 @@ flowchart LR
 
 ## What was checked, and what was not
 
+- **Checked on the iPhone 17 Pro Max simulator, 2026-12-15 (one Add per screen):** Races with items and empty (light and dark); one Add in every state. `npm run check` passes, with tests for where the one Add sits (`add-place.test.ts`: waiting, shimmer, problem, items, empty, and an empty saved copy). **Not checked yet:** Arabic, larger text, Android, tablets; the screen tests wait for sign-in (issue #226).
 - **Checked (2026-12-15), a trainer's races from our server (issue #156):** `npm run check` (652 tests, 36 new: sending a race with the horse's server id, "already added", a horse our server does not know, why a save failed, which lists load again (the races also after a lost answer), the chosen horse's server id from the check, the list labelled with the trainer's own account, and what the list shows while it loads, fails or is empty). `.maestro/trainer-races.yaml` now signs in with a development trainer account passed in (like `owner-races.yaml`), adds a race for the trainer's first horse, finds its card, and adds it again to see "This race is already added." iPhone 17 Pro Max simulator, signed in as Karl Burke, against the local API with the "already added" rule (PR #233): the steps of `trainer-races.yaml` after sign-in pass (the race is saved and its card appears; the same race again says "This race is already added."); three fast taps on Add send one save (the server saw one request; one row in the database); through a test relay: a failing server shows "Could not load races" with Try again, and Try again brings the races back; a slow server shows the shimmer; a save while the server fails says "Saving is not available right now. Try again in a few minutes." and keeps what was typed; Cancel during a slow save leaves an empty form when it opens again, and the race fades into the list once it is kept. **Not checked yet:** the whole flow with its sign-in (the owner types the password, issue #226), the owner's Races after this change on a phone (covered by tests), Android, Arabic, dark mode, tablets and larger text.
 - **Checked (2026-12-15), an owner's Races from our server (issue #156):** `npm run check` (539 tests, 20 new: loading the races and stopping when the load is cancelled, the 0.3 s / 0.5 s timing, the trainers found in the races). iPhone 17 Pro Max simulator, signed in as the development admin, through a small test relay in front of the local API that could answer with sample races, wait 20 seconds, or fail: 4 sample races and "4 races · Soonest first"; the shimmer in light and dark; three tries, then "Could not load races" and Try again; Try again loads the races; the sheet lists Antonio Cintra, Doug Watson and Karl Burke with initials and "Show 4 races". Against the real local API (no race in the database yet): "No races · Soonest first" and the empty note, and the Races part of `.maestro/owner-races.yaml` passes. **Not checked yet:** the whole flow with sign-in (it now takes the account's email and password, like `sign-in.yaml`), Android, Arabic (the shine should sweep right to left), Reduce Motion on a phone, and the trainer ticks with real races (the development database holds none until trainers add races through our server).
 - **Checked (2026-12-15), the horse list from our server (issue #156):** iPhone 17 Pro Max simulator, signed in as Karl Burke, after he added Sample Star in Horses: Add a race's Choose a horse says "1 horse" and lists Sample Star. Add a race itself still ends with "This needs our server" until the next step connects it.

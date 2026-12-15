@@ -106,7 +106,7 @@ env:
     visible: 'Your horses'
     timeout: 5000
 - extendedWaitUntil:
-    visible: '.* · Add more with Add horse'
+    visible: '1 horse|\d+ horses|No horses yet\.'
     timeout: 8000
 
 # Account: his own profile, made from his account (Updates and Horses, no bio); Edit profile opens and closes.
