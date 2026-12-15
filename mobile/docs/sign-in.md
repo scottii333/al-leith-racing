@@ -42,6 +42,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
 - Signing in with the password (after an expired pass, for example) opens the app without asking for Face ID straight after.
+- Only two things open the lock: the unlock screen and Sign in. Set your password and Forgot password leave it on, because until the switch to Cognito the members' session kept on this phone may belong to someone else (found in the security review of the Forgot password screen, 2026-12-15). At the switch, the lock opens only after the session is rebuilt from the new Cognito pass and any earlier session has ended ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)).
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
 - **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
@@ -96,7 +97,7 @@ The screen says "If name@example.com has an account, a 6-digit code is on its wa
 flowchart LR
   signin["Sign in: tap Forgot password? (planned: at the switch, #128)"] --> email["Reset your password: email, Send code"]
   email -->|"Cognito emails a code"| code["Check your email: code, new password twice"]
-  code -->|"Save and sign in"| members["Members' area"]
+  code -->|"Save and sign in"| members["Members' area (the Face ID lock still asks first, if on)"]
   code -->|"wrong or expired code, too short, not the same"| code
   code -->|"Send a new code"| code
   email -->|"Back to sign in"| signin
