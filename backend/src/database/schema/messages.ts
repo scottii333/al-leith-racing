@@ -15,7 +15,7 @@ import { horses, raceDays, wins } from './stable.js';
 import { updates } from './updates.js';
 
 // R14 and decision 2: a record of every admin action and every removal that nobody can change.
-// The block on changing or deleting rows is in the migration drizzle/*_audit_log_append_only.
+// The block on changing or deleting rows is in the migrations drizzle/*_audit_log_append_only and *_audit_lock_in_app_schema.
 export const auditLog = app.table(
   'audit_log',
   {

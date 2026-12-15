@@ -19,7 +19,7 @@
 - **An account stands on its own.** A trainer's horses, race entries and updates belong to their account, not to a trainer on the public Team page. The account's link to the Team page (`profiles.trainer_id`) goes away.
 - **Invite a member asks only who the person is:** full name, email and role (Trainer or Al Leith Racing Member). There is no trainer list. The design is on the design canvas, page "Invite a member: name, email, role (15 Dec)".
 - **The owners' Trainers tab lists the trainers who have an account**, with their horses and updates. The public Team page lists the trainers in `content`.
-- **The only link between the two:** a notification about a new win or race day may point at it in `content`.
+- **The only link between the two:** a notification about a new win or race day may point at it in `content`. Until the `content` schema is built (issue #198), the wins still point at the app's horses.
 - **Order:** the `app` schema first, so accounts can be finished and tested (issue #200). The `content` schema comes with the system admin's content screens (issue #198); until then the public screens keep the facts written in the app.
 
 ## Pros (what we gain)
