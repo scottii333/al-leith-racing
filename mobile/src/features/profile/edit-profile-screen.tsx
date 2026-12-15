@@ -28,7 +28,7 @@ export function EditProfileScreen() {
   const name = useSignedInName();
   const [photo, setPhoto] = useState<PickedPhoto>();
   const save = () =>
-    Alert.alert(t('profile.edit.notSaved'), undefined, [
+    Alert.alert(t('common.notSaved'), undefined, [
       { text: t('profile.edit.ok'), onPress: () => router.back() },
     ]);
 

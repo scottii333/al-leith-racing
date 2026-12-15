@@ -125,7 +125,7 @@ env:
 - tapOn: 'Back'
 - tapOn: 'Add a comment…'
 - extendedWaitUntil:
-    visible: 'No comments yet. Start the conversation.'
+    visible: 'No comments yet.'
     timeout: 5000
 - tapOn:
     id: 'comment-input'

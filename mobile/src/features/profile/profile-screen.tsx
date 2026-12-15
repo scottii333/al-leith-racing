@@ -151,7 +151,7 @@ type Translate = ReturnType<typeof useTranslation>['t'];
  * They need our server to work, so for now they say so honestly instead of pretending.
  */
 function showMore(name: string, t: Translate) {
-  const notYet = () => Alert.alert(t('profile.needsServer'));
+  const notYet = () => Alert.alert(t('common.notSent'));
   Alert.alert(t('profile.moreTitle', { name }), undefined, [
     { text: t('profile.report'), onPress: notYet },
     { text: t('profile.block'), style: 'destructive', onPress: notYet },

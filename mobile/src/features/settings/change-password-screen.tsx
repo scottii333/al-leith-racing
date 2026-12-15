@@ -36,7 +36,7 @@ export function ChangePasswordScreen() {
     const found = checkPasswordChange({ current, next, repeat });
     setProblem(found);
     if (!found)
-      Alert.alert(t('settings.needsServer'), undefined, [
+      Alert.alert(t('common.notSaved'), undefined, [
         { text: t('newPost.ok'), onPress: () => router.dismissTo(settings) },
       ]);
   };

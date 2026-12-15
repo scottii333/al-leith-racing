@@ -94,7 +94,9 @@
   },
   "common": {
     "comingSoon": "Coming soon",
-    "loading": "Loading"
+    "loading": "Loading",
+    "notSaved": "Not available yet. Nothing was saved.",
+    "notSent": "Not available yet. Nothing was sent."
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",
@@ -633,14 +635,13 @@
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it.",
       "sample": "Sample video",
-      "sampleCaption": "· A sample video, not of this horse. The trainer’s own videos will replace it."
+      "sampleCaption": "· Sample video, not of this horse."
     },
     "roles": {
       "trainer": "Trainer",
       "owner": "Al Leith Racing Member",
       "system_admin": "System admin"
     },
-    "noUpdates": "You have not posted an update yet. Tap + to post your first video.",
     "video": {
       "play": "Play video",
       "pause": "Pause video",
@@ -753,7 +754,6 @@
     "report": "Report",
     "block": "Block",
     "moreTitle": "{name}",
-    "needsServer": "This needs our server, which is being built. Nothing was sent.",
     "notFound": "This profile could not be found.",
     "edit": {
       "title": "Edit profile",
@@ -763,11 +763,10 @@
       "bio": "Bio",
       "bioCount": "{used}/{max}",
       "name": "Name",
-      "nameLocked": "Your name and your horses are set by Al Leith Racing.",
-      "notSaved": "Saving needs our server, which is being built. Your changes are not saved yet.",
-      "tooLarge": "Please choose a photo smaller than 10 MB.",
-      "wrongType": "Please choose a JPEG, PNG or HEIC photo.",
-      "pickFailed": "The photo could not be opened. Please try again.",
+      "nameLocked": "Your name is set by Al Leith Racing.",
+      "tooLarge": "Choose a photo under 10 MB.",
+      "wrongType": "Choose a JPEG, PNG or HEIC photo.",
+      "pickFailed": "Could not open the photo. Try again.",
       "ok": "OK"
     }
   },
@@ -780,10 +779,10 @@
   },
   "comments": {
     "title": "Comments",
-    "empty": "No comments yet. Start the conversation.",
+    "empty": "No comments yet.",
     "placeholder": "Comment",
     "send": "Post comment",
-    "notSaved": "Kept on this phone until our server is ready.",
+    "notSaved": "Only on this phone for now.",
     "time": {
       "now": "now",
       "minutes": "{count}m",
@@ -822,13 +821,12 @@
     "horse": "Which horse is it about?",
     "optional": "(optional)",
     "description": "Description",
-    "placeholder": "Write a description for the club…",
+    "placeholder": "Add a description…",
     "membersOnly": "Only Al Leith Racing members can see it.",
-    "notSaved": "Posting needs our server, which is being built. Your post was not sent.",
     "ok": "OK",
     "tooLarge": "A video must be under 100 MB.",
-    "wrongType": "Please choose a video (MP4 or MOV). Updates are videos only for now.",
-    "pickFailed": "The videos could not be opened. Please try again."
+    "wrongType": "Choose an MP4 or MOV video.",
+    "pickFailed": "Could not open the video. Try again."
   },
   "unlock": {
     "subtitle": "Use Face ID to open Al Leith Racing.",
@@ -862,7 +860,6 @@
     "signOut": "Sign out",
     "signOutConfirm": "Sign out of Al Leith Racing?",
     "cancel": "Cancel",
-    "needsServer": "This needs our server, which is being built. Nothing was changed.",
     "editProfile": "Edit profile",
     "profileCaption": "{role} · Edit profile",
     "version": "Al Leith Racing · Version {version}",
@@ -1006,7 +1003,6 @@
     "show": "Show",
     "all": "All",
     "unseen": "Unseen",
-    "unseenHint": "Hide videos you have watched",
     "sort": "Sort",
     "trainer": "Trainer",
     "withCount": "{label}, {count} on",

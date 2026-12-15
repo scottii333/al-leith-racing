@@ -57,13 +57,13 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - **Your own profile** (a trainer's Account tab): Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
 - **A Team page trainer's profile** (opened by owners and the admin from Trainers, Updates or a post) shows that trainer's Team page photo, name and role with their sample updates and horses, until our server lists the trainers' accounts (issue #156).
 - **Back:** every profile opened from another page (the Trainers tab, Updates, a post) has Back, so you return to where you were. Only the Account tab has no Back.
-- **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say so instead of pretending to work.
+- **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say "Not available yet. Nothing was sent." instead of pretending to work.
 
 ## Edit profile
 
 - Opens from a trainer's own profile, or from the profile card at the top of Settings (for owners and the admin, the top of Account). It is for **whoever is signed in**, and shows their initials until photos come (issue #199). Only the **profile photo** can be changed, with the phone's own photo picker ([decision 0022](./decisions/0022-photo-picker.md)). There is no bio and no cover to change (since 2026-11-14). The name is read only, with a note that only Al Leith Racing can change it. An owner or the admin without a photo sees their initials, never an empty circle.
 - A photo must be a JPEG, PNG or HEIC and smaller than 10 MB; otherwise the member is told why. Our server will check the same rules again, because the app is never trusted.
-- **Save needs our server.** For now it says the changes are not saved yet.
+- **Save needs our server.** For now it says "Not available yet. Nothing was saved."
 
 ## Trainers (was "Community", renamed 2026-11-12)
 

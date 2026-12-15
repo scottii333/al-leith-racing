@@ -44,7 +44,7 @@ export function NewPostScreen() {
   const ready = media.length > 0;
   const session = useSession();
   const post = usePressOnce(() =>
-    Alert.alert(t('newPost.notSaved'), undefined, [
+    Alert.alert(t('common.notSent'), undefined, [
       { text: t('newPost.ok'), onPress: () => router.back() },
     ]),
   );

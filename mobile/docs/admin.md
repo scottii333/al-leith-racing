@@ -43,7 +43,7 @@ flowchart LR
   name -->|"Save"| api["Our API (built, app not connected)"]
   role -->|"Save"| api
   confirm -->|"Remove access"| api
-  api -.->|"until connected"| notice["'This needs our server' message; nothing changes"]
+  api -.->|"until connected"| notice["'Not available yet' message; nothing changes"]
 ```
 
 ## How it was checked
