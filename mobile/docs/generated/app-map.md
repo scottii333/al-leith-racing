@@ -19,6 +19,10 @@ flowchart LR
   n_search["/search"]
   n_team["/team"]
   n_team --> n_sign_in
+  n_forgot_password["/forgot-password"]
+  n_forgot_password --> n_
+  n_forgot_password --> n_members_home
+  n_forgot_password --> n_sign_in
   n_["/"]
   n_ --> n_home
   n_ --> n_sign_in
@@ -110,6 +114,7 @@ flowchart LR
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/sign-in` |
 | `/search` | `src/app/(tabs)/search/index.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
+| `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
 | `/members/admin-invite` | `src/app/members/(home,trainers,horses,account)/admin-invite.tsx` | — |

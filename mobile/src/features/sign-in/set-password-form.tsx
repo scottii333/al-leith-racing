@@ -3,12 +3,8 @@ import { Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { ErrorText } from '@/components/ui/error-text';
-import { TextField } from '@/components/ui/text-field';
-import {
-  checkNewPassword,
-  PASSWORD_MIN,
-  type NewPasswordProblem,
-} from '@/features/settings/password-check';
+import { checkNewPassword, type NewPasswordProblem } from '@/features/settings/password-check';
+import { NewPasswordFields } from '@/features/sign-in/new-password-fields';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 
@@ -28,13 +24,6 @@ export function SetPasswordForm({ onSubmit, busy = false, error }: Props) {
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
   const [problem, setProblem] = useState<NewPasswordProblem>();
-  const min = String(PASSWORD_MIN);
-  const toggle = {
-    show: t('password.show'),
-    hide: t('password.hide'),
-    showLabel: t('password.showLabel'),
-    hideLabel: t('password.hideLabel'),
-  };
 
   const submit = () => {
     if (!onSubmit || busy) return;
@@ -43,34 +32,17 @@ export function SetPasswordForm({ onSubmit, busy = false, error }: Props) {
     if (!found) onSubmit(next);
   };
 
-  // The phone offers a strong password and saves it, because both boxes say "new password".
-  const box = {
-    autoComplete: 'new-password',
-    textContentType: 'newPassword',
-    passwordToggle: toggle,
-    autoCapitalize: 'none',
-    autoCorrect: false,
-  } as const;
   return (
     <View className="gap-md">
-      <TextField
-        label={t('setPassword.new')}
-        value={next}
-        onChangeText={setNext}
-        {...box}
-        {...field(0)}
-        error={problem === 'tooShort' ? t('password.tooShort', { min }) : undefined}
+      <NewPasswordFields
+        next={next}
+        repeat={repeat}
+        onChangeNext={setNext}
+        onChangeRepeat={setRepeat}
+        problem={problem}
+        keys={[field(0), field(1)]}
+        onDone={submit}
       />
-      <TextField
-        label={t('setPassword.repeat')}
-        value={repeat}
-        onChangeText={setRepeat}
-        {...box}
-        {...field(1)}
-        onSubmitEditing={submit}
-        error={problem === 'mismatch' ? t('password.mismatch') : undefined}
-      />
-      <Text className="text-caption text-muted">{t('password.rule', { min })}</Text>
       <ErrorText text={problem ? undefined : error} />
       <Button title={t('setPassword.save')} onPress={submit} loading={busy} />
     </View>

@@ -22,7 +22,8 @@ export type KeptSignIn =
 
 let auth: CognitoAuth | undefined;
 
-function getAuth(): CognitoAuth | undefined {
+/** The one Cognito connection of the app, or nothing when this build has no Cognito settings. */
+export function getAuth(): CognitoAuth | undefined {
   if (!cognitoConfig) return undefined;
   auth ??= new CognitoAuth(
     { ...cognitoConfig, tokenStorage: createChunkedSecureStore(SecureStore) },
@@ -32,7 +33,8 @@ function getAuth(): CognitoAuth | undefined {
   return auth;
 }
 
-function isOffline(error: unknown): boolean {
+/** True when the error means Cognito could not be reached, not that it said no. */
+export function isOffline(error: unknown): boolean {
   if (!(error instanceof CognitoAuthError)) return true;
   return error.name === 'NetworkError' || error.name === 'RequestTimeoutError';
 }

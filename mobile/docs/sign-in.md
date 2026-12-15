@@ -83,6 +83,28 @@ flowchart LR
 
 Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Planned: Sign in opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)). Until then it opens only by its link (`alleithracing://set-password`), for checking. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
 
+## Forgot password
+
+Two steps on the same photo and card as Sign in:
+
+1. **Reset your password:** the email, then **Send code**. Cognito emails a 6-digit code. "Back to sign in" returns to Sign in.
+2. **Check your email:** the code (the iPhone can fill it in from the email), the new password twice, "At least 12 characters." and **Save and sign in**. The person is then signed in with the new password. **Send a new code** sends another one; only the newest works.
+
+The screen says "If name@example.com has an account, a 6-digit code is on its way" for every email, because our Cognito setup never tells whether an email is a member (aws-setup.md, "Prevent user existence errors"). A person whose invite is not accepted yet gets no code: they sign in with the invitation password instead.
+
+```mermaid
+flowchart LR
+  signin["Sign in: tap Forgot password? (planned: at the switch, #128)"] --> email["Reset your password: email, Send code"]
+  email -->|"Cognito emails a code"| code["Check your email: code, new password twice"]
+  code -->|"Save and sign in"| members["Members' area"]
+  code -->|"wrong or expired code, too short, not the same"| code
+  code -->|"Send a new code"| code
+  email -->|"Back to sign in"| signin
+  email -->|"Close"| home["Home"]
+```
+
+Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Planned: Sign in's "Forgot password?" opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)); until then it still says resetting needs our server, and the screen opens only by its link (`alleithracing://forgot-password`), for checking. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
+
 The full flow (check, send, store the pass, read the role, open the signed-in area; built 2026-11-09) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
 ## Why it works this way
@@ -121,4 +143,4 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 
 ## Not built yet (on purpose)
 
-Resetting a forgotten password (needs our server), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.
+Opening Forgot password and Set your password from Sign in (at the switch to Cognito, #128), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.

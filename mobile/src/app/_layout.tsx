@@ -104,6 +104,10 @@ function RootLayout() {
               name="set-password"
               options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
             />
+            <Stack.Screen
+              name="forgot-password"
+              options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
+            />
           </Stack>
           {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
           <LaunchOverlay />
