@@ -44,11 +44,12 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Name | `al-leith-racing-mobile-dev` | |
 | ID | `82grtij1d98if5jc703e5n9vj` | Goes in the same two `.env` files |
 | Client secret | None | A phone app cannot keep a secret, so it must not have one |
-| Sign-in methods | SRP and refresh only | SRP never sends the password itself. Refresh keeps people signed in. Password-in-the-clear, choice-based and custom sign-in are off. |
+| Sign-in methods | SRP only (`ALLOW_USER_SRP_AUTH`) | SRP never sends the password itself. Password-in-the-clear, choice-based and custom sign-in are off. The old way of renewing a pass (`ALLOW_REFRESH_TOKEN_AUTH`) is off too, because rotation (below) needs it off; renewing still works, through `GetTokensFromRefreshToken`, which is what our library uses. |
 | Prevent user existence errors | On | A wrong email and a wrong password give the same message, so nobody can test which emails are members |
-| Token revocation | On | Signing out, or an admin removing someone, ends their pass at once |
-| Pass (access and ID token) | 60 minutes | Short, so a stolen pass soon stops working |
-| Stay signed in (refresh token) | 5 days | To decide with issue #128, together with Face ID: longer is easier, shorter is safer |
+| Token revocation | On | Signing out cancels the refresh token at once, so it cannot renew the pass. An access pass already given out keeps working until it runs out (15 minutes); a removed account is refused at once by our server's database check. |
+| Pass (access and ID token) | 15 minutes (60 until 2026-12-15) | Short-lived, as OWASP advises: a stolen pass, or one kept after signing out, soon stops working. The app renews it by itself. |
+| Stay signed in (refresh token) | 30 days (5 until 2026-12-15) | The common length for phone apps, and NIST SP 800-63B's limit for asking for the password again at this level. Face ID opens the app day to day; the password is needed at least every 30 days. Owner's choice, 2026-12-15: follow the app standard. |
+| Refresh token rotation | On, 10 seconds' grace | Each renewal gives a new refresh token and the old one stops working, so a stolen copy is caught. The 10 seconds let two renewals at the same moment both work. Checked 2026-12-15: a real sign-in as appdev@ got a 15-minute pass and renewed it. |
 | AWS login page settings | Callback `alleithracing://sign-in`, authorization code grant, scope OpenID only | The console will not save this section empty. These are the smallest values, and with no domain the AWS login page cannot open. |
 
 ### Invitation email
