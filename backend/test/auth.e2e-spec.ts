@@ -5,12 +5,12 @@ import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
 describe('Sign-in (e2e)', () => {
-  describe('before Cognito is set up', () => {
+  describe('with the real Cognito pass check', () => {
     let app: INestApplication<App>;
     beforeAll(async () => ({ app } = await createTestApp({ signIn: false })));
     afterAll(() => app.close());
 
-    it('refuses every pass, so no address is open by mistake', () =>
+    it('refuses a pass Cognito did not sign', () =>
       request(app.getHttpServer())
         .get('/horses')
         .set(as('anyone'))

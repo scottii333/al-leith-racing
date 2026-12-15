@@ -1,14 +1,23 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Env } from '../config/env.js';
 import { AuthRepository } from './auth.repository.js';
 import { BearerTokenProvider } from './bearer-token.provider.js';
-import { SignInNotSetUp, TokenVerifier } from './token-verifier.js';
+import { CognitoPassCheck, TokenVerifier } from './token-verifier.js';
 
-// Cognito's pass check replaces SignInNotSetUp when infra/ is built; nothing else here changes.
 @Module({
   providers: [
     AuthRepository,
     BearerTokenProvider,
-    { provide: TokenVerifier, useClass: SignInNotSetUp },
+    {
+      provide: TokenVerifier,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new CognitoPassCheck({
+          userPoolId: config.get('COGNITO_USER_POOL_ID', { infer: true }),
+          clientId: config.get('COGNITO_CLIENT_ID', { infer: true }),
+        }),
+    },
   ],
 })
 export class AuthModule {}

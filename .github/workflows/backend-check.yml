@@ -44,6 +44,9 @@ jobs:
     env:
       NODE_ENV: test
       DATABASE_URL: postgres://alr:alr_ci_only@localhost:5433/alr
+      # Made-up Cognito values: the tests never reach AWS (they check passes with their own keys).
+      COGNITO_USER_POOL_ID: eu-north-1_ciTestOnly
+      COGNITO_CLIENT_ID: citestonly
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
