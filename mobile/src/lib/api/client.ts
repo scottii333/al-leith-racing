@@ -30,7 +30,8 @@ export function createApiClient(parts: ApiClientParts) {
   const timeoutMs = parts.timeoutMs ?? TIMEOUT_MS;
 
   return async function get(path: string): Promise<ApiAnswer> {
-    if (!parts.baseUrl) return { ok: false, problem: 'unavailable' };
+    // A path must stay on our API: one without a leading slash could join the address to another host.
+    if (!parts.baseUrl || !/^\/(?!\/)/.test(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
     if (!pass) return { ok: false, problem: 'signed-out' };
     const stop = new AbortController();

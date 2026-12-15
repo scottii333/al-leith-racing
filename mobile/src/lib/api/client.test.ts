@@ -31,6 +31,15 @@ describe('createApiClient', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('never sends the pass for a path that could lead to another host', async () => {
+    const send = answer(200);
+    const get = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: send });
+    for (const path of ['.evil.com/me', '@evil.com/me', '//evil.com/me', 'me']) {
+      await expect(get(path)).resolves.toEqual({ ok: false, problem: 'unavailable' });
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it.each([
     [401, 'signed-out'],
     [403, 'refused'],
