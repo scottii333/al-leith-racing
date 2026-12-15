@@ -6,6 +6,10 @@ struct GlassTab: Record {
   @Field var label: String = ""
   @Field var icon: String = ""
   @Field var selectedIcon: String = ""
+  /// The picture's size in points; without it the bar's usual size is used.
+  @Field var size: Double?
+  /// A ready-coloured picture (the trainers' +) is shown as drawn instead of tinted.
+  @Field var keepsOwnColour: Bool = false
 }
 
 public class GlassTabBarModule: Module {

@@ -102,6 +102,7 @@ flowchart LR
 | Rename a tab | Edit its name in `src/messages/en.json` and `ar.json` (`tabs.…`); screen readers say it, it is not shown |
 | Change an icon | See "To add or change a tab icon" above; the public menu also lists its pictures in `PICTURES` in `src/app/(tabs)/_layout.tsx`, for Apple's bar |
 | Change Apple's public bar itself | Edit the Swift files in `modules/glass-tab-bar/ios/`, then make a new build (`npx expo run:ios`); a reload is not enough. Check it with `.maestro/tabs.yaml` |
+| Show a tab's picture larger, or in its own colours, in Apple's bar | Draw the picture at that size in `scripts/make-tab-icons.mjs` (the bar shows it at the size it was drawn), and give it `renderingMode: 'original'` in its `TabPicture` to keep its colours ([decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md)) |
 | Add a tab | Add a screen file in `src/app/(tabs)/`, a `Tabs.Screen` in `_layout.tsx` (both phones), its words in both language files, a Maestro step, and update this page. Keep 3 to 5 tabs so each stays easy to tap. Restart the dev server with `--clear` after adding a route file. |
 | Give a tab detail screens | Make a folder for that tab with its own `_layout.tsx` holding a stack, so the bar stays visible |
 
