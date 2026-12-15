@@ -15,7 +15,7 @@
 
 ## What the phone's own bar allows for the +
 - **Its own colour, yes (since 2026-12-05).** The + is never "chosen", so as a normal icon iPhone drew it black. Now iPhone shows a ready-coloured picture (a navy circle with a white plus, beige in dark mode) with `renderingMode="original"`, which the bar keeps as it is. Android tints the white one navy itself (Phosphor's solid plus in a circle since [0048](./0048-phosphor-icons.md)). This is the canvas's navy +.
-- **A bigger item, no.** The system bar draws every item the same size.
+- **A bigger item, yes on iPhone (changed 2026-12-15, owner's request).** The bar shows a picture at the size it was drawn. So the iPhone + is drawn as a 44-point circle, while each tab's icon stays 28 (`PLUS_SIZE` in `scripts/make-tab-icons.mjs`). Seen on the iPhone 17 Pro Max simulator (iOS 26.5), light and dark. Before this the + was drawn at 28 like the tabs, and this note said the bar could not show a bigger item: that was not tested and was wrong.
 - **A tab press can open a page:** yes, through the `disabled` tab and its `tabPress` message, as above.
 - **Android keeps tinting.** Android also honours `renderingMode="original"`, so the + passes it on iPhone only; on Android a white picture would stay white.
 
@@ -26,7 +26,7 @@
 
 ## Cons and risks (what it costs)
 - Icons without words are harder for first-time users. Screen readers still read every name.
-- The + is the canvas's navy colour but the same size as the other icons (see above).
+- The + is not the same size on both phones: a 44-point circle on iPhone, a 36-point circle on Android's capsule ([0053](./0053-android-floating-capsule.md)).
 - On iPhone the tabs that are not chosen are black, not navy, because iOS 26's glass bar decides that colour.
 - The menu icons and the iPhone + are pictures, not font icons: a new icon means running `node scripts/make-tab-icons.mjs` again.
 
