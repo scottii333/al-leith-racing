@@ -96,7 +96,8 @@ describe('Wins (e2e)', () => {
     }).expect(400);
     await add(s.token.admin, {
       slug: 'lost-win',
-      horseId: s.horseTwo.id.replace(/.$/, '0'),
+      // A fixed id no seed can make, so the horse is always unknown.
+      horseId: '00000000-0000-4000-8000-000000000000',
     }).expect(400);
   });
 

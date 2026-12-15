@@ -22,6 +22,13 @@ export const fullNameSchema = z
       ),
   );
 
+// Small letters, as the database keeps them, so one person cannot get two accounts. 128 is Cognito's limit.
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email().max(128));
+
 export const renameSchema = z.object({ fullName: fullNameSchema });
 export type Rename = z.infer<typeof renameSchema>;
 
@@ -31,3 +38,19 @@ export const changeRoleSchema = z.discriminatedUnion('role', [
   z.object({ role: z.literal('trainer'), trainerId: z.uuid() }),
 ]);
 export type ChangeRole = z.infer<typeof changeRoleSchema>;
+
+// The same choices as the app's Invite screen (mobile/src/features/admin/member-input.ts).
+export const inviteSchema = z.discriminatedUnion('role', [
+  z.object({
+    role: z.literal('owner'),
+    fullName: fullNameSchema,
+    email: emailSchema,
+  }),
+  z.object({
+    role: z.literal('trainer'),
+    trainerId: z.uuid(),
+    fullName: fullNameSchema,
+    email: emailSchema,
+  }),
+]);
+export type Invite = z.infer<typeof inviteSchema>;

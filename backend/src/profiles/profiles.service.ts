@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
-import type { ChangeRole } from './profiles.schemas.js';
+import type { ChangeRole, Invite } from './profiles.schemas.js';
 
 type AccountRow = NonNullable<Awaited<ReturnType<ProfilesRepository['find']>>>;
 
@@ -21,9 +22,12 @@ const toView = ({
 
 @Injectable()
 export class ProfilesService {
+  private readonly logger = new Logger(ProfilesService.name);
+
   constructor(
     private readonly profiles: ProfilesRepository,
     private readonly authorization: AuthorizationService,
+    private readonly accounts: MemberAccounts,
   ) {}
 
   async me(member: Member) {
@@ -40,6 +44,22 @@ export class ProfilesService {
     const account = await this.profiles.find(id);
     if (!account) throw new NotFoundException('Account not found');
     return toView(account);
+  }
+
+  // R14: Cognito makes the account quietly, our database saves it, and only then is the email sent.
+  async invite(member: Member, input: Invite) {
+    const cognitoId = await this.accounts.create(input.email);
+    let id: string;
+    try {
+      id = await this.profiles.invite(member, { ...input, cognitoId }, () =>
+        this.accounts.sendInvite(input.email),
+      );
+    } catch (error) {
+      await this.undoAccount(cognitoId);
+      throw error;
+    }
+    // Outside the undo: once saved and emailed, the account stays even if reading it back fails.
+    return this.findOne(id);
   }
 
   async rename(member: Member, id: string, fullName: string) {
@@ -60,6 +80,13 @@ export class ProfilesService {
     await this.check(member, id);
     if (!(await this.profiles.remove(member, id)))
       throw new NotFoundException('Account not found');
+  }
+
+  // A left-over Cognito account would block inviting this email again, so a failed undo is logged by its id.
+  private async undoAccount(cognitoId: string) {
+    await this.accounts.delete(cognitoId).catch(() => {
+      this.logger.error(`Delete the left-over Cognito account ${cognitoId}`);
+    });
   }
 
   // 404 first, then 403: the admin may see every account but never change their own or another admin's.

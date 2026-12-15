@@ -30,6 +30,7 @@
     "admin:first": "node --env-file-if-exists=.env dist/profiles/first-admin.command.js"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
     "@nestjs/authentication": "1.0.0",
     "@nestjs/authorization": "1.0.0",
     "@nestjs/common": "^12.0.1",

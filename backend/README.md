@@ -2,7 +2,7 @@
 
 **In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
 
-**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the members' addresses: horses, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications, phones for push messages, the team, each member's account, and the admin's tools and record. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address needs a Cognito sign-in pass, checked by the server since 2026-12-15 (reading wins and the team is public). The phone app keeps its sample data until it signs in with Cognito (issue #128).
+**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the members' addresses: horses, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications, phones for push messages, the team, each member's account, and the admin's tools and record. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address needs a Cognito sign-in pass, checked by the server since 2026-12-15 (reading wins and the team is public). The system admin can invite members through Cognito since 2026-12-15 ([decision 0060](../mobile/docs/decisions/0060-invite-members-through-our-server.md)). The phone app keeps its sample data until it signs in with Cognito (issue #128).
 
 ## Run it on this computer
 
@@ -16,6 +16,16 @@ Needs Node.js 26 and Docker Desktop.
 6. Open http://localhost:3000/health (the server is alive) and http://localhost:3000/ready (it can reach the database). Every address, with what it accepts, is listed at http://localhost:3000/docs (never shown in production).
 
 `npm run db:down` stops the database; its data stays for next time.
+
+### Inviting on this computer
+
+Inviting a member makes a real account in the development Cognito pool and emails a real invite, so the server needs AWS access. It borrows a one-hour role, never a stored key:
+
+1. The `alr-dev-api` profile in `~/.aws/config` (once; the four lines are in [aws-setup.md](../mobile/docs/aws-setup.md), IAM, step 3).
+2. `AWS_PROFILE=alr-dev-api` in `.env` (an older `.env` copied before 2026-12-15 lacks it; add the line).
+3. `aws login --profile al-leith-racing-dev` when the login has run out, then restart the server.
+
+Without these, every invite answers 503 "Inviting is not available right now" and the server log says `CredentialsProviderError`. Nothing else needs AWS: the tests use a stand-in.
 
 ## Commands
 

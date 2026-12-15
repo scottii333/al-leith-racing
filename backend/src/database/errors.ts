@@ -13,3 +13,15 @@ export function pgErrorCode(error: unknown): string | undefined {
   }
   return undefined;
 }
+
+// The name of the rule a row broke (for example "profiles_email_key"), so the answer can say which one.
+export function pgConstraint(error: unknown): string | undefined {
+  for (
+    let e = error as { constraint?: unknown; cause?: unknown } | undefined;
+    e;
+    e = e.cause as typeof e
+  ) {
+    if (typeof e.constraint === 'string') return e.constraint;
+  }
+  return undefined;
+}

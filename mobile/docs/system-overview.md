@@ -40,14 +40,14 @@ flowchart TB
   lib -->|"HTTPS + sign-in pass (GET /me today)"| api
   lib -.->|"listens while open"| live
   visitor -.-> api
-  api -->|"checks the pass"| cognito
+  api -->|"checks the pass; invites members (borrowed role, decision 0060)"| cognito
   api -.-> db
   api -.-> files
   api -.-> live
   api -.-> sns
   api -.-> ses
   sns -.-> push
-  cognito -.-> ses
+  cognito -.->|"invite and reset emails (Cognito's own sender in development)"| ses
 ```
 
 The apps never read the database directly. Our API checks the sign-in pass, decides what each person may do, and is the only part that reaches the database, the files and the push service. Only `src/lib` knows how to reach the API. Since 2026-12-15 the app signs in with Cognito in the development AWS account and asks our API (on this computer) who the person is; the rest of the members' data still comes from the app's own sample data until each screen is connected. See [architecture](./architecture), [decision 0012](./decisions/0012-nestjs-api-on-aws) and [decision 0035](./decisions/0035-aws-only).
