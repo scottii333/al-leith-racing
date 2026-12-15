@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOpenWin } from '@/components/wins/open-win';
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
 import { ReportPanel } from '@/features/wins/report-panel';
 import { ResultsGlance } from '@/features/wins/results-glance';
@@ -79,6 +81,7 @@ export function WinsScreen() {
   const openWin = useOpenWin();
   const { isWide } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
+  const { ref: scrollRef, onScroll } = useTabPageScroll();
   const [filter, setFilter] = useState<WinFilter>('all');
   const all = getAllWins();
   const featured = getLatestUaeWins(1)[0] ?? all[0];
@@ -88,7 +91,10 @@ export function WinsScreen() {
 
   return (
     <View className="flex-1 flex-row bg-background">
-      <ScrollView
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-xl"
         contentContainerStyle={{
@@ -107,12 +113,16 @@ export function WinsScreen() {
             <Seasons filter={filter} selected={isWide ? selected : undefined} onOpen={open} />
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
       {isWide && chosen ? (
         <ScrollView
           className="border-s border-hairline bg-surface"
           style={{ width: size.sidePanel, flexGrow: 0 }}
-          contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.xxl }}
+          contentContainerStyle={{
+            padding: spacing.lg,
+            paddingTop: insets.top + spacing.xxl,
+            paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+          }}
         >
           <ReportPanel win={chosen} />
         </ScrollView>

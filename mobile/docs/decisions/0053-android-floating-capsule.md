@@ -1,16 +1,21 @@
 # 0053 — Android's bottom menu is a floating capsule
 
-**State:** Accepted (owner's choice, 2026-12-12, after the preview on the App UI canvas, page "Android tab bar options (12 Dec)"). Built.   **Date:** 2026-12-12
+**State:** Accepted (owner's choice, 2026-12-12, after the preview on the App UI canvas, page "Android tab bar options (12 Dec)"). Built. The public menu uses the capsule on both phones since [0061](./0061-public-menu-shrinks-on-scroll.md) (2026-12-15).   **Date:** 2026-12-12
 
 **In plain words:** on Android the bottom menu is no longer Google's full-width bar. It is a white capsule (deep navy in dark mode) that floats a little above the bottom of the screen, like the iPhone's glass bar. iPhone does not change. Midline Hub, the company's other app, uses the same shape.
 
 ## What we decided
 - **Android draws its own menu**, `FloatingTabBar` in `src/components/navigation/floating-tab-bar.tsx`, with Expo Router's JavaScript tabs (`expo-router/js-tabs`). iPhone keeps the system's Liquid Glass bar (`NativeTabs`).
-- **Two Android-only files** hold the menus: `src/app/(tabs)/_layout.android.tsx` (Home, Team, Wins, Sign in since [0059](./0059-public-menu-sign-in-and-search.md)) and `src/features/members/members-navigator.android.tsx` (Updates, Races, + or Trainers, Horses, Account). The members' gate, the Face ID lock and Android Back stay in one place, `src/app/members/_layout.tsx`, for both phones.
+- **The menus' files:** the public menu is `src/app/(tabs)/_layout.tsx` for both phones since [0061](./0061-public-menu-shrinks-on-scroll.md) (it was an Android-only file before), and the members' Android menu is `src/features/members/members-navigator.android.tsx` (Updates, Races, + or Trainers, Horses, Account). The members' gate, the Face ID lock and Android Back stay in one place, `src/app/members/_layout.tsx`, for both phones.
 - **The look:** 64 high, 16 from each side, 12 above the gesture bar, at most 480 wide on tablets. Icons only, in navy (beige in dark mode). The chosen tab is its solid icon on a soft pill. The trainers' + is a larger navy circle in the middle and never stays chosen.
 - **The page ends above the capsule**, instead of scrolling under it. No screen needs extra room at the bottom, and nothing can hide behind the menu.
 - **While the keyboard is open the capsule steps aside**, as Android's own bar did.
 - **Screen readers** still hear each tab's name and whether it is chosen (`role="tab"`).
+
+## Update 2026-12-15 ([0061](./0061-public-menu-shrinks-on-scroll.md))
+- The **public** menu now uses this capsule on iPhone too, with Apple's glass, so for it "iPhone keeps `NativeTabs`" and "two menu files per area" no longer hold. The members' iPhone menu still uses `NativeTabs`.
+- The public pages scroll **under** the capsule, and leave room at the bottom for it. The members' Android pages still end above it.
+- On iPhone the capsule tells VoiceOver it is a tab bar with the older `tabbar` role, because `tab` means nothing to VoiceOver there.
 
 ## Pros (what we gain)
 - The same floating shape on both phones, in the brand's colours, instead of Android's default look.

@@ -15,8 +15,13 @@ type TabPress = {
   navigate: () => void;
 };
 
-/** A tap on a tab: the tab hears it first, then the menu switches to it unless it is already chosen. */
-export function pressTab({ focused, emitPress, navigate }: TabPress): void {
+/**
+ * A tap on a tab: the tab hears it first, then the menu switches to it unless it is already chosen.
+ * True when the menu switched, so a dragged highlight knows whether to go back.
+ */
+export function pressTab({ focused, emitPress, navigate }: TabPress): boolean {
   const handled = emitPress();
-  if (!focused && !handled) navigate();
+  if (focused || handled) return false;
+  navigate();
+  return true;
 }

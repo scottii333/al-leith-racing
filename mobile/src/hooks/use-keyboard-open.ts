@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Keyboard } from 'react-native';
 
-/** True while the on-screen keyboard is open, so Android's bottom menu can step out of its way. */
+/** True while the on-screen keyboard is open, so the capsule bottom menu can step out of its way. */
 export function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {

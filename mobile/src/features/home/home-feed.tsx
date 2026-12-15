@@ -1,7 +1,9 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
 import { HomeHeader } from '@/features/home/home-header';
 import { HomeSection } from '@/features/home/home-section';
@@ -45,12 +47,16 @@ function WideTop({ width }: { width: number }) {
 export function HomeFeed() {
   const insets = useSafeAreaInsets();
   const { width, isWide } = useScreenSize();
-  // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
+  const { ref: scrollRef, onScroll } = useTabPageScroll();
+  // The menu floats over the page, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollView
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-xl"
         contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingBottom }}
@@ -61,7 +67,7 @@ export function HomeFeed() {
         <StableNumbers />
         <TeamRow />
         <OurStory />
-      </ScrollView>
+      </Animated.ScrollView>
       {/* A strip behind the clock and battery, so the page does not scroll under them. */}
       <View
         pointerEvents="none"

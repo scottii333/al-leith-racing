@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
 import { TeamFeature } from '@/features/team/team-feature';
 import { TeamSection } from '@/features/team/team-section';
@@ -53,6 +55,7 @@ export function TeamScreen() {
   const insets = useSafeAreaInsets();
   const { isWide } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
+  const { ref: scrollRef, onScroll } = useTabPageScroll();
   const [selected, setSelected] = useState<TeamKey>(FEATURED);
   const featured = getMember(FEATURED);
   const chosen = getMember(selected);
@@ -61,7 +64,10 @@ export function TeamScreen() {
 
   return (
     <View className="flex-1 flex-row bg-background">
-      <ScrollView
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-xl"
         contentContainerStyle={{
@@ -74,12 +80,16 @@ export function TeamScreen() {
         <TeamHeader />
         {featured ? <TeamFeature member={featured} onPress={() => open(FEATURED)} /> : null}
         <Sections selected={isWide ? selected : undefined} onOpen={open} />
-      </ScrollView>
+      </Animated.ScrollView>
       {isWide && chosen ? (
         <ScrollView
           className="border-s border-hairline bg-surface"
           style={{ width: size.sidePanel, flexGrow: 0 }}
-          contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.xxl }}
+          contentContainerStyle={{
+            padding: spacing.lg,
+            paddingTop: insets.top + spacing.xxl,
+            paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+          }}
         >
           <TrainerDetails member={chosen} width={size.sidePanel - spacing.lg * 2} />
         </ScrollView>
