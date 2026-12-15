@@ -99,6 +99,11 @@ function RootLayout() {
                 headerShown: false,
               }}
             />
+            {/* Set your password takes Sign in's place after an invite, so it fades in over the same photo. */}
+            <Stack.Screen
+              name="set-password"
+              options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
+            />
           </Stack>
           {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
           <LaunchOverlay />

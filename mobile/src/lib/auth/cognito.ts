@@ -78,6 +78,37 @@ export async function signInWithCognito(email: string, password: string): Promis
   }
 }
 
+/** What happened after an invited person chose their own password. */
+export type NewPasswordAnswer =
+  'signed-in' | 'weak-password' | 'time-up' | 'network' | 'unavailable';
+
+/** What Cognito's refusal of a new password means for the person. */
+export function newPasswordRefusal(error: unknown): NewPasswordAnswer {
+  if (isOffline(error)) return 'network';
+  const { name } = error as CognitoAuthError;
+  if (name === 'InvalidPasswordException') return 'weak-password';
+  // The waiting step lives only in this run of the app, and Cognito keeps it about 3 minutes.
+  if (
+    name === 'SignInException' ||
+    name === 'SignInRestartRequiredException' ||
+    name === 'NotAuthorizedException'
+  )
+    return 'time-up';
+  return 'unavailable';
+}
+
+/** Finishes an invited person's first sign-in with the password they chose. */
+export async function setNewPasswordWithCognito(newPassword: string): Promise<NewPasswordAnswer> {
+  const cognito = getAuth();
+  if (!cognito) return 'unavailable';
+  try {
+    const output = await cognito.confirmSignIn({ challengeResponse: newPassword });
+    return output.isSignedIn ? 'signed-in' : 'unavailable';
+  } catch (error) {
+    return newPasswordRefusal(error);
+  }
+}
+
 /** Reads the pass kept on the phone, renewing it when it is about to run out. */
 export async function keptSignIn(): Promise<KeptSignIn> {
   const cognito = getAuth();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -15,7 +15,6 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
-import { SignInForm } from '@/features/sign-in/sign-in-form';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -24,16 +23,16 @@ import { getLatestWins, type Win } from '@/lib/data/wins';
 
 type Props = {
   onClose: () => void;
-  /** What Sign in does with the typed details. Left out, the button does nothing. */
-  onSubmit?: (email: string, password: string) => void;
-  busy?: boolean;
-  /** Why the last try did not work, already translated. */
-  error?: string;
+  /** The heading and the line under it, already translated. */
+  title: string;
+  subtitle: string;
+  /** The form inside the card: Sign in, or Set your password after an invite. */
+  children: ReactNode;
 };
 
 /**
- * Sign in, full screen: the photo of the latest win, with the form in a solid card.
- * A tablet held sideways shows the photo on one side and the form on the other.
+ * Sign in and its next steps, full screen: the photo of the latest win, with the form in a solid
+ * card. A tablet held sideways shows the photo on one side and the form on the other.
  */
 export function SignInScreen(props: Props) {
   const { width, height } = useWindowDimensions();
@@ -84,9 +83,16 @@ function useKeepFormAboveKeyboard() {
   return { scrollRef, keyboardOpen };
 }
 
-/** The win line, "Welcome back" and the line under it, over the photo. */
-function PhotoHeading({ caption }: { caption: string }) {
-  const { t } = useTranslation();
+/** The win line, the heading and the line under it, over the photo. */
+function PhotoHeading({
+  caption,
+  title,
+  subtitle,
+}: {
+  caption: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
     <Animated.View
       entering={FadeIn.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
@@ -100,15 +106,15 @@ function PhotoHeading({ caption }: { caption: string }) {
         accessibilityRole="header"
         className="font-display text-hero text-hero-text tablet:text-hero-lg"
       >
-        {t('signIn.welcome')}
+        {title}
       </Text>
-      <Text className="opacity-90 text-body text-hero-text">{t('signIn.subtitle')}</Text>
+      <Text className="opacity-90 text-body text-hero-text">{subtitle}</Text>
     </Animated.View>
   );
 }
 
 /** Phones and upright tablets: the form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }) {
+function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const { scrollRef, keyboardOpen } = useKeepFormAboveKeyboard();
@@ -136,10 +142,10 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
         >
           <View className="w-full max-w-form gap-lg">
             {/* While typing only the card shows, so nothing slides up to the logo and Close. */}
-            {keyboardOpen ? null : <PhotoHeading caption={caption} />}
-            <View className="rounded-hero bg-surface p-edge">
-              <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
-            </View>
+            {keyboardOpen ? null : (
+              <PhotoHeading caption={caption} title={title} subtitle={subtitle} />
+            )}
+            <View className="rounded-hero bg-surface p-edge">{children}</View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -163,7 +169,7 @@ function OverPhoto({ win, onClose, onSubmit, busy, error }: Props & { win: Win }
 }
 
 /** A tablet held sideways: the photo on one side, the form on a plain page beside it. */
-function SideBySide({ win, onClose, onSubmit, busy, error }: Props & { win: Win }) {
+function SideBySide({ win, onClose, title, subtitle, children }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const photoPad = useSafePadding({ top: spacing.xl, bottom: spacing.xl, side: spacing.xl });
@@ -196,11 +202,11 @@ function SideBySide({ win, onClose, onSubmit, busy, error }: Props & { win: Win 
                 accessibilityRole="header"
                 className="font-display text-hero-lg text-foreground"
               >
-                {t('signIn.welcome')}
+                {title}
               </Text>
-              <Text className="text-body text-muted">{t('signIn.subtitle')}</Text>
+              <Text className="text-body text-muted">{subtitle}</Text>
             </View>
-            <SignInForm onSubmit={onSubmit} busy={busy} error={error} />
+            {children}
           </View>
         </ScrollView>
       </View>

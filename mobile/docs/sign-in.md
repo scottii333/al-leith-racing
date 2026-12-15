@@ -65,6 +65,24 @@ flowchart LR
   screen -->|"Close"| home
 ```
 
+## Set your password (after an invite)
+
+An invited person signs in the first time with the temporary password from their invitation email. Cognito then asks them to choose their own, so the card changes to **Set your password**: the new password twice (with Show), "At least 12 characters." and **Save and sign in**. The photo, logo and Close stay the same. Close goes back to Home; the invitation password keeps working until it expires (7 days).
+
+Cognito waits only about 3 minutes, and only while the app stays open. If that time runs out, the card says so and offers **Sign in again**, which opens Sign in.
+
+```mermaid
+flowchart LR
+  signin["Sign in with the invitation password"] -->|"Cognito: choose a new password (planned: at the switch, #128)"| setpw["Set your password"]
+  setpw -->|"Save and sign in"| members["Members' area"]
+  setpw -->|"too short or not the same"| setpw
+  setpw -->|"time ran out"| timeup["Card: Sign in again"]
+  timeup --> signin
+  setpw -->|"Close"| home["Home"]
+```
+
+Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Planned: Sign in opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)). Until then it opens only by its link (`alleithracing://set-password`), for checking. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
+
 The full flow (check, send, store the pass, read the role, open the signed-in area; built 2026-11-09) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
 ## Why it works this way
@@ -81,6 +99,7 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 | The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up) is set in `src/app/_layout.tsx`. |
 | The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout; the white clock while Sign in shows |
 | The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
+| Set your password | `src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx` | The new password twice, the length rule, Save and sign in, and the "time ran out" card |
 | The form | `src/features/sign-in/sign-in-form.tsx` | The two boxes, "Forgot password?", the button and the keyboard behaviour |
 | The logo tile | `src/features/home/brand-mark.tsx` | Shared with the welcome screen |
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |

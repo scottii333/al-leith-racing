@@ -56,6 +56,17 @@
       "network": "Could not reach Al Leith Racing. Check your connection and try again."
     }
   },
+  "setPassword": {
+    "title": "Set your password",
+    "subtitle": "Choose your own password to finish signing in.",
+    "new": "New password",
+    "repeat": "Type it again",
+    "save": "Save and sign in",
+    "weak": "This password was not accepted. Use at least {min} characters.",
+    "timeUp": "The time to choose a password ran out.",
+    "timeUpHint": "Sign in again with your email and the password from your invitation, then choose your own.",
+    "signInAgain": "Sign in again"
+  },
   "tabs": {
     "home": "Home",
     "team": "Team",

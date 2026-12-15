@@ -1,5 +1,7 @@
 import {
   CognitoAuthError,
+  InvalidPasswordException,
+  SignInRestartRequiredException,
   NotAuthorizedException,
   TooManyRequestsException,
   UserNotFoundException,
@@ -8,6 +10,7 @@ import {
 
 const mockCognito = {
   signIn: jest.fn(),
+  confirmSignIn: jest.fn(),
   signOut: jest.fn(() => Promise.resolve()),
   getCurrentUser: jest.fn(),
   fetchAuthSession: jest.fn(),
@@ -33,10 +36,19 @@ jest.mock('@/lib/config', () => ({
 }));
 
 // Loaded after the mocks above, so the code talks to a fake Cognito.
-const { keptSignIn, passForApi, signInRefusal, signInWithCognito, signOutOfCognito } =
-  jest.requireActual<typeof import('./cognito')>('./cognito');
+const {
+  keptSignIn,
+  newPasswordRefusal,
+  passForApi,
+  setNewPasswordWithCognito,
+  signInRefusal,
+  signInWithCognito,
+  signOutOfCognito,
+} = jest.requireActual<typeof import('./cognito')>('./cognito');
 
 const signedOut = () => Promise.reject(new UserUnAuthenticatedException());
+const done = { isSignedIn: true, nextStep: { signInStep: 'DONE' } };
+const waiting = (signInStep: string) => ({ isSignedIn: false, nextStep: { signInStep } });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -45,7 +57,7 @@ beforeEach(() => {
 
 describe('signInWithCognito', () => {
   it('signs in when Cognito accepts the password', async () => {
-    mockCognito.signIn.mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } });
+    mockCognito.signIn.mockResolvedValue(done);
     await expect(signInWithCognito('a@example.com', 'right')).resolves.toBe('signed-in');
     expect(mockCognito.signIn).toHaveBeenCalledWith({
       username: 'a@example.com',
@@ -54,26 +66,17 @@ describe('signInWithCognito', () => {
   });
 
   it('asks for a new password after an invite', async () => {
-    mockCognito.signIn.mockResolvedValue({
-      isSignedIn: false,
-      nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED' },
-    });
+    mockCognito.signIn.mockResolvedValue(waiting('CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED'));
     await expect(signInWithCognito('new@example.com', 'temp')).resolves.toBe('new-password');
   });
 
   it('sends the person to reset their password when an admin asked for it', async () => {
-    mockCognito.signIn.mockResolvedValue({
-      isSignedIn: false,
-      nextStep: { signInStep: 'RESET_PASSWORD' },
-    });
+    mockCognito.signIn.mockResolvedValue(waiting('RESET_PASSWORD'));
     await expect(signInWithCognito('a@example.com', 'old')).resolves.toBe('reset-password');
   });
 
   it('treats any other extra step as a setup mistake, never as signed in', async () => {
-    mockCognito.signIn.mockResolvedValue({
-      isSignedIn: false,
-      nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_TOTP_CODE' },
-    });
+    mockCognito.signIn.mockResolvedValue(waiting('CONFIRM_SIGN_IN_WITH_TOTP_CODE'));
     await expect(signInWithCognito('a@example.com', 'x')).resolves.toBe('unavailable');
   });
 
@@ -88,7 +91,7 @@ describe('signInWithCognito', () => {
 
   it('signs out an earlier person first, so their pass is never mixed in', async () => {
     mockCognito.getCurrentUser.mockResolvedValue({ username: 'earlier', userId: 'old-id' });
-    mockCognito.signIn.mockResolvedValue({ isSignedIn: true, nextStep: { signInStep: 'DONE' } });
+    mockCognito.signIn.mockResolvedValue(done);
     await signInWithCognito('a@example.com', 'right');
     expect(mockCognito.signOut).toHaveBeenCalledTimes(1);
     const [signedOutAt] = mockCognito.signOut.mock.invocationCallOrder;
@@ -179,5 +182,44 @@ describe('where the pass is kept', () => {
     const SecureStore = jest.requireMock<{ setItemAsync: jest.Mock }>('expo-secure-store');
     // Two pieces of the long pass plus their count, all in secure storage.
     expect(SecureStore.setItemAsync).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('setNewPasswordWithCognito', () => {
+  it('signs in once the invited person has chosen a password', async () => {
+    mockCognito.confirmSignIn.mockResolvedValue({
+      isSignedIn: true,
+      nextStep: { signInStep: 'DONE' },
+    });
+    await expect(setNewPasswordWithCognito('a-long-new-password')).resolves.toBe('signed-in');
+    expect(mockCognito.confirmSignIn).toHaveBeenCalledWith({
+      challengeResponse: 'a-long-new-password',
+    });
+  });
+
+  it('never counts an unfinished answer as signed in', async () => {
+    mockCognito.confirmSignIn.mockResolvedValue(waiting('CONFIRM_SIGN_IN_WITH_TOTP_CODE'));
+    await expect(setNewPasswordWithCognito('a-long-new-password')).resolves.toBe('unavailable');
+  });
+
+  it('says when Cognito refuses the password', async () => {
+    mockCognito.confirmSignIn.mockRejectedValue(new InvalidPasswordException('Password too short'));
+    await expect(setNewPasswordWithCognito('short')).resolves.toBe('weak-password');
+  });
+});
+
+describe('newPasswordRefusal', () => {
+  it('says the time ran out when the waiting step is gone or expired', () => {
+    expect(newPasswordRefusal(new CognitoAuthError('no sign-in', 'SignInException'))).toBe(
+      'time-up',
+    );
+    expect(newPasswordRefusal(new SignInRestartRequiredException())).toBe('time-up');
+    expect(newPasswordRefusal(new NotAuthorizedException('Invalid session for the user'))).toBe(
+      'time-up',
+    );
+  });
+
+  it('says the network is the problem when Cognito cannot be reached', () => {
+    expect(newPasswordRefusal(new CognitoAuthError('offline', 'NetworkError'))).toBe('network');
   });
 });

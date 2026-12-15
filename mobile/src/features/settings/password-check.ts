@@ -1,9 +1,20 @@
-/** The shortest new password: 8 characters, the minimum in OWASP ASVS and NIST SP 800-63B. */
-export const PASSWORD_MIN = 8;
+/**
+ * The shortest new password: 12 characters, the rule of our Cognito account list (aws-setup.md).
+ * Length, not forced symbols, makes a password hard to guess (NIST SP 800-63B).
+ */
+export const PASSWORD_MIN = 12;
 
-export type PasswordProblem = 'missing' | 'tooShort' | 'mismatch' | 'same';
+export type NewPasswordProblem = 'tooShort' | 'mismatch';
+export type PasswordProblem = NewPasswordProblem | 'missing' | 'same';
 
 type PasswordChange = { current: string; next: string; repeat: string };
+
+/** The first problem with a new password typed twice, or nothing when it may be sent. */
+export function checkNewPassword(next: string, repeat: string): NewPasswordProblem | undefined {
+  if (next.length < PASSWORD_MIN) return 'tooShort';
+  if (next !== repeat) return 'mismatch';
+  return undefined;
+}
 
 /**
  * The first problem with a password change, or nothing when it may be sent. The server checks
@@ -15,8 +26,8 @@ export function checkPasswordChange({
   repeat,
 }: PasswordChange): PasswordProblem | undefined {
   if (!current) return 'missing';
-  if (next.length < PASSWORD_MIN) return 'tooShort';
-  if (next !== repeat) return 'mismatch';
+  const problem = checkNewPassword(next, repeat);
+  if (problem) return problem;
   if (next === current) return 'same';
   return undefined;
 }
