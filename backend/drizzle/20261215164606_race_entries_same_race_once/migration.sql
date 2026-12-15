@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "race_entries_same_race_key" ON "app"."race_entries" ("horse_id","race_date",lower("race_name")) WHERE "deleted_at" is null;

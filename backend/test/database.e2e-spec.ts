@@ -196,11 +196,14 @@ describe('Database rules (e2e)', () => {
         db.insert(raceEntries).values({ ...entry, trainerId: s.trainer.id }),
       ),
     ).toBeUndefined();
+    // Another day, so the same-race rule below does not answer first.
     expect(
       await refusal(() =>
-        db
-          .insert(raceEntries)
-          .values({ ...entry, trainerId: s.otherTrainer.id }),
+        db.insert(raceEntries).values({
+          ...entry,
+          trainerId: s.otherTrainer.id,
+          raceDate: '2027-01-16',
+        }),
       ),
     ).toBe(FOREIGN_KEY);
     expect(
@@ -219,6 +222,34 @@ describe('Database rules (e2e)', () => {
         }),
       ),
     ).toBe(CHECK);
+  });
+
+  it('keeps a horse in the same race on the same day once, whatever the capitals, removed races aside (R7)', async () => {
+    const entry = {
+      horseId: s.horse.id,
+      trainerId: s.trainer.id,
+      raceName: 'Test Stakes',
+      racecourse: 'Test Racecourse',
+      raceDate: '2027-01-15',
+      addedBy: s.trainer.id,
+    };
+    const add = (change: Partial<typeof raceEntries.$inferInsert> = {}) =>
+      db
+        .insert(raceEntries)
+        .values({ ...entry, ...change })
+        .returning();
+    const [first] = await add();
+    expect(await refusal(() => add())).toBe(UNIQUE);
+    expect(await refusal(() => add({ raceName: 'TEST STAKES' }))).toBe(UNIQUE);
+    expect(
+      await refusal(() => add({ raceDate: '2027-01-16' })),
+    ).toBeUndefined();
+
+    await db
+      .update(raceEntries)
+      .set({ deletedAt: new Date() })
+      .where(eq(raceEntries.id, first!.id));
+    expect(await refusal(() => add())).toBeUndefined();
   });
 
   it('lets a trainer post only about a horse they train (R4)', async () => {
