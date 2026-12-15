@@ -70,6 +70,7 @@
 | [0065](./0065-short-words-check.md) | Words on screen are short and said once: limits per kind (button, title, label, note, explanation), no filler or repeats, checked by `npm run words:check`; 53 older texts listed to shorten screen by screen | Accepted |
 | [0066](./0066-account-deletion.md) | Account deletion: a member deletes their own account in Settings, right away with their password; posts, comments, likes and a trainer's horses and race entries go, the public records stay; a deleted account cannot be brought back | Accepted, not built (issue #205) |
 | [0067](./0067-server-data-tanstack-query.md) | Lists from our server load through TanStack Query: a saved copy in memory shown at once, quiet refresh after 30 seconds, two more tries after a lost connection, wiped at sign-out; screens get lists through hooks in `src/lib/api` | Accepted, used by the owners' Races (2026-12-15) |
+| [0068](./0068-website-builds-only-when-it-changes.md) | The website builds on Vercel only when a change touches `client/`; other changes show "Canceled by Ignored Build Step", a green check | Accepted (set in Vercel, 2026-12-15) |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision
