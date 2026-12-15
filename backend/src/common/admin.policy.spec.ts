@@ -5,7 +5,6 @@ const member = (role: Member['role']): Member => ({
   id: 'p1',
   fullName: 'Member',
   role,
-  trainerId: role === 'trainer' ? 't1' : null,
 });
 
 describe('AdminPolicy', () => {

@@ -1,12 +1,5 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  integer,
-  pgEnum,
-  pgTable,
-  text,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { check, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core';
 import { createdAt, id } from './columns.js';
 
 export const role = pgEnum('role', [
@@ -21,6 +14,7 @@ export const accountStatus = pgEnum('account_status', [
   'removed',
 ]);
 
+// The trainers on the public Team page: published content, never sign-in accounts (decision 0063).
 export const trainers = pgTable(
   'trainers',
   {
@@ -52,10 +46,6 @@ export const profiles = pgTable(
     email: text('email').notNull().unique(),
     fullName: text('full_name').notNull(),
     role: role('role').notNull().default('user'),
-    // Unique: one trainer on the team signs in as one account at most.
-    trainerId: uuid('trainer_id')
-      .unique()
-      .references(() => trainers.id),
     status: accountStatus('status').notNull().default('invited'),
     photoKey: text('photo_key'),
     createdAt: createdAt(),
@@ -69,11 +59,6 @@ export const profiles = pgTable(
     check(
       'profiles_full_name_length',
       sql`char_length(${t.fullName}) between 1 and 80`,
-    ),
-    // R2: a trainer account must be linked to a trainer on the team, and only a trainer account.
-    check(
-      'profiles_trainer_link',
-      sql`(${t.role} = 'trainer') = (${t.trainerId} is not null)`,
     ),
   ],
 );

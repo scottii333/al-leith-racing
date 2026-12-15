@@ -5,13 +5,11 @@ const admin: Member = {
   id: 'a1',
   fullName: 'Admin',
   role: 'system_admin',
-  trainerId: null,
 };
 const owner: Member = {
   id: 'o1',
   fullName: 'Owner',
   role: 'owner',
-  trainerId: null,
 };
 
 describe('ProfilePolicy', () => {

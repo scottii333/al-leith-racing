@@ -21,7 +21,7 @@ Account (the admin's Settings) › **Admin**, two rows at the top. Nobody else s
 
 - **Full name:** letters in any alphabet, spaces, hyphens and apostrophes; at most 80 characters; no one-letter words and no dots, so initials cannot be saved (facts rule: full names, never initials).
 - **Email:** an address with one @ and a dot after it, at most 128 characters (Cognito's limit; our server checks the same).
-- **Trainer account:** must be linked to a trainer on the team.
+- **Trainer account:** must be linked to a trainer on the team. This is the app only, until issue #200: our server no longer needs it (decision 0063).
 
 Code: `src/features/admin/member-input.ts` (tests next to it), the list in `src/features/admin/member-list.ts`, and `isSystemAdmin` in `src/lib/session.ts`.
 

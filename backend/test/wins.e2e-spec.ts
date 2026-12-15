@@ -12,7 +12,7 @@ describe('Wins (e2e)', () => {
   const win = (fields: Record<string, unknown> = {}) => ({
     slug: 'test-stakes-win',
     horseId: s.horseOne.id,
-    trainerIds: [s.trainerOne.id],
+    trainerIds: [s.teamOne.id],
     raceDate: daysFromToday(-10),
     country: 'uae',
     grade: 'G3',
@@ -45,7 +45,7 @@ describe('Wins (e2e)', () => {
       slug: 'test-stakes-win',
       raceNameAr: 'سباق تجريبي',
       horse: { slug: s.horseOne.slug },
-      trainers: [{ id: s.trainerOne.id }],
+      trainers: [{ id: s.teamOne.id }],
     });
   });
 

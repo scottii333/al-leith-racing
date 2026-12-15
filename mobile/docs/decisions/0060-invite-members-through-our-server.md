@@ -1,12 +1,12 @@
 # 0060 — Inviting members: our server asks Cognito, with a role and no key
 
-**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite will ask only full name, email and role (not built yet, issue #200).   **Date:** 2026-12-15
+**State:** Accepted, built (owner's choice, 2026-12-15): the server, and the app's Invite screen, which asks to confirm the email before sending (issue #128). **Updated by [0063](./0063-public-content-and-app-accounts-apart.md):** an account is no longer linked to the public Team page, so Invite asks only full name, email and role: built on our server, the app's Invite screen still to change (issue #200).   **Date:** 2026-12-15
 
 **In plain words:** when the system admin invites someone in the app, the app sends the name, email and role to our server. Our server checks that the caller is the system admin, asks Cognito to make the sign-in account, saves the person in our database as "invited", writes the admin record, and only then has Cognito email the invite. The server reaches Cognito with AWS's official library and a borrowed one-hour permission (an IAM role), never a stored key.
 
 ## What we decided
 
-- **The address is `POST /members`**, for the system admin only (rule R14), with the posting limit. It checks every box the app checks (full name with no initials, email, owner or trainer, and the trainer's place on the team, rule R2).
+- **The address is `POST /members`**, for the system admin only (rule R14), with the posting limit. It checks every box the app checks (full name with no initials, email, owner or trainer, rule R2; no place on the team since decision 0063).
 - **The order is: make the account quietly, save, then email.** Cognito makes the account without emailing (`SUPPRESS`). Our database saves the profile and the admin record. Still inside that same save, Cognito emails the invite (`RESEND`). If anything fails, the save is undone and the Cognito account is deleted, so in almost every case nobody gets an email for an account that does not exist (the rare cases are under Cons).
 - **The library is `@aws-sdk/client-cognito-identity-provider`** (AWS's official one, version 3.1190.0, 2026-12-14, Apache-2.0), only in `backend/`, never in the app.
 - **AWS access is a role.** On the developer computer the server uses `AWS_PROFILE=alr-dev-api`, which borrows the role `alr-dev-api-local`. On AWS it gets its own role from ECS. The permission allows only five Cognito actions on one user pool ([aws-setup.md](../aws-setup.md), "IAM").

@@ -15,7 +15,7 @@ import { recordAudit } from '../audit/audit.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../database/errors.js';
-import { horses, raceEntries, trainers } from '../database/schema/index.js';
+import { horses, profiles, raceEntries } from '../database/schema/index.js';
 import { readDateCursor } from '../common/date-cursor.js';
 import type {
   CreateRaceEntry,
@@ -31,7 +31,7 @@ const entryColumns = {
   metres: raceEntries.metres,
   raceClass: raceEntries.raceClass,
   trainerId: raceEntries.trainerId,
-  trainerName: trainers.fullName,
+  trainerName: profiles.fullName,
   horseId: horses.id,
   horseSlug: horses.slug,
   horseName: horses.name,
@@ -57,7 +57,7 @@ export class RaceEntriesRepository {
       .select(entryColumns)
       .from(raceEntries)
       .innerJoin(horses, eq(horses.id, raceEntries.horseId))
-      .innerJoin(trainers, eq(trainers.id, raceEntries.trainerId));
+      .innerJoin(profiles, eq(profiles.id, raceEntries.trainerId));
   }
 
   // R8: from today on, soonest first. One row more than asked tells if there is a next page.

@@ -6,20 +6,6 @@ import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
 import type { ChangeRole, Invite } from './profiles.schemas.js';
 
-type AccountRow = NonNullable<Awaited<ReturnType<ProfilesRepository['find']>>>;
-
-const toView = ({
-  trainerId,
-  trainerSlug,
-  trainerName,
-  ...account
-}: AccountRow) => ({
-  ...account,
-  trainer: trainerId
-    ? { id: trainerId, slug: trainerSlug, fullName: trainerName }
-    : null,
-});
-
 @Injectable()
 export class ProfilesService {
   private readonly logger = new Logger(ProfilesService.name);
@@ -33,17 +19,17 @@ export class ProfilesService {
   async me(member: Member) {
     const account = await this.profiles.find(member.id);
     if (!account) throw new NotFoundException('Account not found');
-    return toView(account);
+    return account;
   }
 
   async list() {
-    return { items: (await this.profiles.list()).map(toView) };
+    return { items: await this.profiles.list() };
   }
 
   async findOne(id: string) {
     const account = await this.profiles.find(id);
     if (!account) throw new NotFoundException('Account not found');
-    return toView(account);
+    return account;
   }
 
   // R14: Cognito makes the account quietly, our database saves it, and only then is the email sent.

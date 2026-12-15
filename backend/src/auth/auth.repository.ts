@@ -16,7 +16,6 @@ export class AuthRepository {
         id: profiles.id,
         fullName: profiles.fullName,
         role: profiles.role,
-        trainerId: profiles.trainerId,
       })
       .from(profiles)
       .where(

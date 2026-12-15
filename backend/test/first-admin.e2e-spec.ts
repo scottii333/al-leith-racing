@@ -52,7 +52,6 @@ describe('The first system admin command (e2e)', () => {
         ...admin,
         role: 'system_admin',
         status: 'active',
-        trainerId: null,
       });
     }));
 

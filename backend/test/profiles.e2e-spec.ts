@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { auditLog, devices, trainers } from '../src/database/schema/index.js';
+import { auditLog, devices } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -24,15 +24,18 @@ describe('Accounts and admin tools (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  it("shows each member their own account, with their trainer's place", async () => {
+  it('shows each member their own account, apart from the public Team page', async () => {
     const res = await request(server())
       .get('/me')
       .set(as(s.token.one))
       .expect(200);
-    expect(res.body).toMatchObject({
+    expect(res.body).toEqual({
       id: s.accounts.one.id,
+      fullName: 'Accounts Trainer One',
+      email: s.accounts.one.email,
       role: 'trainer',
-      trainer: { id: s.trainerOne.id, slug: s.trainerOne.slug },
+      status: 'active',
+      createdAt: s.accounts.one.createdAt.toISOString(),
     });
     await request(server()).get('/me').expect(401);
   });
@@ -78,55 +81,40 @@ describe('Accounts and admin tools (e2e)', () => {
     });
   });
 
-  it('lets the admin change a role, one account per trainer (R2)', async () => {
+  it('lets the admin change a role, never to an admin (R2)', async () => {
     const url = `/members/${s.accounts.owner.id}/role`;
-    await request(server())
-      .patch(url)
-      .set(as(s.token.admin))
-      .send({ role: 'trainer', trainerId: s.trainerTwo.id })
-      .expect(409);
-    await request(server())
-      .patch(url)
-      .set(as(s.token.admin))
-      .send({ role: 'trainer' })
-      .expect(400);
     await request(server())
       .patch(url)
       .set(as(s.token.admin))
       .send({ role: 'system_admin' })
       .expect(400);
 
-    const [free] = await db
-      .insert(trainers)
-      .values({
-        slug: 'accounts-trainer-free',
-        fullName: 'Accounts Trainer Free',
-        country: 'uae',
-        teamOrder: 3,
-      })
-      .returning();
     const res = await request(server())
       .patch(url)
       .set(as(s.token.admin))
-      .send({ role: 'trainer', trainerId: free!.id })
+      .send({ role: 'trainer' })
       .expect(200);
-    expect(res.body).toMatchObject({
-      role: 'trainer',
-      trainer: { id: free!.id },
-    });
-    // The new role counts at once: the account now sees only its own trainer's things (R3).
-    const me = await request(server())
-      .get('/me')
+    expect(res.body.role).toBe('trainer');
+    // The new role counts at once: the account now sees only its own horses, and has none yet (R3).
+    const horses = await request(server())
+      .get('/horses')
       .set(as(s.token.owner))
       .expect(200);
-    expect(me.body.role).toBe('trainer');
+    expect(horses.body.items).toEqual([]);
 
     await request(server())
       .patch(url)
       .set(as(s.token.admin))
       .send({ role: 'owner' })
       .expect(200);
-    expect(await records(s.accounts.owner.id, 'change_role')).toHaveLength(2);
+    const changes = await records(s.accounts.owner.id, 'change_role');
+    expect(changes.map((r) => r.details)).toEqual(
+      expect.arrayContaining([
+        { from: 'owner', to: 'trainer' },
+        { from: 'trainer', to: 'owner' },
+      ]),
+    );
+    expect(changes).toHaveLength(2);
   });
 
   it('never lets the admin change their own account or lock themselves out', async () => {

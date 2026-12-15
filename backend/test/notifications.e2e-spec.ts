@@ -21,7 +21,7 @@ describe('Notifications (e2e)', () => {
     const [update] = await db
       .insert(updates)
       .values({
-        trainerId: s.trainerOne.id,
+        trainerId: s.accounts.one.id,
         horseId: s.horseOne.id,
         postedBy: s.accounts.one.id,
       })

@@ -1,20 +1,15 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
-  FOREIGN_KEY_VIOLATION,
   pgConstraint,
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
-import { devices, profiles, trainers } from '../database/schema/index.js';
+import { devices, profiles } from '../database/schema/index.js';
 import type { ChangeRole, Invite } from './profiles.schemas.js';
 
 const accountColumns = {
@@ -23,9 +18,6 @@ const accountColumns = {
   email: profiles.email,
   role: profiles.role,
   status: profiles.status,
-  trainerId: profiles.trainerId,
-  trainerSlug: trainers.slug,
-  trainerName: trainers.fullName,
   createdAt: profiles.createdAt,
 };
 
@@ -42,10 +34,7 @@ export class ProfilesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   private select() {
-    return this.db
-      .select(accountColumns)
-      .from(profiles)
-      .leftJoin(trainers, eq(trainers.id, profiles.trainerId));
+    return this.db.select(accountColumns).from(profiles);
   }
 
   // The stable has tens of accounts, so the admin's list comes in one answer, A to Z.
@@ -64,7 +53,6 @@ export class ProfilesRepository {
     input: Invite & { cognitoId: string },
     beforeCommit: () => Promise<void>,
   ): Promise<string> {
-    const trainerId = input.role === 'trainer' ? input.trainerId : null;
     try {
       return await this.db.transaction(async (tx) => {
         const [row] = await tx
@@ -74,7 +62,6 @@ export class ProfilesRepository {
             email: input.email,
             fullName: input.fullName,
             role: input.role,
-            trainerId,
             status: 'invited',
           })
           .returning({ id: profiles.id });
@@ -83,7 +70,7 @@ export class ProfilesRepository {
           action: 'invite',
           targetTable: 'profiles',
           targetId: row!.id,
-          details: { email: input.email, role: input.role, trainerId },
+          details: { email: input.email, role: input.role },
         });
         await beforeCommit();
         return row!.id;
@@ -118,31 +105,26 @@ export class ProfilesRepository {
     id: string,
     input: ChangeRole,
   ): Promise<boolean> {
-    const trainerId = input.role === 'trainer' ? input.trainerId : null;
-    try {
-      return await this.db.transaction(async (tx) => {
-        const [before] = await tx
-          .select({ role: profiles.role, trainerId: profiles.trainerId })
-          .from(profiles)
-          .where(changeable(id))
-          .for('update');
-        if (!before) return false;
-        await tx
-          .update(profiles)
-          .set({ role: input.role, trainerId })
-          .where(eq(profiles.id, id));
-        await recordAudit(tx, {
-          actorId: member.id,
-          action: 'change_role',
-          targetTable: 'profiles',
-          targetId: id,
-          details: { from: before, to: { role: input.role, trainerId } },
-        });
-        return true;
+    return this.db.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ role: profiles.role })
+        .from(profiles)
+        .where(changeable(id))
+        .for('update');
+      if (!before) return false;
+      await tx
+        .update(profiles)
+        .set({ role: input.role })
+        .where(eq(profiles.id, id));
+      await recordAudit(tx, {
+        actorId: member.id,
+        action: 'change_role',
+        targetTable: 'profiles',
+        targetId: id,
+        details: { from: before.role, to: input.role },
       });
-    } catch (error) {
-      throw accountConflict(error) ?? error;
-    }
+      return true;
+    });
   }
 
   // The account stays for the admin record; its phones are forgotten so they stop getting members' news.
@@ -167,15 +149,10 @@ export class ProfilesRepository {
   }
 }
 
-// One answer per broken rule: the email or the trainer is taken, or the trainer does not exist.
+// The email is the one thing two accounts may not share; any other repeat is the same account twice.
 function accountConflict(error: unknown) {
-  const code = pgErrorCode(error);
-  if (code === FOREIGN_KEY_VIOLATION)
-    return new BadRequestException('Unknown trainer');
-  if (code !== UNIQUE_VIOLATION) return undefined;
+  if (pgErrorCode(error) !== UNIQUE_VIOLATION) return undefined;
   const constraint = pgConstraint(error);
-  if (constraint === 'profiles_trainer_id_key')
-    return new ConflictException('This trainer already has an account');
   if (constraint === 'profiles_email_key')
     return new ConflictException('This email already has an account');
   return new ConflictException('This account already exists');
