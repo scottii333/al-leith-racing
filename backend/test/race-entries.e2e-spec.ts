@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { auditLog } from '../src/database/schema/index.js';
+import { auditLog, raceEntries } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
@@ -154,5 +154,95 @@ describe('Race entries (e2e)', () => {
     } finally {
       await makeRole('trainer');
     }
+  });
+
+  // Trainers may post 20 times a minute, so these cases share the posting between both trainers.
+  it('refuses the same race twice, whatever the capitals and spaces (R7)', async () => {
+    const same = {
+      horseId: s.horseTwo.id,
+      raceName: 'Double Tap Stakes',
+      raceDate: daysFromToday(10),
+    };
+    await add(s.token.two, same).expect(201);
+    const again = await add(s.token.two, same).expect(409);
+    expect(again.body.message).toBe('This race is already added');
+    await add(s.token.two, {
+      ...same,
+      raceName: '  double tap STAKES ',
+    }).expect(409);
+
+    await add(s.token.two, { ...same, raceDate: daysFromToday(11) }).expect(
+      201,
+    );
+    await add(s.token.one, { ...same, horseId: s.horseOne.id }).expect(201);
+  });
+
+  it("still answers 'not found' when another trainer's horse already has that race (R3, R7)", async () => {
+    const theirs = {
+      raceName: 'Their Own Stakes',
+      raceDate: daysFromToday(14),
+    };
+    await add(s.token.one, theirs).expect(201);
+    const res = await add(s.token.two, theirs).expect(404);
+    expect(res.body.message).toBe('Horse not found');
+  });
+
+  it('saves one race when two taps arrive at the same time (R7)', async () => {
+    const same = {
+      raceName: 'Same Moment Stakes',
+      raceDate: daysFromToday(12),
+    };
+    const answers = await Promise.all([
+      add(s.token.one, same),
+      add(s.token.one, same),
+    ]);
+    expect(answers.map((res) => res.status).sort((a, b) => a - b)).toEqual([
+      201, 409,
+    ]);
+    const rows = await db
+      .select({ id: raceEntries.id })
+      .from(raceEntries)
+      .where(eq(raceEntries.raceName, same.raceName));
+    expect(rows).toHaveLength(1);
+  });
+
+  it('lets a removed race be added again, and keeps the old one hidden while the new one stays (R7)', async () => {
+    const same = {
+      horseId: s.horseTwo.id,
+      raceName: 'Second Chance Stakes',
+      raceDate: daysFromToday(13),
+    };
+    const { body: old } = await add(s.token.two, same).expect(201);
+    await request(server())
+      .delete(`/race-entries/${old.id}`)
+      .set(as(s.token.two))
+      .expect(204);
+    const { body: added } = await add(s.token.two, same).expect(201);
+
+    const restore = () =>
+      request(server())
+        .post(`/race-entries/${old.id}/restore`)
+        .set(as(s.token.admin));
+    const refused = await restore().expect(409);
+    expect(refused.body.message).toBe('An identical race is already added');
+    const [stillHidden] = await db
+      .select({ deletedAt: raceEntries.deletedAt })
+      .from(raceEntries)
+      .where(eq(raceEntries.id, old.id));
+    expect(stillHidden!.deletedAt).not.toBeNull();
+    const restoreRecords = await db
+      .select()
+      .from(auditLog)
+      .where(
+        and(eq(auditLog.targetId, old.id), eq(auditLog.action, 'restore')),
+      );
+    expect(restoreRecords).toEqual([]);
+
+    await request(server())
+      .delete(`/race-entries/${added.id}`)
+      .set(as(s.token.two))
+      .expect(204);
+    await restore().expect(204);
+    await restore().expect(404);
   });
 });

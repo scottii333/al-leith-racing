@@ -30,7 +30,7 @@ There are three separate copies of the database: development (fake data), previe
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
-| Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked |
+| Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
 | Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
 | Updates | `updates` | One video update by a trainer | R4: only trainers post |
 | Updates | `update_videos` | One video in an update | Video only (R4) |
@@ -123,7 +123,7 @@ erDiagram
     uuid id PK
     uuid horse_id FK
     uuid trainer_id FK
-    text race_name "120 max"
+    text race_name "120 max, once per horse and day"
     text racecourse "80 max"
     date race_date "today or later"
     time start_time "optional"
@@ -357,6 +357,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **Times are stored with their time zone** (`timestamptz`); race days are plain dates, because a race happens on the local day.
 - **Emails are stored in small letters only** (a database check refuses capitals, and the email is unique), so one person cannot get two accounts. This replaces the earlier `citext` idea: same result, no database add-on to install.
 - **A trainer's own horses only, in the database too:** a race entry or an update must match a row in `horse_trainers` (a two-column link), so a trainer cannot enter or post about another trainer's horse even if our API had a bug.
+- **The same race only once:** among races that are not removed, a horse has one entry per day and race name, whatever the capitals (a unique index, `race_entries_same_race_key`). A double tap or a retry after a lost answer cannot save it twice; the second one answers "This race is already added". A removed race does not count, so it can be added again; while the new one stays, the admin cannot bring back the removed one.
 - **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
 - **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).

@@ -1,0 +1,71 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "88800022-a06c-479c-a8d7-ff6576888281",
+  "prevIds": [
+    "f9577a5f-f79e-49c8-b40f-42d9da5f0517"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "race_entries",
+        "race_entries_same_race_key"
+      ],
+      "writes": [
+        "s|idx|app.race_entries_same_race_key",
+        "n|idx|app.race_entries_same_race_key",
+        "e|idx|app.race_entries_same_race_key",
+        "n|rel|app.race_entries_same_race_key"
+      ],
+      "reads": [
+        "n|tbl|app.race_entries",
+        "n|sch|app",
+        "n|col|app.race_entries.horse_id",
+        "n|col|app.race_entries.race_date"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "race_entries",
+        "name": "race_entries_same_race_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "horse_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "race_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"race_name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

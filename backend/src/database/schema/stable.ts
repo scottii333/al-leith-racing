@@ -115,6 +115,11 @@ export const raceEntries = app.table(
       'race_entries_race_class_length',
       sql`char_length(${t.raceClass}) <= 40`,
     ),
+    // R7: a horse is in the same race on the same day once, whatever the capitals (our API trims the name first).
+    // A removed race does not count, so it can be added again.
+    uniqueIndex('race_entries_same_race_key')
+      .on(t.horseId, t.raceDate, sql`lower(${t.raceName})`)
+      .where(sql`${t.deletedAt} is null`),
     index('race_entries_horse_trainer_idx').on(t.horseId, t.trainerId),
     // R8: every trainer's races from today on, soonest first.
     index('race_entries_upcoming_idx')

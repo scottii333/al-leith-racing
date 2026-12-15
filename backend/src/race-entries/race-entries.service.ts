@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { writeDateCursor } from '../common/date-cursor.js';
@@ -40,8 +44,16 @@ export class RaceEntriesService {
 
   async create(member: Member, input: CreateRaceEntry) {
     // Always the caller's own account, never one from the request, so nobody enters a race for another trainer.
-    const id = await this.entries.create(member, member.id, input);
-    const row = await this.entries.find(member, id);
+    const saved = await this.entries.create(member, member.id, input);
+    // The database checks the same race before the trainer link, so "already added" is said only for the caller's own horse (R3).
+    if (
+      saved === 'same-race' &&
+      (await this.entries.trainsHorse(member.id, input.horseId))
+    )
+      throw new ConflictException('This race is already added');
+    if (saved === 'same-race' || saved === 'not-linked')
+      throw new NotFoundException('Horse not found');
+    const row = await this.entries.find(member, saved.id);
     return toView(row!);
   }
 
@@ -58,7 +70,10 @@ export class RaceEntriesService {
       throw new NotFoundException('Race not found');
   }
   async restore(member: Member, id: string) {
-    if (!(await this.entries.restore(member, id)))
+    const result = await this.entries.restore(member, id);
+    if (result === 'not-found')
       throw new NotFoundException('Hidden race not found');
+    if (result === 'same-race')
+      throw new ConflictException('An identical race is already added');
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   and,
@@ -14,13 +14,34 @@ import {
 import { recordAudit } from '../audit/audit.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
-import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../database/errors.js';
-import { horses, profiles, raceEntries } from '../database/schema/index.js';
+import {
+  FOREIGN_KEY_VIOLATION,
+  pgConstraint,
+  pgErrorCode,
+  UNIQUE_VIOLATION,
+} from '../database/errors.js';
+import {
+  horses,
+  horseTrainers,
+  profiles,
+  raceEntries,
+} from '../database/schema/index.js';
 import { readDateCursor } from '../common/date-cursor.js';
 import type {
   CreateRaceEntry,
   ListRaceEntries,
 } from './race-entries.schemas.js';
+
+// Only this rule means "the same race", so a unique rule added later never gets its answer (R7).
+function isSameRace(error: unknown): boolean {
+  return (
+    pgErrorCode(error) === UNIQUE_VIOLATION &&
+    pgConstraint(error) === 'race_entries_same_race_key'
+  );
+}
+
+export type CreateResult = { id: string } | 'not-linked' | 'same-race';
+export type RestoreResult = 'restored' | 'not-found' | 'same-race';
 
 const entryColumns = {
   id: raceEntries.id,
@@ -84,23 +105,37 @@ export class RaceEntriesRepository {
     return row;
   }
 
-  // The database refuses a horse the trainer does not train (R7); to the caller it is "not found".
+  // The database refuses a horse the trainer does not train, or the same race twice (R7).
+  // Insert, then catch the error: checking first would let two requests both pass.
   async create(
     member: Member,
     trainerId: string,
     input: CreateRaceEntry,
-  ): Promise<string> {
+  ): Promise<CreateResult> {
     try {
       const [row] = await this.db
         .insert(raceEntries)
         .values({ ...input, trainerId, addedBy: member.id })
         .returning({ id: raceEntries.id });
-      return row!.id;
+      return { id: row!.id };
     } catch (error) {
-      if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION)
-        throw new NotFoundException('Horse not found');
+      if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) return 'not-linked';
+      if (isSameRace(error)) return 'same-race';
       throw error;
     }
+  }
+
+  async trainsHorse(trainerId: string, horseId: string): Promise<boolean> {
+    const [link] = await this.db
+      .select({ horseId: horseTrainers.horseId })
+      .from(horseTrainers)
+      .where(
+        and(
+          eq(horseTrainers.horseId, horseId),
+          eq(horseTrainers.trainerId, trainerId),
+        ),
+      );
+    return link !== undefined;
   }
 
   // Hidden, not deleted, and written in the admin record in the same step (decision 2).
@@ -123,21 +158,27 @@ export class RaceEntriesRepository {
   }
 
   // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
-  restore(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(raceEntries)
-        .set({ deletedAt: null })
-        .where(and(eq(raceEntries.id, id), isNotNull(raceEntries.deletedAt)))
-        .returning({ id: raceEntries.id });
-      if (!row) return false;
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'restore',
-        targetTable: 'race_entries',
-        targetId: id,
+  // The same race added again since then stays, so bringing back the old one is refused (R7).
+  async restore(member: Member, id: string): Promise<RestoreResult> {
+    try {
+      return await this.db.transaction(async (tx): Promise<RestoreResult> => {
+        const [row] = await tx
+          .update(raceEntries)
+          .set({ deletedAt: null })
+          .where(and(eq(raceEntries.id, id), isNotNull(raceEntries.deletedAt)))
+          .returning({ id: raceEntries.id });
+        if (!row) return 'not-found';
+        await recordAudit(tx, {
+          actorId: member.id,
+          action: 'restore',
+          targetTable: 'race_entries',
+          targetId: id,
+        });
+        return 'restored';
       });
-      return true;
-    });
+    } catch (error) {
+      if (isSameRace(error)) return 'same-race';
+      throw error;
+    }
   }
 }
