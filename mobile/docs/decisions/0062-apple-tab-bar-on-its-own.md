@@ -5,7 +5,7 @@
 **In plain words:** the shrinking menu from 0061 was drawn by the app, so on iPhone it did not feel like Apple's own: no glass lens following the finger. Apple's own menu can shrink, but then it keeps only one icon. So the app now uses Apple's real tab bar on its own, outside the part of iOS that shrinks it, and shrinks it the same way as before. Every icon stays, and the glass, the lens and the screen-reader tabs are Apple's.
 
 ## What we decided
-- **Our own small iPhone module**, `modules/glass-tab-bar/` (Swift, made with Expo's module tool `create-expo-module` 58.0.5): one native view that holds Apple's `UITabBar` with our Phosphor pictures, our navy (beige in dark mode), the app's reading direction, and each tab's name for screen readers. It tells the app which tab was tapped.
+- **Our own small iPhone module**, `modules/glass-tab-bar/` (Swift, made with Expo's module tool `create-expo-module` 58.0.5): one native view that holds Apple's `UITabBar` with our Phosphor pictures, our navy for the chosen tab (beige in dark mode; Apple draws the other tabs black, white in dark mode), the app's reading direction, and each tab's name for screen readers. It tells the app which tab was tapped.
 - **Used only on iPhone with iOS 26 or newer** (`isLiquidGlassAvailable`), and only when the module is in the app's build (`requireOptionalNativeModule`), so an older build shows the capsule instead of an empty box. Older iPhones and Android keep the app's capsule from 0061, with its own hold-and-slide.
 - **Apple sizes the bar:** full width and Apple's own height (62 on an iPhone 17 Pro Max), at the bottom, as in Apple's apps. An earlier try that squeezed it into our 64-high capsule looked too small (owner, 2026-12-15).
 - **Screen-reader names are set again** each time the bar redraws its buttons, because Apple's bar drops them.
@@ -32,7 +32,8 @@
 - Pixel 8 emulator (Android): the app's capsule as before; the same four Maestro flows pass.
 - Arabic, on the same simulator: the bar is mirrored (Home on the right, Sign in on the left), and the tabs have their Arabic names for screen readers. Tapping Wins opens it and moves the highlight; it shrinks while scrolling; Sign in opens the Arabic sign-in screen, and after closing it the highlight stays on Wins.
 - `npm run check` passes.
-- **Not checked yet:** VoiceOver on a real phone, iPad, Reduce Transparency and Reduce Motion switched on.
+- iPad Pro 11-inch simulator (iPadOS 26.5), portrait and landscape: Apple draws the bar compact and in the middle at the bottom, with all four icons. Team and Wins open and the highlight follows; Sign in opens its screen and the highlight stays on Wins after closing it; it shrinks while scrolling. Maestro's `tabs.yaml` cannot be used on iPad as it is: its welcome-slide swipe starts beside the handle, which is narrower there, so the welcome slide was passed by hand.
+- **Not checked yet:** VoiceOver on a real phone, Reduce Transparency and Reduce Motion switched on.
 
 ## Reconsider when
 - Apple's own menu can shrink while keeping every icon; then the public menu could go back to the system bar.
