@@ -83,10 +83,80 @@ A development build installed straight from this Mac. It does not use Expo's mon
 1. Everything in "Definition of done" in [testing.md](./testing.md) passes.
 2. "Before any release" in [security.md](./security.md) is done, and [maintenance.md](./maintenance.md) update check is current.
 3. The production build uses production settings only. Check it in a preview build first.
-4. Store listing, screenshots and privacy answers are ready in English and Arabic, and match what is really collected (see "Privacy answers" below). Apple and Google policies are checked (see [standards.md](./standards.md)).
+4. Every part of the "Store approval checklist" below is done, read again against Apple's and Google's own pages (they change their rules).
 5. For Android, run Google's `play-policy-insights` check (the `android-skills` plugin) on a fresh `npx expo prebuild`.
-6. Reviewers can get in: a working review account for the members' area is in the review notes (Apple) and in "App access" (Google), and a separate test account is in Google's pre-launch report settings.
+6. Reviewers can get in: the review accounts work (part 1 of the checklist below).
 7. Tag the release in git.
+
+## Store approval checklist
+
+**In plain words:** what Apple and Google check before they let the app into their stores, and what we must have ready, so nothing is missed. Checked against their own pages on 2026-12-15 (links in each part). Work still to do is in the GitHub issues named in each part. Apple's guidelines were last updated on 2026-10-16: read them again before each first submission.
+
+### 1. Reviewers can get in ([#207](https://github.com/scottii333/al-leith-racing/issues/207))
+
+- **The rules.** Apple: "include demo account info (and turn on your back-end service!) if your app includes a login", and "Credentials that expire or change before your review starts may result in the submission being rejected" ([guidelines 2.1](https://developer.apple.com/app-store/review/guidelines/), [complete review](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review)). Google: "Your sign-in details must be accessible at all times, reusable, and valid regardless of user location", in English, with no one-time codes and no password that expires ([sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846)).
+- **Two review accounts in the live sign-in (Cognito):** one owner and one trainer, because each role sees different screens. **Never the system admin**: reviewers must not be able to change live data.
+- **We set their passwords first,** so Cognito shows them as "Confirmed". The invitation password expires after 7 days and would get the app rejected.
+- **No one-time codes:** multi-factor sign-in is off, and Face ID is optional after signing in.
+- **Where they go:** Apple, App Store Connect, App Review Information (owner), with the trainer account in Notes. Google, Play Console, App content, Sign-in details (up to five sets), plus a separate account for the pre-launch report.
+- **Kept safe:** the passwords live in the company's password manager, never in the repository. When one changes, update it in both stores before the next submission.
+
+### 2. The live server is on ([#209](https://github.com/scottii333/al-leith-racing/issues/209), [#134](https://github.com/scottii333/al-leith-racing/issues/134))
+
+- **Running during the whole review** (Apple 2.1, above).
+- **Emails go through Amazon SES** (Amazon's email service). Cognito's own email sends "only a limited number of emails each day", below what live use needs ([Cognito email](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-email.html)).
+- **SES is out of its "sandbox".** A new SES account sends only to verified addresses, at most 200 a day, until AWS moves it to production ([SES production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)). Emails come from our own domain.
+- **Works on IPv6-only networks** (the newer kind of internet address). Apple 2.5.5: "Apps must be fully functional on IPv6-only networks." The app reaches the API by its name, never by a fixed address.
+- **No country blocking** on the live firewall (WAF): reviewers sign in from other countries.
+- **Push keys for live:** the Apple push key (shared with Midline Hub, never revoked) and the Android one (Firebase Cloud Messaging), kept only in AWS secret storage.
+- Budget alarm, logs and alarms, and database backups are on before the first review.
+
+### 3. What the app itself must have
+
+| Rule | What it asks | Our state |
+|---|---|---|
+| Account deletion ([Apple](https://developer.apple.com/support/offering-account-deletion-in-your-app/), [Google](https://support.google.com/googleplay/android-developer/answer/13327111)) | Apps that let people create an account must let them delete it in the app (Google: also on a web page) | Decided: a member deletes their own account in Settings, right away, and people without the app ask on the website ([decision 0066](./decisions/0066-account-deletion.md)). To build before the first release ([#205](https://github.com/scottii333/al-leith-racing/issues/205)) |
+| Content made by users ([Apple 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content), [Google](https://support.google.com/googleplay/android-developer/answer/9876937)) | Posts and comments need: rules people accept before posting, a way to report content and people, a person who removes bad content, a way to remove abusive members, and contact details | **Missing:** no report button and no community rules yet ([#206](https://github.com/scottii333/al-leith-racing/issues/206)). Decided: the system admin removing an abusive member covers "block"; members do not block each other. Contact us exists |
+| Privacy policy (Apple 5.1.1(i), [Google](https://support.google.com/googleplay/android-developer/answer/9859455)) | A public page, reachable worldwide without signing in, linked in the store and inside the app. It says what we collect, who sees it, how long we keep it and how to ask for deletion | Settings has the link; the public page is still to do ([#133](https://github.com/scottii333/al-leith-racing/issues/133)) |
+| Sign in with Apple (Apple 4.8) | Needed only when an app offers Google, Facebook or similar sign-in | Not needed: we use only our own sign-in ("your company's own account setup and sign-in systems") |
+| Minimum features (Apple 4.2) | More than a repackaged website | Public screens plus the members' area |
+| Private business apps (Apple 3.2) | An app only for one company's own people may be refused for the public App Store | Public listing decided (see "How the app is offered" above); fallback is unlisted distribution |
+| Notifications (Apple 4.5.4) | The app works without them; no advertising without a clear yes | Notifications are optional |
+| Permission messages | Each message says exactly what the app does | Face ID and photos messages in `app.json` |
+| No betting ([Google](https://support.google.com/googleplay/android-developer/answer/9877032)) | No link or button that invites people to bet | Starting prices are shown only as race facts. Never add a betting link |
+| Rights to content (Apple 5.2 and 2.3.9) | We may use every photo and video in the app and on the store page | Confirm who took the race photos ([#208](https://github.com/scottii333/al-leith-racing/issues/208)) |
+
+### 4. Build requirements
+
+- **Apple:** built with Xcode 26 or later and the iOS 26 SDK (since 2026-04-28), for iOS 13 or later (since 2026-09-09) ([upcoming requirements](https://developer.apple.com/news/upcoming-requirements/)). Check that the EAS build image meets this.
+- **Google:** new apps and updates target Android 16 (API level 36) since 2026-08-31 ([target level](https://developer.android.com/google/play/requirements/target-sdk)). The React Native version we use targets 36 (checked 2026-12-15).
+- **Google developer verification:** register `com.alleithracing.app` in Play Console ([#133](https://github.com/scottii333/al-leith-racing/issues/133)). It applies in four countries since 2026-09-30 and worldwide in 2027 ([verification](https://developer.android.com/developer-verification)).
+- **Google's 12-tester, 14-day test:** not needed for an organization account (see "Accounts" above).
+- **Encryption:** answered once in `app.json` (see "Store answers already in `app.json`" above).
+
+### 5. Store pages and forms ([#208](https://github.com/scottii333/al-leith-racing/issues/208))
+
+All in English and Arabic, facts only (see "Store listing" below).
+
+- **Apple (App Store Connect):** name, subtitle, description (up to 4,000 characters), keywords (up to 100 bytes), category, copyright, privacy policy address, and a support page with real contact details (legal address, email, phone) ([app information](https://developer.apple.com/help/app-store-connect/reference/app-information)).
+- **Apple screenshots** that show the app in use, not the sign-in or launch screen: iPhone with Dynamic Island (1206 × 2622 or 1179 × 2556) and iPad 13-inch (2064 × 2752 or 2048 × 2732), because the app runs on iPad ([screenshots](https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications)).
+- **Apple age rating:** the questions changed in 2026 (ratings 4+, 9+, 13+, 16+, 18+). Likes, comments and views count as Social Media, rated 13+ ([age ratings](https://developer.apple.com/help/app-store-connect/reference/age-ratings-values-and-definitions)).
+- **Apple App Privacy** answers (see "Privacy answers" below) and **review notes** that say exactly how to reach the members' area and that accounts are invited only. Apple rejects vague notes (guideline 2.3.1).
+- **Google (Play Console, App content):** privacy policy, sign-in details, ads (no), content rating questions, target audience (age group), and the Data safety form with its data deletion questions ([prepare for review](https://support.google.com/googleplay/android-developer/answer/9859455)).
+- **Google store listing:** icon 512 × 512, feature graphic 1024 × 500, 2 to 8 phone screenshots, short description up to 80 characters, and the full description ([store listing](https://support.google.com/googleplay/android-developer/answer/9866151)).
+
+### 6. Testers before the review
+
+- Every tester needs an account invited by the system admin: there is no sign-up.
+- iPhone: the team tests through TestFlight. Testers outside the team need Apple's beta review first, with the same review account.
+- Android: internal testing, up to 100 chosen testers ([tracks](https://support.google.com/googleplay/android-developer/answer/9859348)).
+
+### 7. Release and after
+
+- **Google:** a first release goes to everyone at once ("Rollout percentage options are unavailable for a first release"). Later updates can go out to a share of people first ([tracks](https://support.google.com/googleplay/android-developer/answer/9859348)).
+- **Apple:** later updates can be released in phases to people with automatic updates.
+- **If a store says no:** read the guideline it names, fix it on a branch, and answer in the review messages in plain words.
+- After release: watch crashes and start-up speed ([decision 0055](./decisions/0055-eas-observe.md)), and keep the review accounts working for the next update.
 
 ## Privacy answers
 
