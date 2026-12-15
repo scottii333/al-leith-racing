@@ -47,22 +47,6 @@
     "has a long dash: use a full stop or a comma",
     "Arabic has a long dash: use a full stop or a comma"
   ],
-  "wins.vercors.detail": [
-    "has a long dash: use a full stop or a comma",
-    "Arabic has a long dash: use a full stop or a comma"
-  ],
-  "wins.yechance.detail": [
-    "has a long dash: use a full stop or a comma",
-    "Arabic has a long dash: use a full stop or a comma"
-  ],
-  "wins.yechanceCatterick.detail": [
-    "has a long dash: use a full stop or a comma",
-    "Arabic has a long dash: use a full stop or a comma"
-  ],
-  "wins.yechanceNewbury.detail": [
-    "has a long dash: use a full stop or a comma",
-    "Arabic has a long dash: use a full stop or a comma"
-  ],
   "winsPage.glance.europeText": ["label: 11 words (at most 6)"],
   "winsPage.glance.source": ["label: 7 words (at most 6)"],
   "winsPage.glance.uaeText": ["label: 7 words (at most 6)"]

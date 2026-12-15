@@ -140,7 +140,7 @@
       "race": "UAE Breeders' Cup for Arabian Purebreds",
       "venue": "Abu Dhabi",
       "alt": "Al Laith, a grey horse in a red hood, and jockey Connor Beasley, in blue silks, walking back after the race with a groom wearing the Abu Dhabi Turf Club number 4 bib",
-      "detail": "Won his second UAE Breeders' Cup in a row, by 2.57 lengths in 1:43.27 over 1,600m on turf, in a 16-runner race for UAE-bred Purebred Arabians, trained by Ahmed Al Mehairbi and ridden by Connor Beasley.",
+      "detail": "His second UAE Breeders' Cup in a row, in a race for UAE-bred Purebred Arabians.",
       "facts": {
         "jockey": "Connor Beasley",
         "distance": "1,600m",
@@ -156,7 +156,7 @@
       "race": "ARN",
       "venue": "Meydan",
       "alt": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board",
-      "detail": "Won in 1:12.90 over 1,200m on dirt, in Race 1, a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA.",
+      "detail": "Race 1, a maiden for 2-year-olds. Bred in the USA.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "1,200m",
@@ -170,7 +170,7 @@
       "race": "The Ghaf Tree Stakes",
       "venue": "Jebel Ali",
       "alt": "Al Leith Warrior, number 1, and jockey Daniel Tudhope, in blue and white silks, galloping on the dirt at Jebel Ali just ahead of a rival",
-      "detail": "Won on his first start by 0.74 lengths in 1:12.75 over 1,200m on dirt, in a 5-runner maiden, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope.",
+      "detail": "Won on his first start, in a maiden.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "1,200m",
@@ -186,14 +186,14 @@
       "race": "EBF Novice Stakes",
       "venue": "Southwell",
       "alt": "Ezz Al Leith and his jockey, in black silks and a red cap, cantering on an all-weather track under the lights",
-      "detail": "Won on his first start by 2¼ lengths as the 11/10 favourite, in 1:30.10 over 7 furlongs 14 yards on the all-weather (standard), in a 9-runner novice race for 2-year-olds, trained by Karl Burke and ridden by Clifford Lee.",
+      "detail": "Won on his first start, in a race for 2-year-olds.",
       "facts": {
         "jockey": "Clifford Lee",
         "distance": "7 furlongs 14 yards",
         "time": "1:30.10",
         "margin": "2¼ lengths",
         "odds": "11/10 favourite",
-        "surface": "All-weather",
+        "surface": "All-weather (standard)",
         "field": "9 runners"
       }
     },
@@ -202,7 +202,7 @@
       "race": "Al Asayl Maiden",
       "venue": "Abu Dhabi",
       "alt": "Mossoul, number 4, and jockey Daniel Tudhope, in blue and white silks, galloping on the turf in front of the Abu Dhabi Turf Club board",
-      "detail": "Won by 3.29 lengths in 2:31.59 over 2,200m on turf, in a 14-runner maiden, his first win at his second start, trained by Tahnon Helal Alalawi and ridden by Daniel Tudhope.",
+      "detail": "His first win, at his second start.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "2,200m",
@@ -219,7 +219,7 @@
       "venue": "Meydan",
       "alt": "Majd Al Leith, number 10, and jockey Daniel Tudhope, in blue silks and a green cap, galloping on the dirt at Meydan under the lights",
       "newsAlt": "Majd Al Leith, number 10, and jockey Daniel Tudhope galloping on the dirt at Meydan, in front of the big blue timing board",
-      "detail": "Won on his first start, over 1,400m on dirt in a maiden for 2-year-olds, trained by Antonio Cintra and Julio Olascoaga and ridden by Daniel Tudhope. Bred in the USA by Caliburn Farm.",
+      "detail": "Won on his first start, in a maiden for 2-year-olds. Bred in the USA by Caliburn Farm.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "1,400m",
@@ -233,11 +233,13 @@
       "venue": "Marseille",
       "alt": "Karama Al Leith and jockey Antonio Orani, in blue, holding off a rival in orange on the all-weather track at Marseille under the lights",
       "newsAlt": "Karama Al Leith, number 5, with jockey Antonio Orani in blue silks, led by a groom on the sand at Marseille",
-      "detail": "Won by a neck in 1:30.5 over 1,500m on the all-weather track (standard), in a maiden for 3-year-olds, her first win at her tenth start, trained by Jérôme Reynier and ridden by Antonio Orani.",
+      "detail": "Her first win, at her tenth start, in a maiden for 3-year-olds.",
       "facts": {
         "distance": "1,500m",
         "margin": "A neck",
-        "time": "1:30.5"
+        "time": "1:30.5",
+        "jockey": "Antonio Orani",
+        "surface": "All-weather (standard)"
       }
     },
     "spareo": {
@@ -246,11 +248,13 @@
       "venue": "Toulouse",
       "alt": "Spareo and jockey Guillaume Guedj-Gay, in blue, winning on the turf at Toulouse",
       "newsAlt": "The jockey in blue silks and two others hold up trophies while a fourth person applauds, in front of the Prix Mushrae board at Toulouse",
-      "detail": "Won by ¾ of a length in 1:43.80 over 1,600m on good-soft turf, in a Group 3 for 3-year-old Purebred Arabian colts and geldings, trained by Xavier Thomas-Demeaulte and ridden by Guillaume Guedj-Gay.",
+      "detail": "For 3-year-old Purebred Arabian colts and geldings.",
       "facts": {
         "distance": "1,600m",
         "margin": "¾ of a length",
-        "time": "1:43.80"
+        "time": "1:43.80",
+        "jockey": "Guillaume Guedj-Gay",
+        "surface": "Good-soft turf"
       }
     },
     "yechance": {
@@ -258,11 +262,13 @@
       "race": "Prix de l'Abbaye de Longchamp",
       "venue": "ParisLongchamp",
       "alt": "Miss Yechance's team and jockey Jack Nicholls celebrate in the winner's enclosure with a Prix de l'Abbaye de Longchamp 2026 banner",
-      "detail": "Won by a nose at 8/1 over 1,000m in 55.08 seconds, earning a place in the Breeders' Cup Turf Sprint — a first Group 1 for jockey Jack Nicholls, for trainer Karl Burke.",
+      "detail": "Earned a place in the Breeders' Cup Turf Sprint. Jockey Jack Nicholls's first Group 1.",
       "facts": {
         "distance": "1,000m",
         "margin": "A nose",
-        "time": "55.08 seconds"
+        "time": "55.08 seconds",
+        "jockey": "Jack Nicholls",
+        "odds": "8/1"
       }
     },
     "laithStrasbourg": {
@@ -270,11 +276,12 @@
       "race": "Prix Alsace Lait (Prix du Rhin)",
       "venue": "Strasbourg",
       "alt": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
-      "detail": "Won by 3 lengths in 1:26.2 over 1,400m on good-soft ground, taking the lead 150m out, trained by Jérôme Reynier and ridden by Aurélien Lemaitre.",
+      "detail": "Took the lead 150m out, on good-soft ground.",
       "facts": {
         "distance": "1,400m",
         "margin": "3 lengths",
-        "time": "1:26.2"
+        "time": "1:26.2",
+        "jockey": "Aurélien Lemaitre"
       }
     },
     "yechanceNewbury": {
@@ -282,11 +289,12 @@
       "race": "Dubai International Airport World Trophy",
       "venue": "Newbury",
       "alt": "Miss Yechance and jockey Jack Nicholls return to the winner's enclosure as the team celebrates",
-      "detail": "Won by a neck at 12/1 over 5 furlongs — jockey Jack Nicholls's first Group win, for trainer Karl Burke.",
+      "detail": "Jockey Jack Nicholls's first Group win.",
       "facts": {
         "distance": "5 furlongs",
         "margin": "A neck",
-        "odds": "12/1"
+        "odds": "12/1",
+        "jockey": "Jack Nicholls"
       }
     },
     "buraak": {
@@ -294,11 +302,14 @@
       "race": "UAE President Cup",
       "venue": "Casablanca-Anfa",
       "alt": "Buraak and jockey Mohcine Lafram, in blue, winning on the sand at Casablanca-Anfa in front of the UAE Moroccan Festival board",
-      "detail": "Won by 1¾ lengths in 2:12.63 over 1,900m on sand, in the 14th leg of the 33rd UAE President Cup for Purebred Arabians, trained by Ali Mohamed and ridden by Mohcine Lafram.",
+      "detail": "The 14th leg of the 33rd UAE President Cup for Purebred Arabians.",
       "facts": {
         "distance": "1,900m",
         "margin": "1¾ lengths",
-        "time": "2:12.63"
+        "time": "2:12.63",
+        "trainer": "Ali Mohamed",
+        "jockey": "Mohcine Lafram",
+        "surface": "Sand"
       }
     },
     "yechanceYork": {
@@ -306,11 +317,12 @@
       "race": "Irish Thoroughbred Marketing Handicap",
       "venue": "York",
       "alt": "Miss Yechance with jockey Jack Nicholls and two men in the winner's enclosure at York",
-      "detail": "Won the Class 2 heritage handicap by 1¼ lengths at 9/1 over 5 furlongs, trained by Karl Burke and ridden by Jack Nicholls.",
+      "detail": "A Class 2 heritage handicap.",
       "facts": {
         "distance": "5 furlongs",
         "margin": "1¼ lengths",
-        "odds": "9/1"
+        "odds": "9/1",
+        "jockey": "Jack Nicholls"
       }
     },
     "thunder": {
@@ -318,12 +330,15 @@
       "race": "ESS Maiden Cup",
       "venue": "Jebel Ali",
       "alt": "Al Leith Thunder and jockey Richard Mullen, in blue, galloping on the dirt track at Jebel Ali",
-      "detail": "Won on debut by six and a half lengths over 1,000m on dirt in a 14-runner field, trained by Musabbeh Al Mheiri and ridden by Richard Mullen.",
+      "detail": "Won on debut.",
       "facts": {
         "distance": "1,000m",
         "margin": "6½ lengths",
         "field": "14 runners",
-        "prize": "AED 43,200 to the winner"
+        "prize": "AED 43,200 to the winner",
+        "trainer": "Musabbeh Al Mheiri",
+        "jockey": "Richard Mullen",
+        "surface": "Dirt"
       }
     },
     "vercors": {
@@ -331,12 +346,13 @@
       "race": "Emaar Velocity Handicap",
       "venue": "Meydan",
       "alt": "Vercors and jockey Silvestre De Sousa, in blue, racing on the turf at Meydan under the lights",
-      "detail": "First local win, at 18/1 over 1,400m on turf — came from the back to lead in the final 50m. Trained by Antonio Cintra and Julio Olascoaga, ridden by Silvestre De Sousa.",
+      "detail": "His first local win. Came from the back to lead in the final 50m.",
       "facts": {
         "distance": "1,400m",
         "surface": "Turf",
         "odds": "18/1",
-        "prize": "AED 105,000 to the winner"
+        "prize": "AED 105,000 to the winner",
+        "jockey": "Silvestre De Sousa"
       }
     },
     "antrim": {
@@ -344,12 +360,14 @@
       "race": "Azizi Milan Handicap",
       "venue": "Meydan",
       "alt": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
-      "detail": "Won by 3¼ lengths at 17/2 over 1 mile 3 furlongs on dirt at the Dubai Racing Carnival, trained by Karl Burke and ridden by Sam James.",
+      "detail": "At the Dubai Racing Carnival.",
       "facts": {
         "distance": "1 mile 3 furlongs",
         "margin": "3¼ lengths",
         "odds": "17/2",
-        "prize": "AED 114,000 to the winner"
+        "prize": "AED 114,000 to the winner",
+        "jockey": "Sam James",
+        "surface": "Dirt"
       }
     },
     "yechanceDubai": {
@@ -357,12 +375,13 @@
       "race": "DP World Express Handicap",
       "venue": "Meydan",
       "alt": "A chestnut racehorse with a white blaze and its jockey in blue silks and a pink helmet, giving a thumbs-up in the winner's enclosure at night among a group of smiling people, with a DP World number 15 bib",
-      "detail": "Won at 18/1 over 1,000m on turf on the opening night of the Dubai Racing Carnival, trained by Antonio Cintra and Julio Olascoaga and ridden by Francisco Leandro Goncalves.",
+      "detail": "Opening night of the Dubai Racing Carnival.",
       "facts": {
         "distance": "1,000m",
         "surface": "Turf",
         "odds": "18/1",
-        "prize": "AED 114,000 to the winner"
+        "prize": "AED 114,000 to the winner",
+        "jockey": "Francisco Leandro Goncalves"
       }
     },
     "alLaithAlAin": {
@@ -370,7 +389,6 @@
       "race": "Conditions race",
       "venue": "Al Ain",
       "alt": "Al Laith and jockey Richard Mullen, in blue, winning at Al Ain under the lights",
-      "detail": "Won over 1,000m on dirt, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
       "facts": {
         "distance": "1,000m",
         "surface": "Dirt",
@@ -382,11 +400,11 @@
       "race": "UAE Breeders' Cup for Arabian Purebreds",
       "venue": "Abu Dhabi",
       "alt": "Al Laith and jockey Richard Mullen, in blue, racing past the UAE President Cup banner at Abu Dhabi",
-      "detail": "AED 300,000 to the winner, over 1,600m on turf, trained by Ahmed Al Mehairbi and ridden by Richard Mullen.",
       "facts": {
         "distance": "1,600m",
         "surface": "Turf",
-        "prize": "AED 300,000 to the winner"
+        "prize": "AED 300,000 to the winner",
+        "jockey": "Richard Mullen"
       }
     },
     "antrimNewcastle": {
@@ -394,7 +412,7 @@
       "race": "All-weather handicap",
       "venue": "Newcastle",
       "alt": "A chestnut racehorse and its jockey in blue silks and a blue helmet racing on the dirt at night, with a Dubai Racing Club rail behind",
-      "detail": "Won over 2,000m on the all-weather on his first run for trainer Karl Burke, ridden by Pierre-Louis Jamin.",
+      "detail": "His first run for Karl Burke.",
       "facts": {
         "distance": "2,000m",
         "surface": "All-weather",
@@ -406,12 +424,14 @@
       "race": "2yo Maiden Stakes (Daaeem incentive race)",
       "venue": "Jebel Ali",
       "alt": "A grey racehorse and its jockey in blue silks and a blue helmet, with a jockey in red silks on a bay horse just behind, racing on the dirt at Jebel Ali",
-      "detail": "Won by a head at 12/1 over 1,200m on dirt in an 8-runner field, trained by Julio Olascoaga and ridden by Daniel Tudhope.",
       "facts": {
         "distance": "1,200m",
         "margin": "A head",
         "odds": "12/1",
-        "prize": "AED 43,200 to the winner"
+        "prize": "AED 43,200 to the winner",
+        "jockey": "Daniel Tudhope",
+        "surface": "Dirt",
+        "field": "8 runners"
       }
     },
     "yechanceCatterick": {
@@ -419,11 +439,13 @@
       "race": "EBF Restricted Novice Stakes",
       "venue": "Catterick",
       "alt": "A chestnut racehorse with a white blaze and its jockey in navy silks and a red helmet racing in front of the field on the turf",
-      "detail": "Made all to win by 1¼ lengths at 4/6 over 5 furlongs — her first win in Al Leith Racing Club's colours — trained by Jack Morland and ridden by Callum Rodriguez.",
+      "detail": "Made all. Her first win in Al Leith Racing Club's colours.",
       "facts": {
         "distance": "5 furlongs",
         "margin": "1¼ lengths",
-        "odds": "4/6"
+        "odds": "4/6",
+        "trainer": "Jack Morland",
+        "jockey": "Callum Rodriguez"
       }
     }
   },

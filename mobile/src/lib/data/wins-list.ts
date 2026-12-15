@@ -45,7 +45,10 @@ export type Win = {
   country: WinCountry;
   /** Group race level, when the win was a Group race. */
   grade?: Grade;
-  /** Trainers in the Team list; empty when the trainer is not on the team. */
+  /**
+   * Trainers in the Team list. Empty when the trainer is not on the team: then
+   * `wins.<key>.facts.trainer` holds the name.
+   */
   trainers: readonly TeamKey[];
   photo: ImageSource;
   /** A small copy of the photo for list rows (scripts/make-thumbnails.mjs). */
