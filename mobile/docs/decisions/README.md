@@ -36,7 +36,7 @@
 | [0030](./0030-tap-to-play-videos.md) | Update videos play only when tapped, with sound; full screen with the phone's player, which may turn sideways | Accepted |
 | [0031](./0031-page-dots.md) | Page lines that follow the finger on Latest results and post photos (width change allowed as an exception) | Accepted |
 | [0032](./0032-trainers-add-their-races.md) | Trainers add their own races (own horse sheet, the phone's date picker from `@expo/ui`); since 2026-12-15 Add says it needs our server, nothing is kept on the phone | Accepted |
-| [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; photo, country, year foaled, sex optional); since 2026-12-15 Add says it needs our server, nothing is kept on the phone | Accepted |
+| [0033](./0033-trainers-add-their-horses.md) | Trainers add their own horses (name required; country, year foaled, sex optional); since 2026-12-15 our server keeps them, and the photo waits for our photo storage | Accepted |
 | [0034](./0034-seen-by.md) | "Seen by": only the trainer who posted sees which members pressed Play, and when; kept on the phone until our server | Accepted |
 | [0036](./0036-owner-filters.md) | Owner filters: search bar with a filter button, quick chips (All, Unseen, recent trainers), full-screen trainer list; kept on the phone | Superseded by 0039 |
 | [0037](./0037-owner-races.md) | Owners see Races one trainer at a time (round buttons); the website calendar screen is removed | Accepted, updated by 0039 and 0043 |

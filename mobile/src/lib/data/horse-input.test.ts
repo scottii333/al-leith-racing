@@ -12,14 +12,7 @@ describe('checkHorse', () => {
     );
     expect(result).toEqual({
       ok: true,
-      horse: {
-        key: 'new-star',
-        name: 'New Star',
-        bredIn: 'GB',
-        details: { sex: 'colt', foaled: 2023 },
-        wins: [],
-        photo: undefined,
-      },
+      horse: { name: 'New Star', bredIn: 'GB', sex: 'colt', foaled: 2023 },
     });
   });
 
@@ -45,6 +38,15 @@ describe('checkHorse', () => {
       ok: false,
       problems: ['duplicate'],
     });
+  });
+
+  it('compares the name with the horses it is given, by their link key', () => {
+    const own = [{ key: 'new-star' }];
+    expect(checkHorse({ name: 'new  STAR' }, own, 2026)).toEqual({
+      ok: false,
+      problems: ['duplicate'],
+    });
+    expect(checkHorse({ name: 'Other Star' }, own, 2026).ok).toBe(true);
   });
 
   it('checks the year foaled', () => {

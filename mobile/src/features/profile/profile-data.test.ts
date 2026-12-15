@@ -35,6 +35,19 @@ describe('buildProfile', () => {
     expect(profile.horses).toEqual([]);
     expect(profile.owner.member).toBeUndefined();
   });
+
+  it("shows a trainer's own account the horses our server keeps for it", () => {
+    const owner = { id: 'acct-karl', name: 'Karl Burke', role: 'Trainer' };
+    const fromServer = {
+      key: 'sample-star',
+      name: 'Sample Star',
+      trainers: [],
+      accounts: [{ id: 'acct-karl', name: 'Karl Burke' }],
+      details: {},
+      wins: [],
+    };
+    expect(buildProfile(owner, [], [fromServer]).horses).toEqual([fromServer]);
+  });
 });
 
 describe('inRowsOf', () => {

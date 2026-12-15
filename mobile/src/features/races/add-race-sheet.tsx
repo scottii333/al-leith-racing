@@ -10,6 +10,7 @@ import { spacing } from '@/constants/theme';
 import { HorsePicker } from '@/features/horses/horse-picker';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
+import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
 
@@ -18,6 +19,8 @@ import { type RaceForm, useRaceForm } from './use-race-form';
 type AddRaceSheetProps = {
   visible: boolean;
   horses: readonly StableHorse[];
+  /** Where the horses stand, as they come from our server. */
+  horseLoad: Loadable;
   onClose: () => void;
 };
 
@@ -25,7 +28,7 @@ type AddRaceSheetProps = {
  * Add a race: one of your own horses, the race name, racecourse and date (required), and the
  * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
  */
-export function AddRaceSheet({ visible, horses, onClose }: AddRaceSheetProps) {
+export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceSheetProps) {
   const { form, set, problems, save, cancel } = useRaceForm(horses, onClose);
   const [picking, setPicking] = useState(false);
   return (
@@ -40,6 +43,7 @@ export function AddRaceSheet({ visible, horses, onClose }: AddRaceSheetProps) {
       <SafeAreaProvider>
         <SheetBody
           horses={horses}
+          horseLoad={horseLoad}
           form={form}
           set={set}
           problems={problems}
@@ -55,6 +59,7 @@ export function AddRaceSheet({ visible, horses, onClose }: AddRaceSheetProps) {
 
 type SheetBodyProps = RaceFieldsProps & {
   horses: readonly StableHorse[];
+  horseLoad: Loadable;
   save: () => void;
   cancel: () => void;
   picking: boolean;
@@ -63,7 +68,7 @@ type SheetBodyProps = RaceFieldsProps & {
 
 /** The form, or the horse page while a horse is being chosen. */
 function SheetBody(props: SheetBodyProps) {
-  const { horses, form, set, problems, save, cancel, picking, setPicking } = props;
+  const { horses, horseLoad, form, set, problems, save, cancel, picking, setPicking } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -71,6 +76,7 @@ function SheetBody(props: SheetBodyProps) {
     return (
       <HorsePicker
         horses={horses}
+        load={horseLoad}
         value={form.horseKey}
         onPick={(key) => {
           set('horseKey', key);

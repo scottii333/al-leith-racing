@@ -125,7 +125,45 @@ sequenceDiagram
 
 Every screen must draw all four situations: loading, empty, error and data. The copy lives only in memory and is wiped at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)); the waiting shapes follow [decision 0064](./decisions/0064-skeleton-loading.md).
 
-## 6. A live update arrives while the screen is open (planned)
+## 6. Saving something through our server, for example a trainer's Add a horse (built 2026-12-15)
+
+```mermaid
+sequenceDiagram
+  actor P as Trainer
+  participant Sh as Sheet (add-horse-sheet.tsx, use-horse-form.ts)
+  participant C as Checks on the phone (src/lib/data/horse-input.ts)
+  participant H as Hook (src/lib/api/horses.ts)
+  participant N as Our NestJS API (AWS, ECS Fargate)
+  participant B as PostgreSQL (RDS when deployed)
+  P->>Sh: Fills the boxes, taps Add
+  Sh->>C: checkHorse (name, year, not already in my list)
+  alt A problem
+    C-->>Sh: Which box, and why
+    Sh-->>P: Red box and what to fix (nothing is sent)
+  else All correct
+    Sh->>H: addHorse (Add shows a spinner, a second tap is ignored)
+    H->>N: POST /horses over HTTPS with the sign-in pass
+    N->>N: Check the pass, that the caller is a trainer, and every box again
+    N->>B: Insert the horse and link it to the caller's own account (one step)
+    alt Saved
+      B-->>N: The new row
+      N-->>H: 201 with the horse
+      H->>H: Mark the horse lists as old, so they load again
+      Sh-->>P: The sheet closes and the list shows the new horse
+    else The name is already in the stable
+      B-->>N: Refused (names are unique)
+      N-->>H: 409
+      Sh-->>P: "This horse is already in the stable."
+    else No connection, sign-in ended, or the server cannot answer
+      N-->>H: A safe error, or no answer
+      Sh-->>P: One line saying why; the boxes keep what was typed
+    end
+  end
+```
+
+The phone's checks are only for quick answers. The server checks everything again and decides, because the app is never trusted ([security.md](./security.md)). The trainer is never sent in the request: the server takes it from the sign-in pass, so nobody can add a horse to another trainer's account.
+
+## 7. A live update arrives while the screen is open (planned)
 
 ```mermaid
 sequenceDiagram
@@ -143,7 +181,7 @@ sequenceDiagram
 
 See [decision 0008](./decisions/0008-realtime.md).
 
-## 7. A push notification reaches a closed app (planned)
+## 8. A push notification reaches a closed app (planned)
 
 ```mermaid
 sequenceDiagram
@@ -172,6 +210,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063): the app knows every role, a trainer included, by their account | The person (own profile only); roles set only by the server | Built for development |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries`; a copy in the phone's memory while the app is open, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for owners and the admin (2026-12-15); a trainer's own list and Add race are not connected yet (issue #156) |
+| A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses` and added through `POST /horses`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker. Owners and the admin still see the listed horses in the app (issue #156) |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
 | Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |

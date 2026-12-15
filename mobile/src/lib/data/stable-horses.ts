@@ -34,8 +34,11 @@ export type StableHorse = {
   details: HorseDetails;
   /** Newest first. */
   wins: Win[];
-  /** A photo the trainer chose when adding the horse. Otherwise the newest win's photo is used. */
-  photo?: ImageSource;
+  /**
+   * The trainers' accounts, on a horse from our server (decision 0063). A listed horse names Team
+   * page trainers in `trainers` instead.
+   */
+  accounts?: { id: string; name: string }[];
 };
 
 /** "Vercors (IRE)" becomes the name "Vercors" and the code "IRE". */
@@ -91,8 +94,14 @@ function addHorse(
   }
 }
 
-// Horses a trainer adds wait for our server (issue #156), so their Add says so and this list stays fixed.
+// The stable's listed horses, for owners and the admin. A trainer's own come from our server (`src/lib/api/horses.ts`).
 const allHorses: readonly StableHorse[] = buildStableHorses(TEAM_HORSES, getAllWins());
+
+/** A horse's wins from the wins list, matched by name whatever the capitals or spacing. */
+export function winsOfHorse(name: string, wins: readonly Win[] = getAllWins()): Win[] {
+  const key = horseKey(name);
+  return wins.filter((win) => horseKey(win.horse) === key);
+}
 
 /** Every horse of the stable. */
 export function getStableHorses(): readonly StableHorse[] {
@@ -101,7 +110,11 @@ export function getStableHorses(): readonly StableHorse[] {
 
 /** The horses one trainer has, by their Team page key or account id. */
 export function stableHorsesOf(trainer: string, horses = allHorses): StableHorse[] {
-  return horses.filter((horse) => horse.trainers.some((key) => key === trainer));
+  return horses.filter(
+    (horse) =>
+      horse.trainers.some((key) => key === trainer) ||
+      horse.accounts?.some((account) => account.id === trainer),
+  );
 }
 
 /**
@@ -113,9 +126,9 @@ export function getHorse(key: string | string[] | undefined): StableHorse | unde
   return allHorses.find((horse) => horse.key === key);
 }
 
-/** The trainer's photo, else the newest win's photo, or nothing: then the screen shows the logo. */
+/** The newest win's photo, or nothing: then the screen shows the logo. */
 export function horsePhoto(horse: StableHorse): ImageSource | undefined {
-  return horse.photo ?? horse.wins[0]?.photo;
+  return horse.wins[0]?.photo;
 }
 
 export type HorseRecord = { wins: number; groupWins: number; best?: Win };

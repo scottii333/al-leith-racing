@@ -6,9 +6,11 @@ import { AddPill } from '@/components/ui/add-pill';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
-import { stableHorsesOf, getStableHorses } from '@/lib/data/stable-horses';
+import { toStableHorses, useOwnHorses } from '@/lib/api/horses';
+import { loadState } from '@/lib/api/load-state';
 import { getTrainerRaces, upcomingRacesOf } from '@/lib/data/trainer-races';
 
 import { AddRaceSheet } from './add-race-sheet';
@@ -26,8 +28,14 @@ export function TrainerRacesScreen({ trainer }: { trainer: string }) {
   const all = getTrainerRaces();
   const today = useToday();
   const races = useMemo(() => upcomingRacesOf(all, trainer, today), [all, trainer, today]);
-  const everyHorse = getStableHorses();
-  const horses = useMemo(() => stableHorsesOf(trainer, everyHorse), [everyHorse, trainer]);
+  // The trainer's own horses, from our server; the horse page of the form says when they are still loading.
+  const own = useOwnHorses();
+  const slow = useSlowWait(own.waiting);
+  const horses = useMemo(() => toStableHorses(own.horses), [own.horses]);
+  const horseLoad = {
+    state: loadState({ loaded: own.horses !== undefined, slow, failed: own.failed }),
+    retry: own.reload,
+  };
   const [adding, setAdding] = useState(false);
 
   return (
@@ -74,7 +82,12 @@ export function TrainerRacesScreen({ trainer }: { trainer: string }) {
           </Pressable>
         }
       />
-      <AddRaceSheet visible={adding} horses={horses} onClose={() => setAdding(false)} />
+      <AddRaceSheet
+        visible={adding}
+        horses={horses}
+        horseLoad={horseLoad}
+        onClose={() => setAdding(false)}
+      />
     </>
   );
 }

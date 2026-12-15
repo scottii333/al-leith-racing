@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
+import { record, text, wholeNumber } from '@/lib/api/read';
 import { useSession } from '@/lib/session';
 
 /** An upcoming race from our server, with the trainer's account (decision 0063), not a Team page key. */
@@ -30,11 +31,6 @@ const MAX_PAGES = 10;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
-const record = (value: unknown): Record<string, unknown> | undefined =>
-  typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : undefined;
-const text = (value: unknown): string | undefined =>
-  typeof value === 'string' && value.trim() !== '' ? value : undefined;
-
 /** The parts every race must have; the rest are optional. */
 type RaceCore = Omit<UpcomingRace, 'time' | 'metres' | 'raceClass'>;
 
@@ -52,9 +48,6 @@ const clock = (value: unknown) => {
   const time = text(value);
   return time && CLOCK.test(time) ? time.slice(0, 5) : undefined;
 };
-
-const wholeNumber = (value: unknown) =>
-  typeof value === 'number' && Number.isInteger(value) ? value : undefined;
 
 /** One row of the answer, or nothing when its shape is wrong, so one bad row never blanks the list. */
 export function readRace(value: unknown): UpcomingRace | undefined {

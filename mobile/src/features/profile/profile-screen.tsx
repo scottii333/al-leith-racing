@@ -12,8 +12,9 @@ import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
+import type { Loadable } from '@/lib/api/load-state';
 import { getPerson } from '@/lib/data/community';
-import { getStableHorses } from '@/lib/data/stable-horses';
+import { getStableHorses, type StableHorse } from '@/lib/data/stable-horses';
 import { mayView, useSession } from '@/lib/session';
 
 import {
@@ -26,6 +27,7 @@ import {
 } from './profile-content';
 import { buildProfile, inRowsOf, type ProfileOwner } from './profile-data';
 import { ProfileHeader, useProfileCoverHeight } from './profile-header';
+import { HorsesNotLoaded } from './profile-horses-not-loaded';
 
 /**
  * A trainer's profile, like Instagram: the Al Leith background, photo, name and role (no bio, decision
@@ -54,15 +56,24 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   return <ProfileView owner={owner} own={false} opened={opened} />;
 }
 
-type ProfileViewProps = { owner: ProfileOwner; own: boolean; opened: boolean };
+type ProfileViewProps = {
+  owner: ProfileOwner;
+  own: boolean;
+  opened: boolean;
+  /** The horses to pick this person's from; the stable's listed horses unless given. */
+  horses?: readonly StableHorse[];
+  /** Where those horses stand when they come from our server; nothing for the listed horses, always ready. */
+  horseLoad?: Loadable;
+};
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
-export function ProfileView({ owner, own, opened }: ProfileViewProps) {
+export function ProfileView({ owner, own, opened, horses, horseLoad }: ProfileViewProps) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
   const tile = usePostTileSize();
-  const profile = buildProfile(owner, getAllPosts(), getStableHorses());
+  const profile = buildProfile(owner, getAllPosts(), horses ?? getStableHorses());
+  const horsesReady = !horseLoad || horseLoad.state === 'ready';
 
   return (
     <View className="flex-1 bg-background">
@@ -73,7 +84,7 @@ export function ProfileView({ owner, own, opened }: ProfileViewProps) {
         renderItem={({ item }) => <PostsRow posts={item} tile={tile} />}
         ListHeaderComponent={
           <View className="gap-md pb-md">
-            <ProfileHeader profile={profile} own={own} />
+            <ProfileHeader profile={profile} own={own} horsesCounted={horsesReady} />
             <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
               <ProfileTabs value={tab} onChange={setTab} />
             </View>
@@ -83,7 +94,11 @@ export function ProfileView({ owner, own, opened }: ProfileViewProps) {
         ListFooterComponent={
           tab === 'horses' ? (
             <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
-              <HorsesGrid profile={profile} />
+              {horseLoad && !horsesReady ? (
+                <HorsesNotLoaded load={horseLoad} />
+              ) : (
+                <HorsesGrid profile={profile} />
+              )}
             </View>
           ) : undefined
         }

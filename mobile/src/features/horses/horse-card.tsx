@@ -51,7 +51,7 @@ function CardBar({ horse, onPhoto }: { horse: StableHorse; onPhoto: boolean }) {
   const theme = useTheme();
   const textColor = onPhoto ? 'text-hero-text' : 'text-foreground';
   const wins = horse.wins.length;
-  const trainer = trainerNames(horse.trainers, (key) => t(`team.members.${key}.name`));
+  const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
 
   const content = (
     <View className="flex-row items-center gap-compact px-md py-compact">

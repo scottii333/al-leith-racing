@@ -1,5 +1,5 @@
 # A trainer's Races (development build only, signed in as Karl Burke, local database running):
-# no races yet, open "+ Add race", try Add with nothing filled in, and find no horses to pick until our server lists them.
+# no races yet, open "+ Add race", try Add with nothing filled in, and open the horse page, which lists his own horses from our server.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/trainer-races.yaml
@@ -119,14 +119,15 @@ env:
     id: 'add-race-save'
 - assertVisible: 'Choose one of your horses.'
 - assertVisible: 'Choose the race day.'
-# Our own horse page: none yet, because our server does not list a trainer's horses yet (issue #156).
+# Our own horse page: his own horses from our server (issue #156), however many the development database holds.
 - tapOn:
     id: 'add-race-horse'
 - extendedWaitUntil:
     visible: 'Search a horse'
     timeout: 5000
-- assertVisible: 'No horses'
-- assertVisible: 'No horses have been added to this account yet.'
+- extendedWaitUntil:
+    visible: 'No horses|1 horse|\d+ horses'
+    timeout: 8000
 - tapOn: 'Back'
 - extendedWaitUntil:
     visible: 'Race name'

@@ -1,25 +1,29 @@
-import { Image } from 'expo-image';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ErrorText } from '@/components/ui/error-text';
+import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
-import { size, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import { BRED_IN_CHOICES, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
 
 import { useHorseForm } from './use-horse-form';
 
-type AddHorseSheetProps = { visible: boolean; onClose: () => void };
+type AddHorseSheetProps = {
+  visible: boolean;
+  /** The trainer's horses so far, so a name they already have is caught before asking our server. */
+  horses: readonly { key: string }[];
+  onClose: () => void;
+};
 
 /**
- * Add a horse (trainers only): the name is required; a photo, the country bred, the year foaled
- * and the sex are optional. Approved in the 2026-11-09 preview (decision 0033).
+ * Add a horse (trainers only): the name is required; the country bred, the year foaled and the
+ * sex are optional (decision 0033). No photo until our server keeps photos (owner's choice, 2026-12-15).
  */
-export function AddHorseSheet({ visible, onClose }: AddHorseSheetProps) {
-  const horseForm = useHorseForm(onClose);
+export function AddHorseSheet({ visible, horses, onClose }: AddHorseSheetProps) {
+  const horseForm = useHorseForm(horses, onClose);
   return (
     <Modal
       visible={visible}
@@ -35,9 +39,9 @@ export function AddHorseSheet({ visible, onClose }: AddHorseSheetProps) {
   );
 }
 
-/** The form: Cancel and Add on top, then the photo and the boxes. */
+/** The form: Cancel and Add on top, then the boxes. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
-  const { form, set, problems, photoProblem, choosePhoto, save, cancel } = props;
+  const { form, set, problems, saveProblem, save, cancel } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const field = useNextField(2);
@@ -59,8 +63,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
-        <PhotoBox uri={photoUri(form.photo)} onPress={choosePhoto} />
-        <ErrorText text={photoProblem ? t(`addHorse.errors.${photoProblem}`) : undefined} />
+        <SaveProblemText problem={saveProblem} />
         <TextField
           label={t('addHorse.name')}
           value={form.name}
@@ -96,39 +99,6 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         />
       </ScrollView>
     </KeyboardAvoidingView>
-  );
-}
-
-function photoUri(photo: unknown): string | undefined {
-  return photo && typeof photo === 'object' && 'uri' in photo && typeof photo.uri === 'string'
-    ? photo.uri
-    : undefined;
-}
-
-/** The optional photo: a dashed box until one is chosen, then the photo itself (tap to change). */
-function PhotoBox({ uri, onPress }: { uri?: string; onPress: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={uri ? t('addHorse.changePhoto') : t('addHorse.addPhoto')}
-      onPress={onPress}
-      className={`active:opacity-80 items-center justify-center overflow-hidden rounded-card ${uri ? '' : 'border border-dashed border-muted bg-tint'}`}
-      style={{ height: size.thumbLarge * 2 }}
-    >
-      {uri ? (
-        <Image
-          source={{ uri }}
-          alt=""
-          contentFit="cover"
-          style={{ width: '100%', height: '100%' }}
-        />
-      ) : (
-        <Text className="text-label font-semibold text-primary">
-          + {t('addHorse.addPhoto')} {t('addHorse.optional')}
-        </Text>
-      )}
-    </Pressable>
   );
 }
 

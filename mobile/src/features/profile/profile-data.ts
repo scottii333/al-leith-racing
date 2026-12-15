@@ -20,14 +20,14 @@ export type Profile = {
 };
 
 /**
- * Builds a profile from the updates and the owner's horse lists; later all of it comes from our
- * server. The cover is the same Al Leith background for everyone (decision 0038), so it is not part
+ * Builds a profile from the updates and the horses given: the owner's horse lists, or a trainer's own
+ * from our server. The cover is the same Al Leith background for everyone (decision 0038), so it is not part
  * of a profile.
  */
 export function buildProfile(
   owner: ProfileOwner,
   posts: readonly FeedPost[],
-  /** Every horse of the stable. */
+  /** The horses to pick this person's from. */
   allHorses: readonly StableHorse[],
 ): Profile {
   return {
