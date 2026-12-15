@@ -68,6 +68,17 @@ The first account is created by hand once. Every later owner or trainer is invit
 
 Its Cognito ID ("sub") is `10bc199c-1071-7077-1503-27a21402ba6e`. Our database links this ID to the system admin profile (Angel Scott De Leon): in the practice database since 2026-12-15, with `npm run admin:first` in `backend/`. A real sign-in as this account then got its own profile from `GET /me`, and its ID pass was refused. It is an ID, not a secret. Development holds only this account and test accounts.
 
+### Test account emails
+
+The owner and trainer test accounts use "plus addresses" of the appdev@ mailbox, so no new mailbox or forwarder is needed:
+
+| Test account | Email | Arrives in (appdev@ mailbox) |
+|---|---|---|
+| Owner | `appdev+owner@midline-investment.com` | folder **owner** |
+| Trainer | `appdev+trainer@midline-investment.com` | folder **trainer** |
+
+The mail server (cPanel) delivers `appdev+word@` to the appdev@ mailbox and puts it in a folder named after the word, creating the folder if it is missing. Checked 2026-12-15: a test email to `appdev+test@` arrived in a new folder **test**. These emails do not land in the Inbox, so open the folder after each invite. Invites come from `no-reply@verificationemail.com`; if one is missing, check Junk too. The accounts are not invited yet.
+
 ### Still to do
 
 - A permission for our server to invite members, limited to this one pool and to the few actions the admin tools need. The owner creates it with issue #128.
