@@ -156,7 +156,8 @@ env:
 - assertVisible: 'Trainer · UK'
 - assertVisible: '2 updates'
 - assertVisible: '4 horses'
-- assertNotVisible: 'Trains Al Leith Racing Club.*'
+# The Team page's bio is not on his account profile.
+- assertNotVisible: 'Trains Miss Yechance.*'
 
 # Sign out (in Settings, after asking) returns to the public app.
 - tapOn: 'Settings'

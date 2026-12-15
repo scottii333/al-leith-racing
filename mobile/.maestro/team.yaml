@@ -1,4 +1,4 @@
-# The Team tab: the feature card, the countries, and a trainer's sheet with their bio and horses.
+# The Team tab: the feature card, the countries, and a trainer's sheet with their role and horses.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/team.yaml
@@ -75,17 +75,20 @@ env:
 # Each row reads "name. Trains <horse>" to a screen reader.
 - assertVisible: 'Doug Watson.*Trains Al Leith Glory'
 - tapOn: 'Doug Watson.*'
-# The sheet: name, bio and the horses.
+# The sheet: name, role and the horses. He has no bio: his horses already say it.
 - extendedWaitUntil:
     visible: 'Horses with Doug Watson.*'
     timeout: 10000
-- assertVisible: 'Trains multiple Al Leith Racing horses.*'
+- assertVisible: 'Trainer · UAE'
+# His first horse, so the chip is on screen even on a small phone.
+- assertVisible: 'RB Blynd Date \(USA\)'
 - tapOn: 'Close'
 - extendedWaitUntil:
     visible: 'Trainer of our Group 1 winner.*'
     timeout: 10000
-# The feature card opens Karl Burke, whose Group 1 winner is marked.
+# The feature card opens Karl Burke, whose Group 1 winner is marked, with his short bio.
 - tapOn: 'Trainer of our Group 1 winner.*'
 - extendedWaitUntil:
     visible: 'Miss Yechance, G1 winner'
     timeout: 10000
+- assertVisible: 'Trains Miss Yechance: G1 Prix.*'

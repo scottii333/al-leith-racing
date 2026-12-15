@@ -51,7 +51,7 @@ Two kinds of diagrams, both kept current by rule:
 | What opens first, and how screens are found | The outer frame plus one file per screen | [entry-point-and-routing.md](./entry-point-and-routing.md) |
 | What visitors see on Home: latest result, latest wins, numbers, team, our story | `src/features/home/` | [home-screen.md](./home-screen.md) |
 | The page for one win: photo, facts, a short note | `src/features/wins/` | [race-report.md](./race-report.md) |
-| The trainers by country, and a trainer's sheet with bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
+| The trainers by country, and a trainer's sheet with a short bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
