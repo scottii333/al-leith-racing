@@ -93,6 +93,10 @@ flowchart LR
   n_members_new_update["/members/new-update"]
   n_members_races["/members/races"]
   n_notifications["/notifications"]
+  n_set_password["/set-password"]
+  n_set_password --> n_
+  n_set_password --> n_members_home
+  n_set_password --> n_sign_in
   n_sign_in["/sign-in"]
   n_sign_in --> n_members_home
   n_trainer__key_["/trainer/[key]"]
@@ -135,6 +139,7 @@ flowchart LR
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
+| `/set-password` | `src/app/set-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
 | `/win/[key]` | `src/app/win/[key].tsx` | — |
@@ -282,6 +287,7 @@ flowchart TD
   nfeatures_sign_in["features/sign-in"] --> ncomponents_ui["components/ui"]
   nfeatures_sign_in["features/sign-in"] --> nconstants["constants"]
   nfeatures_sign_in["features/sign-in"] --> nfeatures_home["features/home"]
+  nfeatures_sign_in["features/sign-in"] --> nfeatures_settings["features/settings"]
   nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
   nfeatures_sign_in["features/sign-in"] --> nlib["lib"]

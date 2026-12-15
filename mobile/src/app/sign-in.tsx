@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { SignInForm } from '@/features/sign-in/sign-in-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { setAppLocked } from '@/features/launch/app-lock';
@@ -43,9 +44,14 @@ export default function SignInRoute() {
   return (
     <SignInScreen
       onClose={() => router.back()}
-      onSubmit={(email, password) => void onSubmit(email, password)}
-      busy={busy}
-      error={error ? t(ERROR_WORDS[error]) : undefined}
-    />
+      title={t('signIn.welcome')}
+      subtitle={t('signIn.subtitle')}
+    >
+      <SignInForm
+        onSubmit={(email, password) => void onSubmit(email, password)}
+        busy={busy}
+        error={error ? t(ERROR_WORDS[error]) : undefined}
+      />
+    </SignInScreen>
   );
 }
