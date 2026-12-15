@@ -40,7 +40,7 @@ flowchart TD
 
 | Looking for | It is always in | Example |
 |---|---|---|
-| A table and its limits | `src/database/schema/<group>.ts`, the same four groups as [database.md](../../mobile/docs/database.md), section 2 | `profiles` is in `people.ts`; `race_entries` in `stable.ts` |
+| A table and its limits | `src/database/schema/<group>.ts`, the same four groups as [database.md](../../mobile/docs/database.md), section 2. A table of the app's people is made with `app.table` (the `app` schema, `app-schema.ts`); public content with `pgTable` until it moves to `content` (decision 0063) | `profiles` is in `people.ts`; `race_entries` in `stable.ts` |
 | A change to the database | `drizzle/<date>_<what changed>/migration.sql`, written by Drizzle Kit | `drizzle/20261208082949_members_tables/` |
 | The code behind an address | `src/<feature>/`, named after its main table, in the plural | `GET /horses/:id` is in `src/horses/` |
 | A rule about who may do what | The feature's `*.service.ts` | `src/horses/horses.service.ts` |
@@ -72,7 +72,7 @@ flowchart TD
 | `src/app.module.ts` | Joins the feature folders together. | Built |
 | `src/app.setup.ts` | Security headers, CORS and the address list (`/docs`, not in production); used by the server and the tests alike. | Built |
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
-| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables |
+| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables (12 in the `app` schema, 5 public content) |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the Cognito pass check, the sign-in check that loads the member, and the member type. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
@@ -86,7 +86,7 @@ flowchart TD
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
 | `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
-| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
+| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 6 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature

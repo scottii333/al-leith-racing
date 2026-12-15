@@ -290,7 +290,7 @@ describe('Database rules (e2e)', () => {
       await refusal(() => db.delete(auditLog).where(eq(auditLog.id, row!.id))),
     ).toBe(REFUSED);
     expect(
-      await refusal(() => client.query('truncate audit_log cascade')),
+      await refusal(() => client.query('truncate app.audit_log cascade')),
     ).toBe(REFUSED);
   });
 
@@ -416,6 +416,39 @@ describe('Database rules (e2e)', () => {
         }),
       ),
     ).toBe(CHECK);
+  });
+
+  it("keeps the app's people in the app schema, apart from the public content (decision 0063)", async () => {
+    const { rows } = await client.query<{ schema: string; name: string }>(
+      `select table_schema as schema, table_name as name from information_schema.tables
+       where table_schema in ('public', 'app') and table_type = 'BASE TABLE'`,
+    );
+    const tablesIn = (schema: string) =>
+      rows
+        .filter((row) => row.schema === schema)
+        .map((row) => row.name)
+        .sort();
+    expect(tablesIn('app')).toEqual([
+      'audit_log',
+      'devices',
+      'horse_trainers',
+      'horses',
+      'notifications',
+      'profiles',
+      'race_entries',
+      'update_comments',
+      'update_likes',
+      'update_videos',
+      'update_views',
+      'updates',
+    ]);
+    expect(tablesIn('public')).toEqual([
+      'race_day_races',
+      'race_days',
+      'trainers',
+      'win_trainers',
+      'wins',
+    ]);
   });
 
   it('registers each phone once, on a known platform', async () => {

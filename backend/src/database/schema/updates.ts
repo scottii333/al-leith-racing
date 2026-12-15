@@ -4,18 +4,18 @@ import {
   foreignKey,
   index,
   integer,
-  pgTable,
   primaryKey,
   text,
   timestamp,
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { app } from './app-schema.js';
 import { createdAt, deletedAt, id } from './columns.js';
 import { profiles } from './people.js';
 import { horseTrainers } from './stable.js';
 
-export const updates = pgTable(
+export const updates = app.table(
   'updates',
   {
     id: id(),
@@ -46,7 +46,7 @@ export const updates = pgTable(
   ],
 );
 
-export const updateVideos = pgTable(
+export const updateVideos = app.table(
   'update_videos',
   {
     id: id(),
@@ -71,7 +71,7 @@ export const updateVideos = pgTable(
 );
 
 // R6: the two-column key means one like per person, enforced by the database.
-export const updateLikes = pgTable(
+export const updateLikes = app.table(
   'update_likes',
   {
     updateId: uuid('update_id')
@@ -88,7 +88,7 @@ export const updateLikes = pgTable(
   ],
 );
 
-export const updateComments = pgTable(
+export const updateComments = app.table(
   'update_comments',
   {
     id: id(),
@@ -116,7 +116,7 @@ export const updateComments = pgTable(
 );
 
 // R5: one row per person per update, so "Seen by" counts each person once.
-export const updateViews = pgTable(
+export const updateViews = app.table(
   'update_views',
   {
     updateId: uuid('update_id')

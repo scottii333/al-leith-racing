@@ -14,10 +14,11 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { app } from './app-schema.js';
 import { createdAt, deletedAt, id } from './columns.js';
 import { profiles, trainers } from './people.js';
 
-export const horses = pgTable(
+export const horses = app.table(
   'horses',
   {
     id: id(),
@@ -58,7 +59,7 @@ export const horses = pgTable(
   ],
 );
 
-export const horseTrainers = pgTable(
+export const horseTrainers = app.table(
   'horse_trainers',
   {
     horseId: uuid('horse_id')
@@ -75,7 +76,7 @@ export const horseTrainers = pgTable(
   ],
 );
 
-export const raceEntries = pgTable(
+export const raceEntries = app.table(
   'race_entries',
   {
     id: id(),

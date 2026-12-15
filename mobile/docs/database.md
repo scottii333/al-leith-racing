@@ -20,7 +20,7 @@ There are three separate copies of the database: development (fake data), previe
 
 ## 2. The tables
 
-17 tables in four groups. "One row is" says what a single line in the table means.
+17 tables in four groups. "One row is" says what a single line in the table means. The 12 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the 5 public-content tables (`trainers`, `wins`, `win_trainers`, `race_days`, `race_day_races`) stay in `public` until they move into `content` with the admin's content screens (decision 0063, section 8).
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
@@ -359,7 +359,8 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **A trainer's own horses only, in the database too:** a race entry or an update must match a row in `horse_trainers` (a two-column link), so a trainer cannot enter or post about another trainer's horse even if our API had a bug.
 - **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
-- **Least privilege:** our API's database user may only read and write these tables, never change their structure. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
+- **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
+- **Least privilege:** our API's database user may only read and write these tables, never change their structure, and needs use of both schemas. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
 - **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.
 - **Changes only through migration files**, run on development first, then preview, then production. Never by hand.
 
@@ -370,4 +371,4 @@ Standards: PostgreSQL documentation (data types, constraints, indexes); the Post
 1. **Public facts move into the database: yes.** Wins, the trainer list and the race calendar move from the app's code into the database, so the admin adds a win without a new app release and the website reads them from our API too.
 2. **Deleting: all allowed.** A trainer may delete their own update and their own race entry, any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
 3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.
-4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. Still to do: moving the tables into the two schemas, and the app's Invite and sign-in ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md), issue #200).
+4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. The app's 12 tables are in the `app` schema. Still to do: the app's Invite and sign-in (issue #200), and moving the public content into `content` with a public horses list for the wins (issue #198); until then the wins still point at the app's horses ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md), issue #200).

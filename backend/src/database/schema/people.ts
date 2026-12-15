@@ -1,14 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core';
+import { check, integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 
-export const role = pgEnum('role', [
+export const role = app.enum('role', [
   'user',
   'trainer',
   'owner',
   'system_admin',
 ]);
-export const accountStatus = pgEnum('account_status', [
+export const accountStatus = app.enum('account_status', [
   'invited',
   'active',
   'removed',
@@ -38,7 +39,7 @@ export const trainers = pgTable(
   ],
 );
 
-export const profiles = pgTable(
+export const profiles = app.table(
   'profiles',
   {
     id: id(),
