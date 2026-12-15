@@ -62,6 +62,7 @@
 | [0057](./0057-cognito-sign-in-library.md) | The app signs in to Cognito with amazon-cognito-identity-js version 10 (SRP, pinned version), the pass kept in secure storage; Amplify is the fallback | Accepted, proven on both phones; sign-in not switched yet (#128) |
 | [0058](./0058-flat-tab-icons-again.md) | Flat Phosphor icons in the bottom menus again (outline, solid when chosen); the 3D pictures are removed | Accepted |
 | [0059](./0059-public-menu-sign-in-and-search.md) | Public menu is Home, Team, Wins, Sign in; Search moves to a button beside the bell on Home | Accepted, built |
+| [0060](./0060-invite-members-through-our-server.md) | Inviting members: the app asks our server, which asks Cognito with a borrowed role (no AWS key); account made quietly, saved, then emailed | Accepted, built on the server |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision

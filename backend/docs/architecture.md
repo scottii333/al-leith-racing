@@ -81,7 +81,7 @@ flowchart TD
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
 | `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, or the admin adds a win or race day | Built (push and live delivery planned) |
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
-| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting waits for Cognito; profile photos wait for S3) |
+| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 3 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
@@ -130,6 +130,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
 | `GET /me` | Every member | Their own account: name, email, role, status and, for a trainer, their place on the team |
 | `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
+| `POST /members` | The system admin | Invites an owner, or a trainer with their place on the team (R2, R14). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email or trainer already taken: 409. Cognito not reachable: 503 |
 | `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record keeps the old and new name |
 | `PATCH /members/:id/role` | The system admin | Owner, or trainer with their place on the team (R2); one account per trainer (409). Counts at once |
 | `DELETE /members/:id` | The system admin | Removes access at once and forgets the person's phones; the account stays for the admin record |
@@ -141,7 +142,7 @@ The admin never changes their own account or another admin's, so nobody can lock
 
 Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
 
-Planned: inviting a member (with Cognito), posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
+Planned: posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
 
 ## Settings
 
@@ -155,3 +156,4 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 | `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |
 | `COGNITO_USER_POOL_ID` | Our Cognito account list (its id starts with the AWS region), to check sign-in passes. Public value |
 | `COGNITO_CLIENT_ID` | Our app's id in that list; a pass made for another app is refused. Public value |
+| `AWS_PROFILE` | On this computer only: `alr-dev-api`, which borrows the role allowed to invite members ([aws-setup.md](../../mobile/docs/aws-setup.md), IAM). Read by AWS's library, not by `env.ts`. Not set on AWS, where the server gets its own role. Never an access key |

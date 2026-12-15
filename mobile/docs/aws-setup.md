@@ -115,7 +115,7 @@ source_profile = al-leith-racing-dev
 region = eu-north-1
 ```
 
-`alr-dev-api` means: sign in with the owner's `aws login`, then borrow the role. The server will start with `AWS_PROFILE=alr-dev-api`. Check: `aws sts get-caller-identity --profile alr-dev-api` shows `assumed-role/alr-dev-api-local/…`.
+`alr-dev-api` means: sign in with the owner's `aws login`, then borrow the role. The server uses it through `AWS_PROFILE=alr-dev-api` in `backend/.env` (decision 0060); checked 2026-12-15 that AWS's library for our server reads it too. Check: `aws sts get-caller-identity --profile alr-dev-api` shows `assumed-role/alr-dev-api-local/…`.
 
 Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 

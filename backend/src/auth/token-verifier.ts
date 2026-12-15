@@ -17,10 +17,13 @@ export type CognitoSettings = {
   keys?: JwksClient;
 };
 
-// The pool id starts with its region (eu-north-1_abc), so the address is built from it alone.
+// The pool id starts with its region (eu-north-1_abc), so no separate region setting can disagree with it.
+export function cognitoRegion(userPoolId: string): string {
+  return userPoolId.slice(0, userPoolId.indexOf('_'));
+}
+
 export function cognitoIssuer(userPoolId: string): string {
-  const region = userPoolId.slice(0, userPoolId.indexOf('_'));
-  return `https://cognito-idp.${region}.amazonaws.com/${userPoolId}`;
+  return `https://cognito-idp.${cognitoRegion(userPoolId)}.amazonaws.com/${userPoolId}`;
 }
 
 // Accepts only an access pass that our Cognito pool signed for our app and that has not run out.

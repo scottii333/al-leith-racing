@@ -10,11 +10,12 @@ import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
   FOREIGN_KEY_VIOLATION,
+  pgConstraint,
   pgErrorCode,
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
 import { devices, profiles, trainers } from '../database/schema/index.js';
-import type { ChangeRole } from './profiles.schemas.js';
+import type { ChangeRole, Invite } from './profiles.schemas.js';
 
 const accountColumns = {
   id: profiles.id,
@@ -55,6 +56,41 @@ export class ProfilesRepository {
   async find(id: string) {
     const [row] = await this.select().where(eq(profiles.id, id));
     return row;
+  }
+
+  // beforeCommit runs last inside the transaction, so a failed invite email also undoes the new account.
+  async invite(
+    member: Member,
+    input: Invite & { cognitoId: string },
+    beforeCommit: () => Promise<void>,
+  ): Promise<string> {
+    const trainerId = input.role === 'trainer' ? input.trainerId : null;
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(profiles)
+          .values({
+            cognitoId: input.cognitoId,
+            email: input.email,
+            fullName: input.fullName,
+            role: input.role,
+            trainerId,
+            status: 'invited',
+          })
+          .returning({ id: profiles.id });
+        await recordAudit(tx, {
+          actorId: member.id,
+          action: 'invite',
+          targetTable: 'profiles',
+          targetId: row!.id,
+          details: { email: input.email, role: input.role, trainerId },
+        });
+        await beforeCommit();
+        return row!.id;
+      });
+    } catch (error) {
+      throw accountConflict(error) ?? error;
+    }
   }
 
   rename(member: Member, id: string, fullName: string): Promise<boolean> {
@@ -105,11 +141,7 @@ export class ProfilesRepository {
         return true;
       });
     } catch (error) {
-      if (pgErrorCode(error) === UNIQUE_VIOLATION)
-        throw new ConflictException('This trainer already has an account');
-      if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION)
-        throw new BadRequestException('Unknown trainer');
-      throw error;
+      throw accountConflict(error) ?? error;
     }
   }
 
@@ -133,4 +165,18 @@ export class ProfilesRepository {
       return true;
     });
   }
+}
+
+// One answer per broken rule: the email or the trainer is taken, or the trainer does not exist.
+function accountConflict(error: unknown) {
+  const code = pgErrorCode(error);
+  if (code === FOREIGN_KEY_VIOLATION)
+    return new BadRequestException('Unknown trainer');
+  if (code !== UNIQUE_VIOLATION) return undefined;
+  const constraint = pgConstraint(error);
+  if (constraint === 'profiles_trainer_id_key')
+    return new ConflictException('This trainer already has an account');
+  if (constraint === 'profiles_email_key')
+    return new ConflictException('This email already has an account');
+  return new ConflictException('This account already exists');
 }

@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AdminPolicy } from '../common/admin.policy.js';
+import type { Env } from '../config/env.js';
+import { CognitoMemberAccounts, MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesController } from './profiles.controller.js';
 import { ProfilesRepository } from './profiles.repository.js';
@@ -7,6 +10,19 @@ import { ProfilesService } from './profiles.service.js';
 
 @Module({
   controllers: [ProfilesController],
-  providers: [ProfilesService, ProfilesRepository, ProfilePolicy, AdminPolicy],
+  providers: [
+    ProfilesService,
+    ProfilesRepository,
+    ProfilePolicy,
+    AdminPolicy,
+    {
+      provide: MemberAccounts,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        new CognitoMemberAccounts(
+          config.get('COGNITO_USER_POOL_ID', { infer: true }),
+        ),
+    },
+  ],
 })
 export class ProfilesModule {}
