@@ -103,6 +103,24 @@ function RowEnd({ value, kind, selected }: Pick<RowProps, 'value' | 'kind' | 'se
   );
 }
 
+type InfoRowProps = { label: string; icon: IconName; value: string };
+
+/** A row that only shows a value: nothing to tap, so no arrow. */
+export function SettingsInfoRow({ label, icon, value }: InfoRowProps) {
+  const theme = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label}, ${value}`}
+      className="min-h-touch flex-row items-center gap-compact px-md py-compact"
+    >
+      <RowIcon icon={icon} color={theme.foreground} />
+      <Text className="flex-1 text-body text-foreground">{label}</Text>
+      <Text className="text-body text-muted">{value}</Text>
+    </View>
+  );
+}
+
 type SwitchRowProps = {
   label: string;
   icon: IconName;

@@ -1,21 +1,35 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
+import { useSession } from '@/lib/session';
 
 import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
+import { mayChange } from './member-list';
 import { sayNeedsServer } from './needs-server';
 import { SheetFrame } from './sheet-frame';
 
-/** Correct a member's name (system admin only, rule R13); the name is checked here and again on the server. */
+/**
+ * Correct a member's name (system admin only, rule R13); checked here and again on the server.
+ * Never the admin's own, another admin's or a removed account's, which our server refuses.
+ */
 export function NameSheet({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
+  const session = useSession();
+  const title = t('admin.nameSheet.title');
   return (
-    <MemberGate accountId={accountId} title={t('admin.nameSheet.title')}>
-      {(member) => <NameForm member={member} />}
+    <MemberGate accountId={accountId} title={title}>
+      {(member) =>
+        mayChange(member, session) ? (
+          <NameForm member={member} />
+        ) : (
+          <ScreenPlaceholder title={title} message={t('admin.notFound')} />
+        )
+      }
     </MemberGate>
   );
 }

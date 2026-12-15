@@ -1118,9 +1118,8 @@
       "account": "Account",
       "name": "Name",
       "role": "Role",
-      "status": "Status",
       "remove": "Remove access",
-      "selfNote": "You cannot change your own role or access.",
+      "selfNote": "You cannot change your own name, role or access.",
       "removeTitle": "Remove {name}’s access?",
       "removeText": "{name} is signed out and cannot sign in. Send a new invite to give access back."
     },

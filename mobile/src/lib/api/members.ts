@@ -21,8 +21,9 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-// Our server's account ids are UUIDs, and the id goes into an address, so nothing else is sent.
-const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// The same rule as our server's id check (Zod 4 `z.uuid()`), so an id it would refuse is "not found" here.
+const ACCOUNT_ID =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
 
 /** The account id from a link, or nothing when it cannot be one. The link is untrusted. */
 export function accountIdOf(value: unknown): string | undefined {

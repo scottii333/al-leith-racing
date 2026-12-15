@@ -70,7 +70,7 @@ describe('isSelf', () => {
   });
 });
 
-describe('mayChange', () => {
+describe('mayChange (name, role and access alike)', () => {
   it('lets the admin change owners and trainers', () => {
     expect(mayChange(owner, signedIn)).toBe(true);
     expect(mayChange(trainer, signedIn)).toBe(true);
@@ -80,6 +80,12 @@ describe('mayChange', () => {
     expect(mayChange(admin, signedIn)).toBe(false);
     expect(mayChange({ ...admin, id: owner.id }, signedIn)).toBe(false);
     expect(mayChange({ ...trainer, status: 'removed' }, signedIn)).toBe(false);
+    expect(mayChange({ ...owner, status: 'removed' }, signedIn)).toBe(false);
+  });
+
+  it("refuses the admin's own account even when another admin is signed in elsewhere", () => {
+    const otherAdmin: Session = { role: 'system_admin', userId: owner.id };
+    expect(mayChange(admin, otherAdmin)).toBe(false);
   });
 });
 

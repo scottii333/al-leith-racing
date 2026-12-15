@@ -35,6 +35,16 @@ describe('accountIdOf', () => {
     expect(accountIdOf([ID])).toBeUndefined();
     expect(accountIdOf(undefined)).toBeUndefined();
   });
+
+  it('follows the same rule as our server, version and variant digits included', () => {
+    expect(accountIdOf('019b2f6e-8c1a-7d3e-9f40-2a6b8c0d1e2f')).toBe(
+      '019b2f6e-8c1a-7d3e-9f40-2a6b8c0d1e2f',
+    );
+    expect(accountIdOf('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa')).toBeUndefined();
+    expect(accountIdOf('019b2f6e-8c1a-0d3e-9f40-2a6b8c0d1e2f')).toBeUndefined();
+    expect(accountIdOf('019b2f6e-8c1a-7d3e-cf40-2a6b8c0d1e2f')).toBeUndefined();
+    expect(accountIdOf('00000000-0000-0000-0000-000000000000')).toBeDefined();
+  });
 });
 
 describe('readAccount', () => {

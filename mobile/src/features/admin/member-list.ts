@@ -34,8 +34,8 @@ export function isSelf(member: Account, session: Session | undefined): boolean {
 }
 
 /**
- * True when the admin may change the role or remove the access. Never their own account, so they
- * cannot lock themselves out, and never another admin or a removed account, which our server refuses.
+ * True when the admin may correct the name, change the role or remove the access. Never their own
+ * account, another admin or a removed account: our server refuses those (ProfilePolicy and `changeable`).
  */
 export function mayChange(member: Account, session: Session | undefined): boolean {
   return !isSelf(member, session) && member.role !== 'system_admin' && member.status !== 'removed';

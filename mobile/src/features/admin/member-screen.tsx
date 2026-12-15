@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
-import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
+import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -112,23 +112,32 @@ function MemberHead({ member }: { member: Account }) {
   );
 }
 
-/** Name and role open their sheets; the admin cannot change their own role. */
+/**
+ * Name and role open their sheets only where our server allows the change. The admin's own
+ * account, another admin and a removed account show the name read only and no role.
+ */
 function AccountGroup({ member }: { member: Account }) {
   const { t } = useTranslation();
   const router = useRouter();
   const session = useSession();
+  const label = t('admin.detail.name');
+  const changeable = mayChange(member, session);
   return (
     <SettingsGroup
       title={t('admin.detail.account')}
       footnote={isSelf(member, session) ? t('admin.detail.selfNote') : undefined}
     >
-      <SettingsRow
-        label={t('admin.detail.name')}
-        value={member.fullName}
-        icon="user-circle"
-        onPress={() => router.push(`/members/admin-name/${member.id}`)}
-      />
-      {mayChange(member, session) ? (
+      {changeable ? (
+        <SettingsRow
+          label={label}
+          value={member.fullName}
+          icon="user-circle"
+          onPress={() => router.push(`/members/admin-name/${member.id}`)}
+        />
+      ) : (
+        <SettingsInfoRow label={label} value={member.fullName} icon="user-circle" />
+      )}
+      {changeable ? (
         <SettingsRow
           label={t('admin.detail.role')}
           value={t(`members.roles.${member.role}`)}
