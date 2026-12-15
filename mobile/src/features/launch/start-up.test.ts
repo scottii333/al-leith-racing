@@ -63,6 +63,18 @@ describe('startUp', () => {
     expect(isAppLocked()).toBe(true);
   });
 
+  it('reads Face ID only after the restore, which may have turned it off (issue #185)', async () => {
+    const steps: string[] = [];
+    restore.mockImplementation(async () => {
+      // A real restore waits on the network before it is done.
+      await Promise.resolve();
+      steps.push('restore');
+    });
+    faceIdOn.mockImplementation(async () => (steps.push('face id'), false));
+    await startUp();
+    expect(steps).toEqual(['restore', 'face id']);
+  });
+
   it('does not lock after a language reload, even with Face ID on', async () => {
     tookReload.mockReturnValue(true);
     faceIdOn.mockResolvedValue(true);

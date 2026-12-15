@@ -14,6 +14,7 @@ describe('sessionFromProfile', () => {
     expect(sessionFromProfile(me({ role }))).toEqual({
       kind: 'member',
       session: { role, fullName: 'Angel Scott De Leon', userId: 'profile-1' },
+      profileId: 'profile-1',
     });
   });
 
@@ -22,6 +23,7 @@ describe('sessionFromProfile', () => {
     expect(sessionFromProfile(me({ role: 'trainer', trainer }))).toEqual({
       kind: 'member',
       session: { role: 'trainer', trainerKey: 'burke' },
+      profileId: 'profile-1',
     });
   });
 

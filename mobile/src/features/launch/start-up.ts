@@ -48,10 +48,9 @@ export async function startUp(): Promise<void> {
     // A page kept for a pass that turned out bad is dropped, so the next sign-in starts afresh.
     if (!getSession()) landing = signedInLanding(afterLanguageReload);
   });
-  const [, faceIdOn] = await Promise.all([
-    withTimeLimit(restore, RESTORE_TIME_LIMIT_MS),
-    biometricUnlockIsOn(),
-  ]);
+  await withTimeLimit(restore, RESTORE_TIME_LIMIT_MS);
+  // Read after the restore, which turns off another person's Face ID before the app locks with it.
+  const faceIdOn = await biometricUnlockIsOn();
   // A language switch reloads the app mid-use, so it does not ask for Face ID again.
   setAppLocked(faceIdOn && !afterLanguageReload);
 }

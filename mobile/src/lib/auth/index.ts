@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { createApiClient } from '@/lib/api/client';
 import {
+  biometricUnlockOwner,
   isBiometricUnlockOn,
   turnOffBiometricUnlock,
   turnOnBiometricUnlock,
@@ -44,6 +45,21 @@ export type NewPasswordResult = Exclude<NewPasswordAnswer, 'signed-in'> | 'saved
 
 const getFromApi = createApiClient({ baseUrl: apiUrl, getPass: passForApi });
 
+/** Our profile id for the person signed in now, from `GET /me`; Face ID is tied to it. */
+let signedInAs: string | undefined;
+
+/** Ends the session on this phone and forgets who it belonged to. */
+function forgetSession() {
+  signedInAs = undefined;
+  endSession();
+}
+
+/** Face ID opens the app only for the person who turned it on; anyone else's session turns it off. */
+async function keepFaceIdOnlyFor(profileId: string): Promise<void> {
+  const owner = await biometricUnlockOwner(SecureStore);
+  if (owner && owner !== profileId) await turnOffBiometricUnlock(SecureStore);
+}
+
 /** Goes up at each sign-out and new sign-in, so an answer from our API already on its way is dropped. */
 let round = 0;
 
@@ -58,7 +74,11 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   }
   const result = sessionFromProfile(answer.data);
   if (result.kind === 'no-access') return 'no-access';
+  // Before the session starts, so a lock already on screen can never open it with another face.
+  await keepFaceIdOnlyFor(result.profileId);
+  if (started !== round) return 'stale';
   startSession(result.session);
+  signedInAs = result.profileId;
   return undefined;
 }
 
@@ -72,10 +92,11 @@ export async function finishSignIn(): Promise<SessionProblem | undefined> {
   // A sign-out while waiting already ended everything.
   if (problem === 'stale') return 'network';
   if (problem) {
-    endSession();
+    forgetSession();
     await signOutOfCognito();
+    return problem;
   }
-  return problem;
+  return undefined;
 }
 
 /** Signs in with email and password. Nothing is returned when the members' area may open. */
@@ -96,7 +117,7 @@ export async function setNewPassword(password: string): Promise<NewPasswordResul
 /** Signs out on this phone and cancels the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   round += 1;
-  endSession();
+  forgetSession();
   // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.
   await signOutOfCognito();
   await turnOffBiometricUnlock(SecureStore);
@@ -107,11 +128,11 @@ async function signInFromPhone(): Promise<void> {
   const started = round;
   const kept = await keptSignIn();
   if (started !== round) return;
-  if (kept.kind === 'signed-out') endSession();
+  if (kept.kind === 'signed-out') forgetSession();
   if (kept.kind !== 'signed-in') return;
   // No internet keeps things as they are; coming back to the app tries again.
   if ((await loadSession(started)) === 'no-access') {
-    endSession();
+    forgetSession();
     await signOutOfCognito();
   }
 }
@@ -130,7 +151,7 @@ export async function restoreSignIn(): Promise<void> {
   try {
     await signInFromPhone();
   } catch {
-    endSession();
+    forgetSession();
   }
 }
 
@@ -138,7 +159,7 @@ export type { TurnOnResult, UnlockResult };
 
 /** True when this phone opens the app with Face ID or a fingerprint. */
 export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);
-export const turnOnBiometricUnlockHere = (prompt: string) =>
-  turnOnBiometricUnlock(SecureStore, prompt);
+export const turnOnBiometricUnlockHere = async (prompt: string): Promise<TurnOnResult> =>
+  signedInAs ? turnOnBiometricUnlock(SecureStore, prompt, signedInAs) : 'cancelled';
 export const turnOffBiometricUnlockHere = () => turnOffBiometricUnlock(SecureStore);
 export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt, signOut);

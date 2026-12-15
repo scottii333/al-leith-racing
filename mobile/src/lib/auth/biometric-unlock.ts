@@ -14,7 +14,7 @@ export type BiometricStoreApi = {
   deleteItemAsync: (key: string, options?: ProtectOptions) => Promise<void>;
 };
 
-/** Says whether the switch is on, readable without a prompt so the app knows to ask. */
+/** Whose unlock it is (our profile id), readable without a prompt so the app knows to ask. */
 const SWITCH_KEY = 'biometric-unlock.on';
 /** Readable only after Face ID or a fingerprint. */
 const LOCKED_KEY = 'biometric-unlock.key';
@@ -28,12 +28,17 @@ const protect = (prompt: string): ProtectOptions => ({
   authenticationPrompt: prompt,
 });
 
-export async function isBiometricUnlockOn(store: BiometricStoreApi): Promise<boolean> {
+/** The profile id of the person who turned the unlock on, or nothing when it is off. */
+export async function biometricUnlockOwner(store: BiometricStoreApi): Promise<string | undefined> {
   try {
-    return (await store.getItemAsync(SWITCH_KEY)) === 'yes';
+    return (await store.getItemAsync(SWITCH_KEY)) || undefined;
   } catch {
-    return false;
+    return undefined;
   }
+}
+
+export async function isBiometricUnlockOn(store: BiometricStoreApi): Promise<boolean> {
+  return (await biometricUnlockOwner(store)) !== undefined;
 }
 
 export async function turnOffBiometricUnlock(store: BiometricStoreApi): Promise<void> {
@@ -47,6 +52,7 @@ export async function turnOffBiometricUnlock(store: BiometricStoreApi): Promise<
 export async function turnOnBiometricUnlock(
   store: BiometricStoreApi,
   prompt: string,
+  owner: string,
 ): Promise<TurnOnResult> {
   if (!store.canUseBiometricAuthentication()) return 'not-set-up';
   try {
@@ -54,7 +60,7 @@ export async function turnOnBiometricUnlock(
     if ((await store.getItemAsync(LOCKED_KEY, protect(prompt))) !== LOCKED_VALUE) {
       throw new Error('not readable');
     }
-    await store.setItemAsync(SWITCH_KEY, 'yes');
+    await store.setItemAsync(SWITCH_KEY, owner);
     return 'on';
   } catch {
     // A cancelled prompt must not leave half a setting behind.
