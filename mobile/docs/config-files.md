@@ -6,7 +6,7 @@
 |---|---|
 | **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, screen rotation (phones portrait, tablets free, see [decision 0010](./decisions/0010-tablet-rotation.md)), automatic light/dark, the store answers (see [releasing.md](./releasing.md)), the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
 | **eas.json** | The three build types for Expo's cloud builds (development, preview, production) and where each gets its settings. No secrets. See [releasing.md](./releasing.md). |
-| **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`). |
+| **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`, `words:check`). |
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |
 | **tsconfig.json** | The strict code checker's settings, plus a shortcut: `@/` means the `src/` folder. |
 | **tailwind.config.js** | Turns `src/constants/tokens.json` into style classes. Holds no values itself. See [design-system.md](./design-system.md). |
@@ -20,6 +20,7 @@
 | **CLAUDE.md** | The project rules and priorities. |
 | **.claude/settings.json** | Turns on the official Expo helper plugin. |
 | **scripts/generate-docs.mjs** | Builds `docs/generated/app-map.md` (screen map and layer map) from the code. See [README.md](./README.md). |
+| **scripts/check-words.mjs**, **scripts/word-rules.js**, **scripts/words-to-shorten.json** | `npm run words:check`: fails when a word in `src/messages` is longer than its limit, has filler, or repeats another key ([conventions.md](./conventions.md) rule 9, [decision 0065](./decisions/0065-short-words-check.md)). `word-rules.js` holds the rules and its test sits next to it; `words-to-shorten.json` lists the older words still to shorten. |
 | **scripts/check-comments.mjs**, **scripts/comment-rules.js** | `npm run comments:check`: fails when a code comment in `src/` has more than 2 sentences ([conventions.md](./conventions.md) rule 2, [decision 0041](./decisions/0041-comment-length-check.md)). `comment-rules.js` holds the sentence counter and its test sits next to it. |
 | **docs/package.json**, **docs/.vitepress/** | The documentation website (VitePress with diagrams). Its own small package, never part of the app. It opens only at `http://localhost:5173`. The sidebar builds itself from the files. |
 | **jest settings (in package.json)**, `*.test.ts` files (and `scripts/*.test.js`) | The automatic logic tests. See [testing.md](./testing.md). |
