@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   and,
@@ -14,8 +18,17 @@ import {
 import { recordAudit } from '../audit/audit.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
-import { FOREIGN_KEY_VIOLATION, pgErrorCode } from '../database/errors.js';
-import { horses, profiles, raceEntries } from '../database/schema/index.js';
+import {
+  FOREIGN_KEY_VIOLATION,
+  pgErrorCode,
+  UNIQUE_VIOLATION,
+} from '../database/errors.js';
+import {
+  horses,
+  horseTrainers,
+  profiles,
+  raceEntries,
+} from '../database/schema/index.js';
 import { readDateCursor } from '../common/date-cursor.js';
 import type {
   CreateRaceEntry,
@@ -84,7 +97,8 @@ export class RaceEntriesRepository {
     return row;
   }
 
-  // The database refuses a horse the trainer does not train (R7); to the caller it is "not found".
+  // The database refuses a horse the trainer does not train, or the same race twice (R7).
+  // Insert, then catch the error: checking first would let two requests both pass.
   async create(
     member: Member,
     trainerId: string,
@@ -97,10 +111,27 @@ export class RaceEntriesRepository {
         .returning({ id: raceEntries.id });
       return row!.id;
     } catch (error) {
-      if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION)
+      const code = pgErrorCode(error);
+      // The same-race rule is checked before the trainer link, so another trainer's horse must still be "not found" (R3).
+      if (code === UNIQUE_VIOLATION && (await this.trains(trainerId, input)))
+        throw new ConflictException('This race is already added');
+      if (code === FOREIGN_KEY_VIOLATION || code === UNIQUE_VIOLATION)
         throw new NotFoundException('Horse not found');
       throw error;
     }
+  }
+
+  private async trains(trainerId: string, input: CreateRaceEntry) {
+    const [link] = await this.db
+      .select({ horseId: horseTrainers.horseId })
+      .from(horseTrainers)
+      .where(
+        and(
+          eq(horseTrainers.horseId, input.horseId),
+          eq(horseTrainers.trainerId, trainerId),
+        ),
+      );
+    return link !== undefined;
   }
 
   // Hidden, not deleted, and written in the admin record in the same step (decision 2).
@@ -123,21 +154,28 @@ export class RaceEntriesRepository {
   }
 
   // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
-  restore(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(raceEntries)
-        .set({ deletedAt: null })
-        .where(and(eq(raceEntries.id, id), isNotNull(raceEntries.deletedAt)))
-        .returning({ id: raceEntries.id });
-      if (!row) return false;
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'restore',
-        targetTable: 'race_entries',
-        targetId: id,
+  // The same race added again since then stays, so bringing back the old one is refused (R7).
+  async restore(member: Member, id: string): Promise<boolean> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(raceEntries)
+          .set({ deletedAt: null })
+          .where(and(eq(raceEntries.id, id), isNotNull(raceEntries.deletedAt)))
+          .returning({ id: raceEntries.id });
+        if (!row) return false;
+        await recordAudit(tx, {
+          actorId: member.id,
+          action: 'restore',
+          targetTable: 'race_entries',
+          targetId: id,
+        });
+        return true;
       });
-      return true;
-    });
+    } catch (error) {
+      if (pgErrorCode(error) === UNIQUE_VIOLATION)
+        throw new ConflictException('An identical race is already added');
+      throw error;
+    }
   }
 }

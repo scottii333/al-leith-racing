@@ -107,7 +107,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /horses/:slug` | Every member, own | One horse |
 | `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
 | `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
-| `POST /race-entries` | Trainers | Enters one of their own horses (R7) |
+| `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
 | `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |
 | `GET /updates/:id` | Every member, own | One update |
@@ -118,7 +118,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /updates/:id/comments` | Every member, own | Comments, oldest first |
 | `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
 | `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
-| `POST /updates/:id/restore`, `POST /updates/:id/comments/:commentId/restore`, `POST /race-entries/:id/restore`, `POST /wins/:id/restore` | The system admin | Brings back a hidden item and writes the admin record |
+| `POST /updates/:id/restore`, `POST /updates/:id/comments/:commentId/restore`, `POST /race-entries/:id/restore`, `POST /wins/:id/restore` | The system admin | Brings back a hidden item and writes the admin record; a race answers 409 if the same race was added again since |
 | `GET /wins` | Everyone, no sign-in | The wins, newest race first, in English and Arabic, with the horse and trainers |
 | `GET /wins/:slug` | Everyone, no sign-in | One win |
 | `POST /wins` | The system admin | Adds a win (R15, R16): every word in both languages, distance and time exactly as the race records give them, never in the future; tells every member (R10) |
