@@ -15,7 +15,7 @@ npm run ios        # first time, and after adding a library with phone-side code
 npm run start      # every day after that: press i (iPhone) or a (Android)
 ```
 
-Before calling anything done: `npm run check` (types, code rules, formatting, comment length, tests, and the generated docs).
+Before calling anything done: `npm run check` (types, code rules, formatting, comment length, short words, tests, and the generated docs).
 
 Install packages with `npx expo install <package>` so versions match this Expo release.
 
