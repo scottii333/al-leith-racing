@@ -49,17 +49,17 @@ export class ProfilesService {
   // R14: Cognito makes the account quietly, our database saves it, and only then is the email sent.
   async invite(member: Member, input: Invite) {
     const cognitoId = await this.accounts.create(input.email);
+    let id: string;
     try {
-      const id = await this.profiles.invite(
-        member,
-        { ...input, cognitoId },
-        () => this.accounts.sendInvite(input.email),
+      id = await this.profiles.invite(member, { ...input, cognitoId }, () =>
+        this.accounts.sendInvite(input.email),
       );
-      return this.findOne(id);
     } catch (error) {
       await this.undoAccount(cognitoId);
       throw error;
     }
+    // Outside the undo: once saved and emailed, the account stays even if reading it back fails.
+    return this.findOne(id);
   }
 
   async rename(member: Member, id: string, fullName: string) {
