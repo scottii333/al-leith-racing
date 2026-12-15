@@ -1,6 +1,9 @@
 import { checkRace, RACE_LIMITS, type RaceInput, upcomingRacesOf } from './trainer-races';
 
-const own = [{ key: 'miss-yechance', name: 'Miss Yechance' }];
+const own = [
+  { id: 'horse-1', key: 'miss-yechance' },
+  { id: 'horse-2', key: 'sample-star' },
+];
 const today = '2026-11-10';
 const good: RaceInput = {
   horseKey: 'miss-yechance',
@@ -10,13 +13,12 @@ const good: RaceInput = {
 };
 
 describe('checkRace', () => {
-  it('accepts a complete race and trims the words', () => {
+  it("accepts a complete race, trims the words and gives the chosen horse's server id", () => {
     const result = checkRace(good, own, today);
     expect(result).toEqual({
       ok: true,
       race: {
-        horseKey: 'miss-yechance',
-        horse: 'Miss Yechance',
+        horseId: 'horse-1',
         race: 'Prix Example',
         racecourse: 'Newbury',
         date: '2026-11-22',
@@ -25,6 +27,11 @@ describe('checkRace', () => {
         raceClass: undefined,
       },
     });
+  });
+
+  it("gives the id of the horse chosen, not another of the trainer's horses", () => {
+    const result = checkRace({ ...good, horseKey: 'sample-star' }, own, today);
+    expect(result.ok && result.race.horseId).toBe('horse-2');
   });
 
   it("refuses a horse that is not the trainer's own", () => {

@@ -3,9 +3,8 @@
  * server keeps it; owners and the admin see every trainer's.
  */
 export type CheckedRace = {
-  /** One of the trainer's own horses. */
-  horseKey: string;
-  horse: string;
+  /** Our server's id of one of the trainer's own horses, so what is sent is always the horse chosen. */
+  horseId: string;
   race: string;
   racecourse: string;
   /** "2026-11-22", the local day of the race. */
@@ -40,7 +39,8 @@ export type RaceProblem =
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-type OwnHorse = { key: string; name: string };
+/** One of the trainer's own horses from our server: its link key (what the form keeps) and its id. */
+type OwnHorse = { id: string; key: string };
 
 /** The form's words trimmed, the horse looked up among the trainer's own, the distance as a number. */
 type CleanInput = {
@@ -100,8 +100,7 @@ export function checkRace(
   return {
     ok: true,
     race: {
-      horseKey: race.horse.key,
-      horse: race.horse.name,
+      horseId: race.horse.id,
       race: race.race,
       racecourse: race.racecourse,
       date: race.date,

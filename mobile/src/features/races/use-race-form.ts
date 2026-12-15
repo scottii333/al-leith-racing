@@ -67,14 +67,13 @@ export function useRaceForm(horses: readonly ServerHorse[], onDone: () => void) 
 
   const save = async () => {
     const result = checkRace(asInput(form), horses, todayIso());
-    const entry = result.ok ? toRaceEntry(result.race, horses) : undefined;
-    if (!entry) {
-      setProblems(result.ok ? ['horse'] : result.problems);
+    if (!result.ok) {
+      setProblems(result.problems);
       return;
     }
     setLine(undefined);
     const opened = closes.current;
-    const outcome = outcomeOfRaceAdd(await add(entry));
+    const outcome = outcomeOfRaceAdd(await add(toRaceEntry(result.race)));
     if (opened !== closes.current) return;
     if (outcome.done) {
       cancel();

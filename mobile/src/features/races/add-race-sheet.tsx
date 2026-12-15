@@ -1,5 +1,13 @@
-import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
@@ -76,6 +84,12 @@ function SheetBody(props: SheetBodyProps) {
   const { horses, horseLoad, form, set, problems, line, save, cancel, picking, setPicking } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const scroll = useRef<ScrollViewInstance>(null);
+
+  // The line sits above the boxes, so on a small phone with the keyboard up it is brought into view.
+  useEffect(() => {
+    if (line) scroll.current?.scrollTo({ y: 0, animated: true });
+  }, [line]);
 
   if (picking) {
     return (
@@ -102,6 +116,7 @@ function SheetBody(props: SheetBodyProps) {
         actionTestID="add-race-save"
       />
       <ScrollView
+        ref={scroll}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"

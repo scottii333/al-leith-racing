@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiAnswer, ApiRequest } from '@/lib/api/client';
-import type { ServerHorse } from '@/lib/api/horses';
 import { callApi } from '@/lib/api/our-api';
 import { loadUpcomingRaces } from '@/lib/api/races';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
@@ -21,18 +20,10 @@ export type RaceEntry = {
   raceClass?: string;
 };
 
-/**
- * A checked race in our server's words, with the horse's server id in place of its link key.
- * Nothing when the horse is not among the trainer's own.
- */
-export function toRaceEntry(
-  race: CheckedRace,
-  horses: readonly Pick<ServerHorse, 'id' | 'key'>[],
-): RaceEntry | undefined {
-  const horse = horses.find((own) => own.key === race.horseKey);
-  if (!horse) return undefined;
+/** A checked race in our server's words. */
+export function toRaceEntry(race: CheckedRace): RaceEntry {
   return {
-    horseId: horse.id,
+    horseId: race.horseId,
     raceName: race.race,
     racecourse: race.racecourse,
     raceDate: race.date,
@@ -88,12 +79,12 @@ export async function addRace(entry: RaceEntry, call: Call = callApi): Promise<A
   return saveProblemFor(answer.problem);
 }
 
-/**
- * The saved lists that may be old after Add: the races after "already added" too, since an earlier
- * try may have kept the race while its answer was lost, and the horses when our server does not know the horse.
- */
+/** The answers after which our server may hold the race: saved, or kept by a try whose answer was lost. */
+const MAY_BE_KEPT: readonly AddRaceResult[] = ['added', 'duplicate', 'network', 'unavailable'];
+
+/** The saved lists that may be old after Add: the races when the race may be kept, the horses when our server does not know the horse. */
 export function listsToRefresh(result: AddRaceResult): readonly ('races' | 'horses')[] {
-  if (result === 'added' || result === 'duplicate') return ['races'];
+  if (MAY_BE_KEPT.includes(result)) return ['races'];
   return result === 'horse-not-found' ? ['horses'] : [];
 }
 

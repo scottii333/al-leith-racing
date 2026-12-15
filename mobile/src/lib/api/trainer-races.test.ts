@@ -7,14 +7,8 @@ import {
 } from '@/lib/api/trainer-races';
 import type { CheckedRace } from '@/lib/data/trainer-races';
 
-const horses = [
-  { id: '01900000-0000-7000-8000-000000000001', key: 'miss-yechance' },
-  { id: '01900000-0000-7000-8000-000000000002', key: 'sample-star' },
-];
-
 const checked: CheckedRace = {
-  horseKey: 'sample-star',
-  horse: 'Sample Star',
+  horseId: '01900000-0000-7000-8000-000000000002',
   race: 'Al Maktoum Challenge',
   racecourse: 'Meydan',
   date: '2027-01-08',
@@ -28,8 +22,8 @@ const entry: RaceEntry = {
 };
 
 describe('toRaceEntry', () => {
-  it("sends the horse's server id, never its link key or name", () => {
-    expect(toRaceEntry(checked, horses)).toEqual({
+  it("puts the race in our server's words, with the horse's server id", () => {
+    expect(toRaceEntry(checked)).toEqual({
       ...entry,
       startTime: undefined,
       metres: undefined,
@@ -39,25 +33,19 @@ describe('toRaceEntry', () => {
 
   it('keeps the optional time, distance and class under our server names', () => {
     const race = { ...checked, time: '19:30', metres: 2000, raceClass: 'Group 1' };
-    expect(toRaceEntry(race, horses)).toMatchObject({
+    expect(toRaceEntry(race)).toMatchObject({
       startTime: '19:30',
       metres: 2000,
       raceClass: 'Group 1',
     });
   });
-
-  it("gives nothing for a horse that is not among the trainer's own", () => {
-    expect(toRaceEntry({ ...checked, horseKey: 'someone-elses' }, horses)).toBeUndefined();
-  });
 });
 
 describe('addRace', () => {
-  it('sends the race with no trainer, so our server keeps it for the caller', async () => {
+  it('sends exactly the race, with no trainer, so our server keeps it for the caller', async () => {
     const call = jest.fn().mockResolvedValue({ ok: true, data: { id: 'race-1' } });
     await expect(addRace(entry, call)).resolves.toBe('added');
     expect(call).toHaveBeenCalledWith('/race-entries', { post: entry });
-    const [, request] = call.mock.calls[0] as [string, { post: Record<string, unknown> }];
-    expect(Object.keys(request.post)).not.toContain('trainerId');
   });
 
   it.each([
@@ -80,12 +68,19 @@ describe('listsToRefresh', () => {
     expect(listsToRefresh('duplicate')).toEqual(['races']);
   });
 
+  it.each(['network', 'unavailable'] as const)(
+    'asks for the races again after %s, since our server may have kept the race',
+    (problem) => {
+      expect(listsToRefresh(problem)).toEqual(['races']);
+    },
+  );
+
   it('asks for the horses again when our server does not know the horse', () => {
     expect(listsToRefresh('horse-not-found')).toEqual(['horses']);
   });
 
-  it.each(['signed-out', 'refused', 'network', 'unavailable'] as const)(
-    'leaves the lists alone when the save failed with %s',
+  it.each(['signed-out', 'refused'] as const)(
+    'leaves the lists alone when our server refused the save with %s',
     (problem) => {
       expect(listsToRefresh(problem)).toEqual([]);
     },

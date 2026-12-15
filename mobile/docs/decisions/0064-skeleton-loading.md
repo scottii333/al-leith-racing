@@ -51,7 +51,7 @@ Every screen today shows facts stored inside the app (horses, races, updates, wi
 - `src/components/ui/skeleton.tsx`: `Skeleton` wraps a screen's placeholder, runs one band for all its shapes and says "Loading" once; `SkeletonBlock` is one shape.
 - `src/hooks/use-slow-wait.ts`: the 0.3-second and 0.5-second timing, with tests.
 - `src/components/ui/load-problem.tsx`: the title, sentence and "Try again" when loading fails.
-- The owners' Races placeholder: `src/features/races/race-card-placeholder.tsx`. See [races-screen.md](../races-screen.md).
+- The Races placeholder, for owners and for a trainer's own races (since 2026-12-15): `src/features/races/race-card-placeholder.tsx`. See [races-screen.md](../races-screen.md).
 - A trainer's Horses placeholder: `src/features/horses/horse-card-placeholder.tsx`; the same shapes stand in on their horse page, their Account's Horses and the Add a race horse page. See [horses-and-profiles.md](../horses-and-profiles.md).
 - `src/lib/api/load-state.ts`: the one rule every such screen uses to pick shimmer, problem, content or nothing, with tests.
 

@@ -1,12 +1,13 @@
-# A trainer's Races (development build only, signed in as Karl Burke, the local API and database running):
-# open "+ Add race", try Add with nothing filled in, then add a race for his first horse, which our server
-# keeps (issue #156): its card in the list, and the same horse, day and race name refused the second time.
+# A trainer's Races (development build only, our API running: `npm run start:dev` in backend/):
+# open "+ Add race", try Add with nothing filled in, then add a race for the trainer's first horse, which our
+# server keeps (issue #156): its card in the list, and the same horse, day and race name refused the second time.
 #
 # Our server keeps every race, so each run adds one with a new made-up name ("Test race" and 8 letters).
-# Karl Burke needs at least one horse: trainer-horses.yaml adds one on every run.
+# The trainer needs at least one horse of their own (Horses, + Add horse, in the app adds one).
+# Use a development trainer account only: Maestro writes typed text, the password too, to its logs.
 #
-# Run (Maestro installed, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/trainer-races.yaml
+# Run (Maestro installed, the app open in a simulator, `npx expo start` running), typing the password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e EMAIL=<email> -e PASSWORD="$PASSWORD" .maestro/trainer-races.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
   # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
@@ -68,10 +69,11 @@ env:
           start: 13%, 90%
           end: 97%, 90%
           duration: 1500
-# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), after signing out whoever is.
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 15000
+
+# Sign in with the development trainer account passed in.
 - tapOn: 'Sign in'
 - extendedWaitUntil:
     visible: 'Welcome back'
@@ -81,14 +83,15 @@ env:
     text: 'Email'
     index: 1
 - eraseText: 40
-- inputText: 'trainer11@example.com'
+- inputText: ${EMAIL}
 # Let the form slide up above the keyboard, then tap the password box (the second "Password").
 - waitForAnimationToEnd:
     timeout: 2000
 - tapOn:
     text: 'Password'
     index: 1
-- inputText: '1234567890'
+- eraseText: 30
+- inputText: ${PASSWORD}
 - tapOn:
     text: 'Sign in'
     below:
@@ -130,7 +133,7 @@ env:
     id: 'add-race-save'
 - assertVisible: 'Choose one of your horses.'
 - assertVisible: 'Choose the race day.'
-# Our own horse page: his own horses from our server (issue #156); the first one is used, whichever it is.
+# Our own horse page: the trainer's own horses from our server (issue #156); the first one is used, whichever it is.
 - tapOn:
     id: 'add-race-horse'
 - extendedWaitUntil:
