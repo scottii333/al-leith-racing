@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, Text, View, type TextInputInstance } from 'react-native';
+import { Keyboard, Pressable, Text, View, type TextInputInstance } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { Button } from '@/components/ui/button';
@@ -14,10 +14,12 @@ type Props = {
   busy?: boolean;
   /** Why the last try did not work, already translated. */
   error?: string;
+  /** Opens Forgot password. */
+  onForgot?: () => void;
 };
 
 /** The two boxes, "Forgot password?" and the Sign in button, with their keyboard behaviour. */
-export function SignInForm({ onSubmit, busy = false, error }: Props) {
+export function SignInForm({ onSubmit, busy = false, error, onForgot }: Props) {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState('');
@@ -31,10 +33,9 @@ export function SignInForm({ onSubmit, busy = false, error }: Props) {
     if (check.ok) onSubmit(check.email, password);
   };
 
-  // Reset needs the server, so for now a tap says so instead of doing nothing.
-  const explainReset = () => {
+  const openForgot = () => {
     Keyboard.dismiss();
-    Alert.alert(t('signIn.forgotNeedsServer'), undefined, [{ text: t('signIn.ok') }]);
+    onForgot?.();
   };
 
   return (
@@ -75,7 +76,7 @@ export function SignInForm({ onSubmit, busy = false, error }: Props) {
       />
       <Pressable
         accessibilityRole="button"
-        onPress={explainReset}
+        onPress={openForgot}
         className="active:opacity-60 min-h-touch justify-center self-end"
       >
         <Text className="text-label text-primary">{t('signIn.forgot')}</Text>

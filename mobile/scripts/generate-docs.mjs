@@ -72,7 +72,7 @@ function closure(start) {
 const NAVIGATION = [
   /href=["']([^"']+)["']/g,
   /href=\{\s*["'`]([^"'`]+)["'`]/g,
-  /router\.(?:push|replace|navigate)\(\s*["'`]([^"'`]+)["'`]/g,
+  /router\.(?:push|replace|navigate|dismissTo)\(\s*["'`]([^"'`]+)["'`]/g,
 ];
 
 function targetsOf(file) {

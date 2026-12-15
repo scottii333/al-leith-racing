@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 
+import { setAppLocked } from '@/features/launch/app-lock';
 import { PASSWORD_MIN } from '@/features/settings/password-check';
 import { ForgotCodeForm, ForgotEmailForm } from '@/features/sign-in/forgot-password-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
@@ -15,11 +16,14 @@ export default function ForgotPasswordRoute() {
   const router = useRouter();
   const { t } = useTranslation();
   const flow = useForgotPassword({
-    // The Face ID lock stays on: the members' session on this phone may be someone else's (#128).
-    onSignedIn: () => router.replace('/members/home'),
+    onSignedIn: () => {
+      // The session was just rebuilt from this person's own pass, so Face ID is not asked for.
+      setAppLocked(false);
+      router.replace('/members/home');
+    },
     onChanged: () =>
       Alert.alert(t('forgotPassword.changed'), undefined, [
-        { text: t('forgotPassword.ok'), onPress: () => router.replace('/sign-in') },
+        { text: t('forgotPassword.ok'), onPress: () => router.dismissTo('/sign-in') },
       ]),
   });
   const error = flow.error ? t(flow.error, { min: String(PASSWORD_MIN) }) : undefined;
@@ -45,7 +49,7 @@ export default function ForgotPasswordRoute() {
       ) : (
         <ForgotEmailForm
           onSubmit={(email) => void flow.sendCode(email)}
-          onBack={() => router.replace('/sign-in')}
+          onBack={() => router.dismissTo('/sign-in')}
           busy={flow.busy}
           error={error}
         />

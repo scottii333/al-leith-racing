@@ -15,7 +15,7 @@ flowchart TB
     screens["Screens<br/>src/app"]
     features["Features<br/>src/features"]
     shared["Shared pieces<br/>components, hooks"]
-    lib["Boundary layer<br/>src/lib (auth built)"]
+    lib["Boundary layer<br/>src/lib (auth and API client built)"]
     secure[("Secure storage")]
   end
 
@@ -29,10 +29,6 @@ flowchart TB
     ses["SES<br/>email"]
   end
 
-  subgraph supa["Supabase, this computer only, until the switch"]
-    auth["Sign-in practice copy"]
-  end
-
   push["Apple and Google<br/>push delivery"]
 
   person --> screens
@@ -40,12 +36,11 @@ flowchart TB
   features --> shared
   features --> lib
   lib --> secure
-  lib -->|"sign in only (today)"| auth
-  lib -.->|"sign in only (after the switch)"| cognito
-  lib -.->|"HTTPS + sign-in pass"| api
+  lib -->|"sign in only (development AWS account)"| cognito
+  lib -->|"HTTPS + sign-in pass (GET /me today)"| api
   lib -.->|"listens while open"| live
   visitor -.-> api
-  api -.-> cognito
+  api -->|"checks the pass"| cognito
   api -.-> db
   api -.-> files
   api -.-> live
@@ -55,7 +50,7 @@ flowchart TB
   cognito -.-> ses
 ```
 
-The apps never read the database directly. Our API checks the sign-in pass, decides what each person may do, and is the only part that reaches the database, the files and the push service. Only `src/lib` knows how to reach the API. Today the sign-in runs against a Supabase practice copy on this computer; it moves to Cognito in the switch. See [architecture](./architecture), [decision 0012](./decisions/0012-nestjs-api-on-aws) and [decision 0035](./decisions/0035-aws-only).
+The apps never read the database directly. Our API checks the sign-in pass, decides what each person may do, and is the only part that reaches the database, the files and the push service. Only `src/lib` knows how to reach the API. Since 2026-12-15 the app signs in with Cognito in the development AWS account and asks our API (on this computer) who the person is; the rest of the members' data still comes from the app's own sample data until each screen is connected. See [architecture](./architecture), [decision 0012](./decisions/0012-nestjs-api-on-aws) and [decision 0035](./decisions/0035-aws-only).
 
 ## Environments
 
@@ -73,12 +68,12 @@ Development never touches live data. See [environments](./environments).
 | Part | State |
 |---|---|
 | Screens, navigation, styling, English and Arabic words | Built |
-| Sign-in screen with real sign-in (email and password, role from the pass) | Built on the local database (2026-11-09) |
+| Sign-in screen with real sign-in (email and password with Cognito, role from our API) | Built (2026-11-09; Cognito and `GET /me` since 2026-12-15) |
 | Phone and tablet layouts, light and dark, tablet rotation | Built (rotation lock only logic-tested) |
-| Boundary layer `src/lib`: auth and config built; data and realtime planned | Partly built |
-| NestJS API (`backend/`) on ECS Fargate | Built on this computer (2026-12-08): the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except reading wins and the team ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app is not connected to it yet; AWS planned |
+| Boundary layer `src/lib`: auth, config and the API client built; data and realtime planned | Partly built |
+| NestJS API (`backend/`) on ECS Fargate | Built on this computer (2026-12-08): the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except reading wins and the team ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app uses it for `GET /me` since 2026-12-15; the other screens are not connected yet; AWS planned |
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
-| Supabase on this computer (`supabase/`): sign-in practice copy with `profiles`, roles and practice accounts | **Running locally**, temporary until the switch to Cognito |
+| Supabase on this computer (`supabase/`): the old sign-in practice copy | **No longer used by the app** (2026-12-15); removed once Cognito test accounts for every role exist |
 | Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
 | Push notifications (SNS to Apple and Google) | Planned |
 | Environments, AWS hosting, EAS build profiles | Planned |

@@ -33,7 +33,7 @@ flowchart LR
 
 Typing, the "next" key and Show/Hide password work on the phone. Sign in checks the details for real (picture 3).
 
-## 3. Signing in with email and password (built, local database; 2026-11-09)
+## 3. Signing in with email and password (built 2026-11-09; Cognito and our API since 2026-12-15)
 
 ```mermaid
 sequenceDiagram
@@ -41,9 +41,9 @@ sequenceDiagram
   participant F as SignInForm (features/sign-in)
   participant V as Validation
   participant A as lib/auth
-  participant S as Sign-in service (Supabase practice copy today, Cognito later)
-  participant H as Database hook
+  participant S as Amazon Cognito
   participant K as Secure storage
+  participant API as Our API (GET /me)
   participant R as Router
 
   P->>F: Taps "Sign in"
@@ -53,25 +53,30 @@ sequenceDiagram
     F-->>P: Shows the error under the box
   else Valid
     F->>A: signIn(email, password)
-    A->>S: Sends over HTTPS
-    S->>H: Hook adds role, trainer, name (custom_access_token_hook today; Cognito pre token generation later)
-    S-->>A: Sign-in pass, or "wrong details"
-    alt Success and the account has a role
-      A->>K: Saves the pass in small pieces (Keychain / Keystore)
-      A->>A: Reads role from the checked pass (getClaims), starts the session
-      A-->>F: Signed in
-      F->>R: Open the members' area (what it shows depends on the role)
-    else Account has no role yet ("user")
-      A->>S: Signs out on this phone
-      F-->>P: Shows "This account does not have access yet" 
-    else Failure
+    A->>S: Proves the password over HTTPS without sending it (SRP)
+    S-->>A: Sign-in pass, "choose a new password", or "wrong details"
+    alt Wrong details, too many tries, or offline
       A-->>F: Safe error kind (no details leaked)
-      F-->>P: Shows "wrong email or password"
+      F-->>P: Shows a plain message
+    else Invited person's first sign-in
+      F->>R: Opens Set your password
+    else Pass received
+      A->>K: Saves the pass (Keychain / Keystore)
+      A->>API: GET /me with the pass
+      API-->>A: Profile: name, role, trainer link (from our database)
+      alt Active profile with a role
+        A->>A: Ends any earlier session, starts the session from the profile
+        A-->>F: Signed in
+        F->>R: Open the members' area (what it shows depends on the role)
+      else No profile, removed, or no role yet
+        A->>S: Signs out on this phone
+        F-->>P: Shows "This account does not have access yet"
+      end
     end
   end
 ```
 
-The sign-in service checks the password (today the Supabase practice copy on this computer, Amazon Cognito after the switch, [decision 0035](./decisions/0035-aws-only.md)). The role is added to the pass, and nobody can change it from an app. Our API will check the pass on every request too. The app only uses the role to choose what to show. When the app opens again, it signs the person back in from the pass on the phone if it is still good. See [decision 0028](./decisions/0028-real-sign-in.md).
+Amazon Cognito checks the password ([decision 0035](./decisions/0035-aws-only.md)). The role is not in the pass: our API reads it from our database on every request, so nobody can change it from an app, and a change by the system admin takes effect at once ([decision 0050](./decisions/0050-api-sign-in-and-permissions.md)). The app only uses the role to choose what to show. When the app opens again, or comes back to the front, it signs the person back in from the pass on the phone if it is still good and asks our API again. See [decision 0028](./decisions/0028-real-sign-in.md).
 
 ## 4. Opening the app with Face ID or fingerprint (built 2026-12-05)
 

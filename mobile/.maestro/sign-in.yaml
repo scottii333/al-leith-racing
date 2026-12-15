@@ -1,7 +1,10 @@
-# Sign in (full screen over the latest win's photo): what the user can see and do (English). Needs the local database running (supabase start) for the real sign-in steps.
+# Sign in (full screen over the latest win's photo): what the user can see and do (English).
+# The real sign-in uses a Cognito account linked to a profile in our database, so our API must run
+# (`npm run start:dev` in backend/). Its email and password are passed in, never written here.
+# Use a development test account only: Maestro writes typed text, the password too, to its logs.
 #
-# Run (Maestro must be installed, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/sign-in.yaml
+# Run (Maestro must be installed, the app open in a simulator), typing the password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e EMAIL=<email> -e PASSWORD="$PASSWORD" .maestro/sign-in.yaml; unset PASSWORD
 # The development build must be installed and `npx expo start` running. Find the simulator id with
 # `xcrun simctl list devices booted`; without --device, Maestro may pick an Android emulator.
 appId: com.alleithracing.app
@@ -118,15 +121,23 @@ env:
 - tapOn: 'Hide password'
 - assertVisible: 'Show password'
 
-# Close puts Sign in away and Home is back.
-# Forgot password closes the keyboard and says reset needs the server; OK puts the message away.
+# Forgot password opens its own screen; Back to sign in returns, with the keyboard closed.
 - tapOn: 'Forgot password\?'
-- assertVisible: 'Resetting a password needs our server, which is being built. Nothing was sent.'
-- tapOn: 'OK'
+# iPhone offers to save the typed password on leaving the form; say Not Now.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Reset your password'
+    timeout: 5000
+- tapOn: 'Back to sign in'
 # With the keyboard closed, the words come back over the photo.
 - extendedWaitUntil:
     visible: 'Welcome back'
-    timeout: 3000
+    timeout: 5000
+# Close puts Sign in away and Home is back.
 - tapOn: 'Close'
 - extendedWaitUntil:
     notVisible: 'Welcome back'
@@ -144,9 +155,6 @@ env:
 - extendedWaitUntil:
     visible: 'Email'
     timeout: 10000
-# Forgot password closes the keyboard; OK puts its message away.
-- tapOn: 'Forgot password\?'
-- tapOn: 'OK'
 - tapOn:
     text: 'Sign in'
     below:
@@ -159,7 +167,7 @@ env:
     text: 'Email'
     index: 1
 - eraseText: 40
-- inputText: 'khadija@example.com'
+- inputText: 'nobody@example.com'
 # Let the form slide up above the keyboard, then tap the password box (the second "Password").
 - waitForAnimationToEnd:
     timeout: 2000
@@ -167,9 +175,6 @@ env:
     text: 'Password'
     index: 1
 - inputText: 'wrong-password'
-# Forgot password closes the keyboard; OK puts its message away.
-- tapOn: 'Forgot password\?'
-- tapOn: 'OK'
 - tapOn:
     text: 'Sign in'
     below:
@@ -178,16 +183,18 @@ env:
     visible: 'The email or password is not right. Check them and try again.'
     timeout: 10000
 
-# The right password signs Khadija in. Her account's role (owner) decides what she sees.
+# The right details sign the person in. Their role comes from our API, not from Cognito.
 # The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: ${EMAIL}
 - tapOn:
     text: 'Password'
     index: 1
 - eraseText: 30
-- inputText: '1234567890'
-# Forgot password closes the keyboard; OK puts its message away.
-- tapOn: 'Forgot password\?'
-- tapOn: 'OK'
+- inputText: ${PASSWORD}
 - tapOn:
     text: 'Sign in'
     below:
@@ -202,9 +209,9 @@ env:
     visible: 'Account'
     timeout: 10000
 - tapOn: 'Account'
-# Owners see their settings directly, with the profile card (name and role) on top.
+# Owners and the admin see their settings directly, with the profile card (name and role) on top.
 - extendedWaitUntil:
-    visible: 'Khadija, Al Leith Racing Member · Edit profile'
+    visible: '.*(Al Leith Racing Member|System admin) · Edit profile'
     timeout: 5000
 - assertVisible: 'Change password'
 

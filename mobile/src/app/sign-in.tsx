@@ -15,7 +15,10 @@ const ERROR_WORDS: Record<SignInError, MessageKey> = {
   network: 'signIn.errors.network',
 };
 
-/** Sign in, opened full screen from Home. The account's role decides which view opens. */
+/**
+ * Sign in, opened full screen from Home. The account's role, from our API, decides which view opens;
+ * an invited person first chooses their own password.
+ */
 export default function SignInRoute() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -32,11 +35,11 @@ export default function SignInRoute() {
       // Even an unexpected failure frees the button, so the person can try again.
       setBusy(false);
     }
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    // The password proves who it is, so Face ID is not asked for straight after.
+    if (problem === 'new-password') return router.replace('/set-password');
+    // Cognito asks for a new password when an admin reset it: the emailed code does that.
+    if (problem === 'reset-password') return router.replace('/forgot-password');
+    if (problem) return setError(problem);
+    // The password proves who it is, and the session is now theirs, so Face ID is not asked for.
     setAppLocked(false);
     router.replace('/members/home');
   };
@@ -49,6 +52,7 @@ export default function SignInRoute() {
     >
       <SignInForm
         onSubmit={(email, password) => void onSubmit(email, password)}
+        onForgot={() => router.replace('/forgot-password')}
         busy={busy}
         error={error ? t(ERROR_WORDS[error]) : undefined}
       />

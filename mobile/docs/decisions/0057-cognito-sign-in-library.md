@@ -60,6 +60,10 @@ What the real screens must handle, learned from the check:
 - **Our own code with the AWS SDK and our own SRP maths:** writing security maths ourselves is easy to get subtly wrong (OWASP MASVS: use proven libraries for crypto).
 - **The AWS login page in a browser (hosted UI):** the owner wants the app's own sign-in screen ([aws-setup.md](../aws-setup.md)).
 
+## Update 2026-12-15
+
+In use: Sign in, Set your password and Forgot password all go through this library, then ask our API `GET /me` who the person is (`src/lib/auth/index.ts`). Each sign-out and new sign-in starts a new "round", so an answer from our API still on its way after a sign-out is thrown away and cannot sign the person back in.
+
 ## Reconsider when
 - Version 10 shows a bug we cannot work around, or stops getting releases: move to Amplify.
 - AWS names a different library for React Native apps.

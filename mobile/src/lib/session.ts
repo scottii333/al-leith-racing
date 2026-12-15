@@ -11,7 +11,7 @@ export type Session =
   | {
       role: 'owner' | 'system_admin';
       fullName?: string;
-      /** The account's id from the sign-in pass (`sub`), so the trainer can see who watched. */
+      /** Our profile id, from `GET /me`, so the trainer can see who watched. */
       userId?: string;
     };
 

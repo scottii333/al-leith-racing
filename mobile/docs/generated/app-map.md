@@ -102,7 +102,9 @@ flowchart LR
   n_set_password --> n_members_home
   n_set_password --> n_sign_in
   n_sign_in["/sign-in"]
+  n_sign_in --> n_forgot_password
   n_sign_in --> n_members_home
+  n_sign_in --> n_set_password
   n_trainer__key_["/trainer/[key]"]
   n_win__key_["/win/[key]"]
 ```
@@ -145,7 +147,7 @@ flowchart LR
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
 | `/set-password` | `src/app/set-password.tsx` | `/`, `/members/home`, `/sign-in` |
-| `/sign-in` | `src/app/sign-in.tsx` | `/members/home` |
+| `/sign-in` | `src/app/sign-in.tsx` | `/forgot-password`, `/members/home`, `/set-password` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |
 | `/win/[key]` | `src/app/win/[key].tsx` | — |
 
