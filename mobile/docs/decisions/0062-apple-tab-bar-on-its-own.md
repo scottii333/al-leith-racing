@@ -33,7 +33,8 @@
 - Arabic, on the same simulator: the bar is mirrored (Home on the right, Sign in on the left), and the tabs have their Arabic names for screen readers. Tapping Wins opens it and moves the highlight; it shrinks while scrolling; Sign in opens the Arabic sign-in screen, and after closing it the highlight stays on Wins.
 - `npm run check` passes.
 - iPad Pro 11-inch simulator (iPadOS 26.5), portrait and landscape: Apple draws the bar compact and in the middle at the bottom, with all four icons. Team and Wins open and the highlight follows; Sign in opens its screen and the highlight stays on Wins after closing it; it shrinks while scrolling. Maestro's `tabs.yaml` cannot be used on iPad as it is: its welcome-slide swipe starts beside the handle, which is narrower there, so the welcome slide was passed by hand.
-- **Not checked yet:** VoiceOver on a real phone, Reduce Transparency and Reduce Motion switched on.
+- iPhone 17 Pro Max simulator with Reduce Motion on: the bar stays full size while the page scrolls. With Reduce Transparency on: Apple makes the bar solid by itself, and nothing shows through it, even over a dark card.
+- **Not checked yet:** VoiceOver on a real phone.
 
 ## Reconsider when
 - Apple's own menu can shrink while keeping every icon; then the public menu could go back to the system bar.

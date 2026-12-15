@@ -1,8 +1,8 @@
 # 0066 — Account deletion: a member deletes their own account, right away
 
-**State:** Accepted (owner's choice, 2026-12-15), not built (issue [#205](https://github.com/scottii333/al-leith-racing/issues/205)). Must be built before the first store release.   **Date:** 2026-12-15
+**State:** Accepted (owner's choice, 2026-12-15), not built (issue [#205](https://github.com/scottii333/al-leith-racing/issues/205)). Must be built before the first store release. Updated the same day by the owner: a trainer's horses and race entries are deleted too.   **Date:** 2026-12-15
 
-**In plain words:** a member can delete their own account in Settings. After they type their password, our server deletes it at once: their sign-in, their details and everything they posted. The stable's records stay. A deleted account cannot be brought back; the system admin can invite the person again as a new account.
+**In plain words:** a member can delete their own account in Settings. After they type their password, our server deletes it at once: their sign-in, their details, everything they posted, and a trainer's horses and race entries. The stable's public records (wins, results, the Team page) stay. A deleted account cannot be brought back; the system admin can invite the person again as a new account.
 
 ## Why
 
@@ -29,14 +29,15 @@ The last system admin cannot delete their own account: they hand over to another
 | Deleted | Stays |
 |---|---|
 | The sign-in (Cognito) | Everything in public content (decision [0063](./0063-public-content-and-app-accounts-apart.md)): wins, race results, race days, the Team page and the public horses |
-| The profile: full name, email, role, profile photo | The horses and race entries a trainer added in the app. They are the stable's records, not personal data: they show no trainer until the system admin assigns another one |
-| The updates they posted, with their video and photo files in storage, not only the database rows | The admin record's entries, with the person's name and email replaced by "Deleted account" |
-| Their comments, likes and views ("Seen by"), also on other people's updates | A short record that an account was deleted, and when, with no name or email (security) |
-| Their notifications and the push token (the phone's code for receiving notifications) | Database backups, only until they expire. They are never restored for one person |
+| The profile: full name, email, role, profile photo | The admin record's entries, with the person's name and email replaced by "Deleted account" |
+| The updates they posted, with their video and photo files in storage (not only the database rows), and everyone's likes, comments and views on them | A short record that an account was deleted, and when, with no name or email (security) |
+| Their own comments, likes and views on other people's updates | Database backups, only until they expire. They are never restored for one person |
+| A trainer's horses and race entries: they belong to the trainer's account (decision 0063). A new trainer adds their own, also the same horses, because the names are free again | |
+| Their notifications, other people's notifications about what is deleted (so no link leads nowhere), and the push token (the phone's code for receiving notifications) | |
 
 ### Getting a deleted account back
 
-Not possible: deleting is final. If the person comes back, the system admin invites them again as a new, empty account and can assign the stable's horses to them again. Their old updates, comments and likes do not come back. Backups are not a way back: restoring one would roll back everyone's data and bring back data the person asked us to delete.
+Not possible: deleting is final. If the person comes back, the system admin invites them again as a new, empty account, and they add their horses and race entries again. Their old updates, comments and likes do not come back. Backups are not a way back: restoring one would roll back everyone's data and bring back data the person asked us to delete.
 
 ### The privacy policy says
 
@@ -47,13 +48,15 @@ What is deleted, what stays and why, how long backups are kept, and how to ask f
 - Meets Apple's and Google's rules before the first review.
 - No work for the system admin in the usual case, and no waiting for the member.
 - One clear meaning: Block can be undone, Delete cannot.
-- The stable keeps its records (wins, results, horses, race entries), because they never belonged to the account.
+- The stable keeps its public records (wins, results, the Team page), because they never belonged to the account.
+- Nothing is left without a trainer, so the system admin has nothing to reassign, and a new trainer can add the same horses.
 
 ## Cons and risks (what it costs)
 
 - An accidental delete cannot be undone. The screen lists what will be lost and asks for the password, so it takes a clear decision.
 - A trainer's videos disappear when they delete their account. Official records belong in public content, which the system admin manages ([#198](https://github.com/scottii333/al-leith-racing/issues/198)).
 - Comments in other people's updates disappear with the person who wrote them.
+- When a trainer deletes their account, the owners no longer see that trainer's horses and upcoming race entries until a new trainer adds them.
 - Work: the server, the Settings screen in English and Arabic, the admin's Delete action, the website form, the privacy policy words, and their tests. It touches sign-in and data, so it gets a security review before it is merged.
 
 ## Other options we turned down, and why
@@ -62,7 +65,7 @@ What is deleted, what stays and why, how long backups are kept, and how to ask f
 - **Only disabling the account:** Apple says that is not enough.
 - **A waiting period (for example 30 days to change one's mind):** a safety net, but the data stays after the person asked us to delete it, and every screen must handle a half-deleted account. The owner chose right away.
 - **Keeping a trainer's videos for the stable:** Apple says shared videos are deleted with the account.
-- **Deleting the horses and race entries too:** the owners would lose stable records that are not personal data.
+- **Keeping a trainer's horses and race entries for the stable** (chosen first, changed by the owner the same day): they belong to the trainer's account (decision 0063), they would sit with no trainer until the system admin reassigned them, and a new trainer could not add the same horse while its name was taken.
 
 ## Reconsider when
 
