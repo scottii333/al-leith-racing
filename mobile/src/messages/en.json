@@ -96,6 +96,7 @@
     "comingSoon": "Coming soon",
     "loading": "Loading",
     "notSaved": "Not available yet. Nothing was saved.",
+    "notChanged": "Not available yet. Nothing was changed.",
     "notSent": "Not available yet. Nothing was sent."
   },
   "loadProblem": {
