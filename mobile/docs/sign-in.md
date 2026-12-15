@@ -86,6 +86,7 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
 | Every word | `src/messages/en.json`, `ar.json` (`signIn.*`) | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |
+| Sign-in to Cognito (built, not used yet) | `src/lib/auth/cognito.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, keeps the pass in secure storage, renews it, gives it to our API, and signs out. No screen uses it until the switch from Supabase ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128), [decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
 
 ## Looks right for everyone
 
