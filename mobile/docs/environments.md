@@ -119,6 +119,7 @@ The `supabase/` and `backend/` folders live at the **repository root** (decided 
 - Development has sample data, so the app is fully usable with no real person involved.
 - On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in the app.
 - After the switch, the app reads the Cognito pool and app client IDs and our API address from `EXPO_PUBLIC_` settings: public values only.
+- **Our API's address** (`EXPO_PUBLIC_API_URL`, built 2026-12-15, `readApiUrl` in `src/lib/config.ts`): preview and production set it, https only. In development, leave it empty: the app uses the computer Metro runs on, port 3000, so it keeps working after a change of Wi-Fi and on a real phone on the same Wi-Fi. Run the API with `npm run start:dev` in `backend/`.
 
 ## Using a real phone with the database on this computer
 
