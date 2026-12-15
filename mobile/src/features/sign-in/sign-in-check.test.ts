@@ -1,4 +1,10 @@
-import { checkSignInDetails, EMAIL_MAX, PASSWORD_MAX } from '@/features/sign-in/sign-in-check';
+import {
+  checkSignInDetails,
+  cleanEmail,
+  cleanResetCode,
+  EMAIL_MAX,
+  PASSWORD_MAX,
+} from '@/features/sign-in/sign-in-check';
 
 describe('checkSignInDetails', () => {
   it('accepts an email and password, tidying the email', () => {
@@ -24,5 +30,21 @@ describe('checkSignInDetails', () => {
       ok: false,
       problem: 'password',
     });
+  });
+});
+
+describe('cleanEmail', () => {
+  it('tidies a real-looking email and refuses anything else', () => {
+    expect(cleanEmail(' Khadija@Example.com ')).toBe('khadija@example.com');
+    expect(cleanEmail('khadija')).toBeUndefined();
+  });
+});
+
+describe('cleanResetCode', () => {
+  it('takes exactly 6 digits, leaving out spaces from copying', () => {
+    expect(cleanResetCode('123456')).toBe('123456');
+    expect(cleanResetCode(' 123 456 ')).toBe('123456');
+    expect(cleanResetCode('12345')).toBeUndefined();
+    expect(cleanResetCode('12345a')).toBeUndefined();
   });
 });

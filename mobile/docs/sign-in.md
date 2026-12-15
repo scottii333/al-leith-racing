@@ -42,6 +42,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
 - Signing in with the password (after an expired pass, for example) opens the app without asking for Face ID straight after.
+- Only two things open the lock: the unlock screen and Sign in. Set your password and Forgot password leave it on, because until the switch to Cognito the members' session kept on this phone may belong to someone else (found in the security review of the Forgot password screen, 2026-12-15). At the switch, the lock opens only after the session is rebuilt from the new Cognito pass and any earlier session has ended ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)).
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
 - **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
@@ -83,6 +84,28 @@ flowchart LR
 
 Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Planned: Sign in opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)). Until then it opens only by its link (`alleithracing://set-password`), for checking. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
 
+## Forgot password
+
+Two steps on the same photo and card as Sign in:
+
+1. **Reset your password:** the email, then **Send code**. Cognito emails a 6-digit code. "Back to sign in" returns to Sign in.
+2. **Check your email:** the code (the iPhone can fill it in from the email), the new password twice, "At least 12 characters." and **Save and sign in**. The person is then signed in with the new password. **Send a new code** sends another one; only the newest works.
+
+The screen says "If name@example.com has an account, a 6-digit code is on its way" for every email, because our Cognito setup never tells whether an email is a member (aws-setup.md, "Prevent user existence errors"). A person whose invite is not accepted yet gets no code: they sign in with the invitation password instead.
+
+```mermaid
+flowchart LR
+  signin["Sign in: tap Forgot password? (planned: at the switch, #128)"] --> email["Reset your password: email, Send code"]
+  email -->|"Cognito emails a code"| code["Check your email: code, new password twice"]
+  code -->|"Save and sign in"| members["Members' area (the Face ID lock still asks first, if on)"]
+  code -->|"wrong or expired code, too short, not the same"| code
+  code -->|"Send a new code"| code
+  email -->|"Back to sign in"| signin
+  email -->|"Close"| home["Home"]
+```
+
+Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Planned: Sign in's "Forgot password?" opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)); until then it still says resetting needs our server, and the screen opens only by its link (`alleithracing://forgot-password`), for checking. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
+
 The full flow (check, send, store the pass, read the role, open the signed-in area; built 2026-11-09) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
 ## Why it works this way
@@ -121,4 +144,4 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 
 ## Not built yet (on purpose)
 
-Resetting a forgotten password (needs our server), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.
+Opening Forgot password and Set your password from Sign in (at the switch to Cognito, #128), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.

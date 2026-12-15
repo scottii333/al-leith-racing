@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { setAppLocked } from '@/features/launch/app-lock';
 import { PASSWORD_MIN } from '@/features/settings/password-check';
 import { SetPasswordForm, SetPasswordTimeUp } from '@/features/sign-in/set-password-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
@@ -38,8 +37,7 @@ export default function SetPasswordRoute() {
     }
     setAnswer(result);
     if (result !== 'signed-in') return;
-    // The new password proves who it is, so Face ID is not asked for straight after.
-    setAppLocked(false);
+    // The Face ID lock stays on: the members' session on this phone may be someone else's (#128).
     router.replace('/members/home');
   };
 
