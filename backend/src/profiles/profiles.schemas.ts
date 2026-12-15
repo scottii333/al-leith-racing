@@ -22,12 +22,12 @@ export const fullNameSchema = z
       ),
   );
 
-// Saved in small letters, the same as the database rule, so one person cannot get two accounts.
+// Small letters, as the database keeps them, so one person cannot get two accounts. 128 is Cognito's limit.
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email().max(254));
+  .pipe(z.email().max(128));
 
 export const renameSchema = z.object({ fullName: fullNameSchema });
 export type Rename = z.infer<typeof renameSchema>;

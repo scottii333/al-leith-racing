@@ -5,27 +5,35 @@ import {
   type AdminCreateUserCommandOutput,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {
+  BadRequestException,
   ConflictException,
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { cognitoRegion } from '../auth/token-verifier.js';
 
-// The members' sign-in accounts in Cognito. Tests use their own copy, so no test ever calls AWS.
+// Cognito is behind this door, so tests can swap in their own copy and never reach AWS.
 export abstract class MemberAccounts {
-  // Makes the account without emailing anyone yet, and gives back its Cognito id ("sub").
+  // No email yet: it goes out only once our database has saved the person (decision 0060).
   abstract create(email: string): Promise<string>;
-  // Emails the invite with a new temporary password.
   abstract sendInvite(email: string): Promise<void>;
   // By the Cognito id, so only the account this invite made can be deleted.
   abstract delete(cognitoId: string): Promise<void>;
 }
 
+type SendOptions = { abortSignal: AbortSignal };
+
 // Tests hand in a stand-in with only send(), so they check the calls without reaching AWS.
 export type CognitoClient = {
-  send(command: AdminCreateUserCommand): Promise<AdminCreateUserCommandOutput>;
-  send(command: AdminDeleteUserCommand): Promise<unknown>;
+  send(
+    command: AdminCreateUserCommand,
+    options: SendOptions,
+  ): Promise<AdminCreateUserCommandOutput>;
+  send(command: AdminDeleteUserCommand, options: SendOptions): Promise<unknown>;
 };
+
+// AWS's library waits for ever by default, and the email step runs while a database save is open.
+const CALL_LIMIT_MS = 10_000;
 
 // AWS access comes from a role, never a stored key: AWS_PROFILE on the developer computer, the task role on AWS.
 export class CognitoMemberAccounts extends MemberAccounts {
@@ -35,6 +43,7 @@ export class CognitoMemberAccounts extends MemberAccounts {
   constructor(
     private readonly userPoolId: string,
     client?: CognitoClient,
+    private readonly limitMs = CALL_LIMIT_MS,
   ) {
     super();
     this.client =
@@ -43,7 +52,7 @@ export class CognitoMemberAccounts extends MemberAccounts {
   }
 
   async create(email: string): Promise<string> {
-    const output = await this.call(() =>
+    const output = await this.call((options) =>
       this.client.send(
         new AdminCreateUserCommand({
           UserPoolId: this.userPoolId,
@@ -55,6 +64,7 @@ export class CognitoMemberAccounts extends MemberAccounts {
           ],
           MessageAction: 'SUPPRESS',
         }),
+        options,
       ),
     );
     const sub = output.User?.Attributes?.find((a) => a.Name === 'sub')?.Value;
@@ -63,36 +73,43 @@ export class CognitoMemberAccounts extends MemberAccounts {
   }
 
   async sendInvite(email: string): Promise<void> {
-    await this.call(() =>
+    await this.call((options) =>
       this.client.send(
         new AdminCreateUserCommand({
           UserPoolId: this.userPoolId,
           Username: email,
           MessageAction: 'RESEND',
+          // Without it Cognito would send a text message, and members have no phone number with us.
           DesiredDeliveryMediums: ['EMAIL'],
         }),
+        options,
       ),
     );
   }
 
   async delete(cognitoId: string): Promise<void> {
-    await this.call(() =>
+    await this.call((options) =>
       this.client.send(
         new AdminDeleteUserCommand({
           UserPoolId: this.userPoolId,
           Username: cognitoId,
         }),
+        options,
       ),
     );
   }
 
-  private async call<T>(send: () => Promise<T>): Promise<T> {
+  // The time limit covers the library's own retries too, so a call never holds the save open for long.
+  private async call<T>(send: (options: SendOptions) => Promise<T>) {
     try {
-      return await send();
+      return await send({ abortSignal: AbortSignal.timeout(this.limitMs) });
     } catch (error) {
-      if (errorName(error) === 'UsernameExistsException')
+      const name = errorName(error);
+      if (name === 'UsernameExistsException')
         throw new ConflictException('This email already has an account');
-      throw this.unavailable(errorName(error) ?? 'unknown error');
+      if (name === 'InvalidParameterException')
+        throw new BadRequestException('Cognito refused this email');
+      throw this.unavailable(name ?? 'unknown error');
     }
   }
 

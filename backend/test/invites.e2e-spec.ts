@@ -26,6 +26,7 @@ describe('Inviting members (e2e)', () => {
   afterAll(() => app.close());
   beforeEach(() => {
     cognito.failSending = false;
+    cognito.failDeleting = false;
   });
 
   it('lets the admin invite an owner: Cognito account, invited profile, email, record (R14)', async () => {
@@ -154,6 +155,20 @@ describe('Inviting members (e2e)', () => {
     ).toBe(false);
   });
 
+  it('keeps the real answer when removing the Cognito account fails too', async () => {
+    cognito.failDeleting = true;
+    const res = await invite({
+      role: 'trainer',
+      trainerId: s.trainerOne.id,
+      fullName: 'Undo Failed',
+      email: 'undo.failed@example.com',
+    }).expect(409);
+    expect(res.body.message).toBe('This trainer already has an account');
+    // The left-over account is what the log names for the developer to delete.
+    expect(cognito.has('undo.failed@example.com')).toBe(true);
+    expect(await profileOf('undo.failed@example.com')).toBeUndefined();
+  });
+
   it('lets only the system admin invite, and never as a system admin (R14)', async () => {
     const body = {
       role: 'owner',
@@ -168,6 +183,7 @@ describe('Inviting members (e2e)', () => {
   });
 
   it('checks every box before reaching Cognito', async () => {
+    const before = cognito.accounts.size;
     const good = {
       role: 'owner',
       fullName: 'Good Name',
@@ -176,9 +192,10 @@ describe('Inviting members (e2e)', () => {
     await invite({ ...good, fullName: 'K. Burke' }).expect(400);
     await invite({ ...good, email: 'not-an-email' }).expect(400);
     await invite({ ...good, role: 'trainer' }).expect(400);
-    await invite({ ...good, email: `${'a'.repeat(250)}@example.com` }).expect(
+    // Cognito takes at most 128 characters, so a longer email is refused here with a clear answer.
+    await invite({ ...good, email: `${'a'.repeat(117)}@example.com` }).expect(
       400,
     );
-    expect(cognito.has('checked@example.com')).toBe(false);
+    expect(cognito.accounts.size).toBe(before);
   });
 });

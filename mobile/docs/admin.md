@@ -2,7 +2,7 @@
 
 **In plain words:** the system admin runs the accounts. Only they can invite someone, correct a member's name, change a member's role or remove a member's access, and every one of those changes goes in the admin record, which nobody can edit or delete. The admin does not add horses or races: trainers add their own. The owner chose this on 2026-12-05; the designs are on page "5. System admin" of the design canvas (https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE).
 
-**State (2026-12-05):** the screens are built and every check runs on the phone. **Saving needs our server**: its addresses are built in `backend/` (list, correct a name, change a role, remove access, the admin record, bringing back a hidden item; 2026-12-08) and inviting since 2026-12-15 ([decision 0060](./decisions/0060-invite-members-through-our-server.md)), but the app is not connected yet. Until then each Save says so honestly and nothing changes. The Members list shows the signed-in admin and the 14 trainers on the team; owners appear once the server lists the accounts.
+**State (2026-12-15):** the screens are built and every check runs on the phone. **Saving needs our server**: its addresses are built in `backend/` (list, correct a name, change a role, remove access, the admin record, bringing back a hidden item; 2026-12-08) and inviting since 2026-12-15 ([decision 0060](./decisions/0060-invite-members-through-our-server.md)), but the app is not connected yet. Until then each Save says so honestly and nothing changes. The Members list shows the signed-in admin and the 14 trainers on the team; owners appear once the server lists the accounts.
 
 ## Where it is
 

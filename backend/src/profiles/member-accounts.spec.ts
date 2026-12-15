@@ -3,6 +3,7 @@ import {
   AdminDeleteUserCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {
+  BadRequestException,
   ConflictException,
   Logger,
   ServiceUnavailableException,
@@ -21,13 +22,23 @@ function named(name: string) {
   return error;
 }
 
-function setUp(answer: () => Promise<unknown>) {
-  const send = vi.fn((_command: unknown) => answer());
-  const accounts = new CognitoMemberAccounts(POOL, {
-    send,
-  } as unknown as CognitoClient);
+type Options = { abortSignal: AbortSignal };
+
+function setUp(answer: (options: Options) => Promise<unknown>, limitMs = 50) {
+  const send = vi.fn((_command: unknown, options: Options) => answer(options));
+  const accounts = new CognitoMemberAccounts(
+    POOL,
+    { send } as unknown as CognitoClient,
+    limitMs,
+  );
   return { send, accounts };
 }
+
+// Like Cognito taking a call and never answering: only the time limit can end it.
+const neverAnswers = ({ abortSignal }: Options) =>
+  new Promise((_resolve, reject) =>
+    abortSignal.addEventListener('abort', () => reject(abortSignal.reason)),
+  );
 
 describe('Cognito member accounts', () => {
   let log: ReturnType<typeof vi.spyOn>;
@@ -104,6 +115,24 @@ describe('Cognito member accounts', () => {
     const { accounts } = setUp(() => Promise.resolve({ User: {} }));
     await expect(accounts.create('new@example.com')).rejects.toBeInstanceOf(
       ServiceUnavailableException,
+    );
+  });
+
+  it('gives up on a call Cognito never answers, so the save is not held open', async () => {
+    const { accounts } = setUp(neverAnswers, 20);
+    const started = Date.now();
+    await expect(
+      accounts.sendInvite('slow@example.com'),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(Date.now() - started).toBeLessThan(1_000);
+  });
+
+  it('answers 400 when Cognito refuses the email itself', async () => {
+    const { accounts } = setUp(() =>
+      Promise.reject(named('InvalidParameterException')),
+    );
+    await expect(accounts.create('odd@example.com')).rejects.toBeInstanceOf(
+      BadRequestException,
     );
   });
 });

@@ -17,6 +17,7 @@ flowchart TD
   Controller --> Service["Service<br/>the business rules: who may do what"]
   Service --> Repository["Repository<br/>the only place that writes database queries"]
   Repository --> Drizzle["Drizzle ORM"]
+  Service --> Outside["Outside service, behind its own class<br/>(Cognito: src/profiles/member-accounts.ts)"]
   Drizzle --> DB[("PostgreSQL 18")]
 
   Health["/health and /ready<br/>(built)"] -.->|"/ready only"| DB
@@ -58,6 +59,8 @@ flowchart TD
 | `messages.ts` | `audit_log`, `notifications`, `devices` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |
+
+**An outside service** (Cognito today; S3, SNS and SES later) sits behind an abstract class in the feature that uses it, like `src/profiles/member-accounts.ts`: the service calls it, the module picks the real one, and the tests swap in a stand-in, so no test reaches AWS. Each call has a time limit, because AWS's library waits for ever by default. When a database save and an outside call must succeed together, the repository takes the outside step as a last action inside its transaction (`beforeCommit`), so a failure undoes the save.
 
 **Each feature folder** holds the same kinds of file (`.controller.ts`, `.service.ts`, `.repository.ts`, `.schemas.ts`, `.policy.ts`, `.module.ts`) and their tests, so a new one looks like every other one. A table that belongs to another (like `update_comments` under `updates`) gets its own `update-comments.*` files in that feature's folder.
 

@@ -46,7 +46,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Every address closed without a valid Cognito pass; permissions declared per address and tested | `src/auth/`, `src/auth/token-verifier.spec.ts`, `src/*/*.policy.ts`, `test/auth.e2e-spec.ts` |
 | Removing a race, update, comment, win or race day hides or removes it and writes the admin record in the same step | `src/*/*.repository.ts`, `src/audit/` |
 | Only the system admin manages accounts, never their own or another admin's, and every change goes in the admin record | `src/profiles/`, `test/profiles.e2e-spec.ts` |
-| Inviting: only the system admin; every box checked before Cognito is called; a failed invite leaves no Cognito account, profile, email or admin record behind; the log names no email | `src/profiles/`, `src/profiles/member-accounts.spec.ts`, `test/invites.e2e-spec.ts` |
+| Inviting: only the system admin; every box checked before Cognito is called (email at most 128 characters, Cognito's limit); each Cognito call stops after 10 seconds; a failed invite almost always leaves no Cognito account, profile, email or admin record behind (the rare cases are in decision 0060); the invite code logs no email | `src/profiles/`, `src/profiles/member-accounts.spec.ts`, `test/invites.e2e-spec.ts` |
 | AWS reached with a borrowed one-hour role allowed five Cognito actions on one pool, never a stored key (decision 0060) | `src/profiles/member-accounts.ts`, `mobile/docs/aws-setup.md` |
 | The first system admin only by a server command, once per database | `src/profiles/first-admin.*`, `test/first-admin.e2e-spec.ts` |
 | Removing an account takes effect on the next request and forgets its phones | `src/profiles/profiles.repository.ts`, `src/auth/` |

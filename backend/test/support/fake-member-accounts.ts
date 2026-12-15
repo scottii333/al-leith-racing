@@ -7,6 +7,7 @@ export class FakeMemberAccounts extends MemberAccounts {
   readonly accounts = new Map<string, string>();
   readonly invited: string[] = [];
   failSending = false;
+  failDeleting = false;
 
   create(email: string): Promise<string> {
     if ([...this.accounts.values()].includes(email))
@@ -28,6 +29,10 @@ export class FakeMemberAccounts extends MemberAccounts {
   }
 
   delete(cognitoId: string): Promise<void> {
+    if (this.failDeleting)
+      return Promise.reject(
+        new ServiceUnavailableException('Inviting is not available right now'),
+      );
     this.accounts.delete(cognitoId);
     return Promise.resolve();
   }

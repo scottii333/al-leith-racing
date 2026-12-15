@@ -36,7 +36,7 @@
 | **Visitor** | Anyone who opens the app, not signed in | Nothing: public screens only |
 | **Trainer** | One of the 14 trainers on the team ([src/lib/data/team.ts](../src/lib/data/team.ts)) | An account the system admin invites, linked to their place on the team |
 | **Owner** ("Al Leith Racing Member") | The stable's owners | An account the system admin invites |
-| **System admin** | Runs the system and invites every account | An admin account; sees what an owner sees, plus the admin tools for accounts (screens built 2026-12-05; saving needs the server). Does not add horses or races |
+| **System admin** | Runs the system and invites every account | An admin account; sees what an owner sees, plus the admin tools for accounts (screens built 2026-12-05; the server's addresses are built, the app is connected screen by screen). Does not add horses or races |
 
 Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Security).
 
@@ -81,7 +81,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | # | Rule | State | Checked by |
 |---|---|---|---|
 | R1 | Nobody enters the members' area without signing in; a link there while signed out goes back to the public Home. While the kept pass is still being checked at launch, the link waits on Welcome and opens only if the pass is good. | Built | `src/lib/session.test.ts` ("starts signed out"), `src/features/launch/start-up.test.ts` (restoring); Maestro `sign-in.yaml` |
-| R2 | An account gets in only with a known role: trainer, owner or system admin. A trainer must be linked to a trainer on the team. | Built | The role comes from our API's `GET /me`, never from the sign-in pass: `src/lib/auth/profile.test.ts` (refuses removed accounts, no role, unknown values, unlinked trainers), `src/lib/auth/index.test.ts` (signs out of Cognito when there is no access). Server: `backend/test/auth.e2e-spec.ts` |
+| R2 | An account gets in only with a known role: trainer, owner or system admin. A trainer must be linked to a trainer on the team. | Built | The role comes from our API's `GET /me`, never from the sign-in pass: `src/lib/auth/profile.test.ts` (refuses removed accounts, no role, unknown values, unlinked trainers), `src/lib/auth/index.test.ts` (signs out of Cognito when there is no access). Server: `backend/test/auth.e2e-spec.ts`, `backend/test/invites.e2e-spec.ts` (a trainer is invited only with a trainer on the team) |
 | R3 | Owners and the system admin see every trainer's updates, races and horses, and get the Trainers tab; a trainer sees only their own and has no Trainers tab. This holds for lists, notifications and links: a link to another trainer's update, horse or profile shows "not found". | Built | `src/lib/session.test.ts` ("lets owners and the admin see every trainer", "keeps a trainer to their own things", `mayView`), `src/features/notifications/notifications.test.ts`, `src/features/members/member-tabs.test.ts`; Maestro `horses-and-profiles.yaml`, `members-home.yaml`. Server (built, not yet connected to the app): `backend/test/horses.e2e-spec.ts`, `race-entries.e2e-spec.ts`, `updates.e2e-spec.ts` |
 | R4 | Only trainers post updates (only their menu has the +, and New update sends anyone else back to Updates). Updates are video only for now: the chooser offers only videos and Post needs one. They stay inside the club: no Share, no link out. | Built | `src/lib/session.test.ts` ("postsUpdates"), `src/lib/pick-photo.test.ts` (refuses a photo), `src/features/members/member-tabs.test.ts`, `src/features/new-post/new-update-href.test.ts`, `src/features/members/sample-posts.test.ts` (video only); Maestro `members-home.yaml`, `posts-and-settings.yaml` |
 | R5 | "Seen by" counts only owners and the admin, each person once, and is shown only to the trainer who posted. | Built | `src/lib/data/update-views.test.ts`. Server (built, not yet connected to the app): `backend/test/updates.e2e-spec.ts`, `backend/src/updates/updates.policy.spec.ts` |
@@ -120,7 +120,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Correct a member's name | No | No | No | Yes, recorded in the admin record (screen built; saving needs the server) |
 | Change own profile photo | No | Yes | Yes | Yes |
 | Change own cover | No | No (one brand background) | No | No |
-| Invite, change the role of, or remove accounts | No | No | No | Yes (screens built; saving needs the server). Never their own role or access |
+| Invite, change the role of, or remove accounts | No | No | No | Yes (screens built; server built, inviting since 2026-12-15; the app is connected screen by screen). Never their own role or access |
 | See the admin record | No | No | No | Yes (screen built; empty until the server writes it) |
 
 ## 6. How well it must work (quality targets)
