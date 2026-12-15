@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { radius, size } from '@/constants/theme';
-import { FADE_AT_BOTTOM } from '@/features/home/photo-fade';
+import { FADE_AT_BOTTOM, FADE_UNDER_ACTION } from '@/features/home/photo-fade';
 import { useTranslation } from '@/i18n';
 import { getLatestWins } from '@/lib/data/wins';
 
@@ -14,10 +14,16 @@ import { getLatestWins } from '@/lib/data/wins';
 export function PhotoNote({ text, children }: { text: string; children?: ReactNode }) {
   const { t } = useTranslation();
   const latest = getLatestWins(1)[0];
+  // With a button the card is taller, so the photo still shows above the words and the button.
+  const withAction = children !== undefined;
   return (
     <View
-      className="justify-end gap-md overflow-hidden bg-tint p-md"
-      style={{ minHeight: size.thumbLarge * 1.75, borderRadius: radius.card }}
+      className={`justify-end overflow-hidden bg-tint ${withAction ? 'gap-md p-lg' : 'p-md'}`}
+      style={{
+        minHeight: size.thumbLarge * (withAction ? 2.75 : 1.75),
+        aspectRatio: withAction ? 4 / 3 : undefined,
+        borderRadius: radius.card,
+      }}
     >
       {latest ? (
         <Image
@@ -29,7 +35,10 @@ export function PhotoNote({ text, children }: { text: string; children?: ReactNo
       ) : null}
       <View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_AT_BOTTOM }]}
+        style={[
+          StyleSheet.absoluteFill,
+          { experimental_backgroundImage: withAction ? FADE_UNDER_ACTION : FADE_AT_BOTTOM },
+        ]}
       />
       <Text className="text-body text-hero-text">{text}</Text>
       {children}

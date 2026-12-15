@@ -29,7 +29,7 @@
 | The search, filter and sort rules (with tests) | `src/features/races/race-filter.ts` |
 | The owner's bar and the Filter and sort sheet | `src/features/races/races-filter.tsx` |
 | The bar, the sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
-| The note over a photo (it can hold one button under its words, as a trainer's empty Races and Horses do) | `src/features/members/photo-note.tsx` |
+| The note over a photo (it can hold one button under its words, as a trainer's empty Races and Horses do; it is then taller, 4:3, with a darker fade so the white words stay readable) | `src/features/members/photo-note.tsx` |
 | Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `races.cantLoad`, `trainerFilter.*`, `loadProblem.*`, `common.loading`) |
 
 ```mermaid
