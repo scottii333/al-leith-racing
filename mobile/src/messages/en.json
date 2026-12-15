@@ -1123,7 +1123,7 @@
       "remove": "Remove access",
       "selfNote": "You cannot change your own role or access.",
       "removeTitle": "Remove {name}’s access?",
-      "removeText": "{name} is signed out on every phone. Send a new invite to give access back."
+      "removeText": "{name} is signed out and cannot sign in. Send a new invite to give access back."
     },
     "nameSheet": {
       "title": "Correct name",
@@ -1144,7 +1144,7 @@
         "taken": "This email already has an account.",
         "signedOut": "Your sign-in ended. Sign in again.",
         "refused": "Our server refused this invite. Nothing was sent.",
-        "network": "No connection. Try again.",
+        "network": "Could not reach our server. Try again.",
         "unavailable": "Not available right now. Try again soon."
       }
     },
