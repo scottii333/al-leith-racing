@@ -52,6 +52,9 @@ describe('sendResetCode', () => {
     await expect(sendResetCode('a@example.com')).resolves.toBe('too-many');
     mockCognito.resetPassword.mockRejectedValueOnce(offline);
     await expect(sendResetCode('a@example.com')).resolves.toBe('network');
+    // A fault inside the app is neither the network nor "sent" (issue #184).
+    mockCognito.resetPassword.mockRejectedValueOnce(new Error('module missing'));
+    await expect(sendResetCode('a@example.com')).resolves.toBe('unavailable');
   });
 });
 
