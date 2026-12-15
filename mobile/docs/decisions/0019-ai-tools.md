@@ -46,5 +46,12 @@
 - **Pros:** current AWS guidance instead of old memory, and checks such as "is this service in this Region" answered from AWS itself.
 - **Cons:** the development login can do anything in that account, so the guards above matter. The skills update from AWS without our review.
 
+## Update 2026-12-15: a quality analyst agent (ours)
+- **What:** a Claude Code helper agent in `.claude/agents/quality-analyst.md`, added at the owner's request. After a change is written and before it is merged, it runs the checks, traces each path (success, wrong input, no internet, signed out, wrong role), looks for missing tests, Maestro flows that the change breaks, and broken repository rules, then reports in plain words. It never edits, commits, merges or touches AWS, and never reads a password or secret.
+- **Where:** in the repository, so everyone working here gets it. It sits next to `/security-review`, which still runs before any sign-in, data or key change is merged.
+- **First use:** the Cognito sign-in change (pull request #181). It found three real problems before merge: a sign-out that an answer from our API could undo, an invited person who could get stuck on Set your password, and eight Maestro flows broken by the new Forgot password.
+- **Pros:** a second look that is not the author's, every time, with the same checklist.
+- **Cons:** it costs extra time and AI use per change, and it can miss what a person on a real phone would see, so the device checks stay.
+
 ## Reconsider when
 Apple publishes an official review or React Native skill, the website becomes active again, or the app ships to a store.
