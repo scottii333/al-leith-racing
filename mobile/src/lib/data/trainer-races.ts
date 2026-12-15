@@ -134,14 +134,10 @@ export function upcomingRacesOf(
   return races.filter((race) => race.trainer === trainer && race.date >= today).sort(bySoonest);
 }
 
-// No races until our server lists them (issue #156): a trainer's Save says so (decision 0063).
+// No races until our server lists them (issue #156): a trainer's Add says so (decision 0063).
 const NO_RACES: readonly TrainerRace[] = [];
 
+/** A trainer's races, for their Races tab. */
 export function getTrainerRaces(): readonly TrainerRace[] {
-  return NO_RACES;
-}
-
-/** Every trainer's races, for the Races tabs. */
-export function useTrainerRaces(): readonly TrainerRace[] {
   return NO_RACES;
 }

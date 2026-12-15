@@ -13,7 +13,7 @@
 
 ## Pros (what we gain)
 - Trainers see only what concerns them, as the owner asked.
-- The screens and the checks are ready; the server only adds where races are stored (`useTrainerRaces`, and Add in `src/features/races/use-race-form.ts`).
+- The screens and the checks are ready; the server only adds where races are stored (`getTrainerRaces`, and Add in `src/features/races/use-race-form.ts`).
 - Native date and time pickers: familiar, accessible, in English and Arabic.
 
 ## Cons and risks (what it costs)

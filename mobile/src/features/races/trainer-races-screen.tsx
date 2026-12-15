@@ -9,7 +9,7 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
 import { stableHorsesOf, getStableHorses } from '@/lib/data/stable-horses';
-import { upcomingRacesOf, useTrainerRaces } from '@/lib/data/trainer-races';
+import { getTrainerRaces, upcomingRacesOf } from '@/lib/data/trainer-races';
 
 import { AddRaceSheet } from './add-race-sheet';
 import { TrainerRaceCard } from './trainer-race-card';
@@ -23,7 +23,7 @@ export function TrainerRacesScreen({ trainer }: { trainer: string }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
-  const all = useTrainerRaces();
+  const all = getTrainerRaces();
   const today = useToday();
   const races = useMemo(() => upcomingRacesOf(all, trainer, today), [all, trainer, today]);
   const everyHorse = getStableHorses();
