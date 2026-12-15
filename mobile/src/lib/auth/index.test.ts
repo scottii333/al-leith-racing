@@ -160,6 +160,18 @@ describe('Face ID belongs to the person who turned it on (issue #185)', () => {
     expect(SecureStore.deleteItemAsync).toHaveBeenCalled();
   });
 
+  it('turns it off before the new session starts, so a lock on screen cannot open it', async () => {
+    faceIdOwner('someone-else');
+    let sessionWhenTurnedOff: unknown = 'not turned off';
+    jest.mocked(SecureStore.deleteItemAsync).mockImplementation(async () => {
+      sessionWhenTurnedOff = getSession();
+    });
+    mockCognito.signInWithCognito.mockResolvedValue('signed-in');
+    mockGet.mockResolvedValue(found(admin));
+    await signIn('appdev@example.com', 'secret');
+    expect(sessionWhenTurnedOff).toBeUndefined();
+  });
+
   it('cannot be turned on without a signed-in person', async () => {
     await signOut();
     await expect(turnOnBiometricUnlockHere('Turn on')).resolves.toBe('cancelled');

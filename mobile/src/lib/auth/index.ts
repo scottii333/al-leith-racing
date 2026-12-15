@@ -54,6 +54,12 @@ function forgetSession() {
   endSession();
 }
 
+/** Face ID opens the app only for the person who turned it on; anyone else's session turns it off. */
+async function keepFaceIdOnlyFor(profileId: string): Promise<void> {
+  const owner = await biometricUnlockOwner(SecureStore);
+  if (owner && owner !== profileId) await turnOffBiometricUnlock(SecureStore);
+}
+
 /** Goes up at each sign-out and new sign-in, so an answer from our API already on its way is dropped. */
 let round = 0;
 
@@ -68,6 +74,9 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   }
   const result = sessionFromProfile(answer.data);
   if (result.kind === 'no-access') return 'no-access';
+  // Before the session starts, so a lock already on screen can never open it with another face.
+  await keepFaceIdOnlyFor(result.profileId);
+  if (started !== round) return 'stale';
   startSession(result.session);
   signedInAs = result.profileId;
   return undefined;
@@ -87,14 +96,7 @@ export async function finishSignIn(): Promise<SessionProblem | undefined> {
     await signOutOfCognito();
     return problem;
   }
-  await keepFaceIdForItsOwner();
   return undefined;
-}
-
-/** Face ID opens the app only for the person who turned it on; anyone else's sign-in turns it off. */
-async function keepFaceIdForItsOwner(): Promise<void> {
-  const owner = await biometricUnlockOwner(SecureStore);
-  if (owner && owner !== signedInAs) await turnOffBiometricUnlock(SecureStore);
 }
 
 /** Signs in with email and password. Nothing is returned when the members' area may open. */
@@ -129,10 +131,7 @@ async function signInFromPhone(): Promise<void> {
   if (kept.kind === 'signed-out') forgetSession();
   if (kept.kind !== 'signed-in') return;
   // No internet keeps things as they are; coming back to the app tries again.
-  const problem = await loadSession(started);
-  // Also here: an app closed mid sign-in kept the new person's pass but never checked Face ID.
-  if (!problem) await keepFaceIdForItsOwner();
-  if (problem === 'no-access') {
+  if ((await loadSession(started)) === 'no-access') {
     forgetSession();
     await signOutOfCognito();
   }
