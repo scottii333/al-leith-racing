@@ -10,7 +10,7 @@ import { useShareWin } from '@/hooks/use-share-win';
 import { useTranslation } from '@/i18n';
 import type { Win } from '@/lib/data/wins';
 
-/** The race report as a side panel, for a sideways tablet: photo, headline, facts and the account. */
+/** The race report as a side panel, for a sideways tablet: photo, headline, facts and the short note. */
 export function ReportPanel({ win }: { win: Win }) {
   const { t, language, tIfPresent } = useTranslation();
   const shareWin = useShareWin();

@@ -186,7 +186,7 @@
       "race": "EBF Novice Stakes",
       "venue": "Southwell",
       "alt": "Ezz Al Leith and his jockey, in black silks and a red cap, cantering on an all-weather track under the lights",
-      "detail": "Won on his first start, in a race for 2-year-olds.",
+      "detail": "Won on his first start, in a novice race for 2-year-olds.",
       "facts": {
         "jockey": "Clifford Lee",
         "distance": "7 furlongs 14 yards",
@@ -202,7 +202,7 @@
       "race": "Al Asayl Maiden",
       "venue": "Abu Dhabi",
       "alt": "Mossoul, number 4, and jockey Daniel Tudhope, in blue and white silks, galloping on the turf in front of the Abu Dhabi Turf Club board",
-      "detail": "His first win, at his second start.",
+      "detail": "His first win, at his second start, in a maiden.",
       "facts": {
         "jockey": "Daniel Tudhope",
         "distance": "2,200m",
@@ -276,12 +276,13 @@
       "race": "Prix Alsace Lait (Prix du Rhin)",
       "venue": "Strasbourg",
       "alt": "Laith and jockey Aurélien Lemaitre, in blue, winning on the turf at Strasbourg",
-      "detail": "Took the lead 150m out, on good-soft ground.",
+      "detail": "Took the lead 150m out.",
       "facts": {
         "distance": "1,400m",
         "margin": "3 lengths",
         "time": "1:26.2",
-        "jockey": "Aurélien Lemaitre"
+        "jockey": "Aurélien Lemaitre",
+        "surface": "Good-soft ground"
       }
     },
     "yechanceNewbury": {
@@ -346,7 +347,7 @@
       "race": "Emaar Velocity Handicap",
       "venue": "Meydan",
       "alt": "Vercors and jockey Silvestre De Sousa, in blue, racing on the turf at Meydan under the lights",
-      "detail": "His first local win. Came from the back to lead in the final 50m.",
+      "detail": "First local win. Came from the back to lead in the final 50m.",
       "facts": {
         "distance": "1,400m",
         "surface": "Turf",

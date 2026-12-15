@@ -78,7 +78,7 @@ function ReportHero({ win, height }: { win: Win; height: number }) {
   );
 }
 
-/** A race report: the big photo, the facts we hold and the website's short account of the race. */
+/** A race report: the big photo, the facts we hold and a short note with what the facts cannot say. */
 export function WinReport({ winKey }: { winKey: string | undefined }) {
   const { t, language, tIfPresent } = useTranslation();
   const insets = useSafeAreaInsets();

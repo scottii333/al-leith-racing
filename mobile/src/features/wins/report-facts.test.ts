@@ -42,6 +42,22 @@ describe('reportFacts', () => {
     expect(trainer).toEqual({ label: 'Trainer', value: 'Musabbeh Al Mheiri' });
   });
 
+  it('leaves out the trainer when a win names none, on the team or in its facts', () => {
+    const rakaan = getWin('rakaan');
+    const win = rakaan && { ...rakaan, trainers: [] };
+    const labels = (win ? reportFacts(win, 'en') : []).map((fact) => fact.label);
+    expect(labels).not.toContain('Trainer');
+  });
+
+  it('names a trainer in the facts only when the trainer is not on the team', () => {
+    for (const win of getAllWins().filter((one) => one.trainers.length > 0)) {
+      for (const language of ['en', 'ar'] as const) {
+        const name = translateIfPresent(language, `wins.${win.key}.facts.trainer`);
+        expect([win.key, language, name]).toEqual([win.key, language, undefined]);
+      }
+    }
+  });
+
   it('gives every win a trainer and a jockey, in both languages', () => {
     for (const language of ['en', 'ar'] as const) {
       const wanted = ['trainer', 'jockey'].map((key) =>
@@ -58,7 +74,7 @@ describe('reportFacts', () => {
     }
   });
 
-  it('holds the facts that used to be only in the race account', () => {
+  it('holds the facts that used to be only in the short note', () => {
     expect(valueOf('ezz', 'Surface')).toBe('All-weather (standard)');
     expect(valueOf('karama', 'Surface')).toBe('All-weather (standard)');
     expect(valueOf('spareo', 'Surface')).toBe('Good-soft turf');
@@ -67,6 +83,7 @@ describe('reportFacts', () => {
     expect(valueOf('buraak', 'Surface')).toBe('Sand');
     expect(valueOf('yechanceCatterick', 'Trainer')).toBe('Jack Morland');
     expect(valueOf('rakaan', 'Field')).toBe('8 runners');
+    expect(valueOf('laithStrasbourg', 'Surface')).toBe('Good-soft ground');
   });
 
   it('writes the facts in Arabic for Arabic', () => {
@@ -75,7 +92,7 @@ describe('reportFacts', () => {
   });
 });
 
-describe('race accounts', () => {
+describe('short notes', () => {
   it('are left out where the facts already say everything', () => {
     for (const key of ['alLaithAlAin', 'alLaith', 'rakaan']) {
       expect(translateIfPresent('en', `wins.${key}.detail`)).toBeUndefined();
