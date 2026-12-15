@@ -33,7 +33,7 @@ Both are planned, not built. Maestro can check what appears on screen after the 
 
 | When | What must pass | About how long |
 |---|---|---|
-| **Every change** | `npm run check` (types, lint, format, comment length, logic tests, generated docs). Seen working on one simulator (iPhone 18 Pro) in the themes and languages it touches. New or changed **logic** gets its logic tests in the same change. | Seconds |
+| **Every change** | `npm run check` (types, lint, format, comment length, short words, logic tests, generated docs). Seen working on one simulator (iPhone 18 Pro) in the themes and languages it touches. New or changed **logic** gets its logic tests in the same change. | Seconds |
 | **A feature is finished** (it works from start to end) | Everything above, plus: its Maestro flow is written or updated and passes; its docs and **Flow** diagram are updated; `npx expo-doctor` passes. | Minutes, once per feature |
 | **Before a release, at a milestone, or when the owner asks** | Everything above, plus: all Maestro flows pass and the full device set in [responsive.md](./responsive.md) is checked. | About an hour |
 

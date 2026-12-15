@@ -81,6 +81,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Readable buttons at every scroll position:** buttons that float over a top photo use `ScrollHeader`, so a bar appears behind them once the photo has gone ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - **Touch:** targets at least 44×44, main actions within thumb reach, feedback on every press.
 - **Both themes and both languages designed,** not just inverted or translated.
+- **Words short and said once:** within the limits in [conventions.md](./conventions.md) rule 9. Nothing on a screen repeats another line on it, and no long explanation stands in for a clear design.
 - **Generic signs to avoid:** default cards with a grey border and shadow, every gap the same size, centred text everywhere, rainbow accents, emoji as icons, a copy of the website's buttons and inputs (the app has its own design), or anything that looks like a starter template.
 
 ## Known limit

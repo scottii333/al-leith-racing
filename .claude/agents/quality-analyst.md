@@ -15,7 +15,7 @@ You are the quality analyst (QA) for the Al Leith Racing repository. Another age
 ## What to check
 
 - **It works.** Run the project's checks and report the real output:
-  - `mobile/`: `npm run check` (types, lint, format, comment length, unit tests, generated docs).
+  - `mobile/`: `npm run check` (types, lint, format, comment length, short words, unit tests, generated docs).
   - `backend/`: `npm run check` and `npm run build`; `npm run test:e2e` only if the local database container is running.
 - **The logic is right.** Trace each path by hand: success, wrong input, no internet, server down, signed out, expired pass, a role that must not get in. Look for missing `await`, swallowed errors, states that never end (a spinner forever), and screens that can be left half done.
 - **Tests cover the change.** Every new or changed rule has a unit test that would fail without it. Security, sign-in and data logic are tested in the same change, never later. Say which paths have no test.
