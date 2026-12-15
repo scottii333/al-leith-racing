@@ -1,15 +1,10 @@
-import type { TeamKey } from '@/lib/data/team';
-
 /**
- * A race a trainer adds for one of their own horses (decision 0032); owners and the admin see
- * every trainer's. Our server will keep them (issue #156).
+ * A race a trainer adds for one of their own horses, once the form is checked (decision 0032). Our
+ * server keeps it; owners and the admin see every trainer's.
  */
-export type TrainerRace = {
-  key: string;
-  trainer: TeamKey;
-  /** One of the trainer's own horses. */
-  horseKey: string;
-  horse: string;
+export type CheckedRace = {
+  /** Our server's id of one of the trainer's own horses, so what is sent is always the horse chosen. */
+  horseId: string;
   race: string;
   racecourse: string;
   /** "2026-11-22", the local day of the race. */
@@ -33,7 +28,7 @@ export type RaceInput = {
   raceClass?: string;
 };
 
-/** The longest words each box takes. Our server will check the same limits. */
+/** The longest words each box takes. Our server checks the same limits. */
 export const RACE_LIMITS = { race: 120, racecourse: 80, raceClass: 40 } as const;
 /** The shortest and longest flat or jump race, in metres, so a typo is caught. */
 export const METRES = { min: 800, max: 7200 } as const;
@@ -44,7 +39,8 @@ export type RaceProblem =
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-type OwnHorse = { key: string; name: string };
+/** One of the trainer's own horses from our server: its link key (what the form keeps) and its id. */
+type OwnHorse = { id: string; key: string };
 
 /** The form's words trimmed, the horse looked up among the trainer's own, the distance as a number. */
 type CleanInput = {
@@ -97,17 +93,14 @@ export function checkRace(
   input: RaceInput,
   ownHorses: readonly OwnHorse[],
   today: string,
-):
-  | { ok: true; race: Omit<TrainerRace, 'key' | 'trainer'> }
-  | { ok: false; problems: RaceProblem[] } {
+): { ok: true; race: CheckedRace } | { ok: false; problems: RaceProblem[] } {
   const race = clean(input, ownHorses);
   const problems = RULES.filter(([, broken]) => broken(race, today)).map(([problem]) => problem);
   if (problems.length > 0 || !race.horse || !race.date) return { ok: false, problems };
   return {
     ok: true,
     race: {
-      horseKey: race.horse.key,
-      horse: race.horse.name,
+      horseId: race.horse.id,
       race: race.race,
       racecourse: race.racecourse,
       date: race.date,
@@ -118,26 +111,17 @@ export function checkRace(
   };
 }
 
-type RaceTime = Pick<TrainerRace, 'date' | 'time'>;
+type RaceTime = Pick<CheckedRace, 'date' | 'time'>;
 
 /** Soonest first: the earlier day, then the earlier time; a race without a time ends its day. */
 export function bySoonest(a: RaceTime, b: RaceTime): number {
   return a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99');
 }
 
-/** One trainer's races from today on, soonest first. */
-export function upcomingRacesOf(
-  races: readonly TrainerRace[],
-  trainer: string,
+/** The races from today on, soonest first, so a list kept open past midnight drops yesterday's. */
+export function upcomingRacesOf<Race extends RaceTime>(
+  races: readonly Race[],
   today: string,
-): TrainerRace[] {
-  return races.filter((race) => race.trainer === trainer && race.date >= today).sort(bySoonest);
-}
-
-// No races until our server lists them (issue #156): a trainer's Add says so (decision 0063).
-const NO_RACES: readonly TrainerRace[] = [];
-
-/** A trainer's races, for their Races tab. */
-export function getTrainerRaces(): readonly TrainerRace[] {
-  return NO_RACES;
+): Race[] {
+  return races.filter((race) => race.date >= today).sort(bySoonest);
 }

@@ -1,11 +1,11 @@
 import { Text, View } from 'react-native';
 
 import { useTranslation, type Language } from '@/i18n';
-import type { TrainerRace } from '@/lib/data/trainer-races';
+import type { UpcomingRace } from '@/lib/api/races';
 
-/** What the card shows, from a race on this phone or one from our server. */
+/** What the card shows of a race from our server. */
 type RaceOnCard = Pick<
-  TrainerRace,
+  UpcomingRace,
   'horse' | 'race' | 'racecourse' | 'date' | 'time' | 'metres' | 'raceClass'
 >;
 

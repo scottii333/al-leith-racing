@@ -664,7 +664,8 @@
       "abudhabi": "Abu Dhabi Turf Club",
       "alain": "Al Ain",
       "sharjah": "Sharjah"
-    }
+    },
+    "cantLoad": "Could not load races"
   },
   "horses": {
     "title": "Your horses",
@@ -960,7 +961,8 @@
       "past": "The race day cannot be in the past.",
       "metres": "Write the distance in metres, from 800 to 7,200.",
       "time": "Choose a time.",
-      "raceClass": "Write the class in up to 40 letters."
+      "raceClass": "Write the class in up to 40 letters.",
+      "duplicate": "This race is already added."
     },
     "addShort": "Add race"
   },
@@ -1071,8 +1073,7 @@
       "soonest": "Soonest first",
       "latest": "Latest first",
       "trainer": "By trainer"
-    },
-    "cantLoad": "Could not load races"
+    }
   },
   "ownerHorses": {
     "search": "Search horses or trainers",

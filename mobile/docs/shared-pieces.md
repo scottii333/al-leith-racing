@@ -119,7 +119,7 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 ## Save problem line — `src/components/ui/save-problem-text.tsx`
 
-The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse (added 2026-12-15); each new form that saves through our server should use it too.
+The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15); each new form that saves through our server should use it too.
 
 ## Date field — `src/components/ui/date-field.tsx`
 

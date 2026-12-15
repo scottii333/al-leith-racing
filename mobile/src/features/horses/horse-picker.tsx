@@ -135,6 +135,7 @@ function HorseTile({
 }) {
   return (
     <Pressable
+      testID="horse-picker-tile"
       accessibilityRole="radio"
       accessibilityLabel={horse.name}
       accessibilityState={{ checked: on }}
