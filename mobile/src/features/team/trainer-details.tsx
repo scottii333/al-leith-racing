@@ -8,10 +8,11 @@ import { horsesOf } from '@/lib/data/team-horses';
 
 type TrainerDetailsProps = { member: TeamMember; width: number };
 
-/** A trainer in full: portrait, name, role, the website's bio and their horses. */
+/** A trainer in full: portrait, name, role, a short bio when they have one, and their horses. */
 export function TrainerDetails({ member, width }: TrainerDetailsProps) {
-  const { t } = useTranslation();
+  const { t, tIfPresent } = useTranslation();
   const name = t(`team.members.${member.key}.name`);
+  const bio = tIfPresent(`team.members.${member.key}.bio`);
   const horses = horsesOf(member.key);
 
   return (
@@ -23,7 +24,7 @@ export function TrainerDetails({ member, width }: TrainerDetailsProps) {
         </Text>
         <Text className="text-label text-muted">{t(`team.members.${member.key}.role`)}</Text>
       </View>
-      <Text className="text-body text-foreground">{t(`team.members.${member.key}.bio`)}</Text>
+      {bio ? <Text className="text-body text-foreground">{bio}</Text> : null}
       <View className="gap-compact">
         <Text className="text-eyebrow uppercase tracking-wider text-muted">
           {`${t('team.horsesWith', { name })} · ${horses.length}`}
