@@ -107,7 +107,8 @@ env:
 # shows once our server has answered.
 - tapOn: 'Races'
 - extendedWaitUntil:
-    visible: 'Every trainer.*upcoming races.*'
+    visible:
+      id: 'owner-races-title'
     timeout: 5000
 - assertNotVisible: 'Upcoming races'
 - assertNotVisible: 'Add race'
@@ -122,8 +123,9 @@ env:
     visible: 'No race matches your choice.*'
     timeout: 5000
 - eraseText: 20
-# Tapping plain words closes the keyboard (hideKeyboard is unreliable on iPhone).
-- tapOn: 'Every trainer.*upcoming races.*'
+# Tapping the title closes the keyboard (hideKeyboard is unreliable on iPhone).
+- tapOn:
+    id: 'owner-races-title'
 
 # The Filter and sort sheet: Clear all and the sorts. Its trainer ticks list only trainers who have
 # races, so they are not checked here yet.

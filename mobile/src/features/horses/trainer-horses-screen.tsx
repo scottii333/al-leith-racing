@@ -61,7 +61,7 @@ export function TrainerHorsesScreen() {
         }
         empty={
           place === 'note' ? (
-            <PhotoNote text={t('addHorse.empty')}>
+            <PhotoNote text={t('horses.empty')}>
               <Button
                 variant="onPhoto"
                 title={t('addHorse.short')}

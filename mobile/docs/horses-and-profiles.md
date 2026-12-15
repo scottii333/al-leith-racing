@@ -6,7 +6,7 @@
 
 | Thing | Who sets it | Can a member change it? |
 |---|---|---|
-| A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, the Horses tab says so with a lock line: "(number of horses) · Added by Al Leith Racing". |
+| A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, their Horses tab has no Add. Until 2026-12-15 it also had a lock line, "(number of horses) · Added by Al Leith Racing"; the owner removed it to keep the words short. |
 | Each horse's details (sire, dam, breed…) | The system admin (with our server) | No. A trainer gives country, year foaled and sex when adding a horse. |
 | Name | The system admin | No. Edit profile says so. |
 | Profile photo | The member | Yes, in Edit profile. |
@@ -23,7 +23,7 @@
 
 ### An owner's Horses: search, filter and sort (built 2026-11-12, redesigned 2026-11-14)
 
-Owners and the admin see the title **"Horses"** and every horse, read only. Above the cards (design C, `Owner-iPhone-11-Horses` and `12-HorsesFilter` on the UI canvas, [decision 0039](./decisions/0039-one-filter-sheet.md)):
+Owners and the admin see the title **"Horses"**, alone, and every horse, read only. Above the cards (design C, `Owner-iPhone-11-Horses` and `12-HorsesFilter` on the UI canvas, [decision 0039](./decisions/0039-one-filter-sheet.md)):
 
 - **"Search horses or trainers"** finds a horse by its name or its trainers' names as you type.
 - **The round Filter button beside it** opens the **Filter and sort** sheet: **Sort** (Name A–Z, Name Z–A, By trainer, Recently added) and **Trainer** (tick several, in team order, Karl Burke first). **Clear all** goes back to A–Z and every trainer; **"Show 4 horses"** applies and closes. The button shows a small number: each trainer ticked, plus 1 for a sort other than A–Z.

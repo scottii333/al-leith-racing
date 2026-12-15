@@ -193,10 +193,10 @@ env:
     visible: 'Change password'
     timeout: 5000
 
-# Horses (owner): every horse with the lock line; a horse with wins and one without.
+# Horses (owner): every horse, counted in the line under the bar; a horse with wins and one without.
 - tapOn: 'Horses'
 - extendedWaitUntil:
-    visible: '.*Added by Al Leith Racing'
+    visible: '\d+ horses · .*'
     timeout: 5000
 # Bring the card to the middle first: on Android the bottom bar can sit over the last card.
 - scrollUntilVisible:
