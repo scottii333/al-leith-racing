@@ -1,4 +1,8 @@
-import { changeRoleSchema, fullNameSchema } from './profiles.schemas.js';
+import {
+  changeRoleSchema,
+  fullNameSchema,
+  inviteSchema,
+} from './profiles.schemas.js';
 
 describe('fullNameSchema (R13, facts only)', () => {
   it('keeps full names in any alphabet, tidied', () => {
@@ -23,15 +27,40 @@ describe('fullNameSchema (R13, facts only)', () => {
 });
 
 describe('changeRoleSchema (R2)', () => {
-  it('needs a trainer for a trainer account, and never makes an admin', () => {
-    const trainerId = '01938a52-7c00-7000-8000-000000000001';
-    expect(
-      changeRoleSchema.safeParse({ role: 'trainer', trainerId }).success,
-    ).toBe(true);
+  it('makes a trainer or an owner, never an admin', () => {
+    expect(changeRoleSchema.parse({ role: 'trainer' })).toEqual({
+      role: 'trainer',
+    });
     expect(changeRoleSchema.safeParse({ role: 'owner' }).success).toBe(true);
-    expect(changeRoleSchema.safeParse({ role: 'trainer' }).success).toBe(false);
-    expect(changeRoleSchema.safeParse({ role: 'system_admin' }).success).toBe(
-      false,
-    );
+    for (const role of ['system_admin', 'user', undefined])
+      expect(changeRoleSchema.safeParse({ role }).success).toBe(false);
+  });
+});
+
+describe('inviteSchema (R14, decision 0063)', () => {
+  const invite = {
+    role: 'trainer',
+    fullName: 'Karl Burke',
+    email: 'Karl@Example.com',
+  };
+
+  it('asks only a full name, an email and a role, and keeps nothing else', () => {
+    expect(
+      inviteSchema.parse({ ...invite, trainerId: 'team-place', photo: 'x' }),
+    ).toEqual({
+      role: 'trainer',
+      fullName: 'Karl Burke',
+      email: 'karl@example.com',
+    });
+  });
+
+  it('never invites an admin, and needs every box', () => {
+    expect(
+      inviteSchema.safeParse({ ...invite, role: 'system_admin' }).success,
+    ).toBe(false);
+    for (const box of ['role', 'fullName', 'email'])
+      expect(
+        inviteSchema.safeParse({ ...invite, [box]: undefined }).success,
+      ).toBe(false);
   });
 });

@@ -9,7 +9,8 @@ import {
 // Fake people and horses for one test file. The tag keeps each file's rows apart in the shared test database.
 export async function seedStable(db: Database, tag: string) {
   const Tag = tag[0]!.toUpperCase() + tag.slice(1);
-  const [trainerOne, trainerTwo] = await db
+  // The public Team page, kept apart from the accounts below (decision 0063).
+  const [teamOne, teamTwo] = await db
     .insert(trainers)
     .values([
       {
@@ -40,8 +41,14 @@ export async function seedStable(db: Database, tag: string) {
   const [one, two, owner, admin] = await db
     .insert(profiles)
     .values([
-      person('trainer-one', { role: 'trainer', trainerId: trainerOne!.id }),
-      person('trainer-two', { role: 'trainer', trainerId: trainerTwo!.id }),
+      person('trainer-one', {
+        role: 'trainer',
+        fullName: `${Tag} Trainer One`,
+      }),
+      person('trainer-two', {
+        role: 'trainer',
+        fullName: `${Tag} Trainer Two`,
+      }),
       person('owner'),
       person('admin', { role: 'system_admin' }),
       person('removed', { status: 'removed' }),
@@ -56,12 +63,12 @@ export async function seedStable(db: Database, tag: string) {
     ])
     .returning();
   await db.insert(horseTrainers).values([
-    { horseId: horseOne!.id, trainerId: trainerOne!.id },
-    { horseId: horseTwo!.id, trainerId: trainerTwo!.id },
+    { horseId: horseOne!.id, trainerId: one!.id },
+    { horseId: horseTwo!.id, trainerId: two!.id },
   ]);
   return {
-    trainerOne: trainerOne!,
-    trainerTwo: trainerTwo!,
+    teamOne: teamOne!,
+    teamTwo: teamTwo!,
     horseOne: horseOne!,
     horseTwo: horseTwo!,
     accounts: { one: one!, two: two!, owner: owner!, admin: admin! },

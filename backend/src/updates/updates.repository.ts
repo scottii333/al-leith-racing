@@ -19,7 +19,6 @@ import type { Database } from '../database/database.js';
 import {
   horses,
   profiles,
-  trainers,
   updateComments,
   updateLikes,
   updates,
@@ -48,7 +47,7 @@ export class UpdatesRepository {
         id: updates.id,
         createdAt: updates.createdAt,
         trainerId: updates.trainerId,
-        trainerName: trainers.fullName,
+        trainerName: profiles.fullName,
         horseId: horses.id,
         horseSlug: horses.slug,
         horseName: horses.name,
@@ -57,7 +56,7 @@ export class UpdatesRepository {
         likedByMe: sql<boolean>`exists (select 1 from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${updateLikes.profileId} = ${member.id})`,
       })
       .from(updates)
-      .innerJoin(trainers, eq(trainers.id, updates.trainerId))
+      .innerJoin(profiles, eq(profiles.id, updates.trainerId))
       .innerJoin(horses, eq(horses.id, updates.horseId));
   }
 

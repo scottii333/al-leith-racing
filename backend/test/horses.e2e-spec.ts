@@ -36,7 +36,7 @@ describe('Horses (e2e)', () => {
       (h: { id: string }) => h.id === s.horseOne.id,
     );
     expect(one.trainers).toEqual([
-      { id: s.trainerOne.id, fullName: 'Horses Trainer One' },
+      { id: s.accounts.one.id, fullName: 'Horses Trainer One' },
     ]);
   });
 
@@ -65,7 +65,7 @@ describe('Horses (e2e)', () => {
       slug: 'silver-arrow',
       name: 'Silver Arrow',
       sex: 'filly',
-      trainers: [{ id: s.trainerOne.id }],
+      trainers: [{ id: s.accounts.one.id }],
     });
   });
 

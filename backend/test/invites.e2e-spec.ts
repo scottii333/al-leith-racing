@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { auditLog, profiles, trainers } from '../src/database/schema/index.js';
+import { auditLog, profiles } from '../src/database/schema/index.js';
 import type { FakeMemberAccounts } from './support/fake-member-accounts.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
@@ -40,7 +40,6 @@ describe('Inviting members (e2e)', () => {
       fullName: 'Invited Owner',
       role: 'owner',
       status: 'invited',
-      trainer: null,
     });
     const saved = await profileOf('invited.owner@example.com');
     expect(cognito.accounts.get(saved!.cognitoId)).toBe(
@@ -53,63 +52,33 @@ describe('Inviting members (e2e)', () => {
       .where(
         and(eq(auditLog.targetId, saved!.id), eq(auditLog.action, 'invite')),
       );
-    expect(record).toMatchObject({
-      actorId: s.accounts.admin.id,
-      details: {
-        email: 'invited.owner@example.com',
-        role: 'owner',
-        trainerId: null,
-      },
+    expect(record!.actorId).toBe(s.accounts.admin.id);
+    expect(record!.details).toEqual({
+      email: 'invited.owner@example.com',
+      role: 'owner',
     });
   });
 
-  it('links an invited trainer to their place on the team (R2)', async () => {
-    const [newTrainer] = await db
-      .insert(trainers)
-      .values({
-        slug: 'invites-trainer-new',
-        fullName: 'Invites Trainer New',
-        country: 'uae',
-        teamOrder: 3,
-      })
-      .returning();
+  it('invites a trainer with only a full name, an email and a role (decision 0063)', async () => {
     const res = await invite({
       role: 'trainer',
-      trainerId: newTrainer!.id,
       fullName: 'Invites Trainer New',
       email: 'new.trainer@example.com',
     }).expect(201);
     expect(res.body).toMatchObject({
+      fullName: 'Invites Trainer New',
       role: 'trainer',
       status: 'invited',
-      trainer: { id: newTrainer!.id, slug: 'invites-trainer-new' },
     });
+    expect(res.body).not.toHaveProperty('trainer');
     expect(cognito.invited).toContain('new.trainer@example.com');
-  });
-
-  it('refuses a second account for a trainer who already has one', async () => {
-    const res = await invite({
-      role: 'trainer',
-      trainerId: s.trainerTwo.id,
-      fullName: 'Second Trainer Account',
-      email: 'second.trainer@example.com',
-    });
-    expect(res.status).toBe(409);
-    expect(res.body.message).toBe('This trainer already has an account');
-    expect(cognito.has('second.trainer@example.com')).toBe(false);
-    expect(cognito.invited).not.toContain('second.trainer@example.com');
-    expect(await profileOf('second.trainer@example.com')).toBeUndefined();
-  });
-
-  it('refuses an unknown trainer and removes the Cognito account it made', async () => {
-    await invite({
-      role: 'trainer',
-      trainerId: '00000000-0000-4000-8000-000000000000',
-      fullName: 'Nobody Known',
-      email: 'unknown.trainer@example.com',
-    }).expect(400);
-    expect(cognito.has('unknown.trainer@example.com')).toBe(false);
-    expect(cognito.invited).not.toContain('unknown.trainer@example.com');
+    // A new trainer starts with no horses: nothing comes from the public Team page (R3).
+    const saved = await profileOf('new.trainer@example.com');
+    const horses = await request(server())
+      .get('/horses')
+      .set(as(saved!.cognitoId))
+      .expect(200);
+    expect(horses.body.items).toEqual([]);
   });
 
   it('refuses an email our database already has, and emails nobody', async () => {
@@ -159,14 +128,17 @@ describe('Inviting members (e2e)', () => {
     cognito.failDeleting = true;
     const res = await invite({
       role: 'trainer',
-      trainerId: s.trainerOne.id,
       fullName: 'Undo Failed',
-      email: 'undo.failed@example.com',
+      email: s.accounts.one.email,
     }).expect(409);
-    expect(res.body.message).toBe('This trainer already has an account');
+    expect(res.body.message).toBe('This email already has an account');
     // The left-over account is what the log names for the developer to delete.
-    expect(cognito.has('undo.failed@example.com')).toBe(true);
-    expect(await profileOf('undo.failed@example.com')).toBeUndefined();
+    expect(cognito.has(s.accounts.one.email)).toBe(true);
+    const [only] = await db
+      .select({ fullName: profiles.fullName })
+      .from(profiles)
+      .where(eq(profiles.email, s.accounts.one.email));
+    expect(only!.fullName).toBe('Invites Trainer One');
   });
 
   it('lets only the system admin invite, and never as a system admin (R14)', async () => {
@@ -191,7 +163,7 @@ describe('Inviting members (e2e)', () => {
     };
     await invite({ ...good, fullName: 'K. Burke' }).expect(400);
     await invite({ ...good, email: 'not-an-email' }).expect(400);
-    await invite({ ...good, role: 'trainer' }).expect(400);
+    await invite({ ...good, role: 'user' }).expect(400);
     // Cognito takes at most 128 characters, so a longer email is refused here with a clear answer.
     await invite({ ...good, email: `${'a'.repeat(117)}@example.com` }).expect(
       400,

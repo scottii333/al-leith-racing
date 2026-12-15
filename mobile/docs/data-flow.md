@@ -63,7 +63,7 @@ sequenceDiagram
     else Pass received
       A->>K: Saves the pass (Keychain / Keystore)
       A->>API: GET /me with the pass
-      API-->>A: Profile: name, role, trainer link (from our database)
+      API-->>A: Profile: name, email, role, status (from our database)
       alt Active profile with a role
         A->>A: Ends any earlier session, starts the session from the profile
         A-->>F: Signed in
@@ -166,7 +166,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Data | Where | Who can read it | State |
 |---|---|---|---|
 | Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock in front of it, built 2026-12-05) | Built (2026-11-09) |
-| Accounts, roles and the trainer link | Today: Supabase practice copy and `profiles` on this computer. After the switch: Amazon Cognito and `profiles` in RDS PostgreSQL | The person (own profile only); roles set only by the server | Built on the local practice copy |
+| Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063); the app still needs one for a trainer until issue #200 is done | The person (own profile only); roles set only by the server | Built for development |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
 | Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |

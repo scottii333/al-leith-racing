@@ -6,7 +6,6 @@ export type Member = {
   id: string;
   fullName: string;
   role: MemberRole;
-  trainerId: string | null;
 };
 
 declare module '@nestjs/authentication' {
@@ -15,11 +14,9 @@ declare module '@nestjs/authentication' {
   }
 }
 
-// R3: owners and the system admin see every trainer's things; a trainer sees only their own.
+// R3: owners and the system admin see every trainer's things; a trainer sees only their own account's.
 export function ownTrainerOnly(member: Member): string | undefined {
-  return member.role === 'trainer'
-    ? (member.trainerId ?? undefined)
-    : undefined;
+  return member.role === 'trainer' ? member.id : undefined;
 }
 
 export function isMemberRole(role: string): role is MemberRole {

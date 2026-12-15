@@ -106,7 +106,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /horses` | Every member, own | The horses, by name, with their trainers |
 | `GET /horses/:slug` | Every member, own | One horse |
 | `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
-| `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` | Races from today on, soonest first (R8) |
+| `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7) |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
 | `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |
@@ -131,11 +131,11 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
 | `GET /trainers` | Everyone, no sign-in | The team in its order: name, country, known for. Never whether a trainer has an account |
 | `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
-| `GET /me` | Every member | Their own account: name, email, role, status and, for a trainer, their place on the team |
+| `GET /me` | Every member | Their own account: name, email, role and status. Never a place on the public Team page (decision 0063) |
 | `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
-| `POST /members` | The system admin | Invites an owner, or a trainer with their place on the team (R2, R14). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email or trainer already taken: 409. Cognito not reachable: 503 |
+| `POST /members` | The system admin | Invites an owner or a trainer with only a full name, an email and a role (R2, R14, decision 0063). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email already taken: 409. Cognito not reachable: 503 |
 | `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record keeps the old and new name |
-| `PATCH /members/:id/role` | The system admin | Owner, or trainer with their place on the team (R2); one account per trainer (409). Counts at once |
+| `PATCH /members/:id/role` | The system admin | Owner or trainer, never system admin (R2). Counts at once; a trainer made an owner keeps their old horses and updates under their name |
 | `DELETE /members/:id` | The system admin | Removes access at once and forgets the person's phones; the account stays for the admin record |
 | `GET /audit-log` | The system admin | The admin record, newest first, with who did what |
 | `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language. A member signing in on it takes it over; a visitor never unlinks a member's phone |

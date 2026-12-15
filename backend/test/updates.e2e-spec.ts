@@ -18,7 +18,7 @@ describe('Updates (e2e)', () => {
     const [update] = await db
       .insert(updates)
       .values({
-        trainerId: s.trainerOne.id,
+        trainerId: s.accounts.one.id,
         horseId: s.horseOne.id,
         postedBy: s.accounts.one.id,
       })
@@ -65,7 +65,7 @@ describe('Updates (e2e)', () => {
       .expect(200);
     expect(res.body).toMatchObject({
       id: updateId,
-      trainer: { id: s.trainerOne.id },
+      trainer: { id: s.accounts.one.id },
       horse: { id: s.horseOne.id },
       likeCount: 0,
       commentCount: 0,

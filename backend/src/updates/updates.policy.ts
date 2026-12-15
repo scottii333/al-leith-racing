@@ -2,7 +2,7 @@ import { Policy } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 
 const postedBy = (member: Member, update: { trainerId: string }) =>
-  member.role === 'trainer' && update.trainerId === member.trainerId;
+  member.role === 'trainer' && update.trainerId === member.id;
 
 @Policy()
 export class UpdatePolicy {

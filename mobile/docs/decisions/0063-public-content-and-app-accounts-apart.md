@@ -1,6 +1,6 @@
 # 0063 — Public content and the app's people are kept apart: one database, two schemas
 
-**State:** Accepted (owner's choice, 2026-12-15), not built yet (issue #200). Updates [0060](./0060-invite-members-through-our-server.md) (what Invite asks for) and rule R2 in [spec.md](../spec.md).   **Date:** 2026-12-15
+**State:** Accepted (owner's choice, 2026-12-15). Built in our API: accounts no longer link to the Team page, and a trainer's horses, races and updates belong to their account. Still to do: the two schemas and the app (issue #200). Updates [0060](./0060-invite-members-through-our-server.md) (what Invite asks for) and rule R2 in [spec.md](../spec.md).   **Date:** 2026-12-15
 
 **In plain words:** the app holds two different kinds of data. **Public content** is what visitors see: the trainers on the Team page, the horses in the wins, the wins and the race calendar. The system admin manages it, like a website's content system (a "CMS"). **The app's people** are the accounts that sign in (the system admin, owners and trainers) and everything they do in the app: a trainer's horses, races and updates, likes, comments and notifications. From now on the two are kept apart. They live in one database, in two separate sections called schemas, and an account is no longer linked to a trainer on the public Team page.
 

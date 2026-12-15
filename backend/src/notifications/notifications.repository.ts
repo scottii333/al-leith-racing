@@ -40,7 +40,7 @@ export async function notifyUpdateTrainer(
   const recipients = await tx
     .select({ id: profiles.id })
     .from(profiles)
-    .innerJoin(updates, eq(updates.trainerId, profiles.trainerId))
+    .innerJoin(updates, eq(updates.trainerId, profiles.id))
     .where(and(eq(updates.id, updateId), notRemoved, ne(profiles.id, actorId)));
   await notify(
     tx,
