@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { TextField } from '@/components/ui/text-field';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
+import { useInviteMember } from '@/lib/api/invite-member';
 
 import {
   checkInvite,
@@ -23,6 +24,7 @@ export function InviteSheet() {
   const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
   const [problems, setProblems] = useState<InviteProblem[]>([]);
   const field = useNextField(2);
+  const invite = useInviteMember();
   const set = (change: Partial<InviteForm>) => setForm((before) => ({ ...before, ...change }));
   const error = (...kinds: InviteProblem[]) => {
     const found = problems.find((problem) => kinds.includes(problem));
@@ -32,7 +34,7 @@ export function InviteSheet() {
   const send = () => {
     const found = checkInvite(form);
     setProblems(found);
-    return found.length === 0 ? sendInvite(t, form, () => router.back()) : undefined;
+    return found.length === 0 ? sendInvite(t, form, () => router.back(), invite) : undefined;
   };
   return (
     <SheetFrame

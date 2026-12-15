@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 
@@ -39,4 +41,24 @@ export async function inviteMember(
   const { role, fullName, email } = details;
   const answer = await call('/members', { post: { role, fullName, email } });
   return answer.ok ? 'sent' : resultFor(answer.problem);
+}
+
+/**
+ * True when the Members list must be asked again after an invite. "Taken", a lost connection and a
+ * busy server count too: an earlier try may have made the account while its answer was lost.
+ */
+export function refreshesMembers(result: InviteResult): boolean {
+  return (
+    result === 'sent' || result === 'taken' || result === 'network' || result === 'unavailable'
+  );
+}
+
+/** Invite, then ask for the Members list again, so the new person shows as our server keeps them. */
+export function useInviteMember() {
+  const client = useQueryClient();
+  return async (details: InviteDetails): Promise<InviteResult> => {
+    const result = await inviteMember(details);
+    if (refreshesMembers(result)) void client.invalidateQueries({ queryKey: ['members'] });
+    return result;
+  };
 }

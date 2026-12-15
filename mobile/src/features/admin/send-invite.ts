@@ -42,11 +42,18 @@ function confirmSend(t: T, details: InviteDetails): Promise<boolean> {
   });
 }
 
+type Invite = (details: InviteDetails) => Promise<InviteResult>;
+
 /** Asks first, sends, then says how it went; `done` runs only after a sent invite. */
-export async function sendInvite(t: T, form: InviteForm, done: () => void): Promise<void> {
+export async function sendInvite(
+  t: T,
+  form: InviteForm,
+  done: () => void,
+  invite: Invite = inviteMember,
+): Promise<void> {
   const details = detailsOf(form);
   if (!(await confirmSend(t, details))) return;
-  const result = await inviteMember(details);
+  const result = await invite(details);
   if (result === 'sent') {
     Alert.alert(
       t('admin.inviteSheet.sent', { email: details.email }),

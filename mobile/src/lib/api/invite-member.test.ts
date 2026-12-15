@@ -1,5 +1,5 @@
 import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
-import { inviteMember } from '@/lib/api/invite-member';
+import { inviteMember, refreshesMembers } from '@/lib/api/invite-member';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 
@@ -49,5 +49,18 @@ describe('inviteMember', () => {
   ])('turns the problem %s into %s', async (problem, result) => {
     const call = server({ '/members': no(problem) });
     await expect(inviteMember(owner, call)).resolves.toBe(result);
+  });
+});
+
+describe('refreshesMembers', () => {
+  it.each(['sent', 'taken', 'network', 'unavailable'] as const)(
+    'asks for the Members list again after %s, as the account may now be kept',
+    (result) => {
+      expect(refreshesMembers(result)).toBe(true);
+    },
+  );
+
+  it.each(['signed-out', 'refused'] as const)('leaves the list after %s', (result) => {
+    expect(refreshesMembers(result)).toBe(false);
   });
 });
