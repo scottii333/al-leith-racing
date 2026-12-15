@@ -1,0 +1,175 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "081d07ff-7fe3-432e-b883-81ee1038c568",
+  "prevIds": [
+    "977dd3ed-7a75-4a3e-9370-f5ee261126b0"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "n|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "e|fk|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey",
+        "n|con|public.horse_trainers.horse_trainers_trainer_id_trainers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "e|col|public.horse_trainers.trainer_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "n|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "e|fk|public.profiles.profiles_trainer_id_trainers_id_fkey",
+        "n|con|public.profiles.profiles_trainer_id_trainers_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "e|col|public.profiles.trainer_id"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|uq|public.profiles.profiles_trainer_id_key",
+        "n|uq|public.profiles.profiles_trainer_id_key",
+        "e|uq|public.profiles.profiles_trainer_id_key",
+        "n|con|public.profiles.profiles_trainer_id_key",
+        "n|rel|public.profiles_trainer_id_key"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "e|col|public.profiles.trainer_id"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.profiles.trainer_id"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|public.profiles.profiles_trainer_link",
+        "n|ck|public.profiles.profiles_trainer_link",
+        "e|ck|public.profiles.profiles_trainer_link",
+        "n|con|public.profiles.profiles_trainer_link"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "e|col|public.profiles.role",
+        "e|col|public.profiles.trainer_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "profiles",
+        "trainer_id"
+      ],
+      "writes": [
+        "s|col|public.profiles.trainer_id",
+        "n|col|public.profiles.trainer_id",
+        "e|col|public.profiles.trainer_id"
+      ],
+      "reads": [
+        "n|tbl|public.profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "horse_trainers"
+      ],
+      "writes": [
+        "s|fk|public.horse_trainers.horse_trainers_trainer_id_profiles_id_fkey",
+        "n|fk|public.horse_trainers.horse_trainers_trainer_id_profiles_id_fkey",
+        "e|fk|public.horse_trainers.horse_trainers_trainer_id_profiles_id_fkey",
+        "n|con|public.horse_trainers.horse_trainers_trainer_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.horse_trainers",
+        "n|sch|public",
+        "n|tbl|public.profiles",
+        "n|sch|public",
+        "n|col|public.horse_trainers.trainer_id",
+        "n|col|public.profiles.id",
+        "e|uniqueness|public.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "horse_trainers",
+        "name": "horse_trainers_trainer_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "trainer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"profiles\",\"trainer_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"profiles\",\"profiles_trainer_id_trainers_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"horse_trainers\",\"horse_trainers_trainer_id_trainers_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"public\",\"profiles\",\"profiles_trainer_id_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"profiles\",\"profiles_trainer_link\"]"
+    }
+  ]
+}

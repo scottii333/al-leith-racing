@@ -4,7 +4,7 @@ import { and, asc, eq, exists, inArray, type SQL } from 'drizzle-orm';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
-import { horses, horseTrainers, trainers } from '../database/schema/index.js';
+import { horses, horseTrainers, profiles } from '../database/schema/index.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
 const horseColumns = {
@@ -68,13 +68,13 @@ export class HorsesRepository {
     return this.db
       .select({
         horseId: horseTrainers.horseId,
-        id: trainers.id,
-        fullName: trainers.fullName,
+        id: profiles.id,
+        fullName: profiles.fullName,
       })
       .from(horseTrainers)
-      .innerJoin(trainers, eq(trainers.id, horseTrainers.trainerId))
+      .innerJoin(profiles, eq(profiles.id, horseTrainers.trainerId))
       .where(inArray(horseTrainers.horseId, horseIds))
-      .orderBy(asc(trainers.teamOrder));
+      .orderBy(asc(profiles.fullName), asc(profiles.id));
   }
 
   // Insert, then catch the unique error: checking first would let two requests both pass (R9).

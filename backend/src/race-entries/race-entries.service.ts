@@ -39,8 +39,8 @@ export class RaceEntriesService {
   }
 
   async create(member: Member, input: CreateRaceEntry) {
-    // The policy lets only trainers in, and a trainer account always has its trainer (R2).
-    const id = await this.entries.create(member, member.trainerId!, input);
+    // The policy lets only trainers in, and the race is entered under the trainer's own account.
+    const id = await this.entries.create(member, member.id, input);
     const row = await this.entries.find(member, id);
     return toView(row!);
   }

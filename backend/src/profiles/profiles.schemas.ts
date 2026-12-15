@@ -32,25 +32,16 @@ export const emailSchema = z
 export const renameSchema = z.object({ fullName: fullNameSchema });
 export type Rename = z.infer<typeof renameSchema>;
 
-// A new system admin is made by Al Leith Racing, never in the app; a trainer account needs its trainer (R2).
-export const changeRoleSchema = z.discriminatedUnion('role', [
-  z.object({ role: z.literal('owner') }),
-  z.object({ role: z.literal('trainer'), trainerId: z.uuid() }),
-]);
+// A new system admin is made by Al Leith Racing, never in the app (R2).
+const invitedRoleSchema = z.enum(['owner', 'trainer']);
+
+export const changeRoleSchema = z.object({ role: invitedRoleSchema });
 export type ChangeRole = z.infer<typeof changeRoleSchema>;
 
-// The same choices as the app's Invite screen (mobile/src/features/admin/member-input.ts).
-export const inviteSchema = z.discriminatedUnion('role', [
-  z.object({
-    role: z.literal('owner'),
-    fullName: fullNameSchema,
-    email: emailSchema,
-  }),
-  z.object({
-    role: z.literal('trainer'),
-    trainerId: z.uuid(),
-    fullName: fullNameSchema,
-    email: emailSchema,
-  }),
-]);
+// An account is a full name, an email and a role, never a place on the public team (decision 0063).
+export const inviteSchema = z.object({
+  role: invitedRoleSchema,
+  fullName: fullNameSchema,
+  email: emailSchema,
+});
 export type Invite = z.infer<typeof inviteSchema>;

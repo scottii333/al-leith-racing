@@ -64,9 +64,10 @@ export const horseTrainers = pgTable(
     horseId: uuid('horse_id')
       .notNull()
       .references(() => horses.id, { onDelete: 'cascade' }),
+    // The trainer's own account, not the public Team page, so the app's people stay apart (decision 0063).
     trainerId: uuid('trainer_id')
       .notNull()
-      .references(() => trainers.id),
+      .references(() => profiles.id),
   },
   (t) => [
     primaryKey({ columns: [t.horseId, t.trainerId] }),

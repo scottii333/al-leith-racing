@@ -1,26 +1,14 @@
 import type { Member } from '../auth/member.js';
 import { UpdateCommentPolicy, UpdatePolicy } from './updates.policy.js';
 
-const trainer: Member = {
-  id: 'p1',
-  fullName: 'Trainer',
-  role: 'trainer',
-  trainerId: 't1',
-};
-const otherTrainer: Member = { ...trainer, id: 'p2', trainerId: 't2' };
-const owner: Member = {
-  id: 'p3',
-  fullName: 'Owner',
-  role: 'owner',
-  trainerId: null,
-};
-const admin: Member = {
-  id: 'p4',
-  fullName: 'Admin',
-  role: 'system_admin',
-  trainerId: null,
-};
-const update = { trainerId: 't1' };
+const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const otherTrainer: Member = { ...trainer, id: 'p2' };
+const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+// The trainer's own account is the one an update is posted under (decision 0063).
+const update = { trainerId: trainer.id };
+// A trainer the admin made an owner keeps their old updates, but no longer a trainer's say over them.
+const formerTrainer: Member = { ...owner, id: trainer.id };
 
 describe('UpdatePolicy', () => {
   const policy = new UpdatePolicy();
@@ -30,12 +18,14 @@ describe('UpdatePolicy', () => {
     expect(policy.delete(admin, update)).toBe(true);
     expect(policy.delete(owner, update)).toBe(false);
     expect(policy.delete(otherTrainer, update)).toBe(false);
+    expect(policy.delete(formerTrainer, update)).toBe(false);
   });
 
   it('shows "Seen by" only to the trainer who posted (R5)', () => {
     expect(policy.seeViews(trainer, update)).toBe(true);
     expect(policy.seeViews(owner, update)).toBe(false);
     expect(policy.seeViews(admin, update)).toBe(false);
+    expect(policy.seeViews(formerTrainer, update)).toBe(false);
   });
 });
 

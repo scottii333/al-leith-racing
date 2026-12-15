@@ -10,6 +10,6 @@ export class RaceEntryPolicy {
 
   // Decision 2: a trainer removes only their own race entry.
   delete(member: Member, entry: { trainerId: string }) {
-    return member.role === 'trainer' && entry.trainerId === member.trainerId;
+    return member.role === 'trainer' && entry.trainerId === member.id;
   }
 }

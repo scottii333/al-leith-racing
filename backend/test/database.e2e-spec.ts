@@ -59,24 +59,17 @@ async function refusal(
 }
 
 async function seed() {
-  const [trainer, otherTrainer] = await db
+  // The public Team page, kept apart from the accounts below (decision 0063).
+  const [team] = await db
     .insert(trainers)
-    .values([
-      {
-        slug: 'test-trainer-one',
-        fullName: 'Test Trainer One',
-        country: 'uae',
-        teamOrder: 1,
-      },
-      {
-        slug: 'test-trainer-two',
-        fullName: 'Test Trainer Two',
-        country: 'uk',
-        teamOrder: 2,
-      },
-    ])
+    .values({
+      slug: 'test-trainer-one',
+      fullName: 'Test Trainer One',
+      country: 'uae',
+      teamOrder: 1,
+    })
     .returning();
-  const [trainerAccount, owner] = await db
+  const [trainer, owner, otherTrainer] = await db
     .insert(profiles)
     .values([
       {
@@ -84,13 +77,18 @@ async function seed() {
         email: 'trainer@example.com',
         fullName: 'Test Trainer One',
         role: 'trainer',
-        trainerId: trainer!.id,
       },
       {
         cognitoId: 'test-cognito-2',
         email: 'owner@example.com',
         fullName: 'Test Owner',
         role: 'owner',
+      },
+      {
+        cognitoId: 'test-cognito-4',
+        email: 'other.trainer@example.com',
+        fullName: 'Test Trainer Two',
+        role: 'trainer',
       },
     ])
     .returning();
@@ -99,7 +97,7 @@ async function seed() {
     .values({
       slug: 'test-horse',
       name: 'Test Horse',
-      addedBy: trainerAccount!.id,
+      addedBy: trainer!.id,
     })
     .returning();
   await db
@@ -110,13 +108,13 @@ async function seed() {
     .values({
       trainerId: trainer!.id,
       horseId: horse!.id,
-      postedBy: trainerAccount!.id,
+      postedBy: trainer!.id,
     })
     .returning();
   return {
+    team: team!,
     trainer: trainer!,
     otherTrainer: otherTrainer!,
-    trainerAccount: trainerAccount!,
     owner: owner!,
     horse: horse!,
     update: update!,
@@ -161,36 +159,20 @@ describe('Database rules (e2e)', () => {
     ).toBe(CHECK);
   });
 
-  it('links a trainer account to a trainer, and only a trainer account (R2)', async () => {
-    const account = {
-      cognitoId: 'test-cognito-3',
-      email: 'new@example.com',
-      fullName: 'Test Person',
-    };
+  it("links a horse to a trainer's own account, never to the public team (R2, decision 0063)", async () => {
+    const link = (trainerId: string) =>
+      db.insert(horseTrainers).values({ horseId: s.horse.id, trainerId });
+    expect(await refusal(() => link(s.team.id))).toBe(FOREIGN_KEY);
     expect(
-      await refusal(() =>
-        db.insert(profiles).values({ ...account, role: 'trainer' }),
-      ),
-    ).toBe(CHECK);
-    expect(
-      await refusal(() =>
-        db
-          .insert(profiles)
-          .values({ ...account, role: 'owner', trainerId: s.otherTrainer.id }),
-      ),
-    ).toBe(CHECK);
-    expect(
-      await refusal(() =>
-        db
-          .insert(profiles)
-          .values({ ...account, role: 'trainer', trainerId: s.trainer.id }),
-      ),
-    ).toBe(UNIQUE);
+      await refusal(() => link('00000000-0000-4000-8000-000000000000')),
+    ).toBe(FOREIGN_KEY);
+    expect(await refusal(() => link(s.otherTrainer.id))).toBeUndefined();
+    expect(await refusal(() => link(s.trainer.id))).toBe(UNIQUE);
   });
 
   it('accepts horse names of letters only, at most 30, once in the stable (R9)', async () => {
     const horse = (name: string, slug: string) =>
-      db.insert(horses).values({ slug, name, addedBy: s.trainerAccount.id });
+      db.insert(horses).values({ slug, name, addedBy: s.trainer.id });
     expect(
       await refusal(() => horse("Étoile D'Or", 'etoile-d-or')),
     ).toBeUndefined();
@@ -207,7 +189,7 @@ describe('Database rules (e2e)', () => {
       raceName: 'Test Stakes',
       racecourse: 'Test Racecourse',
       raceDate: '2027-01-15',
-      addedBy: s.trainerAccount.id,
+      addedBy: s.trainer.id,
     };
     expect(
       await refusal(() =>
@@ -245,7 +227,7 @@ describe('Database rules (e2e)', () => {
         db.insert(updates).values({
           trainerId: s.otherTrainer.id,
           horseId: s.horse.id,
-          postedBy: s.trainerAccount.id,
+          postedBy: s.trainer.id,
         }),
       ),
     ).toBe(FOREIGN_KEY);
@@ -394,7 +376,7 @@ describe('Database rules (e2e)', () => {
   });
 
   it('points each notification at exactly its subject, never about your own action (R10)', async () => {
-    const note = { profileId: s.owner.id, actorId: s.trainerAccount.id };
+    const note = { profileId: s.owner.id, actorId: s.trainer.id };
     expect(
       await refusal(() =>
         db

@@ -39,7 +39,7 @@ describe('Race entries (e2e)', () => {
       startTime: '19:30:00',
       metres: 1600,
       horse: { id: s.horseOne.id },
-      trainer: { id: s.trainerOne.id },
+      trainer: { id: s.accounts.one.id },
     });
   });
 
@@ -67,7 +67,7 @@ describe('Race entries (e2e)', () => {
 
     const ticked = await request(server())
       .get('/race-entries')
-      .query({ trainerId: s.trainerTwo.id })
+      .query({ trainerId: s.accounts.two.id })
       .set(as(s.token.owner))
       .expect(200);
     expect(ticked.body.items).toEqual([]);

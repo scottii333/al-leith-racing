@@ -24,7 +24,7 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
     const [update] = await db
       .insert(updates)
       .values({
-        trainerId: s.trainerOne.id,
+        trainerId: s.accounts.one.id,
         horseId: s.horseOne.id,
         postedBy: s.accounts.one.id,
       })
@@ -82,7 +82,7 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
       .insert(raceEntries)
       .values({
         horseId: s.horseOne.id,
-        trainerId: s.trainerOne.id,
+        trainerId: s.accounts.one.id,
         addedBy: s.accounts.one.id,
         raceName: 'Record Stakes',
         racecourse: 'Meydan',

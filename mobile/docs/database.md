@@ -24,10 +24,10 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account (already started in the practice copy) | R2: a role, and a trainer link when the role is trainer. R13: the name is set by Al Leith Racing; only the admin corrects it |
-| People | `trainers` | One of the 14 trainers on the team (public) | Team order for every list |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it |
+| People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
 | Stable | `horses` | One horse | R9: name of letters only, unique in the stable |
-| Stable | `horse_trainers` | One trainer having one horse | A horse can have more than one trainer |
+| Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked |
@@ -49,14 +49,13 @@ An **entity relationship diagram** (ERD) is the standard picture of a database: 
 
 ```mermaid
 erDiagram
-  trainers ||--o| profiles : "is signed in as"
-  trainers ||--o{ horse_trainers : "trains"
+  profiles ||--o{ horse_trainers : "trains"
   horses ||--|{ horse_trainers : "is trained by"
   horses ||--o{ wins : "won"
   wins ||--|{ win_trainers : "credited to"
   trainers ||--o{ win_trainers : "won with"
   horses ||--o{ race_entries : "runs in"
-  trainers ||--o{ race_entries : "enters"
+  profiles ||--o{ race_entries : "enters"
   race_days ||--|{ race_day_races : "has"
   trainers {
     uuid id PK
@@ -73,7 +72,6 @@ erDiagram
     text email UK "small letters only"
     text full_name "set by Al Leith Racing"
     role role "user, trainer, owner, system_admin"
-    uuid trainer_id FK "needed when role is trainer"
     account_status status "invited, active, removed"
     text photo_key "profile photo in S3"
     timestamptz created_at
@@ -94,7 +92,7 @@ erDiagram
   }
   horse_trainers {
     uuid horse_id PK, FK
-    uuid trainer_id PK, FK
+    uuid trainer_id PK, FK "the trainer's account"
   }
   wins {
     uuid id PK
@@ -161,7 +159,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-  trainers ||--o{ updates : "posts"
+  profiles ||--o{ updates : "posts"
   horses ||--o{ updates : "is about"
   updates ||--|{ update_videos : "holds"
   updates ||--o{ update_likes : "gets"
@@ -319,7 +317,7 @@ flowchart LR
   X["Apple and Google push"]
   U -- "email and password" --> P1
   P1 -- "checks" --> D3
-  P1 -- "pass: role, trainer" --> U
+  P1 -- "pass: who signed in" --> U
   U -- "keeps the pass" --> D5
   U -- "request with the pass, HTTPS" --> LB
   LB --> P2
@@ -372,4 +370,4 @@ Standards: PostgreSQL documentation (data types, constraints, indexes); the Post
 1. **Public facts move into the database: yes.** Wins, the trainer list and the race calendar move from the app's code into the database, so the admin adds a win without a new app release and the website reads them from our API too.
 2. **Deleting: all allowed.** A trainer may delete their own update and their own race entry, any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
 3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.
-4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Not built yet: the tables above still show the link ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md), issue #200).
+4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. Still to do: moving the tables into the two schemas, and the app's Invite and sign-in ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md), issue #200).

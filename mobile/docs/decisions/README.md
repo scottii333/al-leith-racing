@@ -65,7 +65,7 @@
 | [0060](./0060-invite-members-through-our-server.md) | Inviting members: the app asks our server, which asks Cognito with a borrowed role (no AWS key); account made quietly, saved, then emailed | Accepted, built; what Invite asks for updated by 0063 |
 | [0061](./0061-public-menu-shrinks-on-scroll.md) | Public menu is one app-drawn capsule on both phones (real glass on iPhone) that shrinks while scrolling, like Instagram; hold and slide to switch tabs | Accepted, built; updated by 0062 on iPhone with iOS 26 or newer |
 | [0062](./0062-apple-tab-bar-on-its-own.md) | On iPhone with iOS 26 or newer the public menu is Apple's own tab bar, used on its own in our small module so every icon stays while it shrinks | Accepted, built |
-| [0063](./0063-public-content-and-app-accounts-apart.md) | Public content (Team page trainers, public horses, wins, race calendar) and the app's people (accounts and their data) kept apart: one database, two schemas; an account is no longer linked to the Team page, and Invite asks only full name, email and role | Accepted, not built (issue #200) |
+| [0063](./0063-public-content-and-app-accounts-apart.md) | Public content (Team page trainers, public horses, wins, race calendar) and the app's people (accounts and their data) kept apart: one database, two schemas; an account is no longer linked to the Team page, and Invite asks only full name, email and role | Accepted; built in our API, the schemas and the app still to do (issue #200) |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
 
 ## Template for a new decision
