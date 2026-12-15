@@ -6,28 +6,21 @@ import { palette, radius, size, spacing, withAlpha } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
-/** The tab pictures are 28 on Android (decision 0056); the trainers' + is a larger circle. */
+/** Phosphor's tab drawings are 28 on Android (decision 0048); the trainers' + is a larger circle. */
 const ICON = 28;
 const PLUS_ICON = 44;
 const PILL = { width: 60, height: 48 };
 
-type TabPicture = {
-  src: { default: ImageSourcePropType; selected: ImageSourcePropType };
-  renderingMode: 'original' | 'template';
-};
+type TabPicture = { src: { default: ImageSourcePropType; selected: ImageSourcePropType } };
 
-/** A tab's icon for the capsule: its chosen picture when the tab is chosen. Only a flat (template) one is tinted. */
+/** A tab's icon for the capsule: the solid drawing when the tab is chosen, the outline otherwise. */
 export function capsuleIcon(picture: TabPicture, large = false) {
   const side = large ? PLUS_ICON : ICON;
   return function CapsuleIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
     return (
       <Image
         source={focused ? picture.src.selected : picture.src.default}
-        style={{
-          width: side,
-          height: side,
-          tintColor: picture.renderingMode === 'template' ? color : undefined,
-        }}
+        style={{ width: side, height: side, tintColor: color }}
       />
     );
   };
