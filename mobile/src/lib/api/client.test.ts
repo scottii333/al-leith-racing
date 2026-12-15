@@ -25,7 +25,7 @@ describe('createApiClient', () => {
       getPass: () => Promise.resolve(undefined),
       fetch: send,
     });
-    await expect(signedOut('/me')).resolves.toEqual({ ok: false, problem: 'signed-out' });
+    await expect(signedOut('/me')).resolves.toEqual({ ok: false, problem: 'no-pass' });
     const noAddress = createApiClient({ baseUrl: undefined, getPass: withPass, fetch: send });
     await expect(noAddress('/me')).resolves.toEqual({ ok: false, problem: 'unavailable' });
     expect(send).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 /** Why a call to our API gave nothing back, in words a screen turns into a message. */
-export type ApiProblem = 'signed-out' | 'refused' | 'network' | 'unavailable';
+export type ApiProblem = 'no-pass' | 'signed-out' | 'refused' | 'network' | 'unavailable';
 
 export type ApiAnswer = { ok: true; data: unknown } | { ok: false; problem: ApiProblem };
 
@@ -33,7 +33,8 @@ export function createApiClient(parts: ApiClientParts) {
     // A path must stay on our API: one without a leading slash could join the address to another host.
     if (!parts.baseUrl || !/^\/(?!\/)/.test(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
-    if (!pass) return { ok: false, problem: 'signed-out' };
+    // Kept apart from a 401: a pass that could not be renewed offline is not a refusal by our API.
+    if (!pass) return { ok: false, problem: 'no-pass' };
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), timeoutMs);
     try {

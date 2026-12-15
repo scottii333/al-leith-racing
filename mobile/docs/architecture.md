@@ -59,7 +59,7 @@ These are the only places we add a thin layer on purpose, so the backend company
 
 | Door | Lives in | Screens call |
 |---|---|---|
-| Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to the sign-in service (today the Supabase practice copy, Amazon Cognito after the switch), and only for signing in, out and refreshing the pass. |
+| Sign-in | `src/lib/auth/` | `signIn()`, `signOut()`, `useSession()`. Talks to Amazon Cognito only for signing in, out, choosing or resetting a password and refreshing the pass, then asks our API (`GET /me`) who the person is and what role they have (since 2026-12-15). |
 | File storage (photos) | `src/lib/storage/` | `getImageUrl()`, `uploadImage()`. Asks our API for safe upload and download links. |
 | Data | `src/lib/data/` | `getHorses()`, `getRaceDays()` (our own names and shapes). Calls our NestJS API. |
 | Our API | `src/lib/api/` | `createApiClient()` (built 2026-12-15): adds the person's Cognito pass to each call, gives up after 15 seconds, and says why a call gave nothing (signed out, refused, no internet, unavailable). Each caller checks the answer's shape before using it, as `sessionFromProfile` in `src/lib/auth/profile.ts` does for `GET /me`. |

@@ -1,7 +1,7 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
+import { createApiClient } from '@/lib/api/client';
 import {
   isBiometricUnlockOn,
   turnOffBiometricUnlock,
@@ -10,114 +10,125 @@ import {
   type TurnOnResult,
   type UnlockResult,
 } from '@/lib/auth/biometric-unlock';
-import { sessionFromClaims } from '@/lib/auth/claims';
-import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
-import { supabaseConfig } from '@/lib/config';
-import { endSession, getSession, startSession } from '@/lib/session';
+import {
+  keptSignIn,
+  passForApi,
+  setNewPasswordWithCognito,
+  signInWithCognito,
+  signOutOfCognito,
+  type NewPasswordAnswer,
+} from '@/lib/auth/cognito';
+import { sessionFromProfile } from '@/lib/auth/profile';
+import { apiUrl } from '@/lib/config';
+import { endSession, startSession } from '@/lib/session';
 
 /**
- * Sign-in, sign-out and keeping the pass fresh: the only things the app asks Supabase directly
- * (root CLAUDE.md). Everything else will go through our API, which checks the role again.
+ * Sign-in, sign-out and keeping the pass fresh (decision 0057). Cognito proves who the person is;
+ * our API says what they may do (`GET /me`, decision 0050), so the role never comes from the pass.
  */
 
 /** Why sign-in did not work, in words the screen turns into a message. */
 export type SignInError = 'wrong-details' | 'too-many' | 'no-access' | 'unavailable' | 'network';
 
-let client: SupabaseClient | undefined;
+/** What Sign in does next: open the members' area (nothing), show a message, or open another screen. */
+export type SignInResult = SignInError | 'new-password' | 'reset-password' | undefined;
 
-function getClient(): SupabaseClient | undefined {
-  if (!supabaseConfig) return undefined;
-  client ??= createClient(supabaseConfig.url, supabaseConfig.publishableKey, {
-    auth: {
-      storage: createChunkedSecureStore(SecureStore),
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false,
-    },
-  });
-  return client;
-}
+/** Why our API gave no session after Cognito said yes. */
+export type SessionProblem = Extract<SignInError, 'no-access' | 'network' | 'unavailable'>;
 
-/** Reads the checked pass and fills the session, or signs out when the account has no access. */
-async function applyPass(supabase: SupabaseClient): Promise<SignInError | undefined> {
-  const { data, error } = await supabase.auth.getClaims();
-  if (error || !data) return 'network';
-  const result = sessionFromClaims(data.claims);
-  if (result.kind === 'no-access') {
-    await supabase.auth.signOut({ scope: 'local' });
-    endSession();
-    return 'no-access';
+/**
+ * What Set your password does next: open the members' area (nothing), show why not, or `saved`:
+ * Cognito kept the new password but our API gave no session, so the person signs in with it.
+ */
+export type NewPasswordResult = Exclude<NewPasswordAnswer, 'signed-in'> | 'saved' | undefined;
+
+const getFromApi = createApiClient({ baseUrl: apiUrl, getPass: passForApi });
+
+/** Goes up at each sign-out and new sign-in, so an answer from our API already on its way is dropped. */
+let round = 0;
+
+/** Asks our API who this is and fills the session; `stale` when a sign-out or sign-in came first. */
+async function loadSession(started = round): Promise<SessionProblem | 'stale' | undefined> {
+  const answer = await getFromApi('/me');
+  if (started !== round) return 'stale';
+  if (!answer.ok) {
+    if (answer.problem === 'signed-out' || answer.problem === 'refused') return 'no-access';
+    // No internet, our API down, or a pass that could not be renewed offline: try again later.
+    return answer.problem === 'unavailable' ? 'unavailable' : 'network';
   }
+  const result = sessionFromProfile(answer.data);
+  if (result.kind === 'no-access') return 'no-access';
   startSession(result.session);
   return undefined;
 }
 
-/** What the sign-in service's answer means for the person. */
-function refusal(status: number | undefined): SignInError {
-  // The same message for a wrong email and a wrong password, so nobody can test which emails exist.
-  if (status === 400) return 'wrong-details';
-  // The service turns away many tries in a short time; saying so stops people retrying at once.
-  if (status === 429) return 'too-many';
-  return 'network';
-}
-
-/** Signs in with email and password. Nothing is returned on success. */
-export async function signIn(email: string, password: string): Promise<SignInError | undefined> {
-  const supabase = getClient();
-  if (!supabase) return 'unavailable';
-  try {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return refusal(error.status);
-    const problem = await applyPass(supabase);
-    // Never leave a half sign-in behind: a pass the app could not read is thrown away.
-    if (problem) await supabase.auth.signOut({ scope: 'local' });
-    return problem;
-  } catch {
-    return 'network';
+/**
+ * Finishes a sign-in after Cognito said yes (a password, a new password or an emailed code). Never
+ * leaves a half sign-in behind: without a session from our API, the Cognito pass is thrown away too.
+ */
+export async function finishSignIn(): Promise<SessionProblem | undefined> {
+  round += 1;
+  const problem = await loadSession().catch(() => 'network' as const);
+  // A sign-out while waiting already ended everything.
+  if (problem === 'stale') return 'network';
+  if (problem) {
+    endSession();
+    await signOutOfCognito();
   }
+  return problem;
 }
 
-/** Signs out on this phone and forgets the pass. Face ID goes off too, so the next person starts fresh. */
+/** Signs in with email and password. Nothing is returned when the members' area may open. */
+export async function signIn(email: string, password: string): Promise<SignInResult> {
+  const answer = await signInWithCognito(email, password);
+  if (answer !== 'signed-in') return answer;
+  return finishSignIn();
+}
+
+/** Finishes an invited person's first sign-in with the password they chose. */
+export async function setNewPassword(password: string): Promise<NewPasswordResult> {
+  const answer = await setNewPasswordWithCognito(password);
+  if (answer !== 'signed-in') return answer;
+  // Cognito has saved the password: a retry here would fail, and the invitation password is gone.
+  return (await finishSignIn()) ? 'saved' : undefined;
+}
+
+/** Signs out on this phone and cancels the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
+  round += 1;
   endSession();
   // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.
-  await getClient()
-    ?.auth.signOut({ scope: 'local' })
-    .catch(() => undefined);
+  await signOutOfCognito();
   await turnOffBiometricUnlock(SecureStore);
 }
 
-/** Starts the session from the pass kept on the phone, if there is one. */
-async function signInFromPhone(supabase: SupabaseClient): Promise<void> {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) await applyPass(supabase);
+/** Fills the session from the pass kept on the phone; a removed account is signed out. */
+async function signInFromPhone(): Promise<void> {
+  const started = round;
+  const kept = await keptSignIn();
+  if (started !== round) return;
+  if (kept.kind === 'signed-out') endSession();
+  if (kept.kind !== 'signed-in') return;
+  // No internet keeps things as they are; coming back to the app tries again.
+  if ((await loadSession(started)) === 'no-access') {
+    endSession();
+    await signOutOfCognito();
+  }
 }
 
 /**
- * When the app opens, signs the person back in from the pass kept on the phone, if it is still
- * good. Also refreshes the pass only while the app is on screen, as Supabase advises for phones.
+ * When the app opens, signs the person back in from the pass kept on the phone, if it is still good.
+ * Each time the app comes back on screen it asks our API again, so a changed or removed role counts.
  */
 export async function restoreSignIn(): Promise<void> {
-  const supabase = getClient();
-  if (!supabase) return;
+  let last = AppState.currentState;
   AppState.addEventListener('change', (state) => {
-    if (state !== 'active') {
-      supabase.auth.stopAutoRefresh();
-      return;
-    }
-    supabase.auth.startAutoRefresh();
-    // An app opened without internet stays signed out; coming back to it tries the kept pass again.
-    if (!getSession()) void signInFromPhone(supabase).catch(endSession);
-  });
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') endSession();
-    // A fresh pass may carry a changed or removed role, so it is read again. Supabase asks for
-    // its own calls to wait until this listener has returned.
-    if (event === 'TOKEN_REFRESHED')
-      setTimeout(() => void applyPass(supabase).catch(endSession), 0);
+    // Only a real return: the Face ID prompt also leaves the app for a moment, and must not reload it.
+    if (state === 'active' && last === 'background') void signInFromPhone().catch(() => undefined);
+    last = state;
   });
   try {
-    await signInFromPhone(supabase);
+    await signInFromPhone();
   } catch {
     endSession();
   }

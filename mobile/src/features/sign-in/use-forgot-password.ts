@@ -7,6 +7,7 @@ import {
   type ResetAnswer,
   type ResetCodeAnswer,
 } from '@/lib/auth/cognito-reset';
+import { finishSignIn, type SessionProblem } from '@/lib/auth';
 
 const CODE_ERRORS: Record<Exclude<ResetCodeAnswer, 'sent'>, MessageKey> = {
   'too-many': 'signIn.errors.tooMany',
@@ -31,6 +32,19 @@ export function codeRequestError(answer: ResetCodeAnswer): MessageKey | undefine
 /** Where a reset ends: signed in, changed but not signed in, or a message to show. */
 export function resetOutcome(answer: ResetAnswer): 'signed-in' | 'changed' | MessageKey {
   return answer === 'signed-in' || answer === 'changed' ? answer : RESET_ERRORS[answer];
+}
+
+/**
+ * Where a reset ends once our API was asked who it is. The password is changed either way; without
+ * our API's yes, Sign in shows why.
+ */
+export async function afterReset(
+  answer: ResetAnswer,
+  finish: () => Promise<SessionProblem | undefined>,
+): Promise<'signed-in' | 'changed' | MessageKey> {
+  const outcome = resetOutcome(answer);
+  if (outcome !== 'signed-in') return outcome;
+  return (await finish()) ? 'changed' : 'signed-in';
 }
 
 type Finished = { onSignedIn: () => void; onChanged: () => void };
@@ -65,7 +79,9 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
 
   const save = async (code: string, password: string) => {
     if (!email) return;
-    const outcome = resetOutcome(await run(() => resetPasswordAndSignIn(email, code, password)));
+    const outcome = await run(async () =>
+      afterReset(await resetPasswordAndSignIn(email, code, password), finishSignIn),
+    );
     if (outcome === 'signed-in') return onSignedIn();
     if (outcome === 'changed') return onChanged();
     setError(outcome);

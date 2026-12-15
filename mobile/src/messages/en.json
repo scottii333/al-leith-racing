@@ -44,7 +44,6 @@
     "welcome": "Welcome back",
     "subtitle": "Sign in to Al Leith Racing",
     "forgot": "Forgot password?",
-    "forgotNeedsServer": "Resetting a password needs our server, which is being built. Nothing was sent.",
     "ok": "OK",
     "errors": {
       "email": "Enter your email address, for example name@example.com.",
@@ -52,7 +51,7 @@
       "wrongDetails": "The email or password is not right. Check them and try again.",
       "tooMany": "Too many tries in a short time. Wait a few minutes, then try again.",
       "noAccess": "This account does not have access yet. The stable gives each person access.",
-      "unavailable": "Sign-in is not available in this version of the app yet.",
+      "unavailable": "Sign-in is not available right now. Try again in a few minutes.",
       "network": "Could not reach Al Leith Racing. Check your connection and try again."
     }
   },

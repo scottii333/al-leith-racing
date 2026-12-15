@@ -9,8 +9,8 @@ import { createChunkedSecureStore } from '@/lib/auth/secure-storage';
 import { cognitoConfig } from '@/lib/config';
 
 /**
- * Talks to Cognito, where the members' accounts live (decision 0057). Not used by any screen yet:
- * the switch from Supabase happens in one change once our API can give the person's role (#128).
+ * Talks to Cognito, where the members' accounts live (decision 0057). Only `src/lib/auth` uses it;
+ * the person's role comes from our API, never from Cognito.
  */
 
 /** What happened after the email and password were sent. */

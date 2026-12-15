@@ -1,6 +1,6 @@
 # Sign-in screen
 
-**In plain words:** the screen where a user will type their email and password to sign in. **Right now it is the look and feel only.** It does not check what was typed and it does not sign anyone in.
+**In plain words:** the screen where a member types their email and password to sign in. Amazon Cognito checks the password; then our API says who the person is and what role they have (since 2026-12-15, [issue #128](https://github.com/scottii333/al-leith-racing/issues/128)).
 
 **Where to find it:** the address is `/sign-in`. On the Home screen there is a "Sign in" button in the top corner. It opens this screen, which **slides up from the bottom and covers the whole screen**. The Close button in the top corner puts it away. (Before 2026-11-07 it was a smaller sheet; the owner chose this "Race Day" design from three previews.)
 
@@ -9,7 +9,7 @@
 1. **The photo of the stable's latest win** fills the screen, darker towards the bottom so white words can be read. Today it is Al Laith at Abu Dhabi. When a newer win is added to the app's data, the photo changes by itself.
 2. At the top: the stable's **logo** on a light tile and a **Close** button (Liquid Glass on newer iPhones, a solid white pill elsewhere).
 3. Lower down, over the photo: a small line saying **which win the photo shows** (horse · place · date), the **"Welcome back"** heading and **"Sign in to Al Leith Racing"**.
-4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** button (resetting a password needs our server, so for now a tap closes the keyboard and says so: "Resetting a password needs our server, which is being built. Nothing was sent.") and a wide **Sign in** button. Sign in checks the email and password for real (against the practice database on this computer for now) and opens the [members' area](./members-area.md). There is no role choice: the role comes from the account, given by the system admin ([decision 0027](./decisions/0027-trainer-and-owner-roles.md), [decision 0028](./decisions/0028-real-sign-in.md)). If something is wrong, one plain message shows above the button: an email that does not look like one, an empty password, "The email or password is not right", "Too many tries in a short time" (wait a few minutes; the sign-in service turns away many tries in a row), "This account does not have access yet", or that the app could not reach Al Leith Racing. The Sign in button shows a spinner and ignores more taps while it waits. A released app has no online project yet, so it says sign-in is not available ([decision 0021](./decisions/0021-members-area-before-backend.md) is replaced by 0028 for sign-in).
+4. A rounded **card** with the **Email** box, the **Password** box with a **Show / Hide** word, a **"Forgot password?"** button (it opens [Forgot password](#forgot-password)) and a wide **Sign in** button. Sign in checks the email and password with Amazon Cognito, asks our API for the person's profile (`GET /me`) and opens the [members' area](./members-area.md). A first sign-in with an invitation password opens [Set your password](#set-your-password-after-an-invite) instead. There is no role choice: the role comes from our API, set by the system admin, never from the phone or the sign-in pass ([decision 0027](./decisions/0027-trainer-and-owner-roles.md), [decision 0028](./decisions/0028-real-sign-in.md)). If something is wrong, one plain message shows above the button: an email that does not look like one, an empty password, "The email or password is not right", "Too many tries in a short time" (wait a few minutes; the sign-in service turns away many tries in a row), "This account does not have access yet", that the service is not available right now, or that the app could not reach Al Leith Racing. "This account does not have access yet" means the password was right but our API has no active profile with a role for it (not invited yet, or removed); the app then signs out of Cognito again. The Sign in button shows a spinner and ignores more taps while it waits.
 
 **Keyboard behaviour:**
 
@@ -24,10 +24,12 @@
 
 ## Staying signed in
 
-When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the pass kept in the phone's secure storage, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome.
+When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the Cognito pass kept in the phone's secure storage and asks our API for their profile again, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome.
+
+- **Every return from the background** (not the Face ID prompt, Control Center or the app switcher) asks our API again, so a role the system admin changed, or a removed account, takes effect without a new sign-in. A removed account is signed out (2026-12-15).
 
 - **Slow network:** if restoring takes longer than the 3 seconds, Welcome shows and the person is moved into the members' area as soon as it ends. A link or tapped notification into the members' area during that time waits on Welcome and opens straight after, in its own tab, instead of being lost on the public Home (2026-12-13).
-- **Opened without internet:** the pass cannot be checked, so the person starts signed out. Each time they come back to the app, it tries the kept pass again; a refreshed pass does the same. Nothing is asked of the person (2026-12-13).
+- **Opened without internet:** the pass cannot be checked, so the person starts signed out. Each time they come back to the app, it tries the kept pass again. Losing the internet while signed in keeps the person signed in. Nothing is asked of the person (2026-12-13).
 
 Code: `src/features/launch/start-up.ts`, `src/app/index.tsx`, `restoreSignIn` in `src/lib/auth` ([decision 0044](./decisions/0044-language-switch-keeps-session.md)).
 
@@ -42,7 +44,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
 - Signing in with the password (after an expired pass, for example) opens the app without asking for Face ID straight after.
-- Only two things open the lock: the unlock screen and Sign in. Set your password and Forgot password leave it on, because until the switch to Cognito the members' session kept on this phone may belong to someone else (found in the security review of the Forgot password screen, 2026-12-15). At the switch, the lock opens only after the session is rebuilt from the new Cognito pass and any earlier session has ended ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)).
+- The lock opens only after a password sign-in has rebuilt the session from the new Cognito pass and our API: Sign in, Set your password and Forgot password. Before 2026-12-15, Set your password and Forgot password left it on, because the members' session kept on the phone could belong to someone else (found in the security review of the Forgot password screen). Now a new sign-in always replaces the earlier session, and a failed one ends it.
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
 - **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
@@ -62,7 +64,10 @@ flowchart LR
   form -->|"tap a box: keyboard opens"| typing["Win line and heading fade out; card moves above the keyboard"]
   typing -->|"keyboard closes"| form
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
-  form -->|"tap Sign in (development build only)"| members["Members' area /members/home"]
+  form -->|"tap Sign in: Cognito, then our API"| members["Members' area /members/home"]
+  form -->|"first sign-in with an invitation password"| setpw["Set your password"]
+  form -->|"Forgot password?"| forgot["Forgot password"]
+  form -->|"wrong details, no access, offline"| form
   screen -->|"Close"| home
 ```
 
@@ -74,7 +79,7 @@ Cognito waits only about 3 minutes, and only while the app stays open. If that t
 
 ```mermaid
 flowchart LR
-  signin["Sign in with the invitation password"] -->|"Cognito: choose a new password (planned: at the switch, #128)"| setpw["Set your password"]
+  signin["Sign in with the invitation password"] -->|"Cognito: choose a new password"| setpw["Set your password"]
   setpw -->|"Save and sign in"| members["Members' area"]
   setpw -->|"too short or not the same"| setpw
   setpw -->|"time ran out"| timeup["Card: Sign in again"]
@@ -82,7 +87,7 @@ flowchart LR
   setpw -->|"Close"| home["Home"]
 ```
 
-Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Planned: Sign in opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)). Until then it opens only by its link (`alleithracing://set-password`), for checking. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
+Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Sign in opens it when Cognito asks for a new password (2026-12-15). After saving, the app asks our API for the profile, like Sign in. If our API gives no session, the password is still saved, so the screen says so and returns to Sign in. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
 
 ## Forgot password
 
@@ -95,18 +100,18 @@ The screen says "If name@example.com has an account, a 6-digit code is on its wa
 
 ```mermaid
 flowchart LR
-  signin["Sign in: tap Forgot password? (planned: at the switch, #128)"] --> email["Reset your password: email, Send code"]
+  signin["Sign in: tap Forgot password?"] --> email["Reset your password: email, Send code"]
   email -->|"Cognito emails a code"| code["Check your email: code, new password twice"]
-  code -->|"Save and sign in"| members["Members' area (the Face ID lock still asks first, if on)"]
+  code -->|"Save and sign in"| members["Members' area"]
   code -->|"wrong or expired code, too short, not the same"| code
   code -->|"Send a new code"| code
   email -->|"Back to sign in"| signin
   email -->|"Close"| home["Home"]
 ```
 
-Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Planned: Sign in's "Forgot password?" opens it once the app's sign-in moves to Cognito ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128)); until then it still says resetting needs our server, and the screen opens only by its link (`alleithracing://forgot-password`), for checking. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
+Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Sign in's "Forgot password?" opens it (2026-12-15). After saving, the app asks our API for the profile, like Sign in; if that fails, the password is still changed, so the screen says so and returns to Sign in. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
 
-The full flow (check, send, store the pass, read the role, open the signed-in area; built 2026-11-09) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
+The full flow (check, send, store the pass, ask our API for the profile, open the signed-in area; Cognito since 2026-12-15) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
 ## Why it works this way
 
@@ -128,7 +133,8 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
 | Every word | `src/messages/en.json`, `ar.json` (`signIn.*`) | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |
-| Sign-in to Cognito (built, not used yet) | `src/lib/auth/cognito.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, keeps the pass in secure storage, renews it, gives it to our API, and signs out. No screen uses it until the switch from Supabase ([issue #128](https://github.com/scottii333/al-leith-racing/issues/128), [decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
+| Sign-in to Cognito | `src/lib/auth/cognito.ts`, `cognito-reset.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, resets a forgotten one, keeps the pass in secure storage, renews it, gives it to our API, and signs out ([decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
+| Sign in, sign out, staying signed in | `src/lib/auth/index.ts`, `profile.ts`, `src/lib/api/client.ts` | After Cognito, asks our API `GET /me` for the profile and starts the session from it; ends it and signs out of Cognito when there is no access |
 
 ## Looks right for everyone
 
@@ -140,8 +146,9 @@ The full flow (check, send, store the pass, read the role, open the signed-in ar
 ## What was checked, and what was not
 
 - **Checked (2026-11-07):** `npm run check` passes. On the iPhone 18 Pro simulator, in English and light mode: the screen opens full screen with a white clock, the photo fills it, typing works, Show/Hide works, and Close returns to Home. The Maestro flow `.maestro/sign-in.yaml` passes.
+- **Checked (2026-12-15, iPhone 17 Pro Max simulator, English, light):** `npm run check` passes. Forgot password? opens Reset your password and Back to sign in returns; a wrong email or password shows "The email or password is not right" from Cognito (Maestro `.maestro/sign-in.yaml`, up to the real sign-in, which needs a real account's email and password).
 - **Not checked yet:** dark mode, Arabic, larger text, the keyboard on the smallest phone, Android, and tablets (upright and sideways) on a simulator. These are part of the full device check before a release.
 
 ## Not built yet (on purpose)
 
-Opening Forgot password and Set your password from Sign in (at the switch to Cognito, #128), "Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.
+"Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.

@@ -36,3 +36,7 @@
 ## Reconsider when
 
 The API is built (it checks the pass and the role on every request), Face ID or fingerprint unlock is added ([0013](./0013-sign-in-and-biometrics.md)), or the online preview and live projects are created (each gets its own settings).
+
+## Update 2026-12-15
+
+The app now signs in with Amazon Cognito ([decision 0057](./0057-cognito-sign-in-library.md)) and takes the role from our API's `GET /me`, not from the pass ([decision 0050](./0050-api-sign-in-and-permissions.md)). The Supabase settings and the role read from the pass (`claims.ts`) are gone from the app. A server that is down now says "Sign-in is not available right now. Try again in a few minutes."
