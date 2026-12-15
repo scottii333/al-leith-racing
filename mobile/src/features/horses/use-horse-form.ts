@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
+import { sayNeedsServer } from '@/features/admin/needs-server';
+import { useTranslation } from '@/i18n';
 import { checkHorse, type HorseInput, type HorseProblem } from '@/lib/data/horse-input';
-import { addStableHorse, getStableHorses } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
+import { getStableHorses } from '@/lib/data/stable-horses';
 import { pickPhoto } from '@/lib/pick-photo';
 
 const EMPTY: HorseInput = { name: '', foaled: '' };
@@ -13,8 +14,12 @@ const PROBLEMS_OF: Partial<Record<keyof HorseInput, readonly HorseProblem[]>> = 
   foaled: ['foaled'],
 };
 
-/** Add a horse's boxes, its problems, the photo, and Add (which checks, saves and starts again). */
-export function useHorseForm(trainer: TeamKey, onDone: () => void) {
+/**
+ * Add a horse's boxes, its problems, the photo, and Add. Add checks the boxes, then says our server is
+ * needed to keep the horse (issue #156).
+ */
+export function useHorseForm(onDone: () => void) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<HorseInput>(EMPTY);
   const [problems, setProblems] = useState<readonly HorseProblem[]>([]);
   const [photoProblem, setPhotoProblem] = useState<'tooLarge' | 'wrongType' | 'pickFailed'>();
@@ -50,13 +55,12 @@ export function useHorseForm(trainer: TeamKey, onDone: () => void) {
   };
 
   const save = () => {
-    const result = checkHorse(form, trainer, getStableHorses(), new Date().getFullYear());
+    const result = checkHorse(form, getStableHorses(), new Date().getFullYear());
     if (!result.ok) {
       setProblems(result.problems);
       return;
     }
-    addStableHorse(result.horse);
-    cancel();
+    sayNeedsServer(t, cancel);
   };
 
   return { form, set, problems, photoProblem, choosePhoto, save, cancel };

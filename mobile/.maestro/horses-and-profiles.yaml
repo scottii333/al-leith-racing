@@ -1,5 +1,5 @@
-# Horses, profiles and the Trainers list (local database): as the trainer Karl Burke, his Horses tab, a
-# horse's page and Edit profile; then as the owner Khadija, her Account (the settings), the Trainers row
+# Horses, profiles and the Trainers list (local database): as the trainer Karl Burke, his empty Horses tab and
+# his own profile; then as the owner Khadija, her Account (the settings), a horse's page, the Trainers row
 # and a trainer's profile, opened from "See all" and from the Trainers tab.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -100,41 +100,21 @@ env:
     visible: 'Account'
     timeout: 10000
 
-# Horses tab: the admin's horses with the lock line; a horse with wins and one without.
+# Horses tab: none yet, until our server lists a trainer's horses (issue #156).
 - tapOn: 'Horses'
 - extendedWaitUntil:
     visible: 'Your horses'
     timeout: 5000
-- assertVisible: '4 horses · Add more with Add horse'
-# Bring the card to the middle first: on Android the bottom bar can sit over the last card.
-- scrollUntilVisible:
-    element: 'Open Miss Yechance'
-    direction: DOWN
-    centerElement: true
-- tapOn: 'Open Miss Yechance'
-- extendedWaitUntil:
-    visible: 'Overview'
-    timeout: 5000
-- assertVisible: 'Not added yet'
-- assertVisible: 'Karl Burke'
-- tapOn: 'Record'
-- assertVisible: 'Group wins'
-- assertVisible: 'Every win'
-- tapOn: 'Back'
-- scrollUntilVisible:
-    element: 'Open Shoumokh Al Leith'
-    direction: DOWN
-    centerElement: true
-- tapOn: 'Open Shoumokh Al Leith'
-- tapOn: 'Record'
-- assertVisible: 'No wins on record yet.'
-- tapOn: 'Back'
+- assertVisible: 'No horses · Add more with Add horse'
+- assertVisible: 'No horses have been added to this account yet.'
 
-# Account: his own profile (Updates and Horses, no bio); Edit profile on the page opens and closes.
+# Account: his own profile, made from his account (Updates and Horses, no bio); Edit profile opens and closes.
 - tapOn: 'Account'
 - extendedWaitUntil:
     visible: 'Edit profile'
     timeout: 5000
+- assertVisible: 'Karl Burke'
+- assertVisible: 'Trainer'
 - tapOn: 'Edit profile'
 - extendedWaitUntil:
     visible: 'Change profile photo'
@@ -211,6 +191,35 @@ env:
 - extendedWaitUntil:
     visible: 'Change password'
     timeout: 5000
+
+# Horses (owner): every horse with the lock line; a horse with wins and one without.
+- tapOn: 'Horses'
+- extendedWaitUntil:
+    visible: '.*Added by Al Leith Racing'
+    timeout: 5000
+# Bring the card to the middle first: on Android the bottom bar can sit over the last card.
+- scrollUntilVisible:
+    element: 'Open Miss Yechance'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Open Miss Yechance'
+- extendedWaitUntil:
+    visible: 'Overview'
+    timeout: 5000
+- assertVisible: 'Not added yet'
+- assertVisible: 'Karl Burke'
+- tapOn: 'Record'
+- assertVisible: 'Group wins'
+- assertVisible: 'Every win'
+- tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Open Shoumokh Al Leith'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Open Shoumokh Al Leith'
+- tapOn: 'Record'
+- assertVisible: 'No wins on record yet.'
+- tapOn: 'Back'
 
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.

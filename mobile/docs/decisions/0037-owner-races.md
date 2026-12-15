@@ -16,7 +16,7 @@
 
 ## Cons and risks (what it costs)
 - The UAE race days from the website are no longer visible in the app's Races tab. If the owner wants them back, they would come from our server, entered by the admin.
-- Until our server exists, owners only see races added on this phone.
+- Until our server lists races, owners see none: since 2026-12-15 nothing is kept on the phone (issue #156).
 
 ## Other options we turned down, and why
 - **Keep the calendar for owners next to the trainer choice:** the owner asked for no calendar.

@@ -16,7 +16,7 @@ import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { ownTrainerId, useSession } from '@/lib/session';
 import type { TeamMember } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
@@ -43,7 +43,7 @@ function useColumnPadding() {
 function useNotices(visitor: boolean): Notice[] {
   const session = useSession();
   // A trainer hears about their own horses; owners and the admin hear about every update.
-  const trainer = session ? ownTrainerKey(session) : undefined;
+  const trainer = session ? ownTrainerId(session) : undefined;
   const today = useToday();
   return useMemo(
     () =>

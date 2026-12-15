@@ -77,7 +77,11 @@ export function HorsePicker({ horses, value, onPick, onClose }: HorsePickerProps
         renderItem={({ item }) => (
           <HorseTile horse={item} on={item.key === picked} onPress={() => setPicked(item.key)} />
         )}
-        ListEmptyComponent={<Text className="text-body text-muted">{t('horsePicker.none')}</Text>}
+        ListEmptyComponent={
+          <Text className="text-body text-muted">
+            {t(horses.length > 0 ? 'horsePicker.none' : 'horses.empty')}
+          </Text>
+        }
       />
       <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
         <Button

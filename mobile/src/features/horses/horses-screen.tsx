@@ -10,9 +10,8 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { stableHorsesOf, useStableHorses } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { stableHorsesOf, getStableHorses } from '@/lib/data/stable-horses';
+import { ownTrainerId, useSession } from '@/lib/session';
 
 import { AddHorseSheet } from './add-horse-sheet';
 import { HorseCard } from './horse-card';
@@ -30,8 +29,8 @@ export function HorsesScreen() {
   const { width, isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
   const session = useSession();
-  const trainer = session ? ownTrainerKey(session) : undefined;
-  const all = useStableHorses();
+  const trainer = session ? ownTrainerId(session) : undefined;
+  const all = getStableHorses();
   // A trainer sees their own horses; an owner or the admin sees every horse (decision 0027).
   const horses = useMemo(() => (trainer ? stableHorsesOf(trainer, all) : [...all]), [all, trainer]);
   const owner = useOwnerHorses(horses);
@@ -90,7 +89,7 @@ export function HorsesScreen() {
 }
 
 type HorsesSheetsProps = {
-  trainer: TeamKey | undefined;
+  trainer: string | undefined;
   adding: boolean;
   onCloseAdd: () => void;
   owner: ReturnType<typeof useOwnerHorses>;
@@ -98,7 +97,7 @@ type HorsesSheetsProps = {
 
 /** Add a horse for a trainer; the Filter and sort sheet for owners and the admin. */
 function HorsesSheets({ trainer, adding, onCloseAdd, owner }: HorsesSheetsProps) {
-  if (trainer) return <AddHorseSheet visible={adding} trainer={trainer} onClose={onCloseAdd} />;
+  if (trainer) return <AddHorseSheet visible={adding} onClose={onCloseAdd} />;
   return <HorsesFilterSheet horses={owner} />;
 }
 

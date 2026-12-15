@@ -9,18 +9,17 @@ import { size, spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import { BRED_IN_CHOICES, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
-import type { TeamKey } from '@/lib/data/team';
 
 import { useHorseForm } from './use-horse-form';
 
-type AddHorseSheetProps = { visible: boolean; trainer: TeamKey; onClose: () => void };
+type AddHorseSheetProps = { visible: boolean; onClose: () => void };
 
 /**
  * Add a horse (trainers only): the name is required; a photo, the country bred, the year foaled
  * and the sex are optional. Approved in the 2026-11-09 preview (decision 0033).
  */
-export function AddHorseSheet({ visible, trainer, onClose }: AddHorseSheetProps) {
-  const horseForm = useHorseForm(trainer, onClose);
+export function AddHorseSheet({ visible, onClose }: AddHorseSheetProps) {
+  const horseForm = useHorseForm(onClose);
   return (
     <Modal
       visible={visible}
@@ -95,7 +94,6 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
           wordOf={(sex) => t(`horses.sexes.${sex}`)}
           onChange={(sex) => set('sex', sex)}
         />
-        <Text className="text-caption text-muted">{t('addHorse.onThisPhone')}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

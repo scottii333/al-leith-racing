@@ -20,7 +20,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { stableHorsesOf } from '@/lib/data/stable-horses';
 import type { PickedMedia } from '@/lib/pick-photo';
-import { ownTrainerKey, postsUpdates, useSession } from '@/lib/session';
+import { ownTrainerId, postsUpdates, useSession } from '@/lib/session';
 
 import { MediaPicker } from './media-picker';
 
@@ -107,7 +107,7 @@ function HorseChoice({
   const { t } = useTranslation();
   const session = useSession();
   // Only trainers post; their own horses are offered.
-  const trainer = session ? ownTrainerKey(session) : undefined;
+  const trainer = session ? ownTrainerId(session) : undefined;
   const horses = trainer ? stableHorsesOf(trainer) : [];
   if (horses.length === 0) return null;
   return (

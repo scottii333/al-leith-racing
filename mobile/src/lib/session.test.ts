@@ -4,16 +4,16 @@ import {
   getSession,
   isSystemAdmin,
   mayView,
-  ownTrainerKey,
+  ownTrainerId,
   postsUpdates,
   seesAllTrainers,
   startSession,
   type Session,
 } from '@/lib/session';
 
-const trainer: Session = { role: 'trainer', trainerKey: 'burke' };
-const owner: Session = { role: 'owner' };
-const admin: Session = { role: 'system_admin' };
+const trainer: Session = { role: 'trainer', userId: 'acct-karl', fullName: 'Karl Burke' };
+const owner: Session = { role: 'owner', userId: 'acct-khadija' };
+const admin: Session = { role: 'system_admin', userId: 'acct-admin' };
 
 describe('seesAllTrainers', () => {
   it('lets owners and the admin see every trainer', () => {
@@ -35,14 +35,14 @@ describe('isSystemAdmin', () => {
   });
 });
 
-describe('ownTrainerKey', () => {
-  it('gives the trainer their own place on the team', () => {
-    expect(ownTrainerKey(trainer)).toBe('burke');
+describe('ownTrainerId', () => {
+  it('gives the trainer their own account, not a place on the Team page (decision 0063)', () => {
+    expect(ownTrainerId(trainer)).toBe('acct-karl');
   });
 
   it('gives nothing to owners and the admin', () => {
-    expect(ownTrainerKey(owner)).toBeUndefined();
-    expect(ownTrainerKey(admin)).toBeUndefined();
+    expect(ownTrainerId(owner)).toBeUndefined();
+    expect(ownTrainerId(admin)).toBeUndefined();
   });
 });
 
@@ -53,9 +53,13 @@ describe('mayView', () => {
   });
 
   it('lets a trainer open only their own things, also from a typed link (R3)', () => {
-    expect(mayView(trainer, ['burke'])).toBe(true);
+    expect(mayView(trainer, ['acct-karl'])).toBe(true);
     expect(mayView(trainer, ['watson'])).toBe(false);
-    expect(mayView(trainer, ['watson', 'burke'])).toBe(true);
+    expect(mayView(trainer, ['watson', 'acct-karl'])).toBe(true);
+  });
+
+  it("keeps a trainer out of the Team page trainers' sample things, even one with the same name", () => {
+    expect(mayView(trainer, ['burke'])).toBe(false);
   });
 
   it('refuses everyone who is signed out', () => {
@@ -106,6 +110,14 @@ describe('the session store', () => {
     expect(clean).toHaveBeenCalledTimes(1);
     startSession(trainer);
     expect(clean).toHaveBeenCalledTimes(2);
+  });
+
+  it('empties them when the same account id comes back with another role', () => {
+    const clean = jest.fn();
+    clearOnSignOut(clean);
+    startSession({ role: 'trainer', userId: 'same' });
+    startSession({ role: 'owner', userId: 'same' });
+    expect(clean).toHaveBeenCalledTimes(1);
   });
 
   it("keeps them when the same person's pass is refreshed", () => {

@@ -1,10 +1,11 @@
 import { personKey, personOf, samePerson } from './person';
 
 describe('the signed-in person', () => {
-  it('is the trainer for a trainer, and the member by account id for an owner or the admin', () => {
-    expect(personOf({ role: 'trainer', trainerKey: 'burke' })).toEqual({
-      kind: 'trainer',
-      key: 'burke',
+  it('is the member by account id for every role, a trainer included (decision 0063)', () => {
+    expect(personOf({ role: 'trainer', fullName: 'Karl Burke', userId: 'u-2' })).toEqual({
+      kind: 'member',
+      id: 'u-2',
+      name: 'Karl Burke',
     });
     expect(personOf({ role: 'owner', fullName: 'Khadija', userId: 'u-1' })).toEqual({
       kind: 'member',
@@ -13,9 +14,8 @@ describe('the signed-in person', () => {
     });
   });
 
-  it('is nobody when signed out or when the pass has no account id', () => {
+  it('is nobody when signed out', () => {
     expect(personOf(undefined)).toBeUndefined();
-    expect(personOf({ role: 'system_admin' })).toBeUndefined();
   });
 
   it('tells people apart, even a trainer key and an account id that look alike', () => {

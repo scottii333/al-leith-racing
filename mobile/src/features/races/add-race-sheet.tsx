@@ -11,14 +11,12 @@ import { HorsePicker } from '@/features/horses/horse-picker';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
 import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
 
 import { type RaceForm, useRaceForm } from './use-race-form';
 
 type AddRaceSheetProps = {
   visible: boolean;
-  trainer: TeamKey;
   horses: readonly StableHorse[];
   onClose: () => void;
 };
@@ -27,8 +25,8 @@ type AddRaceSheetProps = {
  * Add a race: one of your own horses, the race name, racecourse and date (required), and the
  * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
  */
-export function AddRaceSheet({ visible, trainer, horses, onClose }: AddRaceSheetProps) {
-  const { form, set, problems, save, cancel } = useRaceForm(trainer, horses, onClose);
+export function AddRaceSheet({ visible, horses, onClose }: AddRaceSheetProps) {
+  const { form, set, problems, save, cancel } = useRaceForm(horses, onClose);
   const [picking, setPicking] = useState(false);
   return (
     // Android's Back (and the swipe down) leaves the horse list first, then closes the form.
@@ -104,7 +102,6 @@ function SheetBody(props: SheetBodyProps) {
           onPress={() => setPicking(true)}
         />
         <RaceFields form={form} set={set} problems={problems} />
-        <Text className="text-caption text-muted">{t('trainerRaces.onThisPhone')}</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

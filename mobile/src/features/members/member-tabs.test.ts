@@ -4,15 +4,15 @@ import { isMembersStart, memberTabs } from './member-tabs';
 
 describe('memberTabs', () => {
   it('gives owners and the admin Trainers in the middle and no +', () => {
-    const owner: Session = { role: 'owner' };
-    const admin: Session = { role: 'system_admin' };
+    const owner: Session = { role: 'owner', userId: 'u-1' };
+    const admin: Session = { role: 'system_admin', userId: 'u-2' };
     const menu = ['home', 'races', 'trainers', 'horses', 'account'];
     expect(memberTabs(owner)).toEqual(menu);
     expect(memberTabs(admin)).toEqual(menu);
   });
 
   it('gives trainers the + in the middle and no Trainers tab', () => {
-    const trainer: Session = { role: 'trainer', trainerKey: 'burke' };
+    const trainer: Session = { role: 'trainer', userId: 'u-3' };
     expect(memberTabs(trainer)).toEqual(['home', 'races', 'new-update', 'horses', 'account']);
   });
 });

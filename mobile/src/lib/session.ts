@@ -1,19 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
-import type { TeamKey } from '@/lib/data/team';
-
 /**
  * Who is signed in, with the database's role names (decision 0027); its fourth role, "user", has no
- * access yet and never signs in. A trainer is linked to their place on the team, so they see only their own things.
+ * access yet and never signs in. Every role is an account of its own, apart from the public Team page
+ * (decision 0063), so a trainer sees only the things that carry their account id.
  */
-export type Session =
-  | { role: 'trainer'; trainerKey: TeamKey }
-  | {
-      role: 'owner' | 'system_admin';
-      fullName?: string;
-      /** Our profile id, from `GET /me`, so the trainer can see who watched. */
-      userId?: string;
-    };
+export type Session = {
+  role: 'trainer' | 'owner' | 'system_admin';
+  /** Our profile id, from `GET /me`: who this is, and whose things a trainer sees. */
+  userId: string;
+  fullName?: string;
+};
 
 /** True when the person sees every trainer (owners, and the system admin for now). */
 export function seesAllTrainers(session: Session): boolean {
@@ -25,18 +22,18 @@ export function isSystemAdmin(session: Session | undefined): boolean {
   return session?.role === 'system_admin';
 }
 
-/** The trainer whose things this person manages, or nothing for owners and the admin. */
-export function ownTrainerKey(session: Session): TeamKey | undefined {
-  return session.role === 'trainer' ? session.trainerKey : undefined;
+/** The trainer whose things this person manages (their own account), or nothing for owners and the admin. */
+export function ownTrainerId(session: Session): string | undefined {
+  return session.role === 'trainer' ? session.userId : undefined;
 }
 
 /**
  * True when this person may see a thing owned by these trainers (rule R3). Links are untrusted, so
  * every members' page asks this, not only the lists.
  */
-export function mayView(session: Session | undefined, trainers: readonly TeamKey[]): boolean {
+export function mayView(session: Session | undefined, trainers: readonly string[]): boolean {
   if (!session) return false;
-  const own = ownTrainerKey(session);
+  const own = ownTrainerId(session);
   return own === undefined || trainers.includes(own);
 }
 
@@ -70,9 +67,7 @@ function subscribe(listener: () => void) {
 
 /** Who the session belongs to: the same person after a refreshed pass, someone else otherwise. */
 function personOf(session: Session): string {
-  return session.role === 'trainer'
-    ? `trainer:${session.trainerKey}`
-    : `${session.role}:${session.userId ?? ''}`;
+  return `${session.role}:${session.userId}`;
 }
 
 export function startSession(session: Session) {

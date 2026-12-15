@@ -4,7 +4,7 @@ import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getTeam } from '@/lib/data/team';
 import { viewerOf, watchedBy } from '@/lib/data/update-views';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { ownTrainerId, useSession } from '@/lib/session';
 
 import {
   EVERY_UPDATE,
@@ -23,7 +23,7 @@ import { type FeedPost, postsBy } from './sample-posts';
 export function useOwnerFeed() {
   const { t } = useTranslation();
   const session = useSession();
-  const trainer = session ? ownTrainerKey(session) : undefined;
+  const trainer = session ? ownTrainerId(session) : undefined;
   const viewerId = viewerOf(session)?.id;
   const [filter, setFilter] = useState<FeedFilter>(EVERY_UPDATE);
   const [query, setQuery] = useState('');

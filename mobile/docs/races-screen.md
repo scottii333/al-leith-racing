@@ -52,13 +52,12 @@ flowchart LR
 1. **"Your races"** and one line: "Only the races you add for your horses. A race leaves the list after its day."
 2. **The races, soonest first** (earlier time first on the same day). Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence.
 3. **"+ Add race" at the top (an outlined pill), and "+ Add a race" under the list,** open **Add a race**: a sheet that slides up, with Cancel and Add.
-   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back.
+   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. A trainer with no horses yet sees "No horses have been added to this account yet." Since 2026-12-15 that is every trainer, until our server lists their horses (issue #156).
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
    - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
-   - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." Only when all is right is the race added and the sheet closed.
+   - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." When all is right it says "This needs our server, which is being built. Nothing was changed.", and OK closes the sheet: nothing is kept until our server keeps races (issue #156; owner's choice 2026-12-15). Until 2026-12-15 the race was kept on the phone while the app was open.
    - The sheet measures its own safe area, so on iPhone the space under the last box and under "Use …" is the home bar only. Before 2026-11-14 it also counted the tab bar the sheet covers, leaving a large empty gap (the same fix as the Filter sheet).
 4. With no races yet: "No races yet. Add your horses' next races with Add race."
-5. A small line says that, until our server is ready, races are kept on this phone while the app is open.
 
 | Part | File |
 |---|---|
@@ -68,7 +67,7 @@ flowchart LR
 | Add a race | `src/features/races/add-race-sheet.tsx`, `use-race-form.ts` |
 | Choosing a horse | `src/features/horses/horse-picker.tsx` |
 | Date and time box | `src/components/ui/date-field.tsx` |
-| Races, checks and the list kept on the phone (with tests) | `src/lib/data/trainer-races.ts` |
+| Races and their checks (with tests) | `src/lib/data/trainer-races.ts` |
 | Words | `src/messages/en.json`, `ar.json` (`trainerRaces.*`, `horsePicker.*`) |
 
 ```mermaid
@@ -76,7 +75,7 @@ flowchart LR
   tab["Trainer taps Races"] --> list["Your races (soonest first)"]
   list -->|"+ Add race"| form["Add a race"]
   form -->|"Horse"| picker["Choose a horse (own horses only)"] --> form
-  form -->|"Add, all correct"| list
+  form -->|"Add, all correct"| server["This needs our server: nothing kept"] --> list
   form -->|"Add, a problem"| fix["Red box + what to fix"] --> form
 ```
 

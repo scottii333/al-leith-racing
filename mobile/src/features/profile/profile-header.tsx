@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
@@ -37,8 +38,7 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
   const { paddingLeft, paddingRight } = useSafePadding({
     side: isTablet ? spacing.xl : spacing.md,
   });
-  const { member } = profile.person;
-  const name = t(`team.members.${member.key}.name`);
+  const { name, role, member } = profile.owner;
 
   return (
     <View>
@@ -57,7 +57,11 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}
         <View className="flex-row items-end gap-md" style={{ marginTop: -AVATAR / 2 }}>
           <View className="rounded-full bg-background p-xs">
-            <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
+            {member ? (
+              <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
+            ) : (
+              <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
+            )}
           </View>
           <Counts profile={profile} />
         </View>
@@ -65,7 +69,7 @@ export function ProfileHeader({ profile, own }: { profile: Profile; own: boolean
           <Text accessibilityRole="header" className="font-display text-title text-foreground">
             {name}
           </Text>
-          <Text className="text-label text-muted">{t(`team.members.${member.key}.role`)}</Text>
+          <Text className="text-label text-muted">{role}</Text>
         </View>
         {own ? (
           <GlassPill

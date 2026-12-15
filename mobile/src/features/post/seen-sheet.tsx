@@ -9,7 +9,7 @@ import { pluralForm } from '@/features/races/race-text';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTranslation } from '@/i18n';
 import { type UpdateView, useViews } from '@/lib/data/update-views';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { ownTrainerId, useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
 import { SheetTitle } from './comments-sheet';
@@ -29,7 +29,7 @@ export function SeenSheet({ postKey }: { postKey: string | undefined }) {
   const allViews = useViews(post?.key ?? '');
   // "How long ago" is measured from when the sheet opened.
   const [now] = useState(() => Date.now());
-  const allowed = post && session && ownTrainerKey(session) === post.author.key;
+  const allowed = post && session && ownTrainerId(session) === post.author.key;
   const views = allowed ? allViews : [];
   // The title says how many, as in the approved preview ("Seen by 12 members").
   const title =

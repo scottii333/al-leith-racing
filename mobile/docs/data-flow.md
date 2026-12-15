@@ -169,7 +169,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Data | Where | Who can read it | State |
 |---|---|---|---|
 | Sign-in pass | Phone, secure storage (Keychain / Keystore, in small pieces) | This app only (Face ID or fingerprint unlock in front of it, built 2026-12-05) | Built (2026-11-09) |
-| Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063); the app still needs one for a trainer until issue #200 is done | The person (own profile only); roles set only by the server | Built for development |
+| Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063): the app knows every role, a trainer included, by their account | The person (own profile only); roles set only by the server | Built for development |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries`; a copy in the phone's memory while the app is open, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for owners and the admin (2026-12-15); a trainer's own list and Add race are not connected yet (issue #156) |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API | By permission | Planned |
