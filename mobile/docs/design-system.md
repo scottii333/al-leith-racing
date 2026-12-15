@@ -76,7 +76,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Clear type scale.** Only the text styles above. Size and weight show importance, not colour alone.
 - **Real photos and brand,** never stock icons or empty grey boxes. The logo keeps its own colours.
 - **Native parts first:** system tabs, headers, sheets, search bar, menus and haptics. Custom only when the system has nothing.
-- **Every state is designed:** loading, empty, error, offline and the normal screen. No blank screens, no spinners without words.
+- **Every state is designed:** loading, empty, error, offline and the normal screen. No blank screens, no spinners without words. A screen that waits for our server shows a shimmer in the shape of its content ([decision 0064](./decisions/0064-skeleton-loading.md)).
 - **Motion with a job:** it shows where something came from or went. Short, smooth, and still when Reduce Motion is on.
 - **Readable buttons at every scroll position:** buttons that float over a top photo use `ScrollHeader`, so a bar appears behind them once the photo has gone ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - **Touch:** targets at least 44×44, main actions within thumb reach, feedback on every press.
