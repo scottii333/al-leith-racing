@@ -24,10 +24,6 @@ export const tabIcons = {
     require('../assets/icons/tabs/trophy.png'),
     require('../assets/icons/tabs/trophy-fill.png'),
   ),
-  search: pair(
-    require('../assets/icons/tabs/magnifying-glass.png'),
-    require('../assets/icons/tabs/magnifying-glass-fill.png'),
-  ),
   updates: pair(
     require('../assets/icons/tabs/play-circle.png'),
     require('../assets/icons/tabs/play-circle-fill.png'),

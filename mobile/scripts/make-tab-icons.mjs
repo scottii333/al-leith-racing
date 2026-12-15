@@ -16,7 +16,6 @@ const TABS = [
   'house',
   'users-three',
   'trophy',
-  'magnifying-glass',
   'play-circle',
   'calendar-blank',
   'horse',

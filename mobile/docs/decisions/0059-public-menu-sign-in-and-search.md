@@ -5,7 +5,7 @@
 **In plain words:** the bottom menu for visitors is now four icons in one bar: Home, Team, Wins and Sign in (a person icon). Search is no longer in the menu, where on newer iPhones it was a separate round button; it is a round button beside the bell at the top of Home. The owner chose this from a preview on 2026-12-15, with an Instagram-like menu as the model.
 
 ## What we decided
-- **Sign in is a menu item that opens a screen**, like the trainers' + ([0040](./0040-icon-menus-and-trainer-plus.md)): a "disabled" tab (`src/app/(tabs)/sign-in-tab.tsx`, never shown) whose tap opens the full-screen Sign in, so the tab people were on stays chosen.
+- **Sign in is a menu item that opens a screen**, like the trainers' + ([0040](./0040-icon-menus-and-trainer-plus.md)): a "disabled" tab (`src/app/(tabs)/sign-in-tab.tsx`, never shown) whose tap opens the full-screen Sign in, so the tab people were on stays chosen. Since [0061](./0061-public-menu-shrinks-on-scroll.md) the menu is the app's own, which catches the tap the same way (`preventDefault`).
 - **Search is a page over Home** (`src/app/search.tsx`), opened from the button beside the bell, with the keyboard ready. Back returns to Home.
 - **The Sign in buttons at the top of Home, Team and Wins are removed**, because Sign in is now always in the menu.
 

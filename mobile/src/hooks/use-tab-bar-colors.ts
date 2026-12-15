@@ -4,8 +4,8 @@ import type { Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /**
- * The iPhone bottom menu's colours: the chosen icon in the brand navy (beige in dark mode), filled, on
- * the glass pill. Android draws its own capsule instead (decision 0053, docs/navigation.md).
+ * The members' iPhone menu's colours: the chosen icon in the brand navy (beige in dark mode), filled, on
+ * the glass pill. The capsule menus draw their own (decisions 0053 and 0061, docs/navigation.md).
  */
 function tabBarColors(theme: Palette) {
   // Older iPhones use these colours; iOS 26's glass bar ignores them for the tabs that are not chosen.
@@ -15,7 +15,7 @@ function tabBarColors(theme: Palette) {
   };
 }
 
-/** The bottom menu's colours for the current light or dark theme, and its reading direction. Both menus use it. */
+/** The members' iPhone menu's colours for the current light or dark theme, and its reading direction. */
 export function useTabBarColors() {
   return { ...tabBarColors(useTheme()), ...tabBarDirection };
 }

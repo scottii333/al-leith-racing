@@ -8,8 +8,6 @@ An arrow means the screen has a link or navigation call to the other screen.
 
 ```mermaid
 flowchart LR
-  n__layout_android["/_layout.android"]
-  n__layout_android --> n_sign_in
   n_achievements["/achievements"]
   n_home["/home"]
   n_home --> n_achievements
@@ -111,7 +109,6 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
-| `/_layout.android` | `src/app/(tabs)/_layout.android.tsx` | `/sign-in` |
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
 | `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/search` |
 | `/sign-in-tab` | `src/app/(tabs)/sign-in-tab.tsx` | — |
@@ -203,6 +200,7 @@ flowchart TD
   nfeatures_community["features/community"] --> nhooks["hooks"]
   nfeatures_community["features/community"] --> ni18n["i18n"]
   nfeatures_community["features/community"] --> nlib["lib"]
+  nfeatures_home["features/home"] --> ncomponents_navigation["components/navigation"]
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
@@ -299,6 +297,7 @@ flowchart TD
   nfeatures_sign_in["features/sign-in"] --> nhooks["hooks"]
   nfeatures_sign_in["features/sign-in"] --> ni18n["i18n"]
   nfeatures_sign_in["features/sign-in"] --> nlib["lib"]
+  nfeatures_team["features/team"] --> ncomponents_navigation["components/navigation"]
   nfeatures_team["features/team"] --> ncomponents_ui["components/ui"]
   nfeatures_team["features/team"] --> nconstants["constants"]
   nfeatures_team["features/team"] --> nhooks["hooks"]
@@ -310,6 +309,7 @@ flowchart TD
   nfeatures_trainer_filter["features/trainer-filter"] --> nhooks["hooks"]
   nfeatures_trainer_filter["features/trainer-filter"] --> ni18n["i18n"]
   nfeatures_trainer_filter["features/trainer-filter"] --> nlib["lib"]
+  nfeatures_wins["features/wins"] --> ncomponents_navigation["components/navigation"]
   nfeatures_wins["features/wins"] --> ncomponents_ui["components/ui"]
   nfeatures_wins["features/wins"] --> ncomponents_wins["components/wins"]
   nfeatures_wins["features/wins"] --> nconstants["constants"]
