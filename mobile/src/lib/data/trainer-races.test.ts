@@ -1,11 +1,4 @@
-import {
-  checkRace,
-  getTrainerRaces,
-  RACE_LIMITS,
-  type RaceInput,
-  type TrainerRace,
-  upcomingRacesOf,
-} from './trainer-races';
+import { checkRace, RACE_LIMITS, type RaceInput, upcomingRacesOf } from './trainer-races';
 
 const own = [{ key: 'miss-yechance', name: 'Miss Yechance' }];
 const today = '2026-11-10';
@@ -70,36 +63,27 @@ describe('checkRace', () => {
 });
 
 describe('upcomingRacesOf', () => {
-  const race = (key: string, trainer: 'burke' | 'watson', date: string, time?: string) =>
-    ({
-      key,
-      trainer,
-      horseKey: 'h',
-      horse: 'H',
-      race: 'R',
-      racecourse: 'C',
-      date,
-      time,
-    }) as TrainerRace;
+  const race = (key: string, date: string, time?: string) => ({ key, date, time });
 
-  it("shows only that trainer's races from today on, soonest first", () => {
+  it('keeps the races from today on, soonest first, a race without a time last on its day', () => {
     const races = [
-      race('late', 'burke', '2026-12-01'),
-      race('past', 'burke', '2026-11-01'),
-      race('other', 'watson', '2026-11-20'),
-      race('noTime', 'burke', '2026-11-20'),
-      race('early', 'burke', '2026-11-20', '13:00'),
+      race('late', '2026-12-01'),
+      race('past', '2026-11-01'),
+      race('noTime', '2026-11-20'),
+      race('today', today, '19:00'),
+      race('early', '2026-11-20', '13:00'),
     ];
-    expect(upcomingRacesOf(races, 'burke', today).map((r) => r.key)).toEqual([
+    expect(upcomingRacesOf(races, today).map((r) => r.key)).toEqual([
+      'today',
       'early',
       'noTime',
       'late',
     ]);
   });
-});
 
-describe('getTrainerRaces', () => {
-  it('has no races until our server lists them: nothing is kept on the phone (issue #156)', () => {
-    expect(getTrainerRaces()).toEqual([]);
+  it('leaves the list it was given as it was', () => {
+    const races = [race('late', '2026-12-01'), race('early', '2026-11-20')];
+    upcomingRacesOf(races, today);
+    expect(races.map((r) => r.key)).toEqual(['late', 'early']);
   });
 });

@@ -1,11 +1,11 @@
-import type { TrainerRace } from '@/lib/data/trainer-races';
+import type { UpcomingRace } from '@/lib/api/races';
 
 import { raceExtras } from './trainer-race-card';
 
-const race: TrainerRace = {
+const race: UpcomingRace = {
   key: 'k',
-  trainer: 'burke',
-  horseKey: 'miss-yechance',
+  trainerId: 'trainer-1',
+  trainerName: 'Karl Burke',
   horse: 'Miss Yechance',
   race: 'Prix Example',
   racecourse: 'Newbury',

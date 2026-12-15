@@ -1,24 +1,25 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
-import { DateField } from '@/components/ui/date-field';
+import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
-import { TextField } from '@/components/ui/text-field';
 import { spacing } from '@/constants/theme';
 import { HorsePicker } from '@/features/horses/horse-picker';
-import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
+import { type ServerHorse, toStableHorses } from '@/lib/api/horses';
 import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
 
-import { type RaceForm, useRaceForm } from './use-race-form';
+import { RaceFields, type RaceFieldsProps } from './race-fields';
+import type { RaceSaveLine } from './race-form-outcome';
+import { useRaceForm } from './use-race-form';
 
 type AddRaceSheetProps = {
   visible: boolean;
-  horses: readonly StableHorse[];
+  /** The trainer's own horses from our server: the picker shows them, and Add sends the chosen one's id. */
+  horses: readonly ServerHorse[];
   /** Where the horses stand, as they come from our server. */
   horseLoad: Loadable;
   onClose: () => void;
@@ -29,7 +30,8 @@ type AddRaceSheetProps = {
  * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
  */
 export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceSheetProps) {
-  const { form, set, problems, save, cancel } = useRaceForm(horses, onClose);
+  const { form, set, problems, line, save, cancel } = useRaceForm(horses, onClose);
+  const pictured = useMemo(() => toStableHorses(horses), [horses]);
   const [picking, setPicking] = useState(false);
   return (
     // Android's Back (and the swipe down) leaves the horse list first, then closes the form.
@@ -42,11 +44,12 @@ export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceShe
       {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
       <SafeAreaProvider>
         <SheetBody
-          horses={horses}
+          horses={pictured}
           horseLoad={horseLoad}
           form={form}
           set={set}
           problems={problems}
+          line={line}
           save={save}
           cancel={cancel}
           picking={picking}
@@ -60,7 +63,9 @@ export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceShe
 type SheetBodyProps = RaceFieldsProps & {
   horses: readonly StableHorse[];
   horseLoad: Loadable;
-  save: () => void;
+  line: RaceSaveLine | undefined;
+  /** Returns the wait for our server, so Add shows a spinner and ignores a second tap. */
+  save: () => Promise<void>;
   cancel: () => void;
   picking: boolean;
   setPicking: (picking: boolean) => void;
@@ -68,7 +73,7 @@ type SheetBodyProps = RaceFieldsProps & {
 
 /** The form, or the horse page while a horse is being chosen. */
 function SheetBody(props: SheetBodyProps) {
-  const { horses, horseLoad, form, set, problems, save, cancel, picking, setPicking } = props;
+  const { horses, horseLoad, form, set, problems, line, save, cancel, picking, setPicking } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -102,6 +107,7 @@ function SheetBody(props: SheetBodyProps) {
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
+        <RaceSaveText line={line} />
         <HorseField
           name={horses.find((horse) => horse.key === form.horseKey)?.name}
           error={problems.includes('horse') ? t('trainerRaces.errors.horse') : undefined}
@@ -146,75 +152,9 @@ function HorseField({
   );
 }
 
-type RaceFieldsProps = {
-  form: RaceForm;
-  set: <K extends keyof RaceForm>(key: K, value: RaceForm[K]) => void;
-  problems: readonly RaceProblem[];
-};
-
-/** The race's own boxes: name, racecourse, date, then the optional time, distance and class. */
-function RaceFields({ form, set, problems }: RaceFieldsProps) {
+/** The line over the boxes: the race is already added, or why our server did not keep it. */
+function RaceSaveText({ line }: { line: RaceSaveLine | undefined }) {
   const { t } = useTranslation();
-  // The date and time pickers sit between the two pairs of boxes, so each pair has its own Next.
-  const named = useNextField(2);
-  const extra = useNextField(2);
-  const error = (problem: RaceProblem) =>
-    problems.includes(problem) ? t(`trainerRaces.errors.${problem}`) : undefined;
-  const optional = (key: 'time' | 'distance' | 'raceClass') =>
-    `${t(`trainerRaces.form.${key}`)} ${t('trainerRaces.form.optional')}`;
-
-  return (
-    <>
-      <TextField
-        label={t('trainerRaces.form.race')}
-        value={form.race}
-        onChangeText={(text) => set('race', text)}
-        maxLength={RACE_LIMITS.race}
-        {...named(0)}
-        error={error('race')}
-      />
-      <TextField
-        label={t('trainerRaces.form.racecourse')}
-        value={form.racecourse}
-        onChangeText={(text) => set('racecourse', text)}
-        maxLength={RACE_LIMITS.racecourse}
-        {...named(1)}
-        error={error('racecourse')}
-      />
-      <DateField
-        label={t('trainerRaces.form.date')}
-        mode="date"
-        value={form.date}
-        onChange={(date) => set('date', date)}
-        placeholder={t('trainerRaces.form.chooseDate')}
-        minimumDate={new Date()}
-        error={error('date') ?? error('past')}
-      />
-      <DateField
-        label={optional('time')}
-        mode="time"
-        value={form.time}
-        onChange={(time) => set('time', time)}
-        placeholder={t('trainerRaces.form.chooseTime')}
-        onClear={{ label: t('trainerRaces.form.remove'), onPress: () => set('time', undefined) }}
-      />
-      <TextField
-        label={optional('distance')}
-        value={form.metres}
-        onChangeText={(text) => set('metres', text.replace(/[^0-9]/g, ''))}
-        keyboardType="number-pad"
-        maxLength={4}
-        {...extra(0)}
-        error={error('metres')}
-      />
-      <TextField
-        label={optional('raceClass')}
-        value={form.raceClass}
-        onChangeText={(text) => set('raceClass', text)}
-        maxLength={RACE_LIMITS.raceClass}
-        {...extra(1)}
-        error={error('raceClass')}
-      />
-    </>
-  );
+  if (line === 'duplicate') return <ErrorText text={t('trainerRaces.errors.duplicate')} />;
+  return <SaveProblemText problem={line} />;
 }

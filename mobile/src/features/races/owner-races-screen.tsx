@@ -27,8 +27,7 @@ type Server = ReturnType<typeof useUpcomingRaces>;
 function NotLoaded({ server, slow }: { server: Server; slow: boolean }) {
   const { t } = useTranslation();
   if (slow) return <RaceCardPlaceholders />;
-  if (server.failed)
-    return <LoadProblem title={t('ownerRaces.cantLoad')} onRetry={server.reload} />;
+  if (server.failed) return <LoadProblem title={t('races.cantLoad')} onRetry={server.reload} />;
   return null;
 }
 

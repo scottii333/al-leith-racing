@@ -1,5 +1,9 @@
-# A trainer's Races (development build only, signed in as Karl Burke, local database running):
-# no races yet, open "+ Add race", try Add with nothing filled in, and open the horse page, which lists his own horses from our server.
+# A trainer's Races (development build only, signed in as Karl Burke, the local API and database running):
+# open "+ Add race", try Add with nothing filled in, then add a race for his first horse, which our server
+# keeps (issue #156): its card in the list, and the same horse, day and race name refused the second time.
+#
+# Our server keeps every race, so each run adds one with a new made-up name ("Test race" and 8 letters).
+# Karl Burke needs at least one horse: trainer-horses.yaml adds one on every run.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/trainer-races.yaml
@@ -103,37 +107,127 @@ env:
 - extendedWaitUntil:
     visible: 'Your races'
     timeout: 8000
+- evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.raceName = 'Test race ' + letters;}
 # "+ Add race" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
 - tapOn: 'Add race'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
 - tapOn: 'Cancel'
-# Add with nothing filled in: each required box says what is missing.
+# The dashed button shows once the races are in from our server, under the last one.
+- scrollUntilVisible:
+    element:
+      id: 'trainer-races-add'
+    direction: DOWN
+    timeout: 10000
 - tapOn:
     id: 'trainer-races-add'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
+# Add with nothing filled in: each required box says what is missing, and nothing is sent.
 - tapOn:
     id: 'add-race-save'
 - assertVisible: 'Choose one of your horses.'
 - assertVisible: 'Choose the race day.'
-# Our own horse page: his own horses from our server (issue #156), however many the development database holds.
+# Our own horse page: his own horses from our server (issue #156); the first one is used, whichever it is.
 - tapOn:
     id: 'add-race-horse'
 - extendedWaitUntil:
     visible: 'Search a horse'
     timeout: 5000
 - extendedWaitUntil:
-    visible: 'No horses|1 horse|\d+ horses'
+    visible: '1 horse|\d+ horses'
     timeout: 8000
-- tapOn: 'Back'
+- tapOn:
+    id: 'horse-picker-tile'
+    index: 0
+- tapOn: 'Use .*'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
+# Choosing a horse clears its message.
+- assertNotVisible: 'Choose one of your horses.'
+- tapOn:
+    text: 'Race name'
+    index: 1
+- inputText: ${output.raceName}
+- tapOn:
+    text: 'Racecourse'
+    index: 1
+- inputText: 'Meydan'
+# A drag on the form closes the keyboard.
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn: 'Date: Choose the race day'
+# Android opens the phone's calendar with today chosen; OK keeps it. iPhone sets the day at once.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'OK'
+- tapOn:
+    id: 'add-race-save'
+# Our server keeps the race: the sheet closes and the list shows its card.
+- extendedWaitUntil:
+    notVisible:
+      id: 'add-race-save'
+    timeout: 15000
+- scrollUntilVisible:
+    element: '.*${output.raceName} at Meydan.*'
+    direction: DOWN
+    timeout: 10000
+# The same horse, day and race name again: our server refuses it, and the form says so and keeps the boxes.
+- scrollUntilVisible:
+    element:
+      id: 'trainer-races-add'
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: 'trainer-races-add'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+# The same horse (the first), race name, racecourse and day as before.
+- tapOn:
+    id: 'add-race-horse'
+- extendedWaitUntil:
+    visible: 'Search a horse'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '1 horse|\d+ horses'
+    timeout: 8000
+- tapOn:
+    id: 'horse-picker-tile'
+    index: 0
+- tapOn: 'Use .*'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+- tapOn:
+    text: 'Race name'
+    index: 1
+- inputText: ${output.raceName}
+- tapOn:
+    text: 'Racecourse'
+    index: 1
+- inputText: 'Meydan'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn: 'Date: Choose the race day'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'OK'
+- tapOn:
+    id: 'add-race-save'
+- extendedWaitUntil:
+    visible: 'This race is already added.'
+    timeout: 15000
 - tapOn: 'Cancel'
 - extendedWaitUntil:
     visible: 'Your races'
     timeout: 5000
-- assertVisible: "No races yet. Add your horses' next races with Add race."

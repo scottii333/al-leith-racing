@@ -272,7 +272,6 @@ flowchart TD
   nfeatures_profile["features/profile"] --> nlib["lib"]
   nfeatures_races["features/races"] --> ncomponents_ui["components/ui"]
   nfeatures_races["features/races"] --> nconstants["constants"]
-  nfeatures_races["features/races"] --> nfeatures_admin["features/admin"]
   nfeatures_races["features/races"] --> nfeatures_horses["features/horses"]
   nfeatures_races["features/races"] --> nfeatures_members["features/members"]
   nfeatures_races["features/races"] --> nfeatures_trainer_filter["features/trainer-filter"]
