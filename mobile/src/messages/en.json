@@ -93,7 +93,6 @@
     "signIn": "Sign in"
   },
   "common": {
-    "comingSoon": "Coming soon",
     "loading": "Loading",
     "notSaved": "Not available yet. Nothing was saved.",
     "notChanged": "Not available yet. Nothing was changed.",
@@ -628,8 +627,6 @@
     },
     "newPost": "New update",
     "notifications": "Notifications",
-    "soon": "This page is being built.",
-    "signOut": "Sign out",
     "post": {
       "like": "Like",
       "unlike": "Remove like",
@@ -816,8 +813,7 @@
   },
   "likes": {
     "title": "Likes",
-    "empty": "No likes yet.",
-    "search": "Search"
+    "empty": "No likes yet."
   },
   "notifications": {
     "title": "Notifications",
@@ -853,13 +849,11 @@
     "pickFailed": "Could not open the video. Try again."
   },
   "unlock": {
-    "subtitle": "Use Face ID to open Al Leith Racing.",
-    "subtitleAndroid": "Use your fingerprint or face to open Al Leith Racing.",
     "button": "Unlock with Face ID",
     "buttonAndroid": "Unlock with fingerprint or face",
     "usePassword": "Use password instead",
     "prompt": "Open Al Leith Racing",
-    "changed": "The faces or fingerprints on this phone changed. Sign in with your password, then turn the unlock on again in Settings.",
+    "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
     "ok": "OK"
   },
   "settings": {
@@ -869,13 +863,12 @@
     "changePassword": "Change password",
     "faceId": "Sign in with Face ID",
     "faceIdAndroid": "Sign in with fingerprint or face",
-    "faceIdSub": "No need to type your password",
-    "faceIdNotSetUp": "Set up Face ID or a fingerprint in your phone's Settings first.",
+    "faceIdNotSetUp": "Set up Face ID or a fingerprint in Settings first.",
     "faceIdPrompt": "Turn on unlock for Al Leith Racing",
     "faceIdOk": "OK",
     "app": "App",
     "notifications": "Notifications",
-    "notificationsSub": "Opens your phone's settings for this app",
+    "notificationsSub": "Opens phone settings",
     "language": "Language",
     "help": "Help",
     "contact": "Contact us",
@@ -884,18 +877,15 @@
     "signOut": "Sign out",
     "signOutConfirm": "Sign out of Al Leith Racing?",
     "cancel": "Cancel",
-    "editProfile": "Edit profile",
     "profileCaption": "{role} · Edit profile",
     "version": "Al Leith Racing · Version {version}",
-    "opensWebsite": "Opens the website",
     "testing": "For testing",
-    "testNotifications": "Test notifications",
-    "testNotificationsSub": "Development builds only, never in the store app"
+    "testNotifications": "Test notifications"
   },
   "testNotifications": {
     "title": "Test notifications",
     "back": "Back",
-    "intro": "Shows each kind of notification on this phone, with the same words as the real ones. Nothing is sent to anyone.",
+    "intro": "Shows each notification on this phone only.",
     "kinds": "One of each",
     "newWin": "New win",
     "raceDay": "Race day added",
@@ -903,9 +893,9 @@
     "horseAdded": "Horse added to your horses",
     "postLiked": "Someone liked your update",
     "newComment": "New comment",
-    "sendAll": "Send all (5 seconds apart)",
-    "sendAllSub": "Lock the phone after tapping, to watch them arrive.",
-    "denied": "Notifications are turned off for Al Leith Racing. Turn them on in your phone's Settings, then try again.",
+    "sendAll": "Send all",
+    "sendAllSub": "Lock the phone to watch them arrive.",
+    "denied": "Notifications are off. Turn them on in Settings.",
     "openSettings": "Open Settings",
     "channel": "News"
   },
@@ -916,34 +906,31 @@
     "phoneSub": "Now: {language}",
     "en": "English",
     "ar": "العربية",
-    "note": "Switching between English and Arabic reloads the app once, because the two read in opposite directions. You stay signed in.",
     "restart": "Change",
     "confirm": "Switch to {language}?",
-    "confirmNote": "The app reloads once to turn the layout around. You stay signed in and come back to this page.",
+    "confirmNote": "The app restarts once, and you stay signed in.",
     "cancel": "Cancel"
   },
   "contact": {
     "title": "Contact us",
     "back": "Back",
-    "intro": "Questions about our horses, our trainers or a race day? We usually reply within a day.",
     "whatsapp": "WhatsApp",
-    "whatsappSub": "{number} · the quickest way",
+    "whatsappSub": "{number}",
     "email": "Email",
     "instagram": "Instagram",
-    "cannotOpen": "This could not be opened on this phone. Please use another way to reach us.",
+    "cannotOpen": "Could not open this. Try another way to reach us.",
     "ok": "OK"
   },
   "password": {
     "title": "Change password",
     "back": "Back",
-    "intro": "Enter your current password, then the new one twice.",
     "current": "Current password",
     "new": "New password",
     "repeat": "Type the new password again",
     "save": "Save new password",
     "tooShort": "The new password needs at least {min} characters.",
     "mismatch": "The two new passwords are not the same.",
-    "same": "The new password must be different from the current one.",
+    "same": "Use a different password from your current one.",
     "missing": "Enter your current password.",
     "rule": "At least {min} characters.",
     "show": "Show",

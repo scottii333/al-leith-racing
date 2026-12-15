@@ -63,7 +63,6 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
         <SettingsSwitchRow
           // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
           label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
-          sub={t('settings.faceIdSub')}
           icon={Platform.OS === 'ios' ? 'face-scan' : 'fingerprint'}
           value={faceId.on}
           onChange={faceId.change}

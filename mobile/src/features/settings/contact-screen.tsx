@@ -1,4 +1,4 @@
-import { Alert, Linking, ScrollView, Text } from 'react-native';
+import { Alert, Linking, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PageHeader } from '@/components/ui/page-header';
@@ -41,7 +41,6 @@ export function ContactScreen() {
         backLabel={t('contact.back')}
         backTo={settingsHref(session)}
       />
-      <Text className="text-body text-muted">{t('contact.intro')}</Text>
       <SettingsGroup>
         <SettingsRow
           label={t('contact.whatsapp')}

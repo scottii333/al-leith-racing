@@ -31,7 +31,7 @@
 Since 2026-11-14 ([decision 0046](./decisions/0046-local-test-notifications.md)). It lets the owner see on his own phone what each notification looks like on the lock screen and as a banner, before our server can send real ones.
 
 - **Where:** Settings › For testing › Test notifications, at the bottom of Settings, just above the version. It shows only in a development build (`__DEV__`); a store build has no row, and its address goes back to Settings.
-- **What it does:** the first tap asks for permission. Then one row per kind shows that notification at once: a new win, a race day added, a trainer's new update, a horse added to your horses, someone liked your update, a new comment. Each row shows the exact title and words underneath. **Send all (5 seconds apart)** sends all six, the first after 5 seconds, so you can lock the phone and watch them arrive.
+- **What it does:** the first tap asks for permission. Then one row per kind shows that notification at once: a new win, a race day added, a trainer's new update, a horse added to your horses, someone liked your update, a new comment. Each row shows the exact title and words underneath. **Send all** sends all six, 5 seconds apart, the first after 5 seconds, so you can lock the phone and watch them arrive.
 - **The words:** the title is who it is from ("Al Leith Racing", or the trainer's full name), the body is the Notifications list's sentence starting with a capital, for example "Posted an update about Ezz Al Leith." It follows the app's language, Arabic too. The data is real (the newest win, the next race day, a real horse and update).
 - **Tapping one** opens the same page as its row in the list: Races, the update, the horse, the race report, or the update's likes or comments. The page is checked first (`src/lib/notifications/in-app-path.ts`): only a page of this app is opened.
 - **Nothing leaves the phone:** these are local notifications. The app does not ask Apple for push and collects no push token. If notifications are turned off, it says so and offers to open the phone's Settings.
@@ -59,11 +59,13 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Sign in with Face ID (iPhone) / Sign in with fingerprint or face (Android) | An on/off switch, named the way each phone names it. Turning it on asks for one scan first; with no Face ID or fingerprint set up on the phone, it says so and stays off. With it on, the app asks for the face or fingerprint each time it opens ([sign-in.md](./sign-in.md#opening-the-app-with-face-id-or-fingerprint), decision 0013). |
 | Notifications | Opens the phone's own settings for this app |
 | Language | Same as my phone, English or العربية. A switch between English and Arabic reloads the app once and comes back here, still signed in, and Back still returns to Settings; any other change shows at once ([decision 0044](./decisions/0044-language-switch-keeps-session.md)). |
-| Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`) |
+| Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`). Each row shows only the number, address or handle |
 | Privacy policy, Terms of use | Open the website's pages in the app's language |
 | Sign out | Asks first, then returns to the public app |
 | For testing › Test notifications (development builds only) | Opens Test notifications (above) |
 | At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
+
+Since 2026-12-15 the rows carry no explanation lines (the owner's choice: short words, [conventions.md](./conventions.md) rule 9). Gone are "No need to type your password" under Face ID, the line under Test notifications, the note under Language, and the opening lines of Contact us and Change password.
 
 There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
 

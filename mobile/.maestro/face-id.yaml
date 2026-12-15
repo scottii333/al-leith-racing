@@ -114,7 +114,7 @@ env:
     text: 'Sign in with Face ID'
     index: 1
 - extendedWaitUntil:
-    visible: "Set up Face ID or a fingerprint in your phone's Settings first."
+    visible: 'Set up Face ID or a fingerprint in Settings first.'
     timeout: 5000
 - tapOn: 'OK'
 - assertVisible:

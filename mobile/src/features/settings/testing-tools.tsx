@@ -12,7 +12,6 @@ export function TestingTools() {
     <SettingsGroup title={t('settings.testing')}>
       <SettingsRow
         label={t('settings.testNotifications')}
-        sub={t('settings.testNotificationsSub')}
         icon="bell-ringing"
         onPress={() => router.push('/members/test-notifications')}
       />
