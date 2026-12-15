@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows how a request travels through our server, which folder does which job, and the rule for adding a new feature. The whole system (app, website, AWS) is in [system-overview.md](../../mobile/docs/system-overview.md); this page is only the inside of the server.
 
-**State (2026-12-08):** settings, database link, health checks, the members' tables, and the members' addresses: horses, race entries, updates (with likes, comments and "Seen by"), wins, the race calendar, notifications, phones for push messages. Every members' address is closed until Cognito sign-in is set up ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
+**State (2026-12-08):** settings, database link, health checks, the members' tables, and the members' addresses: horses, race entries, updates (with likes, comments and "Seen by"), wins, the race calendar, notifications, phones for push messages. Every members' address needs a Cognito sign-in pass, checked by the server since 2026-12-15 ([decision 0050](../../mobile/docs/decisions/0050-api-sign-in-and-permissions.md)). Posting a new update waits for the file storage (S3).
 
 ## The path of one request
 
@@ -11,7 +11,7 @@ Each request goes down through these layers in order. A layer only calls the one
 ```mermaid
 flowchart TD
   App["Phone app or website"] -->|"HTTPS"| Door["Front door on AWS<br/>CloudFront, WAF, API Gateway<br/>(planned)"]
-  Door --> Guard["Sign-in check: who is asking<br/>(built, refuses every pass until Cognito)"]
+  Door --> Guard["Sign-in check: who is asking<br/>(built, checks the Cognito pass)"]
   Guard --> Policy["Permission check: may they call this address<br/>(built, *.policy.ts)"]
   Policy --> Controller["Controller<br/>reads the address and checks the input (Zod)"]
   Controller --> Service["Service<br/>the business rules: who may do what"]
@@ -71,7 +71,7 @@ flowchart TD
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
 | `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
-| `src/auth/` | Who is asking: the sign-in check, the member type, and the stand-in that refuses every pass until Cognito. | Built |
+| `src/auth/` | Who is asking: the Cognito pass check, the sign-in check that loads the member, and the member type. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
@@ -153,3 +153,5 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password |
 | `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |
+| `COGNITO_USER_POOL_ID` | Our Cognito account list (its id starts with the AWS region), to check sign-in passes. Public value |
+| `COGNITO_CLIENT_ID` | Our app's id in that list; a pass made for another app is refused. Public value |

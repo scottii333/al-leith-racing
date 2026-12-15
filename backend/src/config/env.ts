@@ -17,6 +17,11 @@ export const envSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(z.url({ protocol: /^https$/ }))),
+  // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
+  COGNITO_USER_POOL_ID: z
+    .string()
+    .regex(/^[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+$/),
+  COGNITO_CLIENT_ID: z.string().regex(/^[a-z0-9]+$/),
 });
 
 export type Env = z.infer<typeof envSchema>;

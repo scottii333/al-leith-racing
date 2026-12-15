@@ -1,10 +1,15 @@
 import { envSchema } from './env.js';
 
 const url = 'postgres://user:pass@localhost:5433/db';
+const cognito = {
+  COGNITO_USER_POOL_ID: 'eu-north-1_abc123XYZ',
+  COGNITO_CLIENT_ID: 'abc123',
+};
 
 describe('envSchema', () => {
   it('fills in the defaults and turns PORT into a number', () => {
     const env = envSchema.parse({
+      ...cognito,
       NODE_ENV: 'development',
       DATABASE_URL: url,
       PORT: '4000',
@@ -14,20 +19,26 @@ describe('envSchema', () => {
       PORT: 4000,
       DATABASE_URL: url,
       CORS_ORIGINS: [],
+      ...cognito,
     });
   });
 
   it('stops the server when the database address is missing', () => {
-    expect(envSchema.safeParse({ NODE_ENV: 'test' }).success).toBe(false);
+    expect(envSchema.safeParse({ ...cognito, NODE_ENV: 'test' }).success).toBe(
+      false,
+    );
   });
 
   it('stops the server when the environment name is missing, so /docs never shows by mistake', () => {
-    expect(envSchema.safeParse({ DATABASE_URL: url }).success).toBe(false);
+    expect(envSchema.safeParse({ ...cognito, DATABASE_URL: url }).success).toBe(
+      false,
+    );
   });
 
   it('refuses an address that is not PostgreSQL', () => {
     expect(
       envSchema.safeParse({
+        ...cognito,
         NODE_ENV: 'test',
         DATABASE_URL: 'mysql://localhost/db',
       }).success,
@@ -36,13 +47,18 @@ describe('envSchema', () => {
 
   it('refuses an unknown environment name', () => {
     expect(
-      envSchema.safeParse({ DATABASE_URL: url, NODE_ENV: 'staging' }).success,
+      envSchema.safeParse({
+        ...cognito,
+        DATABASE_URL: url,
+        NODE_ENV: 'staging',
+      }).success,
     ).toBe(false);
   });
 
   it('refuses a port outside the valid range', () => {
     expect(
       envSchema.safeParse({
+        ...cognito,
         NODE_ENV: 'test',
         DATABASE_URL: url,
         PORT: '70000',
@@ -52,6 +68,7 @@ describe('envSchema', () => {
 
   it('reads the allowed websites as a list, https only', () => {
     const env = envSchema.parse({
+      ...cognito,
       NODE_ENV: 'test',
       DATABASE_URL: url,
       CORS_ORIGINS: 'https://alleithracing.com, https://www.alleithracing.com',
@@ -62,10 +79,24 @@ describe('envSchema', () => {
     ]);
     expect(
       envSchema.safeParse({
+        ...cognito,
         NODE_ENV: 'test',
         DATABASE_URL: url,
         CORS_ORIGINS: 'http://a.com',
       }).success,
+    ).toBe(false);
+  });
+
+  it('stops the server when a Cognito setting is missing or not a Cognito id', () => {
+    const base = { NODE_ENV: 'test', DATABASE_URL: url };
+    expect(envSchema.safeParse(base).success).toBe(false);
+    expect(
+      envSchema.safeParse({ ...base, ...cognito, COGNITO_USER_POOL_ID: 'abc' })
+        .success,
+    ).toBe(false);
+    expect(
+      envSchema.safeParse({ ...base, ...cognito, COGNITO_CLIENT_ID: 'ABC-1' })
+        .success,
     ).toBe(false);
   });
 });
