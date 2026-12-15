@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 import { useTranslation, type Language } from '@/i18n';
 
@@ -27,13 +28,16 @@ type DateFieldProps = {
  */
 export function DateField(props: DateFieldProps) {
   const { label, value, error, onClear } = props;
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const box = { error: Boolean(error) };
 
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">{label}</Text>
       <View
-        className={`min-h-control flex-row items-center gap-sm rounded-full border px-lg ${error ? 'border-error' : 'border-border'}`}
+        className={`flex-row items-center gap-sm ${fieldBoxClass(box)}`}
+        style={fieldBoxStyle(box, theme)}
       >
         {Platform.OS === 'ios' && value ? (
           <IosPicker {...props} value={value} />

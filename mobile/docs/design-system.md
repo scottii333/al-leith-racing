@@ -27,13 +27,15 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `background` | warm off-white | very dark navy | The page |
 | `foreground` | near-black navy | warm off-white | Main writing |
 | `muted` | mid navy | pale blue | Hints inside empty boxes |
-| `border` | deep navy (same as `primary`) | warm beige (same as `primary`) | Edges of boxes such as inputs and pickers. The dark "old money" navy, never light blue; beige on the dark page so the edge stays visible. Both are far above the 3 to 1 that accessibility rules ask for edges |
+| `border` | deep navy (same as `primary`) | warm beige (same as `primary`) | Strong edges such as choice circles and the photo pickers' dashed boxes. Typing boxes use `field-edge` instead (below) |
 | `primary` | deep navy | warm beige | Main button, links, the box you are typing in |
 | `on-primary` | white | deep navy | Writing on top of the main button |
 | `error` | deep red | soft red | Mistake messages |
 | `surface` | white | dark navy card | Cards and tiles that sit on the page |
 | `tint` | warm sand | deep navy | Small pills (country tags) and photo placeholders |
 | `hairline` | light sand | navy line | Thin 1-point lines between boxes |
+| `field` | warm sand | deep navy | The soft fill inside boxes you type in or choose from ([decision 0070](./decisions/0070-filled-input-fields.md)) |
+| `field-edge` | grey-blue | slate blue | The thin edge of those boxes at rest. It stands out at least 3 to 1 from the fill and the page (light 3.35 and 3.78, dark 3.32 and 4.10), as accessibility rules ask for edges (WCAG 1.4.11); checked by `tokens.test.ts` |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
 | `venue-meydan`, `venue-abudhabi`, `venue-alain`, `venue-jebelali`, `venue-sharjah` | navy, deep red, light blue, olive, light red | the same | Each racecourse's colour on the Races tab, copied from the website's calendar so both match |
 
@@ -45,7 +47,7 @@ A fixed ladder: `hair` 1, `xs` 4, `sm` 8, `compact` 12, `md` 16, `edge` 20 (the 
 
 ## Corners
 
-Buttons, boxes and pills are fully rounded (`rounded-full`). Photo cards use `card` 20, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
+Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
@@ -53,7 +55,7 @@ Buttons, boxes and pills are fully rounded (`rounded-full`). Photo cards use `ca
 
 ## Screen width
 
-Shapes: buttons, boxes and pills have fully rounded ends (`rounded-full`). One breakpoint only: `tablet` (744 points, the width of the smallest iPad held upright). Write the phone layout first, then add `tablet:` classes only where a tablet needs a different layout. See [responsive.md](./responsive.md).
+Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes have 16-point corners. One breakpoint only: `tablet` (744 points, the width of the smallest iPad held upright). Write the phone layout first, then add `tablet:` classes only where a tablet needs a different layout. See [responsive.md](./responsive.md).
 
 ## Text styles
 

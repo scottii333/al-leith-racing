@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { inputText, size, spacing } from '@/constants/theme';
@@ -31,7 +32,6 @@ type HorsePickerProps = {
  */
 export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePickerProps) {
   const { t, language } = useTranslation();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(value);
@@ -65,16 +65,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
           <Text className="text-label text-primary">{t('horsePicker.back')}</Text>
         </Pressable>
       </View>
-      <TextInput
-        accessibilityLabel={t('horsePicker.search')}
-        placeholder={t('horsePicker.search')}
-        placeholderTextColor={theme.muted}
-        value={query}
-        onChangeText={setQuery}
-        autoCorrect={false}
-        className="min-h-control rounded-full border border-border bg-surface px-lg py-sm text-foreground"
-        style={inputText}
-      />
+      <SearchBox value={query} onChange={setQuery} />
       <FlatList
         data={load.state === 'ready' ? shown : []}
         numColumns={2}
@@ -96,6 +87,29 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
           }}
         />
       </View>
+    </View>
+  );
+}
+
+function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [focused, setFocused] = useState(false);
+  const box = { focused };
+  return (
+    <View className={`justify-center ${fieldBoxClass(box)}`} style={fieldBoxStyle(box, theme)}>
+      <TextInput
+        accessibilityLabel={t('horsePicker.search')}
+        placeholder={t('horsePicker.search')}
+        placeholderTextColor={theme.muted}
+        value={value}
+        onChangeText={onChange}
+        autoCorrect={false}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="py-sm text-foreground"
+        style={inputText}
+      />
     </View>
   );
 }
