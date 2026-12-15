@@ -1,6 +1,6 @@
 # Navigation: the bottom tab bar
 
-**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus Search. Tap an icon to switch. The bars show icons only; screen readers still say each tab's name (2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
+**In plain words:** the bottom bar is how people move between the main places of the app: Home, Team and Wins, plus **Sign in** (since 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)). Tap an icon to switch; Sign in opens the full-screen sign-in instead of switching. Search is a button at the top of Home. The bars show icons only; screen readers still say each tab's name (2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). On new iPhones it looks like a floating piece of glass. Why we built it this way, with pros and cons: [decisions/0014-bottom-navigation.md](./decisions/0014-bottom-navigation.md).
 
 ## The tabs
 
@@ -9,13 +9,13 @@
 | Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
 | Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | Results at a glance, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
-| Search | `/search` | `src/app/(tabs)/search/index.tsx` | The system's search bar, with matching wins and trainers as photo cards. See [search-screen.md](./search-screen.md). |
+| Sign in | (opens `/sign-in`) | `src/app/(tabs)/sign-in-tab.tsx` | Never shown: a "disabled" tab, so a tap opens the full-screen [Sign in](./sign-in.md) and the tab people were on stays chosen (the same way as the trainers' +). Person icon (`user-circle`). |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
 
 ## The top of Home
 
-The header (`src/features/home/home-header.tsx`) has, from the start side: a **Back** arrow (returns to the [welcome screen](./welcome-screen.md)), the name, a **bell** and a **profile** button. The profile button opens [Sign in](./sign-in.md), which slides up from the bottom and covers the whole screen; later, when people can sign in, it becomes their picture. The bell looks only for now.
+The header (`src/features/home/home-header.tsx`) has today's date, the name, a **bell** (Notifications) and a **Search** button beside it (since 2026-12-15). Search opens its own page over Home (`src/app/search.tsx`), with the keyboard ready; Back returns to Home. Team and Wins have no buttons at the top any more, because Sign in is in the menu.
 
 The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined circles elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
@@ -25,7 +25,7 @@ The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined c
 - **Older iPhones:** a normal bar, icons only.
 - **Android (owner's choice 2026-12-12, [decision 0053](./decisions/0053-android-floating-capsule.md)):** a floating capsule drawn by the app (`FloatingTabBar` in `src/components/navigation/floating-tab-bar.tsx`, used by `src/app/(tabs)/_layout.android.tsx` and `src/features/members/members-navigator.android.tsx`). White in light mode, deep navy in dark mode, 64 high, 16 from each side and 12 above the gesture bar, at most 480 wide on tablets. The page ends above it. It steps aside while the keyboard is open. Checked on the Pixel 8 emulator (light and dark, visitor, trainer and owner) on 2026-12-12.
 - **Android colours:** the capsule uses the brand's colours: navy icons (beige in dark mode), the chosen one solid on a soft navy pill. Set in `FloatingTabBar`; iPhone's colours stay in `src/hooks/use-tab-bar-colors.ts`.
-- **Search tab:** on iPhone with iOS 26 or newer the system draws it as its own round glass button beside the bar (`role="search"` in `src/app/(tabs)/_layout.tsx`). Tapping it turns the bar into a Home button, a search box and a close button, with the keyboard. People type, and the wins and trainers that match appear as photo cards, with All / Wins / Team chips; if none match, it says "No Search Results" ([search-screen.md](./search-screen.md)). On Android it is a normal fourth tab with a search bar in its header. The search bar is the system's (`Stack.SearchBar`); the tab has its own stack in `src/app/(tabs)/search/_layout.tsx`.
+- **Search (since 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)):** no longer in the menu. The Search button beside the bell on Home opens it as a page over Home, with the phone's own search bar (`Stack.SearchBar`; at the bottom on iPhone with iOS 26, in the header on Android) and the keyboard ready. People type, and the wins and trainers that match appear as photo cards, with All / Wins / Team chips; if none match, it says "No Search Results" ([search-screen.md](./search-screen.md)).
 - **Icons (since 2026-12-05, [decision 0048](./decisions/0048-phosphor-icons.md)):** both phones use the same Phosphor icons. The chosen tab shows the **filled** (solid) version of its icon and the others the outline (owner's request, 2026-12-05). The bar only takes pictures, so each icon is a pair of small white pictures (`src/assets/icons/tabs/`) that the bar tints, drawn from Phosphor's own drawings by `scripts/make-tab-icons.mjs`. The list of icons is `src/constants/tab-icons.ts`, used by both menus.
 - **To add or change a tab icon:** pick it on [phosphoricons.com](https://phosphoricons.com), put its name in the list at the top of `scripts/make-tab-icons.mjs`, run `node scripts/make-tab-icons.mjs` from `mobile/`, and add the pair to `src/constants/tab-icons.ts`.
 - **Icon colours (owner's choice 2026-12-05, replacing the grey of 2026-11-14):** the chosen tab is a filled icon in the website's navy (`primary`, `#1d3456`; beige in dark mode, where navy would disappear) on a pill: the system's Liquid Glass pill on iPhone, a soft navy pill on Android. On Android the other icons are navy outlines. On iPhone with iOS 26 or later, the glass bar ignores our colour for the tabs that are not chosen and draws them black (white in dark mode), as in Apple's own apps; checked on the iPhone 18 Pro Max. Pressing a tab on a newer iPhone shows the system's glass bubble. Set in `src/hooks/use-tab-bar-colors.ts`, used by both menus.
@@ -54,6 +54,7 @@ How it works:
 | Race report `/win/<key>` | The page it came from (Home, Wins, Search, a horse) | Home; Updates when signed in | The Welcome screen |
 | Notifications (visitor) `/notifications` | Home | Home | The Welcome screen |
 | A trainer's sheet `/trainer/<key>` | Team, the report or Search it came from | Team | The Welcome screen |
+| Search `/search` | Home | The Welcome screen (nothing links to Search today; the same known limit as Sign in) | Was a tab |
 | Sign in `/sign-in` | The page it came from | The Welcome screen (unchanged: the start of the public app) | Same |
 | A horse `/members/horse/<key>` | The list, profile or notification it came from | The Horses list, in Horses | The Updates list, in Updates |
 | Horses `/members/horses`, Account `/members/account` | (tabs, no Back) | Opens in its own tab | Opened inside Updates |
@@ -79,8 +80,9 @@ flowchart LR
   home --> bar{"Tap a tab"}
   bar --> team["Team"]
   bar --> achievements["Wins"]
-  bar --> search["Search"]
-  home -->|"Sign in pill"| signin["Sign in<br/>(full screen, slides up)"]
+  bar -->|"Sign in (does not switch)"| signin["Sign in<br/>(full screen, slides up)"]
+  home -->|"Search button"| search["Search<br/>(over Home, keyboard ready)"]
+  search -->|"Back"| home
   signin -->|"Sign in (development build only)"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
   members -->|"+ (trainers, built)"| newpost["New update"]
   signin -->|"Back"| home

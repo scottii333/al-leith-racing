@@ -9,16 +9,15 @@ An arrow means the screen has a link or navigation call to the other screen.
 ```mermaid
 flowchart LR
   n__layout_android["/_layout.android"]
+  n__layout_android --> n_sign_in
   n_achievements["/achievements"]
-  n_achievements --> n_sign_in
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
   n_home --> n_notifications
-  n_home --> n_sign_in
-  n_search["/search"]
+  n_home --> n_search
+  n_sign_in_tab["/sign-in-tab"]
   n_team["/team"]
-  n_team --> n_sign_in
   n_forgot_password["/forgot-password"]
   n_forgot_password --> n_
   n_forgot_password --> n_members_home
@@ -97,6 +96,7 @@ flowchart LR
   n_members_new_update["/members/new-update"]
   n_members_races["/members/races"]
   n_notifications["/notifications"]
+  n_search["/search"]
   n_set_password["/set-password"]
   n_set_password --> n_
   n_set_password --> n_members_home
@@ -111,11 +111,11 @@ flowchart LR
 
 | Address | File | Opens |
 |---|---|---|
-| `/_layout.android` | `src/app/(tabs)/_layout.android.tsx` | — |
-| `/achievements` | `src/app/(tabs)/achievements.tsx` | `/sign-in` |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/sign-in` |
-| `/search` | `src/app/(tabs)/search/index.tsx` | — |
-| `/team` | `src/app/(tabs)/team.tsx` | `/sign-in` |
+| `/_layout.android` | `src/app/(tabs)/_layout.android.tsx` | `/sign-in` |
+| `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/search` |
+| `/sign-in-tab` | `src/app/(tabs)/sign-in-tab.tsx` | — |
+| `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
@@ -146,6 +146,7 @@ flowchart LR
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
 | `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
+| `/search` | `src/app/search.tsx` | — |
 | `/set-password` | `src/app/set-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/sign-in` | `src/app/sign-in.tsx` | `/forgot-password`, `/members/home`, `/set-password` |
 | `/trainer/[key]` | `src/app/trainer/[key].tsx` | — |

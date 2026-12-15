@@ -1,4 +1,5 @@
-# Welcome screen (signed out), then the tabs (Home, Team, Wins), Sign in on Home, and Search.
+# Welcome screen (signed out), then the menu (Home, Team, Wins, Sign in), and Search beside
+# Notifications at the top of Home.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/tabs.yaml
@@ -89,9 +90,11 @@ env:
     timeout: 10000
 - assertVisible: 'Home'
 - assertVisible: 'Wins'
-# The top of Home: the name, Sign in, then the latest result as a big card.
-- assertVisible: 'Al Leith Racing'
 - assertVisible: 'Sign in'
+# The top of Home: the name, Notifications and Search, then the latest result as a big card.
+- assertVisible: 'Al Leith Racing'
+- assertVisible: 'Notifications'
+- assertVisible: 'Search'
 - assertVisible: 'Al Laith wins at Abu Dhabi'
 - assertVisible: 'Read the report'
 
@@ -100,7 +103,7 @@ env:
 - tapOn: 'Wins'
 - assertVisible: 'Results at a glance'
 
-# Home: Sign in opens the sign-in sheet.
+# Sign in in the menu opens the sign-in sheet, and Home stays the chosen tab.
 - tapOn: 'Home'
 - tapOn: 'Sign in'
 - extendedWaitUntil:
@@ -112,8 +115,7 @@ env:
     visible: 'Read the report'
     timeout: 10000
 
-# Last, because the bar turns into a search box that has no tab words until it is closed.
-# Search is its own round button beside the bar on newer iPhones; the bar becomes a search box.
+# Last: Search opens over Home, ready to type.
 - tapOn: 'Search'
 - assertVisible: 'Search wins and the team by horse, trainer, race or place.'
 - inputText: 'yechance'

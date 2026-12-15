@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassPill } from '@/components/ui/glass-pill';
 import { size, spacing } from '@/constants/theme';
 import { TeamFeature } from '@/features/team/team-feature';
 import { TeamSection } from '@/features/team/team-section';
@@ -18,7 +17,6 @@ const FEATURED: TeamKey = 'burke';
 
 function TeamHeader() {
   const { t } = useTranslation();
-  const router = useRouter();
   return (
     <View className="flex-row items-end gap-md">
       <View className="flex-1 gap-xs">
@@ -30,7 +28,6 @@ function TeamHeader() {
         </Text>
         <Text className="text-caption text-muted">{t('team.subtitle')}</Text>
       </View>
-      <GlassPill label={t('home.goToSignIn')} icon="user" onPress={() => router.push('/sign-in')} />
     </View>
   );
 }

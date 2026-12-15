@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
@@ -12,6 +13,7 @@ import { useTranslation } from '@/i18n';
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const router = useRouter();
   const scheme = useScheme();
 
   return (
@@ -43,11 +45,18 @@ export default function TabsLayout() {
             tabBarIcon: capsuleIcon(tabIcons.wins),
           }}
         />
+        {/* The tap opens the full-screen Sign in instead, so the tab people were on stays chosen. */}
         <Tabs.Screen
-          name="search"
+          name="sign-in-tab"
           options={{
-            tabBarAccessibilityLabel: t('tabs.search'),
-            tabBarIcon: capsuleIcon(tabIcons.search),
+            tabBarAccessibilityLabel: t('tabs.signIn'),
+            tabBarIcon: capsuleIcon(tabIcons.account),
+          }}
+          listeners={{
+            tabPress: (event) => {
+              event.preventDefault();
+              router.push('/sign-in');
+            },
           }}
         />
       </Tabs>

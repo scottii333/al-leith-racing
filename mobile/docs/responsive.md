@@ -23,7 +23,7 @@ Android draws the app edge to edge, under the status bar and under the keyboard,
 - **The clock follows the page.** Dark clock and battery on light pages, white on dark mode, photos and the navy profile top, on both phones. Every screen sets it with the `StatusBar` component (`FocusedStatusBar` for a screen that can sit hidden behind another), never with the navigator's `statusBarStyle` option: Android kept that white clock after Sign in closed, so the members' pages had a nearly invisible clock (fixed 2026-11-14).
 - **Close a sheet with the Back button** on Android; swiping down is the iPhone way.
 - **See-through headers are iPhone only.** On Android the Search header is solid and the page starts below it. Before the fix the result chips sat over the search box.
-- **The Search tab opens its search box at once** on Android, where it is otherwise folded into a header icon.
+- **Search opens its search box at once** on both phones (on Android it is otherwise folded into a header icon; iPhone focuses it when the page has slid in).
 - **Name things the way each phone does:** "Face ID" on iPhone, "fingerprint or face" on Android.
 - **Boxes with a label and a value get one spoken name** ("Racecourse, Marseille"). iPhone joins them by itself; Android's TalkBack does not.
 - **Rebuild the Android development build** (`npx expo run:android`) after any package with native code is added, as for iPhone. An old build crashes with "Cannot find native module".

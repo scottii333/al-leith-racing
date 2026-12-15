@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { StatusBar } from 'expo-status-bar';
 
@@ -12,6 +13,7 @@ import { useTranslation } from '@/i18n';
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const router = useRouter();
   const scheme = useScheme();
   const tabBarColors = useTabBarColors();
 
@@ -37,9 +39,14 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Icon {...tabIcons.wins} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
-        {/* On iPhone with iOS 26 the search tab is drawn as its own round button beside the bar. */}
-        <NativeTabs.Trigger name="search" role="search" accessibilityLabel={t('tabs.search')}>
-          <NativeTabs.Trigger.Icon {...tabIcons.search} />
+        {/* "disabled" stops the phone selecting it, so a tap opens the full-screen Sign in and the tab people were on stays chosen. */}
+        <NativeTabs.Trigger
+          name="sign-in-tab"
+          disabled
+          accessibilityLabel={t('tabs.signIn')}
+          listeners={{ tabPress: () => router.push('/sign-in') }}
+        >
+          <NativeTabs.Trigger.Icon {...tabIcons.account} />
           <NativeTabs.Trigger.Label hidden />
         </NativeTabs.Trigger>
       </NativeTabs>
