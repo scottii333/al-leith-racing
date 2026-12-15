@@ -138,7 +138,7 @@ The one look for every box you type in or choose from, so forms never drift apar
 | Wrong | The same in `error`, with the message under the box |
 | Locked | Faded to 40% |
 
-The name of the box always stays above it, never only as a hint inside. Used by TextField, the date field, the Horse box in Add a race and the search in the horse picker. The search bars, the comment box and New update's description follow in the next step.
+The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race and the search in the horse picker. The search bars, the comment box and New update's description follow in the next step ([issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 
