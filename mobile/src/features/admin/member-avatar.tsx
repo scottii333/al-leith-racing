@@ -1,12 +1,14 @@
-import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
-import { getMember } from '@/lib/data/team';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { size as sizes } from '@/constants/theme';
+import type { Account } from '@/lib/api/members';
 
-import type { AdminMember } from './member-list';
-
-/** A trainer's portrait, or the admin's own initials. */
-export function MemberAvatar({ member, size }: { member: AdminMember; size: number }) {
-  const trainer = member.key === 'me' ? undefined : getMember(member.key);
-  if (trainer) return <TrainerPhoto member={trainer} size={size} corner={size / 2} />;
-  return <SignedInAvatar size={size} />;
+/** The account's initials: accounts have no photo in the app yet (issue #199). */
+export function MemberAvatar({ member, size }: { member: Account; size: number }) {
+  return (
+    <InitialsAvatar
+      name={member.fullName}
+      size={size}
+      textClassName={`font-display ${size >= sizes.thumbLarge ? 'text-number' : 'text-section'}`}
+    />
+  );
 }

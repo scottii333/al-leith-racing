@@ -8,7 +8,7 @@ export default function AdminRoleRoute() {
   const { key } = useLocalSearchParams<{ key: string }>();
   return (
     <AdminOnly>
-      <RoleSheet memberKey={key} />
+      <RoleSheet accountId={key} />
     </AdminOnly>
   );
 }

@@ -1,34 +1,63 @@
 import { useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
+import type { Account } from '@/lib/api/members';
+import { useSession } from '@/lib/session';
 
 import { MemberAvatar } from './member-avatar';
-import { type AdminMember, findAdminMember, isSelf } from './member-list';
+import { isSelf, mayChange } from './member-list';
 import { sayNeedsServer } from './needs-server';
 import { StatusPill } from './status-pill';
-import { useMemberName, useMemberRole } from './use-member-name';
+import { useMemberView } from './use-member-view';
 
 /**
- * One account (system admin only): name, role and status, each change on its own sheet, and Remove
- * access after asking first. The key comes from a link, so an unknown one shows "not found".
+ * One account from our server (system admin only): name, email, role, and Remove access after
+ * asking first. The id comes from a link, so a made-up or unknown one shows "not found".
  */
-export function MemberScreen({ memberKey }: { memberKey: unknown }) {
+export function MemberScreen({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
+  const { view, retry } = useMemberView(accountId);
+  if (view.show === 'not-found')
+    return <ScreenPlaceholder title={t('admin.members')} message={t('admin.notFound')} />;
+  if (view.show !== 'page') {
+    return (
+      <MemberPage>
+        <PageHeader
+          title={t('admin.members')}
+          backLabel={t('admin.back')}
+          backTo="/members/admin-members"
+        />
+        {view.show === 'shimmer' ? <HeadPlaceholder /> : null}
+        {view.show === 'problem' ? (
+          <LoadProblem title={t('admin.cantLoadOne')} onRetry={retry} />
+        ) : null}
+      </MemberPage>
+    );
+  }
+  return (
+    <MemberPage>
+      <MemberHead member={view.member} />
+      <AccountGroup member={view.member} />
+      <RemoveGroup member={view.member} />
+    </MemberPage>
+  );
+}
+
+function MemberPage({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  const member = findAdminMember(memberKey);
-  if (!member)
-    return <ScreenPlaceholder title={t('admin.members')} message={t('admin.notFound')} />;
-
   return (
     <ScrollView
       className="bg-background"
@@ -40,81 +69,83 @@ export function MemberScreen({ memberKey }: { memberKey: unknown }) {
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
     >
-      <MemberHead member={member} />
-      <AccountGroup member={member} />
-      {member.key === 'me' ? null : <TrainerGroup member={member} />}
-      <RemoveGroup member={member} />
+      {children}
     </ScrollView>
   );
 }
 
-/** Back with the name as the title, then the photo, role and status. */
-function MemberHead({ member }: { member: AdminMember }) {
+/** The initials' and role's shapes while the account loads (decision 0064). */
+function HeadPlaceholder() {
+  return (
+    <Skeleton>
+      <View className="items-center gap-sm">
+        <View style={{ width: size.thumbLarge, height: size.thumbLarge }}>
+          <SkeletonBlock className="h-full w-full rounded-full" />
+        </View>
+        <SkeletonBlock className="h-compact w-1/3 rounded-sm" />
+      </View>
+    </Skeleton>
+  );
+}
+
+/** Back with the name as the title, then the initials, role, email and "Removed" when it is. */
+function MemberHead({ member }: { member: Account }) {
   const { t } = useTranslation();
-  const name = useMemberName()(member);
-  const role = useMemberRole()(member);
   return (
     <>
-      <PageHeader title={name} backLabel={t('admin.back')} backTo="/members/admin-members" />
+      <PageHeader
+        title={member.fullName}
+        backLabel={t('admin.back')}
+        backTo="/members/admin-members"
+      />
       <View className="items-center gap-sm">
         <MemberAvatar member={member} size={size.thumbLarge} />
-        <Text className="text-label text-muted">{role}</Text>
-        <StatusPill />
+        <Text className="text-label text-muted">{t(`members.roles.${member.role}`)}</Text>
+        {member.email ? (
+          <Text selectable className="text-caption text-muted">
+            {member.email}
+          </Text>
+        ) : null}
+        <StatusPill member={member} />
       </View>
     </>
   );
 }
 
 /** Name and role open their sheets; the admin cannot change their own role. */
-function AccountGroup({ member }: { member: AdminMember }) {
+function AccountGroup({ member }: { member: Account }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const name = useMemberName()(member);
-  const self = isSelf(member);
+  const session = useSession();
   return (
     <SettingsGroup
       title={t('admin.detail.account')}
-      footnote={self ? t('admin.detail.selfNote') : undefined}
+      footnote={isSelf(member, session) ? t('admin.detail.selfNote') : undefined}
     >
       <SettingsRow
         label={t('admin.detail.name')}
-        value={name}
+        value={member.fullName}
         icon="user-circle"
-        onPress={() => router.push(`/members/admin-name/${member.key}`)}
+        onPress={() => router.push(`/members/admin-name/${member.id}`)}
       />
-      {self ? null : (
+      {mayChange(member, session) ? (
         <SettingsRow
           label={t('admin.detail.role')}
-          value={t(`members.roles.${member.kind}`)}
+          value={t(`members.roles.${member.role}`)}
           icon="badge"
-          onPress={() => router.push(`/members/admin-role/${member.key}`)}
+          onPress={() => router.push(`/members/admin-role/${member.id}`)}
         />
-      )}
-    </SettingsGroup>
-  );
-}
-
-/** A trainer account opens the trainer's own profile. */
-function TrainerGroup({ member }: { member: AdminMember }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const name = useMemberName()(member);
-  return (
-    <SettingsGroup title={t('admin.detail.trainerProfile')}>
-      <SettingsRow
-        label={t('admin.detail.openProfile', { name })}
-        icon="horse"
-        onPress={() => router.push(`/members/member/${member.key}`)}
-      />
+      ) : null}
     </SettingsGroup>
   );
 }
 
 /** Remove access, asked first; never on the admin's own account. */
-function RemoveGroup({ member }: { member: AdminMember }) {
+function RemoveGroup({ member }: { member: Account }) {
   const { t } = useTranslation();
-  const name = useMemberName()(member);
-  if (isSelf(member)) return null;
+  const session = useSession();
+  if (!mayChange(member, session)) return null;
+  const name = member.fullName;
   const confirm = () =>
     Alert.alert(t('admin.detail.removeTitle', { name }), t('admin.detail.removeText', { name }), [
       { text: t('admin.cancel'), style: 'cancel' },

@@ -1,57 +1,61 @@
-import { getMember, getTeam, type TeamKey } from '@/lib/data/team';
+import { ACCOUNT_ROLES, type Account } from '@/lib/api/members';
+import type { Session } from '@/lib/session';
 import { matchesQuery } from '@/lib/search-match';
-
-/**
- * One account in the admin's Members list. Until the app reads our server's list of accounts, it is
- * the signed-in admin and the trainers on the team, so owners are not listed yet.
- */
-export type AdminMember = { key: 'me'; kind: 'system_admin' } | { key: TeamKey; kind: 'trainer' };
 
 export type MemberFilter = 'all' | 'trainer' | 'owner';
 export const MEMBER_FILTERS: readonly MemberFilter[] = ['all', 'trainer', 'owner'];
 
-/** The order of the list's sections. */
-export const MEMBER_SECTIONS = ['system_admin', 'owner', 'trainer'] as const;
-export type MemberSection = (typeof MEMBER_SECTIONS)[number];
+/** The order of the list's sections: System admin, Owners, Trainers. */
+export const MEMBER_SECTIONS = ACCOUNT_ROLES;
 
-type NameOf = (member: AdminMember) => string;
-
-export function getAdminMembers(): AdminMember[] {
-  return [
-    { key: 'me', kind: 'system_admin' },
-    ...getTeam().map((member) => ({ key: member.key, kind: 'trainer' as const })),
-  ];
-}
-
-/** One account by the key in a link, or nothing. The key comes from a link, so it is untrusted. */
-export function findAdminMember(key: unknown): AdminMember | undefined {
-  if (key === 'me') return { key: 'me', kind: 'system_admin' };
-  const member = typeof key === 'string' ? getMember(key) : undefined;
-  return member ? { key: member.key, kind: 'trainer' } : undefined;
-}
-
-/** The accounts that match the filter and the words typed, A to Z by name. */
+/** The accounts that match the filter and the words typed (name or email), A to Z by name. */
 export function filterMembers(
-  members: readonly AdminMember[],
+  members: readonly Account[],
   filter: MemberFilter,
   query: string,
-  nameOf: NameOf,
-): AdminMember[] {
+): Account[] {
   return members
-    .filter((member) => filter === 'all' || member.kind === filter)
-    .filter((member) => matchesQuery([nameOf(member)], query))
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    .filter((member) => filter === 'all' || member.role === filter)
+    .filter((member) => matchesQuery([member.fullName, member.email ?? ''], query))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName));
 }
 
 /** The accounts split into the list's sections; a section with nobody in it is left out. */
-export function sectionMembers(members: readonly AdminMember[]) {
+export function sectionMembers(members: readonly Account[]) {
   return MEMBER_SECTIONS.map((section) => ({
     section,
-    members: members.filter((member) => member.kind === section),
+    members: members.filter((member) => member.role === section),
   })).filter(({ members: inSection }) => inSection.length > 0);
 }
 
-/** The admin cannot remove themselves or change their own role, so they never lock themselves out. */
-export function isSelf(member: AdminMember): boolean {
-  return member.key === 'me';
+/** True for the signed-in admin's own account, matched by the account id from our server. */
+export function isSelf(member: Account, session: Session | undefined): boolean {
+  return session !== undefined && member.id === session.userId;
+}
+
+/**
+ * True when the admin may change the role or remove the access. Never their own account, so they
+ * cannot lock themselves out, and never another admin or a removed account, which our server refuses.
+ */
+export function mayChange(member: Account, session: Session | undefined): boolean {
+  return !isSelf(member, session) && member.role !== 'system_admin' && member.status !== 'removed';
+}
+
+/** What a member's page shows for a link's id. */
+export type MemberView =
+  { show: 'page'; member: Account } | { show: 'not-found' | 'shimmer' | 'problem' | 'quiet' };
+
+type MemberAsk = {
+  /** The account, null when our server has none with the link's id, or nothing while it loads. */
+  member: Account | null | undefined;
+  slow: boolean;
+  failed: boolean;
+};
+
+/** Picks what the page shows; the shimmer keeps its minimum time (decision 0064). */
+export function memberView({ member, slow, failed }: MemberAsk): MemberView {
+  if (member === null) return { show: 'not-found' };
+  if (slow) return { show: 'shimmer' };
+  if (member !== undefined) return { show: 'page', member };
+  return { show: failed ? 'problem' : 'quiet' };
 }

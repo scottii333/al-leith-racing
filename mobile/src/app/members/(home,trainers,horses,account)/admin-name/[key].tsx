@@ -8,7 +8,7 @@ export default function AdminNameRoute() {
   const { key } = useLocalSearchParams<{ key: string }>();
   return (
     <AdminOnly>
-      <NameSheet memberKey={key} />
+      <NameSheet accountId={key} />
     </AdminOnly>
   );
 }

@@ -1,26 +1,30 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
+import type { Account } from '@/lib/api/members';
 
+import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
-import { findAdminMember } from './member-list';
 import { sayNeedsServer } from './needs-server';
 import { SheetFrame } from './sheet-frame';
-import { useMemberName } from './use-member-name';
 
 /** Correct a member's name (system admin only, rule R13); the name is checked here and again on the server. */
-export function NameSheet({ memberKey }: { memberKey: unknown }) {
+export function NameSheet({ accountId }: { accountId: unknown }) {
+  const { t } = useTranslation();
+  return (
+    <MemberGate accountId={accountId} title={t('admin.nameSheet.title')}>
+      {(member) => <NameForm member={member} />}
+    </MemberGate>
+  );
+}
+
+function NameForm({ member }: { member: Account }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const member = findAdminMember(memberKey);
-  const current = useMemberName();
-  const [name, setName] = useState(member ? current(member) : '');
+  const [name, setName] = useState(member.fullName);
   const [problem, setProblem] = useState<NameProblem>();
-  if (!member)
-    return <ScreenPlaceholder title={t('admin.nameSheet.title')} message={t('admin.notFound')} />;
   const save = () => {
     const found = checkFullName(name);
     setProblem(found);
