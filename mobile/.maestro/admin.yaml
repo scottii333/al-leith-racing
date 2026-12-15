@@ -115,7 +115,12 @@ env:
 - extendedWaitUntil:
     visible: 'Search members'
     timeout: 5000
+# The list comes from our server: the three development accounts, in three groups.
+- extendedWaitUntil:
+    visible: 'Accounts: .*'
+    timeout: 15000
 - assertVisible: 'System admin'
+- assertVisible: 'Owners'
 - assertVisible: 'Trainers'
 - tapOn: 'Search members'
 - inputText: 'Burke'
@@ -126,10 +131,12 @@ env:
 # Exact words: the Updates tab behind also has an "Open Karl Burke" card.
 - tapOn: 'Open Karl Burke, Trainer.*'
 
-# A member's page: Name and Role open their sheets; Remove access asks first.
+# A member's page, read from our server: Name and Role open their sheets; Remove access asks first.
+# No Trainer profile link: an account is not a Team page trainer (decision 0063).
 - extendedWaitUntil:
     visible: 'Remove access'
     timeout: 5000
+- assertNotVisible: 'Trainer profile'
 - tapOn: 'Name.*'
 - assertVisible: 'Correct name'
 - tapOn:
