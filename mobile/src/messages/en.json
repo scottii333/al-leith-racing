@@ -929,7 +929,6 @@
     "intro": "Only the races you add for your horses. A race leaves the list after its day.",
     "add": "Add a race",
     "empty": "No races yet. Add your horses' next races with Add race.",
-    "onThisPhone": "Until our server is ready, races are kept on this phone while the app is open.",
     "cardLabel": "{horse}, {race} at {racecourse}, {date}",
     "form": {
       "title": "Add a race",
@@ -978,7 +977,6 @@
     "optional": "(optional)",
     "addPhoto": "Photo",
     "changePhoto": "Change the photo",
-    "onThisPhone": "Until our server is ready, horses you add are kept on this phone while the app is open.",
     "errors": {
       "name": "Write the horse's registered name in English letters (up to 30).",
       "duplicate": "This horse is already in the stable.",

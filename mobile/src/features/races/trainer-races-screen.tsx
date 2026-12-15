@@ -8,9 +8,8 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
-import { stableHorsesOf, useStableHorses } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
-import { upcomingRacesOf, useTrainerRaces } from '@/lib/data/trainer-races';
+import { stableHorsesOf, getStableHorses } from '@/lib/data/stable-horses';
+import { getTrainerRaces, upcomingRacesOf } from '@/lib/data/trainer-races';
 
 import { AddRaceSheet } from './add-race-sheet';
 import { TrainerRaceCard } from './trainer-race-card';
@@ -19,16 +18,15 @@ import { TrainerRaceCard } from './trainer-race-card';
  * A trainer's Races tab: only the races they add for their own horses, soonest first, and a race
  * leaves after its day. No calendar and no website race days (decision 0032).
  */
-export function TrainerRacesScreen({ trainer }: { trainer: TeamKey }) {
+export function TrainerRacesScreen({ trainer }: { trainer: string }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
-  const all = useTrainerRaces();
+  const all = getTrainerRaces();
   const today = useToday();
   const races = useMemo(() => upcomingRacesOf(all, trainer, today), [all, trainer, today]);
-  const everyHorse = useStableHorses();
-  // Includes horses the trainer added, so a new horse can be entered in a race straight away.
+  const everyHorse = getStableHorses();
   const horses = useMemo(() => stableHorsesOf(trainer, everyHorse), [everyHorse, trainer]);
   const [adding, setAdding] = useState(false);
 
@@ -76,12 +74,7 @@ export function TrainerRacesScreen({ trainer }: { trainer: TeamKey }) {
           </Pressable>
         }
       />
-      <AddRaceSheet
-        visible={adding}
-        trainer={trainer}
-        horses={horses}
-        onClose={() => setAdding(false)}
-      />
+      <AddRaceSheet visible={adding} horses={horses} onClose={() => setAdding(false)} />
     </>
   );
 }

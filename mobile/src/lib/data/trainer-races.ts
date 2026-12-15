@@ -1,12 +1,8 @@
-import { useSyncExternalStore } from 'react';
-
 import type { TeamKey } from '@/lib/data/team';
-import { clearOnSignOut } from '@/lib/session';
 
 /**
  * A race a trainer adds for one of their own horses (decision 0032); owners and the admin see
- * every trainer's. Until our server exists, races stay on this phone while the app is open and are not
- * shared.
+ * every trainer's. Our server will keep them (issue #156).
  */
 export type TrainerRace = {
   key: string;
@@ -132,45 +128,16 @@ export function bySoonest(a: RaceTime, b: RaceTime): number {
 /** One trainer's races from today on, soonest first. */
 export function upcomingRacesOf(
   races: readonly TrainerRace[],
-  trainer: TeamKey,
+  trainer: string,
   today: string,
 ): TrainerRace[] {
   return races.filter((race) => race.trainer === trainer && race.date >= today).sort(bySoonest);
 }
 
-// Kept on this phone while the app is open, until our server stores races.
-let races: readonly TrainerRace[] = [];
-let added = 0;
-const listeners = new Set<() => void>();
+// No races until our server lists them (issue #156): a trainer's Add says so (decision 0063).
+const NO_RACES: readonly TrainerRace[] = [];
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-clearOnSignOut(() => {
-  races = [];
-  listeners.forEach((listener) => listener());
-});
-
-/** Adds a checked race for a trainer. */
-export function addTrainerRace(trainer: TeamKey, race: Omit<TrainerRace, 'key' | 'trainer'>) {
-  added += 1;
-  races = [...races, { ...race, trainer, key: `race-${trainer}-${added}` }];
-  listeners.forEach((listener) => listener());
-}
-
+/** A trainer's races, for their Races tab. */
 export function getTrainerRaces(): readonly TrainerRace[] {
-  return races;
-}
-
-/** Every race added on this phone, updated on screen when one is added. */
-export function useTrainerRaces(): readonly TrainerRace[] {
-  return useSyncExternalStore(subscribe, getTrainerRaces);
-}
-
-/** For tests only: start again with no races. */
-export function resetTrainerRaces() {
-  races = [];
-  added = 0;
+  return NO_RACES;
 }

@@ -5,7 +5,7 @@ import { raceDayDate } from '@/features/races/race-text';
 import { type Language, type MessageKey, translate } from '@/i18n';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey, TeamMember } from '@/lib/data/team';
+import type { TeamMember } from '@/lib/data/team';
 import type { Win } from '@/lib/data/wins';
 
 /**
@@ -30,8 +30,8 @@ type NoticeSources = {
   raceDays: readonly RaceDay[];
   myHorses: readonly StableHorse[];
   posts: readonly FeedPost[];
-  /** The signed-in trainer, so their own updates are left out. Owners and the admin have none. */
-  me?: TeamKey;
+  /** The signed-in trainer's account id, so their own updates are left out. Owners and the admin have none. */
+  me?: string;
 };
 
 const RACE_DAYS = 2;

@@ -110,15 +110,9 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   );
 }
 
-/** The name and role line of whoever is signed in: a trainer from the team, or an owner. */
+/** The name and role line of whoever is signed in, from their account. */
 function signedInLabels(session: Session | undefined, t: ReturnType<typeof useTranslation>['t']) {
   if (!session) return { name: '', role: '' };
-  if (session.role === 'trainer') {
-    return {
-      name: t(`team.members.${session.trainerKey}.name`),
-      role: t(`team.members.${session.trainerKey}.role`),
-    };
-  }
   const role = t(`members.roles.${session.role}`);
   return { name: session.fullName ?? role, role };
 }

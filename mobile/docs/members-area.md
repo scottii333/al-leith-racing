@@ -41,14 +41,14 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 - **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Races:** a trainer sees only the races they add ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin see every trainer's upcoming races in one list, soonest first, read only, with no calendar, and narrow it with the search and the Filter and sort sheet ([decision 0037](./decisions/0037-owner-races.md), [decision 0043](./decisions/0043-owner-races-all-trainers.md)). See [races-screen.md](./races-screen.md).
-- **Horses:** the horses the system admin gave the member. Members cannot add or change them. See [horses-and-profiles.md](./horses-and-profiles.md).
-- **Account:** a trainer sees their own profile (the Al Leith background, photo, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
+- **Horses:** a trainer sees their own horses and adds one with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)); owners and the admin see every horse, read only. See [horses-and-profiles.md](./horses-and-profiles.md).
+- **Account:** a trainer sees their own profile, made from their account (the Al Leith background, their initials, name, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
 
 ## Flow (what a tap does)
 
 ```mermaid
 flowchart LR
-  signin["Sign in with email and password"] -->|"role from the pass starts the session"| home["Updates tab"]
+  signin["Sign in with email and password"] -->|"role from our server (GET /me) starts the session"| home["Updates tab"]
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
   bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer, search"]

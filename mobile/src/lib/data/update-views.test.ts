@@ -12,10 +12,9 @@ describe('viewerOf', () => {
     });
   });
 
-  it('never counts trainers, nobody signed in, or a pass without an id', () => {
-    expect(viewerOf({ role: 'trainer', trainerKey: 'burke' })).toBeUndefined();
+  it('never counts trainers or nobody signed in', () => {
+    expect(viewerOf({ role: 'trainer', userId: 'u-3' })).toBeUndefined();
     expect(viewerOf(undefined)).toBeUndefined();
-    expect(viewerOf({ role: 'owner', fullName: 'Khadija' })).toBeUndefined();
   });
 });
 

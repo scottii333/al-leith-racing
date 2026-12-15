@@ -1,6 +1,6 @@
 # A trainer's Horses (development build only, signed in as Karl Burke, local database running):
-# their own horses, "+ Add horse", Add a horse with nothing filled in, a name already in the stable, then a new horse
-# with country and sex, and its page.
+# no horses yet, "+ Add horse", Add with nothing filled in, a name already in the stable, then a new horse with country
+# and sex, which our server must keep (issue #156), so nothing is added.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/trainer-horses.yaml
@@ -102,9 +102,10 @@ env:
 
 - tapOn: 'Horses'
 - extendedWaitUntil:
-    visible: '4 horses · Add more with Add horse'
+    visible: 'No horses · Add more with Add horse'
     timeout: 8000
 - assertVisible: 'Your horses'
+- assertVisible: 'No horses have been added to this account yet.'
 # "+ Add horse" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
@@ -141,15 +142,12 @@ env:
 - tapOn: 'Colt'
 - tapOn:
     id: 'add-horse-save'
-- scrollUntilVisible:
-    element: '.*5 horses.*'
-    direction: UP
-- scrollUntilVisible:
-    element: '.*Sample Star.*'
-    direction: DOWN
-- tapOn: '.*Sample Star.*'
+# Every box is right, but only our server can keep the horse.
 - extendedWaitUntil:
-    visible: 'Overview'
+    visible: 'This needs our server, which is being built. Nothing was changed.'
     timeout: 5000
-- assertVisible: 'Colt'
-- assertVisible: 'Great Britain'
+- tapOn: 'OK'
+- extendedWaitUntil:
+    visible: 'No horses · Add more with Add horse'
+    timeout: 5000
+- assertNotVisible: '.*Sample Star.*'

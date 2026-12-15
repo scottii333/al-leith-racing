@@ -1,10 +1,8 @@
 import {
-  addTrainerRace,
   checkRace,
   getTrainerRaces,
   RACE_LIMITS,
   type RaceInput,
-  resetTrainerRaces,
   type TrainerRace,
   upcomingRacesOf,
 } from './trainer-races';
@@ -100,17 +98,8 @@ describe('upcomingRacesOf', () => {
   });
 });
 
-describe('addTrainerRace', () => {
-  beforeEach(resetTrainerRaces);
-
-  it('gives every race its own key', () => {
-    const result = checkRace(good, own, today);
-    if (!result.ok) throw new Error('expected a good race');
-    addTrainerRace('burke', result.race);
-    addTrainerRace('burke', result.race);
-    const keys = getTrainerRaces().map((race) => race.key);
-    expect(keys).toHaveLength(2);
-    expect(new Set(keys).size).toBe(2);
-    expect(getTrainerRaces()[0]).toMatchObject({ trainer: 'burke', horse: 'Miss Yechance' });
+describe('getTrainerRaces', () => {
+  it('has no races until our server lists them: nothing is kept on the phone (issue #156)', () => {
+    expect(getTrainerRaces()).toEqual([]);
   });
 });

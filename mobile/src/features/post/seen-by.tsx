@@ -7,7 +7,7 @@ import { pluralForm } from '@/features/races/race-text';
 import { useTranslation } from '@/i18n';
 import type { TeamKey } from '@/lib/data/team';
 import { useViews } from '@/lib/data/update-views';
-import { ownTrainerKey, useSession } from '@/lib/session';
+import { ownTrainerId, useSession } from '@/lib/session';
 
 const SHOWN_FACES = 3;
 
@@ -28,7 +28,7 @@ export function SeenBy({
   const router = useRouter();
   const session = useSession();
   const views = useViews(postKey);
-  if (!session || ownTrainerKey(session) !== author) return null;
+  if (!session || ownTrainerId(session) !== author) return null;
 
   const label =
     views.length === 0

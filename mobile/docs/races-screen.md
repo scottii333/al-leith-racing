@@ -52,13 +52,12 @@ flowchart LR
 1. **"Your races"** and one line: "Only the races you add for your horses. A race leaves the list after its day."
 2. **The races, soonest first** (earlier time first on the same day). Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence.
 3. **"+ Add race" at the top (an outlined pill), and "+ Add a race" under the list,** open **Add a race**: a sheet that slides up, with Cancel and Add.
-   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back.
+   - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. A trainer with no horses yet sees "No horses have been added to this account yet." Since 2026-12-15 that is every trainer, until our server lists their horses (issue #156).
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
    - **Time**, **Distance in metres** and **Class**, each optional. Time has a Remove button.
-   - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." Only when all is right is the race added and the sheet closed.
+   - **Add** checks everything. A problem turns its box red and says what to fix, for example "The race day cannot be in the past." When all is right it says "This needs our server, which is being built. Nothing was changed.", and OK closes the sheet: nothing is kept until our server keeps races (issue #156; owner's choice 2026-12-15). Until 2026-12-15 the race was kept on the phone while the app was open.
    - The sheet measures its own safe area, so on iPhone the space under the last box and under "Use …" is the home bar only. Before 2026-11-14 it also counted the tab bar the sheet covers, leaving a large empty gap (the same fix as the Filter sheet).
 4. With no races yet: "No races yet. Add your horses' next races with Add race."
-5. A small line says that, until our server is ready, races are kept on this phone while the app is open.
 
 | Part | File |
 |---|---|
@@ -68,7 +67,7 @@ flowchart LR
 | Add a race | `src/features/races/add-race-sheet.tsx`, `use-race-form.ts` |
 | Choosing a horse | `src/features/horses/horse-picker.tsx` |
 | Date and time box | `src/components/ui/date-field.tsx` |
-| Races, checks and the list kept on the phone (with tests) | `src/lib/data/trainer-races.ts` |
+| Races and their checks (with tests) | `src/lib/data/trainer-races.ts` |
 | Words | `src/messages/en.json`, `ar.json` (`trainerRaces.*`, `horsePicker.*`) |
 
 ```mermaid
@@ -76,7 +75,7 @@ flowchart LR
   tab["Trainer taps Races"] --> list["Your races (soonest first)"]
   list -->|"+ Add race"| form["Add a race"]
   form -->|"Horse"| picker["Choose a horse (own horses only)"] --> form
-  form -->|"Add, all correct"| list
+  form -->|"Add, all correct"| server["This needs our server: nothing kept"] --> list
   form -->|"Add, a problem"| fix["Red box + what to fix"] --> form
 ```
 
@@ -88,6 +87,7 @@ flowchart LR
 ## What was checked, and what was not
 
 - **Checked (2026-12-15), an owner's Races from our server (issue #156):** `npm run check` (539 tests, 20 new: loading the races and stopping when the load is cancelled, the 0.3 s / 0.5 s timing, the trainers found in the races). iPhone 17 Pro Max simulator, signed in as the development admin, through a small test relay in front of the local API that could answer with sample races, wait 20 seconds, or fail: 4 sample races and "4 races · Soonest first"; the shimmer in light and dark; three tries, then "Could not load races" and Try again; Try again loads the races; the sheet lists Antonio Cintra, Doug Watson and Karl Burke with initials and "Show 4 races". Against the real local API (no race in the database yet): "No races · Soonest first" and the empty note, and the Races part of `.maestro/owner-races.yaml` passes. **Not checked yet:** the whole flow with sign-in (it now takes the account's email and password, like `sign-in.yaml`), Android, Arabic (the shine should sweep right to left), Reduce Motion on a phone, and the trainer ticks with real races (the development database holds none until trainers add races through our server).
+- **Checked (2026-12-15), a trainer's own account (issue #200):** iPhone 17 Pro Max simulator, signed in as Karl Burke: "Your races" with "No races yet", Add with nothing filled in says "Choose one of your horses.", and Choose a horse says "No horses have been added to this account yet." until our server lists his horses (issue #156). **Not checked yet:** Android, tablets; the screen tests wait for Cognito sign-in (issue #226).
 - **Checked (2026-11-10), a trainer's Races:** `npm run check` (213 tests, 13 new for races). iPhone 18 Pro simulator, English, light, signed in as Karl Burke: empty list, Add with nothing filled in (every required box says what is missing), the horse page (his 4 horses), a message clears once its box is fixed, the phone's date picker, a race added and shown in the list. Maestro `.maestro/trainer-races.yaml` (new) passes. **Not checked yet:** Arabic, dark mode, Android's date dialog, tablets.
 
 - **Checked (2026-11-12), an owner's Races:** `npm run check`. iPhone 18 Pro simulator, English, light: Karl Burke adds a race, then the owner Khadija sees "Choose a trainer", opens the list (round buttons, no All trainers), chooses Karl Burke, Apply, and sees "Karl Burke's races" with his race and no Add. Maestro `.maestro/owner-races.yaml` (new, runs `trainer-races.yaml` first) passes.

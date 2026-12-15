@@ -6,12 +6,9 @@ import { clearOnSignOut, type Session } from '@/lib/session';
 export type Viewer = { id: string; name?: string };
 export type UpdateView = Viewer & { at: number };
 
-/**
- * Who counts as a viewer. Only owners and the admin: the trainers' own plays are not views, and
- * an old pass without an account id cannot be told apart, so it is not counted.
- */
+/** Who counts as a viewer: only owners and the admin, since the trainers' own plays are not views. */
 export function viewerOf(session: Session | undefined): Viewer | undefined {
-  if (!session || session.role === 'trainer' || !session.userId) return undefined;
+  if (!session || session.role === 'trainer') return undefined;
   return { id: session.userId, name: session.fullName };
 }
 

@@ -1,10 +1,8 @@
 import type { ImageSource } from 'expo-image';
-import { useSyncExternalStore } from 'react';
 
 import type { TeamKey } from '@/lib/data/team';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
 import { getAllWins, gradeRank, type Win } from '@/lib/data/wins';
-import { clearOnSignOut } from '@/lib/session';
 
 /** Where a horse was bred: the code written after its name in the owner's list, such as "(IRE)". */
 export type BredIn = 'AE' | 'CHI' | 'FR' | 'GB' | 'IRE' | 'USA';
@@ -93,42 +91,17 @@ function addHorse(
   }
 }
 
-const LISTED_HORSES = buildStableHorses(TEAM_HORSES, getAllWins());
-
-// The owner's list, then the horses trainers add (decision 0033). Added horses are kept on this
-// phone while the app is open, until our server stores them.
-let allHorses: readonly StableHorse[] = LISTED_HORSES;
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-clearOnSignOut(() => {
-  allHorses = LISTED_HORSES;
-  listeners.forEach((listener) => listener());
-});
-
-/** Adds a checked horse that a trainer entered. */
-export function addStableHorse(horse: StableHorse) {
-  allHorses = [...allHorses, horse];
-  listeners.forEach((listener) => listener());
-}
+// Horses a trainer adds wait for our server (issue #156), so their Add says so and this list stays fixed.
+const allHorses: readonly StableHorse[] = buildStableHorses(TEAM_HORSES, getAllWins());
 
 /** Every horse of the stable. */
 export function getStableHorses(): readonly StableHorse[] {
   return allHorses;
 }
 
-/** Every horse of the stable, updated on screen when a trainer adds one. */
-export function useStableHorses(): readonly StableHorse[] {
-  return useSyncExternalStore(subscribe, getStableHorses);
-}
-
-/** The horses one trainer has: the owner's list first, then the ones they added. */
-export function stableHorsesOf(trainer: TeamKey, horses = allHorses): StableHorse[] {
-  return horses.filter((horse) => horse.trainers.includes(trainer));
+/** The horses one trainer has, by their Team page key or account id. */
+export function stableHorsesOf(trainer: string, horses = allHorses): StableHorse[] {
+  return horses.filter((horse) => horse.trainers.some((key) => key === trainer));
 }
 
 /**

@@ -1,14 +1,14 @@
-import { ProfileScreen } from '@/features/profile/profile-screen';
+import { OwnProfileScreen } from '@/features/profile/own-profile-screen';
 import { SettingsScreen } from '@/features/settings/settings-screen';
 import { useSession } from '@/lib/session';
 
 /**
- * Members' Account tab: a trainer sees their own profile, the same page owners see. Owners and the
- * admin see their settings directly (decision 0038).
+ * Members' Account tab: a trainer sees their own profile, made from their account (decision 0038),
+ * with Settings on top. Owners and the admin see their settings directly.
  */
 export default function MembersAccountRoute() {
   const session = useSession();
   if (!session) return null;
-  if (session.role === 'trainer') return <ProfileScreen personKey={session.trainerKey} />;
+  if (session.role === 'trainer') return <OwnProfileScreen />;
   return <SettingsScreen asTab />;
 }

@@ -5,31 +5,43 @@ const me = (fields: Record<string, unknown>) => ({
   fullName: 'Angel Scott De Leon',
   email: 'person@example.com',
   status: 'active',
-  trainer: null,
   ...fields,
 });
 
 describe('sessionFromProfile', () => {
-  it.each(['owner', 'system_admin'] as const)('lets in a %s with their name and id', (role) => {
-    expect(sessionFromProfile(me({ role }))).toEqual({
+  it.each(['owner', 'system_admin', 'trainer'] as const)(
+    'lets in a %s with their name and id',
+    (role) => {
+      expect(sessionFromProfile(me({ role }))).toEqual({
+        kind: 'member',
+        session: { role, fullName: 'Angel Scott De Leon', userId: 'profile-1' },
+        profileId: 'profile-1',
+      });
+    },
+  );
+
+  it('lets in a trainer by their own account, with no place on the Team page (decision 0063)', () => {
+    expect(
+      sessionFromProfile(me({ role: 'trainer', fullName: 'Karl Burke', id: 'acct-9' })),
+    ).toEqual({
       kind: 'member',
-      session: { role, fullName: 'Angel Scott De Leon', userId: 'profile-1' },
-      profileId: 'profile-1',
+      session: { role: 'trainer', fullName: 'Karl Burke', userId: 'acct-9' },
+      profileId: 'acct-9',
     });
   });
 
-  it('lets in a trainer who is on the team, as that trainer', () => {
+  it('ignores a Team page link an old answer may still carry', () => {
     const trainer = { id: 't1', slug: 'burke', fullName: 'Karl Burke' };
     expect(sessionFromProfile(me({ role: 'trainer', trainer }))).toEqual({
       kind: 'member',
-      session: { role: 'trainer', trainerKey: 'burke' },
+      session: { role: 'trainer', fullName: 'Angel Scott De Leon', userId: 'profile-1' },
       profileId: 'profile-1',
     });
   });
 
   it.each([
-    ['a trainer not on the team', me({ role: 'trainer', trainer: { slug: 'someone' } })],
-    ['a trainer without a trainer', me({ role: 'trainer' })],
+    ['a removed trainer', me({ role: 'trainer', status: 'removed' })],
+    ['a trainer answer without an id', me({ role: 'trainer', id: '' })],
     ['an account with no access yet', me({ role: 'user' })],
     ['a removed account', me({ role: 'owner', status: 'removed' })],
     ['an answer without an id', me({ role: 'owner', id: undefined })],

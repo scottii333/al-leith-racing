@@ -13,8 +13,8 @@ import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import { getPerson } from '@/lib/data/community';
-import { useStableHorses } from '@/lib/data/stable-horses';
-import { mayView, ownTrainerKey, useSession } from '@/lib/session';
+import { getStableHorses } from '@/lib/data/stable-horses';
+import { mayView, useSession } from '@/lib/session';
 
 import {
   HorsesGrid,
@@ -24,13 +24,12 @@ import {
   ProfileTabs,
   usePostTileSize,
 } from './profile-content';
-import { buildProfile, inRowsOf } from './profile-data';
+import { buildProfile, inRowsOf, type ProfileOwner } from './profile-data';
 import { ProfileHeader, useProfileCoverHeight } from './profile-header';
 
 /**
- * A profile, like Instagram: the Al Leith background, photo, name and role (no bio, decision 0027), then Updates and
- * Horses. It is also a trainer's own Account tab, with Edit profile and Settings; someone else's
- * has Back and More (Report, Block).
+ * A trainer's profile, like Instagram: the Al Leith background, photo, name and role (no bio, decision
+ * 0027), then Updates and Horses. Someone else's has Back and More (Report, Block).
  */
 type ProfileScreenProps = {
   personKey: string | undefined;
@@ -40,19 +39,30 @@ type ProfileScreenProps = {
 
 export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps) {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<ProfileTab>('posts');
   const session = useSession();
-  const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
-  const tile = usePostTileSize();
   const found = getPerson(personKey);
   const person = found && mayView(session, [found.member.key]) ? found : undefined;
-  // Follows the horse list, so a horse a trainer adds shows on their profile at once.
-  const horses = useStableHorses();
-  const profile = person ? buildProfile(person, getAllPosts(), horses) : undefined;
-  if (!profile)
+  if (!person)
     return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
-  const own = session !== undefined && profile.person.member.key === ownTrainerKey(session);
+  const { member } = person;
+  const owner = {
+    id: member.key,
+    name: t(`team.members.${member.key}.name`),
+    role: t(`team.members.${member.key}.role`),
+    member,
+  };
+  return <ProfileView owner={owner} own={false} opened={opened} />;
+}
+
+type ProfileViewProps = { owner: ProfileOwner; own: boolean; opened: boolean };
+
+/** The page itself, for anyone's profile; your own has Edit profile and Settings. */
+export function ProfileView({ owner, own, opened }: ProfileViewProps) {
+  const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState<ProfileTab>('posts');
+  const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
+  const tile = usePostTileSize();
+  const profile = buildProfile(owner, getAllPosts(), getStableHorses());
 
   return (
     <View className="flex-1 bg-background">
@@ -82,12 +92,7 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
       />
-      <TopButtons
-        passed={passed}
-        own={own}
-        opened={opened}
-        name={t(`team.members.${profile.person.member.key}.name`)}
-      />
+      <TopButtons passed={passed} own={own} opened={opened} name={owner.name} />
     </View>
   );
 }

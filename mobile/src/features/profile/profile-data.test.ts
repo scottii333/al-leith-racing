@@ -7,7 +7,8 @@ import { buildProfile, inRowsOf } from './profile-data';
 const profileOf = (key: string) => {
   const person = getPerson(key);
   if (!person) throw new Error(`${key} is missing`);
-  return buildProfile(person, getAllPosts(), getStableHorses());
+  const owner = { id: key, name: key, role: 'Trainer', member: person.member };
+  return buildProfile(owner, getAllPosts(), getStableHorses());
 };
 
 describe('buildProfile', () => {
@@ -23,8 +24,16 @@ describe('buildProfile', () => {
   });
 
   it('has no cover photo of its own: every profile shares the Al Leith background (R13)', () => {
-    expect(Object.keys(profileOf('burke')).sort()).toEqual(['horses', 'person', 'posts']);
-    expect(Object.keys(profileOf('watson')).sort()).toEqual(['horses', 'person', 'posts']);
+    expect(Object.keys(profileOf('burke')).sort()).toEqual(['horses', 'owner', 'posts']);
+    expect(Object.keys(profileOf('watson')).sort()).toEqual(['horses', 'owner', 'posts']);
+  });
+
+  it("is empty for a trainer's own account until our server keeps their things (decision 0063)", () => {
+    const owner = { id: 'acct-karl', name: 'Karl Burke', role: 'Trainer' };
+    const profile = buildProfile(owner, getAllPosts(), getStableHorses());
+    expect(profile.posts).toEqual([]);
+    expect(profile.horses).toEqual([]);
+    expect(profile.owner.member).toBeUndefined();
   });
 });
 

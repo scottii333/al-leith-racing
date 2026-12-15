@@ -25,7 +25,7 @@ const { finishSignIn, restoreSignIn, setNewPassword, signIn, signOut, turnOnBiom
   jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
-const trainer = { id: 'p2', role: 'trainer', status: 'active', trainer: { slug: 'burke' } };
+const trainer = { id: 'p2', fullName: 'Karl Burke', role: 'trainer', status: 'active' };
 const found = (data: unknown): ApiAnswer => ({ ok: true, data });
 const problem = (kind: ApiProblem): ApiAnswer => ({ ok: false, problem: kind });
 
@@ -84,7 +84,7 @@ describe('setNewPassword and finishSignIn', () => {
     mockCognito.setNewPasswordWithCognito.mockResolvedValue('signed-in');
     mockGet.mockResolvedValue(found(trainer));
     await expect(setNewPassword('a-long-new-password')).resolves.toBeUndefined();
-    expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
+    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
   });
 
   it.each([problem('network'), problem('unavailable'), problem('signed-out')])(

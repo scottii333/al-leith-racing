@@ -1,6 +1,5 @@
 {
   "addHorse.errors.pickFailed": ["same words as profile.edit.pickFailed"],
-  "addHorse.onThisPhone": ["explanation: 18 words (at most 16)"],
   "admin.detail.removeText": [
     "explanation: 28 words (at most 16)",
     "explanation: 3 sentences (at most 2)"

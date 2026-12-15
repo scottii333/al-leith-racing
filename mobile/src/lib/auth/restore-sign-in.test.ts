@@ -22,7 +22,7 @@ jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 const { restoreSignIn, signIn, signOut } = jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
-const trainer = { id: 'p2', role: 'trainer', status: 'active', trainer: { slug: 'burke' } };
+const trainer = { id: 'p2', fullName: 'Karl Burke', role: 'trainer', status: 'active' };
 const found = (data: unknown): ApiAnswer => ({ ok: true, data });
 const problem = (kind: ApiProblem): ApiAnswer => ({ ok: false, problem: kind });
 
@@ -51,7 +51,7 @@ describe('restoreSignIn', () => {
     mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
     mockGet.mockResolvedValue(found(trainer));
     await restoreSignIn();
-    expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
+    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
   });
 
   it('stays signed out when no pass is kept, without asking our API', async () => {
@@ -201,6 +201,6 @@ describe('a sign-in racing a reload', () => {
     await signIn('trainer@example.com', 'secret');
     reload.answer(found(admin));
     await settle();
-    expect(getSession()).toEqual({ role: 'trainer', trainerKey: 'burke' });
+    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
   });
 });

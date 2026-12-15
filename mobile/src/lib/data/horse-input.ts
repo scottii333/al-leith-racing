@@ -1,7 +1,6 @@
 import type { ImageSource } from 'expo-image';
 
 import { type BredIn, horseKey, type StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
 
 /** The countries a trainer can pick, the same codes as the owner's list. */
 export const BRED_IN_CHOICES: readonly BredIn[] = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'];
@@ -57,10 +56,9 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
  */
 export function checkHorse(
   input: HorseInput,
-  trainer: TeamKey,
   existing: readonly StableHorse[],
   thisYear: number,
-): { ok: true; horse: StableHorse } | { ok: false; problems: HorseProblem[] } {
+): { ok: true; horse: Omit<StableHorse, 'trainers'> } | { ok: false; problems: HorseProblem[] } {
   const name = input.name.trim().replace(/\s+/g, ' ');
   const key = horseKey(name);
   const foaledText = input.foaled?.trim() ?? '';
@@ -75,7 +73,6 @@ export function checkHorse(
       key,
       name,
       bredIn: input.bredIn,
-      trainers: [trainer],
       details: { sex: input.sex, foaled },
       wins: [],
       photo: input.photo,

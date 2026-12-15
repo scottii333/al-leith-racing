@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
 import { toIsoDate, toTime } from '@/components/ui/date-field';
+import { sayNeedsServer } from '@/features/admin/needs-server';
+import { useTranslation } from '@/i18n';
 import { todayIso } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
-import { addTrainerRace, checkRace, type RaceProblem } from '@/lib/data/trainer-races';
+import { checkRace, type RaceProblem } from '@/lib/data/trainer-races';
 
 const EMPTY = {
   horseKey: undefined as string | undefined,
@@ -29,8 +30,12 @@ const PROBLEMS_OF: Record<keyof RaceForm, readonly RaceProblem[]> = {
   raceClass: ['raceClass'],
 };
 
-/** The Add a race form's boxes, its problems, and Add (which checks, saves and starts again). */
-export function useRaceForm(trainer: TeamKey, horses: readonly StableHorse[], onDone: () => void) {
+/**
+ * The Add a race form's boxes, its problems, and Add. Add checks the boxes, then says our server is
+ * needed to keep the race (issue #156).
+ */
+export function useRaceForm(horses: readonly StableHorse[], onDone: () => void) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<RaceForm>(EMPTY);
   const [problems, setProblems] = useState<readonly RaceProblem[]>([]);
 
@@ -64,8 +69,7 @@ export function useRaceForm(trainer: TeamKey, horses: readonly StableHorse[], on
       setProblems(result.problems);
       return;
     }
-    addTrainerRace(trainer, result.race);
-    cancel();
+    sayNeedsServer(t, cancel);
   };
 
   return { form, set, problems, save, cancel };
