@@ -12,6 +12,7 @@ type ButtonProps = {
   /** Shows a spinner and ignores taps. Screen readers still hear the title. */
   loading?: boolean;
   disabled?: boolean;
+  testID?: string;
 };
 
 const LOOK = {
@@ -25,6 +26,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled = false,
+  testID,
 }: ButtonProps) {
   const theme = useTheme();
   const look = LOOK[variant];
@@ -34,6 +36,7 @@ export function Button({
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: blocked, busy: spinning }}

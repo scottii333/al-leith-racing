@@ -111,20 +111,32 @@ env:
     visible: 'Your races'
     timeout: 8000
 - evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.raceName = 'Test race ' + letters;}
-# "+ Add race" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
+# Wait for the list from our server: its cards, or the note when there is no race yet.
+- extendedWaitUntil:
+    visible: 'No races yet\.|.*, .* at .*, .*'
+    timeout: 10000
+# Exactly one Add on the page: the pill at the top when there are races, the note's button when not.
+- runFlow:
+    when:
+      visible:
+        id: 'trainer-races-add-top'
+    commands:
+      - assertNotVisible:
+          id: 'trainer-races-add-empty'
+- runFlow:
+    when:
+      visible:
+        id: 'trainer-races-add-empty'
+    commands:
+      - assertNotVisible:
+          id: 'trainer-races-add-top'
+# "Add race" opens the form; Cancel closes it.
 - tapOn: 'Add race'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
 - tapOn: 'Cancel'
-# The dashed button shows once the races are in from our server, under the last one.
-- scrollUntilVisible:
-    element:
-      id: 'trainer-races-add'
-    direction: DOWN
-    timeout: 10000
-- tapOn:
-    id: 'trainer-races-add'
+- tapOn: 'Add race'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
@@ -182,13 +194,16 @@ env:
     direction: DOWN
     timeout: 10000
 # The same horse, day and race name again: our server refuses it, and the form says so and keeps the boxes.
+# The list now has a race, so the one Add is the pill at the top.
 - scrollUntilVisible:
     element:
-      id: 'trainer-races-add'
-    direction: DOWN
+      id: 'trainer-races-add-top'
+    direction: UP
     timeout: 10000
+- assertNotVisible:
+    id: 'trainer-races-add-empty'
 - tapOn:
-    id: 'trainer-races-add'
+    id: 'trainer-races-add-top'
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000

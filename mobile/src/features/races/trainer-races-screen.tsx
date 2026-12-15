@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddPill } from '@/components/ui/add-pill';
+import { Button } from '@/components/ui/button';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size, spacing } from '@/constants/theme';
+import { PhotoNote } from '@/features/members/photo-note';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -91,16 +93,24 @@ export function TrainerRacesScreen() {
           paddingRight: edges.paddingRight,
         }}
         ListHeaderComponent={
-          <TrainerRacesHeader onAdd={() => setAdding(true)} stale={view.stale} />
+          <TrainerRacesHeader
+            onAdd={view.empty ? undefined : () => setAdding(true)}
+            stale={view.stale}
+          />
         }
         ListEmptyComponent={
           view.empty ? (
-            <Text className="text-body text-muted">{t('trainerRaces.empty')}</Text>
+            <PhotoNote text={t('trainerRaces.empty')}>
+              <Button
+                title={t('trainerRaces.addShort')}
+                onPress={() => setAdding(true)}
+                testID="trainer-races-add-empty"
+              />
+            </PhotoNote>
           ) : (
             <NotLoaded state={view.state} onRetry={server.reload} />
           )
         }
-        ListFooterComponent={loaded ? <AddRaceButton onPress={() => setAdding(true)} /> : undefined}
       />
       <AddRaceSheet
         visible={adding}
@@ -112,8 +122,11 @@ export function TrainerRacesScreen() {
   );
 }
 
-/** "Your races", its line, the outlined "+ Add race", and the note when the cards are a saved copy. */
-function TrainerRacesHeader({ onAdd, stale }: { onAdd: () => void; stale: boolean }) {
+/**
+ * "Your races", its line, the outlined "+ Add race", and the note when the cards are a saved copy.
+ * No pill when the list is empty: the note's button is then the one Add on the screen.
+ */
+function TrainerRacesHeader({ onAdd, stale }: { onAdd: (() => void) | undefined; stale: boolean }) {
   const { t } = useTranslation();
   return (
     <View className="gap-sm pb-sm">
@@ -124,30 +137,17 @@ function TrainerRacesHeader({ onAdd, stale }: { onAdd: () => void; stale: boolea
           </Text>
           <Text className="text-caption text-muted">{t('trainerRaces.intro')}</Text>
         </View>
-        <AddPill
-          title={t('trainerRaces.addShort')}
-          onPress={onAdd}
-          testID="trainer-races-add-top"
-        />
+        {onAdd ? (
+          <AddPill
+            title={t('trainerRaces.addShort')}
+            onPress={onAdd}
+            testID="trainer-races-add-top"
+          />
+        ) : null}
       </View>
       {stale ? (
         <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
       ) : null}
     </View>
-  );
-}
-
-/** The dashed "+ Add a race" under the races. */
-function AddRaceButton({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      testID="trainer-races-add"
-      accessibilityRole="button"
-      onPress={onPress}
-      className="mt-sm min-h-control items-center justify-center rounded-card border border-dashed border-muted active:opacity-70"
-    >
-      <Text className="text-label font-semibold text-primary">+ {t('trainerRaces.add')}</Text>
-    </Pressable>
   );
 }

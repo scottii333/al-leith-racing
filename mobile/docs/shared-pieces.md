@@ -12,6 +12,7 @@ A full-width-capable button.
 | `variant` | `primary` = filled, the one main action on a screen. `secondary` = outline only. |
 | `loading` | Shows a spinner instead of words and ignores taps. Screen readers still hear the title and "busy". |
 | `disabled` | Faded and ignores taps |
+| `testID` | An id for screen tests, such as `trainer-races-add-empty` |
 
 Pressing it dims it slightly, so a tap always gives feedback. It has fully rounded ends (a pill), like the other buttons of the app.
 
@@ -99,7 +100,7 @@ A rounded search bar to type in: give it `value` and `onChangeText`. (The mode w
 
 ## Add pill — `src/components/ui/add-pill.tsx`
 
-A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)).
+A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
 
 ## Choice mark — `src/components/ui/choice-mark.tsx`
 

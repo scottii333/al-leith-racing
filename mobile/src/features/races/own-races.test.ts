@@ -44,6 +44,14 @@ describe('ownRacesView', () => {
     });
   });
 
+  it('counts a list whose races have all passed as empty, so Add moves into the note', () => {
+    const view = ownRacesView(
+      { races: [race('yesterday', '2026-12-14')], slow: false, failed: false },
+      today,
+    );
+    expect(view).toMatchObject({ state: 'ready', empty: true, races: [] });
+  });
+
   it('shows the races from today on, soonest first', () => {
     const races = [
       race('late', '2027-01-08'),

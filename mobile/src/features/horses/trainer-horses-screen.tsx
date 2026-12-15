@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { AddPill } from '@/components/ui/add-pill';
+import { Button } from '@/components/ui/button';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { PhotoNote } from '@/features/members/photo-note';
 import { pluralForm } from '@/features/races/race-text';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
@@ -25,7 +27,7 @@ function NotLoaded({ state, onRetry }: { state: LoadState; onRetry: () => unknow
 }
 
 /**
- * A trainer's Horses: "Your horses", kept by our server, and "+ Add horse" (decision 0033). Our
+ * A trainer's Horses: "Your horses", kept by our server, and one "Add horse" (decision 0033). Our
  * server shows a trainer only their own horses (rule R3).
  */
 export function TrainerHorsesScreen() {
@@ -35,6 +37,7 @@ export function TrainerHorsesScreen() {
   const state = loadState({ loaded: server.horses !== undefined, slow, failed: server.failed });
   const loaded = state === 'ready';
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
+  const empty = loaded && horses.length === 0;
   const [adding, setAdding] = useState(false);
   const [pulled, setPulled] = useState(false);
 
@@ -50,19 +53,24 @@ export function TrainerHorsesScreen() {
         fadeIn
         header={
           <TrainerHorsesHeader
-            count={loaded ? horses.length : undefined}
-            onAdd={() => setAdding(true)}
+            count={loaded && !empty ? horses.length : undefined}
+            onAdd={empty ? undefined : () => setAdding(true)}
             stale={loaded && server.failed}
           />
         }
         empty={
-          loaded ? (
-            <Text className="text-body text-muted">{t('horses.empty')}</Text>
+          empty ? (
+            <PhotoNote text={t('addHorse.empty')}>
+              <Button
+                title={t('addHorse.short')}
+                onPress={() => setAdding(true)}
+                testID="horses-add-empty"
+              />
+            </PhotoNote>
           ) : (
             <NotLoaded state={state} onRetry={server.reload} />
           )
         }
-        footer={loaded ? <AddHorseButton onPress={() => setAdding(true)} /> : undefined}
         refreshing={pulled}
         onRefresh={loaded ? refresh : undefined}
       />
@@ -72,9 +80,10 @@ export function TrainerHorsesScreen() {
 }
 
 type TrainerHorsesHeaderProps = {
-  /** How many horses, or nothing while they load: then there is no count and no Add yet. */
+  /** How many horses, or nothing while they load or when there are none. */
   count: number | undefined;
-  onAdd: () => void;
+  /** Nothing when the list is empty: the note's button is then the one Add on the screen. */
+  onAdd: (() => void) | undefined;
   /** True when the list shown is a saved copy that could not be refreshed. */
   stale: boolean;
 };
@@ -93,13 +102,9 @@ function TrainerHorsesHeader({ count, onAdd, stale }: TrainerHorsesHeaderProps) 
           <Text accessibilityRole="header" className="font-display text-hero text-foreground">
             {t('horses.title')}
           </Text>
-          {counted ? (
-            <Text className="text-caption text-muted">
-              {t('addHorse.intro', { count: counted })}
-            </Text>
-          ) : null}
+          {counted ? <Text className="text-caption text-muted">{counted}</Text> : null}
         </View>
-        {counted ? (
+        {onAdd ? (
           <AddPill title={t('addHorse.short')} onPress={onAdd} testID="horses-add-top" />
         ) : null}
       </View>
@@ -107,20 +112,5 @@ function TrainerHorsesHeader({ count, onAdd, stale }: TrainerHorsesHeaderProps) 
         <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
       ) : null}
     </View>
-  );
-}
-
-/** The dashed "+ Add a horse" under a trainer's horses. */
-function AddHorseButton({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      testID="horses-add"
-      accessibilityRole="button"
-      onPress={onPress}
-      className="mt-sm min-h-control items-center justify-center rounded-card border border-dashed border-muted active:opacity-70"
-    >
-      <Text className="text-label font-semibold text-primary">+ {t('addHorse.title')}</Text>
-    </Pressable>
   );
 }

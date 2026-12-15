@@ -108,18 +108,32 @@ env:
     timeout: 8000
 # A horse's name is letters only, so the new name is "Test" and 8 random letters.
 - evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters;}
-# "+ Add horse" at the top opens the form; Cancel closes it. The dashed button at the end opens it too.
+# Wait for the list from our server: how many horses, or the note when there is none yet.
+- extendedWaitUntil:
+    visible: '1 horse|\d+ horses|No horses yet\.'
+    timeout: 10000
+# Exactly one Add on the page: the pill at the top when there are horses, the note's button when not.
+- runFlow:
+    when:
+      visible:
+        id: 'horses-add-top'
+    commands:
+      - assertNotVisible:
+          id: 'horses-add-empty'
+- runFlow:
+    when:
+      visible:
+        id: 'horses-add-empty'
+    commands:
+      - assertNotVisible:
+          id: 'horses-add-top'
+# "Add horse" opens the form; Cancel closes it.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
     visible: 'Country bred \(optional\)'
     timeout: 5000
 - tapOn: 'Cancel'
-- scrollUntilVisible:
-    element:
-      id: 'horses-add'
-    direction: DOWN
-- tapOn:
-    id: 'horses-add'
+- tapOn: 'Add horse'
 - extendedWaitUntil:
     visible: 'Country bred \(optional\)'
     timeout: 5000
