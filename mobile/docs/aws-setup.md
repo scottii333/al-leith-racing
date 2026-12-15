@@ -104,7 +104,7 @@ Why a role and not an access key: a stored key works until someone deletes it, s
 | Permissions | `alr-dev-api-cognito-members` only | Nothing else attached, and no hidden policy inside the role (checked) |
 | Pass length | 1 hour (the default) | The server asks for a new one by itself |
 
-### Step 3: the shortcut on the developer computer (to do)
+### Step 3: the shortcut on the developer computer
 
 Four lines at the end of `~/.aws/config` (a settings file on the computer, not in the repository, and with no secret in it):
 
@@ -116,6 +116,8 @@ region = eu-north-1
 ```
 
 `alr-dev-api` means: sign in with the owner's `aws login`, then borrow the role. The server will start with `AWS_PROFILE=alr-dev-api`. Check: `aws sts get-caller-identity --profile alr-dev-api` shows `assumed-role/alr-dev-api-local/…`.
+
+Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 
 ## How to check it (read-only)
 
