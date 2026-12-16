@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, type ListViewToken, Text, View } from 'react-native';
+import { type FlatList, type ListViewToken, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
 import { size, spacing } from '@/constants/theme';
@@ -14,6 +15,7 @@ import { useTranslation } from '@/i18n';
 
 import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
+import type { FeedPost } from './sample-posts';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
 import { useOwnerFeed } from './use-owner-feed';
 
@@ -54,6 +56,7 @@ function useOnScreenPosts() {
 export function MembersHome() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<FeedPost>>();
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
@@ -65,7 +68,10 @@ export function MembersHome() {
 
   return (
     <>
-      <FlatList
+      <Animated.FlatList
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         className="bg-background"
         data={feed.posts}
         keyExtractor={(post) => post.key}

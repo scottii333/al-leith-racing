@@ -1,8 +1,9 @@
 import type { ReactElement } from 'react';
-import { FlatList } from 'react-native';
+import type { FlatList } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -41,9 +42,13 @@ export function HorsesList(props: HorsesListProps) {
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
   const { columns, cardHeight } = useHorseCardLayout();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<StableHorse>>();
 
   return (
-    <FlatList
+    <Animated.FlatList
+      ref={scrollRef}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       key={columns}
       className="bg-background"
       data={horses}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { type FlatList, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size, spacing } from '@/constants/theme';
 import { PhotoNote } from '@/features/members/photo-note';
@@ -37,6 +38,7 @@ function NotLoaded({ server, slow }: { server: Server; slow: boolean }) {
  */
 export function OwnerRacesScreen() {
   const insets = useSafeAreaInsets();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<UpcomingRace>>();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
   const server = useUpcomingRaces();
@@ -53,7 +55,10 @@ export function OwnerRacesScreen() {
 
   return (
     <>
-      <FlatList
+      <Animated.FlatList
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         className="bg-background"
         data={loaded ? races.shown : NONE}
         keyExtractor={(race) => race.key}

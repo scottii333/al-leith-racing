@@ -1,6 +1,6 @@
 # 0069 — The members' menu is the same floating menu as the public pages
 
-**State:** Accepted (owner's choice, 2026-12-15, [issue #230](https://github.com/scottii333/al-leith-racing/issues/230)). Step 2 built 2026-12-16: the menu floats on both phones. Step 3 (it shrinks while the main pages scroll) is next. Updates [0061](./0061-public-menu-shrinks-on-scroll.md) ("the members' menus look and behave as before") and [0053](./0053-android-floating-capsule.md).   **Date:** 2026-12-16
+**State:** Accepted (owner's choice, 2026-12-15, [issue #230](https://github.com/scottii333/al-leith-racing/issues/230)). Step 2 built 2026-12-16: the menu floats on both phones. Step 3 built the same day: it shrinks while the main pages scroll. Updates [0061](./0061-public-menu-shrinks-on-scroll.md) ("the members' menus look and behave as before") and [0053](./0053-android-floating-capsule.md).   **Date:** 2026-12-16
 
 **In plain words:** before signing in, the bottom menu floats over the page and gets smaller while scrolling. After signing in it was a different menu: the phone's own fixed bar on iPhone (at the top on iPad), and a capsule below the page on Android. Now the trainer, the owner and the system admin get the same floating menu as the public pages, on iPhone, Android and iPad. Each role keeps its own tabs.
 
@@ -12,7 +12,7 @@
 - **Tabs per role are unchanged:** trainer Updates · Races · + · Horses · Account; owner and admin Updates · Races · Trainers · Horses · Account. The + still opens New update and never stays chosen.
 - **iPad:** the members' menu moves from the top to the bottom, where the public one is, so the menu no longer jumps after signing in.
 - **Typing:** the menu steps aside while the keyboard is open, as the public one does.
-- **Shrinking (step 3):** only the five main pages (Updates, Races, Horses, Trainers, Account) will shrink it. The pages inside them keep it full size.
+- **Shrinking (step 3, built 2026-12-16):** only the five main pages (Updates, Races, Horses, Trainers, Account) shrink it, with `useTabPageScroll` (`tab-bar-shrink.tsx`), the same rule as the public pages. Tapping the chosen tab again scrolls its page back to the top. A page opened from them (a post, a profile, Settings) brings the menu back to full size and keeps it so.
 
 ## Pros
 

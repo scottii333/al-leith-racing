@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
+import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
 import { plusTabIcon, type TabPicture, tabIcons } from '@/constants/tab-icons';
 import type { MemberTab } from '@/features/members/member-tabs';
 import { useScheme } from '@/hooks/use-theme';
@@ -38,62 +39,64 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
   };
 
   return (
-    <Tabs
-      tabBar={(props) => <FloatingTabBar {...props} pictures={pictures} />}
-      screenOptions={{ headerShown: false }}
-    >
-      <Tabs.Screen
-        name="(home)"
-        options={{
-          tabBarAccessibilityLabel: t('members.tabs.home'),
-          tabBarIcon: capsuleIcon(tabIcons.updates),
-        }}
-      />
-      <Tabs.Screen
-        name="races"
-        options={{
-          tabBarAccessibilityLabel: t('members.tabs.races'),
-          tabBarIcon: capsuleIcon(tabIcons.races),
-        }}
-      />
-      {/* Trainers only. The tap opens New update instead, so the tab they were on stays chosen. */}
-      <Tabs.Screen
-        name="new-update"
-        options={{
-          hidden: !tabs.includes('new-update'),
-          tabBarAccessibilityLabel: t('members.newPost'),
-          tabBarIcon: capsuleIcon(plus, true),
-        }}
-        listeners={{
-          tabPress: (event) => {
-            event.preventDefault();
-            onNewUpdate();
-          },
-        }}
-      />
-      {/* Owners and the admin only, in the trainers' + place: every trainer, and their profiles. */}
-      <Tabs.Screen
-        name="(trainers)"
-        options={{
-          hidden: !tabs.includes('trainers'),
-          tabBarAccessibilityLabel: t('members.tabs.trainers'),
-          tabBarIcon: capsuleIcon(tabIcons.team),
-        }}
-      />
-      <Tabs.Screen
-        name="(horses)"
-        options={{
-          tabBarAccessibilityLabel: t('members.tabs.horses'),
-          tabBarIcon: capsuleIcon(tabIcons.horses),
-        }}
-      />
-      <Tabs.Screen
-        name="(account)"
-        options={{
-          tabBarAccessibilityLabel: t('members.tabs.account'),
-          tabBarIcon: capsuleIcon(tabIcons.account),
-        }}
-      />
-    </Tabs>
+    <TabBarShrinkProvider>
+      <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} pictures={pictures} />}
+        screenOptions={{ headerShown: false }}
+      >
+        <Tabs.Screen
+          name="(home)"
+          options={{
+            tabBarAccessibilityLabel: t('members.tabs.home'),
+            tabBarIcon: capsuleIcon(tabIcons.updates),
+          }}
+        />
+        <Tabs.Screen
+          name="races"
+          options={{
+            tabBarAccessibilityLabel: t('members.tabs.races'),
+            tabBarIcon: capsuleIcon(tabIcons.races),
+          }}
+        />
+        {/* Trainers only. The tap opens New update instead, so the tab they were on stays chosen. */}
+        <Tabs.Screen
+          name="new-update"
+          options={{
+            hidden: !tabs.includes('new-update'),
+            tabBarAccessibilityLabel: t('members.newPost'),
+            tabBarIcon: capsuleIcon(plus, true),
+          }}
+          listeners={{
+            tabPress: (event) => {
+              event.preventDefault();
+              onNewUpdate();
+            },
+          }}
+        />
+        {/* Owners and the admin only, in the trainers' + place: every trainer, and their profiles. */}
+        <Tabs.Screen
+          name="(trainers)"
+          options={{
+            hidden: !tabs.includes('trainers'),
+            tabBarAccessibilityLabel: t('members.tabs.trainers'),
+            tabBarIcon: capsuleIcon(tabIcons.team),
+          }}
+        />
+        <Tabs.Screen
+          name="(horses)"
+          options={{
+            tabBarAccessibilityLabel: t('members.tabs.horses'),
+            tabBarIcon: capsuleIcon(tabIcons.horses),
+          }}
+        />
+        <Tabs.Screen
+          name="(account)"
+          options={{
+            tabBarAccessibilityLabel: t('members.tabs.account'),
+            tabBarIcon: capsuleIcon(tabIcons.account),
+          }}
+        />
+      </Tabs>
+    </TabBarShrinkProvider>
   );
 }
