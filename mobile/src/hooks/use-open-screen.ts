@@ -4,9 +4,13 @@ import { useMemo } from 'react';
 /** How long other opens are ignored after a screen opens: longer than a double tap, shorter than a real next tap. */
 export const OPEN_LOCK_MS = 600;
 
-/** True when the lock from the last open has run out. */
-export function mayOpen(now: number, lockedUntil: number): boolean {
-  return now >= lockedUntil;
+/** True when the lock from the last open has run out, or the clock went back so the lock cannot be trusted. */
+export function mayOpen(
+  now: number,
+  lockedUntil: number,
+  windowMs: number = OPEN_LOCK_MS,
+): boolean {
+  return now >= lockedUntil || now < lockedUntil - windowMs;
 }
 
 /** A lock for opening screens. The clock is passed in so the tests can move time. */
@@ -14,7 +18,7 @@ export function createOpenLock(clock: () => number, windowMs: number = OPEN_LOCK
   let lockedUntil = 0;
   return (): boolean => {
     const now = clock();
-    if (!mayOpen(now, lockedUntil)) return false;
+    if (!mayOpen(now, lockedUntil, windowMs)) return false;
     lockedUntil = now + windowMs;
     return true;
   };
@@ -36,8 +40,14 @@ export function createOpener(claim: () => boolean, navigator: Navigator) {
   };
 }
 
-// One lock for the whole app, so a second tap anywhere cannot open another screen on top.
-const claimOpen = createOpenLock(() => Date.now());
+// One lock for the whole app, so a second tap anywhere cannot open another screen on top. The steady
+// clock is used because the wall clock can jump back when the phone's time is changed.
+const claimOpen = createOpenLock(() => performance.now());
+
+/** An opener on the app-wide lock, shared with `guardLinkPress`. */
+export function appOpener(navigator: Navigator) {
+  return createOpener(claimOpen, navigator);
+}
 
 /**
  * Opens a screen, unless another one opened a moment ago. Without it a quick double tap opens the
@@ -45,7 +55,7 @@ const claimOpen = createOpenLock(() => Date.now());
  */
 export function useOpenScreen() {
   const router = useRouter();
-  return useMemo(() => createOpener(claimOpen, router), [router]);
+  return useMemo(() => appOpener(router), [router]);
 }
 
 /** The same guard for a `<Link>`: given as its `onPress`, it stops the Link while the lock holds. */

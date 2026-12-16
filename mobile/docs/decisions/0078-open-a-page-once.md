@@ -29,7 +29,7 @@
 
 ## Step 2 (after the owner's go)
 
-Move every other `router.push`, `router.navigate` and `<Link>` that opens a page to the same lock: sign-in, notifications, races, horses, admin, search, wins, team, settings, launch, community and the profile's updates and horses grid. The exact list is in the pull request of step 1.
+Move every other `router.push`, `router.navigate` and `<Link>` that opens a page to the same lock: sign-in, notifications, races, horses, admin, search, wins, team, settings, launch, community and the profile's updates and horses grid. The exact list is in issue #317.
 
 ## Reconsider when
 
