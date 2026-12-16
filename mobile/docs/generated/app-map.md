@@ -62,6 +62,7 @@ flowchart LR
   n_members_horses --> n_members_horse__key_
   n_members_language["/members/language"]
   n_members_likes__key_["/members/likes/[key]"]
+  n_members_likes__key_ --> n_members_member__key_
   n_members_member__key_["/members/member/[key]"]
   n_members_member__key_ --> n_members_edit_profile
   n_members_member__key_ --> n_members_horse__key_
@@ -131,7 +132,7 @@ flowchart LR
 | `/members/horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/horse/[key].tsx` | `/win/[key]` |
 | `/members/horses` | `src/app/members/(home,races,trainers,horses,account)/horses.tsx` | `/members/horse/[key]` |
 | `/members/language` | `src/app/members/(home,races,trainers,horses,account)/language.tsx` | — |
-| `/members/likes/[key]` | `src/app/members/(home,races,trainers,horses,account)/likes/[key].tsx` | — |
+| `/members/likes/[key]` | `src/app/members/(home,races,trainers,horses,account)/likes/[key].tsx` | `/members/member/[key]` |
 | `/members/member/[key]` | `src/app/members/(home,races,trainers,horses,account)/member/[key].tsx` | `/members/edit-profile`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
 | `/members/new-post` | `src/app/members/(home,races,trainers,horses,account)/new-post.tsx` | `/members/home` |
 | `/members/notifications` | `src/app/members/(home,races,trainers,horses,account)/notifications.tsx` | — |
@@ -262,7 +263,6 @@ flowchart TD
   nfeatures_profile["features/profile"] --> ncomponents_navigation["components/navigation"]
   nfeatures_profile["features/profile"] --> ncomponents_ui["components/ui"]
   nfeatures_profile["features/profile"] --> nconstants["constants"]
-  nfeatures_profile["features/profile"] --> nfeatures_community["features/community"]
   nfeatures_profile["features/profile"] --> nfeatures_horses["features/horses"]
   nfeatures_profile["features/profile"] --> nfeatures_members["features/members"]
   nfeatures_profile["features/profile"] --> nfeatures_races["features/races"]
