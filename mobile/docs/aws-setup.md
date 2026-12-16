@@ -52,11 +52,22 @@ The pool and app client IDs below are public values (the app ships them as `EXPO
 | Refresh token rotation | On, 10 seconds' grace | Each renewal gives a new refresh token and the old one stops working, so a stolen copy is caught. The 10 seconds let two renewals at the same moment both work. Checked 2026-12-15: a real sign-in as appdev@ got a 15-minute pass and renewed it. |
 | AWS login page settings | Callback `alleithracing://sign-in`, authorization code grant, scope OpenID only | The console will not save this section empty. These are the smallest values, and with no domain the AWS login page cannot open. |
 
-### Invitation email
+### Emails Cognito sends
 
-Subject: "Your invitation to Al Leith Racing". The message (HTML) says the person was invited to the Al Leith Racing app, gives `{username}` (their email) and `{####}` (the temporary password, filled in by Cognito), asks them to sign in and choose their own password of at least 12 characters, and says the temporary password expires in 7 days. English only for now; Arabic is added for production.
+Cognito sends two emails; our server sends none. Both use the same design (option A on the design canvas, page "Invite email (16 Dec)"), chosen by the owner on 2026-12-16 and pasted by the owner in the console (Message templates) the same day. The exact text lives in [`emails/`](./emails/): when an email changes, change the file first, then paste it in the console, so the two always match.
 
-This one setting was changed by Claude with a command, at the owner's request, after checking that no other setting changed.
+| Email | When | Subject | File | Placeholders |
+|---|---|---|---|---|
+| Invitation message | The system admin invites someone | "Your invitation to Al Leith Racing" | [`emails/cognito-invite.html`](./emails/cognito-invite.html) | `{username}` (their email) and `{####}` (the temporary password, 7 days) |
+| Verification message (Code) | Someone taps Forgot password | "Your Al Leith Racing code" | [`emails/cognito-code.html`](./emails/cognito-code.html) | `{####}` (the code, 1 hour) |
+
+- **Works in every email app:** tables and inline styles, so Gmail, Outlook and Apple Mail show the same layout. Email apps in dark mode get dark colours. Titles use Fraunces in Apple Mail and Georgia elsewhere.
+- **Logo** loads from `https://al-leithracing.com/leith-logo.png`. If pictures are blocked, the words and the password still read right.
+- **No "Open app" button yet:** email apps remove links into an app. App Store and Google Play buttons are added when the app is live.
+- **SMS messages** are left as Cognito's own: no account has a phone number and Cognito sends no texts.
+- **Sender:** development uses Cognito's own (`no-reply@verificationemail.com`). Production sends from `no-reply@al-leithracing.com` through Amazon SES (issue #209).
+- **Prettier** leaves `emails/` alone (`.prettierignore`), so the files stay exactly as pasted.
+- **Checked 2026-12-16** with a read-only `DescribeUserPool`: both messages match the files, and no other setting changed. English only for now; Arabic is added for production.
 
 ### Users
 
