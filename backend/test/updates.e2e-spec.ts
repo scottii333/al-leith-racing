@@ -1,9 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../src/database/database.js';
-import { updates, updateVideos } from '../src/database/schema/index.js';
+import {
+  updateLikes,
+  updates,
+  updateVideos,
+} from '../src/database/schema/index.js';
 import {
   SAMPLE_CLIPS,
   samplePosterKey,
@@ -372,6 +376,135 @@ describe('Updates (e2e)', () => {
       // Other tests count trainer one's updates in the feed.
       await db.delete(updates).where(eq(updates.id, seen));
     }
+  });
+
+  describe('who liked an update (R6)', () => {
+    const likes = (id: string) => `/updates/${id}/likes`;
+    let liked: string;
+
+    beforeAll(async () => {
+      liked = await postUpdate();
+    });
+    // Other tests count trainer one's updates in the feed.
+    afterAll(() => db.delete(updates).where(eq(updates.id, liked)));
+
+    it('shows owners and the trainer who posted each person who liked, newest first, with name and role only', async () => {
+      for (const token of [s.token.owner, s.token.admin])
+        await request(server())
+          .put(`/updates/${liked}/like`)
+          .set(as(token))
+          .expect(204);
+
+      for (const token of [s.token.owner, s.token.admin, s.token.one]) {
+        const res = await request(server())
+          .get(likes(liked))
+          .set(as(token))
+          .expect(200);
+        expect(res.body.next).toBeNull();
+        expect(res.body.items).toHaveLength(2);
+        expect(
+          new Set(res.body.items.map((l: { id: string }) => l.id)),
+        ).toEqual(new Set([s.accounts.owner.id, s.accounts.admin.id]));
+        for (const liker of res.body.items)
+          expect(Object.keys(liker).sort()).toEqual([
+            'fullName',
+            'id',
+            'likedAt',
+            'role',
+          ]);
+        expect(res.body.items).toContainEqual({
+          id: s.accounts.admin.id,
+          fullName: s.accounts.admin.fullName,
+          role: 'system_admin',
+          likedAt: expect.any(String),
+        });
+      }
+    });
+
+    it('is not found for another trainer, an unknown update, and refuses a bad id or cursor (R3)', async () => {
+      await request(server())
+        .get(likes(liked))
+        .set(as(s.token.two))
+        .expect(404);
+      await request(server())
+        .get(likes('0193b6a2-7c1e-7d3a-9f00-1a2b3c4d5e6f'))
+        .set(as(s.token.owner))
+        .expect(404);
+      await request(server())
+        .get(likes('not-a-uuid'))
+        .set(as(s.token.owner))
+        .expect(400);
+      await request(server())
+        .get(likes(liked))
+        .query({ after: s.accounts.owner.id })
+        .set(as(s.token.owner))
+        .expect(400);
+      await request(server()).get(likes(liked)).expect(401);
+    });
+
+    it('pages newest first, and a like taken back between pages skips no one', async () => {
+      await db.delete(updateLikes).where(eq(updateLikes.updateId, liked));
+      // Two likes in the same millisecond: the order then follows the account id, the same as the cursor.
+      await db.insert(updateLikes).values([
+        {
+          updateId: liked,
+          profileId: s.accounts.owner.id,
+          createdAt: sql`'2026-12-16T10:00:00.123400Z'::timestamptz`,
+        },
+        {
+          updateId: liked,
+          profileId: s.accounts.admin.id,
+          createdAt: sql`'2026-12-16T10:00:00.123900Z'::timestamptz`,
+        },
+        {
+          updateId: liked,
+          profileId: s.accounts.one.id,
+          createdAt: new Date('2026-12-16T09:00:00.000Z'),
+        },
+      ]);
+      const sameTime = [s.accounts.owner.id, s.accounts.admin.id]
+        .sort()
+        .reverse();
+
+      const first = await request(server())
+        .get(likes(liked))
+        .query({ limit: 1 })
+        .set(as(s.token.owner))
+        .expect(200);
+      expect(first.body.items.map((l: { id: string }) => l.id)).toEqual([
+        sameTime[0],
+      ]);
+      expect(first.body.items[0].likedAt).toBe('2026-12-16T10:00:00.123Z');
+      expect(first.body.next).toBe(`2026-12-16T10:00:00.123Z_${sameTime[0]}`);
+
+      // The person the cursor points at takes their like back before the next page.
+      await db
+        .delete(updateLikes)
+        .where(
+          sql`${updateLikes.updateId} = ${liked} and ${updateLikes.profileId} = ${sameTime[0]}`,
+        );
+      const rest = await request(server())
+        .get(likes(liked))
+        .query({ limit: 2, after: first.body.next })
+        .set(as(s.token.owner))
+        .expect(200);
+      expect(rest.body.items.map((l: { id: string }) => l.id)).toEqual([
+        sameTime[1],
+        s.accounts.one.id,
+      ]);
+      expect(rest.body.next).toBeNull();
+    });
+
+    it('is not found once the update is removed', async () => {
+      await request(server())
+        .delete(`/updates/${liked}`)
+        .set(as(s.token.one))
+        .expect(204);
+      await request(server())
+        .get(likes(liked))
+        .set(as(s.token.owner))
+        .expect(404);
+    });
   });
 
   it('lets the trainer remove their own update and the admin any update, never owners (decision 2)', async () => {

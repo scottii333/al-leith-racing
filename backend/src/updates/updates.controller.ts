@@ -14,7 +14,12 @@ import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { UpdatePolicy } from './updates.policy.js';
-import { feedSchema, type Feed } from './updates.schemas.js';
+import {
+  feedSchema,
+  likersPageSchema,
+  type Feed,
+  type LikersPage,
+} from './updates.schemas.js';
 import { UpdatesService } from './updates.service.js';
 
 const updateId = { schema: z.uuid() };
@@ -77,6 +82,15 @@ export class UpdatesController {
   @HttpCode(204)
   unlike(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
     return this.updates.unlike(member, id);
+  }
+
+  @Get(':id/likes')
+  likers(
+    @CurrentUser() member: Member,
+    @Param('id', updateId) id: string,
+    @Query({ schema: likersPageSchema }) page: LikersPage,
+  ) {
+    return this.updates.likers(member, id, page);
   }
 
   @Post(':id/views')

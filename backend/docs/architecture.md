@@ -118,6 +118,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /updates/:id` | Every member, own | One update, the same as in the feed (videos, `likedByMe`, `seenByMe`) |
 | `DELETE /updates/:id` | The trainer who posted it, the system admin | Hides it and writes the admin record |
 | `PUT /updates/:id/like`, `DELETE /updates/:id/like` | Every member | Like and unlike; doing it twice changes nothing (R6) |
+| `GET /updates/:id/likes` | Every member, own | "Liked by": each person who liked it, newest first, as `{ id, fullName, role, likedAt }` (never the email). Paged like other lists; `after` is the `next` value, the last person's like time and account id (R6) |
 | `POST /updates/:id/views` | Every member | Counts a watch; only owners and the admin are counted (R5) |
 | `GET /updates/:id/views` | The trainer who posted it | "Seen by" (R5) |
 | `GET /updates/:id/comments` | Every member, own | Comments, oldest first. Each has `editedAt`: when its author last changed the words, or `null`, so the app shows "Edited" to everyone |

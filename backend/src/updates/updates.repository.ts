@@ -25,7 +25,7 @@ import {
   updateVideos,
   updateViews,
 } from '../database/schema/index.js';
-import type { Feed } from './updates.schemas.js';
+import type { Feed, LikersPage } from './updates.schemas.js';
 
 // The app shows "99+" past this, so counting further would be wasted work.
 export const UNSEEN_COUNT_CAP = 100;
@@ -199,6 +199,31 @@ export class UpdatesRepository {
           eq(updateLikes.profileId, profileId),
         ),
       );
+  }
+
+  // Newest first, one row more than asked to tell if there is a next page. The time is cut to the
+  // millisecond so the cursor the phone sends back matches the order exactly.
+  likers(updateId: string, page: LikersPage) {
+    const likedAt = sql<Date>`date_trunc('milliseconds', ${updateLikes.createdAt})`;
+    return this.db
+      .select({
+        id: profiles.id,
+        fullName: profiles.fullName,
+        role: profiles.role,
+        likedAt: likedAt.mapWith(updateLikes.createdAt),
+      })
+      .from(updateLikes)
+      .innerJoin(profiles, eq(profiles.id, updateLikes.profileId))
+      .where(
+        and(
+          eq(updateLikes.updateId, updateId),
+          page.after
+            ? sql`(${likedAt}, ${updateLikes.profileId}) < (${page.after.at}::timestamptz, ${page.after.id}::uuid)`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(likedAt), desc(updateLikes.profileId))
+      .limit(page.limit + 1);
   }
 
   // R5: one row per person; watching again only moves the time.
