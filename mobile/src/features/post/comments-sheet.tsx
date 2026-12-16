@@ -31,7 +31,12 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const [openedAt] = useState(() => Date.now());
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.surface }}>
+    // The sheet starts below the top of the screen, so the lift is measured from the real place on screen.
+    <KeyboardAvoidingView
+      behavior="padding"
+      automaticOffset
+      style={{ flex: 1, backgroundColor: theme.surface }}
+    >
       <FlatList
         // In an iPhone sheet the list fills the sheet from the top, so the title is part of the list.
         contentInsetAdjustmentBehavior="never"
