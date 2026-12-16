@@ -1,0 +1,17 @@
+# Shared steps: when the Community rules screen shows (the first sign-in, or new rules), scroll to
+# "I agree" after the last rule and tap it. Agreeing is kept by our server, which is expected.
+appId: com.alleithracing.app
+---
+- runFlow:
+    when:
+      visible: 'Community rules'
+    commands:
+      # With large text the button is only reached by scrolling: it sits after rule 6.
+      - scrollUntilVisible:
+          element: 'I agree'
+          direction: DOWN
+          centerElement: true
+      - tapOn: 'I agree'
+      - extendedWaitUntil:
+          visible: 'Account'
+          timeout: 15000

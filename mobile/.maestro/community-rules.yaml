@@ -1,0 +1,51 @@
+# Community rules (rule R23, decision 0076): after sign-in, an account that has not agreed yet sees
+# the title and the 6 rules, then "I agree" opens the members' area. Our server keeps the agreement.
+#
+# It needs an account that has not agreed yet: the development admin had not on 2026-12-16. Run it
+# before the other flows, which agree on the way in. Our API must run (`npm run start:dev` in backend/).
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/community-rules.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+      STOP_AT_RULES: 'yes'
+- extendedWaitUntil:
+    visible: 'Community rules'
+    timeout: 10000
+# No Back or Close: only Sign out leaves without agreeing.
+- assertVisible: 'Sign out'
+- assertNotVisible: 'Back'
+- assertNotVisible: 'Close'
+# Nothing of the members' area shows before agreeing.
+- assertNotVisible: 'Account'
+# The 6 rules, in order, scrolling as far as each one needs. Each rule is read with its number, so
+# the words may follow it.
+- scrollUntilVisible:
+    element: ".*The members' area is for invited members only. Keep what you see here private."
+    direction: DOWN
+- scrollUntilVisible:
+    element: '.*Post and comment only about the stable, its horses and racing.'
+    direction: DOWN
+- scrollUntilVisible:
+    element: '.*No rude, abusive, hateful, sexual or violent content, and no bullying.'
+    direction: DOWN
+- scrollUntilVisible:
+    element: '.*Nothing false or misleading, and nothing you do not have the right to share.'
+    direction: DOWN
+- scrollUntilVisible:
+    element: '.*Report anything that breaks these rules with “Report”. Only the system admin sees reports.'
+    direction: DOWN
+- scrollUntilVisible:
+    element: ".*The system admin may remove anything that breaks these rules, and may remove a member's access."
+    direction: DOWN
+- scrollUntilVisible:
+    element: 'By tapping I agree, you accept these rules.'
+    direction: DOWN
+# I agree opens the members' area, and the rules do not come back.
+- runFlow: shared/agree-to-rules.yaml
+- assertNotVisible: 'Community rules'

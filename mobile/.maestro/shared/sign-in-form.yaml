@@ -1,6 +1,9 @@
 # Shared steps: fill in the open Sign in form with a development account and wait for the members'
 # area. The flow names the EMAIL; the PASSWORD is passed in, never written.
 appId: com.alleithracing.app
+env:
+  # 'yes' stops on the Community rules screen, for community-rules.yaml to check it.
+  STOP_AT_RULES: ${STOP_AT_RULES || 'no'}
 ---
 - tapOn: 'Sign in'
 - extendedWaitUntil:
@@ -30,5 +33,9 @@ appId: com.alleithracing.app
       - tapOn: 'Not Now'
 # Cognito's password check is slow on the Android emulator, so allow it time.
 - extendedWaitUntil:
-    visible: 'Account'
+    visible: 'Account|Community rules'
     timeout: 30000
+- runFlow:
+    when:
+      true: ${STOP_AT_RULES != 'yes'}
+    file: agree-to-rules.yaml

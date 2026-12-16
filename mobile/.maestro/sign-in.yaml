@@ -34,8 +34,21 @@ env:
     commands:
       - tapOn: 'Not Now'
 - extendedWaitUntil:
-    visible: 'Explore Al Leith Racing|Account'
+    visible: 'Explore Al Leith Racing|Account|Community rules'
     timeout: 90000
+# Left on the Community rules screen by an earlier run: sign out there, without agreeing.
+- runFlow:
+    when:
+      visible: 'Community rules'
+    commands:
+      - tapOn: 'Sign out'
+      - tapOn:
+          text: 'Sign out'
+          rightOf:
+            text: 'Cancel'
+      - extendedWaitUntil:
+          visible: 'Explore Al Leith Racing|Team'
+          timeout: 10000
 # The development build reopens where it was left. If that is the members' area, sign out first.
 - runFlow:
     when:
@@ -221,8 +234,10 @@ env:
     commands:
       - tapOn: 'Not Now'
 - extendedWaitUntil:
-    visible: 'Account'
+    visible: 'Account|Community rules'
     timeout: 30000
+# The first sign-in, or new rules: agree to the community rules first.
+- runFlow: shared/agree-to-rules.yaml
 - tapOn: 'Account'
 # Owners and the admin see their settings directly, with the profile card (name and role) on top.
 - extendedWaitUntil:
