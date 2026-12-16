@@ -164,7 +164,7 @@ sequenceDiagram
 
 One race's page works the same way (built 2026-12-16, `useRace` in `src/lib/api/races.ts`): it asks `GET /race-entries/<id>` only for an id of the shape our server makes. Our server answers only a race this person may see; a removed race or another trainer's race comes back as "not found" and shows "This race could not be found." Its saved copy sits with the race lists, so adding a race refreshes it too. See [races-screen.md](./races-screen.md#one-race).
 
-The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse and its videos with a play link and a still. A video with no play link yet is left out, and a link that is not `https://` is never played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Likes, comments and Seen by still stay on the phone for now. See [members-area.md](./members-area.md).
+The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse and its videos with a play link and a still. A video with no play link yet is left out, and a link that is not `https://` is never played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Each update also carries how many members like it and whether the person does (liking it: picture 6). Comments and Seen by still stay on the phone for now. See [members-area.md](./members-area.md).
 
 The trainers work the same way (built 2026-12-16, `src/lib/api/trainer-accounts.ts` and `useTrainerUpdates` in `src/lib/api/updates.ts`): `GET /trainer-accounts` gives every trainer account, A to Z, for the Trainers row on Updates, the Trainers tab and their profiles; only owners and the admin ask, under their own account, and our server refuses a trainer. A trainer account's profile asks `GET /updates?trainerId=<account id>&limit=50` for that trainer's newest updates, saved under the person and that trainer, and only for an id of the shape our server makes; a trainer asking for another gets none. Nothing in the members' area reads the public Team page any more (decision 0063). See [horses-and-profiles.md](./horses-and-profiles.md).
 
@@ -207,6 +207,34 @@ sequenceDiagram
 ```
 
 The phone's checks are only for quick answers. The server checks everything again and decides, because the app is never trusted ([security.md](./security.md)). The trainer is never sent in the request: the server takes it from the sign-in pass, so nobody can add a horse to another trainer's account.
+
+### Liking an update (built 2026-12-16)
+
+A like shows at once, before our server answers, because waiting for a heart feels broken (an "optimistic" change). `useToggleLike` in `src/lib/api/likes.ts` sets it on every saved copy of that update the person has (the feed, the update's page, a trainer's profile), then asks our server. If our server refuses or cannot be reached, the like goes back and a short toast says "Like not saved. Try again." After the last answer the updates are asked again, so the count matches our server.
+
+```mermaid
+sequenceDiagram
+  actor P as Member
+  participant S as Heart or double-tap (src/features/post)
+  participant H as useToggleLike (src/lib/api/likes.ts)
+  participant Q as Saved updates in memory (TanStack Query)
+  participant N as Our NestJS API
+  P->>S: Taps the heart (or double-taps the video on its page)
+  S->>H: Like on, or off
+  H->>Q: Set on every saved copy: heart red, count + 1
+  H->>N: PUT /updates/id/like (off: DELETE), only for an id of the shape our server makes
+  N->>N: Check the pass and that the person may see this update (R3); a second like changes nothing (R6)
+  alt Saved
+    N-->>H: 204
+  else Refused, not found, or no connection
+    N-->>H: A safe error, or no answer
+    H->>Q: Put the like back
+    H-->>P: Toast "Like not saved. Try again."
+  end
+  H->>Q: After the last answer, ask for the updates again
+```
+
+Who else liked an update is not listed by our server yet, so the Likes sheet shows the person's own row and how many others. Other people's likes appear when the updates are asked again (after 30 seconds, coming back to the app, or pulling down); showing them live is planned with realtime ([decision 0008](./decisions/0008-realtime.md)).
 
 ## 7. A live update arrives while the screen is open (planned)
 
@@ -256,7 +284,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries` (one race for its page through `GET /race-entries/<id>`, since 2026-12-16) and added by a trainer through `POST /race-entries`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own, and only for their own horses (checked in our API) | Built (2026-12-15): the owner's and admin's Races, and a trainer's Races with Add a race (issue #156) |
 | A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses` and added through `POST /horses`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker. Owners and the admin since 2026-12-16: Horses tab and horse page |
-| Trainers' updates | Our database (`updates` and `update_videos`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Posting, likes, comments and Seen by through our server are Planned |
+| Trainers' updates | Our database (`updates` and `update_videos`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Posting, comments and Seen by through our server are Planned |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API. Today only the development test clips get a link (free Mixkit clips) | By permission | Planned |
 | Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |

@@ -1,6 +1,6 @@
 # Likes and comments follow whoever is signed in: the owner Khadija likes and comments on Karl
-# Burke's update, and the Likes list names her with no profile to open. Reactions stay on the phone and
-# are wiped at sign-out until our server keeps them, so Karl Burke seeing them waits for the next #156 step.
+# Burke's update, and the Likes list names her with no profile to open. Likes are on our server since
+# 2026-12-16; comments stay on the phone until the next #156 step.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running, and the development test updates added once with
@@ -39,10 +39,7 @@ env:
       text: 'Play video'
       index: 0
     timeout: 10000
-- tapOn: 'Like'
-- extendedWaitUntil:
-    visible: 'Liked by Khadija'
-    timeout: 5000
+- runFlow: shared/like-update.yaml
 - tapOn: 'Add a comment…'
 - extendedWaitUntil:
     visible: 'Comments'
@@ -78,7 +75,7 @@ env:
     timeout: 5000
 
 # The Likes list names the owner; she has no profile to open.
-- tapOn: 'Liked by Khadija'
+- tapOn: 'Liked by Khadija.*'
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000

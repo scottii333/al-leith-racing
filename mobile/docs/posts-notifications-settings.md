@@ -6,12 +6,13 @@
 
 - **In the feed and on a profile:** tapping a post's photo (or a square in a profile's Posts) opens the post on its own page, which slides in. The tab bar stays.
 - **Several photos or videos:** swipe sideways, in the feed and on the post's page. "1/2" and dots show where you are, and they change while you swipe ([decision 0031](./decisions/0031-page-dots.md)). A video never plays by itself: a still and a Play button show first. Tap Play to watch with sound (the speaker mutes it), tap the video to pause, tap ⤢ for full screen with the phone's own player, where the phone may turn sideways. Only one video plays at a time, and it pauses when you swipe or leave. On the update's page a bar lets you jump in the video ([decision 0030](./decisions/0030-tap-to-play-videos.md)). Updates are videos only, and come from our server since 2026-12-16 (`GET /updates`, the update's page `GET /updates/<id>`); the development test updates play free-licence Mixkit clips. A video our server cannot play yet is left out, and an update with none shows a plain block with the horse sign. On the update's page, one tap plays or pauses a video and a **double-tap** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
-- **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
+- **Under every post:** ❤️ Like and 💬 Comment, the likes line (opens Likes) and "View all 3 comments" (or "Add a comment…" when there are none). The likes line says "Liked by Khadija and 2 others" when the person likes it (their own name), "3 likes" when only others do, and is hidden with no likes.
 - **Seen by (the trainer's own updates only):** "Seen by 2 members" with their initials, or "No one has watched yet". It counts owners and the admin who pressed Play, each once. Tapping it opens a sheet with each member and how long ago, newest first. Nobody else sees it ([decision 0034](./decisions/0034-seen-by.md)). For now views are kept on the phone while the app is open (`src/lib/data/update-views.ts`).
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
-- **Likes:** a sheet listing who liked the post, each with their initials, name and role ("Trainer", "Al Leith Racing Member" or "System admin"). A trainer's row closes the sheet and opens their account's profile, for owners and the admin, or for the trainer themself (rule R3); other rows open nothing (`opensProfile` in `src/lib/person.ts`, with tests, 2026-12-16).
+- **Likes:** a sheet with the person's own row when they like the post (initials, name and role: "Trainer", "Al Leith Racing Member" or "System admin"), then how many others do ("2 other members"), or "No likes yet.". Our server does not list who the others are yet, so their names are not shown. A trainer's row closes the sheet and opens their account's profile, for the trainer themself (rule R3); other rows open nothing (`opensProfile` in `src/lib/person.ts`, with tests, 2026-12-16).
 - **Who likes and comments is whoever is signed in** (`src/lib/person.ts`): their account, with its id, full name and role (decision 0063). Everyone shows with their initials until accounts have photos (issue #199); there are no Team page portraits in the members' area since 2026-12-16.
-- **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
+- **Likes are kept on our server** since 2026-12-16 (issue #156, `src/lib/api/likes.ts`): the heart and double-tap send `PUT /updates/<id>/like` (and `DELETE` to take it away). The heart turns red at once; if our server refuses or cannot be reached it goes back and a toast says "Like not saved. Try again." A like counts once per person (rule R6). Everyone who may see an update may like it, the trainer who posted it too. Other people's likes show when the updates are asked again (after 30 seconds, coming back to the app, or pulling down); live likes come with realtime (decision 0008, planned).
+- **For now, comments** are kept on the phone while the app is open (`src/features/post/post-reactions.ts`) and wiped at sign-out; our server will save them next. No comments are invented: a post starts with none.
 
 ## Notifications (the bell on Home)
 
@@ -75,9 +76,10 @@ flowchart LR
   feed["Home feed"] -->|"a video"| post["Post page"]
   profile["A profile's Posts"] -->|"a tile"| post
   post -->|"Comment, View all comments"| comments["Comments sheet"]
-  post -->|"Liked by"| likes["Likes sheet"]
+  post -->|"the likes line"| likes["Likes sheet"]
+  post -->|"heart, double-tap: PUT or DELETE /updates/<id>/like (built 2026-12-16)"| server
   post -->|"Seen by (its trainer only)"| seen["Seen by sheet"]
-  likes -->|"a person"| person["Their profile"]
+  likes -->|"a trainer's own row"| person["Their profile"]
   home["Home header"] -->|"bell"| notifications["Notifications"]
   menu["Bottom menu (trainers)"] -->|"+"| newpost["New update"]
   notifications -->|"a race day"| races["Races"]
@@ -105,7 +107,8 @@ flowchart LR
 | Part | File |
 |---|---|
 | Routes (inside the Home, Races, Trainers, Horses and Account stacks) | `src/app/members/(home,races,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
-| Post page, the footer under a post, comments, likes, Seen by, the store (with tests) | `src/features/post/` |
+| Post page, the footer under a post, comments, likes, Seen by, the comments store (with tests) | `src/features/post/` |
+| Liking and unliking on our server, the like shown at once and put back on a failure (with tests) | `src/lib/api/likes.ts` |
 | Who watched each update (with tests) | `src/lib/data/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
 | Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` |
@@ -127,6 +130,8 @@ flowchart LR
 - **Checked (2026-11-12), likes and comments by whoever is signed in:** `npm run check` (232 tests). iPhone 18 Pro simulator, English, light: the owner Khadija likes Karl Burke's update ("Liked by Khadija") and comments as herself; then Karl Burke, on the same phone, opens Likes and sees "Khadija, Al Leith Racing Member" with no profile to open. Maestro `.maestro/owner-reactions.yaml` (new) and `posts-and-settings.yaml` pass.
 - **Checked (2026-12-14), the screen tests again:** likes, comments and "seen" marks are wiped from the phone at sign-out (PR #100), so one account can no longer see another's on the same phone. `owner-reactions.yaml` now checks the owner's side only (her like, her comment, and the Likes list naming her with no profile to open). `seen-by.yaml` checks that the owner never sees "Seen by" and that Karl Burke sees the watched line. Seeing another account's reactions comes back once our server keeps them ([#156](https://github.com/scottii333/al-leith-racing/issues/156)). New update: Post stays off without a video (rule R4), and `posts-and-settings.yaml` now checks that instead of posting words alone. All 19 flows pass on the iPhone 17 Pro Max simulator.
 
+- **Built (2026-12-16), likes on our server:** `npm run check` passes, with tests for the like calls, the like shown at once and put back on a failure, and the likes line's count (`src/lib/api/likes.test.ts`, `src/features/members/feed-post.test.ts`). `owner-reactions.yaml` and `posts-and-settings.yaml` now take the like off first when the development test data already has it, since likes stay on our server between runs. **Not checked yet:** the flows on a simulator, and the owner's check on his own phone.
+
 ## Planned (needs our server)
 
-Saving likes, comments and posts and sending them live; real notifications (push, through Amazon SNS, with a paid Apple account: decision 0046); changing the password; video upload and playback.
+Who liked an update, listed by our server (the Likes sheet names only the person today); saving comments and posts and sending likes and comments live; real notifications (push, through Amazon SNS, with a paid Apple account: decision 0046); changing the password; video upload and playback.

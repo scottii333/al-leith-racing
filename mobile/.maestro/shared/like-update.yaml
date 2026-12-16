@@ -1,0 +1,17 @@
+# Shared steps run by other flows: like the open update as the signed-in owner Khadija. Likes stay on
+# our server between runs, and the development test data likes some updates already, so an earlier
+# like is taken off first.
+appId: com.alleithracing.app
+---
+- runFlow:
+    when:
+      visible: 'Remove like'
+    commands:
+      - tapOn: 'Remove like'
+      - extendedWaitUntil:
+          visible: 'Like'
+          timeout: 5000
+- tapOn: 'Like'
+- extendedWaitUntil:
+    visible: 'Liked by Khadija.*'
+    timeout: 5000

@@ -36,8 +36,8 @@ env:
 - extendedWaitUntil:
     visible: 'Update'
     timeout: 5000
-- tapOn: 'Like'
-- tapOn: 'Liked by Khadija'
+- runFlow: shared/like-update.yaml
+- tapOn: 'Liked by Khadija.*'
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000
