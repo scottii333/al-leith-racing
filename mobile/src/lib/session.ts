@@ -10,7 +10,14 @@ export type Session = {
   /** Our profile id, from `GET /me`: who this is, and whose things a trainer sees. */
   userId: string;
   fullName?: string;
+  /** True until the person agrees to the current community rules (`GET /me`, decision 0076). */
+  rulesToAccept?: boolean;
 };
+
+/** True while the Community rules screen stands in front of the members' area (rule R23). */
+export function mustAgreeToRules(session: Session): boolean {
+  return session.rulesToAccept === true;
+}
 
 /** True when the person sees every trainer (owners, and the system admin for now). */
 export function seesAllTrainers(session: Session): boolean {

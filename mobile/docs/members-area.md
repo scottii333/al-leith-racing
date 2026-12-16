@@ -2,6 +2,8 @@
 
 **In plain words:** what members and owners of Al Leith Racing Club see after they sign in. It has its own bar at the bottom with five items, shown as icons only (screen readers still say each name). Owners and the admin: **Updates, Races, Trainers, Horses, Account** (Trainers built 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md)). A trainer: **Updates, Races, +, Horses, Account**, where the + opens New update (built 2026-11-14, [decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). (Updates was called Home; posts are now called updates, 2026-11-09.) All tabs are built. Horses, Account (your profile) and the Trainers list are described in [horses-and-profiles.md](./horses-and-profiles.md). Only a signed-in account with a role gets in: sign in with a development account from [local-accounts.md](./local-accounts.md) while our API runs ([decision 0028](./decisions/0028-real-sign-in.md)).
 
+**Community rules first:** until a member agrees to the community rules, this area shows the Community rules screen instead of its menu and tabs, for every role ([sign-in.md](./sign-in.md#community-rules-before-the-members-area), [decision 0076](./decisions/0076-community-rules.md), built 2026-12-16).
+
 ## Who sees what (roles)
 
 Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/0027-trainer-and-owner-roles.md), preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay):
@@ -45,7 +47,9 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ```mermaid
 flowchart LR
-  signin["Sign in with email and password"] -->|"role from our server (GET /me) starts the session"| home["Updates tab"]
+  signin["Sign in with email and password"] -->|"role from our server (GET /me) starts the session"| rules{"Community rules agreed?"}
+  rules -->|"yes"| home["Updates tab"]
+  rules -->|"no: Community rules, I agree (built 2026-12-16)"| home
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
   bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer account, search"]

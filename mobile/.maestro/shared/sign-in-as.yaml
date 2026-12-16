@@ -22,7 +22,7 @@ env:
     commands:
       - tapOn: 'Not Now'
 - extendedWaitUntil:
-    visible: 'Explore Al Leith Racing|Account'
+    visible: 'Explore Al Leith Racing|Account|Community rules'
     timeout: 90000
 # The launch animation (about 2 seconds) plays first; let it end before tapping.
 - waitForAnimationToEnd:
@@ -32,6 +32,23 @@ env:
       visible: 'Runtime version.*'
     commands:
       - tapOn: 'Close'
+# Left on the Community rules screen by an earlier run: sign out there, without agreeing.
+- runFlow:
+    when:
+      visible: 'Community rules'
+    commands:
+      - tapOn: 'Sign out'
+      # The top-right pill is also right of Cancel, so tap the confirm's button under its question.
+      - extendedWaitUntil:
+          visible: 'Sign out of Al Leith Racing\?'
+          timeout: 5000
+      - tapOn:
+          text: 'Sign out'
+          below:
+            text: 'Sign out of Al Leith Racing\?'
+      - extendedWaitUntil:
+          visible: 'Explore Al Leith Racing|Team'
+          timeout: 10000
 # The development build reopens where it was left. If that is the members' area, sign out first.
 - runFlow:
     when:

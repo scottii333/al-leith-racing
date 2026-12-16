@@ -51,7 +51,12 @@ describe('restoreSignIn', () => {
     mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
     mockGet.mockResolvedValue(found(trainer));
     await restoreSignIn();
-    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
+    expect(getSession()).toEqual({
+      role: 'trainer',
+      fullName: 'Karl Burke',
+      userId: 'p2',
+      rulesToAccept: false,
+    });
   });
 
   it('stays signed out when no pass is kept, without asking our API', async () => {
@@ -201,6 +206,11 @@ describe('a sign-in racing a reload', () => {
     await signIn('trainer@example.com', 'secret');
     reload.answer(found(admin));
     await settle();
-    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
+    expect(getSession()).toEqual({
+      role: 'trainer',
+      fullName: 'Karl Burke',
+      userId: 'p2',
+      rulesToAccept: false,
+    });
   });
 });

@@ -65,7 +65,10 @@ flowchart LR
   form -->|"tap a box: keyboard opens"| typing["Win line and heading fade out; card moves above the keyboard"]
   typing -->|"keyboard closes"| form
   form -->|"tap Show"| reveal["Password becomes visible, label becomes Hide"]
-  form -->|"tap Sign in: Cognito, then our API"| members["Members' area /members/home"]
+  form -->|"tap Sign in: Cognito, then our API"| rules{"Rules to accept? (GET /me)"}
+  rules -->|"yes"| crules["Community rules"]
+  crules -->|"I agree"| members["Members' area /members/home"]
+  rules -->|"no"| members
   form -->|"first sign-in with an invitation password"| setpw["Set your password"]
   form -->|"Forgot password?"| forgot["Forgot password"]
   form -->|"wrong details, no access, offline"| form
@@ -81,7 +84,8 @@ Cognito waits only about 3 minutes, and only while the app stays open. If that t
 ```mermaid
 flowchart LR
   signin["Sign in with the invitation password"] -->|"Cognito: choose a new password"| setpw["Set your password"]
-  setpw -->|"Save and sign in"| members["Members' area"]
+  setpw -->|"Save and sign in"| crules["Community rules (first sign-in)"]
+  crules -->|"I agree"| members["Members' area"]
   setpw -->|"too short or not the same"| setpw
   setpw -->|"time ran out"| timeup["Card: Sign in again"]
   timeup --> signin
@@ -89,6 +93,27 @@ flowchart LR
 ```
 
 Built: the screen (`src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx`, sharing the photo layout in `sign-in-screen.tsx`) and its Cognito step (`setNewPasswordWithCognito` in `src/lib/auth/cognito.ts`). Sign in opens it when Cognito asks for a new password (2026-12-15). After saving, the app asks our API for the profile, like Sign in. If our API gives no session, the password is still saved, so the screen says so and returns to Sign in. Design: the "Set your password" artboards on the app UI canvas, page 2 (Visitor).
+
+## Community rules (before the members' area)
+
+Every member (owners, trainers and the system admin) agrees to the 6 community rules once before the members' area opens: after Sign in, or after Set your password on the first sign-in. Our server says whether rules are still to accept (`rulesToAccept` in `GET /me`), and asks everyone again when the rules change ([decision 0076](./decisions/0076-community-rules.md), rule R23).
+
+The screen is a plain page in the app's colours, light or dark: the crest and **Sign out** at the top (it asks first, as in Settings), the title **Community rules**, the 6 numbered rules, "By tapping I agree, you accept these rules." and the wide **I agree** button, all in one scroll. There is no Back and no Close: only I agree or Sign out leave it, and Android's Back closes the app. With large text the page scrolls and I agree comes after rule 6. A screen reader hears the title as a heading and each rule with its number.
+
+I agree shows a spinner and ignores more taps while our server keeps the agreement (`POST /me/community-rules`). Then the members' area opens at once. If it does not go through, the reason shows above the button and the screen stays: no connection, our server busy, the sign-in ended, or "Update the app to see the new rules." when our server has newer rules than this app. Design: design A, button at the end, on the app UI canvas page "Community rules".
+
+```mermaid
+flowchart LR
+  signin["Sign in or Set your password"] --> me{"GET /me: rules to accept?"}
+  me -->|"no"| members["Members' area"]
+  me -->|"yes"| rules["Community rules"]
+  rules -->|"I agree: POST /me/community-rules"| members
+  rules -->|"no connection, server busy, sign-in ended"| rules
+  rules -->|"409: GET /me again"| me
+  rules -->|"Sign out (asks first)"| home["Public Home"]
+```
+
+Built 2026-12-16: the screen (`src/features/community-rules/community-rules-screen.tsx`, shown by `src/app/members/_layout.tsx`), the rules' version (`community-rules.ts`), and agreeing (`agreeToCommunityRules` in `src/lib/auth/index.ts`).
 
 ## Forgot password
 
@@ -131,6 +156,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 | The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout; the white clock while Sign in shows |
 | The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
 | Set your password | `src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx` | The new password twice, the length rule, Save and sign in, and the "time ran out" card |
+| Community rules | `src/features/community-rules/community-rules-screen.tsx`, `community-rules.ts`; shown by `src/app/members/_layout.tsx` | The 6 rules, I agree and Sign out, before the members' area; the rules' version sent to our server |
 | The form | `src/features/sign-in/sign-in-form.tsx` | The two boxes, "Forgot password?", the button and the keyboard behaviour |
 | The logo tile | `src/features/home/brand-mark.tsx` | Shared with the welcome screen |
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |

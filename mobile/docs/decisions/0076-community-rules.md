@@ -1,6 +1,6 @@
 # 0076 — Community rules accepted after first sign-in
 
-**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, built 2026-12-16. The app's Community rules screen comes next; refusing posts and comments from members who have not agreed comes after it.   **Date:** 2026-12-16
+**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, and step 2, the app's Community rules screen, built 2026-12-16. Refusing posts and comments from members who have not agreed comes next.   **Date:** 2026-12-16
 
 **In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
 
@@ -22,6 +22,15 @@ Both app stores ask apps with posts and comments to set rules people agree to:
   - The answer is **200** with the same account as `GET /me`, now with `rulesToAccept: false`.
   - Agreeing again to the same version is harmless: it answers 200 and **keeps the first time**, so the record shows when the person first agreed to these words.
   - Signed out, a removed account or an account without a role answers 401, like every other address. It has the posting limit (20 a minute).
+
+## In the app (built 2026-12-16)
+
+- **Where it shows:** the members' area itself shows the Community rules screen instead of its menu and tabs while `GET /me` says `rulesToAccept` (`src/app/members/_layout.tsx`). So it comes after Sign in or Set your password and before Updates, for every role, and nothing of the members' area loads before the person agrees. A link or a notification into the area waits behind it too. Coming back to the app asks `GET /me` again, so new rules show at the next open.
+- **The screen** (design A on the canvas page "Community rules", with the button at the end): the crest and **Sign out** at the top (Sign out asks first, as in Settings), the title, the 6 numbered rules, the line "By tapping I agree, you accept these rules." and **I agree**, all in one scroll. No Back, no Close, no lock and no tick box; Android's Back closes the app. With large text, I agree is reached by scrolling.
+- **The words and the version** live together: the rules in `src/messages/en.json` and `ar.json` (`communityRules.*`), the version in `src/features/community-rules/community-rules.ts` (`COMMUNITY_RULES_VERSION = 1`), which must match the server's.
+- **A late answer never undoes I agree:** each `GET /me` is numbered when it is sent, and the account from I agree is numbered when it arrives. An answer sent before it (for example when the app came back to the front just then) is dropped, so the rules do not come back.
+- **I agree** sends `POST /me/community-rules` with that version (`agreeToCommunityRules` in `src/lib/auth/index.ts`). It shows a spinner and ignores more taps while it waits. The account our server sends back replaces the one on the phone, so the members' area opens at once and the rules do not flash again.
+- **When it does not go through,** the reason shows above I agree and is read aloud, and the screen stays: no connection, our server busy, or the sign-in ended (the same words as other saves). A failure is never a toast ([decision 0071](./0071-saved-toast.md)). A 409 asks `GET /me` again: if the person already agreed (on another phone), the area opens; if our server still asks, this app has older rules, and "Update the app to see the new rules." shows. If that second `GET /me` finds the account removed, the person is signed out; a 401 on I agree itself shows the usual "Your sign-in has ended" words.
 
 ## Next step (not built yet)
 

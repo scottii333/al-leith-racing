@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
 import { callApi } from '@/lib/api/our-api';
+import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import {
   biometricUnlockOwner,
   isBiometricUnlockOn,
@@ -19,7 +20,13 @@ import {
   type NewPasswordAnswer,
 } from '@/lib/auth/cognito';
 import { sessionFromProfile } from '@/lib/auth/profile';
-import { endSession, startSession } from '@/lib/session';
+import {
+  endSession,
+  getSession,
+  mustAgreeToRules,
+  type Session,
+  startSession,
+} from '@/lib/session';
 
 /**
  * Sign-in, sign-out and keeping the pass fresh (decision 0057). Cognito proves who the person is;
@@ -59,8 +66,20 @@ async function keepFaceIdOnlyFor(profileId: string): Promise<void> {
 /** Goes up at each sign-out and new sign-in, so an answer from our API already on its way is dropped. */
 let round = 0;
 
+/** Numbers each account answer asked for, so one asked before the account in use never replaces it. */
+let asked = 0;
+let inUse = 0;
+
+/** Uses this account unless a newer answer is already in use, such as one after I agree. */
+function takeIfNewest(ask: number, session: Session) {
+  if (ask < inUse) return;
+  inUse = ask;
+  startSession(session);
+}
+
 /** Asks our API who this is and fills the session; `stale` when a sign-out or sign-in came first. */
 async function loadSession(started = round): Promise<SessionProblem | 'stale' | undefined> {
+  const ask = ++asked;
   const answer = await callApi('/me');
   if (started !== round) return 'stale';
   if (!answer.ok) {
@@ -74,7 +93,7 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   // Before the session starts, so a lock already on screen can never open it with another face.
   await keepFaceIdOnlyFor(result.profileId);
   if (started !== round) return 'stale';
-  startSession(result.session);
+  takeIfNewest(ask, result.session);
   signedInAs = result.profileId;
   return undefined;
 }
@@ -118,6 +137,48 @@ export async function signOut(): Promise<void> {
   // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.
   await signOutOfCognito();
   await turnOffBiometricUnlock(SecureStore);
+}
+
+/** Starts the session from the account our API sent back, when it is still the person signed in. */
+function takeAccountAnswer(data: unknown): boolean {
+  const result = sessionFromProfile(data);
+  if (result.kind !== 'member' || result.profileId !== signedInAs) return false;
+  // Numbered on arrival, so a `GET /me` sent before it can never bring the rules back.
+  takeIfNewest(++asked, result.session);
+  return true;
+}
+
+/** Why agreeing did not go through: a save problem, or `old-app` when our server has newer rules than this app shows. */
+export type RulesProblem = SaveProblem | 'old-app';
+
+/** Asks our API again who this is, after it refused the rules' version or sent an answer we cannot use. */
+async function reloadAfterRules(started: number): Promise<RulesProblem | undefined> {
+  const problem = await loadSession(started);
+  if (problem === 'stale') return undefined;
+  if (problem === 'no-access') {
+    // Removed meanwhile: signed out, as when the app opens.
+    forgetSession();
+    await signOutOfCognito();
+    return undefined;
+  }
+  if (problem) return problem;
+  // Still asked means our server has newer rules than this app shows, so only an app update helps.
+  const session = getSession();
+  return session && mustAgreeToRules(session) ? 'old-app' : undefined;
+}
+
+/**
+ * Tells our API the person agreed to this version of the community rules (decision 0076). Nothing
+ * comes back when the members' area may open; the session then says no more rules are to accept.
+ */
+export async function agreeToCommunityRules(version: number): Promise<RulesProblem | undefined> {
+  const started = round;
+  const answer = await callApi('/me/community-rules', { post: { version } });
+  // A sign-out while waiting already left this screen.
+  if (started !== round) return undefined;
+  if (answer.ok && takeAccountAnswer(answer.data)) return undefined;
+  if (answer.ok || answer.problem === 'conflict') return reloadAfterRules(started);
+  return saveProblemFor(answer.problem);
 }
 
 /** Fills the session from the pass kept on the phone; a removed account is signed out. */

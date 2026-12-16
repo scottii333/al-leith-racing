@@ -68,6 +68,13 @@ sequenceDiagram
         A->>A: Ends any earlier session, starts the session from the profile
         A-->>F: Signed in
         F->>R: Open the members' area (what it shows depends on the role)
+        opt Rules to accept (rulesToAccept in the profile, decision 0076)
+          R-->>P: Community rules instead of the tabs
+          P->>A: Taps I agree
+          A->>API: POST /me/community-rules with the version shown
+          API-->>A: The profile, no rules to accept
+          A->>A: Updates the session, so the tabs open
+        end
       else No profile, removed, or no role yet
         A->>S: Signs out on this phone
         F-->>P: Shows "This account does not have access yet"

@@ -44,6 +44,7 @@ describe('signIn', () => {
       role: 'system_admin',
       fullName: 'Angel Scott De Leon',
       userId: 'p1',
+      rulesToAccept: false,
     });
   });
 
@@ -84,7 +85,12 @@ describe('setNewPassword and finishSignIn', () => {
     mockCognito.setNewPasswordWithCognito.mockResolvedValue('signed-in');
     mockGet.mockResolvedValue(found(trainer));
     await expect(setNewPassword('a-long-new-password')).resolves.toBeUndefined();
-    expect(getSession()).toEqual({ role: 'trainer', fullName: 'Karl Burke', userId: 'p2' });
+    expect(getSession()).toEqual({
+      role: 'trainer',
+      fullName: 'Karl Burke',
+      userId: 'p2',
+      rulesToAccept: false,
+    });
   });
 
   it.each([problem('network'), problem('unavailable'), problem('signed-out')])(

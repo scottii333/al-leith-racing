@@ -31,7 +31,13 @@ export function sessionFromProfile(profile: unknown): ProfileResult {
   if (role === 'owner' || role === 'system_admin' || role === 'trainer') {
     return {
       kind: 'member',
-      session: { role, fullName: text(values.fullName), userId },
+      // Only a clear yes asks for the rules: a server without them must not lock everyone out.
+      session: {
+        role,
+        fullName: text(values.fullName),
+        userId,
+        rulesToAccept: values.rulesToAccept === true,
+      },
       profileId: userId,
     };
   }

@@ -65,6 +65,18 @@
     "timeUpHint": "Sign in again with your email and the password from your invitation, then choose your own.",
     "signInAgain": "Sign in again"
   },
+  "communityRules": {
+    "title": "Community rules",
+    "rule1": "The members' area is for invited members only. Keep what you see here private.",
+    "rule2": "Post and comment only about the stable, its horses and racing.",
+    "rule3": "No rude, abusive, hateful, sexual or violent content, and no bullying.",
+    "rule4": "Nothing false or misleading, and nothing you do not have the right to share.",
+    "rule5": "Report anything that breaks these rules with “Report”. Only the system admin sees reports.",
+    "rule6": "The system admin may remove anything that breaks these rules, and may remove a member's access.",
+    "note": "By tapping I agree, you accept these rules.",
+    "agree": "I agree",
+    "updateApp": "Update the app to see the new rules."
+  },
   "forgotPassword": {
     "title": "Reset your password",
     "subtitle": "Type your email. We send you a code to choose a new password.",

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +14,6 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { signOut as endSignIn } from '@/lib/auth';
 import { websitePage } from '@/lib/data/contact';
 import { type Session, useSession } from '@/lib/session';
 
@@ -22,6 +21,7 @@ import { SettingsTitle, Version } from './settings-header-footer';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
 import { TestingTools } from './testing-tools';
 import { useFaceIdSwitch } from './use-face-id-switch';
+import { useSignOut } from './use-sign-out';
 
 /**
  * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
@@ -149,19 +149,7 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
 /** Sign out, after asking first. */
 function AccountActions() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const signOut = () =>
-    Alert.alert(t('settings.signOutConfirm'), undefined, [
-      { text: t('settings.cancel'), style: 'cancel' },
-      {
-        text: t('settings.signOut'),
-        style: 'destructive',
-        onPress: () => {
-          router.replace('/home');
-          void endSignIn();
-        },
-      },
-    ]);
+  const signOut = useSignOut();
   return (
     <SettingsGroup>
       <SettingsRow
