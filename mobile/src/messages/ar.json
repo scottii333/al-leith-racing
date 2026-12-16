@@ -684,6 +684,29 @@
     },
     "cantLoad": "تعذّر تحميل السباقات"
   },
+  "race": {
+    "back": "رجوع",
+    "cantLoad": "تعذّر تحميل هذا السباق",
+    "today": "اليوم",
+    "tomorrow": "غدًا",
+    "inDays": {
+      "zero": "اليوم",
+      "one": "بعد يوم واحد",
+      "two": "بعد يومين",
+      "few": "بعد {count} أيام",
+      "many": "بعد {count} يومًا",
+      "other": "بعد {count} يوم"
+    },
+    "time": "الوقت",
+    "distance": "المسافة",
+    "raceClass": "الفئة",
+    "horse": "الحصان",
+    "trainer": "المدرب",
+    "ticketLabel": "{race} في {racecourse}، {date}",
+    "horseLabel": "الحصان، {horse}",
+    "trainerLabel": "المدرب، {trainer}",
+    "open": "افتح {race}"
+  },
   "horses": {
     "title": "خيولك",
     "count": {

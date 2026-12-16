@@ -56,3 +56,22 @@ env:
     visible: '(No races|\d+ races?) · Latest first'
     timeout: 5000
 - assertNotVisible: 'Add race'
+
+# One race (decision 0073): a card opens the race's own page, with the trainer named for owners, and
+# Back returns to the list. Skipped while the development database holds no race.
+- runFlow:
+    when:
+      visible: 'Karl Burke\. .*'
+    commands:
+      - tapOn:
+          text: 'Karl Burke\. .*'
+          index: 0
+      - extendedWaitUntil:
+          visible: 'Horse, .*'
+          timeout: 10000
+      - assertVisible: 'Trainer, Karl Burke'
+      - assertVisible: 'Time, .*'
+      - tapOn: 'Back'
+      - extendedWaitUntil:
+          visible: '(No races|\d+ races?) · Latest first'
+          timeout: 5000

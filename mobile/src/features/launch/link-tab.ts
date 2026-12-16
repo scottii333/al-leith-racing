@@ -3,6 +3,8 @@
  * where a plain link puts them anyway. A trainer has no Trainers tab, so that page sends them on.
  */
 const TAB_OF_PAGE: Record<string, string> = {
+  races: '(races)',
+  race: '(races)',
   trainers: '(trainers)',
   community: '(trainers)',
   horses: '(horses)',

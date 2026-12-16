@@ -1,12 +1,18 @@
-import { Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 
+import { caretForward } from '@/components/ui/arrow-icons';
+import { Icon } from '@/components/ui/icon';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type Language } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
+
+import { raceExtras } from './race-text';
 
 /** What the card shows of a race from our server. */
 type RaceOnCard = Pick<
   UpcomingRace,
-  'horse' | 'race' | 'racecourse' | 'date' | 'time' | 'metres' | 'raceClass'
+  'key' | 'horse' | 'race' | 'racecourse' | 'date' | 'time' | 'metres' | 'raceClass'
 >;
 
 const locale = (language: Language) => (language === 'ar' ? 'ar' : 'en-GB');
@@ -23,63 +29,55 @@ function dateParts(iso: string, language: Language) {
   };
 }
 
-/** "1,600m · 14:30 · Group 3": only the parts the trainer filled in. */
-export function raceExtras(
-  race: RaceOnCard,
-  distance: (metres: string) => string,
-  language: Language,
-): string {
-  const metres = race.metres
-    ? distance(new Intl.NumberFormat(locale(language)).format(race.metres))
-    : undefined;
-  return [metres, race.time, race.raceClass].filter(Boolean).join(' · ');
-}
-
 type TrainerRaceCardProps = {
   race: RaceOnCard;
   /** The trainer's full name, shown above the horse where every trainer's races are listed. */
   trainer?: string;
 };
 
-/** One race a trainer added: a date tile, the horse, the race and racecourse, then the extras. */
+/** One race a trainer added: a date tile, the horse, the race and racecourse, then the extras. Opens the race's page. */
 export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
   const { t, language } = useTranslation();
+  const theme = useTheme();
   const { month, day, long } = dateParts(race.date, language);
   const extras = raceExtras(race, (metres) => t('races.distance', { metres }), language);
 
   return (
-    <View
-      accessible
-      accessibilityLabel={[
-        trainer,
-        t('trainerRaces.cardLabel', {
-          horse: race.horse,
-          race: race.race,
-          racecourse: race.racecourse,
-          date: long,
-        }),
-        extras,
-      ]
-        .filter(Boolean)
-        .join('. ')}
-      className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-compact"
-    >
-      <View className="min-w-touch items-center rounded-lg bg-tint px-sm py-xs">
-        <Text className="text-caption font-semibold uppercase text-muted">{month}</Text>
-        <Text className="font-display text-section text-foreground">{day}</Text>
-      </View>
-      <View className="flex-1 gap-hair">
-        {trainer ? (
-          <Text className="text-caption font-semibold text-primary" numberOfLines={1}>
-            {trainer}
+    <Link href={`/members/race/${race.key}`} asChild>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[
+          trainer,
+          t('trainerRaces.cardLabel', {
+            horse: race.horse,
+            race: race.race,
+            racecourse: race.racecourse,
+            date: long,
+          }),
+          extras,
+        ]
+          .filter(Boolean)
+          .join('. ')}
+        className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-compact active:opacity-70"
+      >
+        <View className="min-w-touch items-center rounded-lg bg-tint px-sm py-xs">
+          <Text className="text-caption font-semibold uppercase text-muted">{month}</Text>
+          <Text className="font-display text-section text-foreground">{day}</Text>
+        </View>
+        <View className="flex-1 gap-hair">
+          {trainer ? (
+            <Text className="text-caption font-semibold text-primary" numberOfLines={1}>
+              {trainer}
+            </Text>
+          ) : null}
+          <Text className="text-label font-semibold text-foreground">{race.horse}</Text>
+          <Text className="text-caption text-muted">
+            {race.race} · {race.racecourse}
           </Text>
-        ) : null}
-        <Text className="text-label font-semibold text-foreground">{race.horse}</Text>
-        <Text className="text-caption text-muted">
-          {race.race} · {race.racecourse}
-        </Text>
-        {extras ? <Text className="text-caption text-muted">{extras}</Text> : null}
-      </View>
-    </View>
+          {extras ? <Text className="text-caption text-muted">{extras}</Text> : null}
+        </View>
+        <Icon name={caretForward()} size={16} color={theme.muted} />
+      </Pressable>
+    </Link>
   );
 }

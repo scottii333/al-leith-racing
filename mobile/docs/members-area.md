@@ -40,7 +40,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 ## Races, Trainers, Horses, Account
 
 - **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
-- **Races:** a trainer sees only the races they add, from our server since 2026-12-15 ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin see every trainer's upcoming races in one list, soonest first, read only, with no calendar, and narrow it with the search and the Filter and sort sheet ([decision 0037](./decisions/0037-owner-races.md), [decision 0043](./decisions/0043-owner-races-all-trainers.md)). See [races-screen.md](./races-screen.md).
+- **Races:** a trainer sees only the races they add, from our server since 2026-12-15 ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin see every trainer's upcoming races in one list, soonest first, read only, with no calendar, and narrow it with the search and the Filter and sort sheet ([decision 0037](./decisions/0037-owner-races.md), [decision 0043](./decisions/0043-owner-races-all-trainers.md)). A race card opens that race on its own page, inside Races (since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)). See [races-screen.md](./races-screen.md).
 - **Horses:** a trainer sees their own horses, from our server since 2026-12-15, and adds one with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)); owners and the admin see every listed horse, read only. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Account:** a trainer sees their own profile, made from their account (the Al Leith background, their initials, name, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
 
@@ -55,6 +55,7 @@ flowchart LR
   home -->|"See all (owners)"| trainers
   trainers -->|"a trainer"| tprofile["Their profile, inside the Trainers tab; Back returns"]
   home --> races["Races: every trainer's races (owners) or your races (trainers)"]
+  races -->|"a race card"| race["The race's page, inside the Races tab; Back returns (built 2026-12-16)"]
   home --> horses["Horses: every horse (owners) or your horses (trainers)"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
   home -->|"Trainers card"| profile["Someone's profile"]
@@ -73,8 +74,8 @@ flowchart LR
 | The tabs, the trainer's +, the owners' Trainers | `src/features/members/members-navigator.tsx`, the same floating menu as the public pages on both phones ([decision 0069](./decisions/0069-members-menu-floats.md)) | Icons only; a new tab also gets its picture in the file's `pictures` list |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
 | Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
-| One history for each of Home, Trainers, Horses and Account | `src/app/members/(home,trainers,horses,account)/_layout.tsx` | A horse or profile opens inside its tab, so the bar stays |
-| The tab pages | `src/app/members/races.tsx`, and `home.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `(home,trainers,horses,account)/` | Show the screens. Nothing else. |
+| One history for each of Home, Races, Trainers, Horses and Account | `src/app/members/(home,races,trainers,horses,account)/_layout.tsx` | A horse, a race or a profile opens inside its tab, so the bar stays (Races since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)) |
+| The tab pages | `home.tsx`, `races.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `src/app/members/(home,races,trainers,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, search and Filter (owners), Trainers row (owners), the feed |
 | Owner feed: choices, search, Unseen (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |

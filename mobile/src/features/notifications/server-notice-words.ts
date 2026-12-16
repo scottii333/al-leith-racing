@@ -53,7 +53,7 @@ const raceDayWords: Words = ({ raceDay }, say, language) => {
   };
 };
 
-// The race as the trainer typed it, on Races, where owners and the admin see every trainer's races.
+// The race's own page; without its id, Races, where owners and the admin see every trainer's races.
 const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
   const who = actorName ?? say('notifications.club');
   if (!raceEntry) return { who, text: '', href: '/members/races' };
@@ -65,7 +65,7 @@ const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
       racecourse: raceEntry.racecourse,
       date: raceDayDate(raceEntry, language, true),
     }),
-    href: '/members/races',
+    href: raceEntry.id ? `/members/race/${encodeURIComponent(raceEntry.id)}` : '/members/races',
   };
 };
 

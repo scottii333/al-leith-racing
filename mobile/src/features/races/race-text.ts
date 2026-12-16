@@ -1,4 +1,5 @@
 import type { Language } from '@/i18n';
+import type { UpcomingRace } from '@/lib/api/races';
 import type { RaceDay } from '@/lib/data/race-days';
 
 const locale = (language: Language) => (language === 'ar' ? 'ar' : 'en-GB');
@@ -29,4 +30,16 @@ export function pluralForm(count: number, language: Language): CountKey {
   if (lastTwo >= 3 && lastTwo <= 10) return 'few';
   if (lastTwo >= 11) return 'many';
   return 'other';
+}
+
+/** "1,600m · 14:30 · Group 3": only the parts the trainer filled in. */
+export function raceExtras(
+  race: Pick<UpcomingRace, 'time' | 'metres' | 'raceClass'>,
+  distance: (metres: string) => string,
+  language: Language,
+): string {
+  const metres = race.metres
+    ? distance(new Intl.NumberFormat(locale(language)).format(race.metres))
+    : undefined;
+  return [metres, race.time, race.raceClass].filter(Boolean).join(' · ');
 }

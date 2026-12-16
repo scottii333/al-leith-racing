@@ -50,7 +50,7 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(odd, 'en').href).toBe('/members/horse/..%2Fraces');
   });
 
-  it('names the trainer, horse, race, racecourse and day of a new race, and opens Races', () => {
+  it('names the trainer, horse, race, racecourse and day of a new race, and opens Races without its id', () => {
     const notice: ServerNotice = {
       ...base,
       kind: 'raceAdded',
@@ -67,6 +67,24 @@ describe('serverNoticeWords', () => {
     expect(words.text).toMatch(/^entered Sample Star in Test Stakes at Meydan, .*23.*\.$/);
     expect(words.href).toBe('/members/races');
     expect(serverNoticeWords(notice, 'ar').text).toContain('Test Stakes');
+  });
+
+  it('opens the new race itself when its id is known', () => {
+    const notice: ServerNotice = {
+      ...base,
+      kind: 'raceAdded',
+      actorName: 'Karl Burke',
+      raceEntry: {
+        race: 'Test Stakes',
+        racecourse: 'Meydan',
+        date: '2026-12-23',
+        horse: 'Sample Star',
+        id: '01900000-0000-7000-8000-000000000001',
+      },
+    };
+    expect(serverNoticeWords(notice, 'en').href).toBe(
+      '/members/race/01900000-0000-7000-8000-000000000001',
+    );
   });
 
   it('opens a win the app holds, in the reader’s language', () => {

@@ -684,6 +684,29 @@
     },
     "cantLoad": "Could not load races"
   },
+  "race": {
+    "back": "Back",
+    "cantLoad": "Could not load this race",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": {
+      "zero": "Today",
+      "one": "In 1 day",
+      "two": "In {count} days",
+      "few": "In {count} days",
+      "many": "In {count} days",
+      "other": "In {count} days"
+    },
+    "time": "Time",
+    "distance": "Distance",
+    "raceClass": "Class",
+    "horse": "Horse",
+    "trainer": "Trainer",
+    "ticketLabel": "{race} at {racecourse}, {date}",
+    "horseLabel": "Horse, {horse}",
+    "trainerLabel": "Trainer, {trainer}",
+    "open": "Open {race}"
+  },
   "horses": {
     "title": "Your horses",
     "count": {
