@@ -8,8 +8,9 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { useRace } from '@/lib/api/races';
-import { seesAllTrainers, useSession } from '@/lib/session';
+import { ownsAsTrainer, seesAllTrainers, useSession } from '@/lib/session';
 
+import { RaceActions } from './race-actions';
 import { RaceBack } from './race-back';
 import { raceChoice, type RaceChoice } from './race-choice';
 import { RacePage } from './race-page';
@@ -25,7 +26,12 @@ export function RaceScreen({ raceId }: { raceId: string | undefined }) {
   const choice = raceChoice(race, slow, failed);
 
   if (choice === 'race' && race) {
-    return <RacePage race={race} showTrainer={session !== undefined && seesAllTrainers(session)} />;
+    return (
+      <>
+        <RacePage race={race} showTrainer={session !== undefined && seesAllTrainers(session)} />
+        {ownsAsTrainer(session, race.trainerId) ? <RaceActions race={race} /> : null}
+      </>
+    );
   }
   if (choice === 'race') return null;
   return <RaceNote kind={choice} onRetry={reload} />;

@@ -705,7 +705,12 @@
     "trainer": "Trainer",
     "ticketLabel": "{race} at {racecourse}, {date}",
     "horseLabel": "Horse, {horse}",
-    "trainerLabel": "Trainer, {trainer}"
+    "trainerLabel": "Trainer, {trainer}",
+    "remove": "Remove race",
+    "removeTitle": "Remove this race?",
+    "removeText": "Owners will no longer see it.",
+    "removed": "Race removed",
+    "cantRemove": "Could not remove this race"
   },
   "horses": {
     "title": "Your horses",

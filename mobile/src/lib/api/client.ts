@@ -36,11 +36,12 @@ function problemFor(status: number): ApiProblem {
   return 'refused';
 }
 
-/** What a call sends: nothing for reading, a JSON body to post, or a JSON body that changes part of a record. */
-export type ApiRequest = { post?: unknown; patch?: unknown };
+/** What a call sends: nothing for reading, a JSON body to post, a JSON body that changes part of a record, or a removal. */
+export type ApiRequest = { post?: unknown; patch?: unknown; remove?: true };
 
 function httpParts(pass: string, request: ApiRequest): RequestInit {
   const headers = { Authorization: `Bearer ${pass}`, Accept: 'application/json' };
+  if (request.remove) return { method: 'DELETE', headers };
   const [method, body] =
     request.patch !== undefined ? ['PATCH', request.patch] : ['POST', request.post];
   if (body === undefined) return { method: 'GET', headers };

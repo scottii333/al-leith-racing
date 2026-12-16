@@ -123,6 +123,10 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15) and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
+## Action menu — `src/components/ui/action-menu.ts`
+
+A short menu behind a "…" button, in the phone's own look: the iPhone's action sheet (opening from the button when given its `anchor`) and Android's own dialog, which holds at most two choices besides Cancel. `showActionMenu({ title, actions, cancel, anchor })`; a destructive choice shows in red. The order of choices is tested in `action-menu.test.ts`. Used by the trainer's race page (Remove race, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)); Report (issue #206) uses it next.
+
 ## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
 
 The short message at the top of the screen after our server kept a change: a navy pill (cream in dark mode) with a tick and two or three words, for 2.5 seconds ([decision 0071](./decisions/0071-saved-toast.md)). A form calls `showToast(t('…'))` once its save worked; `ToastHost`, drawn once in `src/app/_layout.tsx`, shows it, so it still appears after the sheet closes. A new toast replaces the last one; a tap hides it early. VoiceOver and TalkBack read it once, and with Reduce Motion on it does not slide. Never for a failed save: that stays in the form with the save problem line above. The timing is tested in `src/lib/toast.test.ts`. Used by Add a horse, Add a race and the admin's Correct name (2026-12-16).

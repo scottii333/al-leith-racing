@@ -129,7 +129,9 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 
 **Races has its own page history (2026-12-16):** `races.tsx` moved into the shared tab folder, renamed `src/app/members/(home,races,trainers,horses,account)/`. So a race opened from a card opens inside Races: the menu stays and Back returns to the list. A link to `/members/races` or `/members/race/<id>` opens in the Races tab. The menu's + still opens New update over Updates when the trainer is on Races.
 
-**Not built yet:** **Remove race** on the page, for the trainer who added it (our server can already remove and bring back a race), is the next step. The Trainer row opens the trainer's profile once trainers' profiles come from our server.
+**The trainer's "…" (since 2026-12-16, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)):** on their own race, a round "…" opposite Back opens the phone's own menu. **Remove race** (in red) asks "Remove this race?" ("Owners will no longer see it."), then our server hides the race, the page returns to where it was opened from, and "Race removed" shows at the top. There is no Undo: only the system admin can bring a race back. If it fails, the alert says why and the race stays. Owners and the system admin get no "…".
+
+**Not built yet:** **Edit race** in the same menu (issue #284, next). The Trainer row opens the trainer's profile once trainers' profiles come from our server.
 
 | Part | File |
 |---|---|
@@ -137,6 +139,8 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 | Loading, the shimmer, the problem and "not found" | `src/features/races/race-screen.tsx` |
 | The ticket, the torn edge, the Horse and Trainer rows | `src/features/races/race-page.tsx` |
 | The floating Back (lands on Races from a link) | `src/features/races/race-back.tsx` |
+| The trainer's "…" with Remove race | `src/features/races/race-actions.tsx` |
+| Removing a race on our server (with tests) | `src/lib/api/remove-race.ts` |
 | "Today", "Tomorrow", "In N days" on the UAE calendar (with tests) | `src/features/races/race-when.ts` |
 | Loading one race from our server (`useRace`, `loadRace`, with tests) | `src/lib/api/races.ts` |
 | Which tab a link opens in (with tests) | `src/features/launch/link-tab.ts` |
@@ -153,7 +157,7 @@ flowchart LR
   server -->|"answer"| ticket["Race ticket, Horse row, Trainer row for owners and the admin (built)"]
   ticket -->|"Horse"| horse["The horse's page"]
   ticket -->|"Back"| list["The Races list"]
-  ticket -.->|"Remove race (planned, next step)"| server
+  ticket -->|"… › Remove race › Remove (the trainer's own race)"| removed["Our server: DELETE /race-entries/id, then back with Race removed"]
 ```
 
 ## Good to know
@@ -163,6 +167,7 @@ flowchart LR
 
 ## What was checked, and what was not
 
+- **Checked (2026-12-16), Remove race ([decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)):** `npm run check` (841 tests, new ones for the removal call and its answers, a DELETE with no body, the menu's choices and who owns a race). iPhone 17 Pro Max simulator, signed in as Karl Burke: the "…" sits opposite Back, opens the iPhone's menu with the race name and a red Remove race, then asks "Remove this race?"; Cancel keeps the race. `trainer-races.yaml` now removes the race it added. **Not checked yet:** the removal itself on a phone (it changes data, so it waits for the owner's go), Android's dialog, Arabic, dark mode.
 - **Checked (2026-12-16), one race and tappable cards ([decision 0073](./decisions/0073-race-page.md)):** `npm run check` (827 tests, with new ones for "Today", "Tomorrow" and "In N days" on the UAE calendar, links to Races and to one race opening in the Races tab, a new-race notification opening the race, which page a race shows while it loads, and a list link switching tabs). `owner-races.yaml` opens a race card and checks the horse, trainer and time rows. iPhone 17 Pro Max simulator, signed in as the owner: a card opens the race and Back returns to the list; a notification that leads to the list switches to the Races tab. The owner's iPhone: a card and a new-race notification open the race. **Not checked yet:** the ticket in dark mode on a phone, Arabic, larger text, Android and tablets; the trainer's part of `trainer-races.yaml` (it adds a race, so it waits for the owner's go).
 - **Checked on the iPhone 17 Pro Max simulator, 2026-12-15 (one Add per screen):** Races with items and empty (light and dark); one Add in every state. `npm run check` passes, with tests for where the one Add sits (`add-place.test.ts`: waiting, shimmer, problem, items, empty, and an empty saved copy). **Not checked yet:** Arabic, larger text, Android, tablets; the screen tests wait for sign-in (issue #226).
 - **Checked (2026-12-15), a trainer's races from our server (issue #156):** `npm run check` (652 tests, 36 new: sending a race with the horse's server id, "already added", a horse our server does not know, why a save failed, which lists load again (the races also after a lost answer), the chosen horse's server id from the check, the list labelled with the trainer's own account, and what the list shows while it loads, fails or is empty). `.maestro/trainer-races.yaml` now signs in with a development trainer account passed in (like `owner-races.yaml`), adds a race for the trainer's first horse, finds its card, and adds it again to see "This race is already added." iPhone 17 Pro Max simulator, signed in as Karl Burke, against the local API with the "already added" rule (PR #233): the steps of `trainer-races.yaml` after sign-in pass (the race is saved and its card appears; the same race again says "This race is already added."); three fast taps on Add send one save (the server saw one request; one row in the database); through a test relay: a failing server shows "Could not load races" with Try again, and Try again brings the races back; a slow server shows the shimmer; a save while the server fails says "Saving is not available right now. Try again in a few minutes." and keeps what was typed; Cancel during a slow save leaves an empty form when it opens again, and the race fades into the list once it is kept. **Not checked yet:** the whole flow with its sign-in (the owner types the password, issue #226), the owner's Races after this change on a phone (covered by tests), Android, Arabic, dark mode, tablets and larger text.

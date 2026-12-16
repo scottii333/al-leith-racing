@@ -176,3 +176,19 @@ env:
 - extendedWaitUntil:
     visible: 'Your races'
     timeout: 5000
+
+# Remove race (decision 0074): the trainer's "…" asks first, then removes the race this flow added,
+# so the flow leaves no race behind.
+- tapOn:
+    text: '.*, ${output.raceName} at .*'
+- extendedWaitUntil:
+    visible: '${output.raceName} at .*'
+    timeout: 10000
+- tapOn: 'More'
+- tapOn: 'Remove race'
+- assertVisible: 'Remove this race\?'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Race removed'
+    timeout: 10000
+- assertNotVisible: '.*, ${output.raceName} at .*'
