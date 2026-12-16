@@ -293,4 +293,50 @@ describe('Updates (e2e)', () => {
       .expect(200);
     expect(rest.body.items.map((u: { id: string }) => u.id)).toEqual([ids[0]]);
   });
+
+  it("shows one trainer's updates with trainerId, and never another trainer's to a trainer (R3)", async () => {
+    const oneUpdate = await postUpdate();
+    const [twoUpdate] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.accounts.two.id,
+        horseId: s.horseTwo.id,
+        postedBy: s.accounts.two.id,
+      })
+      .returning();
+    const feed = async (token: string, trainerId: string) => {
+      const res = await request(server())
+        .get('/updates')
+        .query({ trainerId, limit: 50 })
+        .set(as(token))
+        .expect(200);
+      return res.body.items as { id: string; trainer: { id: string } }[];
+    };
+    try {
+      for (const token of [s.token.owner, s.token.admin]) {
+        const ones = await feed(token, s.accounts.one.id);
+        expect(ones.map((u) => u.id)).toContain(oneUpdate);
+        expect(ones.every((u) => u.trainer.id === s.accounts.one.id)).toBe(
+          true,
+        );
+        const twos = await feed(token, s.accounts.two.id);
+        expect(twos.map((u) => u.id)).toEqual([twoUpdate!.id]);
+      }
+
+      const own = await feed(s.token.one, s.accounts.one.id);
+      expect(own.map((u) => u.id)).toContain(oneUpdate);
+      expect(await feed(s.token.one, s.accounts.two.id)).toEqual([]);
+      expect(
+        await feed(s.token.owner, '0193b6a2-7c1e-7d3a-9f00-1a2b3c4d5e6f'),
+      ).toEqual([]);
+
+      await request(server())
+        .get('/updates')
+        .query({ trainerId: 'karl-burke' })
+        .set(as(s.token.owner))
+        .expect(400);
+    } finally {
+      await db.delete(updates).where(eq(updates.id, twoUpdate!.id));
+    }
+  });
 });

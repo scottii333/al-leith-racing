@@ -5,7 +5,7 @@ import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
-import type { PageAfterId } from '../common/paging.js';
+import type { Feed } from './updates.schemas.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
 
@@ -17,9 +17,9 @@ export class UpdatesService {
     private readonly links: VideoLinks,
   ) {}
 
-  async feed(member: Member, page: PageAfterId) {
-    const rows = await this.updates.feed(member, page);
-    const { items, next } = toPage(rows, page.limit, (last) => last.id);
+  async feed(member: Member, query: Feed) {
+    const rows = await this.updates.feed(member, query);
+    const { items, next } = toPage(rows, query.limit, (last) => last.id);
     return { items: await this.withVideos(items), next };
   }
 

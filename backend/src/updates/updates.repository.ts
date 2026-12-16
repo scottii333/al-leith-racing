@@ -25,7 +25,7 @@ import {
   updateVideos,
   updateViews,
 } from '../database/schema/index.js';
-import type { PageAfterId } from '../common/paging.js';
+import type { Feed } from './updates.schemas.js';
 
 @Injectable()
 export class UpdatesRepository {
@@ -61,16 +61,18 @@ export class UpdatesRepository {
   }
 
   // Newest first, one row more than asked to tell if there is a next page.
-  feed(member: Member, page: PageAfterId) {
+  // The trainer filter adds to R3, never replaces it: a trainer asking for another trainer gets nothing.
+  feed(member: Member, query: Feed) {
     return this.selectUpdates(member)
       .where(
         and(
           this.visibleTo(member),
-          page.after ? lt(updates.id, page.after) : undefined,
+          query.trainerId ? eq(updates.trainerId, query.trainerId) : undefined,
+          query.after ? lt(updates.id, query.after) : undefined,
         ),
       )
       .orderBy(desc(updates.id))
-      .limit(page.limit + 1);
+      .limit(query.limit + 1);
   }
 
   async find(member: Member, id: string) {

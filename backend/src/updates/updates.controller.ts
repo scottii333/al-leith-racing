@@ -13,7 +13,7 @@ import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
-import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
+import { feedSchema, type Feed } from './updates.schemas.js';
 import { UpdatesService } from './updates.service.js';
 
 const updateId = { schema: z.uuid() };
@@ -28,9 +28,9 @@ export class UpdatesController {
   @Get()
   feed(
     @CurrentUser() member: Member,
-    @Query({ schema: pageAfterIdSchema }) page: PageAfterId,
+    @Query({ schema: feedSchema }) query: Feed,
   ) {
-    return this.updates.feed(member, page);
+    return this.updates.feed(member, query);
   }
 
   @Get(':id')
