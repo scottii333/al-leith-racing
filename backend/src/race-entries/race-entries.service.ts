@@ -63,6 +63,28 @@ export class RaceEntriesService {
     return toView(row!);
   }
 
+  async update(member: Member, id: string, input: CreateRaceEntry) {
+    const entry = await this.entries.find(member, id);
+    if (!entry) throw new NotFoundException('Race not found');
+    await this.authorization.authorize(
+      RaceEntryPolicy,
+      'update',
+      member,
+      entry,
+    );
+    // No notification: owners and the admin were told when the race was added, and an edit would only be noise.
+    const saved = await this.entries.update(member.id, id, input);
+    if (saved === 'not-found') throw new NotFoundException('Race not found');
+    if (
+      saved === 'same-race' &&
+      (await this.entries.trainsHorse(member.id, input.horseId))
+    )
+      throw new ConflictException('This race is already added');
+    if (saved === 'same-race' || saved === 'not-linked')
+      throw new NotFoundException('Horse not found');
+    return this.findOne(member, id);
+  }
+
   async remove(member: Member, id: string) {
     const entry = await this.entries.find(member, id);
     if (!entry) throw new NotFoundException('Race not found');

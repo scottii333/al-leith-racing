@@ -12,4 +12,9 @@ export class RaceEntryPolicy {
   delete(member: Member, entry: { trainerId: string }) {
     return member.role === 'trainer' && entry.trainerId === member.id;
   }
+
+  // Issue #284: a trainer edits only their own race entry, like removing it.
+  update(member: Member, entry: { trainerId: string }) {
+    return this.delete(member, entry);
+  }
 }

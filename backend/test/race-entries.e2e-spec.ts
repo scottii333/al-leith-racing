@@ -3,7 +3,11 @@ import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
-import { auditLog, raceEntries } from '../src/database/schema/index.js';
+import {
+  auditLog,
+  notifications,
+  raceEntries,
+} from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
@@ -22,6 +26,8 @@ describe('Race entries (e2e)', () => {
   });
   const add = (token: string, fields?: Record<string, unknown>) =>
     request(server()).post('/race-entries').set(as(token)).send(race(fields));
+  const edit = (token: string, id: string, body: Record<string, unknown>) =>
+    request(server()).patch(`/race-entries/${id}`).set(as(token)).send(body);
 
   beforeAll(async () => {
     ({ app, db } = await createTestApp());
@@ -303,5 +309,204 @@ describe('Race entries (e2e)', () => {
       .expect(204);
     await restore().expect(204);
     await restore().expect(404);
+  });
+
+  it('lets a trainer edit their own race, without notifying anyone again (issue #284)', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Edit Me Stakes',
+      raceDate: daysFromToday(20),
+    }).expect(201);
+    const told = () =>
+      db
+        .select({ id: notifications.id })
+        .from(notifications)
+        .where(eq(notifications.raceEntryId, entry.id));
+    const toldBefore = (await told()).length;
+
+    const edited = await edit(s.token.one, entry.id, {
+      horseId: s.horseOne.id,
+      raceName: '  Edited Stakes ',
+      racecourse: 'Jebel Ali',
+      raceDate: daysFromToday(21),
+      startTime: '20:15',
+      metres: 1400,
+      raceClass: 'Group 3',
+    }).expect(200);
+    const expected = {
+      id: entry.id,
+      raceName: 'Edited Stakes',
+      racecourse: 'Jebel Ali',
+      raceDate: daysFromToday(21),
+      startTime: '20:15:00',
+      metres: 1400,
+      raceClass: 'Group 3',
+      trainer: { id: s.accounts.one.id, fullName: 'Races Trainer One' },
+      horse: { id: s.horseOne.id, slug: 'races-star', name: 'Races Star' },
+    };
+    expect(edited.body).toEqual(expected);
+    const read = await request(server())
+      .get(`/race-entries/${entry.id}`)
+      .set(as(s.token.one))
+      .expect(200);
+    expect(read.body).toEqual(expected);
+    expect(await told()).toHaveLength(toldBefore);
+
+    // The app sends the whole race, so a field left out is cleared.
+    const cleared = await edit(s.token.one, entry.id, {
+      horseId: s.horseOne.id,
+      raceName: 'Edited Stakes',
+      racecourse: 'Jebel Ali',
+      raceDate: daysFromToday(21),
+    }).expect(200);
+    expect(cleared.body).toMatchObject({
+      startTime: null,
+      metres: null,
+      raceClass: null,
+    });
+  });
+
+  it('refuses an edit from anyone but the race’s trainer, and a wrong id, body or horse (R3, R7)', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Locked Stakes',
+      raceDate: daysFromToday(22),
+    }).expect(201);
+    const change = race({ raceName: 'Changed Stakes' });
+
+    const otherTrainer = await edit(s.token.two, entry.id, {
+      ...change,
+      horseId: s.horseTwo.id,
+    }).expect(404);
+    expect(otherTrainer.body.message).toBe('Race not found');
+    await edit(s.token.owner, entry.id, change).expect(403);
+    await edit(s.token.admin, entry.id, change).expect(403);
+
+    await edit(s.token.one, 'not-a-race', change).expect(400);
+    await edit(s.token.one, entry.id, {
+      ...change,
+      raceDate: daysFromToday(-1),
+    }).expect(400);
+    await edit(s.token.one, entry.id, { ...change, metres: 799 }).expect(400);
+    await edit(s.token.one, entry.id, { horseId: s.horseOne.id }).expect(400);
+    const notTheirs = await edit(s.token.one, entry.id, {
+      ...change,
+      horseId: s.horseTwo.id,
+    }).expect(404);
+    expect(notTheirs.body.message).toBe('Horse not found');
+    await request(server())
+      .patch(`/race-entries/${entry.id}`)
+      .send(change)
+      .expect(401);
+
+    const unchanged = await request(server())
+      .get(`/race-entries/${entry.id}`)
+      .set(as(s.token.one))
+      .expect(200);
+    expect(unchanged.body.raceName).toBe('Locked Stakes');
+  });
+
+  it('answers "not found" when editing a removed race (decision 2)', async () => {
+    const own = {
+      horseId: s.horseTwo.id,
+      raceName: 'Gone Edit Stakes',
+      raceDate: daysFromToday(23),
+    };
+    const { body: entry } = await add(s.token.two, own).expect(201);
+    await request(server())
+      .delete(`/race-entries/${entry.id}`)
+      .set(as(s.token.two))
+      .expect(204);
+    const res = await edit(s.token.two, entry.id, race(own)).expect(404);
+    expect(res.body.message).toBe('Race not found');
+  });
+
+  it('refuses an edit into another of the trainer’s races, but not into the race itself (R7)', async () => {
+    const first = {
+      horseId: s.horseTwo.id,
+      raceName: 'Edit Twin Stakes',
+      raceDate: daysFromToday(24),
+    };
+    const second = { ...first, raceName: 'Edit Other Stakes' };
+    await add(s.token.two, first).expect(201);
+    const { body: entry } = await add(s.token.two, second).expect(201);
+
+    const clash = await edit(
+      s.token.two,
+      entry.id,
+      race({ ...first, raceName: ' edit TWIN stakes' }),
+    ).expect(409);
+    expect(clash.body.message).toBe('This race is already added');
+    await edit(s.token.two, entry.id, race(second)).expect(200);
+  });
+
+  it("still answers 'not found' when editing into a race another trainer's horse already has (R3, R7)", async () => {
+    const theirs = {
+      raceName: 'Their Edit Stakes',
+      raceDate: daysFromToday(25),
+    };
+    await add(s.token.one, theirs).expect(201);
+    const { body: entry } = await add(s.token.two, {
+      horseId: s.horseTwo.id,
+      raceName: 'Own Edit Stakes',
+      raceDate: daysFromToday(25),
+    }).expect(201);
+    const res = await edit(s.token.two, entry.id, race(theirs)).expect(404);
+    expect(res.body.message).toBe('Horse not found');
+  });
+
+  it('ignores extra fields on an edit, so a trainer cannot move, re-sign or hide a race through it', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Extra Fields Stakes',
+      raceDate: daysFromToday(26),
+    }).expect(201);
+    const res = await edit(s.token.one, entry.id, {
+      ...race({ raceName: 'Extra Fields Edited', raceDate: daysFromToday(26) }),
+      id: '00000000-0000-4000-8000-000000000000',
+      trainerId: s.accounts.two.id,
+      addedBy: s.accounts.two.id,
+      deletedAt: new Date().toISOString(),
+    }).expect(200);
+    expect(res.body).toMatchObject({
+      id: entry.id,
+      raceName: 'Extra Fields Edited',
+      trainer: { id: s.accounts.one.id },
+    });
+    const [row] = await db
+      .select({
+        trainerId: raceEntries.trainerId,
+        addedBy: raceEntries.addedBy,
+        deletedAt: raceEntries.deletedAt,
+      })
+      .from(raceEntries)
+      .where(eq(raceEntries.id, entry.id));
+    expect(row).toEqual({
+      trainerId: s.accounts.one.id,
+      addedBy: s.accounts.one.id,
+      deletedAt: null,
+    });
+  });
+
+  it('keeps a trainer made an owner from editing their old races (decision 0063)', async () => {
+    const own = {
+      horseId: s.horseTwo.id,
+      raceName: 'Role Change Edit Test',
+      raceDate: daysFromToday(27),
+    };
+    const { body: entry } = await add(s.token.two, own).expect(201);
+    const makeRole = (role: string) =>
+      request(server())
+        .patch(`/members/${s.accounts.two.id}/role`)
+        .set(as(s.token.admin))
+        .send({ role })
+        .expect(200);
+    await makeRole('owner');
+    try {
+      await edit(
+        s.token.two,
+        entry.id,
+        race({ ...own, raceName: 'Role Change Edited' }),
+      ).expect(403);
+    } finally {
+      await makeRole('trainer');
+    }
   });
 });

@@ -78,7 +78,7 @@ flowchart TD
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
-| `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
+| `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `PATCH /race-entries/:id`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address. `sample-clips.ts` is the one list of those test clips; `video-links.ts` is the one place that turns a stored file name into a link | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
@@ -109,6 +109,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
 | `GET /race-entries/:id` | Every member, own | One race, with its trainer and horse, for the race's own page (from a race card or a notification); a removed race answers 404 |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
+| `PATCH /race-entries/:id` | The trainer who entered it | Changes the race: the app sends the whole race with the same checks as adding it, so a field left out (time, distance, class) is cleared. The horse must still be one of theirs; 409 if the change makes it the same as another of their races. Answers the changed race, as `GET /race-entries/:id` does. Owners and the admin answer 403; another trainer's or a removed race answers 404. Nobody is notified: owners and the admin were told when the race was added |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
 | `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos. Each video comes with a play link (`url`) and a still (`posterUrl`), never its stored file name; for now only the development test clips have links, and never in production (real uploads get short-lived S3 links later) |
 | `GET /updates/:id` | Every member, own | One update, its videos the same as in the feed |
