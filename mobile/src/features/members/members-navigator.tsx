@@ -6,6 +6,9 @@ import { plusTabIcon, type TabPicture, tabIcons } from '@/constants/tab-icons';
 import type { MemberTab } from '@/features/members/member-tabs';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useUnseenUpdates } from '@/lib/api/updates-seen';
+
+import { updatesTab } from './updates-tab';
 
 export type MembersNavigatorProps = {
   /** The tabs this person gets, from `memberTabs`. */
@@ -27,7 +30,9 @@ function plusPicture(picture: ReturnType<typeof plusTabIcon>): TabPicture {
  * (decision 0069). Icons only, each name kept for screen readers.
  */
 export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  // Owners and the admin only: for a trainer the count is never asked, so the tab has no number.
+  const updates = updatesTab(useUnseenUpdates(), language);
   const plus = plusPicture(plusTabIcon(useScheme()));
   const pictures: Record<string, TabPicture> = {
     '(home)': tabIcons.updates,
@@ -47,7 +52,8 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         <Tabs.Screen
           name="(home)"
           options={{
-            tabBarAccessibilityLabel: t('members.tabs.home'),
+            tabBarAccessibilityLabel: updates.label,
+            tabBarBadge: updates.badge,
             tabBarIcon: capsuleIcon(tabIcons.updates),
           }}
         />

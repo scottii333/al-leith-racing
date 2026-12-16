@@ -655,6 +655,7 @@
   "members": {
     "tabs": {
       "home": "التحديثات",
+      "homeNew": "التحديثات، {count} جديدة",
       "races": "السباقات",
       "trainers": "المدربون",
       "horses": "الخيول",

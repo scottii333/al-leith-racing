@@ -181,6 +181,7 @@ flowchart TD
   napp["app"] --> ni18n["i18n"]
   napp["app"] --> nlib["lib"]
   ncomponents_navigation["components/navigation"] --> n__[".."]
+  ncomponents_navigation["components/navigation"] --> ncomponents_ui["components/ui"]
   ncomponents_navigation["components/navigation"] --> nconstants["constants"]
   ncomponents_navigation["components/navigation"] --> nhooks["hooks"]
   ncomponents_ui["components/ui"] --> nconstants["constants"]

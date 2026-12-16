@@ -18,6 +18,7 @@ import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
 import { PostCardPlaceholders } from './post-card-placeholder';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
+import { useMarkUpdatesSeen } from './use-mark-updates-seen';
 import { useOwnerFeed } from './use-owner-feed';
 
 // Only the first posts rise in; later ones are already on screen when scrolled to.
@@ -62,6 +63,7 @@ export function MembersHome() {
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const feed = useOwnerFeed();
   const { trainer } = feed;
+  useMarkUpdatesSeen();
   const { onScreen, viewabilityConfigCallbackPairs } = useOnScreenPosts();
   const pull = usePullToRefresh(feed.reload);
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
