@@ -21,7 +21,6 @@ type MenuDrag = {
   motion: PillMotion;
   count: number;
   width: number;
-  enabled: boolean;
   /** Called with the tab under the finger when it lets go; -1 when the drag was interrupted. */
   onRelease: (index: number) => void;
 };
@@ -30,7 +29,7 @@ type MenuDrag = {
  * Press and hold the menu, then slide: the highlight follows the finger and letting go opens the tab
  * under it, like the iPhone's own glass menu. A quick tap never starts it, so tapping works as before.
  */
-export function useMenuDrag({ motion, count, width, enabled, onRelease }: MenuDrag) {
+export function useMenuDrag({ motion, count, width, onRelease }: MenuDrag) {
   const rtl = I18nManager.isRTL;
   const { x, lift } = motion;
 
@@ -40,7 +39,6 @@ export function useMenuDrag({ motion, count, width, enabled, onRelease }: MenuDr
   };
 
   return usePanGesture({
-    enabled,
     activateAfterLongPress: HOLD_MS,
     onActivate: (event) => {
       'worklet';

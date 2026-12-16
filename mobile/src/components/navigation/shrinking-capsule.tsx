@@ -27,7 +27,7 @@ const capsuleShape: ViewStyle = {
 };
 
 /** The solid capsule, for Android, older iPhones and Reduce Transparency. Android draws the shadow only from a background set here. */
-export function solidCapsule(theme: Palette): ViewStyle {
+function solidCapsule(theme: Palette): ViewStyle {
   return {
     ...capsuleShape,
     borderWidth: spacing.hair,

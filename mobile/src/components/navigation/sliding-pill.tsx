@@ -33,12 +33,10 @@ type PillPlace = {
   count: number;
   /** The width the tabs share. */
   width: number;
-  /** Whether it glides to the next tab; the members' Android menu keeps its jump. */
-  glide: boolean;
 };
 
 /** Where the highlight is, kept behind the chosen tab. Arabic mirrors it, and Reduce Motion makes it move at once. */
-export function usePillMotion({ index, count, width, glide }: PillPlace): PillMotion {
+export function usePillMotion({ index, count, width }: PillPlace): PillMotion {
   const target = pillOffset(index, count, width, PILL.width);
   const x = useSharedValue(0);
   const home = useSharedValue(0);
@@ -50,9 +48,9 @@ export function usePillMotion({ index, count, width, glide }: PillPlace): PillMo
     const position = toTranslateX(target, I18nManager.isRTL);
     home.set(position);
     // The first position is set straight away, so the highlight does not fly in when the menu appears.
-    x.set(glide && placed.get() ? withSpring(position, GLIDE) : position);
+    x.set(placed.get() ? withSpring(position, GLIDE) : position);
     placed.set(true);
-  }, [target, glide, x, home, placed]);
+  }, [target, x, home, placed]);
 
   return { x, home, lift, shown: target !== null };
 }
