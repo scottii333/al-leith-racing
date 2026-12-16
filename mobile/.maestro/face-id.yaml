@@ -22,20 +22,20 @@ env:
     text: 'Settings'
     optional: true
 - extendedWaitUntil:
-    visible: 'Sign in with Face ID'
+    visible: 'Sign in with (Face ID|fingerprint or face)'
     timeout: 5000
 # The phone ignores taps while Settings slides in.
 - waitForAnimationToEnd:
     timeout: 2000
 # The words and the switch share a name; the switch is the one to the right of the words.
 - tapOn:
-    text: 'Sign in with Face ID'
-    rightOf: 'Sign in with Face ID'
+    text: 'Sign in with (Face ID|fingerprint or face)'
+    rightOf: 'Sign in with (Face ID|fingerprint or face)'
 - extendedWaitUntil:
     visible: 'Set up Face ID or a fingerprint in Settings first.'
     timeout: 5000
 - tapOn: 'OK'
 - assertVisible:
-    text: 'Sign in with Face ID'
-    rightOf: 'Sign in with Face ID'
+    text: 'Sign in with (Face ID|fingerprint or face)'
+    rightOf: 'Sign in with (Face ID|fingerprint or face)'
     checked: false

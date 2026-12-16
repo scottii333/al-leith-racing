@@ -85,8 +85,8 @@ env:
     timeout: 5000
 - assertNotVisible: 'Horses'
 
-# Closing the search brings the picks back.
-- tapOn: 'close'
+# Closing the search brings the picks back (the X is "close" on iPhone, "Clear query" on Android).
+- tapOn: 'close|Clear query'
 - extendedWaitUntil:
     visible: 'Horses'
     timeout: 5000
