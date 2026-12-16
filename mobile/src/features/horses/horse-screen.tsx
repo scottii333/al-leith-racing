@@ -9,7 +9,7 @@ import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
-import { toStableHorse, useOwnHorses } from '@/lib/api/horses';
+import { toStableHorse, useHorses } from '@/lib/api/horses';
 import { getHorse } from '@/lib/data/stable-horses';
 import { mayView, useSession } from '@/lib/session';
 
@@ -18,11 +18,13 @@ import { ownHorseView, type OwnHorseView } from './own-horse';
 
 type HorseScreenProps = { horseKey: string | undefined };
 
-/** One horse, opened as /members/horse/<key>. A trainer's comes from our server; others from the stable's list. */
+/**
+ * One horse, opened as /members/horse/<key>, from our server. Owners and the admin also reach the
+ * Trainers tab's listed horses, so for them a key our server does not know may be one of those.
+ */
 export function HorseScreen({ horseKey }: HorseScreenProps) {
   const session = useSession();
-  if (session?.role === 'trainer') return <OwnHorse horseKey={horseKey} />;
-  return <ListedHorse horseKey={horseKey} />;
+  return <ServerHorsePage horseKey={horseKey} listed={session?.role !== 'trainer'} />;
 }
 
 function NotFound() {
@@ -31,21 +33,29 @@ function NotFound() {
 }
 
 /** A horse of the stable's list, for owners and the admin. The key comes from a link, so it is checked. */
-function ListedHorse({ horseKey }: HorseScreenProps) {
+function useListedHorse(horseKey: string | undefined, listed: boolean) {
   const session = useSession();
-  const found = getHorse(horseKey);
-  return found && mayView(session, found.trainers) ? <HorsePage horse={found} /> : <NotFound />;
+  const found = listed ? getHorse(horseKey) : undefined;
+  return found && mayView(session, found.trainers) ? found : undefined;
 }
 
-/** A trainer's own horse. Our server lists only their horses, so another trainer's is simply not found (rule R3). */
-function OwnHorse({ horseKey }: HorseScreenProps) {
-  const server = useOwnHorses();
+/**
+ * Our server lists only the horses this person may see, so another trainer's horse is simply not
+ * found for a trainer (rule R3).
+ */
+function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: boolean }) {
+  const server = useHorses();
   const slow = useSlowWait(server.waiting);
   const view = ownHorseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
   const found = view.show === 'page' ? view.horse : undefined;
   const horse = useMemo(() => (found ? toStableHorse(found) : undefined), [found]);
+  const fallback = useListedHorse(horseKey, listed);
 
   if (horse) return <HorsePage horse={horse} />;
+  // Only once our server has answered, or could not, so a horse it knows is never shown from the list.
+  if (fallback && (view.show === 'not-found' || view.show === 'problem')) {
+    return <HorsePage horse={fallback} />;
+  }
   if (view.show === 'not-found') return <NotFound />;
   return <HorseNotLoaded show={view.show} onRetry={server.reload} />;
 }

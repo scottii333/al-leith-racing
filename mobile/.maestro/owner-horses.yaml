@@ -1,5 +1,5 @@
-# The owner's Horses (design C, approved 2026-11-14): the title "Horses", search, and the Filter and
-# sort sheet (a sort and the trainers), then Clear all.
+# The owner's Horses (design C, approved 2026-11-14), from our server since 2026-12-16: the title
+# "Horses", search, and the Filter and sort sheet (a sort and the trainer accounts), then Clear all.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -15,37 +15,46 @@ env:
       EMAIL: appdev+owner@midline-investment.com
 
 - tapOn: 'Horses'
+# The list comes from our server: the development trainer's horses, Sample Star among them.
 - extendedWaitUntil:
     visible: 'Search horses or trainers'
     timeout: 5000
-- assertVisible: '\d+ horses · A–Z'
+- extendedWaitUntil:
+    visible: '\d+ horses? · A–Z'
+    timeout: 10000
+- assertVisible: 'Open Sample Star'
 
-# The Filter and sort sheet: Name Z–A and Karl Burke, then Show.
+# The Filter and sort sheet: Name Z–A and the first trainer (Karl Burke in development), then Show.
 - tapOn: 'Filter and sort'
 - extendedWaitUntil:
     visible: 'Clear all'
     timeout: 5000
 - tapOn: 'Name Z–A'
 - tapOn:
-    id: 'pick-trainer-burke'
+    id: 'pick-trainer-.*'
+    index: 0
+- tapOn: 'Show \d+ horses?'
+# Ticking every trainer means no trainer filter, so with one trainer only the sort stays on.
+- extendedWaitUntil:
+    visible: 'Filter and sort, [12] on'
+    timeout: 5000
+- assertVisible: '.* · Z–A'
+- assertVisible: 'Open Sample Star'
+
+# Clear all brings every horse back, A to Z; search finds a horse by name, or says nothing matches.
+- tapOn: 'Filter and sort, [12] on'
+- tapOn: 'Clear all'
 - tapOn: 'Show \d+ horses?'
 - extendedWaitUntil:
-    visible: 'Filter and sort, 2 on'
-    timeout: 5000
-- assertVisible: '.* · Karl Burke · Z–A'
-- assertVisible: 'Open Zaeer Al Leith'
-- assertNotVisible: 'Open Vercors'
-
-# Clear all brings every horse back, A to Z; search finds a horse by name.
-- tapOn: 'Filter and sort, 2 on'
-- tapOn: 'Clear all'
-- tapOn: 'Show \d+ horses'
-- extendedWaitUntil:
-    visible: '\d+ horses · A–Z'
+    visible: '\d+ horses? · A–Z'
     timeout: 5000
 - tapOn: 'Search horses or trainers'
-- inputText: 'Vercors'
+- inputText: 'Sample Star'
 - extendedWaitUntil:
-    visible: 'Open Vercors'
+    visible: 'Open Sample Star'
     timeout: 5000
-- assertNotVisible: 'Open Zaeer Al Leith'
+- eraseText: 20
+- inputText: 'Nothing Like This'
+- extendedWaitUntil:
+    visible: 'No horse matches your choice.'
+    timeout: 5000

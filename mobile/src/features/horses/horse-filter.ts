@@ -1,5 +1,4 @@
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
 import { matchesQuery } from '@/lib/search-match';
 
 /** How the owner's Horses list can be sorted (approved owner preview, screen 4b). */
@@ -7,36 +6,48 @@ export type HorseSort = 'az' | 'za' | 'trainer' | 'recent';
 
 export const HORSE_SORTS: readonly HorseSort[] = ['az', 'za', 'trainer', 'recent'];
 
+/** A trainer to tick in the Filter and sort sheet: their account and full name. */
+export type HorseTrainer = { id: string; name: string };
+
+const accountsOf = (horse: StableHorse) => horse.accounts ?? [];
+
 /**
- * The horses of the chosen trainers (none chosen means every trainer) that match the search,
- * which looks at the horse's name and its trainers' names.
+ * The trainers of these horses, A to Z. Trainer accounts are not the public Team page (decision
+ * 0063), so the sheet lists the trainers found on the horses.
  */
-export function filterHorses(
-  horses: readonly StableHorse[],
-  trainers: readonly TeamKey[],
-  query: string,
-  trainerName: (key: TeamKey) => string,
-): StableHorse[] {
-  return horses.filter(
-    (horse) =>
-      (trainers.length === 0 || horse.trainers.some((key) => trainers.includes(key))) &&
-      matchesQuery([horse.name, ...horse.trainers.map(trainerName)], query),
-  );
+export function trainersOfHorses(horses: readonly StableHorse[]): HorseTrainer[] {
+  const names = new Map(horses.flatMap(accountsOf).map((trainer) => [trainer.id, trainer.name]));
+  return [...names]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 
 /**
- * Sorts a copy. "Recently added" puts the newest first: horses a trainer added come after the
- * owner's list, so the list is read from the end.
+ * The horses of the chosen trainer accounts (none chosen means every trainer) that match the
+ * search, which looks at the horse's name and its trainers' names.
  */
+export function filterHorses(
+  horses: readonly StableHorse[],
+  trainers: readonly string[],
+  query: string,
+): StableHorse[] {
+  return horses.filter((horse) => {
+    const accounts = accountsOf(horse);
+    return (
+      (trainers.length === 0 || accounts.some((trainer) => trainers.includes(trainer.id))) &&
+      matchesQuery([horse.name, ...accounts.map((trainer) => trainer.name)], query)
+    );
+  });
+}
+
+/** Sorts a copy. "Recently added" puts the newest first: our server's ids grow with time. */
 export function sortHorses(
   horses: readonly StableHorse[],
   sort: HorseSort,
-  trainerName: (key: TeamKey) => string,
   language: string,
 ): StableHorse[] {
   const byName = (a: StableHorse, b: StableHorse) => a.name.localeCompare(b.name, language);
-  const firstTrainer = (horse: StableHorse) =>
-    horse.trainers[0] ? trainerName(horse.trainers[0]) : '';
+  const firstTrainer = (horse: StableHorse) => accountsOf(horse)[0]?.name ?? '';
   switch (sort) {
     case 'az':
       return [...horses].sort(byName);
@@ -47,6 +58,6 @@ export function sortHorses(
         (a, b) => firstTrainer(a).localeCompare(firstTrainer(b), language) || byName(a, b),
       );
     case 'recent':
-      return [...horses].reverse();
+      return [...horses].sort((a, b) => (b.id ?? '').localeCompare(a.id ?? '') || byName(a, b));
   }
 }

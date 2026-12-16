@@ -25,6 +25,8 @@ export type HorseDetails = {
 
 /** One of the stable's horses, with the trainers who have it and its wins on record. */
 export type StableHorse = {
+  /** Our server's id, on a horse from our server. It grows with time (UUIDv7), so it also orders by newest. */
+  id?: string;
   /** Used in links, for example /members/horse/miss-yechance. */
   key: string;
   /** The name without the country code, as race results write it. */

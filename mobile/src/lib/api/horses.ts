@@ -88,6 +88,7 @@ export async function loadHorses(call: Call = callApi): Promise<ServerHorse[]> {
  */
 export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): StableHorse {
   return {
+    id: horse.id,
     key: horse.key,
     name: horse.name,
     bredIn: horse.bredIn,
@@ -110,11 +111,15 @@ export function ownHorsesQuery(session: Session | undefined) {
 }
 
 /**
- * A trainer's own horses from our server, saved under that person's label. Off for owners and the
- * admin, whose Horses still show the stable's listed horses (issue #156).
+ * Everyone signed in asks, under their own account's label. Our server answers a trainer with their
+ * own horses and owners and the admin with every horse (rule R3), so a trainer shares one saved copy.
  */
-export function useOwnHorses() {
-  const { key, on } = ownHorsesQuery(useSession());
+export function horsesQuery(session: Session | undefined) {
+  const person = session?.userId;
+  return { key: ['horses', person] as const, on: person !== undefined };
+}
+
+function useHorseList({ key, on }: { key: readonly unknown[]; on: boolean }) {
   const query = useQuery({ queryKey: key, queryFn: () => loadHorses(), enabled: on });
   return {
     horses: query.data,
@@ -122,11 +127,21 @@ export function useOwnHorses() {
     waiting: query.data === undefined && query.fetchStatus === 'fetching',
     /** True when the last try failed: with no saved copy the screen says so, with one it shows a note. */
     failed: query.isError,
-    // Off for owners and the admin, so a stray call never loads every horse under no one's label.
+    // Off when nobody may ask, so a stray call never loads horses under no one's label.
     reload: async () => {
       if (on) await query.refetch();
     },
   };
+}
+
+/** A trainer's own horses from our server; off for owners and the admin. */
+export function useOwnHorses() {
+  return useHorseList(ownHorsesQuery(useSession()));
+}
+
+/** The horses the signed-in person may see, from our server. */
+export function useHorses() {
+  return useHorseList(horsesQuery(useSession()));
 }
 
 /** How Add a horse ended, in words the form turns into a message. */

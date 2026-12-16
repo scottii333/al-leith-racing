@@ -1,43 +1,50 @@
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
 
-import { filterHorses, sortHorses } from './horse-filter';
+import { filterHorses, sortHorses, trainersOfHorses } from './horse-filter';
 
-const horse = (name: string, trainers: TeamKey[]): StableHorse => ({
+const burke = { id: 't-burke', name: 'Karl Burke' };
+const cintra = { id: 't-cintra', name: 'Antonio Cintra' };
+const olascoaga = { id: 't-olascoaga', name: 'Julio Olascoaga' };
+
+// Our server's ids grow with time, so a larger id is a newer horse.
+const horse = (id: string, name: string, accounts: StableHorse['accounts']): StableHorse => ({
+  id,
   key: name.toLowerCase(),
   name,
-  trainers,
+  trainers: [],
+  accounts,
   details: {},
   wins: [],
 });
-const vercors = horse('Vercors', ['cintra', 'olascoaga']);
-const ezz = horse('Ezz Al Leith', ['burke']);
-const lamar = horse('Lamar', ['cintra']);
+const vercors = horse('01a1', 'Vercors', [cintra, olascoaga]);
+const ezz = horse('01a2', 'Ezz Al Leith', [burke]);
+const lamar = horse('01a3', 'Lamar', [cintra]);
 const horses = [vercors, ezz, lamar];
-const names: Record<string, string> = {
-  burke: 'Karl Burke',
-  cintra: 'Antonio Cintra',
-  olascoaga: 'Julio Olascoaga',
-};
-const trainerName = (key: TeamKey) => names[key] ?? key;
 
 describe('the owner Horses filter', () => {
   it('keeps every horse with nothing chosen, or the chosen trainers only', () => {
-    expect(filterHorses(horses, [], '', trainerName)).toEqual(horses);
-    expect(filterHorses(horses, ['olascoaga'], '', trainerName)).toEqual([vercors]);
-    expect(filterHorses(horses, ['burke', 'cintra'], '', trainerName)).toEqual(horses);
+    expect(filterHorses(horses, [], '')).toEqual(horses);
+    expect(filterHorses(horses, [olascoaga.id], '')).toEqual([vercors]);
+    expect(filterHorses(horses, [burke.id, cintra.id], '')).toEqual(horses);
   });
 
   it("searches the horse's name and its trainers' names", () => {
-    expect(filterHorses(horses, [], 'lamar', trainerName)).toEqual([lamar]);
-    expect(filterHorses(horses, [], 'burke', trainerName)).toEqual([ezz]);
+    expect(filterHorses(horses, [], 'lamar')).toEqual([lamar]);
+    expect(filterHorses(horses, [], 'burke')).toEqual([ezz]);
+  });
+
+  it('lists the trainers of the horses once each, A to Z', () => {
+    expect(trainersOfHorses(horses)).toEqual(
+      [cintra, olascoaga, burke].sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    expect(trainersOfHorses([])).toEqual([]);
   });
 });
 
 describe('sorting horses', () => {
   it('sorts by name both ways, by trainer, and newest first', () => {
     const order = (sort: Parameters<typeof sortHorses>[1]) =>
-      sortHorses(horses, sort, trainerName, 'en').map((item) => item.name);
+      sortHorses(horses, sort, 'en').map((item) => item.name);
     expect(order('az')).toEqual(['Ezz Al Leith', 'Lamar', 'Vercors']);
     expect(order('za')).toEqual(['Vercors', 'Lamar', 'Ezz Al Leith']);
     expect(order('trainer')).toEqual(['Lamar', 'Vercors', 'Ezz Al Leith']);
@@ -45,7 +52,7 @@ describe('sorting horses', () => {
   });
 
   it('does not change the list it was given', () => {
-    sortHorses(horses, 'az', trainerName, 'en');
+    sortHorses(horses, 'az', 'en');
     expect(horses).toEqual([vercors, ezz, lamar]);
   });
 });
