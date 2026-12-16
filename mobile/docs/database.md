@@ -285,7 +285,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, role, status; own agreement to the community rules), D (remove) | — |
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
-| `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
+| `horses`, `horse_trainers` | — | C, R own; U the horses they added ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |

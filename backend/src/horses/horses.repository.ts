@@ -18,10 +18,17 @@ const horseColumns = {
   colour: horses.colour,
   sire: horses.sire,
   dam: horses.dam,
+  addedBy: horses.addedBy,
 };
 export type HorseRow = {
   [K in keyof typeof horseColumns]: (typeof horses.$inferSelect)[K];
 };
+export type UpdateResult = HorseRow | 'not-found' | 'same-name';
+
+// The name (whatever the capitals) and the link are both unique, and two names can make one link, so either means "taken" (R9).
+function isSameName(error: unknown): boolean {
+  return pgErrorCode(error) === UNIQUE_VIOLATION;
+}
 
 @Injectable()
 export class HorsesRepository {
@@ -64,6 +71,14 @@ export class HorsesRepository {
     return row;
   }
 
+  async findById(member: Member, id: string): Promise<HorseRow | undefined> {
+    const [row] = await this.db
+      .select(horseColumns)
+      .from(horses)
+      .where(and(eq(horses.id, id), this.visibleTo(member)));
+    return row;
+  }
+
   trainersOf(horseIds: string[]) {
     if (horseIds.length === 0) return Promise.resolve([]);
     return this.db
@@ -102,8 +117,34 @@ export class HorsesRepository {
         return horse!;
       });
     } catch (error) {
-      if (pgErrorCode(error) === UNIQUE_VIOLATION)
+      if (isSameName(error))
         throw new ConflictException('This horse is already in the stable');
+      throw error;
+    }
+  }
+
+  // Only the trainer's own horse is touched, even if a permission check were skipped (OWASP API1).
+  // The app sends the whole horse, so a detail left out is cleared; a new name gets a new link.
+  async update(
+    trainerId: string,
+    id: string,
+    input: CreateHorse,
+  ): Promise<UpdateResult> {
+    try {
+      const [row] = await this.db
+        .update(horses)
+        .set({
+          name: input.name,
+          slug: horseSlug(input.name),
+          bredIn: input.bredIn ?? null,
+          sex: input.sex ?? null,
+          foaledYear: input.foaledYear ?? null,
+        })
+        .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
+        .returning(horseColumns);
+      return row ?? 'not-found';
+    } catch (error) {
+      if (isSameName(error)) return 'same-name';
       throw error;
     }
   }

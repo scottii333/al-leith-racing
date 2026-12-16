@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { HorsePolicy } from './horses.policy.js';
 import {
@@ -40,5 +41,17 @@ export class HorsesController {
     @Body({ schema: createHorseSchema }) body: CreateHorse,
   ) {
     return this.horses.create(member, body);
+  }
+
+  // The whole horse, checked as on create; who may edit which horse is checked in the service, once the horse is found.
+  @Throttle(POSTING_LIMIT)
+  @Patch(':id')
+  @Can.Anyone()
+  update(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+    @Body({ schema: createHorseSchema }) body: CreateHorse,
+  ) {
+    return this.horses.update(member, id, body);
   }
 }

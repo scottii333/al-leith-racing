@@ -1,0 +1,29 @@
+import type { Member } from '../auth/member.js';
+import { HorsePolicy } from './horses.policy.js';
+
+const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
+const otherTrainer: Member = { ...trainer, id: 'p2' };
+const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
+const admin: Member = { id: 'p4', fullName: 'Admin', role: 'system_admin' };
+const horse = { addedBy: trainer.id };
+// A trainer the admin made an owner keeps their old horses, but no longer a trainer's say over them.
+const formerTrainer: Member = { ...owner, id: trainer.id };
+
+describe('HorsePolicy', () => {
+  const policy = new HorsePolicy();
+
+  it('lets only trainers add horses', () => {
+    expect(policy.create(trainer)).toBe(true);
+    expect(policy.create(owner)).toBe(false);
+    expect(policy.create(admin)).toBe(false);
+    expect(policy.create(null)).toBe(false);
+  });
+
+  it('lets only the trainer who added a horse edit it (issue #285)', () => {
+    expect(policy.update(trainer, horse)).toBe(true);
+    expect(policy.update(otherTrainer, horse)).toBe(false);
+    expect(policy.update(owner, horse)).toBe(false);
+    expect(policy.update(admin, horse)).toBe(false);
+    expect(policy.update(formerTrainer, horse)).toBe(false);
+  });
+});

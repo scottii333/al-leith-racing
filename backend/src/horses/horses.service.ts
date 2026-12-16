@@ -1,11 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { HorsePolicy } from './horses.policy.js';
 import type { CreateHorse } from './horses.schemas.js';
 import { HorsesRepository, type HorseRow } from './horses.repository.js';
 
 @Injectable()
 export class HorsesService {
-  constructor(private readonly horses: HorsesRepository) {}
+  constructor(
+    private readonly horses: HorsesRepository,
+    private readonly authorization: AuthorizationService,
+  ) {}
 
   async list(member: Member) {
     return { items: await this.withTrainers(await this.horses.list(member)) };
@@ -22,6 +31,20 @@ export class HorsesService {
     // Always the caller's own account, never one from the request, so nobody adds a horse for another trainer.
     const horse = await this.horses.create(member, member.id, input);
     const [withTrainers] = await this.withTrainers([horse]);
+    return withTrainers!;
+  }
+
+  async update(member: Member, id: string, input: CreateHorse) {
+    // "Not found" comes first, so a trainer never learns that another trainer's horse exists (R3).
+    const horse = await this.horses.findById(member, id);
+    if (!horse) throw new NotFoundException('Horse not found');
+    await this.authorization.authorize(HorsePolicy, 'update', member, horse);
+    // No notification: owners and the admin were told when the horse was added (decision 0077).
+    const saved = await this.horses.update(member.id, id, input);
+    if (saved === 'not-found') throw new NotFoundException('Horse not found');
+    if (saved === 'same-name')
+      throw new ConflictException('This horse is already in the stable');
+    const [withTrainers] = await this.withTrainers([saved]);
     return withTrainers!;
   }
 
