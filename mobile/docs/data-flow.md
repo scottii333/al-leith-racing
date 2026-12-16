@@ -210,7 +210,7 @@ The phone's checks are only for quick answers. The server checks everything agai
 
 ### Liking an update (built 2026-12-16)
 
-A like shows at once, before our server answers, because waiting for a heart feels broken (an "optimistic" change). `useToggleLike` in `src/lib/api/likes.ts` sets it on every saved copy of that update the person has (the feed, the update's page, a trainer's profile), then asks our server. If our server refuses or cannot be reached, the like goes back and a short toast says "Like not saved. Try again." After the last answer the updates are asked again, so the count matches our server.
+A like shows at once, before our server answers, because waiting for a heart feels broken (an "optimistic" change). Quick taps on one update reach our server one at a time, in order, so a fast on and off never lands the wrong way round. `useToggleLike` in `src/lib/api/likes.ts` sets it on every saved copy of that update the person has (the feed, the update's page, a trainer's profile), then asks our server. If our server refuses or cannot be reached, the like goes back and a short toast says "Like not saved. Try again."; if the update was removed, it goes back with no toast, and the refresh takes the update away. After the last answer the updates are asked again, so the count matches our server.
 
 ```mermaid
 sequenceDiagram
@@ -226,15 +226,17 @@ sequenceDiagram
   N->>N: Check the pass and that the person may see this update (R3); a second like changes nothing (R6)
   alt Saved
     N-->>H: 204
-  else Refused, not found, or no connection
+  else Refused or no connection
     N-->>H: A safe error, or no answer
     H->>Q: Put the like back
     H-->>P: Toast "Like not saved. Try again."
+  else The update was removed (404)
+    H->>Q: Put the like back, no toast
   end
   H->>Q: After the last answer, ask for the updates again
 ```
 
-Who else liked an update is not listed by our server yet, so the Likes sheet shows the person's own row and how many others. Other people's likes appear when the updates are asked again (after 30 seconds, coming back to the app, or pulling down); showing them live is planned with realtime ([decision 0008](./decisions/0008-realtime.md)).
+Who else liked an update is not listed by our server yet, so the Likes sheet shows the person's own row and how many others. Other people's likes appear when the updates are asked again: when a screen opens and its saved copy is more than 30 seconds old, when the app comes back to the front, or on a pull down (there is no timer); showing them live is planned with realtime ([decision 0008](./decisions/0008-realtime.md)).
 
 ## 7. A live update arrives while the screen is open (planned)
 

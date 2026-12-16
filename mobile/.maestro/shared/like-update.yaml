@@ -8,6 +8,13 @@ appId: com.alleithracing.app
       visible: 'Remove like'
     commands:
       - tapOn: 'Remove like'
+      # The app sends taps on one update one at a time, in order; this waits for the unliked
+      # line and for the refresh after our server's answer to settle before the next tap.
+      - extendedWaitUntil:
+          notVisible: 'Liked by Khadija.*'
+          timeout: 5000
+      - waitForAnimationToEnd:
+          timeout: 3000
       - extendedWaitUntil:
           visible: 'Like'
           timeout: 5000
