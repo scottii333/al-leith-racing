@@ -57,7 +57,7 @@ Everything follows one pattern, so any part can be found in a few seconds. All p
 | `src/components/members-app/` | The app page: its words, the 3D phones and the screens drawn inside them | `src/components/members-app/PhoneCarousel3D.tsx` |
 | `src/lib/animations/` | Motion logic (the knight's path, confetti, the reduce-motion check) kept out of the page markup | `src/lib/animations/trail.ts` |
 | `messages/en.json`, `messages/ar.json` | **Every word** on the site, in English and Arabic | `aboutPage.milestones` |
-| `public/images/<purpose>/` | The photos: `hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/` | `public/images/wins/vercors-meydan.jpeg` |
+| `public/images/<purpose>/` | The photos: `hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/`; and `email/`, the logo the app's emails load from this website (`mobile/docs/aws-setup.md`, "Emails Cognito sends") | `public/images/wins/vercors-meydan.jpeg` |
 | `tests/e2e/` | The automatic checks, one file per page or section | `tests/e2e/about-page.spec.ts` |
 | `docs/` | This guide, one plain-language file per page or piece | `docs/about-page.md` |
 
