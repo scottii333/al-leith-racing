@@ -184,7 +184,9 @@ env:
 - extendedWaitUntil:
     visible: '${output.raceName} at .*'
     timeout: 10000
-- tapOn: 'More'
+# The "…" is wrapped by the phone's own menu, so it is found by its id.
+- tapOn:
+    id: 'race-more'
 - tapOn: 'Edit race'
 - extendedWaitUntil:
     visible: 'Race name'
@@ -210,7 +212,9 @@ env:
 - extendedWaitUntil:
     visible: '${output.raceName} at .*'
     timeout: 10000
-- tapOn: 'More'
+# The "…" is wrapped by the phone's own menu, so it is found by its id.
+- tapOn:
+    id: 'race-more'
 - tapOn: 'Remove race'
 - assertVisible: 'Remove this race\?'
 - tapOn: 'Remove'

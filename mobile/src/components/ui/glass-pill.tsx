@@ -40,21 +40,21 @@ function pillLook(glass: boolean, onPhoto: boolean, foreground: string) {
   };
 }
 
-/**
- * A pill-shaped button: real Liquid Glass on iOS 26 or newer. Elsewhere (Android, older iPhones, or
- * "Reduce Transparency" on) it is a solid pill.
- */
-export function GlassPill({
-  label,
-  onPress,
+type PillFaceProps = Pick<GlassPillProps, 'title' | 'icon' | 'onPhoto' | 'large'> & {
+  /** False inside a native menu, whose own press look replaces the glass's. */
+  interactive?: boolean;
+};
+
+/** The pill's look without a press, so a native menu can wrap it and own the tap. */
+export function GlassPillFace({
   title,
   icon,
   onPhoto = false,
   large = false,
-}: GlassPillProps) {
+  interactive = true,
+}: PillFaceProps) {
   const glass = useLiquidGlass();
   const theme = useTheme();
-
   const look = pillLook(glass, onPhoto, theme.foreground);
 
   const content = (
@@ -66,6 +66,24 @@ export function GlassPill({
     </View>
   );
 
+  if (!glass) return <View className={`rounded-full ${look.solidClass}`}>{content}</View>;
+  return (
+    <GlassView
+      isInteractive={interactive}
+      glassEffectStyle="regular"
+      colorScheme={onPhoto ? 'dark' : 'auto'}
+      style={{ borderRadius: radius.full }}
+    >
+      {content}
+    </GlassView>
+  );
+}
+
+/**
+ * A pill-shaped button: real Liquid Glass on iOS 26 or newer. Elsewhere (Android, older iPhones, or
+ * "Reduce Transparency" on) it is a solid pill.
+ */
+export function GlassPill({ label, onPress, large = false, ...face }: GlassPillProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -73,18 +91,7 @@ export function GlassPill({
       onPress={onPress}
       className={`active:opacity-70 ${large ? 'w-full' : ''}`}
     >
-      {glass ? (
-        <GlassView
-          isInteractive
-          glassEffectStyle="regular"
-          colorScheme={onPhoto ? 'dark' : 'auto'}
-          style={{ borderRadius: radius.full }}
-        >
-          {content}
-        </GlassView>
-      ) : (
-        <View className={`rounded-full ${look.solidClass}`}>{content}</View>
-      )}
+      <GlassPillFace large={large} {...face} />
     </Pressable>
   );
 }

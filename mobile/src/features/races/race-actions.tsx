@@ -1,9 +1,8 @@
-import { type ComponentRef, useRef, useState } from 'react';
-import { Alert, findNodeHandle, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Alert, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { showActionMenu } from '@/components/ui/action-menu';
-import { GlassPill } from '@/components/ui/glass-pill';
+import { MoreMenu, type MoreAction } from '@/components/ui/more-menu';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { spacing } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
@@ -25,7 +24,6 @@ export function RaceActions({ race }: { race: UpcomingRace }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { paddingRight } = useSafePadding({ side: spacing.md });
-  const anchor = useRef<ComponentRef<typeof View>>(null);
   const removeRace = useRemoveRace();
   const back = useBack(RACES_TAB);
   const removing = useRef(false);
@@ -55,27 +53,31 @@ export function RaceActions({ race }: { race: UpcomingRace }) {
 
   // A race whose day has passed cannot be saved again (our server refuses a past date), so only Remove.
   const editable = race.date >= today;
-  const editAction = {
-    label: t('race.edit'),
-    onPress: () => setEditing({ id: race.key, start: formOfRace(race) }),
+  const editAction: MoreAction = { id: 'edit', label: t('race.edit'), icon: 'pencil' };
+  const removeAction: MoreAction = {
+    id: 'remove',
+    label: t('race.remove'),
+    icon: 'trash',
+    destructive: true,
   };
-  const removeAction = { label: t('race.remove'), destructive: true, onPress: confirm };
 
-  const open = () =>
-    showActionMenu({
-      title: race.race,
-      actions: editable ? [editAction, removeAction] : [removeAction],
-      cancel: t('trainerRaces.form.cancel'),
-      anchor: findNodeHandle(anchor.current),
-    });
+  const choose = (id: string) => {
+    if (id === 'edit') setEditing({ id: race.key, start: formOfRace(race) });
+    if (id === 'remove') confirm();
+  };
 
   return (
     <View
-      ref={anchor}
       className="absolute end-0"
       style={{ top: insets.top + spacing.sm, paddingEnd: paddingRight }}
     >
-      <GlassPill label={t('profile.more')} icon="more" onPress={open} />
+      <MoreMenu
+        label={t('profile.more')}
+        title={race.race}
+        actions={editable ? [editAction, removeAction] : [removeAction]}
+        onSelect={choose}
+        testID="race-more"
+      />
       {editing ? (
         <AddRaceSheet
           visible

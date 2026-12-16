@@ -42,7 +42,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
-An icon-only pill is a circle. On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
+An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## ScrollHeader — `src/components/ui/scroll-header.tsx`
 
@@ -125,9 +125,24 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15) and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
-## Action menu — `src/components/ui/action-menu.ts`
+## More menu — `src/components/ui/more-menu.tsx` and `more-menu.android.tsx`
 
-A short menu behind a "…" button, in the phone's own look: the iPhone's action sheet (opening from the button when given its `anchor`) and Android's own dialog, which holds at most two choices besides Cancel. `showActionMenu({ title, actions, cancel, anchor })`; a destructive choice shows in red. The order of choices is tested in `action-menu.test.ts`. Used by the trainer's race page (Remove race, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)); Report (issue #206) uses it next.
+The glass "…" button with the phone's own menu opening from it (since 2026-12-16, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)). The menu opens next to the button, closes with a tap outside it (and with Back on Android), and mirrors in Arabic. The button looks exactly like the icon-only GlassPill above (it reuses its look, `GlassPillFace`).
+
+| Option | What it does |
+|---|---|
+| `label` | What a screen reader says for the button, such as "More". |
+| `actions` | The choices, in order: `{ id, label, icon?, destructive? }`. `icon` is an iPhone symbol name, such as `pencil` or `trash`. A `destructive` choice shows in red. |
+| `onSelect` | Gets the `id` of the tapped choice. |
+| `title` | Shown above the choices on iPhone, such as the race's name. Android's menu has no title. |
+| `onPhoto` | True when the button sits on a photo, as on GlassPill. |
+| `testID` | For screen tests; it sits on the button. |
+
+- **iPhone (`more-menu.tsx`):** SwiftUI's pull-down menu through `@expo/ui`'s `MenuView`. Each choice has its symbol; a red choice has a red symbol too.
+- **Android (`more-menu.android.tsx`):** Material 3's drop-down menu, built from `@expo/ui`'s Compose pieces, because `MenuView` cannot take colours and would show the wallpaper's (lavender on many phones). The menu is our card colour (white, navy in dark mode) with our text colour, and the red choice uses our error colour. Only this menu gets these colours; the rest of the app is unchanged. No icons, because they would need image files of their own.
+- **Screen readers:** the button is read as "More, button", and a double tap opens the menu on both phones.
+
+How our choices become the iPhone's menu, and which colours Android's menu gets, are tested in `more-menu-actions.test.ts`. Used by the trainer's race page (Edit race, Remove race); the horse page uses it next.
 
 ## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
 
