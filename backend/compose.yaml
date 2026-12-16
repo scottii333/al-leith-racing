@@ -1,5 +1,5 @@
 # The practice database on this computer: PostgreSQL 18 in Docker, with fake data only.
-# Port 5433 keeps it apart from any other Postgres (the Supabase copy uses 57322).
+# Port 5433 keeps it apart from any other Postgres on this computer.
 name: alr-backend
 
 services:
