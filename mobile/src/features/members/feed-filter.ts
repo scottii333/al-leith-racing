@@ -25,6 +25,13 @@ export function filterFeed(
   );
 }
 
+/** The updates this person has already watched, as our server says (`seenByMe`). */
+export function watchedIds(
+  updates: readonly { id: string; seenByMe: boolean }[],
+): ReadonlySet<string> {
+  return new Set(updates.filter((update) => update.seenByMe).map((update) => update.id));
+}
+
 /** How many choices are on, for the number on the filter button. */
 export function filterCount(filter: FeedFilter): number {
   return filter.trainers.length + (filter.hidden ? 1 : 0);

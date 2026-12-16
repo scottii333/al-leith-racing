@@ -1,5 +1,5 @@
-# Seen by (decision 0034): an owner presses Play on Karl Burke's update and never sees who watched.
-# Only the trainer who posted sees it: as Karl Burke, his own update shows the line.
+# Seen by (decision 0034, kept on our server since 2026-12-16): an owner presses Play on Karl Burke's
+# newest update and never sees who watched. As Karl Burke, that update shows the line and its sheet names her.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running, and the development test updates added once with
@@ -50,14 +50,20 @@ env:
 - tapOn:
     point: '50%,35%'
 
-# The trainer who posted sees the Seen by line under his own update. Views stay on the phone and are
-# wiped at sign-out until our server keeps them, so it says nobody watched yet.
+# The trainer who posted sees the Seen by line under his own newest update, from our server, and the
+# sheet names the owner who pressed Play just now (the development data already holds older views).
 - runFlow:
     file: shared/sign-in-as.yaml
     env:
       EMAIL: appdev+trainer@midline-investment.com
 - extendedWaitUntil:
     visible:
-      text: 'No one has watched yet|Seen by .*'
+      text: 'Seen by \d+ members?'
       index: 0
+    timeout: 15000
+- tapOn:
+    text: 'Seen by \d+ members?'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Khadija.*, now'
     timeout: 10000

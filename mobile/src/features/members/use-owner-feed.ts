@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { loadState } from '@/lib/api/load-state';
-import { viewerOf, watchedBy } from '@/lib/data/update-views';
+import { useRefreshViewers } from '@/lib/api/update-views';
 import { ownTrainerId, useSession } from '@/lib/session';
 
 import {
@@ -12,6 +12,7 @@ import {
   filterCount,
   filterFeed,
   filterOf,
+  watchedIds,
 } from './feed-filter';
 import { authorsOf, type FeedPost, postsBy, useFeedPosts } from './feed-post';
 
@@ -20,13 +21,17 @@ const NONE: readonly FeedPost[] = [];
 /** The feed from our server and where its loading stands: shimmer, problem, content or nothing yet (decision 0064). */
 function useFeedLoad() {
   const server = useFeedPosts();
+  const refreshViewers = useRefreshViewers();
   const slow = useSlowWait(server.waiting);
   return {
     all: server.posts ?? NONE,
     state: loadState({ loaded: server.posts !== undefined, slow, failed: server.failed }),
     /** True when the last refresh failed while an older copy is shown. */
     failed: server.failed,
-    reload: server.reload,
+    /** The updates this person already watched, from our server's `seenByMe`, for Unseen. */
+    watched: () => watchedIds(server.updates ?? []),
+    // Pulling the feed down asks again for who watched too, so a new view shows.
+    reload: () => Promise.all([server.reload(), refreshViewers()]),
   };
 }
 
@@ -37,8 +42,7 @@ function useFeedLoad() {
 export function useOwnerFeed() {
   const session = useSession();
   const trainer = session ? ownTrainerId(session) : undefined;
-  const viewerId = viewerOf(session)?.id;
-  const { all, ...load } = useFeedLoad();
+  const { all, watched, ...load } = useFeedLoad();
   const [filter, setFilter] = useState<FeedFilter>(EVERY_UPDATE);
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
@@ -54,8 +58,7 @@ export function useOwnerFeed() {
     [trainer, all, shownFor, filter],
   );
 
-  const toFilter = (choice: FeedChoice) =>
-    filterOf(choice, filter, () => watchedBy(viewerId), trainers.length);
+  const toFilter = (choice: FeedChoice) => filterOf(choice, filter, watched, trainers.length);
   const apply = (choice: FeedChoice) => {
     setFilter(toFilter(choice));
     setPicking(false);

@@ -7,7 +7,7 @@
 ## What we decided
 - **The bar** (`src/features/trainer-filter/filter-bar.tsx`, using `src/components/ui/search-bar.tsx`): the search field, then a round Filter button beside it (not inside), with a small number when choices are on. Under it, one line: "26 updates", "5 races · Antonio Cintra", "53 horses · A–Z".
 - **One sheet** (`src/features/trainer-filter/filter-sheet.tsx`), the phone's own sliding sheet as used by Add a race: **Clear all** (where allowed), the title, the sections, and a dark blue **"Show N updates / races / horses"** button that applies and closes. Nothing changes until that button. Swiping the sheet down (or Back on Android) closes it unchanged. On iPhone the top also has a Close button, so screen-reader users have a clear way out.
-  - **Updates, "Filter":** **Show** (All or Unseen), then **Trainer** (tick several).
+  - **Updates, "Filter":** **Show** (All or Unseen), then **Trainer** (tick several). Since 2026-12-16 Unseen knows what was watched from our server (`seenByMe`, [0034](./0034-seen-by.md)).
   - **Races, "Filter":** **Trainer** (pick one). One trainer must stay chosen, so there is no Clear all.
   - **Horses, "Filter and sort":** **Sort** (Name A–Z, Name Z–A, By trainer, Recently added), then **Trainer** (tick several).
 - **Trainers in team order** (Karl Burke first, as on the Team tab and the Trainers row), not A to Z with letters. There are 14 trainers, so no search box is needed inside the sheet.

@@ -1092,6 +1092,7 @@
   "seenBy": {
     "title": "Seen by",
     "none": "No one has watched yet",
+    "cantLoad": "Could not load who watched",
     "count": {
       "zero": "Seen by {count} members",
       "one": "Seen by 1 member",

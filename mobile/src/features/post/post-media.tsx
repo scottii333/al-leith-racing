@@ -11,8 +11,7 @@ import type { FeedPost, PostMediaItem } from '@/features/members/feed-post';
 import { usePageProgress } from '@/hooks/use-page-progress';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { recordView, viewerOf } from '@/lib/data/update-views';
-import { useSession } from '@/lib/session';
+import { useRecordView } from '@/lib/api/update-views';
 
 import { DoubleTapLike } from './double-tap-like';
 import { useVideoWords } from './video-words';
@@ -108,7 +107,7 @@ type MediaItemProps = {
 function MediaItem({ item, postKey, liked, horse, active, width, height, onOpen }: MediaItemProps) {
   const { t } = useTranslation();
   const words = useVideoWords(horse);
-  const viewer = viewerOf(useSession());
+  const recordView = useRecordView();
   const video = useRef<UpdateVideoHandle>(null);
   const shown = (
     <UpdateVideo
@@ -121,7 +120,7 @@ function MediaItem({ item, postKey, liked, horse, active, width, height, onOpen 
       height={height}
       words={words}
       withPositionBar={!onOpen}
-      onPlay={() => recordView(postKey, viewer)}
+      onPlay={() => recordView(postKey)}
     />
   );
   if (!onOpen) {

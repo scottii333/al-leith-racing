@@ -22,6 +22,8 @@ export type ServerUpdate = {
   /** Kept for the comments step, which moves them to our server next. */
   commentCount: number;
   likedByMe: boolean;
+  /** True once this person's Play is kept on our server; drives the owners' Unseen filter. */
+  seenByMe: boolean;
   /** Only the videos that can play, in their order. */
   videos: ServerVideo[];
 };
@@ -97,6 +99,7 @@ export function readUpdate(value: unknown): ServerUpdate | undefined {
     likeCount: count(row.likeCount),
     commentCount: count(row.commentCount),
     likedByMe: row.likedByMe === true,
+    seenByMe: row.seenByMe === true,
     videos: readVideos(row.videos),
   };
 }

@@ -25,6 +25,7 @@ const update = (id: string, likeCount = 1, likedByMe = false): ServerUpdate => (
   likeCount,
   commentCount: 0,
   likedByMe,
+  seenByMe: false,
   videos: [],
 });
 

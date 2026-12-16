@@ -39,6 +39,11 @@ export function SheetNotLoaded({ sheet }: { sheet: SheetPost }) {
       </View>
     );
   if (sheet.state !== 'shimmer') return null;
+  return <PersonRowsShape />;
+}
+
+/** Person-row shapes with the shimmer, for a sheet's list that is still loading (decision 0064). */
+export function PersonRowsShape() {
   return (
     <Skeleton>
       <View className="gap-sm pt-sm">

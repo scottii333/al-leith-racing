@@ -1,5 +1,12 @@
 import type { FeedPost } from './feed-post';
-import { choiceOf, EVERY_UPDATE, filterCount, filterFeed, filterOf } from './feed-filter';
+import {
+  choiceOf,
+  EVERY_UPDATE,
+  filterCount,
+  filterFeed,
+  filterOf,
+  watchedIds,
+} from './feed-filter';
 
 const KARL = { id: 'acct-karl', name: 'Karl Burke' };
 const ANTONIO = { id: 'acct-antonio', name: 'Antonio Cintra' };
@@ -45,6 +52,18 @@ describe('the owner feed filter', () => {
 
   it('never matches a Team page key, only trainer accounts (decision 0063)', () => {
     expect(filterFeed(posts, { trainers: ['burke'] }, '')).toEqual([]);
+  });
+});
+
+describe('watchedIds', () => {
+  it('takes the updates our server says this person watched (seenByMe), for Unseen', () => {
+    const updates = [
+      { id: 'u-1', seenByMe: true },
+      { id: 'u-2', seenByMe: false },
+      { id: 'u-3', seenByMe: true },
+    ];
+    expect(watchedIds(updates)).toEqual(new Set(['u-1', 'u-3']));
+    expect(watchedIds([])).toEqual(new Set());
   });
 });
 

@@ -65,7 +65,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         onScreen={onScreen}
       />
       <PostActions post={post} edge={edge} />
-      <SeenBy postKey={post.key} author={author.id} edge={edge} />
+      <SeenBy postKey={post.key} author={author.id} edge={edge} onScreen={onScreen} />
       <LikedBy post={post} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>

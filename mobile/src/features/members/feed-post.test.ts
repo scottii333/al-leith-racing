@@ -25,6 +25,7 @@ describe('toFeedPost', () => {
     likeCount: 2,
     commentCount: 0,
     likedByMe: true,
+    seenByMe: false,
     videos: [{ url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
   };
 
