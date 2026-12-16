@@ -23,6 +23,14 @@ export class UpdatesService {
     return { items: await this.withVideos(items), next };
   }
 
+  async unseenCount(member: Member) {
+    return { count: await this.updates.unseenCount(member) };
+  }
+
+  markSeen(member: Member) {
+    return this.updates.markSeen(member);
+  }
+
   async findOne(member: Member, id: string) {
     const [update] = await this.withVideos([
       await this.findVisible(member, id),

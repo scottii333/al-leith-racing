@@ -11,6 +11,11 @@ export class UpdatePolicy {
     return member.role === 'system_admin' || postedBy(member, update);
   }
 
+  // Issue #296: owners and the admin get the number of new updates; a trainer sees only their own (R3).
+  countUnseen(member: Member | null) {
+    return member?.role === 'owner' || member?.role === 'system_admin';
+  }
+
   // R5: "Seen by" is shown only to the trainer who posted.
   seeViews(member: Member, update: { trainerId: string }) {
     return postedBy(member, update);
