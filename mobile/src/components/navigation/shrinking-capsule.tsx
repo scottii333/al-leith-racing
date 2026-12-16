@@ -57,7 +57,7 @@ type ShrinkingCapsuleProps = {
   chosen?: string;
   /** Apple's own bar is inside: it draws its own glass and tells screen readers it is a tab bar. */
   systemBar?: boolean;
-  /** While typing the menu fades away, since the keyboard needs the room. */
+  /** While typing on Android the menu fades away, since the keyboard needs the room. */
   hidden?: boolean;
   children: ReactNode;
 };

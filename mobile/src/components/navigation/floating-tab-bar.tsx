@@ -121,14 +121,14 @@ const SYSTEM_BAR = Platform.OS === 'ios' && GlassTabBar !== null && isLiquidGlas
  * and shrinks while scrolling down (decisions 0061 and 0069).
  */
 export function FloatingTabBar({ pictures, ...props }: FloatingTabBarProps) {
-  // Like Android's own bar: while typing, the keyboard needs the room and the menu is not used.
-  const keyboardOpen = useKeyboardOpen();
+  // On Android the menu would sit on the keyboard, so it fades away. On iPhone the keyboard covers it, as in Apple's apps; a fade there breaks Apple's glass.
+  const hidden = useKeyboardOpen() && Platform.OS === 'android';
 
   return (
     <ShrinkingCapsule
       chosen={props.state.routes[props.state.index]?.key}
       systemBar={SYSTEM_BAR}
-      hidden={keyboardOpen}
+      hidden={hidden}
     >
       {SYSTEM_BAR ? (
         <NativeTabButtons {...props} pictures={pictures} />
