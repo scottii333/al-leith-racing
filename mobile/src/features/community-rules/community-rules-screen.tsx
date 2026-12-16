@@ -18,6 +18,8 @@ import { COMMUNITY_RULES, COMMUNITY_RULES_VERSION } from './community-rules';
 
 /** The round number in front of each rule, at the normal text size. */
 const NUMBER_MARK = 28;
+/** How far the number may grow with the phone's text size. */
+const NUMBER_MAX_SCALE = 1.5;
 /** The crest inside its tile, so the tile with its padding and edge is one touch size. */
 const CREST = size.touch - spacing.sm - 2;
 
@@ -37,7 +39,12 @@ export function CommunityRulesScreen() {
         contentContainerClassName="gap-sm self-center tablet:max-w-form"
         contentContainerStyle={{ ...content, width: '100%', paddingTop: spacing.compact }}
       >
-        <Text accessibilityRole="header" className="font-display text-hero text-foreground">
+        {/* At the largest text sizes "Community" would break mid-word; twice the size still fits a phone. */}
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={2}
+          className="font-display text-hero text-foreground"
+        >
           {t('communityRules.title')}
         </Text>
         <RuleList />
@@ -78,11 +85,12 @@ function TopBar() {
 /** The six rules, each read by a screen reader as one item with its number. */
 function RuleList() {
   const { t, language } = useTranslation();
-  // The number's circle grows with the phone's text size, so a large number never spills out of it.
+  // The number grows with the text size only up to 1.5 times, so at the largest sizes the rule keeps the width.
   const { fontScale } = useWindowDimensions();
-  const mark = Math.round(NUMBER_MARK * fontScale);
+  const markScale = Math.min(fontScale, NUMBER_MAX_SCALE);
+  const mark = Math.round(NUMBER_MARK * markScale);
   // Centres the circle on the rule's first line.
-  const lift = ((tokens.typography.body.lineHeight - NUMBER_MARK) / 2) * fontScale;
+  const lift = (tokens.typography.body.lineHeight * fontScale - mark) / 2;
   return (
     <View className="mt-compact gap-compact">
       {COMMUNITY_RULES.map((rule, index) => (
@@ -91,7 +99,9 @@ function RuleList() {
             className="items-center justify-center rounded-full bg-tint"
             style={{ width: mark, height: mark, marginTop: lift }}
           >
-            <Text className="text-label text-primary">{formatNumber(index + 1, language)}</Text>
+            <Text maxFontSizeMultiplier={NUMBER_MAX_SCALE} className="text-label text-primary">
+              {formatNumber(index + 1, language)}
+            </Text>
           </View>
           <Text className="flex-1 text-body text-foreground">{t(rule)}</Text>
         </View>
