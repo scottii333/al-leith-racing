@@ -106,7 +106,7 @@ env:
 - tapOn: 'Notifications.*'
 # The list comes from our server: a trainer may have notices or none yet, so either will do here.
 - extendedWaitUntil:
-    visible: '.*(Nothing new yet|added a race day|posted an update about|to your horses|liked your update|commented on your update).*'
+    visible: '.*(Nothing new yet|added a race day|posted an update about|added |entered |liked your update|commented on your update).*'
     timeout: 10000
 - tapOn: 'Back'
 

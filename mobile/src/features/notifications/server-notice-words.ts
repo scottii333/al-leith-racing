@@ -50,6 +50,22 @@ const raceDayWords: Words = ({ raceDay }, say, language) => {
   };
 };
 
+// The race as the trainer typed it, on Races, where owners and the admin see every trainer's races.
+const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
+  const who = actorName ?? say('notifications.club');
+  if (!raceEntry) return { who, text: '', href: '/members/races' };
+  return {
+    who,
+    text: say('notifications.raceAdded', {
+      horse: raceEntry.horse,
+      race: raceEntry.race,
+      racecourse: raceEntry.racecourse,
+      date: raceDayDate(raceEntry, language, true),
+    }),
+    href: '/members/races',
+  };
+};
+
 const WORDS: Record<ServerNoticeKind, Words> = {
   newPost: updateWords,
   postLiked: updateWords,
@@ -57,6 +73,7 @@ const WORDS: Record<ServerNoticeKind, Words> = {
   horseAdded: horseWords,
   newWin: winWords,
   raceDay: raceDayWords,
+  raceAdded: raceAddedWords,
 };
 
 /** The words of a notification from our server and the page it opens. */

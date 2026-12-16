@@ -102,12 +102,38 @@ describe('readServerNotice', () => {
     expect(readServerNotice(day)?.raceDay).toEqual({ date: '2026-12-20', venue: 'meydan' });
   });
 
+  it("reads a trainer's new race with its horse", () => {
+    const race = {
+      ...post,
+      kind: 'raceAdded',
+      update: null,
+      raceEntry: {
+        id: 'r1',
+        raceName: 'Test Stakes',
+        racecourse: 'Meydan',
+        raceDate: '2026-12-23',
+        horse: { slug: 'sample-star', name: 'Sample Star' },
+      },
+    };
+    expect(readServerNotice(race)).toMatchObject({
+      kind: 'raceAdded',
+      actorName: 'Karl Burke',
+      raceEntry: {
+        race: 'Test Stakes',
+        racecourse: 'Meydan',
+        date: '2026-12-23',
+        horse: 'Sample Star',
+      },
+    });
+  });
+
   it.each([
     ['an unknown kind', { ...post, kind: 'poke' }],
     ['no id', { ...post, id: undefined }],
     ['an update without who posted it', { ...post, actor: null }],
     ['a win without its race', { ...post, kind: 'newWin', win: { slug: 'w1' } }],
     ['a race day without its date', { ...post, kind: 'raceDay', raceDay: { venue: 'meydan' } }],
+    ['a new race without its horse', { ...post, kind: 'raceAdded', raceEntry: { raceName: 'X' } }],
     ['no object', 'n1'],
   ])('leaves out %s', (_name, row) => {
     expect(readServerNotice(row)).toBeUndefined();
