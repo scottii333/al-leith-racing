@@ -822,6 +822,7 @@
     "newWin": "فازت بسباق {race} في {venue} مع {horse}.",
     "empty": "لا جديد بعد.",
     "unread": "غير مقروء",
+    "unreadCount": "{count} غير مقروءة",
     "postLiked": "أبدى إعجابه بتحديثك عن {horse}.",
     "newComment": "علّق على تحديثك عن {horse}."
   },

@@ -230,6 +230,7 @@ flowchart TD
   nfeatures_members["features/members"] --> nconstants["constants"]
   nfeatures_members["features/members"] --> nfeatures_community["features/community"]
   nfeatures_members["features/members"] --> nfeatures_home["features/home"]
+  nfeatures_members["features/members"] --> nfeatures_notifications["features/notifications"]
   nfeatures_members["features/members"] --> nfeatures_post["features/post"]
   nfeatures_members["features/members"] --> nfeatures_races["features/races"]
   nfeatures_members["features/members"] --> nfeatures_team["features/team"]
