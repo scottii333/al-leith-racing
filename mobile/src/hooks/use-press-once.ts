@@ -51,3 +51,20 @@ export function usePressOnce(action?: () => unknown) {
   const [guard] = useState(() => createPressGuard(setBusy, setTimeout, () => Keyboard.dismiss()));
   return { busy, press: () => (action ? guard(action) : undefined) };
 }
+
+/**
+ * Lets one piece of work run at a time and gives back its answer; a call made while one runs is
+ * dropped and gives nothing. For a screen whose actions must never overlap, such as Forgot password.
+ */
+export function oneAtATime() {
+  let running = false;
+  return async <T>(work: () => Promise<T>): Promise<T | undefined> => {
+    if (running) return undefined;
+    running = true;
+    try {
+      return await work();
+    } finally {
+      running = false;
+    }
+  };
+}

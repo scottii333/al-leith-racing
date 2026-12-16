@@ -6,6 +6,7 @@ import { ErrorText } from '@/components/ui/error-text';
 import { TextField } from '@/components/ui/text-field';
 import { checkNewPassword, type NewPasswordProblem } from '@/features/settings/password-check';
 import { NewPasswordFields } from '@/features/sign-in/new-password-fields';
+import { ResendLink } from '@/features/sign-in/resend-link';
 import { cleanEmail, cleanResetCode } from '@/features/sign-in/sign-in-check';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
@@ -73,10 +74,15 @@ type CodeProps = Shared & {
   onResend: () => void;
   /** Shown after a new code was sent, already translated. */
   note?: string;
+  /** When the last code was sent, for the wait on "Send a new code". */
+  sentAt?: number;
+  /** True while a new code is being sent. */
+  sending?: boolean;
 };
 
 /** Step 2: the emailed code and the new password twice. */
-export function ForgotCodeForm({ onSubmit, onResend, note, busy = false, error }: CodeProps) {
+export function ForgotCodeForm(props: CodeProps) {
+  const { onSubmit, onResend, note, busy = false, error, sentAt, sending } = props;
   const { t } = useTranslation();
   const field = useNextField(3);
   const [code, setCode] = useState('');
@@ -116,8 +122,8 @@ export function ForgotCodeForm({ onSubmit, onResend, note, busy = false, error }
       />
       <ErrorText text={problem ? undefined : error} />
       {note ? <Text className="text-caption text-muted">{note}</Text> : null}
-      <Button title={t('forgotPassword.save')} onPress={submit} loading={busy} />
-      <CardLink title={t('forgotPassword.resend')} onPress={onResend} />
+      <Button title={t('forgotPassword.save')} onPress={submit} loading={busy} disabled={sending} />
+      <ResendLink sentAt={sentAt} sending={sending} disabled={busy} onPress={onResend} />
     </View>
   );
 }
