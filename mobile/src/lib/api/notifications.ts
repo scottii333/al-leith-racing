@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import type { ReportKind } from '@/lib/api/reports';
 import { useSession } from '@/lib/session';
 
 type ApiCall = ReturnType<typeof createApiClient>;
@@ -38,7 +39,7 @@ export function useUnreadCount(): number | undefined {
   return query.data;
 }
 
-/** What a notification is about. Our server refuses any other kind. */
+/** What a notification is about. A row of a kind this app does not know yet is left out. */
 export const NOTICE_KINDS = [
   'newPost',
   'postLiked',
@@ -47,6 +48,7 @@ export const NOTICE_KINDS = [
   'newWin',
   'raceDay',
   'raceAdded',
+  'newReport',
 ] as const;
 export type ServerNoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -74,6 +76,8 @@ export type ServerNotice = {
   raceDay?: { date: string; venue: string };
   /** A trainer's new race: its name, racecourse, day and horse, as the trainer typed them. */
   raceEntry?: { race: string; racecourse: string; date: string; horse: string; id?: string };
+  /** A member's report, for the system admin: its id and what was reported. */
+  report?: { id: string; kind: ReportKind };
 };
 
 /** The most our server sends in one page; older ones are not shown. */
@@ -117,6 +121,15 @@ function readRaceEntry(value: unknown): ServerNotice['raceEntry'] {
   return { ...(parts as NonNullable<ServerNotice['raceEntry']>), id: text(entry?.id) };
 }
 
+const REPORT_KINDS: readonly ReportKind[] = ['update', 'comment', 'member'];
+
+function readReport(value: unknown): ServerNotice['report'] {
+  const report = record(value);
+  const id = uuid(report?.id);
+  const kind = report?.kind as ReportKind;
+  return id && REPORT_KINDS.includes(kind) ? { id, kind } : undefined;
+}
+
 const withUpdate = (notice: ServerNotice) =>
   notice.actorName !== undefined && notice.horseName !== undefined;
 
@@ -129,6 +142,7 @@ const COMPLETE: Record<ServerNoticeKind, (notice: ServerNotice) => boolean> = {
   newWin: (notice) => notice.win !== undefined,
   raceDay: (notice) => notice.raceDay !== undefined,
   raceAdded: (notice) => notice.actorName !== undefined && notice.raceEntry !== undefined,
+  newReport: (notice) => notice.actorName !== undefined && notice.report !== undefined,
 };
 
 /** The horse of the update, or the horse added. */
@@ -153,6 +167,7 @@ export function readServerNotice(value: unknown): ServerNotice | undefined {
     win: readWin(row.win),
     raceDay: readRaceDay(row.raceDay),
     raceEntry: readRaceEntry(row.raceEntry),
+    report: readReport(row.report),
   };
   return COMPLETE[notice.kind](notice) ? notice : undefined;
 }

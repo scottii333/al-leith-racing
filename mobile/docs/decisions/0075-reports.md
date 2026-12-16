@@ -29,6 +29,10 @@ The owner decided that the system admin removing a member's access covers Apple'
 - **When the reported thing is deleted for good** (a member deleting their account, rule R21), the reports about their updates and comments go with them, since nothing is left to act on. Reports about the account itself stay, because an empty account record stays ([decision 0066](./0066-account-deletion.md)).
 - **Where it lives:** the `reports` table in the app's schema ([database.md](../database.md)), and `POST /reports` on our server ([backend architecture](../../../backend/docs/architecture.md#the-addresses)).
 
+## App part
+
+Built 2026-12-16 (issue #206): the app's call to `POST /reports` with its checks, the sheet's words in English and Arabic, and the admin's "new report" notification, which opens the Account tab for now (`src/lib/api/reports.ts`, `src/lib/api/notifications.ts`, `src/features/notifications/server-notice-words.ts`, with tests). The Report choices on an update, a comment and a profile, and the sheet itself, come next.
+
 ## Pros
 
 - Meets what Apple and Google ask for, for content and for people.
