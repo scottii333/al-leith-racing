@@ -69,7 +69,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: a push to it that changes the website (`client/`) deploys the website on Vercel. So changes never go straight to `main`:
   1. **Branch** from an up-to-date `main`, named by kind and topic: `feature/sign-in`, `fix/search-warning`, `docs/…`, `ci/…`.
   2. **Commits** on the branch, one topic each.
-  3. **Pull request** to `main`, written in plain words: what changed, why, and how it was checked.
+  3. **Pull request** to `main`, written in plain words: what changed, why, and how it was checked (the headings come from `.github/pull_request_template.md`).
   4. **Checks:** wait until every check is green (Mobile check, Backend check, Vercel). Vercel builds the website only when the change touches `client/`; otherwise its check says "Canceled by Ignored Build Step", which is green and expected (`mobile/docs/decisions/0068-website-builds-only-when-it-changes.md`). Red means fix on the branch, never merge.
   5. **Squash merge** into `main` (one tidy commit per pull request).
   6. **Delete the branch** and pull `main`.
