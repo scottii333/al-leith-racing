@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { MEMBER_ROLES } from '../auth/member.js';
+import { MEMBER_ROLES, type MemberRole } from '../auth/member.js';
 import type { PageAfterId } from '../common/paging.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
@@ -10,6 +10,7 @@ import {
   notifications,
   profiles,
   raceDays,
+  raceEntries,
   updates,
   wins,
 } from '../database/schema/index.js';
@@ -49,12 +50,11 @@ export async function notifyUpdateTrainer(
   );
 }
 
-// News from the club (a new win, a new race day) goes to every member except the admin who added it.
-export async function notifyMembers(
+// Everyone in these roles who has not been removed, except the person who acted (R10).
+async function notifyRoles(
   tx: Transaction,
-  row:
-    | { kind: 'newWin'; winId: string; actorId: string }
-    | { kind: 'raceDay'; raceDayId: string; actorId: string },
+  roles: readonly MemberRole[],
+  row: NewNotification & { actorId: string },
 ): Promise<void> {
   const recipients = await tx
     .select({ id: profiles.id })
@@ -62,7 +62,7 @@ export async function notifyMembers(
     .where(
       and(
         notRemoved,
-        inArray(profiles.role, [...MEMBER_ROLES]),
+        inArray(profiles.role, [...roles]),
         ne(profiles.id, row.actorId),
       ),
     );
@@ -73,20 +73,42 @@ export async function notifyMembers(
   );
 }
 
+// News from the club (a new win, a new race day) goes to every member except the admin who added it.
+export function notifyMembers(
+  tx: Transaction,
+  row:
+    | { kind: 'newWin'; winId: string; actorId: string }
+    | { kind: 'raceDay'; raceDayId: string; actorId: string },
+): Promise<void> {
+  return notifyRoles(tx, MEMBER_ROLES, row);
+}
+
+// A trainer's new horse or race goes to the owners and the system admin, who see every trainer's (R3).
+export function notifyOwnersAndAdmin(
+  tx: Transaction,
+  row:
+    | { kind: 'horseAdded'; horseId: string; actorId: string }
+    | { kind: 'raceAdded'; raceEntryId: string; actorId: string },
+): Promise<void> {
+  return notifyRoles(tx, ['owner', 'system_admin'], row);
+}
+
 const actor = alias(profiles, 'actor');
 const updateHorse = alias(horses, 'update_horse');
 const winHorse = alias(horses, 'win_horse');
+const raceHorse = alias(horses, 'race_horse');
 
 @Injectable()
 export class NotificationsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // Only the caller's own, and never about an update or a win that was removed since.
+  // Only the caller's own, and never about an update, a win or a race that was removed since.
   private ownAndShown(profileId: string) {
     return and(
       eq(notifications.profileId, profileId),
       or(isNull(notifications.updateId), isNull(updates.deletedAt)),
       or(isNull(notifications.winId), isNull(wins.deletedAt)),
+      or(isNull(notifications.raceEntryId), isNull(raceEntries.deletedAt)),
     );
   }
 
@@ -114,6 +136,12 @@ export class NotificationsRepository {
         raceDayId: raceDays.id,
         raceDayDate: raceDays.raceDate,
         raceDayVenue: raceDays.venue,
+        raceEntryId: raceEntries.id,
+        raceName: raceEntries.raceName,
+        raceRacecourse: raceEntries.racecourse,
+        raceDate: raceEntries.raceDate,
+        raceHorseSlug: raceHorse.slug,
+        raceHorseName: raceHorse.name,
       })
       .from(notifications)
       .leftJoin(actor, eq(actor.id, notifications.actorId))
@@ -123,6 +151,8 @@ export class NotificationsRepository {
       .leftJoin(wins, eq(wins.id, notifications.winId))
       .leftJoin(winHorse, eq(winHorse.id, wins.horseId))
       .leftJoin(raceDays, eq(raceDays.id, notifications.raceDayId))
+      .leftJoin(raceEntries, eq(raceEntries.id, notifications.raceEntryId))
+      .leftJoin(raceHorse, eq(raceHorse.id, raceEntries.horseId))
       .where(
         and(
           this.ownAndShown(profileId),
@@ -139,6 +169,7 @@ export class NotificationsRepository {
       .from(notifications)
       .leftJoin(updates, eq(updates.id, notifications.updateId))
       .leftJoin(wins, eq(wins.id, notifications.winId))
+      .leftJoin(raceEntries, eq(raceEntries.id, notifications.raceEntryId))
       .where(and(this.ownAndShown(profileId), isNull(notifications.readAt)));
     return row?.count ?? 0;
   }

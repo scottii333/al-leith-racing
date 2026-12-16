@@ -37,6 +37,15 @@ function toView(row: Row) {
           venue: row.raceDayVenue,
         }
       : null,
+    raceEntry: row.raceEntryId
+      ? {
+          id: row.raceEntryId,
+          raceName: row.raceName,
+          racecourse: row.raceRacecourse,
+          raceDate: row.raceDate,
+          horse: { slug: row.raceHorseSlug, name: row.raceHorseName },
+        }
+      : null,
   };
 }
 

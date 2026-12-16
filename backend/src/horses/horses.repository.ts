@@ -5,6 +5,7 @@ import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import { horses, horseTrainers, profiles } from '../database/schema/index.js';
+import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
 const horseColumns = {
@@ -78,6 +79,7 @@ export class HorsesRepository {
   }
 
   // Insert, then catch the unique error: checking first would let two requests both pass (R9).
+  // The horse, its trainer and the owners' and admin's notifications are saved together, or not at all.
   async create(
     member: Member,
     trainerId: string,
@@ -92,6 +94,11 @@ export class HorsesRepository {
         await tx
           .insert(horseTrainers)
           .values({ horseId: horse!.id, trainerId });
+        await notifyOwnersAndAdmin(tx, {
+          kind: 'horseAdded',
+          horseId: horse!.id,
+          actorId: member.id,
+        });
         return horse!;
       });
     } catch (error) {

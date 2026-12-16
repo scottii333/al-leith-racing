@@ -82,7 +82,7 @@ flowchart TD
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
-| `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, or the admin adds a win or race day | Built (push and live delivery planned) |
+| `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, a trainer adds a horse or race, or the admin adds a win or race day | Built (push and live delivery planned) |
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
 | `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
@@ -126,7 +126,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /race-days` | Every member | The race calendar from today on, soonest first, each day with its races in order |
 | `POST /race-days` | The system admin | Adds a race day with its races; 409 if that racecourse already has a meeting that day; tells every member (R10) |
 | `DELETE /race-days/:id` | The system admin | Removes it and writes the admin record |
-| `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update or win drop out |
+| `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update, win or race drop out |
 | `GET /notifications/unread-count` | Every member, own only | The number for the badge |
 | `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
 | `GET /trainers` | Everyone, no sign-in | The team in its order: name, country, known for. Never whether a trainer has an account |
@@ -143,7 +143,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 
 The admin never changes their own account or another admin's, so nobody can lock the system admin out (403). A new system admin is never made through the API.
 
-Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it. Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
+Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it; a trainer's new horse or race tells the owners and the system admin (since 2026-12-16, issue #263), never trainers, since a trainer sees only their own (R3). Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
 
 Planned: posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
 

@@ -4,6 +4,7 @@ import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import { updates } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
+import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
 
 describe('Notifications (e2e)', () => {
@@ -99,5 +100,91 @@ describe('Notifications (e2e)', () => {
       .set(as(s.token.one))
       .expect(204);
     expect((await listFor(s.token.one)).body.items).toEqual([]);
+  });
+
+  describe("a trainer's new horse or race (R3, R10)", () => {
+    const kindsFor = async (token: string) =>
+      (await listFor(token)).body.items.map(
+        (item: { kind: string }) => item.kind,
+      );
+
+    it('tells the owners and the admin about a new horse, never the trainers', async () => {
+      const horse = await request(server())
+        .post('/horses')
+        .set(as(s.token.one))
+        .send({ name: 'Notice Comet' })
+        .expect(201);
+      for (const token of [s.token.owner, s.token.admin]) {
+        const [newest] = (await listFor(token)).body.items;
+        expect(newest).toMatchObject({
+          kind: 'horseAdded',
+          readAt: null,
+          actor: { id: s.accounts.one.id },
+          horse: { slug: horse.body.slug, name: 'Notice Comet' },
+        });
+      }
+      expect(await kindsFor(s.token.one)).not.toContain('horseAdded');
+      expect(await kindsFor(s.token.two)).not.toContain('horseAdded');
+    });
+
+    it('tells the owners and the admin about a new race, with its horse', async () => {
+      const raceDate = daysFromToday(7);
+      const race = await request(server())
+        .post('/race-entries')
+        .set(as(s.token.one))
+        .send({
+          horseId: s.horseOne.id,
+          raceName: 'Notice Stakes',
+          racecourse: 'Meydan',
+          raceDate,
+        })
+        .expect(201);
+      for (const token of [s.token.owner, s.token.admin]) {
+        const [newest] = (await listFor(token)).body.items;
+        expect(newest).toMatchObject({
+          kind: 'raceAdded',
+          actor: { id: s.accounts.one.id },
+          raceEntry: {
+            id: race.body.id,
+            raceName: 'Notice Stakes',
+            racecourse: 'Meydan',
+            raceDate,
+            horse: { slug: s.horseOne.slug, name: s.horseOne.name },
+          },
+        });
+      }
+      expect(await kindsFor(s.token.one)).not.toContain('raceAdded');
+      expect(await kindsFor(s.token.two)).not.toContain('raceAdded');
+    });
+
+    it('sends nothing when the race is refused', async () => {
+      const before = (await listFor(s.token.owner)).body.items.length;
+      await request(server())
+        .post('/race-entries')
+        .set(as(s.token.two))
+        .send({
+          horseId: s.horseOne.id,
+          raceName: 'Not My Horse Stakes',
+          racecourse: 'Meydan',
+          raceDate: daysFromToday(7),
+        })
+        .expect(404);
+      expect((await listFor(s.token.owner)).body.items).toHaveLength(before);
+    });
+
+    it('drops the notification when the trainer removes the race', async () => {
+      const [newest] = (await listFor(s.token.owner)).body.items;
+      const count = () =>
+        request(server())
+          .get('/notifications/unread-count')
+          .set(as(s.token.owner));
+      const unreadBefore = (await count()).body.count;
+      await request(server())
+        .delete(`/race-entries/${newest.raceEntry.id}`)
+        .set(as(s.token.one))
+        .expect(204);
+      expect(await kindsFor(s.token.owner)).not.toContain('raceAdded');
+      expect((await count()).body.count).toBe(unreadBefore - 1);
+    });
   });
 });

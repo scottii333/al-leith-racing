@@ -217,15 +217,17 @@ erDiagram
   horses |o--o{ notifications : "about"
   wins |o--o{ notifications : "about"
   race_days |o--o{ notifications : "about"
+  race_entries |o--o{ notifications : "about"
   notifications {
     uuid id PK
     uuid profile_id FK "who gets it"
-    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay"
+    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay, raceAdded"
     uuid actor_id FK "who did it"
     uuid update_id FK
     uuid horse_id FK
     uuid win_id FK
     uuid race_day_id FK
+    uuid race_entry_id FK "since 2026-12-16"
     timestamptz created_at
     timestamptz read_at
   }

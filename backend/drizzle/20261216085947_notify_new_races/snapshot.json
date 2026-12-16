@@ -1,0 +1,167 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "10c34eed-b78f-47ca-b2cf-d738c52e7ccf",
+  "prevIds": [
+    "88800022-a06c-479c-a8d7-ff6576888281"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "notifications",
+        "race_entry_id"
+      ],
+      "writes": [
+        "s|col|app.notifications.race_entry_id",
+        "n|col|app.notifications.race_entry_id",
+        "e|col|app.notifications.race_entry_id"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "notifications",
+        "notifications_race_entry_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.notifications_race_entry_id_idx",
+        "n|idx|app.notifications_race_entry_id_idx",
+        "e|idx|app.notifications_race_entry_id_idx",
+        "n|rel|app.notifications_race_entry_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.race_entry_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|app.notifications.notifications_race_entry_id_race_entries_id_fkey",
+        "n|fk|app.notifications.notifications_race_entry_id_race_entries_id_fkey",
+        "e|fk|app.notifications.notifications_race_entry_id_race_entries_id_fkey",
+        "n|con|app.notifications.notifications_race_entry_id_race_entries_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|tbl|app.race_entries",
+        "n|sch|app",
+        "n|col|app.notifications.race_entry_id",
+        "n|col|app.race_entries.id",
+        "e|uniqueness|app.race_entries.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "notifications"
+      ],
+      "writes": [
+        "s|ck|app.notifications.notifications_kind_target"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.kind",
+        "n|col|app.notifications.update_id",
+        "n|col|app.notifications.horse_id",
+        "n|col|app.notifications.win_id",
+        "n|col|app.notifications.race_day_id",
+        "n|col|app.notifications.race_entry_id",
+        "e|col|app.notifications.kind",
+        "e|col|app.notifications.update_id",
+        "e|col|app.notifications.horse_id",
+        "e|col|app.notifications.win_id",
+        "e|col|app.notifications.race_day_id"
+      ],
+      "sqlHash": "0e93b3b9bfaa2967"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "race_entry_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "notifications_race_entry_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "race_entry_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "notifications_race_entry_id_race_entries_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "race_entry_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "race_entries",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"notifications\",\"notifications_kind_target\"]",
+      "set": {
+        "value": "case \"kind\"\n        when 'newPost' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        when 'postLiked' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        when 'newComment' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        when 'horseAdded' then \"horse_id\" is not null and num_nonnulls(\"update_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        when 'newWin' then \"win_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"race_day_id\", \"race_entry_id\") = 0\n        when 'raceDay' then \"race_day_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_entry_id\") = 0\n        when 'raceAdded' then \"race_entry_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_day_id\") = 0\n        else false end"
+      }
+    }
+  ]
+}

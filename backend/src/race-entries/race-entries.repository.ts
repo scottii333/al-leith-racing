@@ -12,6 +12,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
+import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
@@ -105,19 +106,27 @@ export class RaceEntriesRepository {
     return row;
   }
 
-  // The database refuses a horse the trainer does not train, or the same race twice (R7).
-  // Insert, then catch the error: checking first would let two requests both pass.
+  // The database refuses a horse the trainer does not train, or the same race twice (R7): insert, then
+  // catch the error, since checking first would let two requests both pass. The owners' and admin's
+  // notifications are saved with the race, or not at all.
   async create(
     member: Member,
     trainerId: string,
     input: CreateRaceEntry,
   ): Promise<CreateResult> {
     try {
-      const [row] = await this.db
-        .insert(raceEntries)
-        .values({ ...input, trainerId, addedBy: member.id })
-        .returning({ id: raceEntries.id });
-      return { id: row!.id };
+      return await this.db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(raceEntries)
+          .values({ ...input, trainerId, addedBy: member.id })
+          .returning({ id: raceEntries.id });
+        await notifyOwnersAndAdmin(tx, {
+          kind: 'raceAdded',
+          raceEntryId: row!.id,
+          actorId: member.id,
+        });
+        return { id: row!.id };
+      });
     } catch (error) {
       if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) return 'not-linked';
       if (isSameRace(error)) return 'same-race';
