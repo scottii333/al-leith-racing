@@ -1,6 +1,6 @@
 # 0070 — Boxes you type in get a soft fill and a thin edge
 
-**State:** Accepted (owner's choice, 2026-12-15). Step 1 built the same day: the form boxes. Step 2 (search bars, comment and caption boxes, issue #239) still to do   **Date:** 2026-12-15
+**State:** Accepted (owner's choice, 2026-12-15). Step 1 built the same day: the form boxes. Step 2 built 2026-12-16: the search bars, the comment box and New update's caption box (issue #239)   **Date:** 2026-12-15
 
 **In plain words:** the boxes people type in used to be white capsules (fully rounded ends) with a dark navy outline, which looked heavy and like a website form. Now they are soft sand-coloured boxes (deep navy in dark mode) with a thin grey-blue edge and gently rounded corners, like the boxes in Apple's and Google's own apps. The owner compared two looks on the design canvas on 15 December and chose option A, "Filled rounded box with a soft edge".
 
@@ -14,7 +14,7 @@
 - **When a box cannot be changed:** it is faded to 40%, like a disabled button.
 - **One shared piece:** `src/components/ui/field-box.ts` gives the classes and the outer line, so every box looks the same and a later change is made once ([shared-pieces.md](../shared-pieces.md)).
 - **Step 1 (this change):** the typing box (TextField, used by Sign in and every form), the date and time box, the Horse box in Add a race and the search in the horse picker.
-- **Step 2 (next, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)):** the search bars, the Community search (moved onto the shared search bar), the comment box and New update's caption box.
+- **Step 2 (built 2026-12-16, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)):** the search bars, the Community search (moved onto the shared search bar), the comment box and New update's caption box.
 
 ## Contrast (measured)
 

@@ -1,11 +1,12 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
-import { inputText, size, spacing } from '@/constants/theme';
+import { SearchBar } from '@/components/ui/search-bar';
+import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -66,7 +67,6 @@ type HeaderProps = { query: string; onQuery: (text: string) => void };
 
 function CommunityHeader({ query, onQuery }: HeaderProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
 
   return (
     <View className="gap-md pb-md">
@@ -74,20 +74,7 @@ function CommunityHeader({ query, onQuery }: HeaderProps) {
       <Text accessibilityRole="header" className="font-display text-hero text-foreground">
         {t('community.title')}
       </Text>
-      <View className="min-h-control flex-row items-center gap-sm rounded-full border border-hairline bg-surface px-md">
-        <Icon name="search" size={18} color={theme.muted} />
-        <TextInput
-          accessibilityLabel={t('community.search')}
-          placeholder={t('community.search')}
-          placeholderTextColor={theme.muted}
-          value={query}
-          onChangeText={onQuery}
-          autoCorrect={false}
-          returnKeyType="search"
-          className="flex-1 py-sm text-foreground"
-          style={inputText}
-        />
-      </View>
+      <SearchBar placeholder={t('community.search')} value={query} onChangeText={onQuery} />
     </View>
   );
 }
