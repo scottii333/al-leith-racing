@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
@@ -10,6 +9,7 @@ import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { type RenameResult, useRenameMember } from '@/lib/api/rename-member';
 import { useSession } from '@/lib/session';
+import { showToast } from '@/lib/toast';
 
 import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
@@ -57,12 +57,9 @@ function NameForm({ member }: { member: Account }) {
     setSaveProblem(undefined);
     if (found) return;
     const result = await saveName({ member, name }, rename);
-    if (result !== 'saved') return setSaveProblem(result);
-    // A closing sheet says nothing to VoiceOver, so the save is announced after the page it opens on.
-    AccessibilityInfo.announceForAccessibilityWithOptions(t('admin.nameSheet.saved'), {
-      queue: true,
-    });
+    if (result !== 'saved' && result !== 'unchanged') return setSaveProblem(result);
     router.back();
+    if (result === 'saved') showToast(t('admin.nameSheet.saved'));
   };
   return (
     <SheetFrame

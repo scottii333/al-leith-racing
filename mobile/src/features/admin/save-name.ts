@@ -6,14 +6,14 @@ import { tidyName } from './member-input';
 type Rename = (id: string, fullName: string) => Promise<RenameResult>;
 
 /**
- * Saves the tidy name; a name that did not change counts as saved without asking our server. Call
- * only after `checkFullName` found no problem.
+ * Saves the tidy name; a name that did not change is not sent and comes back as unchanged. Call only
+ * after `checkFullName` found no problem.
  */
 export function saveName(
   { member, name }: { member: Account; name: string },
   rename: Rename = renameMember,
-): Promise<RenameResult> {
+): Promise<RenameResult | 'unchanged'> {
   const fullName = tidyName(name);
-  if (fullName === member.fullName) return Promise.resolve('saved');
+  if (fullName === member.fullName) return Promise.resolve('unchanged');
   return rename(member.id, fullName);
 }

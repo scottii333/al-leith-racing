@@ -1,6 +1,6 @@
 # 0071 — A short "saved" toast at the top
 
-**State:** Accepted (owner's choice, 2026-12-16). Built the same day for Add a horse and Add a race; Correct name joins once its save is merged (PR #249).   **Date:** 2026-12-16
+**State:** Accepted (owner's choice, 2026-12-16). Built the same day for Add a horse, Add a race and the admin's Correct name.   **Date:** 2026-12-16
 
 **In plain words:** after a form saves to our server, the sheet closes and the new item shows on the page, but nothing said "it worked". Now a small navy pill with a tick and two or three words ("Horse added", "Race added") slides down at the top of the screen, stays about 2.5 seconds, then slides away. A failed save never shows a toast: its reason stays inside the open form, where the person can fix it. The owner compared three choices on the design canvas on 16 December ("Saved toast: top or bottom") and chose B, the toast at the top.
 
