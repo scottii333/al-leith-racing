@@ -1,5 +1,5 @@
 import { type NativeStackNavigationProp, Stack, useNavigation, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Keyboard, Platform, Text, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 
@@ -12,6 +12,7 @@ import { useTranslation } from '@/i18n';
 import { getTeam } from '@/lib/data/team';
 import { getAllWins } from '@/lib/data/wins';
 
+import { QuickPicksView } from './quick-picks-view';
 import { ResultCard } from './result-card';
 import { SearchChips } from './search-chips';
 import {
@@ -24,23 +25,16 @@ import {
 
 const GAP = spacing.compact;
 
-/** Search: type in the system's search bar and matching wins and trainers appear as photo cards. */
+/**
+ * Search: before typing, quick picks to tap; while typing, matching wins and trainers as photo
+ * cards.
+ */
 export function SearchScreen() {
   const { t } = useTranslation();
+  const searchBar = useRef<SearchBarCommands>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SearchFilter>('all');
-  // iPhone moves the list clear of its see-through header and the home bar itself; Android's header
-  // is solid and already below the notch. So only the gaps and the sides are added here.
-  const safe = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.edge });
-  const padding = {
-    ...safe,
-    paddingTop: spacing.md,
-    paddingBottom: Platform.OS === 'ios' ? spacing.xl : safe.paddingBottom,
-  };
-  const { width, isTablet } = useScreenSize();
-  const columns = isTablet ? 3 : 2;
-  const cardWidth =
-    (width - padding.paddingLeft - padding.paddingRight - GAP * (columns - 1)) / columns;
+  const { padding, columns, cardWidth } = useResultGrid();
 
   const results = useMemo(
     () =>
@@ -69,9 +63,17 @@ export function SearchScreen() {
     setFilter('all');
   };
 
+  const onPick = (words: string) => {
+    // Setting the text by code does not tell the screen on iPhone, so the search runs here too.
+    searchBar.current?.setText(words);
+    onType(words);
+    // Puts the keyboard away so the results are in view.
+    searchBar.current?.blur();
+  };
+
   return (
     <>
-      <SystemSearchBar onType={onType} />
+      <SystemSearchBar searchBar={searchBar} onType={onType} />
       {/* A list draws only the cards on screen, so it stays fast as wins and trainers grow. */}
       <FlatList
         key={columns}
@@ -97,7 +99,7 @@ export function SearchScreen() {
               body={t('search.noResultsBody', { query })}
             />
           ) : (
-            <Message title={t('tabs.search')} body={t('search.hint')} />
+            <QuickPicksView onPick={onPick} />
           )
         }
         contentInsetAdjustmentBehavior="automatic"
@@ -107,6 +109,23 @@ export function SearchScreen() {
       />
     </>
   );
+}
+
+/** The list's padding and how many cards fit in a row: two on phones, three on tablets. */
+function useResultGrid() {
+  // iPhone moves the list clear of its see-through header and the home bar itself; Android's header
+  // is solid and already below the notch. So only the gaps and the sides are added here.
+  const safe = useSafePadding({ top: spacing.md, bottom: spacing.xl, side: spacing.edge });
+  const padding = {
+    ...safe,
+    paddingTop: spacing.md,
+    paddingBottom: Platform.OS === 'ios' ? spacing.xl : safe.paddingBottom,
+  };
+  const { width, isTablet } = useScreenSize();
+  const columns = isTablet ? 3 : 2;
+  const cardWidth =
+    (width - padding.paddingLeft - padding.paddingRight - GAP * (columns - 1)) / columns;
+  return { padding, columns, cardWidth };
 }
 
 /** A win opens its race report; a trainer opens their sheet, as on the Team tab. */
@@ -139,11 +158,15 @@ function Message({ title, body }: { title: string; body: string }) {
   );
 }
 
-/** The phone's own search bar in the header. */
-function SystemSearchBar({ onType }: { onType: (text: string) => void }) {
+type SystemSearchBarProps = {
+  searchBar: RefObject<SearchBarCommands | null>;
+  onType: (text: string) => void;
+};
+
+/** The phone's own search bar in the header. Its hint is the screen's only "Search". */
+function SystemSearchBar({ searchBar, onType }: SystemSearchBarProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const searchBar = useRef<SearchBarCommands>(null);
   const navigation = useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
   const focusedOnce = useRef(false);
   // Search is opened on purpose, so the box is ready to type in. Only on opening: coming Back from a result keeps the results in view.
@@ -154,7 +177,7 @@ function SystemSearchBar({ onType }: { onType: (text: string) => void }) {
         focusedOnce.current = true;
         searchBar.current?.focus();
       }),
-    [navigation],
+    [navigation, searchBar],
   );
   return (
     <Stack.SearchBar

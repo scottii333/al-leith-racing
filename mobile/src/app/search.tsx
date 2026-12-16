@@ -16,6 +16,8 @@ export default function SearchRoute() {
       <Stack.Screen
         options={{
           title: t('tabs.search'),
+          // No words in the header: the search bar's hint is the one "Search" (option A, 2026-12-15).
+          headerTitle: '',
           headerTransparent: Platform.OS === 'ios',
           headerStyle: Platform.OS === 'ios' ? undefined : { backgroundColor: theme.background },
           headerTintColor: theme.foreground,

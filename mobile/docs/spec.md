@@ -42,7 +42,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 ## 3. What the app does
 
-**Public (Visitor), Built:** Welcome (slide to start) · Home (latest result, latest wins, the stable in numbers, the team, our story) · Wins (all wins with filters, race reports) · Team (trainers by country, trainer details) · Search (wins and trainers) · Notifications (new wins) · Sign in (email and password).
+**Public (Visitor), Built:** Welcome (slide to start) · Home (latest result, latest wins, the stable in numbers, the team, our story) · Wins (all wins with filters, race reports) · Team (trainers by country, trainer details) · Search (quick picks of horses, trainers and places before typing; wins and trainers as results) · Notifications (new wins) · Sign in (email and password).
 
 **Public menu, Built (2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)):** Home · Team · Wins · **Sign in**; Sign in opens the sign-in screen and never stays chosen. Search is a button beside the bell on Home. The menu floats over the page and gets smaller while scrolling down, every icon still there; holding the menu and sliding a finger opens the tab where the finger lets go; tapping the chosen tab again scrolls back to the top (Built 2026-12-15, [decision 0061](./decisions/0061-public-menu-shrinks-on-scroll.md)). On iPhone with iOS 26 or newer the menu is Apple's own glass tab bar (Built 2026-12-15, [decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md)).
 

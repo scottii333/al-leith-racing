@@ -26,6 +26,7 @@ import { HeartIcon } from 'phosphor-react-native/src/icons/Heart';
 import { HorseIcon } from 'phosphor-react-native/src/icons/Horse';
 import { InstagramLogoIcon } from 'phosphor-react-native/src/icons/InstagramLogo';
 import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
+import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
@@ -74,6 +75,7 @@ const icons = {
   horse: HorseIcon,
   instagram: InstagramLogoIcon,
   lock: LockIcon,
+  'map-pin': MapPinIcon,
   more: DotsThreeIcon,
   photos: CopyIcon,
   play: PlayIcon,
