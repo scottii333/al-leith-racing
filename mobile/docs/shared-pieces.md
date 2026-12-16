@@ -127,6 +127,10 @@ The one line a form shows when our server could not save: no connection, the sig
 
 The short message at the top of the screen after our server kept a change: a navy pill (cream in dark mode) with a tick and two or three words, for 2.5 seconds ([decision 0071](./decisions/0071-saved-toast.md)). A form calls `showToast(t('…'))` once its save worked; `ToastHost`, drawn once in `src/app/_layout.tsx`, shows it, so it still appears after the sheet closes. A new toast replaces the last one; a tap hides it early. VoiceOver and TalkBack read it once, and with Reduce Motion on it does not slide. Never for a failed save: that stays in the form with the save problem line above. The timing is tested in `src/lib/toast.test.ts`. Used by Add a horse, Add a race and the admin's Correct name (2026-12-16).
 
+## Form body — `src/components/ui/form-scroll.tsx`
+
+The scrolling body of every form (Add a horse, Add a race, New update, Change password, the admin's sheets). It keeps the box being typed in just above the keyboard, the same way on iPhone and Android and inside sheets, lets a tap on a button go through while the keyboard is open, and closes the keyboard when the form is dragged ([decision 0072](./decisions/0072-keyboard-controller.md)). It needs `KeyboardProvider` in `src/app/_layout.tsx`. A new form uses `FormScroll` instead of a `ScrollView` inside a `KeyboardAvoidingView`.
+
 ## Date field — `src/components/ui/date-field.tsx`
 
 A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose the race day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).

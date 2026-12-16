@@ -1,17 +1,10 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { FormScroll } from '@/components/ui/form-scroll';
 import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { usePressOnce } from '@/hooks/use-press-once';
@@ -54,7 +47,7 @@ export function NewPostScreen() {
   if (!session || !postsUpdates(session)) return <Redirect href="/members/home" />;
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+    <View className="flex-1 bg-background">
       <View className="flex-row items-center px-sm py-sm" style={top}>
         <Pressable
           accessibilityRole="button"
@@ -80,8 +73,7 @@ export function NewPostScreen() {
           <Text className="text-label font-semibold text-on-primary">{t('newPost.post')}</Text>
         </Pressable>
       </View>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
+      <FormScroll
         contentContainerClassName="gap-lg self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
@@ -92,8 +84,8 @@ export function NewPostScreen() {
         />
         <HorseChoice value={horse} onChange={setHorse} />
         <DescriptionField value={description} onChange={setDescription} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </View>
   );
 }
 

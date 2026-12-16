@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FormScroll } from '@/components/ui/form-scroll';
 import { Icon } from '@/components/ui/icon';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
@@ -20,17 +21,15 @@ type SheetFrameProps = {
 export function SheetFrame({ children, ...header }: SheetFrameProps) {
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+    <View className="flex-1 bg-background">
       <SheetHeader {...header} />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+      <FormScroll
         contentContainerClassName="gap-lg self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
         {children}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </View>
   );
 }
 

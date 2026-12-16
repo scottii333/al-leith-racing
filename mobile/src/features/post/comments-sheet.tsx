@@ -1,14 +1,7 @@
 import { useState } from 'react';
-import {
-  FlatList,
-  Keyboard,
-  KeyboardAvoidingView,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
@@ -30,6 +23,7 @@ const AVATAR = size.thumb / 2;
 /** A post's comments in a sheet: the list, and a box at the bottom to write one. */
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   // A link to an update this person may not see opens an empty sheet with no box to write in.
   const key = useVisiblePost(postKey)?.key ?? '';
   const { comments } = usePostReactions(key);
@@ -37,7 +31,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const [openedAt] = useState(() => Date.now());
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-surface" behavior="padding">
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: theme.surface }}>
       <FlatList
         // In an iPhone sheet the list fills the sheet from the top, so the title is part of the list.
         contentInsetAdjustmentBehavior="never"

@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
@@ -39,10 +40,63 @@ function openTappedPage(path: string) {
   else router.push(page);
 }
 
+/** Every screen above the tabs, and how each one opens. */
+function RootStack() {
+  const { t } = useTranslation();
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
+      {/* The title is only used as the back-button label on screens opened from the tabs. */}
+      {/* A trainer's details slide up as a sheet, like Sign in; swipe down to close. */}
+      <Stack.Screen
+        name="trainer/[key]"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetGrabberVisible: true,
+          sheetAllowedDetents: [0.9],
+        }}
+      />
+      {/* A race report opens on top of the tabs, from Home or Wins. */}
+      <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
+      {/* The bell on the public Home opens on top of the tabs, like a race report. */}
+      <Stack.Screen name="notifications" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('home.title') }} />
+      {/* The members' area replaces the public app after sign-in, so Back does not return to Sign in. */}
+      <Stack.Screen name="members" options={{ headerShown: false, gestureEnabled: false }} />
+      {/* Sign in slides up and covers the whole screen, so the photo can fill it. Close dismisses it. */}
+      <Stack.Screen
+        name="sign-in"
+        options={{
+          presentation: 'fullScreenModal',
+          animation: 'slide_from_bottom',
+          headerShown: false,
+        }}
+      />
+      {/* Set your password takes Sign in's place after an invite, so it fades in over the same photo. */}
+      <Stack.Screen
+        name="set-password"
+        options={{
+          presentation: 'fullScreenModal',
+          animation: 'fade',
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="forgot-password"
+        options={{
+          presentation: 'fullScreenModal',
+          animation: 'fade',
+          headerShown: false,
+        }}
+      />
+    </Stack>
+  );
+}
+
 function RootLayout() {
   const navigationTheme = useNavigationTheme();
   const scheme = useScheme();
-  const { t } = useTranslation();
   useOrientationLock();
   useLanguageDirection();
   const [fontsLoaded, fontError] = useFonts({ Fraunces_700Bold });
@@ -70,60 +124,18 @@ function RootLayout() {
   return (
     // Gestures (the welcome slide) only work inside this view, so it wraps the whole app.
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ServerDataProvider>
-        <ThemeProvider value={navigationTheme}>
-          <View style={themeVariables[scheme]} className="flex-1">
-            <Stack>
-              <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
-              {/* The title is only used as the back-button label on screens opened from the tabs. */}
-              {/* A trainer's details slide up as a sheet, like Sign in; swipe down to close. */}
-              <Stack.Screen
-                name="trainer/[key]"
-                options={{
-                  presentation: 'formSheet',
-                  headerShown: false,
-                  sheetGrabberVisible: true,
-                  sheetAllowedDetents: [0.9],
-                }}
-              />
-              {/* A race report opens on top of the tabs, from Home or Wins. */}
-              <Stack.Screen name="win/[key]" options={{ headerShown: false }} />
-              {/* The bell on the public Home opens on top of the tabs, like a race report. */}
-              <Stack.Screen name="notifications" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="(tabs)"
-                options={{ headerShown: false, title: t('home.title') }}
-              />
-              {/* The members' area replaces the public app after sign-in, so Back does not return to Sign in. */}
-              <Stack.Screen
-                name="members"
-                options={{ headerShown: false, gestureEnabled: false }}
-              />
-              {/* Sign in slides up and covers the whole screen, so the photo can fill it. Close dismisses it. */}
-              <Stack.Screen
-                name="sign-in"
-                options={{
-                  presentation: 'fullScreenModal',
-                  animation: 'slide_from_bottom',
-                  headerShown: false,
-                }}
-              />
-              {/* Set your password takes Sign in's place after an invite, so it fades in over the same photo. */}
-              <Stack.Screen
-                name="set-password"
-                options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
-              />
-              <Stack.Screen
-                name="forgot-password"
-                options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
-              />
-            </Stack>
-            <ToastHost />
-            {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
-            <LaunchOverlay />
-          </View>
-        </ThemeProvider>
-      </ServerDataProvider>
+      <KeyboardProvider>
+        <ServerDataProvider>
+          <ThemeProvider value={navigationTheme}>
+            <View style={themeVariables[scheme]} className="flex-1">
+              <RootStack />
+              <ToastHost />
+              {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
+              <LaunchOverlay />
+            </View>
+          </ThemeProvider>
+        </ServerDataProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }
