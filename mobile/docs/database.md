@@ -262,7 +262,7 @@ erDiagram
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
 | `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
-| `race_entries` | — | C, R own; U D own ? | R all | R all | — |
+| `race_entries` | — | C R U D own | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
 | `updates`, `update_videos` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |

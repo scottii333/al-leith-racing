@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -56,6 +57,18 @@ export class RaceEntriesController {
     @Body({ schema: createRaceEntrySchema }) body: CreateRaceEntry,
   ) {
     return this.entries.create(member, body);
+  }
+
+  // The whole race, checked as on create; who may edit which race is checked in the service, once the race is found.
+  @Throttle(POSTING_LIMIT)
+  @Patch(':id')
+  @Can.Anyone()
+  update(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+    @Body({ schema: createRaceEntrySchema }) body: CreateRaceEntry,
+  ) {
+    return this.entries.update(member, id, body);
   }
 
   // Who may remove which race is checked in the service, once the race is found.

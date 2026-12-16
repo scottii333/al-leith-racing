@@ -42,6 +42,7 @@ function isSameRace(error: unknown): boolean {
 }
 
 export type CreateResult = { id: string } | 'not-linked' | 'same-race';
+export type UpdateResult = 'updated' | 'not-found' | 'not-linked' | 'same-race';
 export type RestoreResult = 'restored' | 'not-found' | 'same-race';
 
 const entryColumns = {
@@ -127,6 +128,38 @@ export class RaceEntriesRepository {
         });
         return { id: row!.id };
       });
+    } catch (error) {
+      if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) return 'not-linked';
+      if (isSameRace(error)) return 'same-race';
+      throw error;
+    }
+  }
+
+  // The same database rules as create answer a horse the trainer does not train or the same race twice (R7).
+  // A field left out is cleared, since the app sends the whole race each time.
+  async update(
+    trainerId: string,
+    id: string,
+    input: CreateRaceEntry,
+  ): Promise<UpdateResult> {
+    try {
+      const [row] = await this.db
+        .update(raceEntries)
+        .set({
+          ...input,
+          startTime: input.startTime ?? null,
+          metres: input.metres ?? null,
+          raceClass: input.raceClass ?? null,
+        })
+        .where(
+          and(
+            eq(raceEntries.id, id),
+            eq(raceEntries.trainerId, trainerId),
+            isNull(raceEntries.deletedAt),
+          ),
+        )
+        .returning({ id: raceEntries.id });
+      return row ? 'updated' : 'not-found';
     } catch (error) {
       if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) return 'not-linked';
       if (isSameRace(error)) return 'same-race';

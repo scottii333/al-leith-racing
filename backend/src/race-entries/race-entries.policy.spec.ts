@@ -28,4 +28,12 @@ describe('RaceEntryPolicy', () => {
     expect(policy.delete(admin, entry)).toBe(false);
     expect(policy.delete(formerTrainer, entry)).toBe(false);
   });
+
+  it('lets only the trainer who entered a race edit it (issue #284)', () => {
+    expect(policy.update(trainer, entry)).toBe(true);
+    expect(policy.update(otherTrainer, entry)).toBe(false);
+    expect(policy.update(owner, entry)).toBe(false);
+    expect(policy.update(admin, entry)).toBe(false);
+    expect(policy.update(formerTrainer, entry)).toBe(false);
+  });
 });
