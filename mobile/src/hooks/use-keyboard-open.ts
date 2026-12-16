@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Keyboard } from 'react-native';
+import { KeyboardEvents } from 'react-native-keyboard-controller';
 
-/** True while the on-screen keyboard is open, so the capsule bottom menu can step out of its way. */
+/** True while the on-screen keyboard is open or opening, so the bottom menu can step out of its way. */
 export function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    // The "will" events come as the keyboard starts to move, on both phones, so the menu leaves with it.
+    const shown = KeyboardEvents.addListener('keyboardWillShow', () => setOpen(true));
+    const hidden = KeyboardEvents.addListener('keyboardWillHide', () => setOpen(false));
     return () => {
       shown.remove();
       hidden.remove();
