@@ -27,6 +27,9 @@ import {
 } from '../database/schema/index.js';
 import type { Feed } from './updates.schemas.js';
 
+// The app shows "99+" past this, so counting further would be wasted work.
+export const UNSEEN_COUNT_CAP = 100;
+
 @Injectable()
 export class UpdatesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -80,6 +83,36 @@ export class UpdatesRepository {
       and(eq(updates.id, id), this.visibleTo(member)),
     );
     return row;
+  }
+
+  // Updates posted after the member last opened Updates, or all of them if they never have.
+  async unseenCount(member: Member): Promise<number> {
+    const seenAt = this.db
+      .select({ at: profiles.updatesSeenAt })
+      .from(profiles)
+      .where(eq(profiles.id, member.id));
+    const unseen = this.db
+      .select({ id: updates.id })
+      .from(updates)
+      .where(
+        and(
+          this.visibleTo(member),
+          sql`${updates.createdAt} > coalesce((${seenAt}), '-infinity')`,
+        ),
+      )
+      .limit(UNSEEN_COUNT_CAP)
+      .as('unseen');
+    const [row] = await this.db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(unseen);
+    return row!.count;
+  }
+
+  async markSeen(member: Member) {
+    await this.db
+      .update(profiles)
+      .set({ updatesSeenAt: sql`now()` })
+      .where(eq(profiles.id, member.id));
   }
 
   // Only finished videos are shown. The file names stay on the server: the service turns them into links.

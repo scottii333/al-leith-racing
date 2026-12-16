@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { check, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 
@@ -50,6 +50,8 @@ export const profiles = app.table(
     status: accountStatus('status').notNull().default('invited'),
     photoKey: text('photo_key'),
     createdAt: createdAt(),
+    // When an owner or the admin last opened Updates; newer updates are "not seen" (issue #296).
+    updatesSeenAt: timestamp('updates_seen_at', { withTimezone: true }),
   },
   (t) => [
     // Stored in small letters, so one person cannot get two accounts by changing capitals.

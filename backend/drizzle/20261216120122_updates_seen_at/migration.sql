@@ -1,0 +1,1 @@
+ALTER TABLE "app"."profiles" ADD COLUMN "updates_seen_at" timestamp with time zone;

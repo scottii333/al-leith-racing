@@ -13,6 +13,7 @@ import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
+import { UpdatePolicy } from './updates.policy.js';
 import { feedSchema, type Feed } from './updates.schemas.js';
 import { UpdatesService } from './updates.service.js';
 
@@ -31,6 +32,20 @@ export class UpdatesController {
     @Query({ schema: feedSchema }) query: Feed,
   ) {
     return this.updates.feed(member, query);
+  }
+
+  // Declared before ":id" so these fixed addresses are never read as an update id.
+  @Get('unseen-count')
+  @Can(UpdatePolicy, 'countUnseen')
+  unseenCount(@CurrentUser() member: Member) {
+    return this.updates.unseenCount(member);
+  }
+
+  @Post('seen')
+  @Can(UpdatePolicy, 'countUnseen')
+  @HttpCode(204)
+  markSeen(@CurrentUser() member: Member) {
+    return this.updates.markSeen(member);
   }
 
   @Get(':id')

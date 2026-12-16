@@ -21,6 +21,13 @@ describe('UpdatePolicy', () => {
     expect(policy.delete(formerTrainer, update)).toBe(false);
   });
 
+  it('gives the number of new updates to owners and the admin, never a trainer (issue #296)', () => {
+    expect(policy.countUnseen(owner)).toBe(true);
+    expect(policy.countUnseen(admin)).toBe(true);
+    expect(policy.countUnseen(trainer)).toBe(false);
+    expect(policy.countUnseen(null)).toBe(false);
+  });
+
   it('shows "Seen by" only to the trainer who posted (R5)', () => {
     expect(policy.seeViews(trainer, update)).toBe(true);
     expect(policy.seeViews(owner, update)).toBe(false);

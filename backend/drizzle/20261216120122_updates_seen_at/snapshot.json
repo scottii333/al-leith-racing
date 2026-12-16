@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "990e2a7f-3a21-4be0-8776-458f68d51817",
+  "prevIds": [
+    "e58a6ae6-9506-44fb-aaf2-4a5793fdb817"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "profiles",
+        "updates_seen_at"
+      ],
+      "writes": [
+        "s|col|app.profiles.updates_seen_at",
+        "n|col|app.profiles.updates_seen_at",
+        "e|col|app.profiles.updates_seen_at"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "updates_seen_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
