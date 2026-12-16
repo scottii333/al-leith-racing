@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { type ServerUpdate, useFeed } from '@/lib/api/updates';
+import { type ServerUpdate, useFeed, useTrainerUpdates } from '@/lib/api/updates';
 
 /** One video of a post, with a still to show before it plays and its length in seconds when known. */
 export type PostMediaItem = { kind: 'video'; uri: string; poster?: string; seconds?: number };
@@ -57,4 +57,11 @@ export function useFeedPosts() {
   const feed = useFeed();
   const posts = useMemo(() => feed.updates?.map(toFeedPost), [feed.updates]);
   return { ...feed, posts };
+}
+
+/** One trainer account's updates from our server as posts, for their profile; nothing while loading. */
+export function useTrainerPosts(trainerId: string) {
+  const { updates, ...state } = useTrainerUpdates(trainerId);
+  const posts = useMemo(() => updates?.map(toFeedPost), [updates]);
+  return { ...state, posts };
 }

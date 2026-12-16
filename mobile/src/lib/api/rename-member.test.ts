@@ -1,5 +1,5 @@
 import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
-import { renameMember } from '@/lib/api/rename-member';
+import { listsAfterRename, renameMember } from '@/lib/api/rename-member';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 
@@ -35,5 +35,17 @@ describe('renameMember', () => {
     ['unavailable', 'unavailable'],
   ])('turns the problem %s into %s', async (problem, result) => {
     await expect(renameMember(ID, 'Karl Burke', server(no(problem)))).resolves.toBe(result);
+  });
+});
+
+describe('listsAfterRename', () => {
+  it('asks again for every list that shows the name, after any answer', () => {
+    for (const result of ['saved', 'not-found', 'network', 'refused'] as const) {
+      expect(listsAfterRename(result)).toEqual(['members', 'trainer-accounts', 'updates']);
+    }
+  });
+
+  it('asks for nothing after a sign-out, as the lists are wiped then', () => {
+    expect(listsAfterRename('signed-out')).toEqual([]);
   });
 });

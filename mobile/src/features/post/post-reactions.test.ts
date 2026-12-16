@@ -10,16 +10,16 @@ import {
   toggleLiker,
 } from './post-reactions';
 
-const burke: Person = { kind: 'trainer', key: 'burke' };
-const cintra: Person = { kind: 'trainer', key: 'cintra' };
-const khadija: Person = { kind: 'member', id: 'u-1', name: 'Khadija' };
+const burke: Person = { id: 'u-2', name: 'Karl Burke' };
+const cintra: Person = { id: 'u-3', name: 'Antonio Cintra' };
+const khadija: Person = { id: 'u-1', name: 'Khadija' };
 
 describe('post reactions', () => {
-  it('likes, then unlikes on a second tap, trainers and members alike', () => {
+  it('likes, then unlikes on a second tap', () => {
     expect(toggleLiker([], burke)).toEqual([burke]);
-    expect(toggleLiker([cintra, burke], { kind: 'trainer', key: 'burke' })).toEqual([cintra]);
+    expect(toggleLiker([cintra, burke], { id: 'u-2' })).toEqual([cintra]);
     expect(toggleLiker([burke], khadija)).toEqual([burke, khadija]);
-    expect(hasLiked([burke, khadija], { kind: 'member', id: 'u-1' })).toBe(true);
+    expect(hasLiked([burke, khadija], { id: 'u-1' })).toBe(true);
     expect(hasLiked([burke], undefined)).toBe(false);
   });
 

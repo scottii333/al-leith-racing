@@ -13,7 +13,7 @@ import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
-import { getStableHorses, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 
 import {
   HorsesGrid,
@@ -31,14 +31,14 @@ type ProfileViewProps = {
   owner: ProfileOwner;
   own: boolean;
   opened: boolean;
-  /** The horses to pick this person's from; the stable's listed horses unless given. */
-  horses?: readonly StableHorse[];
-  /** Where those horses stand when they come from our server; nothing for the listed horses, always ready. */
-  horseLoad?: Loadable;
-  /** The feed to pick this person's updates from; none for a Team page trainer, who never posts. */
-  posts?: readonly FeedPost[];
-  /** Where those updates stand while they load from our server. */
-  postLoad?: Loadable;
+  /** The horses from our server to pick this person's from. */
+  horses: readonly StableHorse[];
+  /** Where those horses stand while they load. */
+  horseLoad: Loadable;
+  /** The updates to pick this person's from, or nothing while they load. */
+  posts: readonly FeedPost[] | undefined;
+  /** Where those updates stand while they load. */
+  postLoad: Loadable;
 };
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
@@ -56,7 +56,7 @@ export function ProfileView(props: ProfileViewProps) {
   );
   const onScroll = useComposedEventHandler([onCoverScroll, onTabScroll]);
   const tile = usePostTileSize();
-  const profile = buildProfile(owner, props.posts ?? [], props.horses ?? getStableHorses());
+  const profile = buildProfile(owner, props.posts ?? [], props.horses);
   const horsesReady = isReady(horseLoad);
   const postsReady = isReady(postLoad);
 
@@ -95,15 +95,14 @@ export function ProfileView(props: ProfileViewProps) {
   );
 }
 
-/** True when there is nothing to wait for: loaded from our server, or facts kept in the app. */
-const isReady = (load: Loadable | undefined) => !load || load.state === 'ready';
+const isReady = (load: Loadable) => load.state === 'ready';
 
 /** The person's horses, or their shapes or problem while they load. */
-function HorsesTab({ profile, load }: { profile: Profile; load: Loadable | undefined }) {
+function HorsesTab({ profile, load }: { profile: Profile; load: Loadable }) {
   const { t } = useTranslation();
   return (
     <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
-      {load && !isReady(load) ? (
+      {!isReady(load) ? (
         <TabNotLoaded load={load} title={t('horses.cantLoad')} />
       ) : (
         <HorsesGrid profile={profile} />
@@ -113,9 +112,9 @@ function HorsesTab({ profile, load }: { profile: Profile; load: Loadable | undef
 }
 
 /** No updates, or their shapes or problem while they load. */
-function PostsEmpty({ load }: { load: Loadable | undefined }) {
+function PostsEmpty({ load }: { load: Loadable }) {
   const { t } = useTranslation();
-  if (!load || isReady(load)) return <NoPosts />;
+  if (isReady(load)) return <NoPosts />;
   return <TabNotLoaded load={load} title={t('members.feed.cantLoad')} />;
 }
 
@@ -154,14 +153,13 @@ function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
 type Translate = ReturnType<typeof useTranslation>['t'];
 
 /**
- * Report and Block, which the App Store requires wherever people post (Guideline 1.2).
- * They need our server to work, so for now they say so honestly instead of pretending.
+ * Report, which the App Store requires wherever people post (Guideline 1.2); members do not block
+ * each other, reports go to the system admin (issue #206). It needs our server, so for now it says so.
  */
 function showMore(name: string, t: Translate) {
   const notYet = () => Alert.alert(t('common.notSent'));
   Alert.alert(t('profile.moreTitle', { name }), undefined, [
     { text: t('profile.report'), onPress: notYet },
-    { text: t('profile.block'), style: 'destructive', onPress: notYet },
     { text: t('profile.cancel'), style: 'cancel' },
   ]);
 }

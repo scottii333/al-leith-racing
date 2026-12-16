@@ -41,7 +41,6 @@ env:
 - assertVisible:
     text: "Open Karl Burke's profile"
     index: 0
-- assertNotVisible: "Open Antonio Cintra's profile"
 
 # Unseen: watch the first update, then choose Unseen in the sheet; it hides, and so does the Trainers row.
 - tapOn:
@@ -59,7 +58,7 @@ env:
     visible: '.* · Unseen.*'
     timeout: 5000
 - assertVisible: 'Filter, [12] on'
-- assertNotVisible: 'See all 14'
+- assertNotVisible: 'See all 1'
 
 # Clear all brings every update back, and the Trainers row with it.
 - scrollUntilVisible:
@@ -70,7 +69,7 @@ env:
 - tapOn: 'Clear all'
 - tapOn: 'Show \d+ updates'
 - extendedWaitUntil:
-    visible: 'See all 14'
+    visible: 'See all 1'
     timeout: 5000
 
 # Search by trainer, then a search that matches nothing.

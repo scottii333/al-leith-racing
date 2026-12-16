@@ -1,6 +1,6 @@
 # Horses, profiles and the Trainers list: as the trainer Karl Burke, his Horses tab and
 # his own profile; then as the owner Khadija, her Account (the settings), a horse's page, the Trainers row
-# and a trainer's profile, opened from "See all" and from the Trainers tab.
+# and a trainer account's profile, opened from "See all" and from the Trainers tab.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -102,7 +102,7 @@ env:
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'
 - tapOn: 'Back'
-# A listed horse with wins (the Trainers tab's sample horses) still opens for owners from a link.
+# A listed horse with wins (the app's listed horses) still opens for owners from a link.
 - openLink: alleithracing:///members/horse/miss-yechance
 - extendedWaitUntil:
     visible: 'Overview'
@@ -111,8 +111,6 @@ env:
 - assertVisible: 'Group wins'
 - assertVisible: 'Every win'
 - tapOn: 'Back'
-# Back returns to the search with the keyboard up, which would cover the menu.
-- hideKeyboard
 
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
@@ -122,38 +120,48 @@ env:
     timeout: 5000
 - assertNotVisible: 'Next race'
 - assertNotVisible: 'Community'
+# The development data has one trainer account, Karl Burke (trainer accounts from our server).
 # "See all" switches to the Trainers tab, which is a tab's first page, so it has no Back.
-- tapOn: 'See all 14'
+- tapOn: 'See all 1'
 - extendedWaitUntil:
     visible: 'Search trainers'
     timeout: 5000
 - assertNotVisible: 'Back'
 - tapOn: 'Search trainers'
-- inputText: 'Cintra'
-# By id: Updates, underneath, has rows with the same label.
-- tapOn:
-    id: 'community-person-cintra'
+- inputText: 'Burke'
+# By id (the account id): Updates, underneath, has rows with the same label.
 - extendedWaitUntil:
-    visible: 'Antonio Cintra'
-    timeout: 5000
+    visible:
+      id: 'community-person-.*'
+    timeout: 10000
+- tapOn:
+    id: 'community-person-.*'
+    index: 0
+# The profile's own tabs show only once it has opened.
+- extendedWaitUntil:
+    visible:
+      id: 'profile-tab-horses'
+    timeout: 10000
+- assertVisible: 'Karl Burke'
 - assertNotVisible: 'Edit profile'
 - assertVisible: 'Back'
+# Members do not block each other: More has Report only (issue #206).
 - tapOn: 'More'
 - assertVisible: 'Report'
-- assertVisible: 'Block'
+- assertNotVisible: 'Block'
 - tapOn: 'Cancel'
-# The profile's Horses tab (the tab bar also has "Horses", so by id).
+# The profile's Horses tab (the tab bar also has "Horses", so by id): his horses from our server.
 - tapOn:
     id: 'profile-tab-horses'
 - scrollUntilVisible:
-    element: 'Open Vercors'
+    element: 'Open Sample Star'
     direction: DOWN
     centerElement: true
-- tapOn: 'Open Vercors'
+- tapOn: 'Open Sample Star'
 - extendedWaitUntil:
-    visible: 'Ireland'
+    visible: 'Overview'
     timeout: 5000
-- assertVisible: 'Antonio Cintra, Julio Olascoaga'
+- assertVisible: 'Karl Burke'
 
 # Back returns to the Trainers list, still inside the Trainers tab (no Back there).
 - tapOn: 'Back'

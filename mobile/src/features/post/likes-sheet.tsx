@@ -7,7 +7,8 @@ import { size } from '@/constants/theme';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { type Person, personKey } from '@/lib/person';
+import { opensProfile, type Person, personKey } from '@/lib/person';
+import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
 import { PersonAvatar, usePersonName } from './person-avatar';
@@ -16,7 +17,7 @@ import { SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 
-/** Who liked a post, in a sheet. Tapping a person closes the sheet and opens their profile. */
+/** Who liked a post, in a sheet. Tapping a trainer closes the sheet and opens their profile. */
 export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   // On Android the tab bar stays over the sheet, so the last row stays above it.
@@ -49,55 +50,51 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   );
 }
 
+/**
+ * A liker's initials with a heart, their name and role. A trainer's row opens their profile, for
+ * owners and the admin, or for the trainer themself (rule R3).
+ */
 function LikerRow({ person }: { person: Person }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const nameOf = usePersonName();
-  const name = nameOf(person);
-  const caption =
-    person.kind === 'trainer' ? t(`team.members.${person.key}.role`) : t('members.roles.owner');
-  const avatar = (
-    <View>
-      <PersonAvatar person={person} size={AVATAR} />
-      <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
-        <Icon name="heart" size={9} color={theme['hero-text']} filled />
+  const session = useSession();
+  const name = usePersonName()(person);
+  const caption = t(`members.roles.${person.role ?? 'owner'}`);
+  const content = (
+    <>
+      <View>
+        <PersonAvatar person={person} size={AVATAR} />
+        <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
+          <Icon name="heart" size={9} color={theme['hero-text']} filled />
+        </View>
       </View>
-    </View>
+      <View className="flex-1">
+        <Text className="text-label text-foreground">{name}</Text>
+        <Text className="text-caption text-muted">{caption}</Text>
+      </View>
+    </>
   );
-  const words = (
-    <View className="flex-1">
-      <Text className="text-label text-foreground">{name}</Text>
-      <Text className="text-caption text-muted">{caption}</Text>
-    </View>
-  );
-
-  // Members have no profile page in the app, so only a trainer's row opens one.
-  if (person.kind !== 'trainer') {
+  const row = 'min-h-touch flex-row items-center gap-compact py-sm';
+  if (!opensProfile(person, session)) {
     return (
-      <View
-        accessible
-        accessibilityLabel={`${name}, ${caption}`}
-        className="min-h-touch flex-row items-center gap-compact py-sm"
-      >
-        {avatar}
-        {words}
+      <View accessible accessibilityLabel={`${name}, ${caption}`} className={row}>
+        {content}
       </View>
     );
   }
   const open = () => {
     router.back();
-    router.push(`/members/member/${person.key}`);
+    router.push(`/members/member/${person.id}`);
   };
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('community.open', { name })}
       onPress={open}
-      className="min-h-touch flex-row items-center gap-compact py-sm active:opacity-70"
+      className={`${row} active:opacity-70`}
     >
-      {avatar}
-      {words}
+      {content}
       <Icon name={arrowForward()} size={14} color={theme.muted} />
     </Pressable>
   );

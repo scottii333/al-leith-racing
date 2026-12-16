@@ -1,17 +1,9 @@
-import { type FeedPost, type PostAuthor, postsBy } from '@/features/members/feed-post';
-import type { ServerHorse } from '@/lib/api/horses';
+import { type FeedPost, postsBy } from '@/features/members/feed-post';
+import { UPDATES_PAGE_SIZE } from '@/lib/api/updates';
 import { type StableHorse, stableHorsesOf } from '@/lib/data/stable-horses';
-import type { TeamMember } from '@/lib/data/team';
 
-/** Whose profile it is: a trainer on the Team page, or an account (whose updates come from our server). */
-export type ProfileOwner = {
-  /** The Team page key or the account id; only an account id carries updates (decision 0063). */
-  id: string;
-  name: string;
-  role: string;
-  /** Only a Team page trainer has a photo yet; an account shows initials until issue #199. */
-  member?: TeamMember;
-};
+/** Whose profile it is: an account (decision 0063), with initials until accounts have photos (issue #199). */
+export type ProfileOwner = { id: string; name: string; role: string };
 
 /** What a profile shows: whose it is, their posts (newest first) and their horses. */
 export type Profile = {
@@ -21,9 +13,8 @@ export type Profile = {
 };
 
 /**
- * Builds a profile from the updates and the horses given: the owner's horse lists, or a trainer's own
- * from our server. The cover is the same Al Leith background for everyone (decision 0038), so it is not part
- * of a profile.
+ * Builds a profile from the updates and the horses our server gave. The cover is the same Al Leith
+ * background for everyone (decision 0038), so it is not part of a profile.
  */
 export function buildProfile(
   owner: ProfileOwner,
@@ -39,16 +30,12 @@ export function buildProfile(
 }
 
 /**
- * A trainer account by its id: from the updates they posted, else from the horses they train. Our
- * server sends only what the person may see, so an account found nowhere is "not found".
+ * How many updates to state. Only the newest page is asked, so a full page may have more behind it
+ * and reads "50+": a fact, where "50" might not be.
  */
-export function findAccount(
-  id: string,
-  posts: readonly FeedPost[] | undefined,
-  horses: readonly ServerHorse[] | undefined,
-): PostAuthor | undefined {
-  const posted = posts?.find((post) => post.author.id === id)?.author;
-  return posted ?? horses?.flatMap((horse) => horse.trainers).find((trainer) => trainer.id === id);
+export function postCountOf(profile: Profile, pageSize = UPDATES_PAGE_SIZE) {
+  const count = profile.posts.length;
+  return { count, atLeast: count >= pageSize };
 }
 
 /** Splits the posts into rows of three, so the grid can draw only the rows on screen. */

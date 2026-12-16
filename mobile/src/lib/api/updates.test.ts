@@ -2,9 +2,11 @@ import { ApiFailure, type ApiAnswer, type ApiProblem, type ApiRequest } from '@/
 import {
   feedQuery,
   loadFeed,
+  loadTrainerUpdates,
   loadUpdate,
   readUpdate,
   readUpdatePage,
+  trainerUpdatesQuery,
   updateIdOf,
 } from '@/lib/api/updates';
 
@@ -119,6 +121,36 @@ describe('loadFeed', () => {
   });
 });
 
+describe('loadTrainerUpdates', () => {
+  it("asks for one trainer account's newest page and reads it", async () => {
+    const call = server(yes({ items: [row], next: null }));
+    await expect(loadTrainerUpdates(TRAINER, call)).resolves.toHaveLength(1);
+    expect(call).toHaveBeenCalledWith(`/updates?trainerId=${TRAINER}&limit=50`);
+  });
+
+  it("is an empty list when our server sends none: a trainer asking for another's (R3)", async () => {
+    await expect(loadTrainerUpdates(TRAINER, server(yes({ items: [] })))).resolves.toEqual([]);
+  });
+
+  it.each(['', 'burke', `${TRAINER}&limit=500`, '../members'])(
+    'never sends an id that is not an account id: %p',
+    async (id) => {
+      const call = server(yes({ items: [row] }));
+      await expect(loadTrainerUpdates(id, call)).resolves.toEqual([]);
+      expect(call).not.toHaveBeenCalled();
+    },
+  );
+
+  it('says why when our API gives nothing back, and refuses an answer of the wrong shape', async () => {
+    await expect(loadTrainerUpdates(TRAINER, server(no('network')))).rejects.toEqual(
+      new ApiFailure('network'),
+    );
+    await expect(loadTrainerUpdates(TRAINER, server(yes([row])))).rejects.toMatchObject({
+      problem: 'unavailable',
+    });
+  });
+});
+
 describe('loadUpdate', () => {
   it('asks for one update by its id', async () => {
     const call = server(yes(row));
@@ -177,5 +209,21 @@ describe('feedQuery', () => {
 
   it('does not ask while nobody is signed in', () => {
     expect(feedQuery(undefined).on).toBe(false);
+  });
+});
+
+describe('trainerUpdatesQuery', () => {
+  it("saves one trainer's updates under the person who asks and that trainer", () => {
+    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, TRAINER)).toEqual({
+      key: ['updates', 'u-1', 'trainer', TRAINER],
+      id: TRAINER,
+      on: true,
+    });
+  });
+
+  it('does not ask for a link that is not an account id, or while nobody is signed in', () => {
+    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, 'burke').on).toBe(false);
+    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, [TRAINER]).on).toBe(false);
+    expect(trainerUpdatesQuery(undefined, TRAINER).on).toBe(false);
   });
 });

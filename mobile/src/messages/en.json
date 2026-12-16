@@ -790,6 +790,7 @@
       "many": "{count} updates",
       "other": "{count} updates"
     },
+    "postCountAtLeast": "{count}+ updates",
     "noPosts": "No updates yet.",
     "back": "Back",
     "settings": "Settings",
@@ -798,7 +799,6 @@
     "signOut": "Sign out",
     "cancel": "Cancel",
     "report": "Report",
-    "block": "Block",
     "moreTitle": "{name}",
     "notFound": "This profile could not be found.",
     "edit": {
@@ -822,6 +822,8 @@
     "seeAll": "See all {count}",
     "search": "Search trainers",
     "empty": "No trainer matches your search.",
+    "none": "No trainers yet.",
+    "cantLoad": "Could not load trainers",
     "open": "Open {name}'s profile"
   },
   "comments": {

@@ -9,8 +9,8 @@
 - **Under every post:** ❤️ Like and 💬 Comment, "Liked by Karl Burke and 2 others" (opens who liked it) and "View all 3 comments" (or "Add a comment…" when there are none).
 - **Seen by (the trainer's own updates only):** "Seen by 2 members" with their initials, or "No one has watched yet". It counts owners and the admin who pressed Play, each once. Tapping it opens a sheet with each member and how long ago, newest first. Nobody else sees it ([decision 0034](./decisions/0034-seen-by.md)). For now views are kept on the phone while the app is open (`src/lib/data/update-views.ts`).
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
-- **Likes:** a sheet listing who liked the post. Tapping a person closes the sheet and opens their profile.
-- **Who likes and comments is whoever is signed in** (`src/lib/person.ts`, 2026-11-12): a trainer shows with their portrait and opens their profile; an owner or the admin shows with their initials, their name and "Al Leith Racing Member", and has no profile to open.
+- **Likes:** a sheet listing who liked the post, each with their initials, name and role ("Trainer", "Al Leith Racing Member" or "System admin"). A trainer's row closes the sheet and opens their account's profile, for owners and the admin, or for the trainer themself (rule R3); other rows open nothing (`opensProfile` in `src/lib/person.ts`, with tests, 2026-12-16).
+- **Who likes and comments is whoever is signed in** (`src/lib/person.ts`): their account, with its id, full name and role (decision 0063). Everyone shows with their initials until accounts have photos (issue #199); there are no Team page portraits in the members' area since 2026-12-16.
 - **For now:** likes and comments are kept on the phone while the app is open (`src/features/post/post-reactions.ts`). Our server will save them and send them live to everyone (decision 0008). No comments or likes are invented: a post starts with none.
 
 ## Notifications (the bell on Home)
@@ -65,7 +65,7 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 
 Since 2026-12-15 the rows carry no explanation lines (the owner's choice: short words, [conventions.md](./conventions.md) rule 9). Gone are "No need to type your password" under Face ID, the line under Test notifications, the note under Language, and the opening lines of Contact us and Change password.
 
-There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
+There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Members do not block each other: Report on a trainer's profile goes to the system admin, and the admin removing an abusive member covers the App Store's rule 1.2 (owner's choice, issue #206).
 
 ## Flow (what a tap does)
 
