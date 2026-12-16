@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
 import { callApi } from '@/lib/api/our-api';
+import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import {
   biometricUnlockOwner,
   isBiometricUnlockOn,
@@ -19,7 +20,7 @@ import {
   type NewPasswordAnswer,
 } from '@/lib/auth/cognito';
 import { sessionFromProfile } from '@/lib/auth/profile';
-import { endSession, startSession } from '@/lib/session';
+import { endSession, getSession, mustAgreeToRules, startSession } from '@/lib/session';
 
 /**
  * Sign-in, sign-out and keeping the pass fresh (decision 0057). Cognito proves who the person is;
@@ -118,6 +119,44 @@ export async function signOut(): Promise<void> {
   // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.
   await signOutOfCognito();
   await turnOffBiometricUnlock(SecureStore);
+}
+
+/** Starts the session from the account our API sent back, when it is still the person signed in. */
+function takeAccountAnswer(data: unknown): boolean {
+  const result = sessionFromProfile(data);
+  if (result.kind !== 'member' || result.profileId !== signedInAs) return false;
+  startSession(result.session);
+  return true;
+}
+
+/** Asks our API again who this is, after it refused the rules' version or sent an answer we cannot use. */
+async function reloadAfterRules(started: number): Promise<SaveProblem | undefined> {
+  const problem = await loadSession(started);
+  if (problem === 'stale') return undefined;
+  if (problem === 'no-access') {
+    // Removed meanwhile: signed out, as when the app opens.
+    forgetSession();
+    await signOutOfCognito();
+    return undefined;
+  }
+  if (problem) return problem;
+  // Still asked means our server has newer rules than this app shows, so only an app update helps.
+  const session = getSession();
+  return session && mustAgreeToRules(session) ? 'refused' : undefined;
+}
+
+/**
+ * Tells our API the person agreed to this version of the community rules (decision 0076). Nothing
+ * comes back when the members' area may open; the session then says no more rules are to accept.
+ */
+export async function agreeToCommunityRules(version: number): Promise<SaveProblem | undefined> {
+  const started = round;
+  const answer = await callApi('/me/community-rules', { post: { version } });
+  // A sign-out while waiting already left this screen.
+  if (started !== round) return undefined;
+  if (answer.ok && takeAccountAnswer(answer.data)) return undefined;
+  if (answer.ok || answer.problem === 'conflict') return reloadAfterRules(started);
+  return saveProblemFor(answer.problem);
 }
 
 /** Fills the session from the pass kept on the phone; a removed account is signed out. */

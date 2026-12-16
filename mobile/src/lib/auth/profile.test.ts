@@ -14,7 +14,12 @@ describe('sessionFromProfile', () => {
     (role) => {
       expect(sessionFromProfile(me({ role }))).toEqual({
         kind: 'member',
-        session: { role, fullName: 'Angel Scott De Leon', userId: 'profile-1' },
+        session: {
+          role,
+          fullName: 'Angel Scott De Leon',
+          userId: 'profile-1',
+          rulesToAccept: false,
+        },
         profileId: 'profile-1',
       });
     },
@@ -25,7 +30,7 @@ describe('sessionFromProfile', () => {
       sessionFromProfile(me({ role: 'trainer', fullName: 'Karl Burke', id: 'acct-9' })),
     ).toEqual({
       kind: 'member',
-      session: { role: 'trainer', fullName: 'Karl Burke', userId: 'acct-9' },
+      session: { role: 'trainer', fullName: 'Karl Burke', userId: 'acct-9', rulesToAccept: false },
       profileId: 'acct-9',
     });
   });
@@ -34,10 +39,29 @@ describe('sessionFromProfile', () => {
     const trainer = { id: 't1', slug: 'burke', fullName: 'Karl Burke' };
     expect(sessionFromProfile(me({ role: 'trainer', trainer }))).toEqual({
       kind: 'member',
-      session: { role: 'trainer', fullName: 'Angel Scott De Leon', userId: 'profile-1' },
+      session: {
+        role: 'trainer',
+        fullName: 'Angel Scott De Leon',
+        userId: 'profile-1',
+        rulesToAccept: false,
+      },
       profileId: 'profile-1',
     });
   });
+
+  it.each([
+    [true, true],
+    [false, false],
+    // An older server, or a broken answer, never locks everyone out of the members' area.
+    [undefined, false],
+    ['true', false],
+  ])(
+    'asks for the community rules only on a clear yes (rulesToAccept %p, R23)',
+    (answer, asked) => {
+      const result = sessionFromProfile(me({ role: 'owner', rulesToAccept: answer }));
+      expect(result.kind === 'member' && result.session.rulesToAccept).toBe(asked);
+    },
+  );
 
   it.each([
     ['a removed trainer', me({ role: 'trainer', status: 'removed' })],

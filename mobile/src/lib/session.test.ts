@@ -3,6 +3,7 @@ import {
   endSession,
   getSession,
   isSystemAdmin,
+  mustAgreeToRules,
   mayView,
   ownsAsTrainer,
   ownTrainerId,
@@ -78,6 +79,29 @@ describe('mayView', () => {
 
   it('refuses everyone who is signed out', () => {
     expect(mayView(undefined, ['burke'])).toBe(false);
+  });
+});
+
+describe('mustAgreeToRules (R23)', () => {
+  it.each([owner, trainer, admin])(
+    'stands in front of the members area for every role ($role)',
+    (who) => {
+      expect(mustAgreeToRules({ ...who, rulesToAccept: true })).toBe(true);
+    },
+  );
+
+  it('lets the person in once they agreed, or when our server does not ask', () => {
+    expect(mustAgreeToRules({ ...owner, rulesToAccept: false })).toBe(false);
+    expect(mustAgreeToRules(owner)).toBe(false);
+  });
+
+  it("keeps the person's things when their agreement comes back, as the same person", () => {
+    const clean = jest.fn();
+    clearOnSignOut(clean);
+    startSession({ ...owner, rulesToAccept: true });
+    startSession({ ...owner, rulesToAccept: false });
+    expect(clean).not.toHaveBeenCalled();
+    endSession();
   });
 });
 

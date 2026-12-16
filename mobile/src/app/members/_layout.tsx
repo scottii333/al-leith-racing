@@ -9,6 +9,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform } from 'react-native';
 
+import { CommunityRulesScreen } from '@/features/community-rules/community-rules-screen';
 import { useAppLocked } from '@/features/launch/app-lock';
 import { linkInTab } from '@/features/launch/link-tab';
 import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
@@ -16,7 +17,7 @@ import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useScheme } from '@/hooks/use-theme';
-import { useSession } from '@/lib/session';
+import { mustAgreeToRules, useSession } from '@/lib/session';
 
 /**
  * The signed-in area: Updates, Races, then a + for trainers or Trainers for owners and the admin,
@@ -35,7 +36,9 @@ function MembersTabs() {
   const segments = useSegments();
   const pathname = usePathname();
   // Android's Back on Updates closes the app, as on any tab root, instead of showing the public Home or Welcome.
-  usePreventRemove(session !== undefined && isMembersStart(segments), () => {
+  // Not while the rules show: their Sign out must leave this area, and they handle Back themselves.
+  const atStart = session !== undefined && !mustAgreeToRules(session) && isMembersStart(segments);
+  usePreventRemove(atStart, () => {
     if (Platform.OS === 'android') BackHandler.exitApp();
   });
 
@@ -52,13 +55,18 @@ function MembersTabs() {
     <>
       {/* Dark clock on the light pages; a photo or navy top sets white while it shows (FocusedStatusBar). */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <MembersNavigator
-        tabs={tabs}
-        onNewUpdate={() => {
-          // The menu stays visible over New update; a second tap must not cover the draft.
-          if (segments.at(-1) !== 'new-post') router.push(newUpdateHref(segments));
-        }}
-      />
+      {/* The rules stand in for the whole area, so nothing of it loads before the person agrees (R23). */}
+      {mustAgreeToRules(session) ? (
+        <CommunityRulesScreen />
+      ) : (
+        <MembersNavigator
+          tabs={tabs}
+          onNewUpdate={() => {
+            // The menu stays visible over New update; a second tap must not cover the draft.
+            if (segments.at(-1) !== 'new-post') router.push(newUpdateHref(segments));
+          }}
+        />
+      )}
     </>
   );
 }
