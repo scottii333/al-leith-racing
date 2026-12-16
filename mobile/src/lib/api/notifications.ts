@@ -59,6 +59,8 @@ export type ServerNotice = {
   actorName?: string;
   /** The horse an update is about, or the horse added. */
   horseName?: string;
+  /** The horse added, so its notification opens that horse's page. */
+  horseSlug?: string;
   win?: {
     raceEn: string;
     raceAr: string;
@@ -141,6 +143,7 @@ export function readServerNotice(value: unknown): ServerNotice | undefined {
     unread: row.readAt === null || row.readAt === undefined,
     actorName: text(record(row.actor)?.fullName),
     horseName: horseName(row),
+    horseSlug: text(record(row.horse)?.slug),
     win: readWin(row.win),
     raceDay: readRaceDay(row.raceDay),
     raceEntry: readRaceEntry(row.raceEntry),
