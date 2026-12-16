@@ -37,11 +37,13 @@ export function NativeTabButtons({ pictures, ...props }: NativeTabButtonsProps) 
   const items: GlassTab[] = routes.flatMap((route) => {
     const picture = pictures[route.name];
     if (!picture) return [];
-    const label = descriptors[route.key]?.options.tabBarAccessibilityLabel ?? route.name;
+    const options = descriptors[route.key]?.options;
+    // Apple reads a tab's red number by itself, so its bar gets the plain name (`title`) when a tab has one.
+    const label = options?.title ?? options?.tabBarAccessibilityLabel ?? route.name;
     const { uri: icon, size } = drawn(picture.src.default);
     const selectedIcon = drawn(picture.src.selected).uri;
     const keepsOwnColour = picture.renderingMode === 'original';
-    const number = descriptors[route.key]?.options.tabBarBadge;
+    const number = options?.tabBarBadge;
     const badge = number === undefined ? undefined : String(number);
     return [{ key: route.key, label, icon, selectedIcon, size, keepsOwnColour, badge }];
   });

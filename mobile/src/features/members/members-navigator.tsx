@@ -52,6 +52,8 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
         <Tabs.Screen
           name="(home)"
           options={{
+            // The app's menu hides its red number from screen readers, so its name says it; Apple's bar reads its own.
+            title: t('members.tabs.home'),
             tabBarAccessibilityLabel: updates.label,
             tabBarBadge: updates.badge,
             tabBarIcon: capsuleIcon(tabIcons.updates),
