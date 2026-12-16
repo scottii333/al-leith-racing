@@ -31,7 +31,8 @@ type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 // The key goes into a link inside the app, so only the shape our server makes is accepted.
 const LINK_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-const linkKey = (value: unknown) => {
+/** A horse's link key from an answer, or nothing when it is not the shape our server makes. */
+export const linkKey = (value: unknown) => {
   const key = text(value);
   return key && LINK_KEY.test(key) ? key : undefined;
 };

@@ -1,0 +1,197 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
+import { linkKey } from '@/lib/api/horses';
+import { accountIdOf } from '@/lib/api/members';
+import { callApi } from '@/lib/api/our-api';
+import { record, text, wholeNumber } from '@/lib/api/read';
+import { type Session, useSession } from '@/lib/session';
+
+/** One video of an update that can play: its link and still come from our server. */
+export type ServerVideo = { id: string; url: string; posterUrl?: string; seconds?: number };
+
+/** A trainer's update from our server. Its trainer is an account (decision 0063), not a Team page key. */
+export type ServerUpdate = {
+  id: string;
+  /** When it was posted, as an ISO date and time. */
+  createdAt: string;
+  trainer: { id: string; name: string };
+  horse: { id: string; name: string; key?: string };
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;
+  /** Only the videos that can play, in their order. */
+  videos: ServerVideo[];
+};
+
+type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
+
+/** One page is enough for now: our server's largest page, newest first. */
+const PAGE_SIZE = 50;
+
+// The same rule as our server's id check, so an id it would refuse is "not found" without asking.
+const UPDATE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** An update id from a link, or nothing when it cannot be one. The link is untrusted. */
+export function updateIdOf(value: unknown): string | undefined {
+  return typeof value === 'string' && UPDATE_ID.test(value) ? value : undefined;
+}
+
+// A video or a still plays from the internet, so only a secure link is used.
+const secureLink = (value: unknown) => {
+  const link = text(value);
+  return link?.startsWith('https://') ? link : undefined;
+};
+
+const count = (value: unknown) => {
+  const number = wholeNumber(value);
+  return number !== undefined && number >= 0 ? number : 0;
+};
+
+const date = (value: unknown) => {
+  const written = text(value);
+  return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
+};
+
+/** A video that can play, or nothing: a video without a link yet is left out. */
+function readVideo(value: unknown): (ServerVideo & { position: number }) | undefined {
+  const row = record(value) ?? {};
+  const id = text(row.id);
+  const url = secureLink(row.url);
+  if (!id || !url) return undefined;
+  return {
+    id,
+    url,
+    posterUrl: secureLink(row.posterUrl),
+    seconds: wholeNumber(row.seconds),
+    position: wholeNumber(row.position) ?? 0,
+  };
+}
+
+function readVideos(value: unknown): ServerVideo[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(readVideo)
+    .filter((video) => video !== undefined)
+    .sort((a, b) => a.position - b.position)
+    .map(({ id, url, posterUrl, seconds }) => ({ id, url, posterUrl, seconds }));
+}
+
+function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
+  const row = record(value) ?? {};
+  const id = accountIdOf(row.id);
+  const name = text(row.fullName);
+  return id && name ? { id, name } : undefined;
+}
+
+function readHorse(value: unknown): ServerUpdate['horse'] | undefined {
+  const row = record(value) ?? {};
+  const id = text(row.id);
+  const name = text(row.name);
+  return id && name ? { id, name, key: linkKey(row.slug) } : undefined;
+}
+
+/** One update of the answer, or nothing when its shape is wrong, so one bad row never blanks the feed. */
+export function readUpdate(value: unknown): ServerUpdate | undefined {
+  const row = record(value) ?? {};
+  const id = updateIdOf(row.id);
+  const createdAt = date(row.createdAt);
+  const trainer = readTrainer(row.trainer);
+  const horse = readHorse(row.horse);
+  if (!id || !createdAt || !trainer || !horse) return undefined;
+  return {
+    id,
+    createdAt,
+    trainer,
+    horse,
+    likeCount: count(row.likeCount),
+    commentCount: count(row.commentCount),
+    likedByMe: row.likedByMe === true,
+    videos: readVideos(row.videos),
+  };
+}
+
+/** The updates of a page, or nothing when the answer is not a page. */
+export function readUpdatePage(data: unknown): ServerUpdate[] | undefined {
+  const items = record(data)?.items;
+  if (!Array.isArray(items)) return undefined;
+  return items.map(readUpdate).filter((update) => update !== undefined);
+}
+
+/** The newest updates the person may see. Our server shows a trainer only their own (R3). */
+export async function loadFeed(call: Call = callApi): Promise<ServerUpdate[]> {
+  const answer = await call(`/updates?limit=${PAGE_SIZE}`);
+  if (!answer.ok) throw new ApiFailure(answer.problem);
+  const updates = readUpdatePage(answer.data);
+  // An answer of the wrong shape is our server misbehaving, which may pass like a busy server.
+  if (!updates) throw new ApiFailure('unavailable');
+  return updates;
+}
+
+/**
+ * One update, or null when it is gone or not the person's to see: our server answers both with
+ * "not found" (R3). A link that is not an update id is not found either, without asking.
+ */
+export async function loadUpdate(id: string, call: Call = callApi): Promise<ServerUpdate | null> {
+  if (!updateIdOf(id)) return null;
+  const answer = await call(`/updates/${id}`);
+  if (!answer.ok && answer.problem === 'not-found') return null;
+  if (!answer.ok) throw new ApiFailure(answer.problem);
+  const update = readUpdate(answer.data);
+  if (!update) throw new ApiFailure('unavailable');
+  return update;
+}
+
+/** The saved feed's label: the signed-in person's own, so it is never shown to someone else (decision 0067). */
+export function feedQuery(session: Session | undefined) {
+  const person = session?.userId;
+  return { key: ['updates', person] as const, on: person !== undefined };
+}
+
+/** Where a query stands, in the words the screens use. */
+function loadable(query: { data: unknown; fetchStatus: string; isError: boolean }) {
+  return {
+    /** True while the first answer is on its way and nothing is saved yet. */
+    waiting: query.data === undefined && query.fetchStatus === 'fetching',
+    /** True when the last try failed: with no saved copy the screen says so, with one it shows a note. */
+    failed: query.isError,
+  };
+}
+
+/** The Updates feed from our server, newest first. */
+export function useFeed() {
+  const { key, on } = feedQuery(useSession());
+  const query = useQuery({ queryKey: key, queryFn: () => loadFeed(), enabled: on });
+  return {
+    updates: query.data,
+    ...loadable(query),
+    reload: async () => {
+      if (on) await query.refetch();
+    },
+  };
+}
+
+/**
+ * One update by the id in a link. Opened from the feed, it starts from the feed's saved copy, so
+ * the page shows at once; a made-up id is never sent.
+ */
+export function useUpdate(link: unknown) {
+  const client = useQueryClient();
+  const { key, on } = feedQuery(useSession());
+  const id = updateIdOf(link);
+  const query = useQuery({
+    queryKey: [...key, 'one', id],
+    queryFn: () => loadUpdate(id ?? ''),
+    enabled: on && id !== undefined,
+    initialData: () => client.getQueryData<ServerUpdate[]>(key)?.find((update) => update.id === id),
+    initialDataUpdatedAt: () => client.getQueryState(key)?.dataUpdatedAt,
+  });
+  return {
+    /** The update, null when our server has none this person may see, or nothing while it loads. */
+    update: id === undefined ? null : query.data,
+    ...loadable(query),
+    reload: async () => {
+      if (on && id !== undefined) await query.refetch();
+    },
+  };
+}
