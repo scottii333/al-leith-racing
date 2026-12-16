@@ -5,7 +5,7 @@ import type { Person } from '@/lib/person';
 /** How to write a person's name: from their account, or their role when the account has none. */
 export function usePersonName(): (person: Person) => string {
   const { t } = useTranslation();
-  return (person) => person.name ?? t('members.roles.owner');
+  return (person) => person.name ?? t(`members.roles.${person.role ?? 'owner'}`);
 }
 
 /** A person's initials on navy: accounts have no photo in the app yet (issue #199). */
