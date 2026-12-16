@@ -19,7 +19,7 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the code talks to the fake Cognito and API.
-const { agreeToCommunityRules, signIn, signOut } =
+const { agreeToCommunityRules, restoreSignIn, signIn, signOut } =
   jest.requireActual<typeof import('./index')>('./index');
 
 const owner = { id: 'p3', fullName: 'Khadija', role: 'owner', status: 'active' };
@@ -71,9 +71,9 @@ describe('agreeToCommunityRules (rule R23, decision 0076)', () => {
     expect(rulesAsked()).toBe(false);
   });
 
-  it('says it was not accepted when our server still asks for newer rules after 409', async () => {
+  it('asks for an app update when our server still asks for newer rules after 409', async () => {
     mockCall.mockResolvedValueOnce(problem('conflict')).mockResolvedValueOnce(found(asked));
-    await expect(agreeToCommunityRules(1)).resolves.toBe('refused');
+    await expect(agreeToCommunityRules(1)).resolves.toBe('old-app');
     expect(rulesAsked()).toBe(true);
   });
 
@@ -110,4 +110,33 @@ describe('agreeToCommunityRules (rule R23, decision 0076)', () => {
     await expect(agreeing).resolves.toBeUndefined();
     expect(getSession()).toBeUndefined();
   });
+
+  it('never lets a GET /me sent before I agree bring the rules back', async () => {
+    let oldAnswer: (value: ApiAnswer) => void = () => undefined;
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    mockCall.mockReturnValueOnce(new Promise((resolve) => (oldAnswer = resolve)));
+    // The app comes back to the front: it asks who this is, and the answer is slow.
+    const restoring = restoreSignIn();
+    await waitFor(() => mockCall.mock.calls.length === 1);
+    mockCall.mockResolvedValueOnce(found(agreed));
+    await expect(agreeToCommunityRules(1)).resolves.toBeUndefined();
+    oldAnswer(found(asked));
+    await restoring;
+    expect(rulesAsked()).toBe(false);
+  });
+
+  it('still takes a GET /me sent after I agree, so new rules ask again', async () => {
+    mockCall.mockResolvedValueOnce(found(agreed));
+    await agreeToCommunityRules(1);
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    mockCall.mockResolvedValueOnce(found(asked));
+    await restoreSignIn();
+    expect(rulesAsked()).toBe(true);
+  });
 });
+
+/** Lets the pending steps run until the check holds, for at most a few rounds. */
+async function waitFor(check: () => boolean) {
+  for (let tries = 0; tries < 20 && !check(); tries += 1) await Promise.resolve();
+  expect(check()).toBe(true);
+}

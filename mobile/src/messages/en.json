@@ -74,7 +74,8 @@
     "rule5": "Report anything that breaks these rules with “Report”. Only the system admin sees reports.",
     "rule6": "The system admin may remove anything that breaks these rules, and may remove a member's access.",
     "note": "By tapping I agree, you accept these rules.",
-    "agree": "I agree"
+    "agree": "I agree",
+    "updateApp": "Update the app to see the new rules."
   },
   "forgotPassword": {
     "title": "Reset your password",

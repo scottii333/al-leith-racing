@@ -4,14 +4,14 @@ import { BackHandler, ScrollView, Text, useWindowDimensions, View } from 'react-
 import { Button } from '@/components/ui/button';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
-import { SaveProblemText } from '@/components/ui/save-problem-text';
+import { ErrorText } from '@/components/ui/error-text';
+import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size, spacing } from '@/constants/theme';
 import tokens from '@/constants/tokens.json';
 import { useSignOut } from '@/features/settings/use-sign-out';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useTranslation } from '@/i18n';
-import type { SaveProblem } from '@/lib/api/save-problem';
-import { agreeToCommunityRules } from '@/lib/auth';
+import { type MessageKey, useTranslation } from '@/i18n';
+import { agreeToCommunityRules, type RulesProblem } from '@/lib/auth';
 import { formatNumber } from '@/lib/format-number';
 
 import { COMMUNITY_RULES, COMMUNITY_RULES_VERSION } from './community-rules';
@@ -101,7 +101,7 @@ function RuleList() {
 }
 
 /** Asks our server to keep the agreement; anything unexpected reads as no connection. */
-async function agree(): Promise<SaveProblem | undefined> {
+async function agree(): Promise<RulesProblem | undefined> {
   try {
     return await agreeToCommunityRules(COMMUNITY_RULES_VERSION);
   } catch {
@@ -109,10 +109,15 @@ async function agree(): Promise<SaveProblem | undefined> {
   }
 }
 
+/** The usual save words, or the advice to update an app that shows older rules than our server's. */
+function problemWords(problem: RulesProblem): MessageKey {
+  return problem === 'old-app' ? 'communityRules.updateApp' : SAVE_PROBLEM_WORDS[problem];
+}
+
 /** The line that tapping means agreeing, then I agree. A failure stays here, above the button. */
 function AgreeArea() {
   const { t } = useTranslation();
-  const [problem, setProblem] = useState<SaveProblem>();
+  const [problem, setProblem] = useState<RulesProblem>();
   // On success the members' area replaces this screen, so only a problem is left to show.
   const onAgree = async () => {
     setProblem(undefined);
@@ -121,7 +126,7 @@ function AgreeArea() {
   return (
     <View className="mt-sm gap-compact">
       <Text className="text-label font-normal text-muted">{t('communityRules.note')}</Text>
-      <SaveProblemText problem={problem} />
+      <ErrorText text={problem ? t(problemWords(problem)) : undefined} />
       <Button title={t('communityRules.agree')} onPress={onAgree} testID="community-rules-agree" />
     </View>
   );
