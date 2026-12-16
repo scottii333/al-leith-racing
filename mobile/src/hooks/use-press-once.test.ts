@@ -1,4 +1,4 @@
-import { createPressGuard, SETTLE_MS } from './use-press-once';
+import { createPressGuard, oneAtATime, SETTLE_MS } from './use-press-once';
 
 describe('createPressGuard', () => {
   it('ignores a second quick tap, then accepts taps again after a moment', () => {
@@ -56,5 +56,27 @@ describe('createPressGuard', () => {
     guard(() => undefined);
     guard(() => undefined);
     expect(first).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('oneAtATime', () => {
+  it('drops a second tap while the first is still running', async () => {
+    const once = oneAtATime();
+    let finish: (value: string) => void = () => undefined;
+    const work = jest.fn(() => new Promise<string>((resolve) => (finish = resolve)));
+
+    const first = once(work);
+    const second = once(work);
+    finish('sent');
+
+    await expect(first).resolves.toBe('sent');
+    await expect(second).resolves.toBeUndefined();
+    expect(work).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the next tap through once the work is done, even after a failure', async () => {
+    const once = oneAtATime();
+    await expect(once(() => Promise.reject(new Error('offline')))).rejects.toThrow('offline');
+    await expect(once(() => Promise.resolve('sent'))).resolves.toBe('sent');
   });
 });

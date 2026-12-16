@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { oneAtATime } from '@/hooks/use-press-once';
 import { type MessageKey } from '@/i18n';
 import {
   resetPasswordAndSignIn,
@@ -49,29 +50,56 @@ export async function afterReset(
 
 type Finished = { onSignedIn: () => void; onChanged: () => void };
 
+/** What Cognito is busy with: sending a code, or saving the new password. */
+export type ForgotWork = 'send' | 'save';
+
+/**
+ * When the 60-second wait starts after asking for a code: when it was sent, and when Cognito
+ * said "too many", so taps do not keep asking only to be refused again.
+ */
+export function waitStartsAt(answer: ResetCodeAnswer, now: number): number | undefined {
+  return answer === 'sent' || answer === 'too-many' ? now : undefined;
+}
+
+/**
+ * Runs every Cognito call of the screen one at a time, saying which one is busy. A tap while
+ * Cognito is still answering is dropped, so a double tap never sends two codes.
+ */
+export function createForgotRunner(
+  setWorking: (work: ForgotWork | undefined) => void,
+  setError: (error: MessageKey | undefined) => void,
+) {
+  const once = oneAtATime();
+  return <T>(work: ForgotWork, call: () => Promise<T>) =>
+    once(async () => {
+      setWorking(work);
+      setError(undefined);
+      try {
+        return await call();
+      } finally {
+        setWorking(undefined);
+      }
+    });
+}
+
 /**
  * The two steps of "Forgot password": the email gets a code, then the code and a new password
  * sign the person in. The email is kept between the steps, so it is typed only once.
  */
 export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
   const [email, setEmail] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const [working, setWorking] = useState<ForgotWork>();
   const [error, setError] = useState<MessageKey>();
   const [resent, setResent] = useState(false);
-
-  async function run<T>(work: () => Promise<T>): Promise<T> {
-    setBusy(true);
-    setError(undefined);
-    try {
-      return await work();
-    } finally {
-      // Even an unexpected failure frees the button, so the person can try again.
-      setBusy(false);
-    }
-  }
+  const [sentAt, setSentAt] = useState<number>();
+  const [run] = useState(() => createForgotRunner(setWorking, setError));
 
   const sendCode = async (to: string) => {
-    const problem = codeRequestError(await run(() => sendResetCode(to)));
+    const answer = await run('send', () => sendResetCode(to));
+    if (!answer) return;
+    const start = waitStartsAt(answer, Date.now());
+    if (start !== undefined) setSentAt(start);
+    const problem = codeRequestError(answer);
     if (problem) return setError(problem);
     setResent(email !== undefined);
     setEmail(to);
@@ -79,13 +107,14 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
 
   const save = async (code: string, password: string) => {
     if (!email) return;
-    const outcome = await run(async () =>
+    const outcome = await run('save', async () =>
       afterReset(await resetPasswordAndSignIn(email, code, password), finishSignIn),
     );
+    if (!outcome) return;
     if (outcome === 'signed-in') return onSignedIn();
     if (outcome === 'changed') return onChanged();
     setError(outcome);
   };
 
-  return { email, busy, error, resent, sendCode, save };
+  return { email, working, error, resent, sentAt, sendCode, save };
 }

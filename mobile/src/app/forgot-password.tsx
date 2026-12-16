@@ -43,14 +43,16 @@ export default function ForgotPasswordRoute() {
           onSubmit={(code, password) => void flow.save(code, password)}
           onResend={() => flow.email && void flow.sendCode(flow.email)}
           note={flow.resent ? t('forgotPassword.resent') : undefined}
-          busy={flow.busy}
+          sentAt={flow.sentAt}
+          sending={flow.working === 'send'}
+          busy={flow.working === 'save'}
           error={error}
         />
       ) : (
         <ForgotEmailForm
           onSubmit={(email) => void flow.sendCode(email)}
           onBack={() => router.dismissTo('/sign-in')}
-          busy={flow.busy}
+          busy={flow.working === 'send'}
           error={error}
         />
       )}

@@ -97,6 +97,8 @@ Two steps on the same photo and card as Sign in:
 1. **Reset your password:** the email, then **Send code**. Cognito emails a 6-digit code. "Back to sign in" returns to Sign in.
 2. **Check your email:** the code (the iPhone can fill it in from the email), the new password twice, "At least 12 characters." and **Save and sign in**. The person is then signed in with the new password. **Send a new code** sends another one; only the newest works.
 
+**The 60-second wait (2026-12-16):** after **Send code** and after every **Send a new code**, the link says "Resend in 0:59", counts down, and cannot be tapped until 0:00; then it says **Send a new code** again. Cognito's "too many tries" answer starts the wait too, so taps do not keep asking only to be refused. The wait counts real time from the moment the code was sent, so time outside the app counts too. While a code is being sent the link shows a small spinner and Save is dimmed; while saving, the link is dimmed. Every Cognito call on the screen runs one at a time, so a double tap never sends two codes. VoiceOver and TalkBack hear "Send a new code, dimmed" with "Seconds to wait: 42" as its value, and "You can send a new code now." once when it is ready, never every second. The wait is for people; Cognito's own limit on codes for one account is the real protection, and closing the app starts the wait from zero, which is fine. Checked by `.maestro/forgot-password.yaml` (no account needed). Design: option A on the app UI canvas, page "Send a new code: 60-second wait (16 Dec)".
+
 The screen says "If name@example.com has an account, a 6-digit code is on its way" for every email, because our Cognito setup never tells whether an email is a member (aws-setup.md, "Prevent user existence errors"). A person whose invite is not accepted yet gets no code: they sign in with the invitation password instead.
 
 ```mermaid
@@ -105,12 +107,12 @@ flowchart LR
   email -->|"Cognito emails a code"| code["Check your email: code, new password twice"]
   code -->|"Save and sign in"| members["Members' area"]
   code -->|"wrong or expired code, too short, not the same"| code
-  code -->|"Send a new code"| code
+  code -->|"Send a new code, after the 60-second wait"| code
   email -->|"Back to sign in"| signin
   email -->|"Close"| home["Home"]
 ```
 
-Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Sign in's "Forgot password?" opens it (2026-12-15). After saving, the app asks our API for the profile, like Sign in; if that fails, the password is still changed, so the screen says so and returns to Sign in. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
+Built: the screen (`src/app/forgot-password.tsx`, `src/features/sign-in/forgot-password-form.tsx`, `use-forgot-password.ts`; the link and its wait in `resend-link.tsx` and `resend-wait.ts`; the two new-password boxes are shared with Set your password in `new-password-fields.tsx`) and its Cognito steps (`src/lib/auth/cognito-reset.ts`). Sign in's "Forgot password?" opens it (2026-12-15). After saving, the app asks our API for the profile, like Sign in; if that fails, the password is still changed, so the screen says so and returns to Sign in. Design: the "Forgot password" artboards on the app UI canvas, page 2 (Visitor).
 
 The full flow (check, send, store the pass, ask our API for the profile, open the signed-in area; Cognito since 2026-12-15) is in [data-flow.md](./data-flow.md), diagram 3. Update both diagrams when this screen changes.
 
