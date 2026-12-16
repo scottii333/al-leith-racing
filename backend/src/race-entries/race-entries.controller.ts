@@ -38,6 +38,16 @@ export class RaceEntriesController {
     return this.entries.listUpcoming(member, query);
   }
 
+  // One race, for its own page; a race the member may not see answers "not found" like a missing one (R3).
+  @Get(':id')
+  @Can.Anyone()
+  findOne(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.entries.findOne(member, id);
+  }
+
   @Throttle(POSTING_LIMIT)
   @Post()
   @Can(RaceEntryPolicy, 'create')
