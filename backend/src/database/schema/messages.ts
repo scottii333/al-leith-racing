@@ -11,7 +11,7 @@ import {
 import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 import { profiles } from './people.js';
-import { horses, raceDays, wins } from './stable.js';
+import { horses, raceDays, raceEntries, wins } from './stable.js';
 import { updates } from './updates.js';
 
 // R14 and decision 2: a record of every admin action and every removal that nobody can change.
@@ -62,6 +62,9 @@ export const notifications = app.table(
     raceDayId: uuid('race_day_id').references(() => raceDays.id, {
       onDelete: 'cascade',
     }),
+    raceEntryId: uuid('race_entry_id').references(() => raceEntries.id, {
+      onDelete: 'cascade',
+    }),
     createdAt: createdAt(),
     readAt: timestamp('read_at', { withTimezone: true }),
   },
@@ -70,12 +73,13 @@ export const notifications = app.table(
     check(
       'notifications_kind_target',
       sql`case ${t.kind}
-        when 'newPost' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}) = 0
-        when 'postLiked' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}) = 0
-        when 'newComment' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}) = 0
-        when 'horseAdded' then ${t.horseId} is not null and num_nonnulls(${t.updateId}, ${t.winId}, ${t.raceDayId}) = 0
-        when 'newWin' then ${t.winId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.raceDayId}) = 0
-        when 'raceDay' then ${t.raceDayId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.winId}) = 0
+        when 'newPost' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}) = 0
+        when 'postLiked' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}) = 0
+        when 'newComment' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}) = 0
+        when 'horseAdded' then ${t.horseId} is not null and num_nonnulls(${t.updateId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}) = 0
+        when 'newWin' then ${t.winId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.raceDayId}, ${t.raceEntryId}) = 0
+        when 'raceDay' then ${t.raceDayId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.winId}, ${t.raceEntryId}) = 0
+        when 'raceAdded' then ${t.raceEntryId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.winId}, ${t.raceDayId}) = 0
         else false end`,
     ),
     // R10: nobody is notified about their own action.
@@ -93,6 +97,7 @@ export const notifications = app.table(
     index('notifications_horse_id_idx').on(t.horseId),
     index('notifications_win_id_idx').on(t.winId),
     index('notifications_race_day_id_idx').on(t.raceDayId),
+    index('notifications_race_entry_id_idx').on(t.raceEntryId),
   ],
 );
 

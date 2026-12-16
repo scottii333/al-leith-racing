@@ -434,6 +434,13 @@ describe('Database rules (e2e)', () => {
       await refusal(() =>
         db
           .insert(notifications)
+          .values({ ...note, kind: 'raceAdded', updateId: s.update.id }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db
+          .insert(notifications)
           .values({ ...note, kind: 'unknown', updateId: s.update.id }),
       ),
     ).toBe(CHECK);
