@@ -1,9 +1,10 @@
 # Pages opened straight from a link (a notification, the website) and their Back (docs/navigation.md,
 # "Where Back goes"): a race report goes to Home, not Welcome; a horse to the Horses list in the Horses
-# tab; Contact us to Settings. Needs the local database running (supabase start) for the sign-in steps.
+# tab; Contact us to Settings. Needs our API running for the sign-in steps.
 #
-# Run (Maestro installed, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/links-back.yaml
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/links-back.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
   # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
@@ -59,35 +60,11 @@ env:
     timeout: 10000
 - assertNotVisible: 'Explore Al Leith Racing'
 
-# Sign in as the practice trainer Karl Burke (trainer11, local database).
-- tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Welcome back'
-    timeout: 10000
-# The label and the box share the name; the second one is the box.
-- tapOn:
-    text: 'Email'
-    index: 1
-- eraseText: 40
-- inputText: 'trainer11@example.com'
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: 'Password'
-    index: 1
-- inputText: '1234567890'
-- tapOn:
-    text: 'Sign in'
-    below:
-      text: 'Forgot password\?'
+# Sign in as the development owner, who sees every horse.
 - runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Account'
-    timeout: 10000
+    file: shared/sign-in-form.yaml
+    env:
+      EMAIL: appdev+owner@midline-investment.com
 
 # A horse opened from a link: it opens in the Horses tab, and Back shows the Horses list, not Updates.
 - openLink: alleithracing:///members/horse/miss-yechance
@@ -96,10 +73,10 @@ env:
     timeout: 10000
 - tapOn: 'Back'
 - extendedWaitUntil:
-    visible: 'Your horses'
+    visible: '\d+ horses · .*'
     timeout: 5000
 
-# Contact us opened from a link: Back goes to the trainer's Settings page.
+# Contact us opened from a link: Back goes to Settings, which is the owner's Account.
 - openLink: alleithracing:///members/contact
 - extendedWaitUntil:
     visible: 'Contact us'
