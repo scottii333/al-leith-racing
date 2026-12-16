@@ -100,7 +100,7 @@ Every member (owners, trainers and the system admin) agrees to the 6 community r
 
 The screen is a plain page in the app's colours, light or dark: the crest and **Sign out** at the top (it asks first, as in Settings), the title **Community rules**, the 6 numbered rules, "By tapping I agree, you accept these rules." and the wide **I agree** button, all in one scroll. There is no Back and no Close: only I agree or Sign out leave it, and Android's Back closes the app. With large text the page scrolls and I agree comes after rule 6. A screen reader hears the title as a heading and each rule with its number.
 
-I agree shows a spinner and ignores more taps while our server keeps the agreement (`POST /me/community-rules`). Then the members' area opens at once. If it does not go through, the reason shows above the button and the screen stays: no connection, our server busy, or the sign-in ended. Design: design A, button at the end, on the app UI canvas page "Community rules".
+I agree shows a spinner and ignores more taps while our server keeps the agreement (`POST /me/community-rules`). Then the members' area opens at once. If it does not go through, the reason shows above the button and the screen stays: no connection, our server busy, the sign-in ended, or "Update the app to see the new rules." when our server has newer rules than this app. Design: design A, button at the end, on the app UI canvas page "Community rules".
 
 ```mermaid
 flowchart LR
