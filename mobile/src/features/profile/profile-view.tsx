@@ -153,14 +153,13 @@ function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
 type Translate = ReturnType<typeof useTranslation>['t'];
 
 /**
- * Report and Block, which the App Store requires wherever people post (Guideline 1.2).
- * They need our server to work, so for now they say so honestly instead of pretending.
+ * Report, which the App Store requires wherever people post (Guideline 1.2); members do not block
+ * each other, reports go to the system admin (issue #206). It needs our server, so for now it says so.
  */
 function showMore(name: string, t: Translate) {
   const notYet = () => Alert.alert(t('common.notSent'));
   Alert.alert(t('profile.moreTitle', { name }), undefined, [
     { text: t('profile.report'), onPress: notYet },
-    { text: t('profile.block'), style: 'destructive', onPress: notYet },
     { text: t('profile.cancel'), style: 'cancel' },
   ]);
 }
