@@ -12,6 +12,7 @@ const commentColumns = {
   id: updateComments.id,
   body: updateComments.body,
   createdAt: updateComments.createdAt,
+  editedAt: updateComments.editedAt,
   profileId: updateComments.profileId,
   authorName: profiles.fullName,
 };
@@ -62,6 +63,25 @@ export class UpdateCommentsRepository {
       await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
       return row!.id;
     });
+  }
+
+  // Scoped to the author in the query too, and "Edited" is set only when the words really change.
+  async edit(profileId: string, id: string, body: string): Promise<boolean> {
+    const [row] = await this.db
+      .update(updateComments)
+      .set({
+        body,
+        editedAt: sql`case when ${updateComments.body} is distinct from ${body} then now() else ${updateComments.editedAt} end`,
+      })
+      .where(
+        and(
+          eq(updateComments.id, id),
+          eq(updateComments.profileId, profileId),
+          isNull(updateComments.deletedAt),
+        ),
+      )
+      .returning({ id: updateComments.id });
+    return Boolean(row);
   }
 
   // Hidden, not deleted, and written in the admin record in the same step (decision 2).

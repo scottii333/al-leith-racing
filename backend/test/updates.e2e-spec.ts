@@ -228,6 +228,94 @@ describe('Updates (e2e)', () => {
       .expect(404);
   });
 
+  it("never lets a member remove another member's comment (decision 2)", async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const { body: trainers } = await request(server())
+      .post(comments)
+      .set(as(s.token.one))
+      .send({ body: 'Trainer note' })
+      .expect(201);
+    await request(server())
+      .delete(`${comments}/${trainers.id}`)
+      .set(as(s.token.owner))
+      .expect(403);
+    await request(server())
+      .delete(`${comments}/${trainers.id}`)
+      .set(as(s.token.admin))
+      .expect(204);
+  });
+
+  it('lets only the author edit their comment, with the same rules, and shows "Edited" to everyone (issue #287)', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const { body: comment } = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'Lokos well' })
+      .expect(201);
+    expect(comment.editedAt).toBeNull();
+    const { body: untouched } = await request(server())
+      .post(comments)
+      .set(as(s.token.owner))
+      .send({ body: 'Not edited' })
+      .expect(201);
+    const edit = (id: string, token: string | null, body: unknown) => {
+      const req = request(server()).patch(`${comments}/${id}`);
+      if (token) req.set(as(token));
+      return req.send(body as object);
+    };
+
+    const edited = await edit(comment.id, s.token.owner, {
+      body: '  Looks well  ',
+    }).expect(200);
+    expect(edited.body).toMatchObject({
+      id: comment.id,
+      body: 'Looks well',
+      createdAt: comment.createdAt,
+      editedAt: expect.any(String),
+      author: { id: s.accounts.owner.id },
+    });
+
+    // The same words again change nothing, so the time of the real edit stays.
+    const same = await edit(comment.id, s.token.owner, {
+      body: 'Looks well',
+    }).expect(200);
+    expect(same.body.editedAt).toBe(edited.body.editedAt);
+
+    await edit(comment.id, s.token.one, { body: 'Changed' }).expect(403);
+    await edit(comment.id, s.token.admin, { body: 'Changed' }).expect(403);
+    await edit(comment.id, s.token.two, { body: 'Changed' }).expect(404);
+    await edit(comment.id, null, { body: 'Changed' }).expect(401);
+    for (const bad of [
+      { body: '   ' },
+      { body: 'x'.repeat(501) },
+      {},
+      { body: null },
+    ])
+      await edit(comment.id, s.token.owner, bad).expect(400);
+
+    const list = await request(server())
+      .get(comments)
+      .set(as(s.token.one))
+      .expect(200);
+    const shown = list.body.items.filter((c: { id: string }) =>
+      [comment.id, untouched.id].includes(c.id),
+    );
+    expect(shown).toEqual([
+      expect.objectContaining({
+        id: comment.id,
+        body: 'Looks well',
+        editedAt: edited.body.editedAt,
+      }),
+      expect.objectContaining({ id: untouched.id, editedAt: null }),
+    ]);
+
+    await request(server())
+      .delete(`${comments}/${comment.id}`)
+      .set(as(s.token.owner))
+      .expect(204);
+    await edit(comment.id, s.token.owner, { body: 'Back again' }).expect(404);
+  });
+
   it('counts only owners and the admin in "Seen by", shown only to the trainer who posted (R5)', async () => {
     const views = `/updates/${updateId}/views`;
     await request(server()).post(views).set(as(s.token.one)).expect(204);

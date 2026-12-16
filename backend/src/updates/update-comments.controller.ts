@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -14,14 +15,19 @@ import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { pageAfterIdSchema, type PageAfterId } from '../common/paging.js';
-import { createCommentSchema, type CreateComment } from './updates.schemas.js';
+import {
+  createCommentSchema,
+  editCommentSchema,
+  type CreateComment,
+  type EditComment,
+} from './updates.schemas.js';
 import { UpdateCommentsService } from './update-comments.service.js';
 import { Throttle } from '@nestjs/throttler';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
 
 const uuid = { schema: z.uuid() };
 
-// Every member may comment on an update they can see (R6); removing is checked in the service.
+// Every member may comment on an update they can see (R6); editing and removing are checked in the service.
 @Controller('updates/:updateId/comments')
 @Can.Anyone()
 export class UpdateCommentsController {
@@ -44,6 +50,17 @@ export class UpdateCommentsController {
     @Body({ schema: createCommentSchema }) body: CreateComment,
   ) {
     return this.comments.create(member, updateId, body.body);
+  }
+
+  @Throttle(POSTING_LIMIT)
+  @Patch(':id')
+  edit(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Param('id', uuid) id: string,
+    @Body({ schema: editCommentSchema }) body: EditComment,
+  ) {
+    return this.comments.edit(member, updateId, id, body.body);
   }
 
   @Delete(':id')

@@ -7,6 +7,10 @@ export const createCommentSchema = z.object({
 });
 export type CreateComment = z.infer<typeof createCommentSchema>;
 
+// Editing keeps the same rules as writing, so an edited comment is never longer or emptier.
+export const editCommentSchema = createCommentSchema;
+export type EditComment = CreateComment;
+
 // A trainer's profile shows only that trainer's updates; the id is their account's, not a Team page id.
 export const feedSchema = pageAfterIdSchema.extend({
   trainerId: z.uuid().optional(),

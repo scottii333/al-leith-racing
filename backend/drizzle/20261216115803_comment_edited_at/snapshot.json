@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e58a6ae6-9506-44fb-aaf2-4a5793fdb817",
+  "prevIds": [
+    "9c971ff4-777f-461c-a163-be4d4b08e394"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_comments",
+        "edited_at"
+      ],
+      "writes": [
+        "s|col|app.update_comments.edited_at",
+        "n|col|app.update_comments.edited_at",
+        "e|col|app.update_comments.edited_at"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "edited_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
