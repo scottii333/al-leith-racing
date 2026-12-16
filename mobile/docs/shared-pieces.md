@@ -123,9 +123,9 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15) and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
-## More menu — `src/components/ui/more-menu.tsx`
+## More menu — `src/components/ui/more-menu.tsx` and `more-menu.android.tsx`
 
-The glass "…" button with the phone's own menu opening from it (since 2026-12-16, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)): SwiftUI's pull-down menu on iPhone, Material 3's drop-down menu on Android, both from `@expo/ui` (`MenuView`). The menu opens next to the button, closes with a tap outside it, and mirrors in Arabic. The button looks exactly like the icon-only GlassPill above (it reuses its look, `GlassPillFace`).
+The glass "…" button with the phone's own menu opening from it (since 2026-12-16, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)). The menu opens next to the button, closes with a tap outside it (and with Back on Android), and mirrors in Arabic. The button looks exactly like the icon-only GlassPill above (it reuses its look, `GlassPillFace`).
 
 | Option | What it does |
 |---|---|
@@ -134,13 +134,13 @@ The glass "…" button with the phone's own menu opening from it (since 2026-12-
 | `onSelect` | Gets the `id` of the tapped choice. |
 | `title` | Shown above the choices on iPhone, such as the race's name. Android's menu has no title. |
 | `onPhoto` | True when the button sits on a photo, as on GlassPill. |
-| `testID` | For screen tests. |
+| `testID` | For screen tests; it sits on the button. |
 
-- **iPhone:** each choice has its symbol; a red choice has a red symbol too.
-- **Android:** no icons, because they would need image files of their own; the red choice uses our error colour.
-- **Screen readers:** the button is read as "More, button"; VoiceOver and TalkBack then read each choice in the menu.
+- **iPhone (`more-menu.tsx`):** SwiftUI's pull-down menu through `@expo/ui`'s `MenuView`. Each choice has its symbol; a red choice has a red symbol too.
+- **Android (`more-menu.android.tsx`):** Material 3's drop-down menu, built from `@expo/ui`'s Compose pieces, because `MenuView` cannot take colours and would show the wallpaper's (lavender on many phones). The menu is our card colour (white, navy in dark mode) with our text colour, and the red choice uses our error colour. Only this menu gets these colours; the rest of the app is unchanged. No icons, because they would need image files of their own.
+- **Screen readers:** the button is read as "More, button", and a double tap opens the menu on both phones.
 
-How our choices become the menu's is tested in `more-menu-actions.test.ts`. Used by the trainer's race page (Edit race, Remove race); the horse page uses it next.
+How our choices become the iPhone's menu, and which colours Android's menu gets, are tested in `more-menu-actions.test.ts`. Used by the trainer's race page (Edit race, Remove race); the horse page uses it next.
 
 ## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
 
