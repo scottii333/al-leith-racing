@@ -37,4 +37,12 @@ describe('UpdateCommentPolicy', () => {
     expect(policy.delete(admin, comment)).toBe(true);
     expect(policy.delete(trainer, comment)).toBe(false);
   });
+
+  it('lets only the author edit a comment, never the admin (issue #287)', () => {
+    const policy = new UpdateCommentPolicy();
+    const comment = { profileId: owner.id };
+    expect(policy.edit(owner, comment)).toBe(true);
+    expect(policy.edit(admin, comment)).toBe(false);
+    expect(policy.edit(trainer, comment)).toBe(false);
+  });
 });

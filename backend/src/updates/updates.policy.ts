@@ -23,4 +23,9 @@ export class UpdateCommentPolicy {
   delete(member: Member, comment: { profileId: string }) {
     return member.role === 'system_admin' || comment.profileId === member.id;
   }
+
+  // Issue #287: only the author changes their own words, never the admin.
+  edit(member: Member, comment: { profileId: string }) {
+    return comment.profileId === member.id;
+  }
 }

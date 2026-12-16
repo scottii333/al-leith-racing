@@ -37,6 +37,21 @@ export class UpdateCommentsService {
     return toView((await this.comments.find(updateId, id))!);
   }
 
+  async edit(member: Member, updateId: string, id: string, body: string) {
+    await this.updates.findVisible(member, updateId);
+    const comment = await this.comments.find(updateId, id);
+    if (!comment) throw new NotFoundException('Comment not found');
+    await this.authorization.authorize(
+      UpdateCommentPolicy,
+      'edit',
+      member,
+      comment,
+    );
+    if (!(await this.comments.edit(member.id, id, body)))
+      throw new NotFoundException('Comment not found');
+    return toView((await this.comments.find(updateId, id))!);
+  }
+
   async remove(member: Member, updateId: string, id: string) {
     await this.updates.findVisible(member, updateId);
     const comment = await this.comments.find(updateId, id);

@@ -100,6 +100,8 @@ export const updateComments = app.table(
       .references(() => profiles.id),
     body: text('body').notNull(),
     createdAt: createdAt(),
+    // Set only when the author changes the words, so everyone sees "Edited" (issue #287).
+    editedAt: timestamp('edited_at', { withTimezone: true }),
     deletedAt: deletedAt(),
   },
   (t) => [
