@@ -22,7 +22,6 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 |---|---|---|---|
 | `mobile/` | The phone app (Expo, React Native) | `mobile/CLAUDE.md`, `mobile/AGENTS.md` | **Current focus** |
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
-| `supabase/` | Temporary: the local sign-in practice copy, until the switch to AWS (decision 0035) | `supabase/CLAUDE.md` | Leaving |
 | `infra/` | The AWS setup written as code (AWS CDK) | Written when the folder is created | Approved, not built |
 | `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and their addresses built (horses, races, updates, wins, race days, notifications, phones, team, accounts, admin tools); sign-in waits for Cognito (decisions 0049, 0050) |
 | `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile and backend checks built |
@@ -59,12 +58,12 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Cost:** estimate in the AWS Pricing Calculator and set a budget alarm before creating anything. No NAT Gateway by default.
 - **The owner makes every AWS change (owner's choice, 2026-12-14).** The owner clicks each change in the AWS console, to learn how AWS works. Claude guides one small step at a time (what the part is, why we need it, what each setting means, what it costs), waits for "done", then checks with read-only commands (describe, list, get) and reports what matches. Claude never creates, changes or deletes anything in AWS, even with the tools connected. Each step is written down in `mobile/docs/aws-setup.md`. Details: decision 0035.
 - Sign-in is email and password first, then optional Face ID or fingerprint (`mobile/docs/decisions/0013-sign-in-and-biometrics.md`).
-- Until the switch, `supabase/` keeps the local sign-in practice copy working. Add nothing new to it. `backend/` has its skeleton (NestJS 12, Drizzle, PostgreSQL 18 in Docker, `mobile/docs/decisions/0049-nestjs-api-setup.md`); `infra/` does not exist yet. Ask the owner before adding a new package or service to either, and before creating anything in an AWS account.
+- `backend/` has its skeleton (NestJS 12, Drizzle, PostgreSQL 18 in Docker, `mobile/docs/decisions/0049-nestjs-api-setup.md`); `infra/` does not exist yet. Ask the owner before adding a new package or service to either, and before creating anything in an AWS account.
 
 ## DevOps
 
 - **Environments:** development (this computer plus a development AWS account, fake data), preview (optional, for testers), production (live). Each has its own AWS account, keys and database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
-- **Database changes:** only as migration files (Drizzle files in `backend/drizzle/` for every new table; `supabase/migrations/` only for the sign-in practice copy until it leaves), applied locally first, then to deployed. Never edit deployed data or tables by hand.
+- **Database changes:** only as migration files (Drizzle files in `backend/drizzle/` for every new table), applied locally first, then to deployed. Never edit deployed data or tables by hand.
 - **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/`, and `.github/workflows/backend-check.yml` runs `npm run check`, the build and the full-server tests for `backend/`, on every push to `main` and every pull request. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
 - **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
 - **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: a push to it that changes the website (`client/`) deploys the website on Vercel. So changes never go straight to `main`:
@@ -90,7 +89,6 @@ Use the matching skill before working in its area: it holds the tool maker's cur
 |---|---|---|
 | Expo, EAS, React Native | `expo` plugin (skills + docs MCP) | Expo, official |
 | Database (Postgres) | `postgres-best-practices` skill | Supabase, official (general Postgres rules, fits RDS) |
-| Local sign-in practice copy (until the switch) | `supabase` skill, Supabase docs MCP (docs only) | Supabase, official. Removed with Supabase (decision 0035) |
 | Screen tests | Maestro MCP (drives the simulator to write and check `.maestro/` flows) | Maestro, official |
 | Checking a change live | `agent-device` MCP (opens, reads, taps, logs and measures the running app on the simulator or emulator), pinned to 0.22.4 in `.mcp.json`. Never types a real password or saves data without the owner's go | Callstack (listed in Expo's docs) |
 | Design | `ui-ux-pro-max`, `frontend-design` (on the owner's computer) | — |
