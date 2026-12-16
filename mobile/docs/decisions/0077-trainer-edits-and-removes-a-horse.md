@@ -31,6 +31,7 @@ How our server does it (step 1):
 
 - Old links to a renamed horse stop working.
 - A renamed horse loses its wins on its page until wins point at horses by id (issue #221).
+- Our server's wins still point at the app's horses (decision 0063), so a rename also changes the horse's name in the public wins answer (`GET /wins`) until public horses are kept apart (issue #198).
 - A second trainer of a horse cannot fix it; only the trainer who added it can.
 - A horse removed by mistake needs the system admin to bring it back.
 
