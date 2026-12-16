@@ -17,7 +17,7 @@ import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { RaceFields, type RaceFieldsProps } from './race-fields';
 import type { RaceSaveLine } from './race-form-outcome';
-import { useRaceForm } from './use-race-form';
+import { type RaceEditing, useRaceForm } from './use-race-form';
 
 type AddRaceSheetProps = {
   visible: boolean;
@@ -26,14 +26,20 @@ type AddRaceSheetProps = {
   /** Where the horses stand, as they come from our server. */
   horseLoad: Loadable;
   onClose: () => void;
+  /** The race to edit, filled in; leave out for Add a race. */
+  editing?: RaceEditing;
 };
 
 /**
  * Add a race: one of your own horses, the race name, racecourse and date (required), and the
  * time, distance and class (optional). Approved in the 2026-11-09 preview (decision 0032).
  */
-export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceSheetProps) {
-  const { form, set, problems, line, save, cancel } = useRaceForm(horses, onClose);
+export function AddRaceSheet({ visible, horses, horseLoad, onClose, editing }: AddRaceSheetProps) {
+  const { form, set, problems, line, save, cancel, changed } = useRaceForm(
+    horses,
+    onClose,
+    editing,
+  );
   const pictured = useMemo(() => toStableHorses(horses), [horses]);
   const [picking, setPicking] = useState(false);
   return (
@@ -57,6 +63,8 @@ export function AddRaceSheet({ visible, horses, horseLoad, onClose }: AddRaceShe
           cancel={cancel}
           picking={picking}
           setPicking={setPicking}
+          editing={editing !== undefined}
+          changed={changed}
         />
       </SafeAreaProvider>
     </Modal>
@@ -72,11 +80,15 @@ type SheetBodyProps = RaceFieldsProps & {
   cancel: () => void;
   picking: boolean;
   setPicking: (picking: boolean) => void;
+  /** Edit race: its own title and Save, which stays off until a box changes. */
+  editing: boolean;
+  changed: boolean;
 };
 
 /** The form, or the horse page while a horse is being chosen. */
 function SheetBody(props: SheetBodyProps) {
   const { horses, horseLoad, form, set, problems, line, save, cancel, picking, setPicking } = props;
+  const { editing, changed } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const scroll = useRef<FormScrollRef>(null);
@@ -103,12 +115,13 @@ function SheetBody(props: SheetBodyProps) {
   return (
     <View className="flex-1 bg-background">
       <SheetHeader
-        title={t('trainerRaces.form.title')}
+        title={t(editing ? 'race.edit' : 'trainerRaces.form.title')}
         cancel={t('trainerRaces.form.cancel')}
         onCancel={cancel}
-        action={t('trainerRaces.form.save')}
+        action={t(editing ? 'admin.save' : 'trainerRaces.form.save')}
         onAction={save}
         actionTestID="add-race-save"
+        actionOff={editing && !changed}
       />
       <FormScroll
         ref={scroll}

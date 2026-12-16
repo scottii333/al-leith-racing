@@ -177,6 +177,32 @@ env:
     visible: 'Your races'
     timeout: 5000
 
+# Edit race (decision 0074): the form opens filled in with Save off, a new class turns Save on, and
+# the page shows it after "Race updated".
+- tapOn:
+    text: '.*, ${output.raceName} at .*'
+- extendedWaitUntil:
+    visible: '${output.raceName} at .*'
+    timeout: 10000
+- tapOn: 'More'
+- tapOn: 'Edit race'
+- extendedWaitUntil:
+    visible: 'Race name'
+    timeout: 5000
+- tapOn: 'Class \(optional\)'
+- eraseText: 40
+- inputText: 'Group 3'
+- tapOn:
+    id: 'add-race-save'
+- extendedWaitUntil:
+    visible: 'Race updated'
+    timeout: 10000
+- assertVisible: 'Class, Group 3'
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Your races'
+    timeout: 5000
+
 # Remove race (decision 0074): the trainer's "…" asks first, then removes the race this flow added,
 # so the flow leaves no race behind.
 - tapOn:

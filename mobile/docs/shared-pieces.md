@@ -156,7 +156,7 @@ The name of the box always stays above it, never only as a hint inside. Search b
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 
-The top of a form sheet, like the phone's own: Cancel, the title, and the main action (Add a race).
+The top of a form sheet, like the phone's own: Cancel, the title, and the main action (Add a race, Edit race). `actionOff` dims the action and turns it off while there is nothing to send, such as an edit with nothing changed.
 
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 

@@ -15,17 +15,16 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
-import { type ServerHorse, useOwnHorses } from '@/lib/api/horses';
-import { type Loadable, loadState, type LoadState } from '@/lib/api/load-state';
+import type { LoadState } from '@/lib/api/load-state';
 import type { UpcomingRace } from '@/lib/api/races';
 import { useOwnRaces } from '@/lib/api/trainer-races';
 
 import { AddRaceSheet } from './add-race-sheet';
+import { useHorsesToPick } from './use-horses-to-pick';
 import { ownRacesView } from './own-races';
 import { RaceCardPlaceholders } from './race-card-placeholder';
 import { TrainerRaceCard } from './trainer-race-card';
 
-const NO_HORSES: readonly ServerHorse[] = [];
 /** The cards fade in where the shapes were (decision 0064); still with Reduce Motion. */
 const appear = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
 
@@ -35,14 +34,6 @@ function NotLoaded({ state, onRetry }: { state: LoadState; onRetry: () => unknow
   if (state === 'shimmer') return <RaceCardPlaceholders />;
   if (state === 'problem') return <LoadProblem title={t('races.cantLoad')} onRetry={onRetry} />;
   return null;
-}
-
-/** The trainer's own horses for Add a race's picker, and where they stand. */
-function useHorsesToPick(): { horses: readonly ServerHorse[]; load: Loadable } {
-  const own = useOwnHorses();
-  const slow = useSlowWait(own.waiting);
-  const state = loadState({ loaded: own.horses !== undefined, slow, failed: own.failed });
-  return { horses: own.horses ?? NO_HORSES, load: { state, retry: own.reload } };
 }
 
 /**

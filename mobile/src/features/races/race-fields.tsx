@@ -4,7 +4,7 @@ import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import { RACE_LIMITS, type RaceProblem } from '@/lib/data/trainer-races';
 
-import type { RaceForm } from './use-race-form';
+import type { RaceForm } from './race-form-values';
 
 export type RaceFieldsProps = {
   form: RaceForm;
