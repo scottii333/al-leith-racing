@@ -80,7 +80,7 @@ export class UpdatesRepository {
     return row;
   }
 
-  // Only finished videos are shown; their play links come with the file storage (S3).
+  // Only finished videos are shown. The file names stay on the server: the service turns them into links.
   readyVideos(updateIds: string[]) {
     if (updateIds.length === 0) return Promise.resolve([]);
     return this.db
@@ -89,6 +89,8 @@ export class UpdatesRepository {
         id: updateVideos.id,
         position: updateVideos.position,
         seconds: updateVideos.seconds,
+        videoKey: updateVideos.videoKey,
+        posterKey: updateVideos.posterKey,
       })
       .from(updateVideos)
       .where(

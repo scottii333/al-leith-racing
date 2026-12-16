@@ -11,20 +11,11 @@ import {
   updateViews,
 } from '../database/schema/index.js';
 import { horseSlug } from '../horses/horses.schemas.js';
-
-// The six free Mixkit clips the phone app already shows as samples (mobile/src/lib/data/sample-videos.ts).
-export const SAMPLE_CLIPS = [
-  { clip: 'groom-bridle', seconds: 20 },
-  { clip: 'stable-preparing', seconds: 22 },
-  { clip: 'stable-close-up', seconds: 15 },
-  { clip: 'rider-preparing', seconds: 11 },
-  { clip: 'bridle-sunlight', seconds: 16 },
-  { clip: 'rider-stable', seconds: 11 },
-] as const;
-
-// "sample:" can never be a file our server stores, so the play-link step can tell a test clip from a real upload.
-export const sampleVideoKey = (clip: string) => `sample:${clip}.mp4`;
-export const samplePosterKey = (clip: string) => `sample:${clip}.jpg`;
+import {
+  SAMPLE_CLIPS,
+  samplePosterKey,
+  sampleVideoKey,
+} from './sample-clips.js';
 
 export const DEV_TRAINER_NAME = 'Karl Burke';
 export const TEST_HORSE_NAME = 'Test Horse';
