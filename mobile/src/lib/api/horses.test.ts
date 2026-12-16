@@ -2,6 +2,7 @@ import { ApiFailure } from '@/lib/api/client';
 import {
   addHorse,
   loadHorses,
+  horsesQuery,
   ownHorsesQuery,
   readHorse,
   readHorseList,
@@ -68,6 +69,7 @@ describe('toStableHorse', () => {
     const horse = readHorse(row);
     if (!horse) throw new Error('The sample row should read as a horse');
     expect(toStableHorse(horse, [])).toEqual({
+      id: horse.id,
       key: 'sample-star',
       name: 'Sample Star',
       bredIn: 'GB',
@@ -118,6 +120,25 @@ describe('ownHorsesQuery', () => {
     ['nobody signed in', undefined],
   ])('does not ask for %s', (_, session) => {
     expect(ownHorsesQuery(session).on).toBe(false);
+  });
+});
+
+describe('horsesQuery', () => {
+  it.each([
+    ['a trainer', { role: 'trainer', userId: 'trainer-1' } as const],
+    ['an owner', { role: 'owner', userId: 'owner-1' } as const],
+    ['the system admin', { role: 'system_admin', userId: 'admin-1' } as const],
+  ])('asks for %s, under their own label', (_, session) => {
+    expect(horsesQuery(session)).toEqual({ key: ['horses', session.userId], on: true });
+  });
+
+  it("shares a trainer's saved copy with their own horses", () => {
+    const session = { role: 'trainer', userId: 'trainer-1' } as const;
+    expect(horsesQuery(session).key).toEqual(ownHorsesQuery(session).key);
+  });
+
+  it('does not ask when nobody is signed in', () => {
+    expect(horsesQuery(undefined).on).toBe(false);
   });
 });
 
