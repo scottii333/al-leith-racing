@@ -37,6 +37,11 @@ export function mayView(session: Session | undefined, trainers: readonly string[
   return own === undefined || trainers.includes(own);
 }
 
+/** True when this is the trainer's own thing, which only they may change or remove. Display only: the server checks too. */
+export function ownsAsTrainer(session: Session | undefined, trainerId: string): boolean {
+  return session !== undefined && ownTrainerId(session) === trainerId;
+}
+
 /** True when the person posts updates, so their menu has the + button (trainers only, rule R4). */
 export function postsUpdates(session: Session): boolean {
   return session.role === 'trainer';

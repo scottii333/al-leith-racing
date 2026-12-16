@@ -704,7 +704,12 @@
     "trainer": "المدرب",
     "ticketLabel": "{race} في {racecourse}، {date}",
     "horseLabel": "الحصان، {horse}",
-    "trainerLabel": "المدرب، {trainer}"
+    "trainerLabel": "المدرب، {trainer}",
+    "remove": "إزالة السباق",
+    "removeTitle": "إزالة هذا السباق؟",
+    "removeText": "لن يراه الملاك بعد الآن.",
+    "removed": "تمت إزالة السباق",
+    "cantRemove": "تعذّرت إزالة هذا السباق"
   },
   "horses": {
     "title": "خيولك",

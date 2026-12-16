@@ -4,6 +4,7 @@ import {
   getSession,
   isSystemAdmin,
   mayView,
+  ownsAsTrainer,
   ownTrainerId,
   postsUpdates,
   seesAllTrainers,
@@ -43,6 +44,19 @@ describe('ownTrainerId', () => {
   it('gives nothing to owners and the admin', () => {
     expect(ownTrainerId(owner)).toBeUndefined();
     expect(ownTrainerId(admin)).toBeUndefined();
+  });
+});
+
+describe('ownsAsTrainer', () => {
+  it('is true only for the trainer whose race it is', () => {
+    expect(ownsAsTrainer(trainer, 'acct-karl')).toBe(true);
+    expect(ownsAsTrainer(trainer, 'acct-other')).toBe(false);
+  });
+
+  it("is false for owners, the admin and nobody, whose ids are not a trainer's", () => {
+    expect(ownsAsTrainer(owner, owner.userId)).toBe(false);
+    expect(ownsAsTrainer(admin, admin.userId)).toBe(false);
+    expect(ownsAsTrainer(undefined, 'acct-karl')).toBe(false);
   });
 });
 
