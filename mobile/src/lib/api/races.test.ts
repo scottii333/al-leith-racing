@@ -1,6 +1,6 @@
 import type { ApiAnswer } from '@/lib/api/client';
 import { ApiFailure } from '@/lib/api/client';
-import { loadUpcomingRaces, readRace, readRacePage } from '@/lib/api/races';
+import { loadRace, loadUpcomingRaces, readRace, readRacePage } from '@/lib/api/races';
 
 const row = {
   id: '01900000-0000-7000-8000-000000000001',
@@ -21,6 +21,7 @@ describe('readRace', () => {
       trainerId: 'trainer-1',
       trainerName: 'Karl Burke',
       horse: 'Miss Yechance',
+      horseSlug: 'miss-yechance',
       race: 'Al Maktoum Challenge',
       racecourse: 'Meydan',
       date: '2027-01-08',
@@ -103,5 +104,38 @@ describe('loadUpcomingRaces', () => {
   it('treats an answer of the wrong shape as a server problem', async () => {
     const call = jest.fn().mockResolvedValue({ ok: true, data: 'not a page' });
     await expect(loadUpcomingRaces(call)).rejects.toMatchObject({ problem: 'unavailable' });
+  });
+});
+
+describe('loadRace', () => {
+  it('asks for one race by its id and reads it like a list row', async () => {
+    const call = jest.fn().mockResolvedValue({ ok: true, data: row });
+    const race = await loadRace(call, row.id);
+    expect(call).toHaveBeenCalledWith(`/race-entries/${row.id}`);
+    expect(race).toMatchObject({ key: row.id, horseSlug: 'miss-yechance', time: '19:30' });
+  });
+
+  it("is null when our server says not found: gone, or another trainer's (R3)", async () => {
+    const call = jest.fn().mockResolvedValue({ ok: false, problem: 'not-found' });
+    await expect(loadRace(call, row.id)).resolves.toBeNull();
+  });
+
+  it.each(['', 'sample-star', '../horses', `${row.id}/restore`])(
+    'is null without asking for a link that is not a race id: %p',
+    async (id) => {
+      const call = jest.fn();
+      await expect(loadRace(call, id)).resolves.toBeNull();
+      expect(call).not.toHaveBeenCalled();
+    },
+  );
+
+  it('says why when our API gives nothing back', async () => {
+    const call = jest.fn().mockResolvedValue({ ok: false, problem: 'network' });
+    await expect(loadRace(call, row.id)).rejects.toEqual(new ApiFailure('network'));
+  });
+
+  it('treats an answer of the wrong shape as a server problem', async () => {
+    const call = jest.fn().mockResolvedValue({ ok: true, data: { id: row.id } });
+    await expect(loadRace(call, row.id)).rejects.toMatchObject({ problem: 'unavailable' });
   });
 });
