@@ -28,6 +28,7 @@ appId: com.alleithracing.app
       visible: 'Save Password\?'
     commands:
       - tapOn: 'Not Now'
+# Cognito's password check is slow on the Android emulator, so allow it time.
 - extendedWaitUntil:
     visible: 'Account'
-    timeout: 10000
+    timeout: 30000

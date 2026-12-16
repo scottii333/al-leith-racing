@@ -181,9 +181,24 @@ env:
       text: 'Forgot password?'
 - extendedWaitUntil:
     visible: 'The email or password is not right. Check them and try again.'
-    timeout: 10000
+    timeout: 30000
 
 # The right details sign the person in. Their role comes from our API, not from Cognito.
+# Start from a fresh form: on Android a tap puts the cursor mid-text, so erasing can leave old letters.
+- tapOn: 'Close'
+# iPhone offers to save the password; say Not Now so the test can go on.
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    notVisible: 'Welcome back'
+    timeout: 5000
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
 # The label and the box share the name; the second one is the box.
 - tapOn:
     text: 'Email'
@@ -207,7 +222,7 @@ env:
       - tapOn: 'Not Now'
 - extendedWaitUntil:
     visible: 'Account'
-    timeout: 10000
+    timeout: 30000
 - tapOn: 'Account'
 # Owners and the admin see their settings directly, with the profile card (name and role) on top.
 - extendedWaitUntil:

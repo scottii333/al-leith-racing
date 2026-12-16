@@ -49,8 +49,13 @@ env:
     when:
       platform: Android
     commands:
+      # On this emulator's keyboard, hideKeyboard already acts as Back, so press Back only if the sheet is still open.
       - hideKeyboard
-      - back
+      - runFlow:
+          when:
+            visible: 'Post comment'
+          commands:
+            - back
 - extendedWaitUntil:
     notVisible: 'Post comment'
     timeout: 5000
