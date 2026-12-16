@@ -6,3 +6,4 @@ nativewind-env.d.ts
 expo-env.d.ts
 *.md
 assets
+docs/emails
