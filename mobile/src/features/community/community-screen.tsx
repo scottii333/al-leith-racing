@@ -1,8 +1,10 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { type FlatList, Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { SearchBar } from '@/components/ui/search-bar';
@@ -27,6 +29,7 @@ const AVATAR = size.avatar;
 export function CommunityScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<CommunityPerson>>();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
@@ -38,7 +41,10 @@ export function CommunityScreen() {
   const shown = filterPeople(people, query, textsOf);
 
   return (
-    <FlatList
+    <Animated.FlatList
+      ref={scrollRef}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       className="bg-background"
       data={shown}
       keyExtractor={(person) => person.member.key}

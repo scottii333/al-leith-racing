@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { type FlatList, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { AddPill } from '@/components/ui/add-pill';
 import { Button } from '@/components/ui/button';
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -16,6 +17,7 @@ import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
 import { type ServerHorse, useOwnHorses } from '@/lib/api/horses';
 import { type Loadable, loadState, type LoadState } from '@/lib/api/load-state';
+import type { UpcomingRace } from '@/lib/api/races';
 import { useOwnRaces } from '@/lib/api/trainer-races';
 
 import { AddRaceSheet } from './add-race-sheet';
@@ -50,6 +52,7 @@ function useHorsesToPick(): { horses: readonly ServerHorse[]; load: Loadable } {
 export function TrainerRacesScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<UpcomingRace>>();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
   const today = useToday();
@@ -73,7 +76,10 @@ export function TrainerRacesScreen() {
 
   return (
     <>
-      <FlatList
+      <Animated.FlatList
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         className="bg-background"
         data={view.races}
         keyExtractor={(race) => race.key}

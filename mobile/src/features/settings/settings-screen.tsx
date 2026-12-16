@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
@@ -34,6 +36,8 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const { t, language } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // Only the Account tab shrinks the menu; Settings opened from a trainer's profile keeps it full size.
+  const { ref: scrollRef, onScroll } = useTabPageScroll(asTab);
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const faceId = useFaceIdSwitch();
@@ -41,7 +45,10 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
     void WebBrowser.openBrowserAsync(websitePage(language, page));
 
   return (
-    <ScrollView
+    <Animated.ScrollView
+      ref={scrollRef}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
       contentContainerClassName="gap-lg self-center tablet:max-w-form"
@@ -105,7 +112,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       <AccountActions />
       {__DEV__ ? <TestingTools /> : null}
       <Version />
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 

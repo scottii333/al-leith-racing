@@ -1,15 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { Alert, type FlatList, View } from 'react-native';
+import Animated, { useComposedEventHandler } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
+import type { FeedPost } from '@/features/members/sample-posts';
 import { getAllPosts } from '@/features/post/all-posts';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
@@ -70,7 +72,15 @@ type ProfileViewProps = {
 export function ProfileView({ owner, own, opened, horses, horseLoad }: ProfileViewProps) {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
-  const { passed, onScroll } = useCoverPassed(useProfileCoverHeight(), useScrollHeaderHeight());
+  const { passed, onScroll: onCoverScroll } = useCoverPassed(
+    useProfileCoverHeight(),
+    useScrollHeaderHeight(),
+  );
+  // A trainer's own Account tab shrinks the menu; a profile opened from a list keeps it full size.
+  const { ref: scrollRef, onScroll: onTabScroll } = useTabPageScroll<FlatList<FeedPost[]>>(
+    own && !opened,
+  );
+  const onScroll = useComposedEventHandler([onCoverScroll, onTabScroll]);
   const tile = usePostTileSize();
   const profile = buildProfile(owner, getAllPosts(), horses ?? getStableHorses());
   const horsesReady = !horseLoad || horseLoad.state === 'ready';
@@ -79,6 +89,7 @@ export function ProfileView({ owner, own, opened, horses, horseLoad }: ProfileVi
     <View className="flex-1 bg-background">
       {/* A list, so a trainer with many updates only draws the rows of photos on screen. */}
       <Animated.FlatList
+        ref={scrollRef}
         data={tab === 'posts' ? inRowsOf(profile.posts, 3) : []}
         keyExtractor={(row) => row.map((post) => post.key).join()}
         renderItem={({ item }) => <PostsRow posts={item} tile={tile} />}
