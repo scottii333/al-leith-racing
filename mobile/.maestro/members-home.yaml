@@ -28,7 +28,7 @@ env:
     text: 'Trainer · .*'
     index: 0
 - assertNotVisible: 'Next race'
-- assertNotVisible: 'See all 14'
+- assertNotVisible: 'See all \d+'
 # Updates stay inside the club, so there is no Share button and no link out.
 - assertNotVisible: 'Share'
 
