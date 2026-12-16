@@ -11,9 +11,8 @@ export function formatDate(isoDate: string, language: Language): string {
 }
 
 /**
- * The day and time of a moment, in the phone's own time zone, 12-hour ("16 Dec 2026, 6:42 pm").
- * People read it in the UAE, the UK and elsewhere, so it follows each phone's clock, not ours.
- * The two parts are joined here because phones differ on the word between them ("at" or a comma).
+ * The day and time of a moment in the phone's own time zone, 12-hour ("16 Dec 2026, 6:42 pm"), because members read it in the UAE, the UK and elsewhere.
+ * The two parts are joined here, since phones differ on the word between them ("at" or a comma).
  */
 export function formatMoment(moment: string, language: Language): string {
   const locale = language === 'ar' ? 'ar' : 'en-GB';
