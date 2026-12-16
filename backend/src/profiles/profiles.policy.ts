@@ -13,4 +13,9 @@ export class ProfilePolicy {
       target.role !== 'system_admin'
     );
   }
+
+  // R3: owners and the admin see every trainer; a trainer sees only their own things, so not the list.
+  listTrainers(member: Member | null) {
+    return member?.role === 'owner' || member?.role === 'system_admin';
+  }
 }

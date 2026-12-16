@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, ne, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
@@ -40,6 +40,15 @@ export class ProfilesRepository {
   // The stable has tens of accounts, so the admin's list comes in one answer, A to Z.
   list() {
     return this.select().orderBy(asc(profiles.fullName), asc(profiles.id));
+  }
+
+  // Only the id and the name: the members' area must never learn a trainer's email or status.
+  trainers() {
+    return this.db
+      .select({ id: profiles.id, fullName: profiles.fullName })
+      .from(profiles)
+      .where(and(eq(profiles.role, 'trainer'), ne(profiles.status, 'removed')))
+      .orderBy(sql`lower(${profiles.fullName})`, asc(profiles.id));
   }
 
   async find(id: string) {

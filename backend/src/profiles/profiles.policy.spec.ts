@@ -25,4 +25,12 @@ describe('ProfilePolicy', () => {
     );
     expect(policy.manage(owner, { id: 't1', role: 'trainer' })).toBe(false);
   });
+
+  it('lets owners and the admin list the trainer accounts, never a trainer (R3)', () => {
+    const trainer: Member = { id: 't1', fullName: 'Trainer', role: 'trainer' };
+    expect(policy.listTrainers(owner)).toBe(true);
+    expect(policy.listTrainers(admin)).toBe(true);
+    expect(policy.listTrainers(trainer)).toBe(false);
+    expect(policy.listTrainers(null)).toBe(false);
+  });
 });
