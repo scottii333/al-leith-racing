@@ -24,7 +24,7 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
 | Stable | `horses` | One horse | R9: name of letters only, unique in the stable |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
@@ -76,6 +76,9 @@ erDiagram
     account_status status "invited, active, removed"
     text photo_key "profile photo in S3"
     timestamptz created_at
+    timestamptz updates_seen_at "last opened Updates"
+    timestamptz rules_accepted_at "agreed to the community rules"
+    smallint rules_version "which rules, with rules_accepted_at"
   }
   horses {
     uuid id PK
@@ -280,7 +283,7 @@ erDiagram
 
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|
-| `profiles` | — | R own and names of people in likes and comments; U own photo | Same as trainer | C (invite), R, U (name, role, status), D (remove) | — |
+| `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, role, status; own agreement to the community rules), D (remove) | — |
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
 | `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |

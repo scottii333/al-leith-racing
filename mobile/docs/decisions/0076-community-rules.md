@@ -1,0 +1,52 @@
+# 0076 — Community rules accepted after first sign-in
+
+**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, built 2026-12-16. The app's Community rules screen comes next; refusing posts and comments from members who have not agreed comes after it.   **Date:** 2026-12-16
+
+**In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
+
+## Why we need it
+
+Both app stores ask apps with posts and comments to set rules people agree to:
+
+- **Apple, guideline 1.2** ([User-Generated Content](https://developer.apple.com/app-store/review/guidelines/#user-generated-content)): an app with content made by users needs a way to keep objectionable material out, a way to report it, and a way to block abusive users. Clear rules, agreed to up front, are what reports are judged against ([decision 0075](./0075-reports.md)).
+- **Google Play** ([User generated content](https://support.google.com/googleplay/android-developer/answer/9876937)): before people can create or upload content, the app must have them accept its terms of use or user policy.
+
+## What we decided
+
+- **Who agrees:** every member: owners, trainers and the system admin. It comes once, after "Set your password" and before the members' area.
+- **The words live in the app** (6 rules and an "I agree" button). Our server knows only the version number, `COMMUNITY_RULES_VERSION` in `backend/src/profiles/community-rules.ts`, today `1`. Raising it asks every member again.
+- **What is kept:** the time of agreeing and the version, in two columns of the member's own account (`profiles.rules_accepted_at` and `profiles.rules_version`, [database.md](../database.md)). The database keeps both together (never one without the other) and the version above 0. The time comes from the database clock, never from the phone.
+- **Telling the app:** `GET /me` now also answers `rulesToAccept`: `true` when the member never agreed or agreed to an older version. The app shows the rules screen while it is `true`.
+- **Agreeing:** `POST /me/community-rules` with `{ "version": 1 }` ([backend architecture](../../../backend/docs/architecture.md#the-addresses)).
+  - Only the current version is accepted. Any other whole number answers **409** "These are not the current community rules", so nobody agrees to words they did not see (for example an old app after the rules changed). A body that is not a whole number from 1 answers 400.
+  - The answer is **200** with the same account as `GET /me`, now with `rulesToAccept: false`.
+  - Agreeing again to the same version is harmless: it answers 200 and **keeps the first time**, so the record shows when the person first agreed to these words.
+  - Signed out, a removed account or an account without a role answers 401, like every other address. It has the posting limit (20 a minute).
+
+## Next step (not built yet)
+
+Our server refuses to save a post or a comment from a member whose `rulesToAccept` is `true` (403), so the rule holds even if the app is changed. It waits until the open work on updates and comments is merged.
+
+## Pros
+
+- Meets Google's "accept before posting" and gives reports a clear basis.
+- One small number on the server: the words can be edited and translated in the app without touching the database.
+- Changing the rules asks everyone again by changing one number.
+- The database refuses half an agreement, so the record is always complete.
+
+## Cons and risks
+
+- The words and the number live in two places: whoever changes the rules' words must raise the number on the server in the same release, or members are not asked again.
+- An app that is too old to show the new rules gets 409 and must be updated first.
+- Until the next step is built, the agreement is asked by the app but not yet required by the server for posting.
+
+## Other options we turned down, and why
+
+- **Keeping the rules' words on the server:** more to store and translate, and the owner chose to keep the words in the app.
+- **A table of every agreement ever made:** a history nobody asked for; the latest agreement and its time are enough today.
+- **Asking at every sign-in:** tiresome, and adds nothing once the person has agreed to the current rules.
+- **Moving the time forward on every agreement:** loses the moment the person first agreed.
+
+## Reconsider when
+
+The rules need a full history (for example a legal request), or the words must change without an app release.
