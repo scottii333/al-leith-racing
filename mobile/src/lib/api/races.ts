@@ -11,6 +11,8 @@ export type UpcomingRace = {
   trainerId: string;
   trainerName: string;
   horse: string;
+  /** The horse's link, for its page; optional, so a race still shows without it. */
+  horseSlug?: string;
   race: string;
   racecourse: string;
   /** "2026-11-22", the day of the race in the UAE. */
@@ -32,7 +34,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
 /** The parts every race must have; the rest are optional. */
-type RaceCore = Omit<UpcomingRace, 'time' | 'metres' | 'raceClass'>;
+type RaceCore = Omit<UpcomingRace, 'horseSlug' | 'time' | 'metres' | 'raceClass'>;
 
 function complete(core: { [Part in keyof RaceCore]: string | undefined }): core is RaceCore {
   return Object.values(core).every((part) => part !== undefined);
@@ -65,6 +67,7 @@ export function readRace(value: unknown): UpcomingRace | undefined {
   if (!complete(core)) return undefined;
   return {
     ...core,
+    horseSlug: text(record(row.horse)?.slug),
     time: clock(row.startTime),
     metres: wholeNumber(row.metres),
     raceClass: text(row.raceClass),
@@ -100,6 +103,43 @@ export async function loadUpcomingRaces(
     after = read.next;
   }
   return races;
+}
+
+const RACE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * One race the person may see, or null when it is gone or not theirs: our server answers both with
+ * "not found" (R3). A link that is not a race id is not found either, without asking.
+ */
+export async function loadRace(call: ApiCall, id: string): Promise<UpcomingRace | null> {
+  if (!RACE_ID.test(id)) return null;
+  const answer = await call(`/race-entries/${id}`);
+  if (!answer.ok && answer.problem === 'not-found') return null;
+  if (!answer.ok) throw new ApiFailure(answer.problem);
+  const race = readRace(answer.data);
+  // An answer of the wrong shape is our server misbehaving, which may pass like a busy server.
+  if (!race) throw new ApiFailure('unavailable');
+  return race;
+}
+
+/**
+ * One race for its own page. Its saved copy sits under "races", so adding or removing a race
+ * refreshes it too, and it is labelled with the person, like the lists (decision 0067).
+ */
+export function useRace(id: string | undefined) {
+  const person = useSession()?.userId;
+  const query = useQuery({
+    queryKey: ['races', 'one', person, id],
+    queryFn: () => loadRace(callApi, id ?? ''),
+    enabled: person !== undefined && id !== undefined,
+  });
+  return {
+    /** The race, null when not found, or undefined while nothing is known yet. */
+    race: query.data,
+    waiting: query.data === undefined && query.fetchStatus === 'fetching',
+    failed: query.isError,
+    reload: () => query.refetch(),
+  };
 }
 
 /**

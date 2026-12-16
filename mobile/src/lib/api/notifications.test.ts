@@ -135,8 +135,24 @@ describe('readServerNotice', () => {
         racecourse: 'Meydan',
         date: '2026-12-23',
         horse: 'Sample Star',
+        id: 'r1',
       },
     });
+  });
+
+  it('still shows a new race whose id is missing, without a link to it', () => {
+    const race = {
+      ...post,
+      kind: 'raceAdded',
+      update: null,
+      raceEntry: {
+        raceName: 'Test Stakes',
+        racecourse: 'Meydan',
+        raceDate: '2026-12-23',
+        horse: { name: 'Sample Star' },
+      },
+    };
+    expect(readServerNotice(race)?.raceEntry).toMatchObject({ race: 'Test Stakes', id: undefined });
   });
 
   it.each([

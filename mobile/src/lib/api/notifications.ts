@@ -71,7 +71,7 @@ export type ServerNotice = {
   };
   raceDay?: { date: string; venue: string };
   /** A trainer's new race: its name, racecourse, day and horse, as the trainer typed them. */
-  raceEntry?: { race: string; racecourse: string; date: string; horse: string };
+  raceEntry?: { race: string; racecourse: string; date: string; horse: string; id?: string };
 };
 
 /** The most our server sends in one page; older ones are not shown. */
@@ -110,7 +110,9 @@ function readRaceEntry(value: unknown): ServerNotice['raceEntry'] {
     horse: text(record(entry?.horse)?.name),
   };
   const complete = Object.values(parts).every((part) => part !== undefined);
-  return complete ? (parts as NonNullable<ServerNotice['raceEntry']>) : undefined;
+  if (!complete) return undefined;
+  // The race's id opens its page; without it the notification still shows and opens Races.
+  return { ...(parts as NonNullable<ServerNotice['raceEntry']>), id: text(entry?.id) };
 }
 
 const withUpdate = (notice: ServerNotice) =>
