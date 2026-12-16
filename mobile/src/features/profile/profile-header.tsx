@@ -7,7 +7,6 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -48,7 +47,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
   const { paddingLeft, paddingRight } = useSafePadding({
     side: isTablet ? spacing.xl : spacing.md,
   });
-  const { name, role, member } = profile.owner;
+  const { name, role } = profile.owner;
 
   return (
     <View>
@@ -67,11 +66,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}
         <View className="flex-row items-end gap-md" style={{ marginTop: -AVATAR / 2 }}>
           <View className="rounded-full bg-background p-xs">
-            {member ? (
-              <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
-            ) : (
-              <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
-            )}
+            <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
           </View>
           <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
         </View>

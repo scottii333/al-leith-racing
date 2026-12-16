@@ -1,64 +1,43 @@
-import type { FeedPost } from '@/features/members/feed-post';
-import type { ServerHorse } from '@/lib/api/horses';
-
 import { accountProfileChoice } from './account-profile-view';
 
 const KARL = { id: '01900000-0000-7000-8000-00000000000c', name: 'Karl Burke' };
 const ANTONIO = { id: '01900000-0000-7000-8000-00000000000d', name: 'Antonio Cintra' };
-const post: FeedPost = {
-  key: 'u-1',
-  createdAt: '2026-12-16T09:30:00.000Z',
-  author: KARL,
-  horse: 'Miss Yechance',
-  media: [],
-};
-// A horse Karl Burke trains together with Antonio Cintra, so our server sends Karl both names.
-const shared: ServerHorse = {
-  id: 'h-1',
-  key: 'miss-yechance',
-  name: 'Miss Yechance',
-  trainers: [KARL, ANTONIO],
-};
 const owner = { role: 'owner' as const, userId: '01900000-0000-7000-8000-0000000000aa' };
-const karl = { role: 'trainer' as const, userId: KARL.id };
-const loaded = {
-  posts: [post],
-  horses: [shared],
-  postState: 'ready' as const,
-  horseState: 'ready' as const,
-};
+const admin = { role: 'system_admin' as const, userId: '01900000-0000-7000-8000-0000000000ab' };
+const karl = { role: 'trainer' as const, userId: KARL.id, fullName: KARL.name };
+const loaded = { ownName: 'Someone', trainers: [ANTONIO, KARL], trainerState: 'ready' as const };
 
 describe('accountProfileChoice', () => {
-  it("shows owners and the admin a trainer account's profile", () => {
+  it("shows owners and the admin any trainer account's profile from the list", () => {
     expect(accountProfileChoice({ ...loaded, key: KARL.id, session: owner })).toEqual({
       show: 'profile',
       account: KARL,
     });
-    expect(accountProfileChoice({ ...loaded, key: ANTONIO.id, session: owner })).toEqual({
+    expect(accountProfileChoice({ ...loaded, key: ANTONIO.id, session: admin })).toEqual({
       show: 'profile',
       account: ANTONIO,
     });
   });
 
-  it('shows a trainer their own profile', () => {
-    expect(accountProfileChoice({ ...loaded, key: KARL.id, session: karl })).toEqual({
+  it('shows a trainer their own profile, under their own name, without the list', () => {
+    const own = { ownName: 'Karl Burke', trainers: undefined, trainerState: 'quiet' as const };
+    expect(accountProfileChoice({ ...own, key: KARL.id, session: karl })).toEqual({
       show: 'profile',
       account: KARL,
     });
   });
 
-  it('never shows a trainer another trainer, even one named on a horse they share (R3)', () => {
+  it('never shows a trainer another trainer (R3)', () => {
     expect(accountProfileChoice({ ...loaded, key: ANTONIO.id, session: karl })).toEqual({
       show: 'not-found',
     });
   });
 
-  it('is not found for an account in neither list, or a link that is not an account id', () => {
+  it('is not found for a Team page key, a made-up id or an account not in the list', () => {
     const other = '01900000-0000-7000-8000-0000000000ff';
-    expect(accountProfileChoice({ ...loaded, key: other, session: owner }).show).toBe('not-found');
-    expect(accountProfileChoice({ ...loaded, key: 'burke', session: owner }).show).toBe(
-      'not-found',
-    );
+    for (const key of ['burke', 'cintra', other, undefined, [KARL.id]]) {
+      expect(accountProfileChoice({ ...loaded, key, session: owner }).show).toBe('not-found');
+    }
   });
 
   it('is not found when signed out', () => {
@@ -67,25 +46,20 @@ describe('accountProfileChoice', () => {
     );
   });
 
-  it('waits while the lists load: nothing at first, then the shimmer', () => {
-    const waiting = { posts: undefined, horses: undefined, key: KARL.id, session: owner };
-    expect(accountProfileChoice({ ...waiting, postState: 'quiet', horseState: 'quiet' }).show).toBe(
-      'quiet',
-    );
-    expect(
-      accountProfileChoice({ ...waiting, postState: 'shimmer', horseState: 'ready' }).show,
-    ).toBe('shimmer');
+  it('waits while the list loads: nothing at first, then the shimmer, or the problem', () => {
+    const waiting = { ownName: '', trainers: undefined, key: KARL.id, session: owner };
+    for (const trainerState of ['quiet', 'shimmer', 'problem'] as const) {
+      expect(accountProfileChoice({ ...waiting, trainerState }).show).toBe(trainerState);
+    }
   });
 
-  it('says it could not load when a list failed and the account is not found yet', () => {
-    const failed = {
-      posts: undefined,
-      horses: [],
+  it('shows the profile as soon as the account is in the list, even while the shimmer stays', () => {
+    const choice = accountProfileChoice({
+      ...loaded,
+      trainerState: 'shimmer',
       key: KARL.id,
       session: owner,
-      postState: 'problem' as const,
-      horseState: 'ready' as const,
-    };
-    expect(accountProfileChoice(failed).show).toBe('problem');
+    });
+    expect(choice.show).toBe('profile');
   });
 });
