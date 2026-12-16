@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -103,6 +111,7 @@ function CommentBox({ postKey }: { postKey: string }) {
   const box = { focused };
   const me = useMe();
   const send = () => {
+    Keyboard.dismiss();
     if (me && addComment(postKey, me, text)) setText('');
   };
 
