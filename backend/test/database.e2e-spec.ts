@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import {
@@ -11,6 +11,7 @@ import {
   raceDayRaces,
   raceDays,
   raceEntries,
+  reports,
   trainers,
   updateComments,
   updateLikes,
@@ -456,6 +457,85 @@ describe('Database rules (e2e)', () => {
     ).toBe(CHECK);
   });
 
+  it('points each report at exactly one thing, with a known reason, a checked explanation and one open report per person (decision 0075)', async () => {
+    const report = (fields: Partial<typeof reports.$inferInsert>) =>
+      db.insert(reports).values({
+        reporterId: s.owner.id,
+        kind: 'update',
+        updateId: s.update.id,
+        reason: 'spam',
+        ...fields,
+      });
+    expect(await refusal(() => report({}))).toBeUndefined();
+    // The same person, the same thing, still open.
+    expect(await refusal(() => report({ reason: 'abuse' }))).toBe(UNIQUE);
+    expect(
+      await refusal(() => report({ reporterId: s.otherTrainer.id })),
+    ).toBeUndefined();
+    expect(await refusal(() => report({ kind: 'comment' }))).toBe(CHECK);
+    const account = { kind: 'member', updateId: null, profileId: s.owner.id };
+    expect(
+      await refusal(() =>
+        report({ ...account, updateId: s.update.id, reporterId: s.trainer.id }),
+      ),
+    ).toBe(CHECK);
+    // Nobody reports their own account.
+    expect(await refusal(() => report(account))).toBe(CHECK);
+    expect(
+      await refusal(() => report({ ...account, reporterId: s.trainer.id })),
+    ).toBeUndefined();
+    const other = { reporterId: s.trainer.id };
+    expect(await refusal(() => report({ ...other, reason: 'boring' }))).toBe(
+      CHECK,
+    );
+    expect(await refusal(() => report({ ...other, reason: 'other' }))).toBe(
+      CHECK,
+    );
+    expect(await refusal(() => report({ ...other, details: ' padded ' }))).toBe(
+      CHECK,
+    );
+    expect(
+      await refusal(() => report({ ...other, details: 'x'.repeat(501) })),
+    ).toBe(CHECK);
+    // A closed report says who closed it, when and what they did; an open one says none of it.
+    const closed = {
+      state: 'closed',
+      closedBy: s.owner.id,
+      closedAt: new Date(),
+    };
+    expect(await refusal(() => report({ ...other, state: 'closed' }))).toBe(
+      CHECK,
+    );
+    expect(await refusal(() => report({ ...other, action: 'no_action' }))).toBe(
+      CHECK,
+    );
+    expect(
+      await refusal(() => report({ ...other, ...closed, action: 'shrug' })),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() => report({ ...other, ...closed, action: 'no_action' })),
+    ).toBeUndefined();
+    // Once the earlier report is closed, the same person may report it again.
+    expect(
+      await refusal(() =>
+        report({ ...other, reason: 'other', details: 'Again' }),
+      ),
+    ).toBeUndefined();
+    // A deleted update takes its reports with it; the account report stays.
+    await db.delete(updates).where(eq(updates.id, s.update.id));
+    const left = await db
+      .select({ kind: reports.kind })
+      .from(reports)
+      .where(
+        inArray(reports.reporterId, [
+          s.owner.id,
+          s.trainer.id,
+          s.otherTrainer.id,
+        ]),
+      );
+    expect(left).toEqual([{ kind: 'member' }]);
+  });
+
   it("keeps the app's tables, value lists and admin lock in the app schema, apart from the public content (decision 0063)", async () => {
     const { rows } = await client.query<{
       kind: string;
@@ -484,6 +564,7 @@ describe('Database rules (e2e)', () => {
       'notifications',
       'profiles',
       'race_entries',
+      'reports',
       'update_comments',
       'update_likes',
       'update_videos',

@@ -11,6 +11,7 @@ import {
   profiles,
   raceDays,
   raceEntries,
+  reports,
   updates,
   wins,
 } from '../database/schema/index.js';
@@ -93,6 +94,14 @@ export function notifyOwnersAndAdmin(
   return notifyRoles(tx, ['owner', 'system_admin'], row);
 }
 
+// A new report goes to every system admin, who acts on it; nobody else is told (decision 0075).
+export function notifyAdmins(
+  tx: Transaction,
+  row: { kind: 'newReport'; reportId: string; actorId: string },
+): Promise<void> {
+  return notifyRoles(tx, ['system_admin'], row);
+}
+
 const actor = alias(profiles, 'actor');
 const updateHorse = alias(horses, 'update_horse');
 const winHorse = alias(horses, 'win_horse');
@@ -142,6 +151,8 @@ export class NotificationsRepository {
         raceDate: raceEntries.raceDate,
         raceHorseSlug: raceHorse.slug,
         raceHorseName: raceHorse.name,
+        reportId: reports.id,
+        reportKind: reports.kind,
       })
       .from(notifications)
       .leftJoin(actor, eq(actor.id, notifications.actorId))
@@ -153,6 +164,7 @@ export class NotificationsRepository {
       .leftJoin(raceDays, eq(raceDays.id, notifications.raceDayId))
       .leftJoin(raceEntries, eq(raceEntries.id, notifications.raceEntryId))
       .leftJoin(raceHorse, eq(raceHorse.id, raceEntries.horseId))
+      .leftJoin(reports, eq(reports.id, notifications.reportId))
       .where(
         and(
           this.ownAndShown(profileId),
