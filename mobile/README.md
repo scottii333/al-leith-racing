@@ -2,7 +2,7 @@
 
 The phone app for Al Leith Racing, built with [Expo](https://expo.dev) and React Native. It lives next to the website (`../client`) and is meant to look and read as the same brand.
 
-> **Status:** the public app (Home, Wins, Team, Search) and the members' area (updates, races, horses, account, admin tools) are built and run on sample data. Sign-in works against a practice copy on this computer. Our real server (`../backend`) is built but not on AWS yet, so the app is not connected to it. What the app does, rule by rule: [docs/spec.md](./docs/spec.md).
+> **Status:** the public app (Home, Wins, Team, Search) and the members' area (updates, races, horses, account, admin tools) are built and run on sample data. Sign-in uses Amazon Cognito in the development AWS account, and the app gets its data from our server (`../backend`), which runs on this computer and is not on AWS yet. Screens not yet connected to the server still use sample data ([docs/system-overview.md](./docs/system-overview.md)). What the app does, rule by rule: [docs/spec.md](./docs/spec.md).
 
 ## Run it
 

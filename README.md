@@ -8,8 +8,7 @@
 |---|---|---|---|
 | [`mobile/`](./mobile/) | The phone and tablet app (iPhone, iPad, Android) | Expo, React Native | Being built (current focus) |
 | [`client/`](./client/) | The website | Next.js | Reference for brand and facts |
-| [`supabase/`](./supabase/) | Temporary: the local sign-in practice copy, until the switch to AWS | Supabase (Postgres) | Leaving ([decision 0035](./mobile/docs/decisions/0035-aws-only.md)) |
-| [`backend/`](./backend/) | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Members' tables and addresses built; sign-in waits for Cognito |
+| [`backend/`](./backend/) | Our server (API) between the apps and the database, with its database migrations | NestJS on AWS ECS Fargate, RDS PostgreSQL | Members' tables and addresses built, with Cognito sign-in checks; runs on this computer, not on AWS yet |
 | `infra/` | The AWS setup written as code | AWS CDK | Approved, not built |
 | [`.github/`](./.github/) | Automatic checks on every push and pull request, weekly update proposals | GitHub Actions, Dependabot | Mobile and backend checks built |
 
@@ -46,10 +45,10 @@ flowchart LR
 | The app | `mobile/` | `npm install`, then `npx expo start` |
 | All fast checks (types, rules, format, tests, docs) | `mobile/` | `npm run check` |
 | The app's docs as a website, with diagrams | `mobile/` | `npm run docs` |
-| The local sign-in practice copy, until the switch to AWS (needs Docker running) | repository root | `supabase start`, then `supabase db reset` for a clean copy with fake data |
+| Our API and its practice database (needs Docker running) | `backend/` | `npm run db:up`, then `npm run start:dev` (first time: [backend/README.md](./backend/README.md)) |
 | The website | `client/` | `npm install`, then `npm run dev` |
 
-First-time setup for a new computer (Docker, Supabase CLI, Maestro): [mobile/docs/environments.md](./mobile/docs/environments.md).
+First-time setup for a new computer (Docker, Node.js, Maestro, AWS CLI): [mobile/docs/environments.md](./mobile/docs/environments.md).
 
 ## Rules and docs
 

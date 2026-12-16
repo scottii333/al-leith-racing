@@ -2,38 +2,38 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State:** development is set up (local Supabase practice copy and real sign-in, 2026-11-09). Preview and production are planned. **Since 2026-11-12 the backend is AWS only** ([decision 0035](./decisions/0035-aws-only.md)): the Supabase parts below stay only until the switch, and "Development after the switch" says what replaces each one. Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State (2026-12-16):** development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. Preview and production are planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data. Today: the Supabase practice copy | The Expo dev server and our development build (`com.alleithracing.app`) |
+| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`) |
 | **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile |
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile |
 
 What is set up in the development account, setting by setting: [aws-setup.md](./aws-setup.md). Each AWS account has its own keys and data and a monthly budget alarm. Development never holds production keys. Cognito has no official local copy, which is why development uses its own AWS account.
 
-## Development after the switch: what runs where
+## Development: what runs where
 
-**In plain words:** when Supabase leaves, each thing it does today gets a replacement. The parts that cost money every hour (the server and the database) run on this computer for free. Only the parts that are charged per use run in the development AWS account, where light practice use costs almost nothing.
+**In plain words:** the parts that cost money every hour (the server and the database) run on this computer for free. Only the parts that are charged per use run in the development AWS account, where light practice use costs almost nothing.
 
-| What the app needs | Today (Supabase practice copy) | After the switch, daily work | Where | Cost for daily work |
+| What the app needs | Daily work | Where | Cost for daily work | State |
 |---|---|---|---|---|
-| Database | Supabase's Postgres | **PostgreSQL in Docker** | This computer | Free |
-| Who may do what (the rules) | Supabase row-level security | **Our NestJS server**, run with `npm run start:dev` | This computer | Free |
-| Sign-in | Supabase sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month |
-| Photos and videos | Supabase storage | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files |
-| Live updates | Supabase realtime | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use |
-| Push notifications | Local test notifications ([0046](./decisions/0046-local-test-notifications.md)) | **Amazon SNS** | Development AWS account | Free up to one million notifications a month |
-| Emails (invites, password reset) | Mailpit test inbox | **Amazon SES** (sandbox: sends only to checked addresses) | Development AWS account | Charged per email, cents with practice use |
-| Looking at the data | Supabase Studio | A database viewer app on this computer, chosen when `backend/` is built | This computer | Free |
+| Database | **PostgreSQL in Docker** (`npm run db:up` in `backend/`) | This computer | Free | Built |
+| Who may do what (the rules) | **Our NestJS server**, run with `npm run start:dev` in `backend/` | This computer | Free | Built |
+| Sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month | Built |
+| Photos and videos | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files | Planned |
+| Live updates | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use | Planned |
+| Push notifications | **Amazon SNS**; until then, local test notifications ([0046](./decisions/0046-local-test-notifications.md)) | Development AWS account | Free up to one million notifications a month | Planned |
+| Emails (invites, password reset) | **Cognito's own emails** today; **Amazon SES** later (sandbox: sends only to checked addresses) | Development AWS account | Charged per email, cents with practice use | Cognito emails built, SES planned |
+| Looking at the data | Drizzle Studio (`npm run db:studio` in `backend/`) | This computer | Free | Built |
 
 Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./decisions/0035-aws-only.md)).
 
-**What changes for daily work:**
+**Good to know for daily work:**
 
-- Signing in during development now **needs the internet**, because Cognito lives in the development AWS account. The Supabase copy worked offline.
+- Signing in during development **needs the internet**, because Cognito lives in the development AWS account.
 - The full AWS setup (API Gateway front door, Fargate server, Aurora Serverless v2 database) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
 
 ## Keeping development almost free
@@ -70,74 +70,49 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 
 ## What Docker is for
 
-Docker runs small, sealed "boxes" on this computer. The Supabase command-line tool (`supabase start`) uses it to start a private copy of everything Supabase offers: database, sign-in, file storage, realtime updates and a dashboard. Docker is needed **only** for this practice copy (and, after the switch, for the local Postgres). It is not needed to run the app, the tests or the docs website. A hosted development project is a possible alternative without Docker, but it needs the internet and is easier to mix up with live data, so local Docker is the default.
+Docker runs small, sealed "boxes" on this computer. We use it **only** for the practice PostgreSQL database of our API (`backend/compose.yaml`, PostgreSQL 18, port `5433`, reachable only from this computer). It is not needed to run the app, the app's tests or the docs website.
 
 ## Setting up development on a Mac (once)
 
-Done on this computer on 2026-11-05 (Supabase CLI 3.0.0, Maestro 2.12.1, Docker 29.5.3, Supabase images downloaded). For another computer:
-
 1. Install and open **Docker Desktop**, and wait until it says it is running. (Or a free alternative such as Colima or OrbStack.)
-2. `brew install supabase/tap/supabase`: the Supabase command-line tool.
+2. Install **Node.js** (the version `backend/README.md` names), which runs our NestJS server and the app's tools.
 3. `brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro`: the screen-testing tool. It also installs Java.
-4. From the repository root: `supabase start` (the first time downloads several GB and takes a few minutes). If it says a port is already in use, another project is using it: change the ports in `supabase/config.toml`.
+4. **AWS CLI**, to sign this computer in to the development AWS account with `aws login` (see above). The access it gets is short-lived, so no AWS keys are stored in files.
+5. Our API, from `backend/`: `cp .env.example .env`, `npm install`, `npm run db:up` (starts the database), `npm run db:migrate` (builds the tables), then `npm run start:dev`. Details: [backend/README.md](../../backend/README.md).
+6. The app, from `mobile/`: copy `.env.example` to `.env.development.local` and fill in the Cognito pool and app client IDs ([aws-setup.md](./aws-setup.md)), then `npm install` and `npm run ios`.
 
-**After the switch**, the Supabase tool is no longer needed. Instead:
+The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` (once it exists) and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
 
-- **Docker** (already installed) runs the local PostgreSQL.
-- **Node.js** runs our NestJS server.
-- **AWS CLI** signs this computer in to the development AWS account with `aws login`, using the IAM user above. The access it gets is short-lived, so no AWS keys are stored in files. It is installed only when the owner says yes.
-- **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
-
-The `supabase/` and `backend/` folders live at the **repository root** (decided 2026-11-05). `supabase/` exists and is running (see below). `backend/` is not created yet. When it exists, the NestJS API runs on this computer with `npm run start:dev` and does not need Docker itself; only the Supabase copy does.
-
-## The local Supabase on this computer (running since 2026-11-05)
-
-**State:** created with `supabase init` at the repository root and started with `supabase start`. All 12 services reported healthy, including the database (Postgres 17), sign-in, storage and realtime. **It has one table so far:** `profiles` (who a person is and their role), made by the first migration, plus one practice admin account from `supabase/seed.sql`. See [local-accounts.md](./local-accounts.md).
-
-| What | Address on this computer |
-|---|---|
-| API (everything below goes through it) | `http://127.0.0.1:57321` |
-| Database | port `57322` |
-| Dashboard (Studio) | `http://127.0.0.1:57323` |
-| Test email inbox (Mailpit): sign-up emails land here, nothing is really sent | `http://127.0.0.1:57324` |
-
-**Why the port numbers are unusual:** other Supabase projects on this computer already use the usual `543xx`, `553xx` and `563xx` ranges, so ours uses `573xx`. The first start failed because of that clash; the ports were changed in `supabase/config.toml`. Those other projects were not touched.
-
-**Everyday commands** (run from the repository root): `supabase status` (addresses and keys), `supabase stop` (frees memory), `supabase start` (starts it again; fast now that the images are downloaded).
-
-**Keys:** `supabase status` prints keys for this local copy only. They are the standard throw-away keys every local Supabase uses and are worthless outside this computer. They are still never written into the repository or the app. The live project will have different keys.
-
-**Check before the first table:** the default setting lets new tables be reached through Supabase's own data door unless told otherwise. Our design keeps the apps out of the database (decision 0012), so we should switch new tables to closed-by-default (`auto_expose_new_tables = false` in `supabase/config.toml`) and turn on row-level security for every table. This is waiting for the owner's go-ahead.
+**Everyday commands** (from `backend/`): `npm run db:up` (start the database), `npm run start:dev` (start the API), `npm run db:down` (stop the database; its data stays).
 
 ## Rules
 
 - A development build never holds production keys, and production never holds development keys.
-- The server address and public key come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start; if one is missing, Sign in says it is not available instead of crashing.
+- The API address and the Cognito IDs come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start; if one is missing, Sign in says it is not available instead of crashing.
 - After changing `.env.development.local`, restart the dev server (`npx expo start`) so it reads the new values.
-- Settings that start with `EXPO_PUBLIC_` are public. Only the server address and the public key go there. See [security.md](./security.md).
-- Every database change is a numbered instruction file (a "migration"): today in `supabase/migrations/`, in `backend/` once it exists. It runs on the local copy first, then preview, then production. Nobody edits live tables by hand.
+- Settings that start with `EXPO_PUBLIC_` are public. Only the API address and the Cognito pool and app client IDs go there. See [security.md](./security.md).
+- Every database change is a numbered instruction file (a "migration"): Drizzle files in `backend/drizzle/`. It runs on the practice database on this computer first, then preview, then production. Nobody edits live tables by hand.
 - Development has sample data, so the app is fully usable with no real person involved.
 - On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in the app.
-- After the switch, the app reads the Cognito pool and app client IDs and our API address from `EXPO_PUBLIC_` settings: public values only.
 - **Our API's address** (`EXPO_PUBLIC_API_URL`, built 2026-12-15, `readApiUrl` in `src/lib/config.ts`): preview and production set it, https only. In development, leave it empty: the app uses the computer Metro runs on, port 3000, so it keeps working after a change of Wi-Fi and on a real phone on the same Wi-Fi. Run the API with `npm run start:dev` in `backend/`.
 
-## Using a real phone with the database on this computer
+## Using a real phone with our API on this computer
 
-On a phone, `localhost` means the phone itself, not this computer. Use this computer's address on the Wi-Fi (for example `http://192.168.x.x:54321`) as the development server address. A simulator can use `localhost`.
+On a phone, `localhost` means the phone itself, not this computer. Leave `EXPO_PUBLIC_API_URL` empty: the app then calls the computer Metro runs on, port 3000, which works on a real phone on the same Wi-Fi. A simulator works the same way.
 
-## The Android emulator with the database on this computer
+## The Android emulator with our API on this computer
 
-On the emulator too, `127.0.0.1` means the emulator itself. Run `adb reverse tcp:57321 tcp:57321` (the database) and `adb -s emulator-5556 reverse tcp:8082 tcp:8082` (the dev server) once after the emulator starts, and sign-in works with the same `.env.development.local`.
+On the emulator too, `localhost` means the emulator itself. Run `adb -s emulator-5556 reverse tcp:8082 tcp:8082` (the dev server) and `adb -s emulator-5556 reverse tcp:3000 tcp:3000` (our API) once after the emulator starts, and sign-in and data work with the same `.env.development.local`.
 
-## Files (when set up)
+## Files
 
 | File | Purpose | Saved to the repository? |
 |---|---|---|
 | `.env.example` | Names of the settings, no values | Yes |
-| `.env.development.local` | Development values: the local address `http://127.0.0.1:57321` and the local publishable key from `supabase status` | No |
+| `.env.development.local` | Development values: the Cognito pool and app client IDs of the development account (public values); the API address stays empty | No |
 | `eas.json` | The three build types and their settings | Yes (no secrets) |
-| `supabase/migrations/` | Database changes in order | Yes |
-| `supabase/seed.sql` | Fake sample data | Yes |
+| `backend/.env` | Our API's settings on this computer (copied from `backend/.env.example`; practice values only, no AWS key) | No |
+| `backend/drizzle/` | Database changes in order | Yes |
 
 ## The documentation website is development-only
 

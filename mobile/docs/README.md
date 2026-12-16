@@ -6,7 +6,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 
 > **In plain words:** this folder explains the phone app so that anyone, including non-technical readers, can understand it. New to a word? See the [glossary](./glossary.md).
 >
-> **Where things stand (2026-12-08):** the app's screens, navigation, both languages and both themes are built, with real sign-in (and Face ID or fingerprint) on a practice copy on this computer. Our own API has its skeleton in `backend/` ([decision 0049](./decisions/0049-nestjs-api-setup.md)); its tables come next, then the move to AWS ([decision 0035](./decisions/0035-aws-only.md)). Status per part: [system-overview.md](./system-overview.md).
+> **Where things stand (2026-12-16):** the app's screens, navigation, both languages and both themes are built. Sign-in (and Face ID or fingerprint) uses Amazon Cognito in the development AWS account. Our own API in `backend/` ([decision 0049](./decisions/0049-nestjs-api-setup.md)) runs on this computer, and the app already gets accounts, races, horses, notifications and the admin's member list from it; the rest moves to it next, then everything moves to AWS ([decision 0035](./decisions/0035-aws-only.md)). Status per part: [system-overview.md](./system-overview.md).
 
 ## Start here (rules and decisions)
 
@@ -63,7 +63,7 @@ Two kinds of diagrams, both kept current by rule:
 | A post's own page, comments and likes, Notifications, New post, Settings (password, Face ID, language, contact, sign out, delete account) | `src/features/post/`, `src/features/notifications/`, `src/features/new-post/`, `src/features/settings/` | [posts-notifications-settings.md](./posts-notifications-settings.md) |
 | The system admin's tools: Members, a member's page, Invite, Correct name, Change role, Remove access, Admin record | `src/features/admin/`, `src/app/members/(home,trainers,horses,account)/admin-*` | [admin.md](./admin.md) |
 | Test notifications (development builds only), showing notifications on the phone and opening a tapped one | `src/features/notifications/test-*`, `src/lib/notifications/` | [posts-notifications-settings.md](./posts-notifications-settings.md), [decision 0046](./decisions/0046-local-test-notifications.md) |
-| The practice accounts and roles in the local database | `supabase/` (repository root) | [local-accounts.md](./local-accounts.md) |
+| The development test accounts (admin, owner, trainer) and the roles | The development Cognito pool; roles in our API's database (`backend/`) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
 | The public bottom menu and the members' Android menu, their shrink and hold-and-slide | `src/components/navigation/` | [navigation.md](./navigation.md) |
@@ -100,7 +100,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | **Change any wording** | `src/messages/en.json` and `ar.json` together |
 | **Add a screen** | A new file in `src/app/` (the name is the address), its feature folder, words, a Maestro flow, a doc, and a row here. A members' page that belongs to Trainers, Horses or Account also goes in `src/features/launch/link-tab.ts`, so links open it in its tab |
 | **Change the app's name, icon or launch colour** | `app.json` and `assets/images/`. See [config-files.md](./config-files.md). |
-| **Point the app at a different sign-in practice copy** (until the switch to AWS) | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
+| **Point the app at a different Cognito pool or API address** | `mobile/.env.development.local` (copy `.env.example`), then restart the dev server. See [environments.md](./environments.md). |
 | **Add a package** | `npx expo install <package>`, never plain `npm install`. Read [security.md](./security.md) first. |
 
 ## Commands (from `mobile/`)

@@ -73,7 +73,7 @@ Development never touches live data. See [environments](./environments).
 | Boundary layer `src/lib`: auth, config and the API client built; data and realtime planned | Partly built |
 | NestJS API (`backend/`) on ECS Fargate | Built on this computer (2026-12-08): the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except reading wins and the team ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app uses it since 2026-12-15 for `GET /me`, the Races (`GET /race-entries`, and a trainer's `POST /race-entries`) and a trainer's Horses (`GET /horses`, `POST /horses`); the other screens are not connected yet (issue #156); AWS planned |
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
-| Supabase on this computer (`supabase/`): the old sign-in practice copy | **No longer used by the app** (2026-12-15); removed once Cognito test accounts for every role exist |
+| The old sign-in practice copy on this computer | Removed (2026-12-16, issue #128); development signs in with Cognito test accounts for every role ([local-accounts.md](./local-accounts.md)) |
 | Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
 | Push notifications (SNS to Apple and Google) | Planned |
 | Environments, AWS hosting, EAS build profiles | Planned |
