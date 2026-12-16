@@ -12,10 +12,9 @@ import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useHorses } from '@/lib/api/horses';
 import { type Loadable, loadState, type LoadState } from '@/lib/api/load-state';
-import { accountIdOf } from '@/lib/api/members';
-import { mayView, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 
-import { findAccount } from './profile-data';
+import { accountProfileChoice } from './account-profile-view';
 import { ProfileView } from './profile-view';
 
 type AccountProfileScreenProps = { accountKey: string | undefined; opened: boolean };
@@ -32,11 +31,17 @@ export function AccountProfileScreen({ accountKey, opened }: AccountProfileScree
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const postLoad = useLoadable(feed.posts, feed);
   const horseLoad = useLoadable(server.horses, server);
-  const id = accountIdOf(accountKey);
-  const account = id ? findAccount(id, feed.posts, server.horses) : undefined;
+  const choice = accountProfileChoice({
+    key: accountKey,
+    session,
+    posts: feed.posts,
+    horses: server.horses,
+    postState: postLoad.state,
+    horseState: horseLoad.state,
+  });
 
-  if (account && mayView(session, [account.id])) {
-    const owner = { ...account, role: t('members.roles.trainer') };
+  if (choice.show === 'profile') {
+    const owner = { ...choice.account, role: t('members.roles.trainer') };
     return (
       <ProfileView
         owner={owner}
@@ -49,12 +54,10 @@ export function AccountProfileScreen({ accountKey, opened }: AccountProfileScree
       />
     );
   }
-  const both = [postLoad.state, horseLoad.state];
-  if (!id || both.every((state) => state === 'ready'))
+  if (choice.show === 'not-found')
     return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
-  const state = both.find((state) => state !== 'ready') ?? 'quiet';
   const retry = () => Promise.all([feed.reload(), server.reload()]);
-  return <ProfileNotLoaded state={state} onRetry={retry} />;
+  return <ProfileNotLoaded state={choice.show} onRetry={retry} />;
 }
 
 type Source = { waiting: boolean; failed: boolean; reload: () => Promise<unknown> };
