@@ -1114,14 +1114,6 @@
     "cantLoad": "Could not load members",
     "cantLoadOne": "Could not load this account",
     "notFound": "This account was not found.",
-    "saveErrors": {
-      "refused": "Our server refused this change. Nothing was changed."
-    },
-    "serverErrors": {
-      "signedOut": "Your sign-in ended. Sign in again.",
-      "network": "Could not reach our server. Try again.",
-      "unavailable": "Not available right now. Try again soon."
-    },
     "detail": {
       "account": "Account",
       "name": "Name",
@@ -1133,7 +1125,8 @@
     },
     "nameSheet": {
       "title": "Correct name",
-      "label": "Full name"
+      "label": "Full name",
+      "saved": "Name saved"
     },
     "roleSheet": {
       "title": "Change role",
@@ -1148,7 +1141,10 @@
       "sentNote": "If they cannot find it, ask them to check Junk.",
       "errors": {
         "taken": "This email already has an account.",
-        "refused": "Our server refused this invite. Nothing was sent."
+        "signedOut": "Your sign-in ended. Sign in again.",
+        "refused": "Our server refused this invite. Nothing was sent.",
+        "network": "Could not reach our server. Try again.",
+        "unavailable": "Not available right now. Try again soon."
       }
     },
     "fields": {

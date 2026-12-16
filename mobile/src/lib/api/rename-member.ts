@@ -1,27 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
+import type { ApiAnswer, ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
+import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 
-/** How a name correction ended, in words the Correct name sheet turns into a message. */
-export type RenameResult =
-  'saved' | 'not-found' | 'refused' | 'signed-out' | 'network' | 'unavailable';
+/** How a name correction ended: saved, the account is gone, or the reason it was not saved. */
+export type RenameResult = 'saved' | 'not-found' | SaveProblem;
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
-
-function resultFor(problem: ApiProblem): RenameResult {
-  switch (problem) {
-    case 'not-found':
-    case 'signed-out':
-    case 'network':
-    case 'unavailable':
-      return problem;
-    case 'no-pass':
-      return 'network';
-    default:
-      return 'refused';
-  }
-}
 
 /**
  * Asks our API to correct a member's name (rule R13). The server checks again that the caller is
@@ -33,7 +19,8 @@ export async function renameMember(
   call: Call = callApi,
 ): Promise<RenameResult> {
   const answer = await call(`/members/${encodeURIComponent(id)}/name`, { patch: { fullName } });
-  return answer.ok ? 'saved' : resultFor(answer.problem);
+  if (answer.ok) return 'saved';
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
 }
 
 /**
