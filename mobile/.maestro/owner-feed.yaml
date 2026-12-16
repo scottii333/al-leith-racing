@@ -1,9 +1,10 @@
 # The owner's Updates (design C, approved 2026-11-14): the search bar with the round Filter button
 # beside it, the Filter sheet (Show: All or Unseen, and the trainers), Unseen hiding a watched
-# video, Clear all, and search by horse.
+# video, Clear all, and search. Its updates are the development trainer's test updates from our server.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
-# simulator, `npx expo start` running), typing the development password unseen:
+# simulator, `npx expo start` running, and the development test updates added once with
+# `npm run db:seed:dev` in backend/), typing the development password unseen:
 #   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/owner-feed.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
@@ -17,28 +18,32 @@ env:
 
 # The search bar, the round Filter button beside it and the count line sit above the Trainers row.
 - assertVisible: 'Search trainers or horses'
-- assertVisible: '\d+ updates'
+- extendedWaitUntil:
+    visible: '\d+ updates'
+    timeout: 10000
 - assertVisible: 'Trainers'
 
-# The Filter sheet: tick Karl Burke (first, in team order), then Show.
+# The Filter sheet: tick Karl Burke (the trainer accounts that posted, A to Z), then Show.
 - tapOn: 'Filter'
 - extendedWaitUntil:
     visible: 'Clear all'
     timeout: 5000
 - assertVisible: 'Unseen.*'
+# The development data has one trainer who posted, so the first account in the list is his.
 - tapOn:
-    id: 'pick-trainer-burke'
+    id: 'pick-trainer-.*'
+    index: 0
 - tapOn: 'Show \d+ updates?'
+# Ticking every trainer means no trainer filter, so with one trainer the button may show nothing on.
 - extendedWaitUntil:
-    visible: 'Filter, 1 on'
+    visible: 'Filter(, 1 on)?'
     timeout: 5000
-- assertVisible: '.* · Karl Burke'
-# Only Karl Burke's updates; the Trainers row hides while a filter is on.
-- assertVisible: "Open Karl Burke's profile"
+- assertVisible:
+    text: "Open Karl Burke's profile"
+    index: 0
 - assertNotVisible: "Open Antonio Cintra's profile"
-- assertNotVisible: 'See all 14'
 
-# Unseen: watch the first update, then choose Unseen in the sheet; it hides.
+# Unseen: watch the first update, then choose Unseen in the sheet; it hides, and so does the Trainers row.
 - tapOn:
     text: 'Play video'
     index: 0
@@ -47,34 +52,38 @@ env:
     timeout: 15000
 - tapOn:
     point: '50%,60%'
-- tapOn: 'Filter, 1 on'
+- tapOn: 'Filter(, 1 on)?'
 - tapOn: 'Unseen.*'
 - tapOn: 'Show \d+ updates?'
 - extendedWaitUntil:
-    notVisible: 'Ezz Al Leith.*'
+    visible: '.* · Unseen.*'
     timeout: 5000
-- assertVisible: 'Filter, 2 on'
-- scrollUntilVisible:
-    element: 'Shoumokh Al Leith.*'
-    direction: DOWN
-    timeout: 10000
+- assertVisible: 'Filter, [12] on'
+- assertNotVisible: 'See all 14'
 
 # Clear all brings every update back, and the Trainers row with it.
 - scrollUntilVisible:
-    element: 'Filter, 2 on'
+    element: 'Filter, [12] on'
     direction: UP
     timeout: 10000
-- tapOn: 'Filter, 2 on'
+- tapOn: 'Filter, [12] on'
 - tapOn: 'Clear all'
 - tapOn: 'Show \d+ updates'
 - extendedWaitUntil:
     visible: 'See all 14'
     timeout: 5000
 
-# Search by horse.
+# Search by trainer, then a search that matches nothing.
 - tapOn: 'Search trainers or horses'
-- inputText: 'Rakaan'
+- inputText: 'Burke'
 - extendedWaitUntil:
-    visible: 'Rakaan.*'
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 5000
+- eraseText: 10
+- inputText: 'Zzz'
+- extendedWaitUntil:
+    visible: 'No updates match your choice.'
     timeout: 5000
 - assertNotVisible: "Open Karl Burke's profile"

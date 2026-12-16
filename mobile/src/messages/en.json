@@ -650,8 +650,8 @@
       "back": "Back",
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it.",
-      "sample": "Sample video",
-      "sampleCaption": "· Sample video, not of this horse."
+      "cantLoad": "Could not load this update",
+      "videoNotReady": "Video not ready"
     },
     "roles": {
       "trainer": "Trainer",
@@ -670,7 +670,8 @@
     },
     "feed": {
       "search": "Search trainers or horses",
-      "empty": "No updates match your choice."
+      "empty": "No updates match your choice.",
+      "cantLoad": "Could not load updates"
     }
   },
   "races": {
@@ -806,7 +807,8 @@
       "wrongType": "Choose a JPEG, PNG or HEIC photo.",
       "pickFailed": "Could not open the photo. Try again.",
       "ok": "OK"
-    }
+    },
+    "cantLoad": "Could not load this profile"
   },
   "community": {
     "title": "Trainers",

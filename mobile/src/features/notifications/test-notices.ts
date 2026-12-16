@@ -1,4 +1,4 @@
-import type { FeedPost } from '@/features/members/sample-posts';
+import type { FeedPost } from '@/features/members/feed-post';
 import type { Language } from '@/i18n';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -27,8 +27,8 @@ export function buildTestNotices({ wins, raceDays, horses, posts, team }: TestSo
   const [day] = raceDays;
   const [horse] = horses;
   const [post] = posts;
-  // Someone other than the update's own trainer likes it and comments on it.
-  const by = post ? team.find((member) => member.key !== post.author.key) : undefined;
+  // A Team page trainer is never an update's account (decision 0063), so anyone of them is someone else.
+  const [by] = team;
   return [
     win && { key: 'test-win', kind: 'newWin' as const, win },
     day && { key: 'test-race-day', kind: 'raceDay' as const, day },

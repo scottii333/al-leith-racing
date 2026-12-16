@@ -11,3 +11,11 @@ export const text = (value: unknown): string | undefined =>
 /** A whole number, or nothing. */
 export const wholeNumber = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+
+// The same rule as our server's id check (Zod 4 `z.uuid()`), so an id it would refuse is never sent.
+const UUID =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
+
+/** An id of the shape our server makes, or nothing. Ids from links and answers are untrusted. */
+export const uuid = (value: unknown): string | undefined =>
+  typeof value === 'string' && UUID.test(value) ? value : undefined;

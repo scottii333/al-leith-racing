@@ -6,7 +6,7 @@
 
 ## What we decided
 - **Package:** `expo-video` (Expo's own player, version matched to our Expo SDK 58), added to `app.json` as a plugin. It has native code, so the app had to be rebuilt once (`npx expo run:ios`).
-- **What a post holds:** each item is either a photo or a video (`PostMediaItem` in `src/features/members/sample-posts.ts`). Small previews (a profile's Posts square, a notification) use the post's first photo, or a play mark when the post starts with a video.
+- **What a post holds:** each item is either a photo or a video (`PostMediaItem`). Small previews (a profile's Posts square, a notification) use the post's first photo, or a play mark when the post starts with a video. *Since 2026-12-16 updates are videos only and come from our server: `PostMediaItem` lives in `src/features/members/feed-post.ts` and holds a video only, and a profile's square shows the first video's still with a play mark.*
 - **How a video plays (`src/components/ui/looping-video.tsx`):** silent, on repeat, only while it is the item showing and the screen is open. It pauses when swiped away or when the screen is left.
 - **Reduce Motion:** a video never plays by itself; the phone's own play button is shown instead (WCAG 2.2, 2.2.2 Pause, Stop, Hide).
 - **Sample data:** the sample posts stay photos only. We have no real race videos, and our copy is facts only, so we do not invent any. Videos appear once members post them through our server.

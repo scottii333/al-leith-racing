@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
-import { record, text } from '@/lib/api/read';
+import { record, text, uuid } from '@/lib/api/read';
 import { isSystemAdmin, type Session, useSession } from '@/lib/session';
 
 /** An account as our server keeps it (decision 0063): a full name, an email and a role, never a Team page key. */
@@ -21,14 +21,8 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-// The same rule as our server's id check (Zod 4 `z.uuid()`), so an id it would refuse is "not found" here.
-const ACCOUNT_ID =
-  /^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/i;
-
-/** The account id from a link, or nothing when it cannot be one. The link is untrusted. */
-export function accountIdOf(value: unknown): string | undefined {
-  return typeof value === 'string' && ACCOUNT_ID.test(value) ? value : undefined;
-}
+/** The account id from a link, or nothing when it cannot be one, so an id our server would refuse is "not found" here. */
+export const accountIdOf = uuid;
 
 const role = (value: unknown) => ACCOUNT_ROLES.find((known) => known === value);
 const status = (value: unknown) => ACCOUNT_STATUSES.find((known) => known === value);

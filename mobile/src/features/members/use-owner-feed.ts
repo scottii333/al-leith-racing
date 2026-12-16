@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 
-import { getAllPosts } from '@/features/post/all-posts';
-import { useTranslation } from '@/i18n';
-import { getTeam } from '@/lib/data/team';
+import { useSlowWait } from '@/hooks/use-slow-wait';
+import { loadState } from '@/lib/api/load-state';
 import { viewerOf, watchedBy } from '@/lib/data/update-views';
 import { ownTrainerId, useSession } from '@/lib/session';
 
@@ -14,35 +13,49 @@ import {
   filterFeed,
   filterOf,
 } from './feed-filter';
-import { type FeedPost, postsBy } from './sample-posts';
+import { authorsOf, type FeedPost, postsBy, useFeedPosts } from './feed-post';
+
+const NONE: readonly FeedPost[] = [];
+
+/** The feed from our server and where its loading stands: shimmer, problem, content or nothing yet (decision 0064). */
+function useFeedLoad() {
+  const server = useFeedPosts();
+  const slow = useSlowWait(server.waiting);
+  return {
+    all: server.posts ?? NONE,
+    state: loadState({ loaded: server.posts !== undefined, slow, failed: server.failed }),
+    /** True when the last refresh failed while an older copy is shown. */
+    failed: server.failed,
+    reload: server.reload,
+  };
+}
 
 /**
- * The Updates feed and, for owners and the admin, its search and Filter sheet. A trainer gets
- * only their own updates and no filter (decision 0027).
+ * The Updates feed from our server and, for owners and the admin, its search and Filter sheet. A
+ * trainer gets only their own updates and no filter (decision 0027).
  */
 export function useOwnerFeed() {
-  const { t } = useTranslation();
   const session = useSession();
   const trainer = session ? ownTrainerId(session) : undefined;
   const viewerId = viewerOf(session)?.id;
+  const { all, ...load } = useFeedLoad();
   const [filter, setFilter] = useState<FeedFilter>(EVERY_UPDATE);
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
+  const trainers = useMemo(() => authorsOf(all), [all]);
 
-  const shownFor = useMemo(() => {
-    // Owners search the trainer's name and the horse's name.
-    const textsOf = (post: FeedPost) => [t(`team.members.${post.author.key}.name`), post.horse];
-    return (chosen: FeedFilter) => filterFeed(getAllPosts(), chosen, query, textsOf);
-    // `t` follows the language, which restarts the app when it changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  const shownFor = useMemo(
+    () => (chosen: FeedFilter) => filterFeed(all, chosen, query),
+    [all, query],
+  );
+  // Our server already sends a trainer only their own; the second check keeps it so (rule R3).
   const posts = useMemo(
-    () => (trainer ? postsBy(getAllPosts(), trainer) : shownFor(filter)),
-    [trainer, shownFor, filter],
+    () => (trainer ? postsBy(all, trainer) : shownFor(filter)),
+    [trainer, all, shownFor, filter],
   );
 
   const toFilter = (choice: FeedChoice) =>
-    filterOf(choice, filter, () => watchedBy(viewerId), getTeam().length);
+    filterOf(choice, filter, () => watchedBy(viewerId), trainers.length);
   const apply = (choice: FeedChoice) => {
     setFilter(toFilter(choice));
     setPicking(false);
@@ -51,6 +64,9 @@ export function useOwnerFeed() {
   return {
     trainer,
     posts,
+    /** The trainer accounts to tick: those who posted, A to Z. */
+    trainers,
+    ...load,
     filter,
     query,
     setQuery,

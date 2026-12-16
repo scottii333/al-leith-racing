@@ -1,4 +1,4 @@
-import { getAllPosts } from '@/features/post/all-posts';
+import type { FeedPost } from '@/features/members/feed-post';
 import { translate } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getTeam } from '@/lib/data/team';
@@ -6,12 +6,20 @@ import { getLatestWins } from '@/lib/data/wins';
 
 import { buildVisitorNotices, noticeWords } from './notifications';
 
-describe('noticeWords', () => {
-  const post = getAllPosts()[0]!;
-  const by = getTeam().find((member) => member.key !== post.author.key)!;
+const post: FeedPost = {
+  key: '01900000-0000-7000-8000-0000000000a1',
+  createdAt: '2026-12-16T09:30:00.000Z',
+  author: { id: 'acct-karl', name: 'Karl Burke' },
+  horse: 'Miss Yechance',
+  media: [],
+};
 
-  it('names the trainer and the horse, and opens the update', () => {
+describe('noticeWords', () => {
+  const by = getTeam()[0]!;
+
+  it("names the trainer's account and the horse, and opens the update", () => {
     const words = noticeWords({ key: 'p', kind: 'newPost', post }, 'en');
+    expect(words.who).toBe('Karl Burke');
     expect(words.text).toBe(`posted an update about ${post.horse}.`);
     expect(words.href).toBe(`/members/post/${post.key}`);
   });

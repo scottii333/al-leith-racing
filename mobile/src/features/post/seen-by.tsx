@@ -5,7 +5,6 @@ import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTranslation } from '@/i18n';
-import type { TeamKey } from '@/lib/data/team';
 import { useViews } from '@/lib/data/update-views';
 import { ownTrainerId, useSession } from '@/lib/session';
 
@@ -21,7 +20,7 @@ export function SeenBy({
   edge,
 }: {
   postKey: string;
-  author: TeamKey;
+  author: string;
   edge: number;
 }) {
   const { t, language } = useTranslation();

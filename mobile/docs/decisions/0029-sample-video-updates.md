@@ -1,6 +1,6 @@
 # 0029 — Sample video updates from free, licensed stock clips
 
-**State:** Accepted (asked for by the owner, 2026-11-09)   **Date:** 2026-11-09
+**State:** Accepted (asked for by the owner, 2026-11-09). Replaced on 2026-12-16 by the Updates feed from our server (issue #156, PR #283): the app's sample updates and their clip list (`src/lib/data/sample-videos.ts`) are removed, and the same six free Mixkit clips live on as the development test updates on our server (`backend/src/updates/sample-clips.ts`)   **Date:** 2026-11-09
 
 **In plain words:** trainers' updates are videos only. Until trainers post their own, every trainer on the team shows two sample updates, each about one of their own horses, with a free stock video of horses at a stable. Each sample says "Sample video" on it and in its words, so nobody thinks the clip shows our horse.
 

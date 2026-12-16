@@ -1,10 +1,11 @@
-import { type FeedPost, postsBy } from '@/features/members/sample-posts';
+import { type FeedPost, type PostAuthor, postsBy } from '@/features/members/feed-post';
+import type { ServerHorse } from '@/lib/api/horses';
 import { type StableHorse, stableHorsesOf } from '@/lib/data/stable-horses';
 import type { TeamMember } from '@/lib/data/team';
 
-/** Whose profile it is: a trainer on the Team page (the sample updates), or a signed-in account. */
+/** Whose profile it is: a trainer on the Team page, or an account (whose updates come from our server). */
 export type ProfileOwner = {
-  /** The Team page key or the account id, the same id their updates and horses carry. */
+  /** The Team page key or the account id; only an account id carries updates (decision 0063). */
   id: string;
   name: string;
   role: string;
@@ -35,6 +36,19 @@ export function buildProfile(
     posts: postsBy(posts, owner.id),
     horses: stableHorsesOf(owner.id, allHorses),
   };
+}
+
+/**
+ * A trainer account by its id: from the updates they posted, else from the horses they train. Our
+ * server sends only what the person may see, so an account found nowhere is "not found".
+ */
+export function findAccount(
+  id: string,
+  posts: readonly FeedPost[] | undefined,
+  horses: readonly ServerHorse[] | undefined,
+): PostAuthor | undefined {
+  const posted = posts?.find((post) => post.author.id === id)?.author;
+  return posted ?? horses?.flatMap((horse) => horse.trainers).find((trainer) => trainer.id === id);
 }
 
 /** Splits the posts into rows of three, so the grid can draw only the rows on screen. */

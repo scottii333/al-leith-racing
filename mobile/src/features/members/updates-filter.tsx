@@ -2,7 +2,11 @@ import { View } from 'react-native';
 
 import { pluralForm } from '@/features/races/race-text';
 import { FilterBar } from '@/features/trainer-filter/filter-bar';
-import { OptionRow, SheetSection, TrainerSection } from '@/features/trainer-filter/filter-rows';
+import {
+  AccountTrainerSection,
+  OptionRow,
+  SheetSection,
+} from '@/features/trainer-filter/filter-rows';
 import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
 import { summaryLine, trainersPart } from '@/features/trainer-filter/filter-summary';
 import { useTranslation } from '@/i18n';
@@ -19,13 +23,16 @@ const NOTHING_ON: FeedChoice = { trainers: [], unseen: false };
 export function UpdatesFilterBar({ feed, edge }: { feed: Feed; edge: number }) {
   const { t, language } = useTranslation();
   const count = feed.posts.length;
+  const nameOf = (id: string) => feed.trainers.find((trainer) => trainer.id === id)?.name ?? '';
+  // Before the first answer the line never says "0 updates" by mistake.
+  const loaded = feed.state === 'ready';
   const summary = summaryLine([
-    t(`trainerFilter.updates.${pluralForm(count, language)}`, { count: String(count) }),
+    loaded
+      ? t(`trainerFilter.updates.${pluralForm(count, language)}`, { count: String(count) })
+      : undefined,
     feed.filter.hidden ? t('trainerFilter.unseen') : undefined,
-    trainersPart(
-      feed.filter.trainers,
-      (key) => t(`team.members.${key}.name`),
-      (n) => t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
+    trainersPart(feed.filter.trainers, nameOf, (n) =>
+      t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
     ),
   ]);
   return (
@@ -75,7 +82,8 @@ export function UpdatesFilterSheet({ feed }: { feed: Feed }) {
               onPress={() => setChoice({ ...choice, unseen: true })}
             />
           </SheetSection>
-          <TrainerSection
+          <AccountTrainerSection
+            trainers={feed.trainers}
             chosen={choice.trainers}
             onPick={(key) =>
               setChoice({ ...choice, trainers: toggleTrainer(choice.trainers, key) })

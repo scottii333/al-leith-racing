@@ -1,14 +1,15 @@
-import { Image } from 'expo-image';
 import { useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { GlassChip } from '@/components/ui/glass-chip';
+import { Icon } from '@/components/ui/icon';
 import { PageDots } from '@/components/ui/page-dots';
 import { UpdateVideo, type UpdateVideoHandle } from '@/components/ui/update-video';
 import { spacing } from '@/constants/theme';
-import { type FeedPost, type PostMediaItem } from '@/features/members/sample-posts';
+import type { FeedPost, PostMediaItem } from '@/features/members/feed-post';
 import { usePageProgress } from '@/hooks/use-page-progress';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { recordView, viewerOf } from '@/lib/data/update-views';
 import { useSession } from '@/lib/session';
@@ -27,15 +28,15 @@ type PostMediaProps = {
 };
 
 /**
- * The video or photo, or a sideways strip of them with "1/2" and dots, and a sample says so on it.
- * Each item handles its own tap, so a sideways swipe always reaches the strip.
+ * The video, or a sideways strip of videos with "1/2" and dots. Each item handles its own tap, so a
+ * sideways swipe always reaches the strip.
  */
 export function PostMedia({ post, width, height, onOpen, onScreen = true }: PostMediaProps) {
   const { t } = useTranslation();
   const { media } = post;
   const { progress, index, onScroll } = usePageProgress(width, media.length);
-  const badge = post.sample ? t('members.post.sample') : undefined;
   const several = media.length > 1;
+  if (media.length === 0) return <NoVideo width={width} height={height} onOpen={onOpen} />;
 
   return (
     <View>
@@ -60,13 +61,6 @@ export function PostMedia({ post, width, height, onOpen, onScreen = true }: Post
             />
           )}
         />
-        {badge ? (
-          <View pointerEvents="none" className="absolute bottom-0 start-0 p-compact">
-            <View className="rounded-full bg-primary px-compact py-xs">
-              <Text className="text-caption font-semibold text-on-primary">{badge}</Text>
-            </View>
-          </View>
-        ) : null}
         {several ? (
           <View pointerEvents="none" className="absolute end-0 top-0 p-compact">
             <GlassChip
@@ -105,42 +99,33 @@ type MediaItemProps = {
 };
 
 /**
- * One photo or video. In the feed a tap on a playing video pauses it, otherwise it opens the
- * update; on the update's page one tap plays or pauses and a double-tap likes it.
+ * One video. In the feed a tap on a playing video pauses it, otherwise it opens the update; on the
+ * update's page one tap plays or pauses and a double-tap likes it.
  */
 function MediaItem({ item, postKey, horse, active, width, height, onOpen }: MediaItemProps) {
   const { t } = useTranslation();
   const words = useVideoWords(horse);
   const viewer = viewerOf(useSession());
   const video = useRef<UpdateVideoHandle>(null);
-  const shown =
-    item.kind === 'video' ? (
-      <UpdateVideo
-        ref={video}
-        uri={item.uri}
-        poster={item.poster}
-        seconds={item.seconds}
-        active={active}
-        width={width}
-        height={height}
-        words={words}
-        withPositionBar={!onOpen}
-        onPlay={() => recordView(postKey, viewer)}
-      />
-    ) : (
-      <Image
-        source={item.source}
-        alt={horse}
-        contentFit="cover"
-        transition={200}
-        style={{ width, height }}
-      />
-    );
+  const shown = (
+    <UpdateVideo
+      ref={video}
+      uri={item.uri}
+      poster={item.poster}
+      seconds={item.seconds}
+      active={active}
+      width={width}
+      height={height}
+      words={words}
+      withPositionBar={!onOpen}
+      onPlay={() => recordView(postKey, viewer)}
+    />
+  );
   if (!onOpen) {
     return (
       <DoubleTapLike
         postKey={postKey}
-        accessible={item.kind !== 'video'}
+        accessible={false}
         onSingleTap={() => video.current?.toggle()}
       >
         {shown}
@@ -151,16 +136,45 @@ function MediaItem({ item, postKey, horse, active, width, height, onOpen }: Medi
     <Pressable
       // A video has its own buttons inside, so screen readers reach those and open the update
       // with the "Open update" action instead of one big button that hides them.
-      accessible={item.kind !== 'video'}
+      accessible={false}
       accessibilityRole="button"
       accessibilityLabel={t('members.post.open')}
-      accessibilityActions={
-        item.kind === 'video' ? [{ name: 'activate', label: t('members.post.open') }] : undefined
-      }
+      accessibilityActions={[{ name: 'activate', label: t('members.post.open') }]}
       onAccessibilityAction={() => onOpen()}
       onPress={() => (video.current?.isPlaying() ? video.current.toggle() : onOpen())}
     >
       {shown}
+    </Pressable>
+  );
+}
+
+type NoVideoProps = { width: number; height: number; onOpen?: () => void };
+
+/** A still, plain block with the horse sign while the update's video is being prepared on our server. */
+function NoVideo({ width, height, onOpen }: NoVideoProps) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const notReady = t('members.post.videoNotReady');
+  const block = (
+    <View
+      accessible={!onOpen}
+      accessibilityLabel={onOpen ? undefined : notReady}
+      className="items-center justify-center bg-tint"
+      style={{ width, height }}
+    >
+      <Icon name="horse" size={Math.round(width * 0.16)} color={theme.muted} />
+    </View>
+  );
+  if (!onOpen) return block;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('members.post.open')}
+      accessibilityHint={notReady}
+      onPress={onOpen}
+      className="active:opacity-70"
+    >
+      {block}
     </Pressable>
   );
 }

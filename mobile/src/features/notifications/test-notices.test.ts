@@ -1,4 +1,4 @@
-import { getAllPosts } from '@/features/post/all-posts';
+import type { FeedPost } from '@/features/members/feed-post';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getStableHorses } from '@/lib/data/stable-horses';
 import { getTeam } from '@/lib/data/team';
@@ -8,11 +8,19 @@ import { inAppPath } from '@/lib/notifications/in-app-path';
 import { noticeWords } from './notifications';
 import { buildTestNotices, toLocalNotice } from './test-notices';
 
+const post: FeedPost = {
+  key: '01900000-0000-7000-8000-0000000000a1',
+  createdAt: '2026-12-16T09:30:00.000Z',
+  author: { id: 'acct-karl', name: 'Karl Burke' },
+  horse: 'Miss Yechance',
+  media: [],
+};
+
 const sources = {
   wins: getLatestWins(1),
   raceDays: getUpcomingRaceDays(''),
   horses: getStableHorses(),
-  posts: getAllPosts(),
+  posts: [post],
   team: getTeam(),
 };
 
@@ -30,10 +38,10 @@ describe('buildTestNotices', () => {
     ]);
   });
 
-  it('has the like and the comment come from someone other than the update’s trainer', () => {
+  it('has the like and the comment come from a Team page trainer, never the update’s account', () => {
     for (const notice of notices) {
       if (notice.kind === 'postLiked' || notice.kind === 'newComment') {
-        expect(notice.by.key).not.toBe(notice.post.author.key);
+        expect(notice.by.key).not.toBe(notice.post.author.id);
       }
     }
   });
@@ -59,7 +67,6 @@ describe('toLocalNotice', () => {
   });
 
   it('starts the sentence with a capital letter', () => {
-    const post = getAllPosts()[0]!;
     const local = toLocalNotice({ key: 'p', kind: 'newPost', post }, 'en');
     expect(local.body).toBe(`Posted an update about ${post.horse}.`);
     const club = toLocalNotice(notices[0]!, 'en');
@@ -68,7 +75,6 @@ describe('toLocalNotice', () => {
   });
 
   it('keeps Arabic as it is, since Arabic has no capital letters', () => {
-    const post = getAllPosts()[0]!;
     const local = toLocalNotice({ key: 'p', kind: 'newPost', post }, 'ar');
     expect(local.body).toBe(noticeWords({ key: 'p', kind: 'newPost', post }, 'ar').text);
   });

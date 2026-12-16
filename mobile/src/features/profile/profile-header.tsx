@@ -35,9 +35,12 @@ type ProfileHeaderProps = {
   own: boolean;
   /** False while the horses are not loaded, so the header never says "No horses" by mistake. */
   horsesCounted?: boolean;
+  /** False while the updates are not loaded, for the same reason. */
+  postsCounted?: boolean;
 };
 
-export function ProfileHeader({ profile, own, horsesCounted = true }: ProfileHeaderProps) {
+export function ProfileHeader(props: ProfileHeaderProps) {
+  const { profile, own, horsesCounted = true, postsCounted = true } = props;
   const { t } = useTranslation();
   const router = useRouter();
   const { isTablet } = useScreenSize();
@@ -70,7 +73,7 @@ export function ProfileHeader({ profile, own, horsesCounted = true }: ProfileHea
               <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
             )}
           </View>
-          <Counts profile={profile} horsesCounted={horsesCounted} />
+          <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
         </View>
         <View className="gap-xs">
           <Text accessibilityRole="header" className="font-display text-title text-foreground">
@@ -91,16 +94,20 @@ export function ProfileHeader({ profile, own, horsesCounted = true }: ProfileHea
   );
 }
 
+type CountsProps = { profile: Profile; horsesCounted: boolean; postsCounted: boolean };
+
 /** "4 posts · 4 horses", next to the profile photo. */
-function Counts({ profile, horsesCounted }: { profile: Profile; horsesCounted: boolean }) {
+function Counts({ profile, horsesCounted, postsCounted }: CountsProps) {
   const { t, language } = useTranslation();
   const posts = profile.posts.length;
   const horses = profile.horses.length;
   return (
     <View className="flex-1 flex-row flex-wrap gap-md pb-sm">
-      <Text className="text-label text-foreground">
-        {t(`profile.postCount.${pluralForm(posts, language)}`, { count: String(posts) })}
-      </Text>
+      {postsCounted ? (
+        <Text className="text-label text-foreground">
+          {t(`profile.postCount.${pluralForm(posts, language)}`, { count: String(posts) })}
+        </Text>
+      ) : null}
       {horsesCounted ? (
         <Text className="text-label text-foreground">
           {t(`horses.count.${pluralForm(horses, language)}`, { count: String(horses) })}

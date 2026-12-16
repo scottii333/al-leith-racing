@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
-import { getAllPosts } from '@/features/post/all-posts';
+import { useFeedPosts } from '@/features/members/feed-post';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -29,6 +29,8 @@ const GAP_SECONDS = 5;
 const preview = ({ title, body }: LocalNotice) => `${title}\n${body}`;
 
 function useTestNotices(): Notice[] {
+  // The newest update from our server; with none loaded, the update kinds are left out.
+  const { posts } = useFeedPosts();
   return useMemo(() => {
     const upcoming = getUpcomingRaceDays(todayIso());
     // After the last listed race day, the most recent one still shows what the words look like.
@@ -37,10 +39,10 @@ function useTestNotices(): Notice[] {
       wins: getLatestWins(1),
       raceDays,
       horses: getStableHorses(),
-      posts: getAllPosts(),
+      posts: posts ?? [],
       team: getTeam(),
     });
-  }, []);
+  }, [posts]);
 }
 
 /** Asks for permission, then shows the notices `gap` seconds apart (at once when `gap` is 0). */
