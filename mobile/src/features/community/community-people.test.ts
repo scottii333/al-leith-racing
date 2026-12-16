@@ -1,29 +1,30 @@
-import { getCommunity, getPerson } from '@/lib/data/community';
-import type { CommunityPerson } from '@/lib/data/community';
+import type { ServerHorse } from '@/lib/api/horses';
 
-import { filterPeople } from './community-people';
+import { filterTrainers, horseCountOf } from './community-people';
 
-const burke = getPerson('burke');
-const watson = getPerson('watson');
-if (!burke || !watson) throw new Error('sample people are missing');
-const people = [burke, watson];
-const textsOf = (person: CommunityPerson) =>
-  person.member.key === 'burke' ? ['Karl Burke', 'Trainer'] : ['Doug Watson', 'Trainer'];
+const KARL = { id: '01900000-0000-7000-8000-00000000000c', name: 'Karl Burke' };
+const DOUG = { id: '01900000-0000-7000-8000-00000000000d', name: 'Doug Watson' };
+const horse = (key: string, trainers: ServerHorse['trainers']): ServerHorse => ({
+  id: key,
+  key,
+  name: key,
+  trainers,
+});
 
-describe('the Community', () => {
-  it('holds every trainer', () => {
-    expect(getCommunity()).toHaveLength(14);
+describe('the Trainers search', () => {
+  it('shows every trainer until something is typed, then only the matching full names', () => {
+    expect(filterTrainers([KARL, DOUG], '')).toEqual([KARL, DOUG]);
+    expect(filterTrainers([KARL, DOUG], 'watson')).toEqual([DOUG]);
+    expect(filterTrainers([KARL, DOUG], '  karl   BURKE ')).toEqual([KARL]);
+    expect(filterTrainers([KARL, DOUG], 'nobody')).toEqual([]);
   });
+});
 
-  it('finds a person only by a real key (keys come from links)', () => {
-    expect(getPerson('cintra')?.member.key).toBe('cintra');
-    expect(getPerson('nobody')).toBeUndefined();
-    expect(getPerson(['cintra'])).toBeUndefined();
-  });
-
-  it('shows every trainer until something is typed, then only the matches', () => {
-    expect(filterPeople(people, '', textsOf)).toEqual(people);
-    expect(filterPeople(people, 'watson', textsOf)).toEqual([watson]);
-    expect(filterPeople(people, 'nobody', textsOf)).toEqual([]);
+describe('horseCountOf', () => {
+  it('counts the horses a trainer account trains, a shared horse for each trainer', () => {
+    const horses = [horse('a', [KARL]), horse('b', [KARL, DOUG]), horse('c', [])];
+    expect(horseCountOf(KARL.id, horses)).toBe(2);
+    expect(horseCountOf(DOUG.id, horses)).toBe(1);
+    expect(horseCountOf('01900000-0000-7000-8000-0000000000ff', horses)).toBe(0);
   });
 });

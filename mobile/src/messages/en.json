@@ -820,6 +820,8 @@
     "seeAll": "See all {count}",
     "search": "Search trainers",
     "empty": "No trainer matches your search.",
+    "none": "No trainers yet.",
+    "cantLoad": "Could not load trainers",
     "open": "Open {name}'s profile"
   },
   "comments": {

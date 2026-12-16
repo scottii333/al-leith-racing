@@ -7,38 +7,46 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { SearchBar } from '@/components/ui/search-bar';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { type CommunityPerson, getCommunity } from '@/lib/data/community';
-import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { type ServerHorse, useHorses } from '@/lib/api/horses';
+import type { TrainerAccount } from '@/lib/api/trainer-accounts';
 
-import { filterPeople } from './community-people';
+import { filterTrainers, horseCountOf } from './community-people';
+import { useTrainerList } from './use-trainer-list';
 
 const AVATAR = size.avatar;
+/** About one phone screen of row shapes while the trainers load. */
+const PLACEHOLDER_ROWS = 6;
+
+type Trainers = ReturnType<typeof useTrainerList>;
 
 /**
- * The Trainers tab for owners and the admin (also opened by "See all" on Updates): every trainer,
- * searched by name or place. A tap opens their profile inside the tab.
+ * The Trainers tab for owners and the admin (also opened by "See all" on Updates): every trainer
+ * account from our server, searched by full name. A tap opens their profile inside the tab.
  */
 export function CommunityScreen() {
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<CommunityPerson>>();
+  const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<TrainerAccount>>();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
-  const people = getCommunity();
-  const textsOf = (person: CommunityPerson) => [
-    t(`team.members.${person.member.key}.name`),
-    t(`team.members.${person.member.key}.role`),
-  ];
-  const shown = filterPeople(people, query, textsOf);
+  const [pulled, setPulled] = useState(false);
+  const list = useTrainerList();
+  const { horses } = useHorses();
+  const shown = list.state === 'ready' ? filterTrainers(list.trainers ?? [], query) : [];
+  const refresh = () => {
+    setPulled(true);
+    void list.reload().finally(() => setPulled(false));
+  };
 
   return (
     <Animated.FlatList
@@ -47,13 +55,13 @@ export function CommunityScreen() {
       scrollEventThrottle={16}
       className="bg-background"
       data={shown}
-      keyExtractor={(person) => person.member.key}
-      renderItem={({ item }) => <PersonRow person={item} />}
+      keyExtractor={(trainer) => trainer.id}
+      renderItem={({ item }) => <TrainerRow trainer={item} horses={horses} />}
       ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
-      ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} />}
-      ListEmptyComponent={
-        <Text className="pt-md text-body text-muted">{t('community.empty')}</Text>
-      }
+      ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
+      ListEmptyComponent={<NoTrainers list={list} />}
+      refreshing={pulled}
+      onRefresh={list.state === 'ready' ? refresh : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
@@ -69,9 +77,9 @@ export function CommunityScreen() {
   );
 }
 
-type HeaderProps = { query: string; onQuery: (text: string) => void };
+type HeaderProps = { query: string; onQuery: (text: string) => void; list: Trainers };
 
-function CommunityHeader({ query, onQuery }: HeaderProps) {
+function CommunityHeader({ query, onQuery, list }: HeaderProps) {
   const { t } = useTranslation();
 
   return (
@@ -81,38 +89,83 @@ function CommunityHeader({ query, onQuery }: HeaderProps) {
         {t('community.title')}
       </Text>
       <SearchBar placeholder={t('community.search')} value={query} onChangeText={onQuery} />
+      {list.state === 'ready' && list.failed ? (
+        <Text className="text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+      ) : null}
     </View>
   );
 }
 
-/** Photo, name, role and how many horses; opens the person's profile. */
-function PersonRow({ person }: { person: CommunityPerson }) {
+/** What stands in for an empty list: shapes while slow, the problem, or a short note. */
+function NoTrainers({ list }: { list: Trainers }) {
+  const { t } = useTranslation();
+  if (list.state === 'shimmer') return <RowPlaceholders />;
+  if (list.state === 'problem')
+    return <LoadProblem title={t('community.cantLoad')} onRetry={list.reload} />;
+  if (list.state === 'quiet') return null;
+  const none = (list.trainers ?? []).length === 0;
+  return (
+    <Text className="pt-md text-body text-muted">
+      {none ? t('community.none') : t('community.empty')}
+    </Text>
+  );
+}
+
+type RowProps = { trainer: TrainerAccount; horses: readonly ServerHorse[] | undefined };
+
+/** Initials, full name, role and, once the horses are in, how many; opens the trainer's profile. */
+function TrainerRow({ trainer, horses }: RowProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();
-  const { key } = person.member;
-  const name = t(`team.members.${key}.name`);
-  const horses = stableHorsesOf(key).length;
+  const role = t('members.roles.trainer');
+  const count = horses ? horseCountOf(trainer.id, horses) : undefined;
+  const caption =
+    count === undefined
+      ? role
+      : `${role} · ${t(`horses.count.${pluralForm(count, language)}`, { count: String(count) })}`;
 
   return (
-    <Link href={`/members/member/${key}`} asChild>
+    <Link href={`/members/member/${trainer.id}`} asChild>
       <Pressable
         // Home has rows with the same label underneath, so screen tests tap this unique id.
-        testID={`community-person-${key}`}
+        testID={`community-person-${trainer.id}`}
         accessibilityRole="button"
-        accessibilityLabel={t('community.open', { name })}
+        accessibilityLabel={t('community.open', { name: trainer.name })}
         className="min-h-touch flex-row items-center gap-compact py-compact active:opacity-70"
       >
-        <TrainerPhoto member={person.member} size={AVATAR} corner={AVATAR / 2} />
+        <InitialsAvatar
+          name={trainer.name}
+          size={AVATAR}
+          textClassName="font-display text-section"
+        />
         <View className="flex-1">
           <Text className="text-label text-foreground" numberOfLines={1}>
-            {name}
+            {trainer.name}
           </Text>
           <Text className="text-caption text-muted" numberOfLines={1}>
-            {`${t(`team.members.${key}.role`)} · ${t(`horses.count.${pluralForm(horses, language)}`, { count: String(horses) })}`}
+            {caption}
           </Text>
         </View>
         <Icon name={arrowForward()} size={14} color={theme.muted} />
       </Pressable>
     </Link>
+  );
+}
+
+function RowPlaceholders() {
+  return (
+    <Skeleton>
+      {Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => (
+        <View key={index} className="min-h-touch flex-row items-center gap-compact py-compact">
+          <View style={{ width: AVATAR, height: AVATAR }}>
+            <SkeletonBlock className="h-full w-full rounded-full" />
+          </View>
+          <View className="flex-1 gap-xs">
+            <SkeletonBlock className="h-md w-1/2 rounded-sm" />
+            <SkeletonBlock className="h-compact w-1/3 rounded-sm" />
+          </View>
+        </View>
+      ))}
+    </Skeleton>
   );
 }
