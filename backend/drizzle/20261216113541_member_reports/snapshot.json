@@ -1,0 +1,1019 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9c971ff4-777f-461c-a163-be4d4b08e394",
+  "prevIds": [
+    "10c34eed-b78f-47ca-b2cf-d738c52e7ccf"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|tbl|app.reports",
+        "n|tbl|app.reports",
+        "e|tbl|app.reports",
+        "n|rel|app.reports",
+        "n|type|app.reports",
+        "n|rel|app.reports_pkey"
+      ],
+      "reads": [
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "notifications",
+        "report_id"
+      ],
+      "writes": [
+        "s|col|app.notifications.report_id",
+        "n|col|app.notifications.report_id",
+        "e|col|app.notifications.report_id"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "notifications",
+        "notifications_report_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.notifications_report_id_idx",
+        "n|idx|app.notifications_report_id_idx",
+        "e|idx|app.notifications_report_id_idx",
+        "n|rel|app.notifications_report_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.report_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_open_once_key"
+      ],
+      "writes": [
+        "s|idx|app.reports_open_once_key",
+        "n|idx|app.reports_open_once_key",
+        "e|idx|app.reports_open_once_key",
+        "n|rel|app.reports_open_once_key"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.reporter_id",
+        "n|col|app.reports.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_open_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_open_idx",
+        "n|idx|app.reports_open_idx",
+        "e|idx|app.reports_open_idx",
+        "n|rel|app.reports_open_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_reporter_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_reporter_id_idx",
+        "n|idx|app.reports_reporter_id_idx",
+        "e|idx|app.reports_reporter_id_idx",
+        "n|rel|app.reports_reporter_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.reporter_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_update_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_update_id_idx",
+        "n|idx|app.reports_update_id_idx",
+        "e|idx|app.reports_update_id_idx",
+        "n|rel|app.reports_update_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.update_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_comment_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_comment_id_idx",
+        "n|idx|app.reports_comment_id_idx",
+        "e|idx|app.reports_comment_id_idx",
+        "n|rel|app.reports_comment_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.comment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_profile_id_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_profile_id_idx",
+        "n|idx|app.reports_profile_id_idx",
+        "e|idx|app.reports_profile_id_idx",
+        "n|rel|app.reports_profile_id_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.profile_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "reports",
+        "reports_closed_by_idx"
+      ],
+      "writes": [
+        "s|idx|app.reports_closed_by_idx",
+        "n|idx|app.reports_closed_by_idx",
+        "e|idx|app.reports_closed_by_idx",
+        "n|rel|app.reports_closed_by_idx"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.reports.closed_by"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "notifications"
+      ],
+      "writes": [
+        "s|fk|app.notifications.notifications_report_id_reports_id_fkey",
+        "n|fk|app.notifications.notifications_report_id_reports_id_fkey",
+        "e|fk|app.notifications.notifications_report_id_reports_id_fkey",
+        "n|con|app.notifications.notifications_report_id_reports_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|col|app.notifications.report_id",
+        "n|col|app.reports.id",
+        "e|uniqueness|app.reports.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|app.reports.reports_reporter_id_profiles_id_fkey",
+        "n|fk|app.reports.reports_reporter_id_profiles_id_fkey",
+        "e|fk|app.reports.reports_reporter_id_profiles_id_fkey",
+        "n|con|app.reports.reports_reporter_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.reports.reporter_id",
+        "n|col|app.profiles.id",
+        "e|uniqueness|app.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|app.reports.reports_update_id_updates_id_fkey",
+        "n|fk|app.reports.reports_update_id_updates_id_fkey",
+        "e|fk|app.reports.reports_update_id_updates_id_fkey",
+        "n|con|app.reports.reports_update_id_updates_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.reports.update_id",
+        "n|col|app.updates.id",
+        "e|uniqueness|app.updates.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|app.reports.reports_comment_id_update_comments_id_fkey",
+        "n|fk|app.reports.reports_comment_id_update_comments_id_fkey",
+        "e|fk|app.reports.reports_comment_id_update_comments_id_fkey",
+        "n|con|app.reports.reports_comment_id_update_comments_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|col|app.reports.comment_id",
+        "n|col|app.update_comments.id",
+        "e|uniqueness|app.update_comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|app.reports.reports_profile_id_profiles_id_fkey",
+        "n|fk|app.reports.reports_profile_id_profiles_id_fkey",
+        "e|fk|app.reports.reports_profile_id_profiles_id_fkey",
+        "n|con|app.reports.reports_profile_id_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.reports.profile_id",
+        "n|col|app.profiles.id",
+        "e|uniqueness|app.profiles.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "reports"
+      ],
+      "writes": [
+        "s|fk|app.reports.reports_closed_by_profiles_id_fkey",
+        "n|fk|app.reports.reports_closed_by_profiles_id_fkey",
+        "e|fk|app.reports.reports_closed_by_profiles_id_fkey",
+        "n|con|app.reports.reports_closed_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.reports",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.reports.closed_by",
+        "n|col|app.profiles.id",
+        "e|uniqueness|app.profiles.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "notifications"
+      ],
+      "writes": [
+        "s|ck|app.notifications.notifications_kind_target"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.kind",
+        "n|col|app.notifications.update_id",
+        "n|col|app.notifications.horse_id",
+        "n|col|app.notifications.win_id",
+        "n|col|app.notifications.race_day_id",
+        "n|col|app.notifications.race_entry_id",
+        "n|col|app.notifications.report_id",
+        "e|col|app.notifications.kind",
+        "e|col|app.notifications.update_id",
+        "e|col|app.notifications.horse_id",
+        "e|col|app.notifications.win_id",
+        "e|col|app.notifications.race_day_id",
+        "e|col|app.notifications.race_entry_id"
+      ],
+      "sqlHash": "e72633abdb84551f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "name": "reports",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "report_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reporter_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "update_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "comment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "profile_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "details",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "state",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'open'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "closed_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "closed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "notifications_report_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "report_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_open_once_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "reporter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(\"update_id\", \"comment_id\", \"profile_id\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"state\" = 'open'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"state\" = 'open'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_reporter_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "reporter_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_update_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "update_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_comment_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "comment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_profile_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "profile_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_closed_by_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "closed_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "notifications_report_id_reports_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "report_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "reports",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_reporter_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reporter_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_update_id_updates_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "update_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "updates",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_comment_id_update_comments_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "comment_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "update_comments",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_profile_id_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "profile_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_closed_by_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "closed_by"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_kind_target",
+        "value": "case \"kind\"\n        when 'update' then \"update_id\" is not null and num_nonnulls(\"comment_id\", \"profile_id\") = 0\n        when 'comment' then \"comment_id\" is not null and num_nonnulls(\"update_id\", \"profile_id\") = 0\n        when 'member' then \"profile_id\" is not null and num_nonnulls(\"update_id\", \"comment_id\") = 0\n        else false end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_reason",
+        "value": "\"reason\" in ('spam', 'abuse', 'false', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_details",
+        "value": "\"details\" = btrim(\"details\") and char_length(\"details\") between 1 and 500",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_other_has_details",
+        "value": "\"reason\" <> 'other' or \"details\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_state",
+        "value": "case \"state\"\n        when 'open' then num_nonnulls(\"action\", \"closed_by\", \"closed_at\") = 0\n        when 'closed' then num_nonnulls(\"action\", \"closed_by\", \"closed_at\") = 3\n        else false end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_action",
+        "value": "\"action\" in ('remove_content', 'remove_access', 'no_action')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "reports",
+        "name": "reports_not_own_account",
+        "value": "\"reporter_id\" is distinct from \"profile_id\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"notifications\",\"notifications_kind_target\"]",
+      "set": {
+        "value": "case \"kind\"\n        when 'newPost' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'postLiked' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'newComment' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'horseAdded' then \"horse_id\" is not null and num_nonnulls(\"update_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'newWin' then \"win_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'raceDay' then \"race_day_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'raceAdded' then \"race_entry_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_day_id\", \"report_id\") = 0\n        when 'newReport' then \"report_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        else false end"
+      }
+    }
+  ]
+}

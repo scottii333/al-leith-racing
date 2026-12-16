@@ -56,7 +56,7 @@ flowchart TD
 | `people.ts` | `trainers`, `profiles` | Built |
 | `stable.ts` | `horses`, `horse_trainers`, `race_entries`, `wins`, `win_trainers`, `race_days`, `race_day_races` | Built |
 | `updates.ts` | `updates`, `update_videos`, `update_likes`, `update_comments`, `update_views` | Built |
-| `messages.ts` | `audit_log`, `notifications`, `devices` | Built |
+| `messages.ts` | `audit_log`, `notifications`, `devices`, `reports` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |
 
@@ -72,7 +72,7 @@ flowchart TD
 | `src/app.module.ts` | Joins the feature folders together. | Built |
 | `src/app.setup.ts` | Security headers, CORS and the address list (`/docs`, not in production); used by the server and the tests alike. | Built |
 | `src/config/` | The settings the server needs, checked when it starts. A wrong setting stops it at once. | Built |
-| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 17 tables (12 in the `app` schema, 5 public content) |
+| `src/database/` | The database link (`database.module.ts`) and the tables (`schema/`). | Built: 18 tables (13 in the `app` schema, 5 public content) |
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the Cognito pass check, the sign-in check that loads the member, and the member type. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
@@ -86,7 +86,8 @@ flowchart TD
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
 | `src/profiles/` | `GET /me`, `GET /trainer-accounts` (owners and the admin, `trainer-accounts.controller.ts`), and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
-| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 6 changes |
+| `src/reports/` | `POST /reports`: a member reports an update, a comment or an account, and every system admin is notified ([decision 0075](../../mobile/docs/decisions/0075-reports.md)) | Built (the admin's list and closing a report are step 2) |
+| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 9 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature
@@ -131,6 +132,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /notifications` | Every member, own only | Their notifications, newest first; ones about a hidden update, win or race drop out |
 | `GET /notifications/unread-count` | Every member, own only | The number for the badge |
 | `POST /notifications/:id/read`, `POST /notifications/read-all` | Every member, own only | Marks one or all as read |
+| `POST /reports` | Owners and trainers (the system admin gets 403) | Reports an update, a comment or an account: `{ kind: "update" \| "comment" \| "member", id, reason: "spam" \| "abuse" \| "false" \| "other", details? }`, answers 201 with `{ id }` only. The explanation is trimmed, at most 500 letters, and required for `other`. Owners report a trainer's update, someone else's comment or account; a trainer reports someone else's comment on their own update, or someone else's account. Something the member cannot see (another trainer's update, its comments, another trainer's account), a removed one or a missing one answers 404; their own update, comment or account 403; the same thing again while their report is open 409 "Already reported". Every system admin gets a `newReport` notification; nobody else is told ([decision 0075](../../mobile/docs/decisions/0075-reports.md)) |
 | `GET /trainers` | Everyone, no sign-in | The team in its order: name, country, known for. Never whether a trainer has an account |
 | `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
 | `GET /me` | Every member | Their own account: name, email, role and status. Never a place on the public Team page (decision 0063) |
@@ -146,7 +148,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 
 The admin never changes their own account or another admin's, so nobody can lock the system admin out (403). A new system admin is never made through the API.
 
-Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it; a trainer's new horse or race tells the owners and the system admin (since 2026-12-16, issue #263), never trainers, since a trainer sees only their own (R3). Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
+Who gets a notification (R10): a like or comment tells the trainer who posted, never the person who did it; a new win or race day tells every member except the admin who added it; a trainer's new horse or race tells the owners and the system admin (since 2026-12-16, issue #263), never trainers, since a trainer sees only their own (R3); a new report tells every system admin and nobody else (decision 0075). Today they are only saved; sending them as push messages (SNS) and showing them live (AppSync Events) come with AWS.
 
 Planned: posting an update and profile photos (with S3), editing a win, push and live notifications, and the shared rate limit store if several servers run.
 

@@ -14,7 +14,7 @@
 | Videos and photos | Private Amazon S3 | Big files belong in file storage; the database keeps only each file's name (`*_key`) |
 | The sign-in pass | The phone's secure storage | It belongs to that phone only ([sign-in.md](./sign-in.md)) |
 | Face ID choice, language, light or dark | The phone | They are the person's phone settings |
-| Everything else (people, horses, wins, races, updates, likes, comments, views, notifications) | **One PostgreSQL database on Amazon RDS** | — |
+| Everything else (people, horses, wins, races, updates, likes, comments, views, notifications, reports) | **One PostgreSQL database on Amazon RDS** | — |
 
 There are three separate copies of the database: development (fake data), preview and production (live). They never share data or keys ([environments.md](./environments.md)).
 
@@ -39,6 +39,7 @@ There are three separate copies of the database: development (fake data), previe
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
+| Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
 | Messages | `audit_log` | One admin action (invite, name correction, role change, account removal, hiding or bringing back an update, comment or race entry) | R14: a record that cannot be changed (the database refuses any change or delete) |
 
 ## 3. Table diagrams (ERD)
@@ -218,18 +219,39 @@ erDiagram
   wins |o--o{ notifications : "about"
   race_days |o--o{ notifications : "about"
   race_entries |o--o{ notifications : "about"
+  reports |o--o{ notifications : "about"
+  profiles ||--o{ reports : "sends"
+  updates |o--o{ reports : "reported"
+  update_comments |o--o{ reports : "reported"
+  profiles |o--o{ reports : "reported"
   notifications {
     uuid id PK
     uuid profile_id FK "who gets it"
-    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay, raceAdded"
+    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay, raceAdded, newReport"
     uuid actor_id FK "who did it"
     uuid update_id FK
     uuid horse_id FK
     uuid win_id FK
     uuid race_day_id FK
     uuid race_entry_id FK "since 2026-12-16"
+    uuid report_id FK "since 2026-12-16"
     timestamptz created_at
     timestamptz read_at
+  }
+  reports {
+    uuid id PK
+    uuid reporter_id FK "who reported"
+    text kind "update, comment, member"
+    uuid update_id FK "deleted with the update"
+    uuid comment_id FK "deleted with the comment"
+    uuid profile_id FK "the account reported"
+    text reason "spam, abuse, false, other"
+    text details "up to 500, required for other"
+    text state "open, closed"
+    text action "remove_content, remove_access, no_action"
+    uuid closed_by FK
+    timestamptz closed_at
+    timestamptz created_at
   }
   devices {
     uuid id PK
@@ -270,6 +292,7 @@ erDiagram
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
 | `notifications` | — | R own, U own (mark read) | Same | Same | C |
 | `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
+| `reports` | — | C: someone else's comment on their own update, someone else's account (never another trainer's, R3) | C: a trainer's update, someone else's comment or account | R, U (close; step 2, planned). Never C | C: every system admin's notification in the same step |
 | `audit_log` | — | — | — | R | C only: never U or D |
 
 ## 5. Where data flows (DFD)

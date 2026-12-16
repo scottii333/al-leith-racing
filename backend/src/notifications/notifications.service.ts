@@ -46,6 +46,7 @@ function toView(row: Row) {
           horse: { slug: row.raceHorseSlug, name: row.raceHorseName },
         }
       : null,
+    report: row.reportId ? { id: row.reportId, kind: row.reportKind } : null,
   };
 }
 
