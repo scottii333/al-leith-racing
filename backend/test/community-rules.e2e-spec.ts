@@ -45,7 +45,7 @@ describe('Community rules (e2e, decision 0076)', () => {
 
   beforeAll(async () => {
     ({ app, db } = await createTestApp());
-    s = await seedStable(db, 'rules');
+    s = await seedStable(db, 'rules', { rulesAgreed: false });
   });
   afterAll(() => app.close());
 

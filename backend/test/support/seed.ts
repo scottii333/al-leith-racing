@@ -5,9 +5,15 @@ import {
   profiles,
   trainers,
 } from '../../src/database/schema/index.js';
+import { COMMUNITY_RULES_VERSION } from '../../src/profiles/community-rules.js';
 
 // Fake people and horses for one test file. The tag keeps each file's rows apart in the shared test database.
-export async function seedStable(db: Database, tag: string) {
+// Members have agreed to the current community rules (decision 0076).
+export async function seedStable(
+  db: Database,
+  tag: string,
+  { rulesAgreed = true }: { rulesAgreed?: boolean } = {},
+) {
   const Tag = tag[0]!.toUpperCase() + tag.slice(1);
   // The public Team page, kept apart from the accounts below (decision 0063).
   const [teamOne, teamTwo] = await db
@@ -36,6 +42,10 @@ export async function seedStable(db: Database, tag: string) {
     fullName: `${Tag} ${key}`,
     role: 'owner' as const,
     status: 'active' as const,
+    ...(rulesAgreed && {
+      rulesAcceptedAt: new Date(),
+      rulesVersion: COMMUNITY_RULES_VERSION,
+    }),
     ...fields,
   });
   const [one, two, owner, admin] = await db

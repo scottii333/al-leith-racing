@@ -24,6 +24,7 @@ import {
 import { RaceEntriesService } from './race-entries.service.js';
 import { Throttle } from '@nestjs/throttler';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
+import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 
 @Controller('race-entries')
 export class RaceEntriesController {
@@ -50,6 +51,7 @@ export class RaceEntriesController {
   }
 
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Post()
   @Can(RaceEntryPolicy, 'create')
   create(
@@ -61,6 +63,7 @@ export class RaceEntriesController {
 
   // The whole race, checked as on create; who may edit which race is checked in the service, once the race is found.
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Patch(':id')
   @Can.Anyone()
   update(

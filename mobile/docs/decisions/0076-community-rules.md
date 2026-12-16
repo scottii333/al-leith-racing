@@ -1,6 +1,6 @@
 # 0076 — Community rules accepted after first sign-in
 
-**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, and step 2, the app's Community rules screen, built 2026-12-16. Refusing posts and comments from members who have not agreed comes next.   **Date:** 2026-12-16
+**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, step 2, the app's Community rules screen, and step 3, our server refusing comments, races and horses from members who have not agreed, built 2026-12-16.   **Date:** 2026-12-16
 
 **In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
 
@@ -32,9 +32,34 @@ Both app stores ask apps with posts and comments to set rules people agree to:
 - **I agree** sends `POST /me/community-rules` with that version (`agreeToCommunityRules` in `src/lib/auth/index.ts`). It shows a spinner and ignores more taps while it waits. The account our server sends back replaces the one on the phone, so the members' area opens at once and the rules do not flash again.
 - **When it does not go through,** the reason shows above I agree and is read aloud, and the screen stays: no connection, our server busy, or the sign-in ended (the same words as other saves). A failure is never a toast ([decision 0071](./0071-saved-toast.md)). A 409 asks `GET /me` again: if the person already agreed (on another phone), the area opens; if our server still asks, this app has older rules, and "Update the app to see the new rules." shows. If that second `GET /me` finds the account removed, the person is signed out; a 401 on I agree itself shows the usual "Your sign-in has ended" words.
 
-## Next step (not built yet)
+## Our server refuses posting before agreeing (built 2026-12-16)
 
-Our server refuses to save a post or a comment from a member whose `rulesToAccept` is `true` (403), so the rule holds even if the app is changed. It waits until the open work on updates and comments is merged.
+The app already shows the rules first, but the app is never trusted, so our server checks again on every address where a member writes text that other members read (`@RulesAgreed()`, `backend/src/profiles/rules-agreed.guard.ts`).
+
+- **Who:** every role, the system admin too: everyone agrees once.
+- **When it refuses:** the member never agreed, or agreed to an older version (the same test as `rulesToAccept`). Agreeing to the current rules opens posting at once.
+- **The answer** is **403** with a fixed body the app can recognise by its `errorCode`:
+
+  ```json
+  { "statusCode": 403, "error": "Forbidden", "message": "Agree to the community rules first", "errorCode": "community_rules_not_agreed" }
+  ```
+
+  The app does not act on this code yet (it shows its usual refusal words); asking `GET /me` again and showing the rules screen is a follow-up. Nothing is saved. Sign-in is checked first (no sign-in is still 401), and the check comes before the body is read.
+- **Refused before agreeing:**
+  - `POST /updates/:id/comments` (commenting);
+  - `PATCH /updates/:id/comments/:commentId` (editing a comment);
+  - `POST /race-entries` and `PATCH /race-entries/:id` (adding or editing a race: its name, racecourse and class are read by owners);
+  - `POST /horses` and `PATCH /horses/:id` (adding or editing a horse: its name is read by every member);
+  - posting a new update and editing an update: these addresses do not exist yet (posting waits for the file storage, S3). They must carry `@RulesAgreed()` when built, and a unit test fails if any controller gets a new adding or editing address without it, unless it is on the test's short allow list.
+- **Never refused, agreed or not:**
+  - removing your own comment, update or race (`DELETE`): taking content down must always work;
+  - the system admin bringing back a hidden item (`POST …/restore`): it adds no new words;
+  - `POST /reports`: reporting bad content must always be possible, and it adds nothing others read;
+  - likes, "seen" and views, reading the feed, updates and comments;
+  - `GET /me`, `POST /me/community-rules` itself, and the account and settings addresses;
+  - wins and race days: only the system admin adds them, as the club's public facts.
+- **Cost:** none. Sign-in already loads the member from the database on every request; it now also reads the agreed version in that same query, and the check only compares two numbers.
+- **Development data:** the development test updates (`npm run db:seed:dev`) are written straight into the database, not through the API, so they keep working. The test members in the server tests agree to the current rules when they are made, as every real member does before posting.
 
 ## Pros
 
@@ -47,7 +72,7 @@ Our server refuses to save a post or a comment from a member whose `rulesToAccep
 
 - The words and the number live in two places: whoever changes the rules' words must raise the number on the server in the same release, or members are not asked again.
 - An app that is too old to show the new rules gets 409 and must be updated first.
-- Until the next step is built, the agreement is asked by the app but not yet required by the server for posting.
+- An app that skips the rules screen (a changed or broken app) gets 403 on every comment, race and horse until the member agrees.
 
 ## Other options we turned down, and why
 

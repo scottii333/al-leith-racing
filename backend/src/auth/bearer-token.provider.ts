@@ -5,11 +5,11 @@ import {
   AuthenticationRegistry,
 } from '@nestjs/authentication';
 import { AuthRepository } from './auth.repository.js';
-import type { Member } from './member.js';
+import type { SignedInMember } from './member.js';
 import { TokenVerifier } from './token-verifier.js';
 
 @Injectable()
-export class BearerTokenProvider extends AuthenticationProvider<Member> {
+export class BearerTokenProvider extends AuthenticationProvider<SignedInMember> {
   constructor(
     private readonly verifier: TokenVerifier,
     private readonly members: AuthRepository,

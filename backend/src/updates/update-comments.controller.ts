@@ -24,6 +24,7 @@ import {
 import { UpdateCommentsService } from './update-comments.service.js';
 import { Throttle } from '@nestjs/throttler';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
+import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 
 const uuid = { schema: z.uuid() };
 
@@ -43,6 +44,7 @@ export class UpdateCommentsController {
   }
 
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Post()
   create(
     @CurrentUser() member: Member,
@@ -53,6 +55,7 @@ export class UpdateCommentsController {
   }
 
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Patch(':id')
   edit(
     @CurrentUser() member: Member,
