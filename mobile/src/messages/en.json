@@ -650,7 +650,8 @@
       "back": "Back",
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it.",
-      "cantLoad": "Could not load this update"
+      "cantLoad": "Could not load this update",
+      "videoNotReady": "Video not ready"
     },
     "roles": {
       "trainer": "Trainer",

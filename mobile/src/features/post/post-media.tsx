@@ -154,8 +154,14 @@ type NoVideoProps = { width: number; height: number; onOpen?: () => void };
 function NoVideo({ width, height, onOpen }: NoVideoProps) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const notReady = t('members.post.videoNotReady');
   const block = (
-    <View className="items-center justify-center bg-tint" style={{ width, height }}>
+    <View
+      accessible={!onOpen}
+      accessibilityLabel={onOpen ? undefined : notReady}
+      className="items-center justify-center bg-tint"
+      style={{ width, height }}
+    >
       <Icon name="horse" size={Math.round(width * 0.16)} color={theme.muted} />
     </View>
   );
@@ -164,6 +170,7 @@ function NoVideo({ width, height, onOpen }: NoVideoProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={t('members.post.open')}
+      accessibilityHint={notReady}
       onPress={onOpen}
       className="active:opacity-70"
     >
