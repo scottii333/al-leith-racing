@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, inArray, ne, or } from 'drizzle-orm';
 import type { Database } from '../src/database/database.js';
 import {
   notifications,
@@ -20,12 +20,14 @@ describe('Reports (e2e)', () => {
   let updateOne: string;
   let removedUpdate: string;
   let ownerComment: string;
+  let ownerTwoComment: string;
   let adminComment: string;
   let trainerComment: string;
   let hiddenComment: string;
   let commentOnRemoved: string;
   let removedAccount: string;
   let secondAdmin: string;
+  let ownerTwo: string;
   const server = () => app.getHttpServer();
   const report = (token: string, body: object) =>
     request(server()).post('/reports').set(as(token)).send(body);
@@ -99,6 +101,7 @@ describe('Reports (e2e)', () => {
       ])
       .returning();
     secondAdmin = extra[0]!.id;
+    ownerTwo = extra[1]!.id;
     const [removed] = await db
       .select({ id: profiles.id })
       .from(profiles)
@@ -108,10 +111,11 @@ describe('Reports (e2e)', () => {
     updateOne = await postUpdate(s.accounts.one.id, s.horseOne.id);
     removedUpdate = await postUpdate(s.accounts.one.id, s.horseOne.id, true);
     ownerComment = await comment(updateOne, s.accounts.owner.id);
+    ownerTwoComment = await comment(updateOne, ownerTwo);
     adminComment = await comment(updateOne, s.accounts.admin.id);
     trainerComment = await comment(updateOne, s.accounts.one.id);
-    hiddenComment = await comment(updateOne, s.accounts.admin.id, true);
-    commentOnRemoved = await comment(removedUpdate, s.accounts.admin.id);
+    hiddenComment = await comment(updateOne, ownerTwo, true);
+    commentOnRemoved = await comment(removedUpdate, ownerTwo);
   });
   afterAll(() => app.close());
 
@@ -222,7 +226,7 @@ describe('Reports (e2e)', () => {
   it("lets an owner report someone else's comment and someone else's account", async () => {
     await report(s.token.owner, {
       kind: 'comment',
-      id: adminComment,
+      id: ownerTwoComment,
       reason: 'abuse',
     }).expect(201);
     await report(s.token.owner, {
@@ -258,6 +262,54 @@ describe('Reports (e2e)', () => {
       id: s.accounts.owner.id,
       reason: 'abuse',
     }).expect(201);
+  });
+
+  it('answers "not found" for the system admin\'s comment or account, and tells nobody (decision 0075)', async () => {
+    // The new-report notifications these two members have caused so far, from every earlier test.
+    const sentBy = async () =>
+      (
+        await db
+          .select({ id: notifications.id })
+          .from(notifications)
+          .where(
+            and(
+              eq(notifications.kind, 'newReport'),
+              inArray(notifications.actorId, [
+                s.accounts.owner.id,
+                s.accounts.one.id,
+              ]),
+            ),
+          )
+      ).length;
+    const before = await sentBy();
+
+    for (const [token, kind, id] of [
+      [s.token.owner, 'member', s.accounts.admin.id],
+      [s.token.owner, 'member', secondAdmin],
+      [s.token.owner, 'comment', adminComment],
+      [s.token.one, 'member', s.accounts.admin.id],
+      // The admin's comment on the trainer's own update, which the trainer can see.
+      [s.token.one, 'comment', adminComment],
+    ] as const) {
+      const res = await report(token, { kind, id, reason: 'abuse' }).expect(
+        404,
+      );
+      expect(res.body.message).toBe(
+        kind === 'member' ? 'Account not found' : 'Comment not found',
+      );
+    }
+
+    const saved = await db
+      .select({ id: reports.id })
+      .from(reports)
+      .where(
+        or(
+          eq(reports.commentId, adminComment),
+          inArray(reports.profileId, [s.accounts.admin.id, secondAdmin]),
+        ),
+      );
+    expect(saved).toEqual([]);
+    expect(await sentBy()).toBe(before);
   });
 
   it("hides another trainer's update, its comments and their account from a trainer (R3)", async () => {

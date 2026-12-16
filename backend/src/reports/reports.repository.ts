@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, ne, or } from 'drizzle-orm';
-import { MEMBER_ROLES, ownTrainerOnly, type Member } from '../auth/member.js';
+import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import {
   pgConstraint,
@@ -20,6 +20,10 @@ import type { CreateReport } from './reports.schemas.js';
 
 export type CreateResult = { id: string } | 'already-reported';
 
+// Only the system admin handles reports, so the admin's comments and account cannot be reported (decision 0075).
+// A report about the admin would reach the very person it is about, and show who sent it.
+const REPORTABLE_ROLES = ['trainer', 'owner'] as const;
+
 @Injectable()
 export class ReportsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -33,7 +37,7 @@ export class ReportsRepository {
     );
   }
 
-  // The thing to report, as the reporter sees it, or undefined when they cannot see it.
+  // The thing to report, as the reporter sees it, or undefined when they cannot see it or it is the admin's.
   async findTarget(
     member: Member,
     kind: CreateReport['kind'],
@@ -51,10 +55,12 @@ export class ReportsRepository {
         .select({ authorId: updateComments.profileId })
         .from(updateComments)
         .innerJoin(updates, eq(updates.id, updateComments.updateId))
+        .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
         .where(
           and(
             eq(updateComments.id, id),
             isNull(updateComments.deletedAt),
+            ne(profiles.role, 'system_admin'),
             this.visibleUpdates(member),
           ),
         );
@@ -68,7 +74,7 @@ export class ReportsRepository {
         and(
           eq(profiles.id, id),
           ne(profiles.status, 'removed'),
-          inArray(profiles.role, [...MEMBER_ROLES]),
+          inArray(profiles.role, [...REPORTABLE_ROLES]),
           member.role === 'trainer'
             ? or(ne(profiles.role, 'trainer'), eq(profiles.id, member.id))
             : undefined,
