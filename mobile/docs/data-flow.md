@@ -125,7 +125,7 @@ sequenceDiagram
 
 Every screen must draw all four situations: loading, empty, error and data. The copy lives only in memory and is wiped at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)); the waiting shapes follow [decision 0064](./decisions/0064-skeleton-loading.md).
 
-The system admin's Members list works the same way (built 2026-12-15, `src/lib/api/members.ts`): `GET /members` gives every account in one answer, A to Z, and a member's page asks `GET /members/<id>` only for an id of the shape our server makes. Opened from the list, the page starts from the list's copy, so it shows at once. A sent invite marks the Members copy as old, so the new person appears.
+The system admin's Members list works the same way (built 2026-12-15, `src/lib/api/members.ts`): `GET /members` gives every account in one answer, A to Z, and a member's page asks `GET /members/<id>` only for an id of the shape our server makes. Opened from the list, the page starts from the list's copy, so it shows at once. A sent invite marks the Members copy and the trainer accounts as old, so the new person appears, in Trainers too for a trainer; a corrected name also marks the updates as old, so the new name shows everywhere (since 2026-12-16).
 
 ```mermaid
 sequenceDiagram

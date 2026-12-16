@@ -24,14 +24,20 @@ export async function renameMember(
 }
 
 /**
- * Correct a name, then ask for the Members list and the member's page again. A failed answer counts
- * too: a lost answer may hide a saved name, and a refusal may mean the account changed meanwhile.
+ * The saved lists that show the name: the Members list and page, the trainer accounts and the updates.
+ * A failed answer counts too: a lost answer may hide a saved name, and a refusal may mean the account changed.
  */
+export function listsAfterRename(result: RenameResult): readonly string[] {
+  return result === 'signed-out' ? [] : ['members', 'trainer-accounts', 'updates'];
+}
+
+/** Correct a name, then ask for every list that shows it again. */
 export function useRenameMember() {
   const client = useQueryClient();
   return async (id: string, fullName: string): Promise<RenameResult> => {
     const result = await renameMember(id, fullName);
-    if (result !== 'signed-out') void client.invalidateQueries({ queryKey: ['members'] });
+    for (const list of listsAfterRename(result))
+      void client.invalidateQueries({ queryKey: [list] });
     return result;
   };
 }

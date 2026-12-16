@@ -53,12 +53,18 @@ export function refreshesMembers(result: InviteResult): boolean {
   );
 }
 
-/** Invite, then ask for the Members list again, so the new person shows as our server keeps them. */
+/** The saved lists an invite changes: the Members list, and the trainer accounts for an invited trainer. */
+export function listsAfterInvite(result: InviteResult): readonly string[] {
+  return refreshesMembers(result) ? ['members', 'trainer-accounts'] : [];
+}
+
+/** Invite, then ask for those lists again, so the new person shows as our server keeps them. */
 export function useInviteMember() {
   const client = useQueryClient();
   return async (details: InviteDetails): Promise<InviteResult> => {
     const result = await inviteMember(details);
-    if (refreshesMembers(result)) void client.invalidateQueries({ queryKey: ['members'] });
+    for (const list of listsAfterInvite(result))
+      void client.invalidateQueries({ queryKey: [list] });
     return result;
   };
 }

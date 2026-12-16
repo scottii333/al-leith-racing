@@ -1,5 +1,5 @@
 import type { ApiAnswer, ApiProblem, ApiRequest } from '@/lib/api/client';
-import { inviteMember, refreshesMembers } from '@/lib/api/invite-member';
+import { inviteMember, listsAfterInvite, refreshesMembers } from '@/lib/api/invite-member';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 
@@ -62,5 +62,17 @@ describe('refreshesMembers', () => {
 
   it.each(['signed-out', 'refused'] as const)('leaves the list after %s', (result) => {
     expect(refreshesMembers(result)).toBe(false);
+  });
+});
+
+describe('listsAfterInvite', () => {
+  it('asks for the Members list and the trainer accounts again, so a new trainer shows in Trainers', () => {
+    expect(listsAfterInvite('sent')).toEqual(['members', 'trainer-accounts']);
+    expect(listsAfterInvite('network')).toEqual(['members', 'trainer-accounts']);
+  });
+
+  it('asks for nothing when the invite surely made no account', () => {
+    expect(listsAfterInvite('refused')).toEqual([]);
+    expect(listsAfterInvite('signed-out')).toEqual([]);
   });
 });
