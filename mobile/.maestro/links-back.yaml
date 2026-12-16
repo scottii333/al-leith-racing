@@ -72,9 +72,10 @@ env:
     visible: 'Overview'
     timeout: 10000
 - tapOn: 'Back'
+# The list comes from our server, which may hold one horse or none in development.
 - extendedWaitUntil:
-    visible: '\d+ horses · .*'
-    timeout: 5000
+    visible: '\d+ horses? · .*|No horses yet\.'
+    timeout: 10000
 
 # Contact us opened from a link: Back goes to Settings, which is the owner's Account.
 - openLink: alleithracing:///members/contact

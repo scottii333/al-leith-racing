@@ -22,7 +22,7 @@
 
 ## Cons and risks (what it costs)
 - Adding needs a connection: with no internet the sheet says so and nothing is kept for later.
-- Owners and the admin do not see a trainer's added horses yet; their Horses still shows the listed horses until that list also comes from our server (issue #156).
+- Owners and the admin see a trainer's added horses since 2026-12-16: their Horses comes from our server too.
 - Horses cannot be changed or removed yet; the server has no address for that yet.
 - Names in Arabic letters are refused. Racing registers names in Latin letters, so this matches the official name; the Arabic spelling can be added as a separate field later if the owner wants it.
 

@@ -23,7 +23,7 @@
 
 ### An owner's Horses: search, filter and sort (built 2026-11-12, redesigned 2026-11-14, from our server since 2026-12-16)
 
-Owners and the admin see the title **"Horses"**, alone, and every trainer's horse from our server (`GET /horses`), read only. A horse a trainer just added shows there, and its notification opens its page. While the list loads, card shapes shimmer after a short wait; if it cannot load, "Could not load horses" with Try again; pulling down asks again. With no horses at all it says "No horses yet." Above the cards (design C, `Owner-iPhone-11-Horses` and `12-HorsesFilter` on the UI canvas, [decision 0039](./decisions/0039-one-filter-sheet.md)):
+Owners and the admin see the title **"Horses"**, alone, and every trainer's horse from our server (`GET /horses`), read only. A horse a trainer just added shows there (after a pull down, or within 30 seconds); its notification opens Horses for now, and will open the horse's own page next (issue #263). While the list loads, card shapes shimmer after a short wait; if it cannot load, "Could not load horses" with Try again; pulling down asks again. With no horses at all it says "No horses yet." Above the cards (design C, `Owner-iPhone-11-Horses` and `12-HorsesFilter` on the UI canvas, [decision 0039](./decisions/0039-one-filter-sheet.md)):
 
 - **"Search horses or trainers"** finds a horse by its name or its trainers' names as you type.
 - **The round Filter button beside it** opens the **Filter and sort** sheet: **Sort** (Name A–Z, Name Z–A, By trainer, Recently added) and **Trainer** (the trainer accounts of the horses, A to Z, with their initials; ticking every trainer is the same as none). **Clear all** goes back to A–Z and every trainer; **"Show 4 horses"** applies and closes. The button shows a small number: each trainer ticked, plus 1 for a sort other than A–Z.
@@ -35,7 +35,7 @@ Owners and the admin see the title **"Horses"**, alone, and every trainer's hors
 
 - A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button. Once the photo scrolls away, a bar fades in behind Back with the horse's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Two tabs:
-  - **Overview:** Age, Sex, Breed, Sire, Dam always show; until the admin enters them they read **"Not added yet"**. Colour shows once it is entered. **Bred in** comes from the country code in the owner's horse list (for example "(IRE)" is Ireland). **Trainer** comes from the same list. For owners and the admin, the page shows the horse from our server; a horse our server does not know may be one of the Trainers tab's listed horses, which then shows from the list (only after our server has answered, so a server horse is never shown from the list). For a trainer, the page shows their own horse from our server (sex, year foaled, country and their own name), with its wins from the wins list by name; a horse that is not theirs says it was not found. While it loads, Back and the photo's shape show; if it cannot load, "Could not load horses" with Try again.
+  - **Overview:** Age, Sex, Breed, Sire, Dam always show; until the admin enters them they read **"Not added yet"**. Colour shows once it is entered. **Bred in** comes from the country code in the owner's horse list (for example "(IRE)" is Ireland). **Trainer** comes from the same list. For owners and the admin, the page shows the horse from our server; a horse our server does not know may be one of the Trainers tab's listed horses, which then shows from the list, only once our server has answered or could not. For a server horse, Bred in, sex, year foaled and the trainer come from our server and the trainer's account. For a trainer, the page shows their own horse from our server (sex, year foaled, country and their own name), with its wins from the wins list by name; a horse that is not theirs says it was not found. While it loads, Back and the photo's shape show; if it cannot load, "Could not load horses" with Try again.
   - **Record:** wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
 - There is no Pedigree tab (the owner's choice).
 
@@ -80,7 +80,8 @@ flowchart LR
   menu["Bottom menu: Trainers"] --> community
   community -->|"a trainer"| profile
   home -->|"who posted"| profile
-  horses["Horses tab"] -->|"a card"| horse["Horse page: Overview / Record"]
+  api["Our server: GET /horses (a trainer's own, or every horse for owners and the admin)"] --> horses["Horses tab"]
+  horses -->|"a card"| horse["Horse page: Overview / Record"]
   horses -->|"Filter (owners)"| sheet["Filter and sort sheet (built)"] -->|"Show N horses"| horses
   horses -->|"+ Add horse pill, or the Add horse button when empty (trainers)"| add["Add a horse (built)"] -->|"Add, all correct"| server["Our server checks and keeps the horse (built)"] -->|"saved"| horses
   add -->|"Add, a problem"| fix["Red box + what to fix"] --> add
@@ -118,9 +119,9 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | A trainer's Horses (from our server) | `src/features/horses/trainer-horses-screen.tsx`, `add-horse-sheet.tsx`, `use-horse-form.ts`, `horse-card-placeholder.tsx` (the shimmer shapes) | Loads, adds, shows loading and problems |
 | An owner's or the admin's Horses (from our server) | `src/features/horses/owner-horses-screen.tsx` | Search, filter and sort, read only |
 | The cards both roles share | `src/features/horses/horses-list.tsx`, `horse-card.tsx`, `horse-photo.tsx` | One list, one card |
-| Horse page, Overview and Record | `src/features/horses/horse-screen.tsx` (finds the horse: a trainer's from our server, others from the list), `horse-page.tsx` (the page itself), `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
+| Horse page, Overview and Record | `src/features/horses/horse-screen.tsx` (finds the horse from our server; for owners and the admin, a sample horse when our server does not know it), `horse-page.tsx` (the page itself), `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Talking to our server about horses (with tests) | `src/lib/api/horses.ts`, `src/lib/api/save-problem.ts`, `src/lib/api/load-state.ts`, `src/components/ui/save-problem-text.tsx` | Reads the answer safely, sends Add, names why a save failed, and picks loading, problem or content |
-| The rules of a trainer's horse page and of Add's answer (with tests) | `src/features/horses/own-horse.ts`, `horse-form-outcome.ts` | A horse that is not the trainer's is "not found"; what the sheet does after our server answers |
+| The rules of the horse page and of Add's answer (with tests) | `src/features/horses/horse-view.ts`, `horse-form-outcome.ts` | A horse our server did not send is "not found" for a trainer; owners and the admin may get a sample horse instead; what the sheet does after our server answers |
 | A profile's Horses before they load | `src/features/profile/profile-horses-not-loaded.tsx` | Tile shapes, or the problem with Try again |
 | Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
@@ -142,7 +143,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 - **Checked (2026-11-12), an owner's Horses:** `npm run check`. iPhone 18 Pro simulator, English, light, as the owner Khadija: the cards no longer pile up on the first open, sort Name Z–A from the menu, the filter with Karl Burke only ("Filter, 1 on", his horses, his chip), All, search for Vercors. Maestro `.maestro/owner-horses.yaml` (new), `trainer-horses.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets.
 
 - **Built (2026-11-14), design C:** the Filter and sort sheet replaces the chips and the sort menu, the owner's title is "Horses", and a trainer's "+ Add horse" replaces the small +. `npm run check` passes; `owner-horses.yaml` and `trainer-horses.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
-- **Checked (2026-12-16), owners and the admin from our server:** `npm run check` passes. iPhone 17 Pro Max simulator as the development owner: Horses lists the development trainer's horses, the filter and search work (`owner-horses.yaml` passes, updated for our server's horses), Sample Star opens from our server, and Vercors still opens from Antonio Cintra's profile on the Trainers tab.
+- **Checked (2026-12-16), owners and the admin from our server:** `npm run check` passes. iPhone 17 Pro Max simulator as the development owner: Horses lists the development trainer's horses, the filter and search work (`owner-horses.yaml` passes, updated for our server's horses), Sample Star opens from our server, and Vercors still opens from Antonio Cintra's profile on the Trainers tab; `horses-and-profiles.yaml` and `links-back.yaml` pass, updated for our server's horses. As the development trainer, Horses and Sample Star's page still work, and a link to Vercors says "This horse could not be found." (rule R3). **Not checked yet:** Arabic, dark mode, Android, tablets, larger text, and the owner's Horses offline.
 
 - **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes; `horses-and-profiles.yaml` now checks "See all" switching to the tab (no Back), a profile and Back inside it, and the menu's Trainers item. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 

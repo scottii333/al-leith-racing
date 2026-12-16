@@ -11,6 +11,13 @@ export type HorseTrainer = { id: string; name: string };
 
 const accountsOf = (horse: StableHorse) => horse.accounts ?? [];
 
+// A plain comparison, as the database orders ids, never the phone's language rules.
+function newer(a: StableHorse, b: StableHorse): number {
+  const [x, y] = [a.id ?? '', b.id ?? ''];
+  if (x === y) return 0;
+  return x < y ? 1 : -1;
+}
+
 /**
  * The trainers of these horses, A to Z. Trainer accounts are not the public Team page (decision
  * 0063), so the sheet lists the trainers found on the horses.
@@ -58,6 +65,6 @@ export function sortHorses(
         (a, b) => firstTrainer(a).localeCompare(firstTrainer(b), language) || byName(a, b),
       );
     case 'recent':
-      return [...horses].sort((a, b) => (b.id ?? '').localeCompare(a.id ?? '') || byName(a, b));
+      return [...horses].sort((a, b) => newer(a, b) || byName(a, b));
   }
 }

@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,10 +10,10 @@ import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorse, useHorses } from '@/lib/api/horses';
 import { getHorse } from '@/lib/data/stable-horses';
-import { mayView, useSession } from '@/lib/session';
+import { mayView, seesAllTrainers, useSession } from '@/lib/session';
 
 import { HorsePage } from './horse-page';
-import { ownHorseView, type OwnHorseView } from './own-horse';
+import { horsePageChoice, horseView, type HorsePageChoice } from './horse-view';
 
 type HorseScreenProps = { horseKey: string | undefined };
 
@@ -24,7 +23,8 @@ type HorseScreenProps = { horseKey: string | undefined };
  */
 export function HorseScreen({ horseKey }: HorseScreenProps) {
   const session = useSession();
-  return <ServerHorsePage horseKey={horseKey} listed={session?.role !== 'trainer'} />;
+  const listed = session !== undefined && seesAllTrainers(session);
+  return <ServerHorsePage horseKey={horseKey} listed={listed} />;
 }
 
 function NotFound() {
@@ -46,21 +46,20 @@ function useListedHorse(horseKey: string | undefined, listed: boolean) {
 function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: boolean }) {
   const server = useHorses();
   const slow = useSlowWait(server.waiting);
-  const view = ownHorseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
+  const view = horseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
   const found = view.show === 'page' ? view.horse : undefined;
-  const horse = useMemo(() => (found ? toStableHorse(found) : undefined), [found]);
-  const fallback = useListedHorse(horseKey, listed);
+  const horse = found ? toStableHorse(found) : undefined;
+  const choice = horsePageChoice(view, horse, useListedHorse(horseKey, listed));
 
-  if (horse) return <HorsePage horse={horse} />;
-  // Only once our server has answered, or could not, so a horse it knows is never shown from the list.
-  if (fallback && (view.show === 'not-found' || view.show === 'problem')) {
-    return <HorsePage horse={fallback} />;
-  }
-  if (view.show === 'not-found') return <NotFound />;
-  return <HorseNotLoaded show={view.show} onRetry={server.reload} />;
+  if (choice.show === 'horse') return <HorsePage horse={choice.horse} />;
+  if (choice.show === 'not-found') return <NotFound />;
+  return <HorseNotLoaded show={choice.show} onRetry={server.reload} />;
 }
 
-type HorseNotLoadedProps = { show: OwnHorseView['show']; onRetry: () => unknown };
+type HorseNotLoadedProps = {
+  show: Exclude<HorsePageChoice<unknown>['show'], 'horse' | 'not-found'>;
+  onRetry: () => unknown;
+};
 
 /** The page before the horse is known: Back always, then the photo's shape, or the problem with Try again. */
 function HorseNotLoaded({ show, onRetry }: HorseNotLoadedProps) {

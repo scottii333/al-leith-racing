@@ -85,31 +85,34 @@ env:
     visible: 'Change password'
     timeout: 5000
 
-# Horses (owner): every horse, counted in the line under the bar; a horse with wins and one without.
+# Horses (owner): every trainer's horse from our server, counted in the line under the bar.
 - tapOn: 'Horses'
 - extendedWaitUntil:
-    visible: '\d+ horses · .*'
-    timeout: 5000
-# Our server holds many horses, so find her with the search instead of scrolling.
+    visible: '\d+ horses? · .*'
+    timeout: 10000
+# Find the development trainer's horse with the search instead of scrolling; it has no wins yet.
 - tapOn: 'Search horses or trainers'
-- inputText: 'Miss Yechance'
-- tapOn: 'Open Miss Yechance'
+- inputText: 'Sample Star'
+- tapOn: 'Open Sample Star'
 - extendedWaitUntil:
     visible: 'Overview'
     timeout: 5000
 - assertVisible: 'Not added yet'
 - assertVisible: 'Karl Burke'
 - tapOn: 'Record'
+- assertVisible: 'No wins on record yet.'
+- tapOn: 'Back'
+# A listed horse with wins (the Trainers tab's sample horses) still opens for owners from a link.
+- openLink: alleithracing:///members/horse/miss-yechance
+- extendedWaitUntil:
+    visible: 'Overview'
+    timeout: 10000
+- tapOn: 'Record'
 - assertVisible: 'Group wins'
 - assertVisible: 'Every win'
 - tapOn: 'Back'
-- tapOn: 'Search horses or trainers'
-- eraseText: 20
-- inputText: 'Shoumokh Al Leith'
-- tapOn: 'Open Shoumokh Al Leith'
-- tapOn: 'Record'
-- assertVisible: 'No wins on record yet.'
-- tapOn: 'Back'
+# Back returns to the search with the keyboard up, which would cover the menu.
+- hideKeyboard
 
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
