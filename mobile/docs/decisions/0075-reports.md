@@ -18,7 +18,7 @@ The owner decided that the system admin removing a member's access covers Apple'
 - **Who reports what** (checked by our server every time, never trusted from the app):
   - Owners: a trainer's update, someone else's comment, someone else's account.
   - Trainers: someone else's comment on their own update (a trainer sees only their own updates, rule R3), and someone else's account.
-  - The system admin does not report: they act on reports (refused with 403).
+  - **The system admin does not report and cannot be reported.** They act on reports, so a report from them is refused (403). Their comments and their account answer "not found" (404), like something the member cannot see: a report about the admin would reach the very person it is about and show who sent it.
   - Nobody reports their own update, comment or account (refused with 403, like other "not yours" refusals).
   - An account that was invited but has not signed in yet can be reported like any other: the admin invited it, so it is already part of the service.
   - Something the member cannot see (another trainer's update, its comments, another trainer's account), something removed, or something that does not exist answers "not found" (404), like every other address. Our server looks for it first, so a report never reveals that it exists.
@@ -41,6 +41,7 @@ The owner decided that the system admin removing a member's access covers Apple'
 - The admin must actually read reports: Apple asks for "timely responses". Until push messages are sent, the admin sees new reports only in the app's notifications.
 - Someone could report many things to annoy the admin. The posting limit (20 a minute) and "once while open" keep it small; the admin can remove access for abuse of reports too.
 - A report about an account cannot be made for a removed account, since it is already out of the service.
+- Members cannot report the system admin in the app, since the admin is the one who handles reports.
 
 ## Other options we turned down, and why
 

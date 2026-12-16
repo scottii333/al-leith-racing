@@ -292,7 +292,7 @@ erDiagram
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
 | `notifications` | — | R own, U own (mark read) | Same | Same | C |
 | `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
-| `reports` | — | C: someone else's comment on their own update, someone else's account (never another trainer's, R3) | C: a trainer's update, someone else's comment or account | R, U (close; step 2, planned). Never C | C: every system admin's notification in the same step |
+| `reports` | — | C: someone else's comment on their own update, someone else's account (never another trainer's, R3, and never the system admin's) | C: a trainer's update, someone else's comment or account (never the system admin's) | R, U (close; step 2, planned). Never C, and never reported | C: every system admin's notification in the same step |
 | `audit_log` | — | — | — | R | C only: never U or D |
 
 ## 5. Where data flows (DFD)
