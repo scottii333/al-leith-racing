@@ -1,29 +1,24 @@
-import { Image, type ImageSource } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { type Href, useRouter } from 'expo-router';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Logo } from '@/components/ui/logo';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
-import { firstPhoto } from '@/features/members/sample-posts';
-import { getAllPosts } from '@/features/post/all-posts';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
-import { useToday } from '@/hooks/use-today';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
-import { getUpcomingRaceDays } from '@/lib/data/race-days';
-import { horsePhoto, stableHorsesOf } from '@/lib/data/stable-horses';
-import { ownTrainerId, useSession } from '@/lib/session';
-import type { TeamMember } from '@/lib/data/team';
+import { type ServerNotice, useMarkAllRead, useNotices } from '@/lib/api/notifications';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices, buildVisitorNotices, type Notice, noticeWords } from './notifications';
+import { ActorAvatar, ClubAvatar } from './notice-avatar';
+import { NoticePlaceholders } from './notice-placeholder';
+import { buildVisitorNotices, noticeWords } from './notifications';
+import { serverNoticeWords } from './server-notice-words';
 
-const AVATAR = size.avatar;
-// The newest few start as unread, until our server keeps track of what each member has seen.
+// A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
 const UNREAD_AT_START = 3;
 /** How many of the newest wins a visitor sees. */
 const VISITOR_WINS = 5;
@@ -39,55 +34,127 @@ function useColumnPadding() {
   return { paddingLeft, paddingRight };
 }
 
-/** Members see the club's news for them; visitors see only public wins. */
-function useNotices(visitor: boolean): Notice[] {
-  const session = useSession();
-  // A trainer hears about their own horses; owners and the admin hear about every update.
-  const trainer = session ? ownTrainerId(session) : undefined;
-  const today = useToday();
-  return useMemo(
-    () =>
-      visitor
-        ? buildVisitorNotices(getLatestWins(VISITOR_WINS))
-        : buildNotices({
-            raceDays: getUpcomingRaceDays(today),
-            myHorses: trainer ? stableHorsesOf(trainer) : [],
-            posts: getAllPosts(),
-            me: trainer,
-          }),
-    [visitor, trainer, today],
+/** One line of the list, whatever it came from. */
+type Line = {
+  key: string;
+  who: string;
+  text: string;
+  href: Href;
+  unread: boolean;
+  avatar: ReactNode;
+};
+
+/**
+ * The bell's page: what is new, newest first, and tapping one opens it. Members read theirs from
+ * our server; `visitor` is for people who are not signed in, who see only public wins.
+ */
+export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) {
+  return visitor ? <VisitorNotifications /> : <MemberNotifications />;
+}
+
+function VisitorNotifications() {
+  const { language } = useTranslation();
+  const notices = useMemo(() => buildVisitorNotices(getLatestWins(VISITOR_WINS)), []);
+  const [read, setRead] = useState<ReadonlySet<string>>(
+    () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
+  );
+  const lines = notices.map((notice): Line => {
+    const { who, text, href } = noticeWords(notice, language);
+    return {
+      key: notice.key,
+      who,
+      text,
+      href,
+      unread: !read.has(notice.key),
+      avatar: <ClubAvatar />,
+    };
+  });
+  return (
+    <NoticeList
+      lines={lines}
+      fallback="/home"
+      onOpen={(line) => setRead((before) => new Set(before).add(line.key))}
+    />
+  );
+}
+
+/** The member's notifications from our server: shimmer while they load, or a way to try again. */
+function MemberNotifications() {
+  const { t } = useTranslation();
+  const server = useNotices();
+  const slow = useSlowWait(server.waiting);
+  if (server.notices) return <MemberList notices={server.notices} />;
+  return (
+    <NoticeList lines={[]} fallback="/members/home">
+      {server.failed ? (
+        <LoadProblem title={t('notifications.cantLoad')} onRetry={server.reload} />
+      ) : slow ? (
+        <NoticePlaceholders />
+      ) : (
+        <View />
+      )}
+    </NoticeList>
   );
 }
 
 /**
- * The bell on Home: what is new, newest first, and tapping one opens it. `visitor` is for people
- * who are not signed in, who see only public wins.
+ * Opening the list marks everything read, so the bell's number goes at once. The rows that were new
+ * when it opened stay under New until the next visit, as in Instagram.
  */
-export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) {
+function MemberList({ notices }: { notices: ServerNotice[] }) {
+  const { language } = useTranslation();
+  const markAllRead = useMarkAllRead();
+  const [shownNew] = useState<ReadonlySet<string>>(
+    () => new Set(notices.filter((notice) => notice.unread).map((notice) => notice.id)),
+  );
+  const anyUnread = notices.some((notice) => notice.unread);
+  const marking = useRef(false);
+
+  useEffect(() => {
+    if (!anyUnread || marking.current) return;
+    marking.current = true;
+    void markAllRead().finally(() => {
+      marking.current = false;
+    });
+  }, [anyUnread, markAllRead]);
+
+  const lines = notices.map((notice): Line => {
+    const { who, text, href } = serverNoticeWords(notice, language);
+    return {
+      key: notice.id,
+      who,
+      text,
+      href,
+      unread: shownNew.has(notice.id) || notice.unread,
+      avatar: <ActorAvatar name={notice.actorName} />,
+    };
+  });
+  return <NoticeList lines={lines} fallback="/members/home" />;
+}
+
+type NoticeListProps = {
+  lines: Line[];
+  fallback: Href;
+  onOpen?: (line: Line) => void;
+  /** Shown in place of the list while it loads or when it could not load. */
+  children?: ReactNode;
+};
+
+function NoticeList({ lines, fallback, onOpen, children }: NoticeListProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const column = useColumnPadding();
-  const notices = useNotices(visitor);
-  const [read, setRead] = useState<ReadonlySet<string>>(
-    () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
-  );
   const sections = [
-    { title: t('notifications.new'), data: notices.filter((notice) => !read.has(notice.key)) },
-    { title: t('notifications.earlier'), data: notices.filter((notice) => read.has(notice.key)) },
+    { title: t('notifications.new'), data: lines.filter((line) => line.unread) },
+    { title: t('notifications.earlier'), data: lines.filter((line) => !line.unread) },
   ].filter((section) => section.data.length > 0);
 
   return (
     <SectionList
       className="bg-background"
       sections={sections}
-      keyExtractor={(notice) => notice.key}
-      renderItem={({ item }) => (
-        <NoticeRow
-          notice={item}
-          unread={!read.has(item.key)}
-          onSeen={() => setRead((before) => new Set(before).add(item.key))}
-        />
-      )}
+      keyExtractor={(line) => line.key}
+      renderItem={({ item }) => <NoticeRow line={item} onOpen={() => onOpen?.(item)} />}
       renderSectionHeader={({ section }) => (
         <Text
           accessibilityRole="header"
@@ -102,14 +169,16 @@ export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) 
           <PageHeader
             title={t('notifications.title')}
             backLabel={t('notifications.back')}
-            fallback={visitor ? '/home' : '/members/home'}
+            fallback={fallback}
           />
         </View>
       }
       ListEmptyComponent={
-        <Text className={`${COLUMN} pt-md text-body text-muted`} style={column}>
-          {t('notifications.empty')}
-        </Text>
+        <View className={COLUMN} style={column}>
+          {children ?? (
+            <Text className="pt-md text-body text-muted">{t('notifications.empty')}</Text>
+          )}
+        </View>
       }
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="never"
@@ -122,77 +191,36 @@ export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) 
 }
 
 /**
- * Who did it, what happened, and a small photo. Rows are flat with a thin line under each;
+ * Who did it and what happened. Rows are flat with a thin line under each;
  * one not opened yet is tinted edge to edge and has a dot.
  */
-function NoticeRow({
-  notice,
-  unread,
-  onSeen,
-}: {
-  notice: Notice;
-  unread: boolean;
-  onSeen: () => void;
-}) {
-  const { t, language } = useTranslation();
+function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const column = useColumnPadding();
-  const { who, text, href } = noticeWords(notice, language);
-  const person = noticePerson(notice);
-  const photo = noticePhoto(notice);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${who} ${text}${unread ? `, ${t('notifications.unread')}` : ''}`}
+      accessibilityLabel={`${line.who} ${line.text}${line.unread ? `, ${t('notifications.unread')}` : ''}`}
       onPress={() => {
-        onSeen();
-        router.push(href);
+        onOpen();
+        router.push(line.href);
       }}
-      className={`active:opacity-70 ${unread ? 'bg-tint' : ''}`}
+      className={`active:opacity-70 ${line.unread ? 'bg-tint' : ''}`}
     >
       <View
         className={`${COLUMN} min-h-touch flex-row items-center gap-compact py-compact`}
         style={column}
       >
-        {person ? (
-          <TrainerPhoto member={person} size={AVATAR} corner={AVATAR / 2} />
-        ) : (
-          <View
-            className="items-center justify-center rounded-full bg-hero-logo-tile"
-            style={{ width: AVATAR, height: AVATAR }}
-          >
-            <Logo size={AVATAR * 0.7} alt="" />
-          </View>
-        )}
+        {line.avatar}
         <Text className="flex-1 text-label font-normal text-foreground">
-          <Text className="font-semibold">{who}</Text> {text}
+          <Text className="font-semibold">{line.who}</Text> {line.text}
         </Text>
-        {photo ? (
-          <Image
-            source={photo}
-            contentFit="cover"
-            style={{ width: AVATAR, height: AVATAR, borderRadius: spacing.sm }}
-          />
-        ) : null}
-        {unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
+        {line.unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
       </View>
       {/* A drawn line, not a border, so only the bottom edge shows across the full width. */}
       <View className="h-hair bg-hairline" />
     </Pressable>
   );
-}
-
-/** The trainer shown at the start of the row, or nothing when the news is from the club. */
-function noticePerson(notice: Notice): TeamMember | undefined {
-  if (notice.kind === 'newPost') return notice.post.author;
-  if (notice.kind === 'postLiked' || notice.kind === 'newComment') return notice.by;
-  return undefined;
-}
-
-/** The small photo at the end of the row: the update's or the horse's. */
-function noticePhoto(notice: Notice): ImageSource | undefined {
-  if (notice.kind === 'horseAdded') return horsePhoto(notice.horse);
-  if (notice.kind === 'raceDay' || notice.kind === 'newWin') return undefined;
-  return firstPhoto(notice.post);
 }

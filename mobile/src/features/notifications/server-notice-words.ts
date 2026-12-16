@@ -1,0 +1,66 @@
+import { raceDayDate } from '@/features/races/race-text';
+import { type Language, type MessageKey, translate, translateIfPresent } from '@/i18n';
+import type { ServerNotice, ServerNoticeKind } from '@/lib/api/notifications';
+import { getWin } from '@/lib/data/wins';
+
+import type { NoticeWords } from './notifications';
+
+type Say = (key: MessageKey, values?: Record<string, string>) => string;
+type Words = (notice: ServerNotice, say: Say, language: Language) => NoticeWords;
+
+// Updates on our server are not shown in the app yet, so their notifications open Updates.
+const updateWords: Words = (notice, say) => ({
+  who: notice.actorName ?? say('notifications.club'),
+  text: say(`notifications.${notice.kind as 'newPost'}`, { horse: notice.horseName ?? '' }),
+  href: '/members/home',
+});
+
+const horseWords: Words = (notice, say) => ({
+  who: notice.actorName ?? say('notifications.club'),
+  text: say('notifications.horseAdded', { horse: notice.horseName ?? '' }),
+  href: '/members/horses',
+});
+
+const winWords: Words = ({ win }, say, language) => {
+  const who = say('notifications.club');
+  if (!win) return { who, text: '', href: '/members/home' };
+  const arabic = language === 'ar';
+  return {
+    who,
+    text: say('notifications.newWin', {
+      race: arabic ? win.raceAr : win.raceEn,
+      venue: arabic ? win.venueAr : win.venueEn,
+      horse: win.horse,
+    }),
+    // A win the app already holds opens its report; a newer one opens Updates.
+    href: getWin(win.slug) ? `/win/${win.slug}` : '/members/home',
+  };
+};
+
+const raceDayWords: Words = ({ raceDay }, say, language) => {
+  if (!raceDay) return { who: say('notifications.club'), text: '', href: '/members/races' };
+  const venue = translateIfPresent(language, `races.venueNames.${raceDay.venue}`);
+  return {
+    who: say('notifications.club'),
+    text: say('notifications.raceDay', {
+      venue: venue ?? raceDay.venue,
+      date: raceDayDate(raceDay, language, true),
+    }),
+    href: '/members/races',
+  };
+};
+
+const WORDS: Record<ServerNoticeKind, Words> = {
+  newPost: updateWords,
+  postLiked: updateWords,
+  newComment: updateWords,
+  horseAdded: horseWords,
+  newWin: winWords,
+  raceDay: raceDayWords,
+};
+
+/** The words of a notification from our server and the page it opens. */
+export function serverNoticeWords(notice: ServerNotice, language: Language): NoticeWords {
+  const say: Say = (key, values) => translate(language, key, values);
+  return WORDS[notice.kind](notice, say, language);
+}

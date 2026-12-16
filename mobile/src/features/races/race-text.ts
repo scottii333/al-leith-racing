@@ -4,7 +4,7 @@ import type { RaceDay } from '@/lib/data/race-days';
 const locale = (language: Language) => (language === 'ar' ? 'ar' : 'en-GB');
 
 /** "Thu 12 Nov" for the day cards, or "Thursday 12 November 2026" for the day's heading. */
-export function raceDayDate(day: RaceDay, language: Language, long = false): string {
+export function raceDayDate(day: Pick<RaceDay, 'date'>, language: Language, long = false): string {
   const date = new Date(`${day.date}T12:00:00Z`);
   const part = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale(language), { ...options, timeZone: 'UTC' }).format(date);

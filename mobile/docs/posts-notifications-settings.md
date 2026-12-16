@@ -15,16 +15,14 @@
 
 ## Notifications (the bell on Home)
 
-- Built only from real data until our server sends them:
-  - the next two race days the club added (from the Races tab's data);
-  - for owners and the admin, the newest updates (a trainer is never told about updates: they see only their own, rule R3);
-  - the horses you have, for a trainer (owners and the admin have no horses of their own),
-  - a trainer never hears about their own updates.
-- **New** and **Earlier**. The newest three start unread; opening one marks it read.
+- **Members read theirs from our server** since 2026-12-16 (issue #263, step 2): the newest 50, newest first (`GET /notifications`). What the server sends today: a new win, a race day added, and a like or comment on your update. Nobody is told about their own action (rule R10, the database refuses it).
+- **Opening the list marks everything read** (`POST /notifications/read-all`), so the red number on the bell goes away at once. The rows that were new stay under **New** until the next visit, as in Instagram; then they move to **Earlier**. If marking fails, the next visit tries again.
+- **While it loads:** shimmer rows after a short wait (decision 0064). **If it cannot load:** "Could not load notifications" with Try again. **Nothing yet:** "Nothing new yet."
+- **Who did it:** the person's initials (accounts have no photo yet, issue #199), or the club's logo for news from the club.
+- **Each opens its page:** a race day opens Races, a horse opens Horses, a win opens its race report when the app has it, and an update, like or comment opens Updates (updates on our server are not shown in the app yet).
 - **Flat rows, like a phone's own list:** no rounded cards and no gap at the sides. An unread row has a sand tint that reaches both edges of the screen, with square corners, and a red dot. A read row is plain. A thin line (`hairline`) sits under every row.
-- **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. Route: `src/app/notifications.tsx`.
-- Each opens its page: a race day opens Races, a post opens the post, a horse opens the horse.
-- The words and the page of each row come from one place, `noticeWords` (`src/features/notifications/notifications.ts`, with tests), which the test notifications below use too. It also has the words for "liked your update about …" and "commented on your update about …", which appear once our server sends likes and comments.
+- **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. The newest three start unread; opening one marks it read (visitors have no account to remember it). Route: `src/app/notifications.tsx`.
+- The words of a server row come from `serverNoticeWords` (`src/features/notifications/server-notice-words.ts`, with tests); the visitors' list and the test notifications below use `noticeWords` (`notifications.ts`). Both use the same sentences (`notifications.*`).
 
 ## Test notifications (development builds only)
 

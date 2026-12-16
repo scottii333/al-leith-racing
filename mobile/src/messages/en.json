@@ -824,7 +824,8 @@
     "unread": "Unread",
     "unreadCount": "{count} unread",
     "postLiked": "liked your update about {horse}.",
-    "newComment": "commented on your update about {horse}."
+    "newComment": "commented on your update about {horse}.",
+    "cantLoad": "Could not load notifications"
   },
   "newPost": {
     "title": "New update",

@@ -102,13 +102,12 @@ env:
     visible: 'New update'
     timeout: 5000
 
-# The bell.
-- tapOn: 'Notifications'
+# The bell (its name says "N unread" when there are new ones).
+- tapOn: 'Notifications.*'
+# The list comes from our server: a trainer may have notices or none yet, so either will do here.
 - extendedWaitUntil:
-    visible: 'New'
-    timeout: 5000
-# Race days come from the real racing calendar and pass, so any club notice will do here.
-- assertVisible: '.*(added a race day|posted an update about|to your horses).*'
+    visible: '.*(Nothing new yet|added a race day|posted an update about|to your horses|liked your update|commented on your update).*'
+    timeout: 10000
 - tapOn: 'Back'
 
 # Settings from the gear on Account.

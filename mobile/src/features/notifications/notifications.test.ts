@@ -1,42 +1,10 @@
 import { getAllPosts } from '@/features/post/all-posts';
 import { translate } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
-import { stableHorsesOf } from '@/lib/data/stable-horses';
 import { getTeam } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildNotices, buildVisitorNotices, noticeWords } from './notifications';
-
-const sources = {
-  raceDays: getUpcomingRaceDays('2026-11-01'),
-  myHorses: stableHorsesOf('burke'),
-  posts: getAllPosts(),
-  me: 'burke' as const,
-};
-
-describe('buildNotices', () => {
-  const notices = buildNotices(sources);
-
-  it('starts with the next two race days, then your horses', () => {
-    expect(notices.slice(0, 2).every((notice) => notice.kind === 'raceDay')).toBe(true);
-    expect(notices.filter((notice) => notice.kind === 'horseAdded')).toHaveLength(4);
-    expect(notices.at(-1)?.kind).toBe('horseAdded');
-  });
-
-  it("never tells a trainer about updates: not their own, and not other trainers' (R3, R10)", () => {
-    expect(notices.some((notice) => notice.kind === 'newPost')).toBe(false);
-  });
-
-  it('tells owners and the admin about the newest updates', () => {
-    const forOwner = buildNotices({ ...sources, myHorses: [], me: undefined });
-    expect(forOwner.filter((notice) => notice.kind === 'newPost').length).toBeGreaterThan(0);
-  });
-
-  it('gives every notice its own key', () => {
-    const keys = notices.map((notice) => notice.key);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-});
+import { buildVisitorNotices, noticeWords } from './notifications';
 
 describe('noticeWords', () => {
   const post = getAllPosts()[0]!;

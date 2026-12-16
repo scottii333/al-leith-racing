@@ -9,8 +9,8 @@ import type { TeamMember } from '@/lib/data/team';
 import type { Win } from '@/lib/data/wins';
 
 /**
- * One line in Notifications, and the page it opens. Likes and comments on your update (`by` is who
- * did it) need our server, so for now only the test screen makes them.
+ * One line of the app's own notifications: visitors' wins, and the test screen's samples. Members'
+ * notifications come from our server instead (`ServerNotice`).
  */
 export type Notice =
   | { key: string; kind: 'raceDay'; day: RaceDay }
@@ -25,37 +25,6 @@ type PostNotice = Extract<Notice, { kind: 'newPost' | 'postLiked' | 'newComment'
 
 /** Who did it, what happened, and the page it opens. */
 export type NoticeWords = { who: string; text: string; href: Extract<Href, string> };
-
-type NoticeSources = {
-  raceDays: readonly RaceDay[];
-  myHorses: readonly StableHorse[];
-  posts: readonly FeedPost[];
-  /** The signed-in trainer's account id, so their own updates are left out. Owners and the admin have none. */
-  me?: string;
-};
-
-const RACE_DAYS = 2;
-const NEW_POSTS = 3;
-
-/**
- * Notifications built only from real data until our server sends them: the next race days, the
- * horses given to you and, for owners and the admin, the newest updates (rules R3 and R10).
- */
-export function buildNotices({ raceDays, myHorses, posts, me }: NoticeSources): Notice[] {
-  const races = raceDays
-    .slice(0, RACE_DAYS)
-    .map((day): Notice => ({ key: `race-${day.date}-${day.venue}`, kind: 'raceDay', day }));
-  // A trainer sees only their own updates and is never told about those, so trainers get none.
-  const others = (me ? [] : posts)
-    .slice(0, NEW_POSTS)
-    .map((post): Notice => ({ key: `post-${post.key}`, kind: 'newPost', post }));
-  const horses = myHorses.map((horse): Notice => ({
-    key: `horse-${horse.key}`,
-    kind: 'horseAdded',
-    horse,
-  }));
-  return [...races, ...others, ...horses];
-}
 
 /**
  * Notifications for visitors: only the stable's wins, which are public, so members' posts and
