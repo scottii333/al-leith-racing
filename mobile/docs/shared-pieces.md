@@ -76,6 +76,7 @@ A label, a box to type in, and a message line under it.
 A save must never run twice. `Button` and the action of `SheetHeader` (Save, Add, Send) use `usePressOnce` already:
 - **An action that waits** (it returns a promise, such as a call to our server): the button shows a spinner and ignores taps until it ends, even if it fails.
 - **A quick action:** a second tap within half a second is ignored, so a double tap cannot add the same thing twice.
+- **The keyboard closes first** (since 2026-12-16). Boxes keep the keyboard open when a button is tapped, so without this it stayed up after Save. A comment's Send closes it too.
 
 Any other button that saves, sends or opens a picker uses `usePressOnce` too (the Post button and the photo pickers do). Added 2026-12-13.
 

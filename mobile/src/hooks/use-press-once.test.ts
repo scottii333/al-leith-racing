@@ -49,4 +49,12 @@ describe('createPressGuard', () => {
     guard(save);
     expect(save).toHaveBeenCalledTimes(1);
   });
+
+  it('runs the first step (closing the keyboard) once per accepted tap, never for an ignored one', () => {
+    const first = jest.fn();
+    const guard = createPressGuard(jest.fn(), () => undefined, first);
+    guard(() => undefined);
+    guard(() => undefined);
+    expect(first).toHaveBeenCalledTimes(1);
+  });
 });
