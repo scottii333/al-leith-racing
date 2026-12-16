@@ -122,6 +122,10 @@ A form's red message line, read aloud by a screen reader the moment it appears (
 
 The one line a form shows when our server could not save: no connection, the sign-in ended, the server did not accept it, or saving is not available right now. It uses the Error message above, so a screen reader hears it at once. The reason comes from `saveProblemFor` in `src/lib/api/save-problem.ts` (with tests), so every form names the same four reasons in the same words. Used by Add a horse and Add a race (added 2026-12-15) and the admin's Correct name (2026-12-16); each new form that saves through our server should use it too.
 
+## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
+
+The short message at the top of the screen after our server kept a change: a navy pill (cream in dark mode) with a tick and two or three words, for 2.5 seconds ([decision 0071](./decisions/0071-saved-toast.md)). A form calls `showToast(t('…'))` once its save worked; `ToastHost`, drawn once in `src/app/_layout.tsx`, shows it, so it still appears after the sheet closes. A new toast replaces the last one; a tap hides it early. VoiceOver and TalkBack read it once, and with Reduce Motion on it does not slide. Never for a failed save: that stays in the form with the save problem line above. The timing is tested in `src/lib/toast.test.ts`. Used by Add a horse and Add a race (2026-12-16).
+
 ## Date field — `src/components/ui/date-field.tsx`
 
 A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose the race day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).

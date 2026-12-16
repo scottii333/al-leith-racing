@@ -12,6 +12,7 @@ import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChatCircleIcon } from 'phosphor-react-native/src/icons/ChatCircle';
 import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
+import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 import { CopyIcon } from 'phosphor-react-native/src/icons/Copy';
 import { DotsThreeIcon } from 'phosphor-react-native/src/icons/DotsThree';
 import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
@@ -59,6 +60,7 @@ const icons = {
   chat: ChatCircleIcon,
   chats: ChatsCircleIcon,
   check: CheckIcon,
+  'check-circle': CheckCircleIcon,
   close: XIcon,
   envelope: EnvelopeIcon,
   expand: ArrowsOutIcon,

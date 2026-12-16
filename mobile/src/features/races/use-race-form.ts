@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 
 import { toIsoDate, toTime } from '@/components/ui/date-field';
+import { useTranslation } from '@/i18n';
 import type { ServerHorse } from '@/lib/api/horses';
 import { toRaceEntry, useAddRace } from '@/lib/api/trainer-races';
 import { todayIso } from '@/lib/data/race-days';
 import { checkRace, type RaceProblem } from '@/lib/data/trainer-races';
+import { showToast } from '@/lib/toast';
 
 import { outcomeOfRaceAdd, type RaceSaveLine } from './race-form-outcome';
 
@@ -44,6 +46,7 @@ const asInput = (form: RaceForm) => ({
  */
 export function useRaceForm(horses: readonly ServerHorse[], onDone: () => void) {
   const add = useAddRace();
+  const { t } = useTranslation();
   const [form, setForm] = useState<RaceForm>(EMPTY);
   const [problems, setProblems] = useState<readonly RaceProblem[]>([]);
   const [line, setLine] = useState<RaceSaveLine>();
@@ -77,6 +80,7 @@ export function useRaceForm(horses: readonly ServerHorse[], onDone: () => void) 
     if (opened !== closes.current) return;
     if (outcome.done) {
       cancel();
+      showToast(t('trainerRaces.form.added'));
       return;
     }
     setProblems(outcome.problems);

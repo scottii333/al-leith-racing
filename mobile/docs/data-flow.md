@@ -181,7 +181,7 @@ sequenceDiagram
       B-->>N: The new row
       N-->>H: 201 with the horse
       H->>H: Mark the horse lists as old, so they load again
-      Sh-->>P: The sheet closes and the list shows the new horse
+      Sh-->>P: The sheet closes, "Horse added" shows at the top, and the list shows the new horse
     else The name is already in the stable
       B-->>N: Refused (names are unique)
       N-->>H: 409
