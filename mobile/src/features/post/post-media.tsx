@@ -49,10 +49,12 @@ export function PostMedia({ post, width, height, onOpen, onScreen = true }: Post
           keyExtractor={(_, position) => String(position)}
           onScroll={onScroll}
           scrollEventThrottle={16}
+          extraData={post.likes.mine}
           renderItem={({ item, index: position }) => (
             <MediaItem
               item={item}
               postKey={post.key}
+              liked={post.likes.mine}
               horse={post.horse}
               active={onScreen && position === index}
               width={width}
@@ -90,6 +92,7 @@ export function PostMedia({ post, width, height, onOpen, onScreen = true }: Post
 type MediaItemProps = {
   item: PostMediaItem;
   postKey: string;
+  liked: boolean;
   horse: string;
   active: boolean;
   width: number;
@@ -102,7 +105,7 @@ type MediaItemProps = {
  * One video. In the feed a tap on a playing video pauses it, otherwise it opens the update; on the
  * update's page one tap plays or pauses and a double-tap likes it.
  */
-function MediaItem({ item, postKey, horse, active, width, height, onOpen }: MediaItemProps) {
+function MediaItem({ item, postKey, liked, horse, active, width, height, onOpen }: MediaItemProps) {
   const { t } = useTranslation();
   const words = useVideoWords(horse);
   const viewer = viewerOf(useSession());
@@ -125,6 +128,7 @@ function MediaItem({ item, postKey, horse, active, width, height, onOpen }: Medi
     return (
       <DoubleTapLike
         postKey={postKey}
+        liked={liked}
         accessible={false}
         onSingleTap={() => video.current?.toggle()}
       >

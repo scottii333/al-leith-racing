@@ -678,6 +678,15 @@
         "many": "Liked by {name} and {count} others",
         "other": "Liked by {name} and {count} others"
       },
+      "likeCount": {
+        "zero": "No likes",
+        "one": "1 like",
+        "two": "{count} likes",
+        "few": "{count} likes",
+        "many": "{count} likes",
+        "other": "{count} likes"
+      },
+      "likeFailed": "Like not saved. Try again.",
       "viewComments": {
         "one": "View 1 comment",
         "two": "View all {count} comments",
@@ -881,7 +890,15 @@
   },
   "likes": {
     "title": "Likes",
-    "empty": "No likes yet."
+    "empty": "No likes yet.",
+    "others": {
+      "zero": "No other members",
+      "one": "1 other member",
+      "two": "{count} other members",
+      "few": "{count} other members",
+      "many": "{count} other members",
+      "other": "{count} other members"
+    }
   },
   "notifications": {
     "title": "Notifications",

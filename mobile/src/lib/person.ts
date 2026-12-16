@@ -11,13 +11,9 @@ export function personOf(session: Session | undefined): Person | undefined {
   return session ? { id: session.userId, name: session.fullName, role: session.role } : undefined;
 }
 
-/** One text that tells people apart, for lists and for "is this me?". */
+/** One text that tells people apart, for lists. */
 export function personKey(person: Person): string {
   return person.id;
-}
-
-export function samePerson(a: Person | undefined, b: Person | undefined): boolean {
-  return a !== undefined && b !== undefined && personKey(a) === personKey(b);
 }
 
 /**
