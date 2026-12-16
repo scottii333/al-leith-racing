@@ -77,7 +77,7 @@ The owner and trainer test accounts use "plus addresses" of the appdev@ mailbox,
 | Owner | `appdev+owner@midline-investment.com` | folder **owner** |
 | Trainer | `appdev+trainer@midline-investment.com` | folder **trainer** |
 
-The mail server (cPanel) delivers `appdev+word@` to the appdev@ mailbox and puts it in a folder named after the word, creating the folder if it is missing. Checked 2026-12-15: a test email to `appdev+test@` arrived in a new folder **test**. These emails do not land in the Inbox, so open the folder after each invite. Invites come from `no-reply@verificationemail.com`; if one is missing, check Junk too. The accounts are not invited yet.
+The mail server (cPanel) delivers `appdev+word@` to the appdev@ mailbox and puts it in a folder named after the word, creating the folder if it is missing. Checked 2026-12-15: a test email to `appdev+test@` arrived in a new folder **test**. These emails do not land in the Inbox, so open the folder after each invite. Invites come from `no-reply@verificationemail.com`; if one is missing, check Junk too. The owner and trainer accounts were invited on 2026-12-15 and have signed in.
 
 ## IAM: our server's permission to manage member accounts (built 2026-12-15, issue #128)
 
