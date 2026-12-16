@@ -34,16 +34,16 @@ env:
     id: 'pick-trainer-.*'
     index: 0
 - tapOn: 'Show \d+ updates?'
+# Ticking every trainer means no trainer filter, so with one trainer the button may show nothing on.
 - extendedWaitUntil:
-    visible: 'Filter, 1 on'
+    visible: 'Filter(, 1 on)?'
     timeout: 5000
-- assertVisible: '.* · Karl Burke'
-# Only Karl Burke's updates; the Trainers row hides while a filter is on.
-- assertVisible: "Open Karl Burke's profile"
+- assertVisible:
+    text: "Open Karl Burke's profile"
+    index: 0
 - assertNotVisible: "Open Antonio Cintra's profile"
-- assertNotVisible: 'See all 14'
 
-# Unseen: watch the first update, then choose Unseen in the sheet; it hides.
+# Unseen: watch the first update, then choose Unseen in the sheet; it hides, and so does the Trainers row.
 - tapOn:
     text: 'Play video'
     index: 0
@@ -52,20 +52,21 @@ env:
     timeout: 15000
 - tapOn:
     point: '50%,60%'
-- tapOn: 'Filter, 1 on'
+- tapOn: 'Filter(, 1 on)?'
 - tapOn: 'Unseen.*'
 - tapOn: 'Show \d+ updates?'
 - extendedWaitUntil:
-    visible: '.* · Unseen · Karl Burke'
+    visible: '.* · Unseen.*'
     timeout: 5000
-- assertVisible: 'Filter, 2 on'
+- assertVisible: 'Filter, [12] on'
+- assertNotVisible: 'See all 14'
 
 # Clear all brings every update back, and the Trainers row with it.
 - scrollUntilVisible:
-    element: 'Filter, 2 on'
+    element: 'Filter, [12] on'
     direction: UP
     timeout: 10000
-- tapOn: 'Filter, 2 on'
+- tapOn: 'Filter, [12] on'
 - tapOn: 'Clear all'
 - tapOn: 'Show \d+ updates'
 - extendedWaitUntil:
