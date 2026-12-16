@@ -65,7 +65,7 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 
 Since 2026-12-15 the rows carry no explanation lines (the owner's choice: short words, [conventions.md](./conventions.md) rule 9). Gone are "No need to type your password" under Face ID, the line under Test notifications, the note under Language, and the opening lines of Contact us and Change password.
 
-There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Block itself stays on other people's profiles, as the App Store requires (rule 1.2).
+There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Members do not block each other: Report on a trainer's profile goes to the system admin, and the admin removing an abusive member covers the App Store's rule 1.2 (owner's choice, issue #206).
 
 ## Flow (what a tap does)
 
