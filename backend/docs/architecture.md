@@ -78,7 +78,7 @@ flowchart TD
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
-| `src/race-entries/` | `GET /race-entries`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
+| `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
@@ -107,6 +107,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /horses/:slug` | Every member, own | One horse |
 | `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
 | `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
+| `GET /race-entries/:id` | Every member, own | One race, with its trainer and horse, for the race's own page (from a race card or a notification); a removed race answers 404 |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
 | `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |

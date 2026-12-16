@@ -94,6 +94,65 @@ describe('Race entries (e2e)', () => {
     expect(rest.body.next).toBeNull();
   });
 
+  it('opens one race for its trainer, owners and the admin, and hides it from another trainer (R3)', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Single Page Stakes',
+      raceDate: daysFromToday(15),
+      startTime: '18:45',
+      metres: 2000,
+    }).expect(201);
+    const read = (token: string) =>
+      request(server()).get(`/race-entries/${entry.id}`).set(as(token));
+
+    const own = await read(s.token.one).expect(200);
+    expect(own.body).toEqual({
+      id: entry.id,
+      raceName: 'Single Page Stakes',
+      racecourse: 'Meydan',
+      raceDate: daysFromToday(15),
+      startTime: '18:45:00',
+      metres: 2000,
+      raceClass: null,
+      trainer: { id: s.accounts.one.id, fullName: 'Races Trainer One' },
+      horse: { id: s.horseOne.id, slug: 'races-star', name: 'Races Star' },
+    });
+    expect((await read(s.token.owner).expect(200)).body).toEqual(own.body);
+    expect((await read(s.token.admin).expect(200)).body).toEqual(own.body);
+
+    const hidden = await read(s.token.two).expect(404);
+    expect(hidden.body.message).toBe('Race not found');
+  });
+
+  it('refuses a wrong race id and a signed-out caller when opening one race', async () => {
+    await request(server())
+      .get('/race-entries/not-a-race')
+      .set(as(s.token.one))
+      .expect(400);
+    await request(server())
+      .get('/race-entries/00000000-0000-4000-8000-000000000000')
+      .set(as(s.token.owner))
+      .expect(404);
+    await request(server())
+      .get('/race-entries/00000000-0000-4000-8000-000000000000')
+      .expect(401);
+  });
+
+  it('answers "not found" to everyone for a removed race (decision 2)', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Removed Page Stakes',
+      raceDate: daysFromToday(16),
+    }).expect(201);
+    await request(server())
+      .delete(`/race-entries/${entry.id}`)
+      .set(as(s.token.one))
+      .expect(204);
+    for (const token of [s.token.one, s.token.owner, s.token.admin])
+      await request(server())
+        .get(`/race-entries/${entry.id}`)
+        .set(as(token))
+        .expect(404);
+  });
+
   it('lets only the trainer remove their own race, and records it (decision 2)', async () => {
     const { body: entry } = await add(s.token.one, {
       raceName: 'Removal Test',

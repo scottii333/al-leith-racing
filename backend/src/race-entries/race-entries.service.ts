@@ -42,6 +42,12 @@ export class RaceEntriesService {
     return { items: page.items.map(toView), next: page.next };
   }
 
+  async findOne(member: Member, id: string) {
+    const row = await this.entries.find(member, id);
+    if (!row) throw new NotFoundException('Race not found');
+    return toView(row);
+  }
+
   async create(member: Member, input: CreateRaceEntry) {
     // Always the caller's own account, never one from the request, so nobody enters a race for another trainer.
     const saved = await this.entries.create(member, member.id, input);
