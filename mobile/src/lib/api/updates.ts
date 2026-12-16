@@ -107,14 +107,30 @@ export function readUpdatePage(data: unknown): ServerUpdate[] | undefined {
   return items.map(readUpdate).filter((update) => update !== undefined);
 }
 
-/** The newest updates the person may see. Our server shows a trainer only their own (R3). */
-export async function loadFeed(call: Call = callApi): Promise<ServerUpdate[]> {
-  const answer = await call(`/updates?limit=${PAGE_SIZE}`);
+async function loadPage(path: string, call: Call): Promise<ServerUpdate[]> {
+  const answer = await call(path);
   if (!answer.ok) throw new ApiFailure(answer.problem);
   const updates = readUpdatePage(answer.data);
   // An answer of the wrong shape is our server misbehaving, which may pass like a busy server.
   if (!updates) throw new ApiFailure('unavailable');
   return updates;
+}
+
+/** The newest updates the person may see. Our server shows a trainer only their own (R3). */
+export function loadFeed(call: Call = callApi): Promise<ServerUpdate[]> {
+  return loadPage(`/updates?limit=${PAGE_SIZE}`, call);
+}
+
+/**
+ * One trainer account's newest updates; a trainer asking for another gets none (R3). An id our
+ * server would refuse is never sent.
+ */
+export async function loadTrainerUpdates(
+  trainerId: string,
+  call: Call = callApi,
+): Promise<ServerUpdate[]> {
+  if (!accountIdOf(trainerId)) return [];
+  return loadPage(`/updates?trainerId=${trainerId}&limit=${PAGE_SIZE}`, call);
 }
 
 /**
@@ -181,6 +197,30 @@ export function useUpdate(link: unknown) {
     ...loadable(query),
     reload: async () => {
       if (on && id !== undefined) await query.refetch();
+    },
+  };
+}
+
+/** One trainer's saved updates: labelled with the person who asks and the trainer, and off for an id that is not one. */
+export function trainerUpdatesQuery(session: Session | undefined, trainer: unknown) {
+  const feed = feedQuery(session);
+  const id = accountIdOf(trainer);
+  return { key: [...feed.key, 'trainer', id] as const, id, on: feed.on && id !== undefined };
+}
+
+/** One trainer account's updates for their profile, newest first. */
+export function useTrainerUpdates(trainer: unknown) {
+  const { key, id, on } = trainerUpdatesQuery(useSession(), trainer);
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => loadTrainerUpdates(id ?? ''),
+    enabled: on,
+  });
+  return {
+    updates: query.data,
+    ...loadable(query),
+    reload: async () => {
+      if (on) await query.refetch();
     },
   };
 }
