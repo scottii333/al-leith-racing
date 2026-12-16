@@ -305,10 +305,11 @@ describe('Horses (e2e)', () => {
   });
 
   describe('a horse with wins (decision 0077)', () => {
-    const addWin = (horseId: string, slug: string) =>
+    const addWin = (horseId: string, slug: string, deletedAt?: Date) =>
       db.insert(wins).values({
         slug,
         horseId,
+        deletedAt,
         raceDate: daysFromToday(-10),
         country: 'uae',
         raceNameEn: 'Test Stakes',
@@ -349,6 +350,24 @@ describe('Horses (e2e)', () => {
         slug: 'proven-winner',
         sex: 'colt',
       });
+    });
+
+    // A hidden win can be brought back by the admin, so it must keep its horse's name too.
+    it('refuses a new name when the only win is hidden', async () => {
+      const { body: horse } = await add(s.token.one, { name: 'Hidden Winner' });
+      await addWin(horse.id, 'horses-hidden-winner-win', new Date());
+
+      const res = await edit(s.token.one, horse.id, {
+        name: 'Unhidden Winner',
+      }).expect(409);
+      expect(res.body.message).toBe(
+        'This horse has wins, so only the system admin can change its name',
+      );
+      const [row] = await db
+        .select({ name: horses.name, slug: horses.slug })
+        .from(horses)
+        .where(eq(horses.id, horse.id));
+      expect(row).toEqual({ name: 'Hidden Winner', slug: 'hidden-winner' });
     });
 
     it('still lets the trainer change its other details', async () => {
