@@ -1,7 +1,7 @@
 import { type FeedPost, postsBy } from '@/features/members/feed-post';
 import { type StableHorse, stableHorsesOf } from '@/lib/data/stable-horses';
 
-/** Whose profile it is: an account (decision 0063), shown with initials until accounts have photos (issue #199). */
+/** Whose profile it is: an account (decision 0063), with initials until accounts have photos (issue #199). */
 export type ProfileOwner = { id: string; name: string; role: string };
 
 /** What a profile shows: whose it is, their posts (newest first) and their horses. */
@@ -12,8 +12,8 @@ export type Profile = {
 };
 
 /**
- * Builds a profile from the updates and the horses our server gave. The cover is the same Al Leith background for everyone (decision 0038), so it is not part
- * of a profile.
+ * Builds a profile from the updates and the horses our server gave. The cover is the same Al Leith
+ * background for everyone (decision 0038), so it is not part of a profile.
  */
 export function buildProfile(
   owner: ProfileOwner,
