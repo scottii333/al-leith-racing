@@ -84,7 +84,7 @@ flowchart TD
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
 | `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, a trainer adds a horse or race, or the admin adds a win or race day | Built (push and live delivery planned) |
 | `src/trainers/` | `GET /trainers`, `GET /trainers/:slug`: the team, public facts | Built |
-| `src/profiles/` | `GET /me`, and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
+| `src/profiles/` | `GET /me`, `GET /trainer-accounts` (owners and the admin, `trainer-accounts.controller.ts`), and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
 | `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 6 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
@@ -111,7 +111,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
 | `PATCH /race-entries/:id` | The trainer who entered it | Changes the race: the app sends the whole race with the same checks as adding it, so a field left out (time, distance, class) is cleared. The horse must still be one of theirs; 409 if the change makes it the same as another of their races. Answers the changed race, as `GET /race-entries/:id` does. Owners and the admin answer 403; another trainer's or a removed race answers 404. Nobody is notified: owners and the admin were told when the race was added |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
-| `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos. Each video comes with a play link (`url`) and a still (`posterUrl`), never its stored file name; for now only the development test clips have links, and never in production (real uploads get short-lived S3 links later) |
+| `GET /updates` | Every member, own; `trainerId` (a trainer's account id, not a Team page id) shows one trainer's updates, for their profile. A trainer asking for another trainer's id, or an unknown id, gets an empty page | The feed, newest first, with likes, comments and ready videos. Each video comes with a play link (`url`) and a still (`posterUrl`), never its stored file name; for now only the development test clips have links, and never in production (real uploads get short-lived S3 links later) |
 | `GET /updates/:id` | Every member, own | One update, its videos the same as in the feed |
 | `DELETE /updates/:id` | The trainer who posted it, the system admin | Hides it and writes the admin record |
 | `PUT /updates/:id/like`, `DELETE /updates/:id/like` | Every member | Like and unlike; doing it twice changes nothing (R6) |
@@ -134,6 +134,7 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /trainers` | Everyone, no sign-in | The team in its order: name, country, known for. Never whether a trainer has an account |
 | `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
 | `GET /me` | Every member | Their own account: name, email, role and status. Never a place on the public Team page (decision 0063) |
+| `GET /trainer-accounts` | Owners, the system admin (a trainer gets 403, R3) | The trainers who have an account and are not removed (invited ones included), A to Z whatever the capitals, with only their id and full name, for the members' Trainers row and tab. Never an email, role or status |
 | `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
 | `POST /members` | The system admin | Invites an owner or a trainer with only a full name, an email and a role (R2, R14, decision 0063). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email already taken: 409. Cognito not reachable: 503 |
 | `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record keeps the old and new name |
