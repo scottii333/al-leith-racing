@@ -1,4 +1,4 @@
-// The six free Mixkit clips the phone app already shows as samples (mobile/src/lib/data/sample-videos.ts).
+// Six free Mixkit clips, first chosen for the phone app's sample updates (decision 0029).
 // All under the Mixkit Stock Video Free License, checked 2026-11-09.
 const MIXKIT = 'https://assets.mixkit.co/active_storage/video_items';
 
