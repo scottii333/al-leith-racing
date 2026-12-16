@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { Logo } from '@/components/ui/logo';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
@@ -12,9 +13,10 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
+import type { FeedPost } from './feed-post';
 import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
-import type { FeedPost } from './sample-posts';
+import { PostCardPlaceholders } from './post-card-placeholder';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
 import { useOwnerFeed } from './use-owner-feed';
 
@@ -53,15 +55,15 @@ function useOnScreenPosts() {
  * every trainer's updates and the Trainers row.
  */
 export function MembersHome() {
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<FeedPost>>();
   const { width } = useScreenSize();
   const feedWidth = Math.min(width, FEED_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const feed = useOwnerFeed();
-  const { trainer, filtering } = feed;
+  const { trainer } = feed;
   const { onScreen, viewabilityConfigCallbackPairs } = useOnScreenPosts();
+  const pull = usePullToRefresh(feed.reload);
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
@@ -93,18 +95,9 @@ export function MembersHome() {
           </Animated.View>
         )}
         ItemSeparatorComponent={PostGap}
-        ListEmptyComponent={
-          <View
-            className="self-center"
-            style={{ width: feedWidth, paddingHorizontal: paddingLeft }}
-          >
-            {filtering ? (
-              <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
-            ) : (
-              <PhotoNote text={t('profile.noPosts')} />
-            )}
-          </View>
-        }
+        ListEmptyComponent={<FeedEmpty feed={feed} width={feedWidth} edge={paddingLeft} />}
+        refreshing={pull.refreshing}
+        onRefresh={feed.state === 'ready' ? pull.refresh : undefined}
         ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom }}
@@ -116,10 +109,41 @@ export function MembersHome() {
   );
 }
 
-type UpdatesHeaderProps = { feed: ReturnType<typeof useOwnerFeed>; width: number; edge: number };
+/** Pulling the feed down asks our server again; the system's spinner shows until the answer comes. */
+function usePullToRefresh(reload: () => Promise<unknown>) {
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = () => {
+    setRefreshing(true);
+    void reload().finally(() => setRefreshing(false));
+  };
+  return { refreshing, refresh };
+}
+
+type Feed = ReturnType<typeof useOwnerFeed>;
+
+/** What stands in for an empty feed: shapes while it loads, the problem, or the "no updates" note. */
+function FeedEmpty({ feed, width, edge }: { feed: Feed; width: number; edge: number }) {
+  const { t } = useTranslation();
+  if (feed.state === 'shimmer') return <PostCardPlaceholders width={width} edge={edge} />;
+  if (feed.state === 'quiet') return null;
+  return (
+    <View className="self-center" style={{ width, paddingHorizontal: edge }}>
+      {feed.state === 'problem' ? (
+        <LoadProblem title={t('members.feed.cantLoad')} onRetry={feed.reload} />
+      ) : feed.filtering ? (
+        <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
+      ) : (
+        <PhotoNote text={t('profile.noPosts')} />
+      )}
+    </View>
+  );
+}
+
+type UpdatesHeaderProps = { feed: Feed; width: number; edge: number };
 
 /** The header, then for owners the search and filter, and the Trainers row (hidden while filtering). */
 function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
+  const { t } = useTranslation();
   return (
     <View className="gap-lg self-center pb-lg" style={{ width }}>
       {/* The parts rise in one after another when Home opens. */}
@@ -139,6 +163,11 @@ function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
           )}
         </>
       )}
+      {feed.state === 'ready' && feed.failed ? (
+        <Text className="text-caption text-muted" style={{ paddingHorizontal: edge }}>
+          {t('loadProblem.savedNote')}
+        </Text>
+      ) : null}
     </View>
   );
 }

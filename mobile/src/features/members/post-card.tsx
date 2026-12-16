@@ -4,10 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { useTranslation } from '@/i18n';
+import { formatDayOf } from '@/lib/format-date';
 
-import type { FeedPost } from './sample-posts';
+import type { FeedPost } from './feed-post';
 
 const AVATAR = 36;
 
@@ -24,26 +25,29 @@ type PostCardProps = {
 
 /** One update: who posted it, the video (or videos) from edge to edge, the actions and the words. */
 export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }: PostCardProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const router = useRouter();
   const { author } = post;
-  // A sample update has no date of its own, so it says "Sample video" instead of inventing one.
-  const meta = `${t(`team.members.${author.key}.role`)} · ${t('members.post.sample')}`;
+  const meta = `${t('members.roles.trainer')} · ${formatDayOf(post.createdAt, language)}`;
 
   return (
     <View className="gap-sm">
       {/* Tapping who posted opens their profile. */}
-      <Link href={`/members/member/${author.key}`} asChild>
+      <Link href={`/members/member/${author.id}`} asChild>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('community.open', { name: t(`team.members.${author.key}.name`) })}
+          accessibilityLabel={t('community.open', { name: author.name })}
           className="min-h-touch flex-row items-center gap-compact active:opacity-70"
           style={{ paddingHorizontal: edge }}
         >
-          <TrainerPhoto member={author} size={AVATAR} corner={AVATAR / 2} />
+          <InitialsAvatar
+            name={author.name}
+            size={AVATAR}
+            textClassName="text-caption font-semibold"
+          />
           <View className="flex-1">
             <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
-              {t(`team.members.${author.key}.name`)}
+              {author.name}
             </Text>
             <Text className="text-caption text-muted" numberOfLines={1}>
               {meta}
@@ -61,12 +65,11 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         onScreen={onScreen}
       />
       <PostActions postKey={post.key} edge={edge} />
-      <SeenBy postKey={post.key} author={post.author.key} edge={edge} />
+      <SeenBy postKey={post.key} author={author.id} edge={edge} />
       <LikedBy postKey={post.key} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
         <Text className="font-semibold">{post.horse}</Text>
-        {post.sample ? ` ${t('members.post.sampleCaption')}` : null}
       </Text>
       <CommentsLink postKey={post.key} edge={edge} />
     </View>

@@ -10,7 +10,7 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-import { type FeedPost, firstPhoto } from '@/features/members/sample-posts';
+import type { FeedPost } from '@/features/members/feed-post';
 
 import type { Profile } from './profile-data';
 
@@ -98,16 +98,12 @@ export function PostsRow({ posts, tile }: { posts: readonly FeedPost[]; tile: nu
   );
 }
 
-/** A post's square: its first photo, or a play mark when it starts with a video. */
+/** A post's square: its first video's still with a play mark, or a plain square while none can play. */
 function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   const theme = useTheme();
-  const photo = firstPhoto(post);
   const first = post.media[0];
-  const startsWithVideo = first?.kind === 'video';
-  // A video shows its still; a photo shows itself.
-  const still =
-    first?.kind === 'video' ? (first.poster ? { uri: first.poster } : undefined) : photo;
-  const corner = post.media.length > 1 ? 'photos' : startsWithVideo ? 'play' : undefined;
+  const still = first?.poster ? { uri: first.poster } : undefined;
+  const corner = post.media.length > 1 ? 'photos' : first ? 'play' : undefined;
 
   return (
     <View className="bg-tint" style={{ width: tile, height: tile }}>

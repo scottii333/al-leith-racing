@@ -3,8 +3,6 @@ import { FlatList, Text, View } from 'react-native';
 
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { size } from '@/constants/theme';
-import { findPost } from '@/features/members/sample-posts';
-import { getAllPosts } from '@/features/post/all-posts';
 import { pluralForm } from '@/features/races/race-text';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTranslation } from '@/i18n';
@@ -13,6 +11,7 @@ import { ownTrainerId, useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
 import { SheetTitle } from './comments-sheet';
+import { useVisiblePost } from './visible-post';
 
 const AVATAR = size.avatar;
 
@@ -25,11 +24,11 @@ export function SeenSheet({ postKey }: { postKey: string | undefined }) {
   // On Android the tab bar stays over the sheet, so the last row stays above it.
   const tabBar = useTabBarSpace();
   const session = useSession();
-  const post = findPost(getAllPosts(), postKey);
+  const { post } = useVisiblePost(postKey);
   const allViews = useViews(post?.key ?? '');
   // "How long ago" is measured from when the sheet opened.
   const [now] = useState(() => Date.now());
-  const allowed = post && session && ownTrainerId(session) === post.author.key;
+  const allowed = post && session && ownTrainerId(session) === post.author.id;
   const views = allowed ? allViews : [];
   // The title says how many, as in the approved preview ("Seen by 12 members").
   const title =

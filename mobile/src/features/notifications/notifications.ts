@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 
-import type { FeedPost } from '@/features/members/sample-posts';
+import type { FeedPost } from '@/features/members/feed-post';
 import { raceDayDate } from '@/features/races/race-text';
 import { type Language, type MessageKey, translate } from '@/i18n';
 import type { RaceDay } from '@/lib/data/race-days';
@@ -80,8 +80,10 @@ function clubWords(notice: ClubNotice, language: Language): NoticeWords {
 /** A trainer's update, or someone liking or commenting on yours. */
 function postWords(notice: PostNotice, language: Language): NoticeWords {
   const { post } = notice;
-  const person = notice.kind === 'newPost' ? post.author : notice.by;
-  const who = translate(language, `team.members.${person.key}.name`);
+  const who =
+    notice.kind === 'newPost'
+      ? post.author.name
+      : translate(language, `team.members.${notice.by.key}.name`);
   const horse = { horse: post.horse };
   switch (notice.kind) {
     case 'newPost':

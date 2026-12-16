@@ -1,28 +1,38 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { PostCard } from '@/features/members/post-card';
+import { PostCardPlaceholders } from '@/features/members/post-card-placeholder';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
+import { loadState } from '@/lib/api/load-state';
 
-import { useVisiblePost } from './all-posts';
+import { useVisiblePost } from './visible-post';
 
 // The post stops growing on a tablet, as in the feed.
 const POST_MAX = size.form;
 
-/** One post on its own page, opened from the feed or a profile's Posts. */
+/**
+ * One post on its own page, opened from the feed, a profile's Posts or a notification. From the
+ * feed it shows at once; from a link it loads from our server.
+ */
 export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useScreenSize();
   const postWidth = Math.min(width, POST_MAX);
   const { paddingLeft } = useSafePadding({ side: spacing.md });
-  const post = useVisiblePost(postKey);
-  if (!post)
+  const server = useVisiblePost(postKey);
+  const { post } = server;
+  const slow = useSlowWait(server.waiting);
+  const state = loadState({ loaded: post !== undefined, slow, failed: server.failed });
+  if (post === null)
     return (
       <ScreenPlaceholder title={t('members.post.title')} message={t('members.post.notFound')} />
     );
@@ -45,12 +55,22 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
         />
       </View>
       <View className="self-center" style={{ width: postWidth }}>
-        <PostCard
-          post={post}
-          width={postWidth}
-          photoHeight={Math.round(postWidth * 0.92)}
-          edge={paddingLeft}
-        />
+        {post && state === 'ready' ? (
+          <PostCard
+            post={post}
+            width={postWidth}
+            photoHeight={Math.round(postWidth * 0.92)}
+            edge={paddingLeft}
+          />
+        ) : null}
+        {state === 'shimmer' ? (
+          <PostCardPlaceholders width={postWidth} edge={paddingLeft} cards={1} />
+        ) : null}
+        {state === 'problem' ? (
+          <View style={{ paddingHorizontal: paddingLeft }}>
+            <LoadProblem title={t('members.post.cantLoad')} onRetry={server.reload} />
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );

@@ -14,7 +14,7 @@ import { useTranslation } from '@/i18n';
 import { useMe } from '@/lib/person';
 import { timeAgo } from '@/lib/time-ago';
 
-import { useVisiblePost } from './all-posts';
+import { useVisiblePost } from './visible-post';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { addComment, COMMENT_MAX, type PostComment, usePostReactions } from './post-reactions';
 
@@ -25,7 +25,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   const theme = useTheme();
   // A link to an update this person may not see opens an empty sheet with no box to write in.
-  const key = useVisiblePost(postKey)?.key ?? '';
+  const key = useVisiblePost(postKey).post?.key ?? '';
   const { comments } = usePostReactions(key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());

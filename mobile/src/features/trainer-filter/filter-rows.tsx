@@ -4,9 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChoiceMark } from '@/components/ui/choice-mark';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { size } from '@/constants/theme';
-import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
-import { getTeam, type TeamKey, type TeamMember } from '@/lib/data/team';
 
 const AVATAR = Math.round(size.avatar * 0.7);
 
@@ -91,57 +89,4 @@ export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrain
 /** A thin line under a row. Its own view, because a bottom border drew side lines too on iPhone. */
 function Divider() {
   return <View className="h-hair bg-hairline" />;
-}
-
-type TrainerSectionProps = {
-  chosen: readonly TeamKey[];
-  onPick: (key: TeamKey) => void;
-};
-
-/** Every trainer in team order (Karl Burke first, as on the Team tab), each with a photo and a tick box. */
-export function TrainerSection({ chosen, onPick }: TrainerSectionProps) {
-  const { t } = useTranslation();
-  return (
-    <SheetSection title={t('trainerFilter.trainer')} one={false}>
-      {getTeam().map((member) => (
-        <TrainerRow
-          key={member.key}
-          member={member}
-          ticked={chosen.includes(member.key)}
-          onPress={() => onPick(member.key)}
-        />
-      ))}
-    </SheetSection>
-  );
-}
-
-type TrainerRowProps = { member: TeamMember; ticked: boolean; onPress: () => void };
-
-function TrainerRow({ member, ticked, onPress }: TrainerRowProps) {
-  const { t } = useTranslation();
-  const name = t(`team.members.${member.key}.name`);
-  return (
-    <>
-      <Pressable
-        testID={`pick-trainer-${member.key}`}
-        accessibilityRole="checkbox"
-        accessibilityLabel={name}
-        accessibilityState={{ checked: ticked }}
-        onPress={onPress}
-        className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
-      >
-        <TrainerPhoto member={member} size={AVATAR} corner={AVATAR / 2} />
-        <View className="flex-1">
-          <Text className="text-label text-foreground" numberOfLines={1}>
-            {name}
-          </Text>
-          <Text className="text-caption text-muted" numberOfLines={1}>
-            {t(`team.members.${member.key}.role`)}
-          </Text>
-        </View>
-        <ChoiceMark state={ticked ? 'on' : 'off'} shape="box" />
-      </Pressable>
-      <Divider />
-    </>
-  );
 }
