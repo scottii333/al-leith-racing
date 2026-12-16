@@ -1,7 +1,8 @@
 import type { ServerNotice } from '@/lib/api/notifications';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { serverNoticeWords } from './server-notice-words';
+import { tabOfList } from './notice-tab';
+import { reportHref, serverNoticeWords } from './server-notice-words';
 
 const base = { id: 'n1', unread: true } as const;
 
@@ -104,6 +105,29 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(notice, 'en').href).toBe(
       '/members/race/01900000-0000-7000-8000-000000000001',
     );
+  });
+
+  it.each([
+    ['update', 'reported an update.', 'أبلغ عن تحديث.'],
+    ['comment', 'reported a comment.', 'أبلغ عن تعليق.'],
+    ['member', 'reported an account.', 'أبلغ عن حساب.'],
+  ] as const)('names who reported a %s, and opens the admin’s Account tab', (kind, en, ar) => {
+    const notice: ServerNotice = {
+      ...base,
+      kind: 'newReport',
+      actorName: 'Khadija',
+      report: { id: '01900000-0000-7000-8000-0000000000b1', kind },
+    };
+    expect(serverNoticeWords(notice, 'en')).toEqual({
+      who: 'Khadija',
+      text: en,
+      href: '/members/(account)/account',
+    });
+    expect(serverNoticeWords(notice, 'ar').text).toBe(ar);
+  });
+
+  it('opens the Account tab as a whole, so Back is not needed', () => {
+    expect(tabOfList(reportHref())).toBe('(account)');
   });
 
   it('opens a win the app holds, in the reader’s language', () => {

@@ -72,6 +72,16 @@ const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
   };
 };
 
+/** Where a report notification opens: the admin's Account tab for now, until the Reports screen is built. */
+export const reportHref = (): NoticeWords['href'] => '/members/(account)/account';
+
+// The system admin may see who reported; nobody else gets this notification (decision 0075).
+const reportWords: Words = ({ actorName, report }, say) => ({
+  who: actorName ?? say('notifications.club'),
+  text: report ? say(`notifications.newReport.${report.kind}`) : '',
+  href: reportHref(),
+});
+
 const WORDS: Record<ServerNoticeKind, Words> = {
   newPost: updateWords,
   postLiked: updateWords,
@@ -80,6 +90,7 @@ const WORDS: Record<ServerNoticeKind, Words> = {
   newWin: winWords,
   raceDay: raceDayWords,
   raceAdded: raceAddedWords,
+  newReport: reportWords,
 };
 
 /** The words of a notification from our server and the page it opens. */

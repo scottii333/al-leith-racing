@@ -589,6 +589,31 @@
       "G3": "Group 3"
     }
   },
+  "reportSheet": {
+    "update": "Report update",
+    "comment": "Report comment",
+    "member": "Report {name}",
+    "note": "Only the system admin sees your report.",
+    "updateBy": "Update by {name}",
+    "commentBy": "Comment by {name}",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "abuse": "Rude, abusive or hateful",
+      "false": "False or misleading",
+      "other": "Something else"
+    },
+    "explain": "Explain",
+    "optional": "(optional)",
+    "placeholder": "What is wrong?",
+    "detailsMissing": "Say what is wrong.",
+    "sent": "Report sent",
+    "already": "Already reported",
+    "alreadyNote": "The system admin already has your report.",
+    "notFound": "This is no longer here.",
+    "refused": "This cannot be reported.",
+    "cantSend": "Could not send. Try again."
+  },
   "winsPage": {
     "title": "Wins",
     "subtitle": "{total} since July 2025 · {recorded} with full race records",
@@ -859,7 +884,12 @@
     "unreadCount": "{count} unread",
     "postLiked": "liked your update about {horse}.",
     "newComment": "commented on your update about {horse}.",
-    "cantLoad": "Could not load notifications"
+    "cantLoad": "Could not load notifications",
+    "newReport": {
+      "update": "reported an update.",
+      "comment": "reported a comment.",
+      "member": "reported an account."
+    }
   },
   "newPost": {
     "title": "New update",
