@@ -1,6 +1,6 @@
 # 0035 — AWS only: the whole backend runs on Amazon's AWS, no Supabase
 
-**State:** Accepted (approved by the project owner, 2026-11-12). Not built yet. Updated 2026-12-08: the server's front door is API Gateway (the lean setup), not a load balancer, until traffic needs one. Updated 2026-12-14: the owner sets up the development account by hand in the AWS console, step by step, and the CDK starts with preview and production. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
+**State:** Accepted (approved by the project owner, 2026-11-12). Partly built: Cognito sign-in in development and our API on this computer; step 6 done 2026-12-16 (Supabase removed, pull requests for issue #128). Updated 2026-12-08: the server's front door is API Gateway (the lean setup), not a load balancer, until traffic needs one. Updated 2026-12-14: the owner sets up the development account by hand in the AWS console, step by step, and the CDK starts with preview and production. Replaces [0002](./0002-backend-provider.md), and the Supabase parts of [0008](./0008-realtime.md), [0012](./0012-nestjs-api-on-aws.md), [0017](./0017-profiles-roles-and-dev-admin.md), [0019](./0019-ai-tools.md) and [0028](./0028-real-sign-in.md).   **Date:** 2026-11-12
 
 **In plain words:** everything behind the app (sign-in, our server, the database, photos and videos, live updates, notifications, email) now comes from one company: Amazon Web Services (AWS). We no longer use Supabase. The phone app and the website still never touch the database: they talk to our own NestJS server, which runs on AWS. Until the switch is built, the sign-in practice copy on this computer still uses the local Supabase, only for development.
 
@@ -87,7 +87,7 @@ Claude never creates, changes or deletes anything in AWS, and never reads secret
 3. The development account, set up by hand by the owner (see above): Cognito first (user pool created 2026-12-14, issue #127), then the database, S3, AppSync Events and SNS. `infra/` with the AWS CDK follows for preview and production.
 4. The app's sign-in moves from Supabase to Cognito inside `src/lib/auth`, with amazon-cognito-identity-js version 10 ([0057](./0057-cognito-sign-in-library.md)). Two screens are added: "Set a new password" after an invite, and "Forgot password".
 5. `backend/` (NestJS on Fargate): the data the app now keeps on the phone (updates, races, horses, who watched) moves to the server.
-6. Then the `supabase/` folder, the Supabase package and the Supabase AI tools are removed.
+6. Then the `supabase/` folder, the Supabase package and the Supabase AI tools are removed. **Done 2026-12-16** (pull requests for issue #128).
 
 ## Pros (what we gain)
 - One company, one bill, one place for security settings and access rules.

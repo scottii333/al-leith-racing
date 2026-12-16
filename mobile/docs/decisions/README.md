@@ -22,7 +22,7 @@
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 | [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted (moves to AWS with 0035) |
 | [0018](./0018-automatic-checks-on-github.md) | Automatic checks on GitHub (GitHub Actions) on every push and pull request | Accepted |
-| [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted (Supabase tools leave with 0035) |
+| [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted (`supabase` skill and Supabase docs MCP removed 2026-12-16) |
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
 | [0022](./0022-photo-picker.md) | Expo's photo picker for profile and cover photos (library only, no camera) | Accepted (cover part superseded by [0038](./0038-account-is-settings.md)) |
@@ -75,7 +75,7 @@
 | [0070](./0070-filled-input-fields.md) | Boxes you type in or choose from get a soft fill (`field`), a thin edge (`field-edge`, at least 3 to 1) and 16-point corners, with the name above; navy or red edge and outer line while typing or wrong. Option B, a filled capsule with no edge, failed WCAG 1.4.11 | Accepted; built in two steps: form boxes (2026-12-15), then search bars, comment and caption boxes (2026-12-16, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)) |
 | [0071](./0071-saved-toast.md) | After a save our server kept, a short navy toast with a tick ("Horse added") slides down at the top for 2.5 seconds; a failed save stays inside the form, never in a toast. Option C, at the bottom, was not chosen | Accepted; built for Add a horse, Add a race and Correct name (2026-12-16) |
 | [0072](./0072-keyboard-controller.md) | Every form scrolls inside one shared `FormScroll` (react-native-keyboard-controller 1.22.7), so the box being typed in stays above the keyboard, inside sheets and on Android too; Comments use its `KeyboardAvoidingView`. React Native's own keyboard avoiding was not chosen | Accepted; built for every form (2026-12-16) |
-| [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, not built |
+| [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision
 

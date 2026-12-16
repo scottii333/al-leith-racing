@@ -48,7 +48,6 @@
 | **Seed data** | Fake sample data used in development so the app is usable without real people's information. |
 | **Secure storage** | The phone's locked box for sensitive things such as the sign-in token. |
 | **Simulator** | A pretend phone that runs on a computer. |
-| **Supabase** | A hosting company that provides a Postgres database, sign-in and file storage in one place. Used only as a practice copy on this computer until the switch to AWS; then removed. |
 | **Token (sign-in)** | A temporary pass the server gives the app after sign-in, so the person need not type the password again. |
 | **Token (design)** | A named design value, such as "the main colour". All design values live in one file. |
 | **TypeScript** | A stricter version of JavaScript that catches many mistakes before the app runs. |

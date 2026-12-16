@@ -46,7 +46,7 @@ The code checker (ESLint) **fails the build** when a rule above is broken, so th
 | `.maestro/` | Automatic checks that tap through the app |
 | `docs/` | This guide |
 
-**Outside this app, at the repository root:** `backend/` (our NestJS API, with the database change files) and `infra/` (the AWS setup as code). They are shared by the phone app and the website, and are not created yet. `supabase/` holds only the sign-in practice copy until the switch to AWS ([decision 0035](./decisions/0035-aws-only.md)).
+**Outside this app, at the repository root:** `backend/` (our NestJS API, with the database change files) and, later, `infra/` (the AWS setup as code, not created yet). Both are shared by the phone app and the website ([decision 0035](./decisions/0035-aws-only.md)).
 
 **Moving rule:** code starts inside the feature that needs it. It moves to `components/` or `hooks/` when a **second** feature needs it, not before.
 
@@ -68,7 +68,7 @@ These are the only places we add a thin layer on purpose, so the backend company
 | Speed numbers | `src/lib/observe.ts` | `withObserve`, `<ScreenReady />`. Sends start-up and screen times to EAS Observe ([0055](./decisions/0055-eas-observe.md)). |
 | Settings | `src/lib/config.ts` | `apiUrl`, `cognitoConfig`. Reads the environment variables once at start; a missing or malformed one gives nothing, and the screen says it is not available instead of crashing. |
 
-**Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0012](./decisions/0012-nestjs-api-on-aws.md) and [decision 0035](./decisions/0035-aws-only.md). This is also why the switch from Supabase to AWS touches only `src/lib`.
+**Pros:** switching backend company later touches one folder; screens are easy to test. **Cons:** a few extra small files and one more step when adding data. We accept that cost only here, never elsewhere. Full reasoning: [decision 0012](./decisions/0012-nestjs-api-on-aws.md) and [decision 0035](./decisions/0035-aws-only.md). This is also why the switch from Supabase to AWS touched only `src/lib`.
 
 ## Every screen handles four situations
 

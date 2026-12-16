@@ -12,7 +12,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 |---|---|---|
 | A secret is read from the app file | No secrets in the app. Only public values. | Rule in place |
 | Someone steals a sign-in pass from the phone | Keep it only in the phone's locked box (secure storage) | Planned |
-| Someone reads or changes other people's data | Our API (NestJS) checks every request and decides what each person may do. The database is also closed to direct use by the apps (row-level security) as a second lock. | Planned |
+| Someone reads or changes other people's data | Our API (NestJS) checks the sign-in pass on every request, reads the person's role from our database and decides what they may do. The apps never reach the database. The database itself also refuses some wrong changes, such as a trainer's race entry for someone else's horse ([backend security](../../backend/docs/security.md)). | Built on this computer; on AWS planned |
 | Bad input breaks or attacks the system | Check every input in the app and again on the server | Planned |
 | Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server side Planned |
 | A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
@@ -24,7 +24,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - **The Stockholm development project holds fake data only**, never real member data. Real data waits for the live accounts in the UAE ([decision 0054](./decisions/0054-aws-development-in-stockholm.md)).
 
 ### Secrets and keys
-- Nothing secret goes in the app. Every value whose name starts with `EXPO_PUBLIC_` is copied into the app file and can be read by anyone. Only public values may use that prefix: the server address and the public ("anon") key.
+- Nothing secret goes in the app. Every value whose name starts with `EXPO_PUBLIC_` is copied into the app file and can be read by anyone. Only public values may use that prefix: our API's address and the Cognito pool and app client IDs.
 - Never put a server key, admin key, database password or API secret in the app. Those stay on a server.
 - Local settings files (`.env*.local`) are never saved to the repository. A saved `.env.example` lists names only, never values.
 - Development and live use different keys and different databases. See [environments.md](./environments.md).
@@ -35,7 +35,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - Passwords are never stored, logged or put in a web address.
 
 ### Data and the server
-- Row-level security is turned on for every table. A table with no rule is closed to everyone.
+- Only our API reaches the database. Every address is closed unless it declares who may use it, and every query is limited to the rows the caller may see ([backend security](../../backend/docs/security.md)). There is no row-level security in the database ([decision 0035](./decisions/0035-aws-only.md)).
 - Check every input in the app (to help the person) **and** on the server (to protect the data), using a schema checker.
 - Do not trust the server's answers blindly either: an unexpected shape is an error, not a crash.
 - Secure connections (HTTPS) only.
@@ -86,7 +86,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 |---|---|---|
 | STORAGE | Sensitive data kept safely on the phone | Built: the sign-in pass is kept only in the phone's secure storage (Keychain / Keystore), and a damaged pass counts as signed out (rule R12) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Partly: real sign-in works on the practice copy, and the optional Face ID or fingerprint unlock is built (rule R11). Planned: Amazon Cognito does sign-in and our API checks every request ([0035](./decisions/0035-aws-only.md)) |
+| AUTH | Sign-in is done correctly, server decides | Built in development: Amazon Cognito does sign-in, our API checks the pass on every request and takes the role from our database, never from the pass (since 2026-12-15, [0050](./decisions/0050-api-sign-in-and-permissions.md)), and the optional Face ID or fingerprint unlock is built (rule R11). Preview and production planned ([0035](./decisions/0035-aws-only.md)) |
 | NETWORK | Secure connections only | Planned |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |

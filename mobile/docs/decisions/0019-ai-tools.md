@@ -1,6 +1,6 @@
 # 0019 — AI tools (skills and MCP servers) for the project
 
-**State:** Accepted (approved by the project owner, 2026-11-06). **The Supabase skills and docs MCP are removed when Supabase leaves the code** ([0035](./0035-aws-only.md), step 6); `postgres-best-practices` stays useful for RDS PostgreSQL. AWS tools are asked for separately.   **Date:** 2026-11-06
+**State:** Accepted (approved by the project owner, 2026-11-06). **The `supabase` skill and the Supabase docs MCP were removed on 2026-12-16, when Supabase left the code** ([0035](./0035-aws-only.md), step 6, issue #128); `postgres-best-practices` stays useful for RDS PostgreSQL. AWS tools are asked for separately.   **Date:** 2026-11-06
 
 **In plain words:** "skills" are instruction packs written by the makers of our tools (Expo, Supabase) that tell an AI assistant the current, correct way to use them. "MCP servers" let the assistant use a tool directly, such as searching official docs or tapping through the app in the simulator. We add only official ones that this project uses, and share them with the team through the repository.
 
