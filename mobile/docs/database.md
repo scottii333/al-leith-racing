@@ -26,7 +26,7 @@ There are three separate copies of the database: development (fake data), previe
 |---|---|---|---|
 | People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable. A horse with wins keeps its name: only the system admin changes it (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
@@ -285,7 +285,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, role, status; own agreement to the community rules), D (remove) | — |
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
-| `horses`, `horse_trainers` | — | C, R own | R all | R all | — |
+| `horses`, `horse_trainers` | — | C, R own; U the horses they added ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |

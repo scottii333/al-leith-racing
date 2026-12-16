@@ -7,4 +7,9 @@ export class HorsePolicy {
   create(member: Member | null) {
     return member?.role === 'trainer';
   }
+
+  // Issue #285: only the trainer who added a horse edits it, so a horse with two trainers has one say over it.
+  update(member: Member, horse: { addedBy: string }) {
+    return member.role === 'trainer' && horse.addedBy === member.id;
+  }
 }

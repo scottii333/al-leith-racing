@@ -77,7 +77,7 @@ flowchart TD
 | `src/auth/` | Who is asking: the Cognito pass check, the sign-in check that loads the member, and the member type. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
-| `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
+| `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses`, `PATCH /horses/:id` | Built |
 | `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `PATCH /race-entries/:id`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address. `sample-clips.ts` is the one list of those test clips; `video-links.ts` is the one place that turns a stored file name into a link | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
@@ -104,9 +104,10 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 
 | Address | Who | What it does |
 |---|---|---|
-| `GET /horses` | Every member, own | The horses, by name, with their trainers |
+| `GET /horses` | Every member, own | The horses, by name, with their trainers and `addedBy`, the account id of the trainer who added each one (so the app shows Edit only to them) |
 | `GET /horses/:slug` | Every member, own | One horse |
 | `POST /horses` | Trainers | Adds a horse to the stable (R9); 409 if the name is taken |
+| `PATCH /horses/:id` | The trainer who added it | Changes the horse: the app sends the whole horse (name, country bred, year foaled, sex) with the same checks as adding it, so a detail left out is cleared. A new name gives a new link, and old links answer 404. 409 if another horse already has that name, whatever the capitals (changing only the capitals of its own name is fine), and 409 for any new name, capitals included, when the horse has a win, hidden or not: public wins keep the name the stable published, and only the system admin corrects it. Its other details can still change. Answers the changed horse, as `GET /horses/:slug` does. Owners and the admin answer 403; another trainer's horse answers 404. Nobody is notified ([decision 0077](../../mobile/docs/decisions/0077-trainer-edits-and-removes-a-horse.md)) |
 | `GET /race-entries` | Every member, own; owners may tick trainers with `trainerId` (a trainer's account id, not a Team page id) | Races from today on, soonest first (R8) |
 | `GET /race-entries/:id` | Every member, own | One race, with its trainer and horse, for the race's own page (from a race card or a notification); a removed race answers 404 |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
