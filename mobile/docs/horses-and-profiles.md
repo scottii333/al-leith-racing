@@ -55,10 +55,9 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
 - **Your own profile** (a trainer's Account tab): Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
-- **A trainer account's profile** (built 2026-12-16, opened by tapping who posted an update): initials, full name and "Trainer", their updates from the feed and their horses from our server. Our server sends only what the person may see, so for a trainer anyone else's profile says "This profile could not be found." (rule R3). While both load, a cover-sized shimmer; if they cannot load, "Could not load this profile" with Try again. It shows only the updates in the feed's first page (the newest 50 of all trainers), so older updates are missing until each trainer's updates come from our server (planned).
-- **A Team page trainer's profile** (opened by owners and the admin from the Trainers tab) shows that trainer's Team page photo, name and role with their listed horses and no updates: a Team page trainer never posts; updates belong to accounts (decision 0063). The Trainers tab moves to trainer accounts later (issue #156).
+- **A trainer account's profile** (built 2026-12-16, opened by tapping who posted an update, a Trainers card or a row of the Trainers tab): initials, full name and "Trainer", their newest 50 updates (`GET /updates?trainerId=`) and their horses (`GET /horses`, the ones linked to their account), both from our server. It is the only profile in the members' area: one per trainer account, never a Team page trainer (decision 0063), so a Team page key in the link says "This profile could not be found." Owners and the admin open any account among the trainer accounts; a trainer only their own (rule R3). While the account is not known yet, a cover-sized shimmer; if the trainer accounts cannot load, "Could not load this profile" with Try again. Each tab then has its own shimmer or problem. Older updates past the first 50 come with paging (planned).
 - **Back:** every profile opened from another page (the Trainers tab, Updates, a post) has Back, so you return to where you were. Only the Account tab has no Back.
-- **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say "Not available yet. Nothing was sent." instead of pretending to work.
+- **Someone else's profile:** Back, and a "•••" button with **Report** (the App Store requires it wherever people post, Guideline 1.2). Members do not block each other; a report goes to the system admin (owner's choice, issue #206). It needs our server, so for now it says "Not available yet. Nothing was sent." instead of pretending to work.
 
 ## Edit profile
 
@@ -68,8 +67,9 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 
 ## Trainers (was "Community", renamed 2026-11-12)
 
-- **The Trainers tab (owners and the admin, built 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md)):** the middle item of their menu. The title "Trainers", a search box ("Search trainers", by name or place) and every trainer as a list with their photo, place and number of horses. No Back: it is a tab's first page. No chips: everyone on it is a trainer. A trainer's row opens their profile inside the Trainers tab, and Back returns to the list. Trainers do not get this tab; a link to it sends them to Updates.
-- **On Updates (owners and the admin):** a **Trainers** row of photo cards with each trainer's name (cards, not circles, so they are not mistaken for stories) and "See all", which switches to the Trainers tab. Trainers do not see it.
+- **Who is listed (since 2026-12-16, issue #156):** the trainer accounts from our server (`GET /trainer-accounts`, A to Z; an invited trainer who has not signed in yet is listed, a removed one is not), never the trainers of the public Team page (decision 0063). Accounts have no photo yet (issue #199), so each shows their initials on navy, in the same card and row shapes. Only owners and the admin ask; our server refuses a trainer.
+- **The Trainers tab (owners and the admin, built 2026-11-14, [decision 0045](./decisions/0045-owner-trainers-tab.md)):** the middle item of their menu. The title "Trainers", a search box ("Search trainers", by full name) and every trainer account as a list with their initials, "Trainer" and, once the horses are in, their number of horses. Shimmer rows while slow; "Could not load trainers" with Try again; pulling down asks again; with no trainer account, "No trainers yet." No Back: it is a tab's first page. No chips: everyone on it is a trainer. A trainer's row opens their profile inside the Trainers tab, and Back returns to the list. Trainers do not get this tab; a link to it sends them to Updates.
+- **On Updates (owners and the admin):** a **Trainers** row of cards with each trainer's initials and full name (cards, not circles, so they are not mistaken for stories) and "See all N" (the real count), which switches to the Trainers tab. Card shapes while slow; "Could not load trainers" with Try again; with no trainer account the row is hidden. Trainers do not see it.
 - The code keeps the old name (`src/features/community/`). The tab's page is `trainers.tsx`; the old address `/members/community` still works and opens the Trainers tab.
 
 ## Flow (what a tap does)
@@ -94,7 +94,10 @@ flowchart LR
   ownerAccount["Account (owner, admin: the settings)"] -->|"profile card"| edit
   ownerAccount -->|"Sign out"| public
   horse -->|"a win"| report["Race report"]
-  profile -->|"•••"| more["Report / Block (needs our server)"]
+  profile -->|"•••"| more["Report (needs our server)"]
+  accounts["Our server: GET /trainer-accounts (owners, admin)"] --> home
+  accounts --> community
+  updates["Our server: GET /updates?trainerId="] --> profile
 ```
 
 Home, Trainers, Horses and Account each keep their own history, so a horse or a profile opens **inside** the tab and the tab bar stays.
@@ -105,9 +108,9 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 |---|---|---|
 | A trainer's own horses (Horses tab, horse page, Account, Add a race) | **Our server** (`GET /horses`, `POST /horses`) through `src/lib/api/horses.ts`; kept by the list keeper (TanStack Query, [decision 0067](./decisions/0067-server-data-tanstack-query.md)) | Built 2026-12-15 |
 | Every trainer's horses, as owners and the admin see them (Horses tab, horse page) | **Our server** (`GET /horses`) through `src/lib/api/horses.ts` (`useHorses`) | Built 2026-12-16 |
-| The Trainers tab's sample horses (a Team page trainer's profile) | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server (issue #156) |
+| A trainer account's profile: their updates | **Our server** (`GET /updates?trainerId=`) through `src/lib/api/updates.ts` (`useTrainerUpdates`) | Built 2026-12-16 |
 | A horse's record and photo | The wins list (`src/lib/data/wins-2025.ts`, `wins-2026.ts`) | Our server |
-| Who is in the Trainers list | `src/lib/data/community.ts` (the trainers) | Our server |
+| Who is in the Trainers row and tab, and whose profile opens | **Our server** (`GET /trainer-accounts`) through `src/lib/api/trainer-accounts.ts` (`useTrainerAccounts`) | Built 2026-12-16 |
 | A person's posts | **Our server** (`GET /updates`) through the feed (`useFeedPosts` in `src/features/members/feed-post.ts`), filtered by the account in `src/features/profile/profile-data.ts` | Built 2026-12-16 |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
 
@@ -124,11 +127,11 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | Talking to our server about horses (with tests) | `src/lib/api/horses.ts`, `src/lib/api/save-problem.ts`, `src/lib/api/load-state.ts`, `src/components/ui/save-problem-text.tsx` | Reads the answer safely, sends Add, names why a save failed, and picks loading, problem or content |
 | The rules of the horse page and of Add's answer (with tests) | `src/features/horses/horse-view.ts`, `horse-form-outcome.ts` | A horse our server did not send is "not found" for a trainer; owners and the admin may get a sample horse instead; what the sheet does after our server answers |
 | A profile's Updates or Horses before they load | `src/features/profile/profile-tab-not-loaded.tsx` | Tile shapes, or the problem with Try again |
-| Profile | `src/features/profile/profile-screen.tsx` (a Team page trainer, or else an account), `account-profile-screen.tsx` (a trainer account, from our server; what it shows is chosen in `account-profile-view.ts`, with tests), `profile-view.tsx` (the page itself), `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
+| Profile | `src/features/profile/profile-screen.tsx` (a trainer account, from our server; what it shows is chosen in `account-profile-view.ts`, with tests), `profile-view.tsx` (the page itself), `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
 | The signed-in person's round photo (or initials) | `src/features/profile/signed-in-avatar.tsx` | Used by Edit profile and the profile card in Settings |
 | Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `horses-filter.tsx` (the bar and the Filter and sort sheet) | |
-| Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `community-people.ts` (with tests) | |
+| Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `use-trainer-list.ts` (the trainer accounts and where they stand), `community-people.ts` (search and horse count, with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
 
 ## What was checked, and what was not
@@ -147,7 +150,8 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 - **Checked (2026-12-16), owners and the admin from our server:** `npm run check` passes. iPhone 17 Pro Max simulator as the development owner: Horses lists the development trainer's horses, the filter and search work (`owner-horses.yaml` passes, updated for our server's horses), Sample Star opens from our server, and Vercors still opens from Antonio Cintra's profile on the Trainers tab; `horses-and-profiles.yaml` and `links-back.yaml` pass, updated for our server's horses. As the development trainer, Horses and Sample Star's page still work, and a link to Vercors says "This horse could not be found." (rule R3). **Not checked yet:** Arabic, dark mode, Android, tablets, larger text, and the owner's Horses offline.
 
 - **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes; `horses-and-profiles.yaml` now checks "See all" switching to the tab (no Back), a profile and Back inside it, and the menu's Trainers item. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
+- **Built (2026-12-16), trainers from their accounts (issue #156):** `npm run check` passes (new tests for `trainer-accounts.ts`, `loadTrainerUpdates`, `trainerUpdatesQuery`, the Trainers search and horse count, and `accountProfileChoice`). `horses-and-profiles.yaml`, `owner-feed.yaml` and `members-home.yaml` now expect the development data (one trainer account, Karl Burke). **Not checked yet:** a phone run, the Maestro flows, Arabic, dark mode, Android, tablets.
 
 ## Planned (needs our server)
 
-Saving Edit profile, a horse's photo (needs our photo storage), owners and the admin seeing the horses from our server, the admin entering a horse's details, real members, Report and Block, and opening a post from the Posts grid.
+Saving Edit profile, a horse's photo (needs our photo storage), the admin entering a horse's details, accounts' photos (issue #199), Report through our server, and paging a profile's updates past the newest 50.

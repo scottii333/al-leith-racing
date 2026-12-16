@@ -24,7 +24,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
 1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
-2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all", which switches to the Trainers tab (2026-11-14). See [horses-and-profiles.md](./horses-and-profiles.md).
+2. **Trainers (owners and the admin):** every trainer account from our server (`GET /trainer-accounts`, since 2026-12-16) as cards with their initials and full name, that swipe sideways, and "See all N", which switches to the Trainers tab (2026-11-14). Hidden when there is no trainer account. See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026" (the day it was posted, in the phone's language); tapping it opens their profile,
    - the video from edge to edge, or several videos that swipe sideways with "1/2" and dots; while our server cannot play a video yet, a plain block with the horse sign,
@@ -36,7 +36,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 ## Races, Trainers, Horses, Account
 
-- **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
+- **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer account from our server (since 2026-12-16, never the public Team page) with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Races:** a trainer sees only the races they add, from our server since 2026-12-15 ([decision 0032](./decisions/0032-trainers-add-their-races.md)); owners and the admin see every trainer's upcoming races in one list, soonest first, read only, with no calendar, and narrow it with the search and the Filter and sort sheet ([decision 0037](./decisions/0037-owner-races.md), [decision 0043](./decisions/0043-owner-races-all-trainers.md)). A race card opens that race on its own page, inside Races (since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)). See [races-screen.md](./races-screen.md).
 - **Horses:** a trainer sees their own horses, from our server since 2026-12-15, and adds one with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)); owners and the admin see every listed horse, read only. See [horses-and-profiles.md](./horses-and-profiles.md).
 - **Account:** a trainer sees their own profile, made from their account (the Al Leith background, their initials, name, Updates and Horses), Edit profile, and the gear for Settings. Owners and the admin see the settings directly, with their profile card on top (opens Edit profile) and Sign out ([decision 0038](./decisions/0038-account-is-settings.md)). See [horses-and-profiles.md](./horses-and-profiles.md).
@@ -48,14 +48,15 @@ flowchart LR
   signin["Sign in with email and password"] -->|"role from our server (GET /me) starts the session"| home["Updates tab"]
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
-  bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer, search"]
+  bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer account, search"]
+  accounts["Our server: GET /trainer-accounts (built 2026-12-16)"] --> trainers
   home -->|"See all (owners)"| trainers
   trainers -->|"a trainer"| tprofile["Their profile, inside the Trainers tab; Back returns"]
   home --> races["Races: every trainer's races (owners) or your races (trainers)"]
   races -->|"a race card"| race["The race's page, inside the Races tab; Back returns (built 2026-12-16)"]
   home --> horses["Horses: every horse (owners) or your horses (trainers)"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
-  home -->|"Trainers card"| profile["Someone's profile"]
+  home -->|"Trainers card"| profile["The trainer account's profile: GET /updates?trainerId= (built)"]
   server["Our server: GET /updates (built 2026-12-16)"] -->|"newest 50, a trainer's own only"| home
   home -->|"tap an update"| post["The update's page: GET /updates/<id> (built)"]
   home -->|"tap who posted"| account2["The trainer account's profile (built)"]
@@ -99,4 +100,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report and Block (App Store rule 1.2, the buttons exist but need the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
+Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report (App Store rule 1.2; it goes to the system admin, members do not block each other, issue #206; the button exists but needs the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
