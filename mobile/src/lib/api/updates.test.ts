@@ -1,12 +1,10 @@
 import { ApiFailure, type ApiAnswer, type ApiProblem, type ApiRequest } from '@/lib/api/client';
 import {
-  feedQuery,
   loadFeed,
   loadTrainerUpdates,
   loadUpdate,
   readUpdate,
   readUpdatePage,
-  trainerUpdatesQuery,
   updateIdOf,
 } from '@/lib/api/updates';
 
@@ -24,6 +22,7 @@ const row = {
   likeCount: 2,
   commentCount: 1,
   likedByMe: true,
+  seenByMe: true,
   videos: [{ id: 'v-1', position: 0, seconds: 20, url: CLIP, posterUrl: STILL }],
 };
 
@@ -42,6 +41,7 @@ describe('readUpdate', () => {
       likeCount: 2,
       commentCount: 1,
       likedByMe: true,
+      seenByMe: true,
       videos: [{ url: CLIP, posterUrl: STILL, seconds: 20 }],
     });
   });
@@ -89,6 +89,12 @@ describe('readUpdate', () => {
   it('counts nothing for a count of the wrong shape, and likes only on a clear yes', () => {
     const update = readUpdate({ ...row, likeCount: -1, commentCount: '3', likedByMe: 'yes' });
     expect(update).toMatchObject({ likeCount: 0, commentCount: 0, likedByMe: false });
+  });
+
+  it('counts an update as watched only on a clear yes from our server, for the Unseen filter', () => {
+    expect(readUpdate({ ...row, seenByMe: 'yes' })?.seenByMe).toBe(false);
+    expect(readUpdate({ ...row, seenByMe: undefined })?.seenByMe).toBe(false);
+    expect(readUpdate({ ...row, seenByMe: true })?.seenByMe).toBe(true);
   });
 });
 
@@ -195,35 +201,5 @@ describe('updateIdOf', () => {
   it("follows our server's rule, version and variant digits included", () => {
     expect(updateIdOf('01900000-0000-0000-0000-0000000000a1')).toBeUndefined();
     expect(updateIdOf('01900000-0000-7000-c000-0000000000a1')).toBeUndefined();
-  });
-});
-
-describe('feedQuery', () => {
-  it('saves the feed under the signed-in person, so nobody else sees that copy', () => {
-    expect(feedQuery({ role: 'owner', userId: 'u-1' })).toEqual({
-      key: ['updates', 'u-1'],
-      on: true,
-    });
-    expect(feedQuery({ role: 'trainer', userId: 'u-2' }).key).toEqual(['updates', 'u-2']);
-  });
-
-  it('does not ask while nobody is signed in', () => {
-    expect(feedQuery(undefined).on).toBe(false);
-  });
-});
-
-describe('trainerUpdatesQuery', () => {
-  it("saves one trainer's updates under the person who asks and that trainer", () => {
-    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, TRAINER)).toEqual({
-      key: ['updates', 'u-1', 'trainer', TRAINER],
-      id: TRAINER,
-      on: true,
-    });
-  });
-
-  it('does not ask for a link that is not an account id, or while nobody is signed in', () => {
-    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, 'burke').on).toBe(false);
-    expect(trainerUpdatesQuery({ role: 'owner', userId: 'u-1' }, [TRAINER]).on).toBe(false);
-    expect(trainerUpdatesQuery(undefined, TRAINER).on).toBe(false);
   });
 });
