@@ -1,0 +1,1 @@
+ALTER TABLE "app"."audit_log" DROP CONSTRAINT "audit_log_action", ADD CONSTRAINT "audit_log_action" CHECK ("action" in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report'));

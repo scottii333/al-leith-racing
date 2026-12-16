@@ -345,6 +345,18 @@ describe('Database rules (e2e)', () => {
     ).toBe(REFUSED);
   });
 
+  it('takes only the known admin actions, closing a report included (decision 0075)', async () => {
+    const entry = (action: string) =>
+      db.insert(auditLog).values({
+        actorId: s.owner.id,
+        action,
+        targetTable: 'reports',
+        targetId: s.update.id,
+      });
+    expect(await refusal(() => entry('close_report'))).toBeUndefined();
+    expect(await refusal(() => entry('delete_everything'))).toBe(CHECK);
+  });
+
   it('keeps every word of a win in English and Arabic, and its facts in racing format (R15, R16)', async () => {
     const win = {
       slug: 'test-win',
