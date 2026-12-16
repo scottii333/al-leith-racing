@@ -12,4 +12,8 @@ describe('mustAcceptRules (decision 0076)', () => {
   it('stops asking once the current rules are agreed', () => {
     expect(mustAcceptRules(2, 2)).toBe(false);
   });
+
+  it('does not ask when the agreed rules are newer than the current ones (a rollback)', () => {
+    expect(mustAcceptRules(2, 1)).toBe(false);
+  });
 });

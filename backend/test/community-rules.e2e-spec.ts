@@ -104,17 +104,16 @@ describe('Community rules (e2e, decision 0076)', () => {
     }
   });
 
-  it('asks a member whose saved agreement is older than the current rules', async () => {
+  it('never asks again or lowers the agreement when the rules version goes back (rollback)', async () => {
+    // A server rolled back to version 1 after members agreed to version 2.
     await db
       .update(profiles)
-      .set({ rulesVersion: 1 })
+      .set({ rulesAcceptedAt: new Date(), rulesVersion: 2 })
       .where(eq(profiles.id, s.accounts.admin.id));
-    rules.current = 3;
-    try {
-      expect((await me(s.token.admin)).rulesToAccept).toBe(true);
-    } finally {
-      rules.current = 1;
-    }
+    const before = await saved(s.accounts.admin.id);
+    expect((await me(s.token.admin)).rulesToAccept).toBe(false);
+    await accept(s.token.admin, 1).expect(200);
+    expect(await saved(s.accounts.admin.id)).toEqual(before);
   });
 
   it('needs a sign-in, and refuses removed accounts and accounts without a role', async () => {
