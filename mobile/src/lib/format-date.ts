@@ -10,13 +10,24 @@ export function formatDate(isoDate: string, language: Language): string {
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
 
-/** The day a moment fell on, in the phone's own time zone, written like `formatDate` ("16 Dec 2026"). */
-export function formatDayOf(moment: string, language: Language): string {
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+/**
+ * The day and time of a moment in the phone's own time zone, 12-hour ("16 Dec 2026, 6:42 pm"), because members read it in the UAE, the UK and elsewhere.
+ * The two parts are joined here, since phones differ on the word between them ("at" or a comma).
+ */
+export function formatMoment(moment: string, language: Language): string {
+  const locale = language === 'ar' ? 'ar' : 'en-GB';
+  const at = new Date(moment);
+  const day = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  }).format(new Date(moment));
+  }).format(at);
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(at);
+  return `${day}${language === 'ar' ? '، ' : ', '}${time}`;
 }
 
 /** Today as "Friday 6 November" (or the Arabic form), for the small label above Home's title. */

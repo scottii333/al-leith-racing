@@ -18,7 +18,7 @@ env:
 - extendedWaitUntil:
     visible: 'New update'
     timeout: 10000
-# His test updates (`npm run db:seed:dev`). iPhone reads the "Trainer · day" line inside this button's label.
+# His test updates (`npm run db:seed:dev`). iPhone reads the "Trainer · day and time" line inside this button's label.
 - extendedWaitUntil:
     visible:
       text: "Open Karl Burke's profile"
