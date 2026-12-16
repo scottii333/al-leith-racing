@@ -49,6 +49,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | Inviting: only the system admin; every box checked before Cognito is called (email at most 128 characters, Cognito's limit); each Cognito call stops after 10 seconds; a failed invite almost always leaves no Cognito account, profile, email or admin record behind (the rare cases are in decision 0060); the invite code logs no email | `src/profiles/`, `src/profiles/member-accounts.spec.ts`, `test/invites.e2e-spec.ts` |
 | AWS reached with a borrowed one-hour role allowed five Cognito actions on one pool, never a stored key (decision 0060) | `src/profiles/member-accounts.ts`, `mobile/docs/aws-setup.md` |
 | The first system admin only by a server command, once per database | `src/profiles/first-admin.*`, `test/first-admin.e2e-spec.ts` |
+| Fake test updates only on this computer: the command refuses unless `NODE_ENV` is `development` and the database is local, before connecting | `src/updates/dev-test-updates.safety.spec.ts`, `test/dev-test-updates.e2e-spec.ts` |
 | Removing an account takes effect on the next request and forgets its phones | `src/profiles/profiles.repository.ts`, `src/auth/` |
 | The team list shows team facts only, never emails or who has an account | `src/trainers/`, `test/trainers.e2e-spec.ts` |
 | Only the system admin adds or removes wins and race days, or brings back a hidden item | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |

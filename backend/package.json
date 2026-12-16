@@ -27,7 +27,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "admin:first": "node --env-file-if-exists=.env dist/profiles/first-admin.command.js"
+    "admin:first": "node --env-file-if-exists=.env dist/profiles/first-admin.command.js",
+    "db:seed:dev": "node --env-file-if-exists=.env dist/updates/dev-test-updates.command.js"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "^3.1190.0",
