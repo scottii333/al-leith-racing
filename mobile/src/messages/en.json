@@ -951,7 +951,8 @@
       "distance": "Distance in metres",
       "raceClass": "Class",
       "optional": "(optional)",
-      "remove": "Remove"
+      "remove": "Remove",
+      "added": "Race added"
     },
     "errors": {
       "horse": "Choose one of your horses.",
@@ -987,7 +988,8 @@
       "duplicate": "This horse is already in the stable.",
       "foaled": "Write the year it was born, for example 2023."
     },
-    "short": "Add horse"
+    "short": "Add horse",
+    "added": "Horse added"
   },
   "seenBy": {
     "title": "Seen by",

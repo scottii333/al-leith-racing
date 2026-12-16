@@ -155,6 +155,7 @@ An arrow means "imports from". Arrows must only point down: app, features, compo
 ```mermaid
 flowchart TD
   napp["app"] --> ncomponents_navigation["components/navigation"]
+  napp["app"] --> ncomponents_ui["components/ui"]
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_admin["features/admin"]
   napp["app"] --> nfeatures_community["features/community"]

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
@@ -117,6 +118,7 @@ function RootLayout() {
                 options={{ presentation: 'fullScreenModal', animation: 'fade', headerShown: false }}
               />
             </Stack>
+            <ToastHost />
             {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
             <LaunchOverlay />
           </View>

@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 
+import { useTranslation } from '@/i18n';
 import { useAddHorse } from '@/lib/api/horses';
 import type { SaveProblem } from '@/lib/api/save-problem';
 import { checkHorse, type HorseInput, type HorseProblem } from '@/lib/data/horse-input';
 import { todayIso } from '@/lib/data/race-days';
+import { showToast } from '@/lib/toast';
 
 import { outcomeOfAdd } from './horse-form-outcome';
 
@@ -21,6 +23,7 @@ const PROBLEMS_OF: Partial<Record<keyof HorseInput, readonly HorseProblem[]>> = 
  */
 export function useHorseForm(existing: readonly { key: string }[], onDone: () => void) {
   const add = useAddHorse();
+  const { t } = useTranslation();
   const [form, setForm] = useState<HorseInput>(EMPTY);
   const [problems, setProblems] = useState<readonly HorseProblem[]>([]);
   const [saveProblem, setSaveProblem] = useState<SaveProblem>();
@@ -56,6 +59,7 @@ export function useHorseForm(existing: readonly { key: string }[], onDone: () =>
     if (opened !== closes.current) return;
     if (outcome.done) {
       cancel();
+      showToast(t('addHorse.added'));
       return;
     }
     setProblems(outcome.problems);
