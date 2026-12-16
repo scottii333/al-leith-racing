@@ -1,6 +1,6 @@
 import type { ServerUpdate } from '@/lib/api/updates';
 
-import { authorsOf, type FeedPost, otherLikes, postsBy, toFeedPost } from './feed-post';
+import { authorsOf, type FeedPost, postsBy, toFeedPost } from './feed-post';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 
@@ -41,16 +41,6 @@ describe('toFeedPost', () => {
 
   it('has no media while no video can play yet', () => {
     expect(toFeedPost({ ...update, videos: [] }).media).toEqual([]);
-  });
-});
-
-describe('otherLikes', () => {
-  it('counts everyone who likes the post but the person', () => {
-    expect(otherLikes({ count: 3, mine: true })).toBe(2);
-    expect(otherLikes({ count: 3, mine: false })).toBe(3);
-    expect(otherLikes({ count: 1, mine: true })).toBe(0);
-    expect(otherLikes({ count: 0, mine: false })).toBe(0);
-    expect(otherLikes({ count: 0, mine: true })).toBe(0);
   });
 });
 

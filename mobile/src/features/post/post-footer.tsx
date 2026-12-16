@@ -10,13 +10,14 @@ import Animated, {
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { spacing } from '@/constants/theme';
-import { type FeedPost, otherLikes, type PostLikes } from '@/features/members/feed-post';
+import type { FeedPost, PostLikes } from '@/features/members/feed-post';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useToggleLike } from '@/lib/api/likes';
 import { useMe } from '@/lib/person';
 
+import { likeLine } from './like-line';
 import { usePersonName } from './person-avatar';
 import { usePostReactions } from './post-reactions';
 
@@ -80,27 +81,27 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
 }
 
 /** "Liked by Khadija and 2 others" when the person likes the post, else "3 likes", or nothing yet. */
-function useLikeLine(likes: PostLikes): string | undefined {
+function useLikeLineWords(likes: PostLikes): string | undefined {
   const { t, language } = useTranslation();
-  const me = useMe();
   const nameOf = usePersonName();
-  const others = otherLikes(likes);
-  if (likes.mine && me) {
-    const name = nameOf(me);
-    if (others === 0) return t('members.post.likedBy', { name });
-    return t(`members.post.likedByOthers.${pluralForm(others, language)}`, {
-      name,
-      count: String(others),
+  const line = likeLine(likes, useMe());
+  if (!line) return undefined;
+  if (line.kind === 'count')
+    return t(`members.post.likeCount.${pluralForm(line.count, language)}`, {
+      count: String(line.count),
     });
-  }
-  if (others === 0) return undefined;
-  return t(`members.post.likeCount.${pluralForm(others, language)}`, { count: String(others) });
+  const name = nameOf(line.me);
+  if (line.others === 0) return t('members.post.likedBy', { name });
+  return t(`members.post.likedByOthers.${pluralForm(line.others, language)}`, {
+    name,
+    count: String(line.others),
+  });
 }
 
 /** The likes line under an update; it opens the Likes sheet. Hidden until someone likes it. */
 export function LikedBy({ post, edge }: { post: FeedPost; edge: number }) {
   const router = useRouter();
-  const text = useLikeLine(post.likes);
+  const text = useLikeLineWords(post.likes);
   if (!text) return null;
 
   return (

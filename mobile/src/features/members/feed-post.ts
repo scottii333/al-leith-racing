@@ -44,14 +44,6 @@ export function toFeedPost(update: ServerUpdate): FeedPost {
   };
 }
 
-/**
- * How many people other than the signed-in person like the post. Our server sends the count, not
- * who they are, so only the person's own name can be shown.
- */
-export function otherLikes({ count, mine }: PostLikes): number {
-  return Math.max(0, mine ? count - 1 : count);
-}
-
 /** Only the posts one trainer account made, newest first as given. */
 export function postsBy(posts: readonly FeedPost[], authorId: string): FeedPost[] {
   return posts.filter((post) => post.author.id === authorId);

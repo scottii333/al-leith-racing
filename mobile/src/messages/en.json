@@ -892,12 +892,12 @@
     "title": "Likes",
     "empty": "No likes yet.",
     "others": {
-      "zero": "No other members",
-      "one": "1 other member",
-      "two": "{count} other members",
-      "few": "{count} other members",
-      "many": "{count} other members",
-      "other": "{count} other members"
+      "zero": "No others",
+      "one": "1 other",
+      "two": "{count} others",
+      "few": "{count} others",
+      "many": "{count} others",
+      "other": "{count} others"
     }
   },
   "notifications": {

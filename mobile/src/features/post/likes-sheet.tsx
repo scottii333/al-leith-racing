@@ -4,7 +4,6 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { size } from '@/constants/theme';
-import { otherLikes } from '@/features/members/feed-post';
 import { pluralForm } from '@/features/races/race-text';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
@@ -13,6 +12,7 @@ import { opensProfile, type Person, personKey, useMe } from '@/lib/person';
 import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
+import { type LikeLine, likeLine } from './like-line';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { SheetNotLoaded, useSheetPost } from './sheet-post';
 
@@ -28,9 +28,8 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const tabBar = useTabBarSpace();
   const sheet = useSheetPost(postKey);
   const me = useMe();
-  const likes = sheet.post?.likes;
-  const likers = likes?.mine && me ? [me] : [];
-  const others = likes ? otherLikes(likes) : 0;
+  const line = sheet.post ? likeLine(sheet.post.likes, me) : undefined;
+  const likers = line?.kind === 'mine' ? [line.me] : [];
 
   return (
     <View className="flex-1 bg-surface">
@@ -45,30 +44,33 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
         renderItem={({ item }) => <LikerRow person={item} />}
         contentContainerClassName="px-md pb-sm"
         contentContainerStyle={{ paddingBottom: tabBar }}
-        ListEmptyComponent={<NoLikers sheet={sheet} others={others} />}
-        ListFooterComponent={<OtherLikes count={others} />}
+        ListEmptyComponent={<NoLikers sheet={sheet} line={line} />}
+        ListFooterComponent={<OtherLikes line={line} />}
       />
     </View>
   );
 }
 
+type SheetPost = ReturnType<typeof useSheetPost>;
+
 /** In place of the rows: the update while it loads, "No likes yet.", or nothing when only others like it. */
-function NoLikers({ sheet, others }: { sheet: ReturnType<typeof useSheetPost>; others: number }) {
+function NoLikers({ sheet, line }: { sheet: SheetPost; line: LikeLine | undefined }) {
   const { t } = useTranslation();
   if (!sheet.post) return <SheetNotLoaded sheet={sheet} />;
-  if (others > 0) return null;
+  if (line) return null;
   return <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>;
 }
 
-/** "2 other members" under the person's own row, as our server gives only how many. */
-function OtherLikes({ count }: { count: number }) {
+/** "2 others" under the person's own row, or "3 likes" without it, as our server gives only how many. */
+function OtherLikes({ line }: { line: LikeLine | undefined }) {
   const { t, language } = useTranslation();
+  const count = line?.kind === 'mine' ? line.others : (line?.count ?? 0);
   if (count === 0) return null;
-  return (
-    <Text className="pt-sm text-label text-muted">
-      {t(`likes.others.${pluralForm(count, language)}`, { count: String(count) })}
-    </Text>
-  );
+  const words =
+    line?.kind === 'mine'
+      ? t(`likes.others.${pluralForm(count, language)}`, { count: String(count) })
+      : t(`members.post.likeCount.${pluralForm(count, language)}`, { count: String(count) });
+  return <Text className="pt-sm text-label text-muted">{words}</Text>;
 }
 
 /**
