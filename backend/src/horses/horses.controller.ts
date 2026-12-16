@@ -12,6 +12,7 @@ import {
 import { HorsesService } from './horses.service.js';
 import { Throttle } from '@nestjs/throttler';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
+import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 
 @Controller('horses')
 export class HorsesController {
@@ -34,6 +35,7 @@ export class HorsesController {
   }
 
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Post()
   @Can(HorsePolicy, 'create')
   create(
@@ -45,6 +47,7 @@ export class HorsesController {
 
   // The whole horse, checked as on create; who may edit which horse is checked in the service, once the horse is found.
   @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
   @Patch(':id')
   @Can.Anyone()
   update(

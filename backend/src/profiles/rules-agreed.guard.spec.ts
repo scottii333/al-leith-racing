@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { GUARDS_METADATA, METHOD_METADATA } from '@nestjs/common/constants.js';
 import type { SignedInMember } from '../auth/member.js';
+import { HorsesController } from '../horses/horses.controller.js';
+import { RaceEntriesController } from '../race-entries/race-entries.controller.js';
 import { ReportsController } from '../reports/reports.controller.js';
 import { UpdateCommentsController } from '../updates/update-comments.controller.js';
 import { UpdatesController } from '../updates/updates.controller.js';
@@ -62,12 +64,14 @@ describe('RulesAgreedGuard (decision 0076)', () => {
 });
 
 // Writes that never need the rules: taking part (likes, seen, views) and the admin bringing an item back.
+// Every other write here saves text that other members read, so it needs the rules.
 const ALLOWED_WITHOUT_RULES = new Set([
   'UpdatesController.markSeen',
   'UpdatesController.restore',
   'UpdatesController.like',
   'UpdatesController.recordView',
   'UpdateCommentsController.restore',
+  'RaceEntriesController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
@@ -88,9 +92,14 @@ function routes(controller: { name: string; prototype: object }) {
 }
 
 describe('Which addresses need the community rules (decision 0076)', () => {
-  const all = [UpdatesController, UpdateCommentsController].flatMap(routes);
+  const all = [
+    UpdatesController,
+    UpdateCommentsController,
+    RaceEntriesController,
+    HorsesController,
+  ].flatMap(routes);
 
-  it('guards every new address that creates or edits a post or comment', () => {
+  it('guards every new address that creates or edits a post, comment, race or horse', () => {
     const unguarded = all
       .filter((r) => WRITES.includes(r.method) && !r.guarded)
       .map((r) => r.name)
@@ -98,24 +107,28 @@ describe('Which addresses need the community rules (decision 0076)', () => {
     expect(unguarded).toEqual([]);
   });
 
-  it('guards commenting and editing a comment', () => {
+  it('guards adding and editing comments, races and horses', () => {
     const guarded = all.filter((r) => r.guarded).map((r) => r.name);
     expect(guarded).toEqual(
       expect.arrayContaining([
         'UpdateCommentsController.create',
         'UpdateCommentsController.edit',
+        'RaceEntriesController.create',
+        'RaceEntriesController.update',
+        'HorsesController.create',
+        'HorsesController.update',
       ]),
     );
   });
 
-  it('never guards removing, reading, likes, seen or reports', () => {
+  it('never guards removing, restoring, reading, likes, seen or reports', () => {
     const open = [
       ...all.filter(
         (r) => !WRITES.includes(r.method) || ALLOWED_WITHOUT_RULES.has(r.name),
       ),
       ...routes(ReportsController),
     ];
-    expect(open.length).toBeGreaterThan(10);
+    expect(open.length).toBeGreaterThan(15);
     expect(open.filter((r) => r.guarded)).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 # 0076 — Community rules accepted after first sign-in
 
-**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, step 2, the app's Community rules screen, and step 3, our server refusing comments from members who have not agreed, built 2026-12-16.   **Date:** 2026-12-16
+**State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, step 2, the app's Community rules screen, and step 3, our server refusing comments, races and horses from members who have not agreed, built 2026-12-16.   **Date:** 2026-12-16
 
 **In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
 
@@ -34,7 +34,7 @@ Both app stores ask apps with posts and comments to set rules people agree to:
 
 ## Our server refuses posting before agreeing (built 2026-12-16)
 
-The app already shows the rules first, but the app is never trusted, so our server checks again on every address where members create or edit content (`@RulesAgreed()`, `backend/src/profiles/rules-agreed.guard.ts`).
+The app already shows the rules first, but the app is never trusted, so our server checks again on every address where a member writes text that other members read (`@RulesAgreed()`, `backend/src/profiles/rules-agreed.guard.ts`).
 
 - **Who:** every role, the system admin too: everyone agrees once.
 - **When it refuses:** the member never agreed, or agreed to an older version (the same test as `rulesToAccept`). Agreeing to the current rules opens posting at once.
@@ -48,13 +48,16 @@ The app already shows the rules first, but the app is never trusted, so our serv
 - **Refused before agreeing:**
   - `POST /updates/:id/comments` (commenting);
   - `PATCH /updates/:id/comments/:commentId` (editing a comment);
-  - posting a new update and editing an update: these addresses do not exist yet (posting waits for the file storage, S3). They must carry `@RulesAgreed()` when built, and a unit test fails if a new posting or editing address under `/updates` is added without it.
+  - `POST /race-entries` and `PATCH /race-entries/:id` (adding or editing a race: its name, racecourse and class are read by owners);
+  - `POST /horses` and `PATCH /horses/:id` (adding or editing a horse: its name is read by every member);
+  - posting a new update and editing an update: these addresses do not exist yet (posting waits for the file storage, S3). They must carry `@RulesAgreed()` when built, and a unit test fails if a new adding or editing address for updates, comments, races or horses is added without it.
 - **Never refused, agreed or not:**
-  - removing your own comment or update (`DELETE`): taking content down must always work;
+  - removing your own comment, update or race (`DELETE`): taking content down must always work;
+  - the system admin bringing back a hidden item (`POST …/restore`): it adds no new words;
   - `POST /reports`: reporting bad content must always be possible, and it adds nothing others read;
   - likes, "seen" and views, reading the feed, updates and comments;
   - `GET /me`, `POST /me/community-rules` itself, and the account and settings addresses;
-  - horses, races, wins and race days: these are the stable's records, not posts or comments.
+  - wins and race days: only the system admin adds them, as the club's public facts.
 - **Cost:** none. Sign-in already loads the member from the database on every request; it now also reads the agreed version in that same query, and the check only compares two numbers.
 - **Development data:** the development test updates (`npm run db:seed:dev`) are written straight into the database, not through the API, so they keep working. The test members in the server tests agree to the current rules when they are made, as every real member does before posting.
 
@@ -69,7 +72,7 @@ The app already shows the rules first, but the app is never trusted, so our serv
 
 - The words and the number live in two places: whoever changes the rules' words must raise the number on the server in the same release, or members are not asked again.
 - An app that is too old to show the new rules gets 409 and must be updated first.
-- An app that skips the rules screen (a changed or broken app) gets 403 on every comment until the member agrees.
+- An app that skips the rules screen (a changed or broken app) gets 403 on every comment, race and horse until the member agrees.
 
 ## Other options we turned down, and why
 

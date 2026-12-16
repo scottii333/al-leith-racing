@@ -4,12 +4,15 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import {
+  horses,
   profiles,
+  raceEntries,
   updateComments,
   updates,
   updateVideos,
 } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
+import { daysFromToday } from './support/dates.js';
 import { seedStable } from './support/seed.js';
 
 // Lets one test raise the current rules version, as a new release of the rules would.
@@ -212,6 +215,113 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
       .send({ kind: 'member', id: s.accounts.owner.id, reason: 'abuse' })
       .expect(201);
     await request(server()).get('/me').set(as(s.token.admin)).expect(200);
+  });
+
+  describe('races and horses a trainer adds or edits', () => {
+    const trainer = () => as(s.token.one);
+    const race = (raceName = 'Rules Stakes') => ({
+      horseId: s.horseOne.id,
+      raceName,
+      racecourse: 'Meydan',
+      raceDate: daysFromToday(7),
+    });
+    // Written straight into the database, so a trainer who has not agreed still has a race to edit or remove.
+    const savedRace = async (raceName: string) => {
+      const [row] = await db
+        .insert(raceEntries)
+        .values({
+          ...race(raceName),
+          trainerId: s.accounts.one.id,
+          addedBy: s.accounts.one.id,
+        })
+        .returning();
+      return row!;
+    };
+    const liveRaces = () =>
+      db
+        .select({ id: raceEntries.id, raceName: raceEntries.raceName })
+        .from(raceEntries)
+        .where(
+          and(
+            eq(raceEntries.trainerId, s.accounts.one.id),
+            isNull(raceEntries.deletedAt),
+          ),
+        );
+    const stable = () =>
+      db
+        .select({ id: horses.id, name: horses.name })
+        .from(horses)
+        .where(eq(horses.addedBy, s.accounts.one.id));
+
+    it('refuses a trainer who has not agreed, on adding or editing a race or a horse, and saves nothing', async () => {
+      await forget(s.accounts.one.id);
+      const own = await savedRace('Saved Stakes');
+      const racesBefore = await liveRaces();
+      const horsesBefore = await stable();
+
+      for (const res of [
+        await request(server())
+          .post('/race-entries')
+          .set(trainer())
+          .send(race()),
+        await request(server())
+          .patch(`/race-entries/${own.id}`)
+          .set(trainer())
+          .send(race('Changed Stakes')),
+        await request(server())
+          .post('/horses')
+          .set(trainer())
+          .send({ name: 'Rules Runner' }),
+        await request(server())
+          .patch(`/horses/${s.horseOne.id}`)
+          .set(trainer())
+          .send({ name: 'Renamed Runner' }),
+      ]) {
+        expect(res.status).toBe(403);
+        expect(res.body).toEqual(NOT_AGREED);
+      }
+
+      expect(await liveRaces()).toEqual(racesBefore);
+      expect(await stable()).toEqual(horsesBefore);
+    });
+
+    it('always lets a trainer remove their own race, agreed or not', async () => {
+      await forget(s.accounts.one.id);
+      const own = await savedRace('Removed Stakes');
+      await request(server())
+        .delete(`/race-entries/${own.id}`)
+        .set(trainer())
+        .expect(204);
+      expect((await liveRaces()).map((r) => r.id)).not.toContain(own.id);
+    });
+
+    it('lets the trainer add and edit races and horses once they agree', async () => {
+      await forget(s.accounts.one.id);
+      await agree(s.token.one);
+      const { body: added } = await request(server())
+        .post('/race-entries')
+        .set(trainer())
+        .send(race())
+        .expect(201);
+      expect(added).toMatchObject({ raceName: 'Rules Stakes' });
+      await request(server())
+        .patch(`/race-entries/${added.id}`)
+        .set(trainer())
+        .send(race('Changed Stakes'))
+        .expect(200);
+
+      const { body: horse } = await request(server())
+        .post('/horses')
+        .set(trainer())
+        .send({ name: 'Rules Runner' })
+        .expect(201);
+      const { body: renamed } = await request(server())
+        .patch(`/horses/${horse.id}`)
+        .set(trainer())
+        .send({ name: 'Renamed Runner' })
+        .expect(200);
+      expect(renamed).toMatchObject({ id: horse.id, name: 'Renamed Runner' });
+    });
   });
 
   it('still needs a sign-in first (401 before 403)', async () => {
