@@ -37,6 +37,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `field` | warm sand | deep navy | The soft fill inside boxes you type in or choose from ([decision 0070](./decisions/0070-filled-input-fields.md)) |
 | `field-edge` | grey-blue | slate blue | The thin edge of those boxes at rest. It stands out at least 3 to 1 from the fill and the page (light 3.35 and 3.78, dark 3.32 and 4.10), as accessibility rules ask for edges (WCAG 1.4.11); checked by `tokens.test.ts` |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
+| `badge` / `on-badge` | red, white figures | brighter red, white figures | The number of unread notifications on the bell (owner's choice, option A, 2026-12-16, issue #263) |
 | `venue-meydan`, `venue-abudhabi`, `venue-alain`, `venue-jebelali`, `venue-sharjah` | navy, deep red, light blue, olive, light red | the same | Each racecourse's colour on the Races tab, copied from the website's calendar so both match |
 
 Used as `bg-primary`, `text-foreground`, `border-border`, and so on. The logo's own colours (dark red, black, green) are for the logo and artwork only and are not tokens.

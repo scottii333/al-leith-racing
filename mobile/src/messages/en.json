@@ -822,6 +822,7 @@
     "newWin": "won the {race} at {venue} with {horse}.",
     "empty": "Nothing new yet.",
     "unread": "Unread",
+    "unreadCount": "{count} unread",
     "postLiked": "liked your update about {horse}.",
     "newComment": "commented on your update about {horse}."
   },

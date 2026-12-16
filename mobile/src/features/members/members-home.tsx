@@ -1,14 +1,13 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { type FlatList, type ListViewToken, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
-import { GlassPill } from '@/components/ui/glass-pill';
 import { Logo } from '@/components/ui/logo';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -151,7 +150,6 @@ function PostGap() {
 /** The stable's logo and name, with Notifications. Trainers post with the + in the menu. */
 function MembersHeader({ edge }: { edge: number }) {
   const { t } = useTranslation();
-  const router = useRouter();
   return (
     <View className="min-h-touch flex-row items-center gap-sm" style={{ paddingHorizontal: edge }}>
       <View className="rounded-sm bg-hero-logo-tile p-hair">
@@ -164,11 +162,7 @@ function MembersHeader({ edge }: { edge: number }) {
       >
         {t('home.title')}
       </Text>
-      <GlassPill
-        label={t('members.notifications')}
-        icon="bell"
-        onPress={() => router.push('/members/notifications')}
-      />
+      <NotificationBell />
     </View>
   );
 }
