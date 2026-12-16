@@ -1,10 +1,15 @@
 # Search screen
 
-**In plain words:** the Search page, opened from the Search button beside the bell on Home (it was a tab until 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)). The search box is ready to type in as soon as it opens. People type a horse, a trainer, a race or a place, and the matching **wins and trainers** appear as photo cards. Chips above the cards (**All**, **Wins**, **Team**, each with a count) narrow the list. The owner chose this design ("option B, photo cards") on 2026-11-07 from three previews.
+**In plain words:** the Search page, opened from the Search button beside the bell on Home (it was a tab until 2026-12-15, [decision 0059](./decisions/0059-public-menu-sign-in-and-search.md)). The search box is ready to type in as soon as it opens. Before typing, **quick picks** show what can be found: short rows of horses, trainers and places to tap. People tap a pick or type a horse, a trainer, a race or a place, and the matching **wins and trainers** appear as photo cards. Chips above the cards (**All**, **Wins**, **Team**, each with a count) narrow the list. The owner chose this design ("option B, photo cards") on 2026-11-07 from three previews, and the quick picks ("option A, quick picks as chips", page "Search before typing (15 Dec)" on the design canvas) on 2026-12-15.
 
 ## What the person sees and can do
 
-1. **Before typing:** a short line explaining what can be searched.
+1. **Before typing:** "Search" is said once, as the hint inside the search bar (the header shows only the Back button). Below it, three sections of chips, each at most 6:
+   - **Horses:** the horses with the most wins first; the same number of wins puts the newest win first. Each chip has a small round photo of that newest win.
+   - **Trainers:** in the Team page's order, each with a portrait. A trainer with no portrait yet is left out.
+   - **Places:** the racecourses where the horses won, each once, the most wins first, with a pin.
+
+   Tapping a chip puts its words in the search bar, puts the keyboard away and shows the results, as if they had been typed. Clearing the search (or Cancel) brings the picks back.
 2. **While typing:** the cards update with every letter. Capital letters do not matter, and every word typed must match (so "Miss Yechance" finds her, "Miss Nobody" finds nothing).
 3. **The chips:** "All 6 · Wins 5 · Team 1" (for "Yechance"). A chip with nothing in it is not shown. A new search always starts on All, so a chip chosen earlier never hides new results.
 4. **The cards,** two per row on phones and three on tablets:
@@ -28,7 +33,9 @@ The words come from the app's own data and translation files, so Arabic searches
 
 ```mermaid
 flowchart LR
-  tab["Tap Search on Home"] --> bar["Type in the search bar (keyboard ready)"]
+  tab["Tap Search on Home"] --> picks["Quick picks: Horses, Trainers, Places"]
+  tab --> bar["Type in the search bar (keyboard ready)"]
+  picks -->|"tap a chip: its words go in the bar"| bar
   bar --> find["Matching trainers, then wins (src/features/search)"]
   find --> chips["Chips: All / Wins / Team"]
   chips --> cards["Photo cards"]
@@ -44,6 +51,8 @@ flowchart LR
 | The screen | `src/features/search/search-screen.tsx` | Search bar, chips, the grid of cards, the messages, and what a tap opens |
 | Finding and filtering (with tests) | `src/features/search/search-results.ts` | Which wins and trainers match, the chip counts. Tested in `search-results.test.ts` |
 | The chips | `src/features/search/search-chips.tsx` | All, Wins, Team |
+| Quick picks (with tests) | `src/features/search/quick-picks.ts` | Which horses, trainers and places show before typing, in what order, at most 6 each. Tested in `quick-picks.test.ts` |
+| The quick picks on screen | `src/features/search/quick-picks-view.tsx`, `quick-pick-chip.tsx` | The three sections, and one chip: a filled pill with a round photo or a pin |
 | One card | `src/features/search/result-card.tsx` | The photo card for a win or a trainer |
 | Matching words | `src/lib/search-match.ts` | "Every word typed appears somewhere", ignoring capitals |
 | Every word | `src/messages/en.json`, `ar.json` (`search.*`) | See [translations.md](./translations.md) |
@@ -52,7 +61,13 @@ flowchart LR
 
 - The list draws only the cards on screen, so it stays fast as wins and trainers grow.
 - Screen readers read each card as one button with all its words, and each chip says whether it is selected.
-- Chips and cards are at least 44 points tall to tap.
+- Chips and cards are at least 44 points tall to tap. Quick-pick chips wrap onto more lines rather than scroll sideways, so every pick can be seen, also with larger text.
+- The quick picks are filled pills (the `field` colour, as in [decision 0070](./decisions/0070-filled-input-fields.md)); their photos are hidden from screen readers, which read each chip as one button with its words. Each section name (Horses, Trainers, Places) is read as a heading.
+- A tap on a chip works with the keyboard up (`keyboardShouldPersistTaps="handled"`), and dragging the list puts the keyboard away.
+
+## Screen readers
+
+The header has no title words any more, so "Search" is not said three times. The screen keeps its name (`title`) for the system. On iPhone, VoiceOver starts on the Back button ("Al Leith Racing, Back") and the search field says "Search, search field" from its hint; when the box is ready to type in, VoiceOver reads it as the field being edited. On Android, TalkBack reads the search box as "Search, edit box" from the same hint.
 
 ## What was checked, and what was not
 

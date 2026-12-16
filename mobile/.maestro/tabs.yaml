@@ -117,6 +117,6 @@ env:
 
 # Last: Search opens over Home, ready to type.
 - tapOn: 'Search'
-- assertVisible: 'Search wins and the team by horse, trainer, race or place.'
+- assertVisible: 'Places'
 - inputText: 'yechance'
 - assertVisible: 'Miss Yechance.*'

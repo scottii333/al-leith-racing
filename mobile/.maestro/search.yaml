@@ -1,5 +1,5 @@
-# Search, opened from Home: the hint shows first, typing finds wins and trainers as photo cards, the chips
-# filter them, and a word that matches nothing says so.
+# Search, opened from Home: quick picks show first and a tap on one searches for it, typing finds wins and
+# trainers as photo cards, the chips filter them, and a word that matches nothing says so.
 #
 # Run (Maestro installed, the app open in a simulator):
 #   maestro --device <simulator-id> test .maestro/search.yaml
@@ -69,18 +69,35 @@ env:
     visible: 'Team'
     timeout: 10000
 
-# Before typing, the page explains what can be searched.
+# Before typing, quick picks show horses, trainers and places.
 - tapOn: 'Search'
 - extendedWaitUntil:
-    visible: 'Search wins and the team by horse, trainer, race or place.'
+    visible: 'Miss Yechance'
     timeout: 10000
+- assertVisible: 'Horses'
+- assertVisible: 'Karl Burke'
 
-# A horse's name finds its win. The box is ready to type in as soon as Search opens.
+# A tap on a horse puts its name in the search bar and shows its wins, with the picks gone. The
+# Horses row sits above the keyboard, so the tap works with the keyboard up.
+- tapOn: 'Antrim'
+- extendedWaitUntil:
+    visible: 'All 2'
+    timeout: 5000
+- assertNotVisible: 'Horses'
+
+# Closing the search brings the picks back.
+- tapOn: 'close'
+- extendedWaitUntil:
+    visible: 'Horses'
+    timeout: 5000
+
+# A horse's name finds its win.
+- tapOn: 'Search'
 - inputText: 'Buraak'
 - extendedWaitUntil:
     visible: 'Buraak'
     timeout: 5000
-- assertNotVisible: 'Search wins and the team by horse, trainer, race or place.'
+- assertNotVisible: 'Horses'
 
 # A horse with a trainer on the team finds both, and the chips filter them.
 - eraseText: 20
