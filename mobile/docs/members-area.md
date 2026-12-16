@@ -18,7 +18,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 **A trainer (built 2026-11-09):** only their own updates (videos only), newest first. They post with the **+** in the middle of the bottom menu (it replaced the header's New update button on 2026-11-14); it opens New update over the tab they are on, or over Updates when they are on Races. No Trainers row: a trainer sees only their own things. With no updates yet, the feed says "No updates yet." over the latest win's photo (shortened 2026-12-15; it used to tell everyone to tap a + that only trainers have). Owners and the admin do not get the +; only trainers post.
 
-**An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search and the Filter sheet (built 2026-11-12, redesigned 2026-11-14 as design C, [decision 0039](./decisions/0039-one-filter-sheet.md)):** a search bar ("Search trainers or horses") with one round **Filter** button beside it (a small number shows how many choices are on), and one line under it saying what is shown ("26 updates", "2 updates · Unseen · Karl Burke"). Filter opens one sheet: **Show** (All or Unseen) and **Trainer** (tick several, in team order, Karl Burke first). **Clear all** turns everything off; **"Show 2 updates"** applies and closes; nothing changes before that. Swiping the sheet down (or Back on Android) closes it unchanged. Unseen hides the updates already watched when it was turned on, so a video never disappears while it plays. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The same sheet serves Races and Horses (both "Filter and sort": a sort and trainers). The rest of the design below still applies.
+**An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search and the Filter sheet (built 2026-11-12, redesigned 2026-11-14 as design C, [decision 0039](./decisions/0039-one-filter-sheet.md)):** a search bar ("Search trainers or horses") with one round **Filter** button beside it (a small number shows how many choices are on), and one line under it saying what is shown ("26 updates", "2 updates · Unseen · Karl Burke"). Filter opens one sheet: **Show** (All or Unseen) and **Trainer** (tick several: the trainer accounts that posted the updates, A to Z, with their initials, since 2026-12-16). **Clear all** turns everything off; **"Show 2 updates"** applies and closes; nothing changes before that. Swiping the sheet down (or Back on Android) closes it unchanged. Unseen hides the updates already watched when it was turned on, so a video never disappears while it plays. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The same sheet serves Races and Horses (both "Filter and sort": a sort and trainers). The rest of the design below still applies.
 
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
@@ -26,16 +26,13 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Trainers (owners and the admin):** every trainer as photo cards with their name, that swipe sideways, and "See all", which switches to the Trainers tab (2026-11-14). See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
-   - who posted it (photo, name, role and date); tapping it opens their profile,
-   - the photo from edge to edge, or two photos that swipe sideways with "1/2" and dots,
-   - a label on the photo: "Won", or "Group 1 · Won" for a Group race,
+   - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026" (the day it was posted, in the phone's language); tapping it opens their profile,
+   - the video from edge to edge, or several videos that swipe sideways with "1/2" and dots; while our server cannot play a video yet, a plain block with the horse sign,
    - **Like** and **Comment**, "Liked by…" and "View all comments". There is no Share and no link out: updates stay inside the club,
-   - tapping the photo opens the post on its own page,
-   - the words, with the horse's name in bold.
+   - tapping the video opens the update on its own page,
+   - the horse's name in bold.
 
-**Sample updates for now (2026-11-09):** every trainer has two sample video updates, each about one of their own horses, with a free stock clip marked "Sample video" ([decision 0029](./decisions/0029-sample-video-updates.md)). The older note below described the photo posts that came before.
-
-**Sample posts before 2026-11-09:** until members can post (that needs our server), the feed shows real trainers from the team, each about a real win of a horse they train, built from the app's own data. Likes and comments are kept on the phone while the app is open; our server will save them.
+**From our server (2026-12-16, issue #156):** the feed is the newest 50 updates our server sends (`GET /updates`); a trainer gets only their own. There are no sample updates any more ([decision 0029](./decisions/0029-sample-video-updates.md) is replaced). The first load with nothing saved shows update-card shapes with a shimmer after 0.3 seconds ([decision 0064](./decisions/0064-skeleton-loading.md)); a failed load shows "Could not load updates" with "Try again"; pulling the feed down asks again, and a failed refresh keeps the saved copy with a short note. Likes, comments and Seen by are still kept on the phone while the app is open; they move to our server next. Older updates past the first 50 come with paging (planned).
 
 ## Races, Trainers, Horses, Account
 
@@ -59,6 +56,9 @@ flowchart LR
   home --> horses["Horses: every horse (owners) or your horses (trainers)"]
   home --> account["Account: a trainer's profile; owners and the admin, the settings"]
   home -->|"Trainers card"| profile["Someone's profile"]
+  server["Our server: GET /updates (built 2026-12-16)"] -->|"newest 50, a trainer's own only"| home
+  home -->|"tap an update"| post["The update's page: GET /updates/<id> (built)"]
+  home -->|"tap who posted"| account2["The trainer account's profile (built)"]
   home -->|"Filter (owners)"| sheet["Filter sheet: Show (All, Unseen), Trainer (built)"]
   sheet -->|"Show N updates"| home
   account -->|"Settings, Sign out"| public["Public Home"]
@@ -80,8 +80,10 @@ flowchart LR
 | Owner feed: choices, search, Unseen (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
-| One post | `src/features/members/post-card.tsx` | Author, photos, label, Like, Comment, words |
-| Sample posts and the photo counter (with tests) | `src/features/members/sample-posts.ts` | Builds posts from real wins and trainers; which photo is showing |
+| Reading updates from our server (with tests) | `src/lib/api/updates.ts` | `GET /updates` and `GET /updates/<id>`; checks every field, drops bad rows and videos with no play link |
+| A post, its author and the feed as posts (with tests) | `src/features/members/feed-post.ts` | Turns a server update into the card's shape; the trainer accounts for the Filter sheet |
+| One post | `src/features/members/post-card.tsx` | Author (initials, name, "Trainer · date"), videos, Like, Comment, horse |
+| The feed's loading shapes | `src/features/members/post-card-placeholder.tsx` | Shimmer while the feed or one update loads |
 | Menu colours | `src/components/navigation/floating-tab-bar.tsx` (both menus) | Navy chosen icon on both phones (navy for every icon on Android) |
 | Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.mjs`) | Phosphor on both phones ([0048](./decisions/0048-phosphor-icons.md)); filled icon for the chosen tab; the always-navy + |
 | Every word | `src/messages/en.json`, `ar.json` (`members.*`) | See [translations.md](./translations.md) |
@@ -92,6 +94,7 @@ flowchart LR
 - **Checked (2026-11-12), owner search and filter:** `npm run check` (234 tests, 11 new). iPhone 18 Pro simulator, English, light, as the owner Khadija: the search bar and chips, the filter page (All trainers, Karl Burke ticked, Apply, "Filter, 1 on", only his updates, Trainers row hidden), a Karl Burke chip, Unseen hiding the update just watched, All bringing everything back, search for Rakaan. Maestro `.maestro/owner-feed.yaml` (new), `members-home.yaml`, `seen-by.yaml` and `horses-and-profiles.yaml` pass. **Not checked yet:** Arabic, dark mode, Android, tablets, larger text.
 - **Built (2026-11-14), design C:** one Filter button beside the search bar and one sheet replace the chips and the full-screen trainer list; the line under the bar says what is shown. `npm run check` passes; `owner-feed.yaml` is updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets, larger text.
 - **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes (new `member-tabs.test.ts`); `horses-and-profiles.yaml` and `members-home.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
+- **Built (2026-12-16), the feed from our server:** `npm run check` passes (new `updates.test.ts`, `feed-post.test.ts`, `visible-post.test.ts`). **Not checked yet:** a run on the owner's phone with the development trainer's 6 test updates, the Maestro flows (updated to the development data, not run), Arabic, dark mode, Android, tablets.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.
 
 ## Planned (needs our server)

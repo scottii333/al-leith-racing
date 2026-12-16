@@ -2,7 +2,8 @@
 # Races shows only the trainer's own races, the other tabs work, and Sign out returns to the public app.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
-# simulator, `npx expo start` running), typing the development password unseen:
+# simulator, `npx expo start` running, and the development test updates added once with
+# `npm run db:seed:dev` in backend/), typing the development password unseen:
 #   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/members-home.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
@@ -13,12 +14,19 @@ env:
     file: shared/sign-in-as.yaml
     env:
       EMAIL: appdev+trainer@midline-investment.com
-# A trainer's Updates: only his own updates, with the menu's + (New update); no Community and no Next race.
+# A trainer's Updates: only his own updates from our server, with the menu's + (New update); no Community and no Next race.
 - extendedWaitUntil:
     visible: 'New update'
     timeout: 10000
-# The development trainer has posted nothing yet; the video, like and comment checks run as the owner.
-- assertVisible: 'No updates yet.'
+# His test updates (`npm run db:seed:dev`): his name, "Trainer" and the day each was posted.
+- extendedWaitUntil:
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 10000
+- assertVisible:
+    text: 'Trainer · .*'
+    index: 0
 - assertNotVisible: 'Next race'
 - assertNotVisible: 'See all 14'
 # Updates stay inside the club, so there is no Share button and no link out.

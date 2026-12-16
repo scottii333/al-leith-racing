@@ -2,7 +2,7 @@ import type { TeamKey } from '@/lib/data/team';
 import { type Session, useSession } from '@/lib/session';
 
 /**
- * Someone who likes, comments or watches: a trainer on the Team page (the sample updates), or a
+ * Someone who likes, comments or watches: a trainer on the Team page, or a
  * member known by their account id and name, as everyone who signs in is.
  */
 export type Person =

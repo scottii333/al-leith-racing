@@ -2,7 +2,8 @@
 # open a post, like it, see who liked it, comment, make a new post, open the bell, and Settings.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
-# simulator, `npx expo start` running), typing the development password unseen:
+# simulator, `npx expo start` running, and the development test updates added once with
+# `npm run db:seed:dev` in backend/), typing the development password unseen:
 #   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/posts-and-settings.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
@@ -14,8 +15,13 @@ env:
     env:
       EMAIL: appdev+owner@midline-investment.com
 
-# A post, as the owner (the development trainer has posted nothing yet): open it from Karl Burke's
-# profile (his name in Updates), like it, see who liked it, comment.
+# A post, as the owner: open one of the development trainer's test updates from Karl Burke's
+# profile (his name on an update), like it, see who liked it, comment.
+- extendedWaitUntil:
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 10000
 - tapOn:
     text: "Open Karl Burke's profile"
     index: 0

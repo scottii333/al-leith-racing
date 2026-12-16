@@ -55,7 +55,8 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - Counts ("2 updates", "4 horses"), name and role. **No bio** (removed 2026-11-12, so a trainer's profile looks the same to everyone).
 - Tabs **Updates** (every update as a square photo, three to a row; tapping one opens the post) and **Horses** (two to a row; each opens the horse's page).
 - **Your own profile** (a trainer's Account tab): Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
-- **A Team page trainer's profile** (opened by owners and the admin from Trainers, Updates or a post) shows that trainer's Team page photo, name and role with their sample updates and horses, until our server lists the trainers' accounts (issue #156).
+- **A trainer account's profile** (built 2026-12-16, opened by tapping who posted an update): initials, full name and "Trainer", their updates from the feed and their horses from our server. Our server sends only what the person may see, so for a trainer anyone else's profile says "This profile could not be found." (rule R3). While both load, a cover-sized shimmer; if they cannot load, "Could not load this profile" with Try again.
+- **A Team page trainer's profile** (opened by owners and the admin from the Trainers tab) shows that trainer's Team page photo, name and role with their listed horses and no updates: a Team page trainer never posts; updates belong to accounts (decision 0063). The Trainers tab moves to trainer accounts later (issue #156).
 - **Back:** every profile opened from another page (the Trainers tab, Updates, a post) has Back, so you return to where you were. Only the Account tab has no Back.
 - **Someone else's profile:** Back, and a "•••" button with **Report** and **Block** (the App Store requires these wherever people post, Guideline 1.2). They need our server, so for now they say "Not available yet. Nothing was sent." instead of pretending to work.
 
@@ -107,7 +108,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | The Trainers tab's sample horses (a Team page trainer's profile) | `src/lib/data/stable-horses.ts`, built from the owner's horse lists (`team-horses.ts`) | Our server (issue #156) |
 | A horse's record and photo | The wins list (`src/lib/data/wins-2025.ts`, `wins-2026.ts`) | Our server |
 | Who is in the Trainers list | `src/lib/data/community.ts` (the trainers) | Our server |
-| A person's posts | `src/features/profile/profile-data.ts`, from the sample posts | Our server |
+| A person's posts | **Our server** (`GET /updates`) through the feed (`useFeedPosts` in `src/features/members/feed-post.ts`), filtered by the account in `src/features/profile/profile-data.ts` | Built 2026-12-16 |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
 
 ## Parts and where they live
@@ -122,8 +123,8 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx` (finds the horse from our server; for owners and the admin, a sample horse when our server does not know it), `horse-page.tsx` (the page itself), `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Talking to our server about horses (with tests) | `src/lib/api/horses.ts`, `src/lib/api/save-problem.ts`, `src/lib/api/load-state.ts`, `src/components/ui/save-problem-text.tsx` | Reads the answer safely, sends Add, names why a save failed, and picks loading, problem or content |
 | The rules of the horse page and of Add's answer (with tests) | `src/features/horses/horse-view.ts`, `horse-form-outcome.ts` | A horse our server did not send is "not found" for a trainer; owners and the admin may get a sample horse instead; what the sheet does after our server answers |
-| A profile's Horses before they load | `src/features/profile/profile-horses-not-loaded.tsx` | Tile shapes, or the problem with Try again |
-| Profile | `src/features/profile/profile-screen.tsx`, `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
+| A profile's Updates or Horses before they load | `src/features/profile/profile-tab-not-loaded.tsx` | Tile shapes, or the problem with Try again |
+| Profile | `src/features/profile/profile-screen.tsx` (a Team page trainer, or else an account), `account-profile-screen.tsx` (a trainer account, from our server), `profile-view.tsx` (the page itself), `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
 | The signed-in person's round photo (or initials) | `src/features/profile/signed-in-avatar.tsx` | Used by Edit profile and the profile card in Settings |
 | Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `horses-filter.tsx` (the bar and the Filter and sort sheet) | |

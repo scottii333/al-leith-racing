@@ -1,9 +1,10 @@
 # Likes and comments follow whoever is signed in: the owner Khadija likes and comments on Karl
 # Burke's update, and the Likes list names her with no profile to open. Reactions stay on the phone and
-# are wiped at sign-out until our server keeps them, so Karl Burke seeing them waits for #156.
+# are wiped at sign-out until our server keeps them, so Karl Burke seeing them waits for the next #156 step.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
-# simulator, `npx expo start` running), typing the development password unseen:
+# simulator, `npx expo start` running, and the development test updates added once with
+# `npm run db:seed:dev` in backend/), typing the development password unseen:
 #   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/owner-reactions.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
@@ -16,7 +17,23 @@ env:
       EMAIL: appdev+owner@midline-investment.com
 
 # The owner likes the update and writes a comment, as herself.
-- openLink: alleithracing://members/post/burke-ezz-al-leith
+# Open one of the development trainer's test updates from his profile (his name on an update).
+- extendedWaitUntil:
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 10000
+- tapOn:
+    text: "Open Karl Burke's profile"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      text: 'Open update'
+      index: 0
+    timeout: 5000
+- tapOn:
+    text: 'Open update'
+    index: 0
 - extendedWaitUntil:
     visible:
       text: 'Play video'
