@@ -11,7 +11,7 @@ import { ownTrainerId, useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
 import { SheetTitle } from './comments-sheet';
-import { useVisiblePost } from './visible-post';
+import { SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 
@@ -24,7 +24,8 @@ export function SeenSheet({ postKey }: { postKey: string | undefined }) {
   // On Android the tab bar stays over the sheet, so the last row stays above it.
   const tabBar = useTabBarSpace();
   const session = useSession();
-  const { post } = useVisiblePost(postKey);
+  const sheet = useSheetPost(postKey);
+  const { post } = sheet;
   const allViews = useViews(post?.key ?? '');
   // "How long ago" is measured from when the sheet opened.
   const [now] = useState(() => Date.now());
@@ -49,7 +50,11 @@ export function SeenSheet({ postKey }: { postKey: string | undefined }) {
         contentContainerClassName="px-md pb-sm"
         contentContainerStyle={{ paddingBottom: tabBar }}
         ListEmptyComponent={
-          <Text className="pt-lg text-center text-body text-muted">{t('seenBy.none')}</Text>
+          post ? (
+            <Text className="pt-lg text-center text-body text-muted">{t('seenBy.none')}</Text>
+          ) : (
+            <SheetNotLoaded sheet={sheet} />
+          )
         }
       />
     </View>

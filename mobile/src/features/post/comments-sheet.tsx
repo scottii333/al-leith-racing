@@ -14,7 +14,7 @@ import { useTranslation } from '@/i18n';
 import { useMe } from '@/lib/person';
 import { timeAgo } from '@/lib/time-ago';
 
-import { useVisiblePost } from './visible-post';
+import { SheetNotLoaded, useSheetPost } from './sheet-post';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { addComment, COMMENT_MAX, type PostComment, usePostReactions } from './post-reactions';
 
@@ -24,8 +24,9 @@ const AVATAR = size.thumb / 2;
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  // A link to an update this person may not see opens an empty sheet with no box to write in.
-  const key = useVisiblePost(postKey).post?.key ?? '';
+  // A link to an update this person may not see opens a sheet with no box to write in.
+  const sheet = useSheetPost(postKey);
+  const key = sheet.post?.key ?? '';
   const { comments } = usePostReactions(key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());
@@ -50,7 +51,11 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         renderItem={({ item }) => <CommentRow comment={item} now={openedAt} />}
         contentContainerClassName="gap-lg px-md pb-md"
         ListEmptyComponent={
-          <Text className="pt-lg text-center text-body text-muted">{t('comments.empty')}</Text>
+          key ? (
+            <Text className="pt-lg text-center text-body text-muted">{t('comments.empty')}</Text>
+          ) : (
+            <SheetNotLoaded sheet={sheet} />
+          )
         }
         keyboardShouldPersistTaps="handled"
       />

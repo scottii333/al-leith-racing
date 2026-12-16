@@ -12,7 +12,7 @@ import { type Person, personKey } from '@/lib/person';
 import { SheetTitle } from './comments-sheet';
 import { PersonAvatar, usePersonName } from './person-avatar';
 import { usePostReactions } from './post-reactions';
-import { useVisiblePost } from './visible-post';
+import { SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 
@@ -21,7 +21,8 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   // On Android the tab bar stays over the sheet, so the last row stays above it.
   const tabBar = useTabBarSpace();
-  const { likers } = usePostReactions(useVisiblePost(postKey).post?.key ?? '');
+  const sheet = useSheetPost(postKey);
+  const { likers } = usePostReactions(sheet.post?.key ?? '');
 
   return (
     <View className="flex-1 bg-surface">
@@ -37,7 +38,11 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
         contentContainerClassName="px-md pb-sm"
         contentContainerStyle={{ paddingBottom: tabBar }}
         ListEmptyComponent={
-          <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>
+          sheet.post ? (
+            <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>
+          ) : (
+            <SheetNotLoaded sheet={sheet} />
+          )
         }
       />
     </View>
