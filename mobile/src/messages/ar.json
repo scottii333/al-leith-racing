@@ -704,8 +704,7 @@
     "trainer": "المدرب",
     "ticketLabel": "{race} في {racecourse}، {date}",
     "horseLabel": "الحصان، {horse}",
-    "trainerLabel": "المدرب، {trainer}",
-    "open": "افتح {race}"
+    "trainerLabel": "المدرب، {trainer}"
   },
   "horses": {
     "title": "خيولك",

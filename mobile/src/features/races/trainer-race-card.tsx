@@ -43,7 +43,7 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
   const extras = raceExtras(race, (metres) => t('races.distance', { metres }), language);
 
   return (
-    <Link href={`/members/race/${race.key}`} asChild>
+    <Link href={`/members/race/${encodeURIComponent(race.key)}`} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[

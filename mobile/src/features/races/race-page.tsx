@@ -37,7 +37,7 @@ export function RacePage({ race, showTrainer }: RacePageProps) {
           paddingRight,
         }}
       >
-        <View className="gap-lg self-center tablet:max-w-form" style={{ width: '100%' }}>
+        <View className="w-full gap-lg self-center tablet:max-w-form">
           <RaceTicket race={race} />
           <View className="overflow-hidden rounded-card border border-hairline bg-surface">
             <PageRow
@@ -45,7 +45,9 @@ export function RacePage({ race, showTrainer }: RacePageProps) {
               caption={t('race.horse')}
               value={race.horse}
               label={t('race.horseLabel', { horse: race.horse })}
-              href={race.horseSlug ? `/members/horse/${race.horseSlug}` : undefined}
+              href={
+                race.horseSlug ? `/members/horse/${encodeURIComponent(race.horseSlug)}` : undefined
+              }
             />
             {showTrainer ? (
               <>

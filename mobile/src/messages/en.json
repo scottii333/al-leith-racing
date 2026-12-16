@@ -704,8 +704,7 @@
     "trainer": "Trainer",
     "ticketLabel": "{race} at {racecourse}, {date}",
     "horseLabel": "Horse, {horse}",
-    "trainerLabel": "Trainer, {trainer}",
-    "open": "Open {race}"
+    "trainerLabel": "Trainer, {trainer}"
   },
   "horses": {
     "title": "Your horses",
