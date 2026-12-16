@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { size } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -80,7 +80,7 @@ function OtherLikes({ line }: { line: LikeLine | undefined }) {
 function LikerRow({ person }: { person: Person }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const session = useSession();
   const name = usePersonName()(person);
   const caption = t(`members.roles.${person.role ?? 'owner'}`);
@@ -106,10 +106,7 @@ function LikerRow({ person }: { person: Person }) {
       </View>
     );
   }
-  const open = () => {
-    router.back();
-    router.push(`/members/member/${person.id}`);
-  };
+  const open = () => openScreen(`/members/member/${person.id}`, { closeSheet: true });
   return (
     <Pressable
       accessibilityRole="button"

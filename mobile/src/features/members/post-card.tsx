@@ -1,10 +1,11 @@
-import { type Href, Link, useRouter } from 'expo-router';
+import { type Href, Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { guardLinkPress, useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import { formatDayOf } from '@/lib/format-date';
 
@@ -26,14 +27,14 @@ type PostCardProps = {
 /** One update: who posted it, the video (or videos) from edge to edge, the actions and the words. */
 export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }: PostCardProps) {
   const { t, language } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const { author } = post;
   const meta = `${t('members.roles.trainer')} · ${formatDayOf(post.createdAt, language)}`;
 
   return (
     <View className="gap-sm">
       {/* Tapping who posted opens their profile. */}
-      <Link href={`/members/member/${author.id}`} asChild>
+      <Link href={`/members/member/${author.id}`} onPress={guardLinkPress} asChild>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('community.open', { name: author.name })}
@@ -61,7 +62,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         post={post}
         width={width}
         height={photoHeight}
-        onOpen={openHref ? () => router.push(openHref) : undefined}
+        onOpen={openHref ? () => openScreen(openHref) : undefined}
         onScreen={onScreen}
       />
       <PostActions post={post} edge={edge} />
