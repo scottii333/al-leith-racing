@@ -111,8 +111,6 @@ env:
 - assertVisible: 'Group wins'
 - assertVisible: 'Every win'
 - tapOn: 'Back'
-# Back returns to the search with the keyboard up, which would cover the menu.
-- hideKeyboard
 
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
