@@ -4,6 +4,7 @@ import type { App } from 'supertest/types.js';
 import { and, eq, inArray, ne, or } from 'drizzle-orm';
 import type { Database } from '../src/database/database.js';
 import {
+  horseTrainers,
   notifications,
   profiles,
   reports,
@@ -28,6 +29,7 @@ describe('Reports (e2e)', () => {
   let removedAccount: string;
   let secondAdmin: string;
   let ownerTwo: string;
+  let invitedOwner: string;
   const server = () => app.getHttpServer();
   const report = (token: string, body: object) =>
     request(server()).post('/reports').set(as(token)).send(body);
@@ -92,6 +94,13 @@ describe('Reports (e2e)', () => {
           status: 'active',
         },
         {
+          cognitoId: 'reports-owner-invited',
+          email: 'reports-owner-invited@example.com',
+          fullName: 'Reports Owner Invited',
+          role: 'owner',
+          status: 'invited',
+        },
+        {
           cognitoId: 'reports-admin-removed',
           email: 'reports-admin-removed@example.com',
           fullName: 'Reports Admin Removed',
@@ -102,6 +111,7 @@ describe('Reports (e2e)', () => {
       .returning();
     secondAdmin = extra[0]!.id;
     ownerTwo = extra[1]!.id;
+    invitedOwner = extra[2]!.id;
     const [removed] = await db
       .select({ id: profiles.id })
       .from(profiles)
@@ -356,6 +366,46 @@ describe('Reports (e2e)', () => {
       id: s.accounts.one.id,
       reason: 'spam',
     }).expect(403);
+  });
+
+  it('refuses an owner who used to be a trainer reporting their own old update', async () => {
+    const [former] = await db
+      .insert(profiles)
+      .values({
+        cognitoId: 'reports-former-trainer',
+        email: 'reports-former-trainer@example.com',
+        fullName: 'Reports Former Trainer',
+        role: 'trainer',
+        status: 'active',
+      })
+      .returning();
+    await db
+      .insert(horseTrainers)
+      .values({ horseId: s.horseOne.id, trainerId: former!.id });
+    const oldUpdate = await postUpdate(former!.id, s.horseOne.id);
+    await db
+      .update(profiles)
+      .set({ role: 'owner' })
+      .where(eq(profiles.id, former!.id));
+
+    await report('reports-former-trainer', {
+      kind: 'update',
+      id: oldUpdate,
+      reason: 'spam',
+    }).expect(403);
+  });
+
+  it('lets a member report an account that was invited but has not signed in yet', async () => {
+    const res = await report(s.token.one, {
+      kind: 'member',
+      id: invitedOwner,
+      reason: 'spam',
+    }).expect(201);
+    const [saved] = await db
+      .select()
+      .from(reports)
+      .where(eq(reports.id, res.body.id));
+    expect(saved).toMatchObject({ kind: 'member', profileId: invitedOwner });
   });
 
   it('answers "not found" for a removed update, comment or account, or one that does not exist', async () => {

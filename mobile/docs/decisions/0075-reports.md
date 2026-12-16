@@ -20,6 +20,7 @@ The owner decided that the system admin removing a member's access covers Apple'
   - Trainers: someone else's comment on their own update (a trainer sees only their own updates, rule R3), and someone else's account.
   - The system admin does not report: they act on reports (refused with 403).
   - Nobody reports their own update, comment or account (refused with 403, like other "not yours" refusals).
+  - An account that was invited but has not signed in yet can be reported like any other: the admin invited it, so it is already part of the service.
   - Something the member cannot see (another trainer's update, its comments, another trainer's account), something removed, or something that does not exist answers "not found" (404), like every other address. Our server looks for it first, so a report never reveals that it exists.
 - **A report has a reason:** spam or advertising (`spam`); rude, abusive or hateful (`abuse`); false or misleading (`false`); something else (`other`). An explanation of up to 500 letters is optional, and required for "Something else". Spaces at the ends do not count.
 - **Once while open:** the same person reporting the same thing again, while their report is still open, gets "Already reported" (409). The database holds this rule (a unique index on open reports), so a double tap or two requests at once cannot make two.
