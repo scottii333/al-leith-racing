@@ -1,0 +1,33 @@
+# Shared steps: fill in the open Sign in form with a development account and wait for the members'
+# area. The flow names the EMAIL; the PASSWORD is passed in, never written.
+appId: com.alleithracing.app
+---
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Welcome back'
+    timeout: 10000
+# The label and the box share the name; the second one is the box.
+- tapOn:
+    text: 'Email'
+    index: 1
+- eraseText: 40
+- inputText: ${EMAIL}
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn:
+    text: 'Password'
+    index: 1
+- eraseText: 30
+- inputText: ${PASSWORD}
+- tapOn:
+    text: 'Sign in'
+    below:
+      text: 'Forgot password\?'
+- runFlow:
+    when:
+      visible: 'Save Password\?'
+    commands:
+      - tapOn: 'Not Now'
+- extendedWaitUntil:
+    visible: 'Account'
+    timeout: 10000

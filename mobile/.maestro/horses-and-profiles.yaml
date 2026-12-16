@@ -1,104 +1,19 @@
-# Horses, profiles and the Trainers list (local database): as the trainer Karl Burke, his empty Horses tab and
+# Horses, profiles and the Trainers list: as the trainer Karl Burke, his Horses tab and
 # his own profile; then as the owner Khadija, her Account (the settings), a horse's page, the Trainers row
 # and a trainer's profile, opened from "See all" and from the Trainers tab.
 #
-# Run (Maestro installed, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/horses-and-profiles.yaml
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/horses-and-profiles.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
   # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
   DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
-- stopApp
-- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
-- extendedWaitUntil:
-    visible: 'Open'
-    timeout: 5000
-    optional: true
-- tapOn:
-    text: 'Open'
-    optional: true
-# iPhone offers to save the password; say Not Now so the test can go on.
 - runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Explore Al Leith Racing|Account'
-    timeout: 90000
-# The launch animation (about 2 seconds) plays first; let it end before tapping.
-- waitForAnimationToEnd:
-    timeout: 4000
-- runFlow:
-    when:
-      visible: 'Runtime version.*'
-    commands:
-      - tapOn: 'Close'
-# The development build reopens where it was left. If that is the members' area, sign out first.
-- runFlow:
-    when:
-      visible: 'Account'
-    commands:
-      - tapOn: 'Account'
-      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
-      - tapOn:
-          text: 'Settings'
-          optional: true
-      - scrollUntilVisible:
-          element: 'Sign out'
-          direction: DOWN
-          # Bring it to the middle: on Android the bottom bar can sit over it.
-          centerElement: true
-      - tapOn: 'Sign out'
-      # Sign out asks first.
-      - tapOn:
-          text: 'Sign out'
-          rightOf:
-            text: 'Cancel'
-- runFlow:
-    when:
-      visible: 'Explore Al Leith Racing'
-    commands:
-      # The welcome slide only starts with a slide: drag the handle along the track to the end.
-      - swipe:
-          start: 13%, 90%
-          end: 97%, 90%
-          duration: 1500
-# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), after signing out whoever is.
-- extendedWaitUntil:
-    visible: 'Team'
-    timeout: 15000
-- tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Welcome back'
-    timeout: 10000
-# The label and the box share the name; the second one is the box.
-- tapOn:
-    text: 'Email'
-    index: 1
-- eraseText: 40
-- inputText: 'trainer11@example.com'
-# Let the form slide up above the keyboard, then tap the password box (the second "Password").
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: 'Password'
-    index: 1
-- inputText: '1234567890'
-- tapOn:
-    text: 'Sign in'
-    below:
-      text: 'Forgot password\?'
-# iPhone offers to save the password; say Not Now so the test can go on.
-- runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Account'
-    timeout: 10000
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
 
 # Horses tab: his own horses from our server (issue #156), however many the development database holds.
 - tapOn: 'Horses'
@@ -147,33 +62,10 @@ env:
 - extendedWaitUntil:
     visible: 'Team'
     timeout: 10000
-- tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Welcome back'
-    timeout: 10000
-- tapOn:
-    text: 'Email'
-    index: 1
-- eraseText: 40
-- inputText: 'khadija@example.com'
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: 'Password'
-    index: 1
-- inputText: '1234567890'
-- tapOn:
-    text: 'Sign in'
-    below:
-      text: 'Forgot password\?'
 - runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Account'
-    timeout: 10000
+    file: shared/sign-in-form.yaml
+    env:
+      EMAIL: appdev+owner@midline-investment.com
 
 # Account (owner): the settings shown directly, with the profile card on top; no gear, no cover.
 - tapOn: 'Account'
@@ -198,11 +90,9 @@ env:
 - extendedWaitUntil:
     visible: '\d+ horses · .*'
     timeout: 5000
-# Bring the card to the middle first: on Android the bottom bar can sit over the last card.
-- scrollUntilVisible:
-    element: 'Open Miss Yechance'
-    direction: DOWN
-    centerElement: true
+# Our server holds many horses, so find her with the search instead of scrolling.
+- tapOn: 'Search horses or trainers'
+- inputText: 'Miss Yechance'
 - tapOn: 'Open Miss Yechance'
 - extendedWaitUntil:
     visible: 'Overview'
@@ -213,10 +103,9 @@ env:
 - assertVisible: 'Group wins'
 - assertVisible: 'Every win'
 - tapOn: 'Back'
-- scrollUntilVisible:
-    element: 'Open Shoumokh Al Leith'
-    direction: DOWN
-    centerElement: true
+- tapOn: 'Search horses or trainers'
+- eraseText: 20
+- inputText: 'Shoumokh Al Leith'
 - tapOn: 'Open Shoumokh Al Leith'
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'
