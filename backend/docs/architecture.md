@@ -118,8 +118,9 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `PUT /updates/:id/like`, `DELETE /updates/:id/like` | Every member | Like and unlike; doing it twice changes nothing (R6) |
 | `POST /updates/:id/views` | Every member | Counts a watch; only owners and the admin are counted (R5) |
 | `GET /updates/:id/views` | The trainer who posted it | "Seen by" (R5) |
-| `GET /updates/:id/comments` | Every member, own | Comments, oldest first |
+| `GET /updates/:id/comments` | Every member, own | Comments, oldest first. Each has `editedAt`: when its author last changed the words, or `null`, so the app shows "Edited" to everyone |
 | `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
+| `PATCH /updates/:id/comments/:commentId` | The author only, never the system admin (issue #287) | Changes the words with the same checks as adding (`{ body }`) and answers the comment. `editedAt` is set only when the words really change. Someone else's comment answers 403; a removed comment, or one on an update the caller cannot see, 404. Nobody is notified |
 | `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
 | `POST /updates/:id/restore`, `POST /updates/:id/comments/:commentId/restore`, `POST /race-entries/:id/restore`, `POST /wins/:id/restore` | The system admin | Brings back a hidden item and writes the admin record; a race answers 409 if the same race was added again since |
 | `GET /wins` | Everyone, no sign-in | The wins, newest race first, in English and Arabic, with the horse and trainers |
