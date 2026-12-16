@@ -1,8 +1,8 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
 
-import { plusTabIcon, tabIcons } from '@/constants/tab-icons';
+import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
+import { plusTabIcon, type TabPicture, tabIcons } from '@/constants/tab-icons';
 import type { MemberTab } from '@/features/members/member-tabs';
-import { useTabBarColors } from '@/hooks/use-tab-bar-colors';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -13,72 +13,87 @@ export type MembersNavigatorProps = {
   onNewUpdate: () => void;
 };
 
+/** The trainers' +: the same picture whether or not its tab is chosen, since it never stays chosen. */
+function plusPicture(picture: ReturnType<typeof plusTabIcon>): TabPicture {
+  return {
+    src: { default: picture.src, selected: picture.src },
+    renderingMode: picture.renderingMode,
+  };
+}
+
 /**
- * The members' menu on iPhone, drawn by the phone in Liquid Glass with icons only and each name kept
- * for screen readers; Android has its own capsule in `members-navigator.android.tsx`.
+ * The members' menu: the same floating menu as the public pages, on both phones and every role
+ * (decision 0069). Icons only, each name kept for screen readers.
  */
 export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
   const { t } = useTranslation();
-  const scheme = useScheme();
-  const tabBarColors = useTabBarColors();
+  const plus = plusPicture(plusTabIcon(useScheme()));
+  const pictures: Record<string, TabPicture> = {
+    '(home)': tabIcons.updates,
+    races: tabIcons.races,
+    'new-update': plus,
+    '(trainers)': tabIcons.team,
+    '(horses)': tabIcons.horses,
+    '(account)': tabIcons.account,
+  };
 
   return (
-    <NativeTabs minimizeBehavior="never" labelVisibilityMode="unlabeled" {...tabBarColors}>
-      {/* Every tab draws its own header and handles the notch itself. */}
-      <NativeTabs.Trigger
+    <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} pictures={pictures} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tabs.Screen
         name="(home)"
-        disableAutomaticContentInsets
-        accessibilityLabel={t('members.tabs.home')}
-      >
-        <NativeTabs.Trigger.Icon {...tabIcons.updates} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
+        options={{
+          tabBarAccessibilityLabel: t('members.tabs.home'),
+          tabBarIcon: capsuleIcon(tabIcons.updates),
+        }}
+      />
+      <Tabs.Screen
         name="races"
-        disableAutomaticContentInsets
-        accessibilityLabel={t('members.tabs.races')}
-      >
-        <NativeTabs.Trigger.Icon {...tabIcons.races} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
-      {/* Trainers only. "disabled" stops the phone selecting it, so a tap opens New update and the tab they were on stays chosen. */}
-      {/* Not "prominent": on iOS 27 that moves the + out of the middle, and the owner approved it in the middle. */}
-      <NativeTabs.Trigger
+        options={{
+          tabBarAccessibilityLabel: t('members.tabs.races'),
+          tabBarIcon: capsuleIcon(tabIcons.races),
+        }}
+      />
+      {/* Trainers only. The tap opens New update instead, so the tab they were on stays chosen. */}
+      <Tabs.Screen
         name="new-update"
-        hidden={!tabs.includes('new-update')}
-        disabled
-        accessibilityLabel={t('members.newPost')}
-        listeners={{ tabPress: onNewUpdate }}
-      >
-        <NativeTabs.Trigger.Icon {...plusTabIcon(scheme)} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
+        options={{
+          hidden: !tabs.includes('new-update'),
+          tabBarAccessibilityLabel: t('members.newPost'),
+          tabBarIcon: capsuleIcon(plus, true),
+        }}
+        listeners={{
+          tabPress: (event) => {
+            event.preventDefault();
+            onNewUpdate();
+          },
+        }}
+      />
       {/* Owners and the admin only, in the trainers' + place: every trainer, and their profiles. */}
-      <NativeTabs.Trigger
+      <Tabs.Screen
         name="(trainers)"
-        hidden={!tabs.includes('trainers')}
-        disableAutomaticContentInsets
-        accessibilityLabel={t('members.tabs.trainers')}
-      >
-        <NativeTabs.Trigger.Icon {...tabIcons.team} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
+        options={{
+          hidden: !tabs.includes('trainers'),
+          tabBarAccessibilityLabel: t('members.tabs.trainers'),
+          tabBarIcon: capsuleIcon(tabIcons.team),
+        }}
+      />
+      <Tabs.Screen
         name="(horses)"
-        disableAutomaticContentInsets
-        accessibilityLabel={t('members.tabs.horses')}
-      >
-        <NativeTabs.Trigger.Icon {...tabIcons.horses} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
+        options={{
+          tabBarAccessibilityLabel: t('members.tabs.horses'),
+          tabBarIcon: capsuleIcon(tabIcons.horses),
+        }}
+      />
+      <Tabs.Screen
         name="(account)"
-        disableAutomaticContentInsets
-        accessibilityLabel={t('members.tabs.account')}
-      >
-        <NativeTabs.Trigger.Icon {...tabIcons.account} />
-        <NativeTabs.Trigger.Label hidden />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+        options={{
+          tabBarAccessibilityLabel: t('members.tabs.account'),
+          tabBarIcon: capsuleIcon(tabIcons.account),
+        }}
+      />
+    </Tabs>
   );
 }

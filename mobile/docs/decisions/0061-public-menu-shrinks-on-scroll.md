@@ -2,6 +2,8 @@
 
 > **Update 2026-12-15:** on iPhone with iOS 26 or newer the capsule is replaced by Apple's own tab bar, used on its own and shrunk the same way ([0062](./0062-apple-tab-bar-on-its-own.md)). Everything below still applies to Android and older iPhones.
 
+> **Update 2026-12-16:** the members' menus no longer stay as before: they use this floating menu too ([0069](./0069-members-menu-floats.md)).
+
 **State:** Accepted, built (owner's choice, 2026-12-15: option A in the preview, "the whole bar gets smaller"). Replaces the public menu's system bar from [0014](./0014-bottom-navigation.md); uses the capsule from [0053](./0053-android-floating-capsule.md) on both phones; follows [0009](./0009-liquid-glass.md) (glass for custom floating controls, solid fallback).   **Date:** 2026-12-15
 
 **In plain words:** the bottom menu on the public pages now gets smaller while people scroll down, and comes back when they scroll up, like Instagram's. All four icons stay. The iPhone's own menu cannot do this (its shrink hides every icon but one), so the app draws the menu itself on both phones. On newer iPhones it still uses Apple's real Liquid Glass material.

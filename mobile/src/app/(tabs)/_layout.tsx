@@ -30,7 +30,7 @@ export default function TabsLayout() {
       {/* The welcome screen made the clock white, and Android does not switch it back by itself. */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Tabs
-        tabBar={(props) => <FloatingTabBar {...props} floating pictures={PICTURES} />}
+        tabBar={(props) => <FloatingTabBar {...props} pictures={PICTURES} />}
         screenOptions={{ headerShown: false }}
       >
         <Tabs.Screen

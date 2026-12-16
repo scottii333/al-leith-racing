@@ -8,10 +8,10 @@ import { GlassTabBar } from '../../../modules/glass-tab-bar';
 import { pressRoute, visibleRoutes } from '@/components/navigation/capsule-tabs';
 import { useMenuDrag } from '@/components/navigation/menu-drag';
 import { NativeTabButtons } from '@/components/navigation/native-tab-buttons';
-import { ShrinkingCapsule, solidCapsule } from '@/components/navigation/shrinking-capsule';
+import { ShrinkingCapsule } from '@/components/navigation/shrinking-capsule';
 import { settlePill, SlidingPill, usePillMotion } from '@/components/navigation/sliding-pill';
 import type { TabPicture } from '@/constants/tab-icons';
-import { spacing, withAlpha } from '@/constants/theme';
+import { withAlpha } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
@@ -28,7 +28,12 @@ export function capsuleIcon(picture: TabPicture, large = false) {
     return (
       <Image
         source={focused ? picture.src.selected : picture.src.default}
-        style={{ width: side, height: side, tintColor: color }}
+        // A ready-coloured picture (the trainers' + on iPhone) keeps its own colours.
+        style={{
+          width: side,
+          height: side,
+          tintColor: picture.renderingMode === 'original' ? undefined : color,
+        }}
       />
     );
   };
@@ -64,25 +69,15 @@ function TabButton({ options, focused, onPress, onLongPress }: TabButtonProps) {
   );
 }
 
-type CapsuleButtonsProps = BottomTabBarProps & {
-  /** The public menu: the highlight glides, and press-and-slide switches tabs. */
-  glide: boolean;
-};
-
-function CapsuleButtons({
-  state,
-  descriptors,
-  emitter,
-  navigateToTab,
-  glide,
-}: CapsuleButtonsProps) {
+/** The app's own tabs: the highlight glides, and press-and-slide switches tabs. */
+function CapsuleButtons({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const pillColor = withAlpha(theme.primary, useScheme() === 'dark' ? 0.18 : 0.12);
   const [width, setWidth] = useState(0);
   const chosen = state.routes[state.index]?.key;
   const routes = visibleRoutes(state.routes, (key) => descriptors[key]?.options.hidden === true);
   const chosenIndex = routes.findIndex((route) => route.key === chosen);
-  const motion = usePillMotion({ index: chosenIndex, count: routes.length, width, glide });
+  const motion = usePillMotion({ index: chosenIndex, count: routes.length, width });
 
   const press = (route: Route) => pressRoute({ emitter, navigateToTab }, route.key, chosen);
   // A drag that ends on the chosen tab, or on Sign in, leaves the highlight where it was.
@@ -90,13 +85,7 @@ function CapsuleButtons({
     const route = routes[index];
     if (index === chosenIndex || !route || !press(route)) settlePill(motion);
   };
-  const drag = useMenuDrag({
-    motion,
-    count: routes.length,
-    width,
-    enabled: glide,
-    onRelease: release,
-  });
+  const drag = useMenuDrag({ motion, count: routes.length, width, onRelease: release });
 
   return (
     <GestureDetector gesture={drag}>
@@ -120,49 +109,32 @@ function CapsuleButtons({
 }
 
 type FloatingTabBarProps = BottomTabBarProps & {
-  /** The public menu: floats over the page and shrinks while scrolling down, on both phones. */
-  floating?: boolean;
   /** Each tab's pictures by route name, for Apple's own bar on newer iPhones. */
-  pictures?: Record<string, TabPicture>;
+  pictures: Record<string, TabPicture>;
 };
 
 /** Apple's own bar comes with iOS 26's glass; older iPhones and Android keep the app's capsule. */
 const SYSTEM_BAR = Platform.OS === 'ios' && GlassTabBar !== null && isLiquidGlassAvailable();
 
 /**
- * The capsule menu (decision 0053). The members' Android menu sits below the page; the public menu
- * on both phones floats over it and shrinks while scrolling (decision 0061).
+ * The bottom menu of the public pages and the members' area, on both phones: it floats over the page
+ * and shrinks while scrolling down (decisions 0061 and 0069).
  */
-export function FloatingTabBar({ floating = false, pictures, ...props }: FloatingTabBarProps) {
-  const theme = useTheme();
-  const keyboardOpen = useKeyboardOpen();
-  // Like Android's own bar: while typing, the keyboard needs the room and the menu is not used.
-  if (keyboardOpen) return null;
+export function FloatingTabBar({ pictures, ...props }: FloatingTabBarProps) {
+  // On Android the menu would sit on the keyboard, so it fades away. On iPhone the keyboard covers it, as in Apple's apps; a fade there breaks Apple's glass.
+  const hidden = useKeyboardOpen() && Platform.OS === 'android';
 
-  if (floating) {
-    const systemBar = SYSTEM_BAR && pictures !== undefined;
-    return (
-      <ShrinkingCapsule chosen={props.state.routes[props.state.index]?.key} systemBar={systemBar}>
-        {systemBar ? (
-          <NativeTabButtons {...props} pictures={pictures} />
-        ) : (
-          <CapsuleButtons {...props} glide />
-        )}
-      </ShrinkingCapsule>
-    );
-  }
   return (
-    <View
-      className="items-center px-md"
-      style={{
-        paddingTop: spacing.sm,
-        paddingBottom: props.insets.bottom + spacing.compact,
-        backgroundColor: theme.background,
-      }}
+    <ShrinkingCapsule
+      chosen={props.state.routes[props.state.index]?.key}
+      systemBar={SYSTEM_BAR}
+      hidden={hidden}
     >
-      <View role="tablist" className="w-full max-w-form" style={solidCapsule(theme)}>
-        <CapsuleButtons {...props} glide={false} />
-      </View>
-    </View>
+      {SYSTEM_BAR ? (
+        <NativeTabButtons {...props} pictures={pictures} />
+      ) : (
+        <CapsuleButtons {...props} />
+      )}
+    </ShrinkingCapsule>
   );
 }

@@ -20,8 +20,8 @@ import { useSession } from '@/lib/session';
 
 /**
  * The signed-in area: Updates, Races, then a + for trainers or Trainers for owners and the admin,
- * Horses and Account (decisions 0027 and 0045). The menu itself is `MembersNavigator`: Liquid Glass
- * on iPhone, the floating capsule on Android (decision 0053).
+ * Horses and Account (decisions 0027 and 0045). The menu itself is `MembersNavigator`, the same
+ * floating menu as the public pages (decision 0069).
  */
 export default function MembersLayout() {
   // With Face ID on, a link straight into this area must still pass the unlock screen first.
@@ -55,7 +55,7 @@ function MembersTabs() {
       <MembersNavigator
         tabs={tabs}
         onNewUpdate={() => {
-          // On Android the menu stays visible over New update; a second tap must not cover the draft.
+          // The menu stays visible over New update; a second tap must not cover the draft.
           if (segments.at(-1) !== 'new-post') router.push(newUpdateHref(segments));
         }}
       />
