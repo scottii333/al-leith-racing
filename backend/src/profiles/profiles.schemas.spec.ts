@@ -1,4 +1,5 @@
 import {
+  acceptRulesSchema,
   changeRoleSchema,
   fullNameSchema,
   inviteSchema,
@@ -62,5 +63,15 @@ describe('inviteSchema (R14, decision 0063)', () => {
       expect(
         inviteSchema.safeParse({ ...invite, [box]: undefined }).success,
       ).toBe(false);
+  });
+});
+
+describe('acceptRulesSchema (decision 0076)', () => {
+  it('takes only a whole, positive version number', () => {
+    expect(acceptRulesSchema.parse({ version: 1, extra: true })).toEqual({
+      version: 1,
+    });
+    for (const version of [0, -1, 1.5, '1', null, 40_000, undefined])
+      expect(acceptRulesSchema.safeParse({ version }).success).toBe(false);
   });
 });

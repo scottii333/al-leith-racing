@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
@@ -54,6 +54,29 @@ export class ProfilesRepository {
   async find(id: string) {
     const [row] = await this.select().where(eq(profiles.id, id));
     return row;
+  }
+
+  // The member's own account, with the rules version they agreed to, so the app knows whether to ask.
+  async findOwn(id: string) {
+    const [row] = await this.db
+      .select({ ...accountColumns, rulesVersion: profiles.rulesVersion })
+      .from(profiles)
+      .where(eq(profiles.id, id));
+    return row;
+  }
+
+  // Only an older or missing agreement is replaced, so agreeing twice keeps the first time.
+  async acceptRules(id: string, version: number) {
+    await this.db
+      .update(profiles)
+      .set({ rulesAcceptedAt: sql`now()`, rulesVersion: version })
+      .where(
+        and(
+          eq(profiles.id, id),
+          ne(profiles.status, 'removed'),
+          or(isNull(profiles.rulesVersion), lt(profiles.rulesVersion, version)),
+        ),
+      );
   }
 
   // beforeCommit runs last inside the transaction, so a failed invite email also undoes the new account.

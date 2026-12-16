@@ -1,6 +1,12 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
@@ -17,9 +23,21 @@ export class ProfilesService {
   ) {}
 
   async me(member: Member) {
-    const account = await this.profiles.find(member.id);
-    if (!account) throw new NotFoundException('Account not found');
-    return account;
+    const own = await this.profiles.findOwn(member.id);
+    if (!own) throw new NotFoundException('Account not found');
+    const { rulesVersion, ...account } = own;
+    return {
+      ...account,
+      rulesToAccept: mustAcceptRules(rulesVersion, COMMUNITY_RULES_VERSION),
+    };
+  }
+
+  // An app showing other rules than the current ones gets 409, so nobody agrees to text they did not see.
+  async acceptRules(member: Member, version: number) {
+    if (version !== COMMUNITY_RULES_VERSION)
+      throw new ConflictException('These are not the current community rules');
+    await this.profiles.acceptRules(member.id, version);
+    return this.me(member);
   }
 
   async list() {

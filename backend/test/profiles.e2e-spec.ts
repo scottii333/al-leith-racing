@@ -36,6 +36,7 @@ describe('Accounts and admin tools (e2e)', () => {
       role: 'trainer',
       status: 'active',
       createdAt: s.accounts.one.createdAt.toISOString(),
+      rulesToAccept: true,
     });
     await request(server()).get('/me').expect(401);
   });

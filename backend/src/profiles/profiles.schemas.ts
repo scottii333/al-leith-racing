@@ -45,3 +45,9 @@ export const inviteSchema = z.object({
   email: emailSchema,
 });
 export type Invite = z.infer<typeof inviteSchema>;
+
+// The rules version the app showed; whether it is the current one is checked in the service (409).
+export const acceptRulesSchema = z.object({
+  version: z.number().int().min(1).max(32_767),
+});
+export type AcceptRules = z.infer<typeof acceptRulesSchema>;
