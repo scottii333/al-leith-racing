@@ -37,7 +37,14 @@ env:
     when:
       visible: 'Account'
     commands:
-      - tapOn: 'Account'
+      # A tap right after the app opens can be missed, so try again until Account shows.
+      - retry:
+          maxRetries: 2
+          commands:
+            - tapOn: 'Account'
+            - extendedWaitUntil:
+                visible: 'Change password|Edit profile'
+                timeout: 3000
       # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
       - tapOn:
           text: 'Settings'
