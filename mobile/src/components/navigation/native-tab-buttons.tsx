@@ -41,7 +41,9 @@ export function NativeTabButtons({ pictures, ...props }: NativeTabButtonsProps) 
     const { uri: icon, size } = drawn(picture.src.default);
     const selectedIcon = drawn(picture.src.selected).uri;
     const keepsOwnColour = picture.renderingMode === 'original';
-    return [{ key: route.key, label, icon, selectedIcon, size, keepsOwnColour }];
+    const number = descriptors[route.key]?.options.tabBarBadge;
+    const badge = number === undefined ? undefined : String(number);
+    return [{ key: route.key, label, icon, selectedIcon, size, keepsOwnColour, badge }];
   });
 
   // A tab that opens a page instead (Sign in) does not switch, so the bar shows the chosen tab again.
@@ -57,6 +59,7 @@ export function NativeTabButtons({ pictures, ...props }: NativeTabButtonsProps) 
       selectedKey={chosen}
       iconSize={ICON}
       tint={theme.primary}
+      badgeColor={theme.badge}
       rightToLeft={I18nManager.isRTL}
       onSelect={(event) => select(event.nativeEvent.key)}
       // Room for Apple's bar to pick its own height above the home bar; the empty part lets taps through.
