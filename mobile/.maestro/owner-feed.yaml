@@ -1,6 +1,6 @@
 # The owner's Updates (design C, approved 2026-11-14): the search bar with the round Filter button
 # beside it, the Filter sheet (Show: All or Unseen, and the trainers), Unseen hiding a watched
-# video, Clear all, and search. Its updates are the development trainer's test updates from our server.
+# video (watched comes from our server's seenByMe since 2026-12-16), Clear all, and search. Its updates are the development trainer's test updates from our server.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running, and the development test updates added once with

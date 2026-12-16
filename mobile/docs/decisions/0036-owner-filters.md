@@ -19,7 +19,7 @@
 - Unseen uses the same views as "Seen by" ([0034](./0034-seen-by.md)).
 
 ## Cons and risks (what it costs)
-- Until our server stores views, Unseen only knows what was watched on this phone.
+- Until our server stores views, Unseen only knows what was watched on this phone. **Update 2026-12-16:** our server stores views now and sends `seenByMe` on each update, so Unseen knows what was watched on any phone (the owner chose to keep Unseen this way).
 - The choices reset when the app closes.
 
 ## Other options we turned down, and why

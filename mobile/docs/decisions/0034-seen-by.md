@@ -1,6 +1,6 @@
 # 0034 — "Seen by": a trainer sees which members watched each update
 
-**State:** Accepted (owner's preview approved, 2026-11-09)   **Date:** 2026-11-12
+**State:** Accepted (owner's preview approved, 2026-11-09); kept on our server since 2026-12-16   **Date:** 2026-11-12
 
 **In plain words:** under each of their own updates, a trainer sees "Seen by 2 members" with the members' initials. Tapping it opens a list of who watched and how long ago, newest first. Only the trainer who posted the update sees this; owners and other trainers do not. Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (trainer screens 1 and 2).
 
@@ -10,6 +10,13 @@
 - **Who sees it:** only the trainer who posted the update. The row is hidden for everyone else, and the "Seen by" sheet checks again, because its address can be opened directly.
 - **Words:** "Seen by 1 member", "Seen by 3 members" (Arabic plural forms included), "No one has watched yet". The sheet's title is the count, as in the preview.
 - **Until our server exists**, views are kept on this phone while the app is open (`src/lib/data/update-views.ts`, with tests), as likes and comments are. So today a trainer only sees views made on the same phone, for example after an owner signs out and the trainer signs in. Our server will save every view, check who may read them, and send new ones live (AppSync Events, [0008](./0008-realtime.md), [0035](./0035-aws-only.md)).
+
+## Update 2026-12-16: views are kept on our server (issue #156)
+
+- An owner's or the admin's Play is sent to our server (`POST /updates/<id>/views`); a trainer's is never sent, and our server would not count it either. Our server keeps one row per person per update and moves the time when they watch again.
+- Only the trainer who posted asks who watched (`GET /updates/<id>/views`: each viewer's account id, full name and last time, newest first); our server refuses everyone else, the admin included. In the feed the app asks only for the updates on screen.
+- Views are now shared between phones and kept after the app closes. A new view shows after a refresh; live updates are still planned ([0008](./0008-realtime.md)).
+- The owners' "Unseen" filter now uses our server too: each update says whether this person watched it (`seenByMe`, the owner's choice on 2026-12-16), so it holds across days and phones.
 
 ## Pros (what we gain)
 - Trainers know their updates reach the owners, as the owner asked.

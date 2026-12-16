@@ -164,7 +164,31 @@ sequenceDiagram
 
 One race's page works the same way (built 2026-12-16, `useRace` in `src/lib/api/races.ts`): it asks `GET /race-entries/<id>` only for an id of the shape our server makes. Our server answers only a race this person may see; a removed race or another trainer's race comes back as "not found" and shows "This race could not be found." Its saved copy sits with the race lists, so adding a race refreshes it too. See [races-screen.md](./races-screen.md#one-race).
 
-The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse and its videos with a play link and a still. A video with no play link yet is left out, and a link that is not `https://` is never played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Each update also carries how many members like it and whether the person does (liking it: picture 6). Comments and Seen by still stay on the phone for now. See [members-area.md](./members-area.md).
+The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse and its videos with a play link and a still. A video with no play link yet is left out, and a link that is not `https://` is never played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Each update also carries how many members like it and whether the person does (liking it: picture 6). Comments still stay on the phone for now; Seen by is on our server (below). See [members-area.md](./members-area.md).
+
+"Seen by" goes through our server too (built 2026-12-16, `src/lib/api/update-views.ts`). When an owner or the admin presses Play, the phone sends `POST /updates/<id>/views` and does not wait for the answer: a lost call never stops the video, and the next Play sends it again. A trainer's Play is never sent, and our server would not count it either (rule R5). Only the trainer who posted the update asks who watched (`GET /updates/<id>/views`); our server refuses everyone else. In the feed it asks only for the updates on screen, and saves each list under the trainer's own account, wiped at sign-out.
+
+```mermaid
+sequenceDiagram
+  actor O as Owner or admin
+  actor T as Trainer who posted
+  participant V as Update video (features/post)
+  participant L as lib/api/update-views
+  participant N as Our API
+  participant DB as Database (update_views)
+
+  O->>V: Presses Play
+  V->>L: recordView(update id), owners and the admin only
+  L->>N: POST /updates/<id>/views (the video does not wait)
+  N-->>L: Kept, so the saved update is marked seenByMe at once (Unseen)
+  N->>DB: One row per person; watching again moves the time
+  T->>L: Update on screen, or the Seen by sheet opens
+  L->>N: GET /updates/<id>/views
+  N-->>L: Who watched (id, full name, last time), newest first, or "refused" for anyone else
+  L-->>T: "Seen by 2 members", or shimmer, or "Could not load who watched" with "Try again"
+```
+
+The owners' "Unseen" filter reads `seenByMe` on each update from our server (since 2026-12-16): true once this person's Play is kept. When our server answers the Play, the phone marks every saved copy of that update as watched at once, without asking again. Pulling the feed down also asks again for the Seen by lists on screen.
 
 The trainers work the same way (built 2026-12-16, `src/lib/api/trainer-accounts.ts` and `useTrainerUpdates` in `src/lib/api/updates.ts`): `GET /trainer-accounts` gives every trainer account, A to Z, for the Trainers row on Updates, the Trainers tab and their profiles; only owners and the admin ask, under their own account, and our server refuses a trainer. A trainer account's profile asks `GET /updates?trainerId=<account id>&limit=50` for that trainer's newest updates, saved under the person and that trainer, and only for an id of the shape our server makes; a trainer asking for another gets none. Nothing in the members' area reads the public Team page any more (decision 0063). See [horses-and-profiles.md](./horses-and-profiles.md).
 
@@ -286,9 +310,9 @@ Realtime is for when the app is open. Push is for when it is closed.
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries` (one race for its page through `GET /race-entries/<id>`, since 2026-12-16) and added by a trainer through `POST /race-entries`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own, and only for their own horses (checked in our API) | Built (2026-12-15): the owner's and admin's Races, and a trainer's Races with Add a race (issue #156) |
 | A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses` and added through `POST /horses`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker. Owners and the admin since 2026-12-16: Horses tab and horse page |
-| Trainers' updates | Our database (`updates` and `update_videos`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Posting, comments and Seen by through our server are Planned |
+| Trainers' updates | Our database (`updates` and `update_videos`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Who watched each update is on our server too (see below). Posting and comments through our server are Planned |
 | Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API. Today only the development test clips get a link (free Mixkit clips) | By permission | Planned |
-| Who watched each update ("Seen by") | Today: this phone, while the app is open. Later: RDS PostgreSQL through our API | Only the trainer who posted the update | Built on the phone ([0034](./decisions/0034-seen-by.md)) |
+| Who watched each update ("Seen by") | Our database (`update_views`; PostgreSQL on this computer today, RDS when deployed): an owner's or the admin's Play is sent through `POST /updates/<id>/views`, the list read through `GET /updates/<id>/views`; a copy in the trainer's phone memory while the app is open, under their own account, wiped at sign-out | Only the trainer who posted the update (checked in our API) | Built (2026-12-16, issue #156, [0034](./decisions/0034-seen-by.md)). Live updates Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
 | Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |
 | Words | `src/messages/en.json`, `ar.json` | Everyone | Built |
