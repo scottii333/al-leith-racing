@@ -3,13 +3,15 @@ import {
   RequestMethod,
   type ExecutionContext,
 } from '@nestjs/common';
-import { GUARDS_METADATA, METHOD_METADATA } from '@nestjs/common/constants.js';
+import {
+  CONTROLLER_WATERMARK,
+  GUARDS_METADATA,
+  METHOD_METADATA,
+} from '@nestjs/common/constants.js';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { SignedInMember } from '../auth/member.js';
-import { HorsesController } from '../horses/horses.controller.js';
-import { RaceEntriesController } from '../race-entries/race-entries.controller.js';
-import { ReportsController } from '../reports/reports.controller.js';
-import { UpdateCommentsController } from '../updates/update-comments.controller.js';
-import { UpdatesController } from '../updates/updates.controller.js';
 import { COMMUNITY_RULES_VERSION } from './community-rules.js';
 import { RulesAgreedGuard } from './rules-agreed.guard.js';
 
@@ -63,19 +65,60 @@ describe('RulesAgreedGuard (decision 0076)', () => {
   });
 });
 
-// Writes that never need the rules: taking part (likes, seen, views) and the admin bringing an item back.
-// Every other write here saves text that other members read, so it needs the rules.
+// Writes where a member adds no text that others read, or that only the system admin uses.
+// Every other POST, PUT or PATCH in any controller must carry @RulesAgreed().
 const ALLOWED_WITHOUT_RULES = new Set([
-  'UpdatesController.markSeen',
-  'UpdatesController.restore',
+  // Taking part: likes, seen, views, notifications read, this phone.
   'UpdatesController.like',
+  'UpdatesController.markSeen',
   'UpdatesController.recordView',
+  'NotificationsController.markAllRead',
+  'NotificationsController.markRead',
+  'DevicesController.register',
+  'DevicesController.unregister',
+  // Agreeing itself, and reporting, which must work before agreeing.
+  'ProfilesController.acceptRules',
+  'ReportsController.create',
+  // The system admin's tools: club facts, accounts, closing reports, bringing items back.
+  'WinsController.create',
+  'RaceDaysController.create',
+  'ProfilesController.invite',
+  'ProfilesController.rename',
+  'ProfilesController.changeRole',
+  'ReportsController.close',
+  'WinsController.restore',
+  'UpdatesController.restore',
   'UpdateCommentsController.restore',
   'RaceEntriesController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
-function routes(controller: { name: string; prototype: object }) {
+type Controller = { name: string; prototype: object };
+
+// Finds every controller file, so a new controller is checked without anyone adding it here.
+async function allControllers(): Promise<Controller[]> {
+  const src = join(import.meta.dirname, '..');
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => file.endsWith('.controller.ts'),
+  );
+  const modules = await Promise.all(
+    files.map(
+      (file) =>
+        import(pathToFileURL(join(src, file)).href) as Promise<
+          Record<string, unknown>
+        >,
+    ),
+  );
+  return modules
+    .flatMap((exports) => Object.values(exports))
+    .filter(
+      (value): value is Controller =>
+        typeof value === 'function' &&
+        Reflect.getMetadata(CONTROLLER_WATERMARK, value) === true,
+    );
+}
+
+function routes(controller: Controller) {
   const proto = controller.prototype as Record<string, unknown>;
   return Object.getOwnPropertyNames(proto)
     .filter((name) => name !== 'constructor')
@@ -85,23 +128,30 @@ function routes(controller: { name: string; prototype: object }) {
         []) as unknown[];
       return {
         name: `${controller.name}.${name}`,
-        method: Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod,
+        method: Reflect.getMetadata(METHOD_METADATA, handler) as
+          RequestMethod | undefined,
         guarded: guards.includes(RulesAgreedGuard),
       };
-    });
+    })
+    .filter((route) => route.method !== undefined);
 }
 
 describe('Which addresses need the community rules (decision 0076)', () => {
-  const all = [
-    UpdatesController,
-    UpdateCommentsController,
-    RaceEntriesController,
-    HorsesController,
-  ].flatMap(routes);
+  let all: ReturnType<typeof routes>;
 
-  it('guards every new address that creates or edits a post, comment, race or horse', () => {
+  beforeAll(async () => {
+    all = (await allControllers()).flatMap(routes);
+  });
+
+  it('finds every controller and its addresses', () => {
+    const controllers = new Set(all.map((r) => r.name.split('.')[0]));
+    expect(controllers.size).toBeGreaterThanOrEqual(14);
+    expect(controllers).toContain('UpdateCommentsController');
+  });
+
+  it('guards every POST, PUT and PATCH in every controller, except the short allow list', () => {
     const unguarded = all
-      .filter((r) => WRITES.includes(r.method) && !r.guarded)
+      .filter((r) => WRITES.includes(r.method!) && !r.guarded)
       .map((r) => r.name)
       .filter((name) => !ALLOWED_WITHOUT_RULES.has(name));
     expect(unguarded).toEqual([]);
@@ -109,26 +159,24 @@ describe('Which addresses need the community rules (decision 0076)', () => {
 
   it('guards adding and editing comments, races and horses', () => {
     const guarded = all.filter((r) => r.guarded).map((r) => r.name);
-    expect(guarded).toEqual(
-      expect.arrayContaining([
-        'UpdateCommentsController.create',
-        'UpdateCommentsController.edit',
-        'RaceEntriesController.create',
-        'RaceEntriesController.update',
+    expect(guarded.sort()).toEqual(
+      [
         'HorsesController.create',
         'HorsesController.update',
-      ]),
+        'RaceEntriesController.create',
+        'RaceEntriesController.update',
+        'UpdateCommentsController.create',
+        'UpdateCommentsController.edit',
+      ].sort(),
     );
   });
 
-  it('never guards removing, restoring, reading, likes, seen or reports', () => {
-    const open = [
-      ...all.filter(
-        (r) => !WRITES.includes(r.method) || ALLOWED_WITHOUT_RULES.has(r.name),
-      ),
-      ...routes(ReportsController),
-    ];
-    expect(open.length).toBeGreaterThan(15);
+  it('never guards reading, removing or the allow list, and the list names only real addresses', () => {
+    const names = new Set(all.map((r) => r.name));
+    expect([...ALLOWED_WITHOUT_RULES].filter((n) => !names.has(n))).toEqual([]);
+    const open = all.filter(
+      (r) => !WRITES.includes(r.method!) || ALLOWED_WITHOUT_RULES.has(r.name),
+    );
     expect(open.filter((r) => r.guarded)).toEqual([]);
   });
 });

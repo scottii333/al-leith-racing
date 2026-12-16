@@ -8,7 +8,7 @@ import {
 import { COMMUNITY_RULES_VERSION } from '../../src/profiles/community-rules.js';
 
 // Fake people and horses for one test file. The tag keeps each file's rows apart in the shared test database.
-// Members have agreed to the current community rules, as every real member has before posting (decision 0076).
+// Members have agreed to the current community rules (decision 0076).
 export async function seedStable(
   db: Database,
   tag: string,

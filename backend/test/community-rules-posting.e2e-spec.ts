@@ -157,6 +157,19 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
         await comment(token).expect(201);
         await edit(token, own.id).expect(200);
       }
+      // Races follow the same version: the trainer above has just agreed to version 2.
+      rules.current = 3;
+      const race = await request(server())
+        .post('/race-entries')
+        .set(as(s.token.one))
+        .send({
+          horseId: s.horseOne.id,
+          raceName: 'Newer Rules Stakes',
+          racecourse: 'Meydan',
+          raceDate: daysFromToday(9),
+        })
+        .expect(403);
+      expect(race.body).toEqual(NOT_AGREED);
     } finally {
       rules.current = 1;
     }

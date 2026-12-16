@@ -44,13 +44,13 @@ The app already shows the rules first, but the app is never trusted, so our serv
   { "statusCode": 403, "error": "Forbidden", "message": "Agree to the community rules first", "errorCode": "community_rules_not_agreed" }
   ```
 
-  Nothing is saved. Sign-in is checked first (no sign-in is still 401), and the check comes before the body is read.
+  The app does not act on this code yet (it shows its usual refusal words); asking `GET /me` again and showing the rules screen is a follow-up. Nothing is saved. Sign-in is checked first (no sign-in is still 401), and the check comes before the body is read.
 - **Refused before agreeing:**
   - `POST /updates/:id/comments` (commenting);
   - `PATCH /updates/:id/comments/:commentId` (editing a comment);
   - `POST /race-entries` and `PATCH /race-entries/:id` (adding or editing a race: its name, racecourse and class are read by owners);
   - `POST /horses` and `PATCH /horses/:id` (adding or editing a horse: its name is read by every member);
-  - posting a new update and editing an update: these addresses do not exist yet (posting waits for the file storage, S3). They must carry `@RulesAgreed()` when built, and a unit test fails if a new adding or editing address for updates, comments, races or horses is added without it.
+  - posting a new update and editing an update: these addresses do not exist yet (posting waits for the file storage, S3). They must carry `@RulesAgreed()` when built, and a unit test fails if any controller gets a new adding or editing address without it, unless it is on the test's short allow list.
 - **Never refused, agreed or not:**
   - removing your own comment, update or race (`DELETE`): taking content down must always work;
   - the system admin bringing back a hidden item (`POST …/restore`): it adds no new words;

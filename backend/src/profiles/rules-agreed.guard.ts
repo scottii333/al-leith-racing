@@ -9,7 +9,7 @@ import {
 import type { SignedInMember } from '../auth/member.js';
 import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 
-// The app recognises this code and shows the Community rules screen (decision 0076).
+// A fixed code the app can recognise, to show the Community rules screen again (decision 0076).
 export const RULES_NOT_AGREED = 'community_rules_not_agreed';
 export const RULES_NOT_AGREED_MESSAGE = 'Agree to the community rules first';
 
@@ -29,5 +29,5 @@ export class RulesAgreedGuard implements CanActivate {
   }
 }
 
-// On every address that creates or edits a post or comment, for every role (decision 0076).
+// On every address where a member writes text that other members read, for every role (decision 0076).
 export const RulesAgreed = () => applyDecorators(UseGuards(RulesAgreedGuard));
