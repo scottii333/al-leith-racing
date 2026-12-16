@@ -2,9 +2,11 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { and, eq, inArray, sql } from 'drizzle-orm';
+import { Client } from 'pg';
 import type { Database } from '../src/database/database.js';
 import {
   auditLog,
+  horseTrainers,
   notifications,
   profiles,
   reports,
@@ -65,6 +67,32 @@ describe('Admin › Reports (e2e)', () => {
     } while (after);
     return items;
   }
+  // A new account of its own, so removing its access does not change the other tests' people.
+  async function newAccount(key: string, role: 'owner' | 'trainer') {
+    const [row] = await db
+      .insert(profiles)
+      .values({
+        cognitoId: `moderation-${key}`,
+        email: `moderation-${key}@example.com`,
+        fullName: `Moderation ${key}`,
+        role,
+        status: 'active',
+      })
+      .returning();
+    return row!.id;
+  }
+  const statusOf = async (id: string) =>
+    (
+      await db
+        .select({ status: profiles.status })
+        .from(profiles)
+        .where(eq(profiles.id, id))
+    )[0]!.status;
+  const removeRecords = (id: string) =>
+    db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.action, 'remove'), eq(auditLog.targetId, id)));
   const notificationCount = async () =>
     (
       await db.select({ count: sql<number>`count(*)::int` }).from(notifications)
@@ -443,5 +471,160 @@ describe('Admin › Reports (e2e)', () => {
     expect((await wholeList(50)).some((i) => i.id === id)).toBe(true);
     await db.delete(updates).where(eq(updates.id, update!.id));
     expect((await wholeList(50)).some((i) => i.id === id)).toBe(false);
+  });
+
+  it("Remove access on a report about an update removes that update's trainer", async () => {
+    const trainer = await newAccount('trainer-three', 'trainer');
+    await db
+      .insert(horseTrainers)
+      .values({ horseId: s.horseOne.id, trainerId: trainer });
+    const [update] = await db
+      .insert(updates)
+      .values({ trainerId: trainer, horseId: s.horseOne.id, postedBy: trainer })
+      .returning();
+    const id = await report(s.token.owner, {
+      kind: 'update',
+      id: update!.id,
+      reason: 'abuse',
+    });
+
+    await close(id, 'remove_access').expect(200);
+    expect(await statusOf(trainer)).toBe('removed');
+    expect(await removeRecords(trainer)).toHaveLength(1);
+    // Only the access goes: the update itself is not hidden.
+    const [after] = await db
+      .select()
+      .from(updates)
+      .where(eq(updates.id, update!.id));
+    expect(after!.deletedAt).toBeNull();
+    await request(server())
+      .get('/me')
+      .set(as('moderation-trainer-three'))
+      .expect(401);
+  });
+
+  it('Remove access on a report about an account removes that account', async () => {
+    const owner = await newAccount('owner-four', 'owner');
+    const id = await report(s.token.owner, {
+      kind: 'member',
+      id: owner,
+      reason: 'abuse',
+    });
+
+    await close(id, 'remove_access').expect(200);
+    expect(await statusOf(owner)).toBe('removed');
+    expect(await removeRecords(owner)).toHaveLength(1);
+    expect(await closeRecords([id])).toHaveLength(1);
+  });
+
+  it('pages one report at a time through the open and closed parts, with none missing or twice', async () => {
+    const together = await newAccount('paging-together', 'owner');
+    const alone = await newAccount('paging-alone', 'owner');
+    const open = await newAccount('paging-open', 'owner');
+    // Three reports about the same account close in one step, so they share their closing time.
+    const batch = [
+      await report(s.token.owner, {
+        kind: 'member',
+        id: together,
+        reason: 'spam',
+      }),
+      await report(s.token.one, {
+        kind: 'member',
+        id: together,
+        reason: 'spam',
+      }),
+      await report(ownerThreeToken, {
+        kind: 'member',
+        id: together,
+        reason: 'spam',
+      }),
+    ];
+    const single = await report(s.token.owner, {
+      kind: 'member',
+      id: alone,
+      reason: 'abuse',
+    });
+    const stillOpen = await report(s.token.owner, {
+      kind: 'member',
+      id: open,
+      reason: 'false',
+    });
+    await close(single, 'no_action').expect(200);
+    await close(batch[1]!, 'no_action').expect(200);
+    const sameTime = await db
+      .select({ closedAt: reports.closedAt })
+      .from(reports)
+      .where(inArray(reports.id, batch));
+    expect(new Set(sameTime.map((row) => row.closedAt!.getTime())).size).toBe(
+      1,
+    );
+
+    const items = await wholeList(1);
+    const ids = items.map((item) => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const all = await db
+      .select({ id: reports.id })
+      .from(reports)
+      .orderBy(
+        sql`${reports.state} = 'open' desc`,
+        sql`${reports.closedAt} desc`,
+        sql`${reports.id} desc`,
+      );
+    expect(ids).toEqual(all.map((row) => row.id));
+
+    const firstClosed = items.findIndex((item) => item.state === 'closed');
+    const openPart = items.slice(0, firstClosed);
+    const closedPart = items.slice(firstClosed);
+    expect(openPart.every((item) => item.state === 'open')).toBe(true);
+    expect(closedPart.every((item) => item.state === 'closed')).toBe(true);
+    expect(openPart.map((item) => item.id)).toEqual(
+      openPart
+        .map((item) => item.id)
+        .sort()
+        .reverse(),
+    );
+    // The batch closed after the single report, so it comes first, newest report first within it.
+    const mine = closedPart
+      .map((item) => item.id)
+      .filter((id) => [...batch, single].includes(id));
+    expect(mine).toEqual([...[...batch].sort().reverse(), single]);
+    expect(openPart.some((item) => item.id === stillOpen)).toBe(true);
+  });
+
+  it('makes a close wait for a report another step holds, then lets only one of two closes through', async () => {
+    const id = await report(s.token.owner, {
+      kind: 'member',
+      id: s.accounts.two.id,
+      reason: 'spam',
+    });
+    const holder = new Client({ connectionString: process.env.DATABASE_URL });
+    await holder.connect();
+    try {
+      await holder.query('begin');
+      await holder.query(
+        'select id from app.reports where id = $1 for update',
+        [id],
+      );
+      const both = Promise.all([
+        close(id, 'no_action').then((res) => res.status),
+        close(id, 'no_action').then((res) => res.status),
+      ]);
+      // Both closes must be waiting on the held row before it is let go.
+      const waiting = async () =>
+        (
+          await holder.query<{ n: number }>(
+            `select count(*)::int as n from pg_stat_activity
+             where datname = current_database() and wait_event_type = 'Lock'`,
+          )
+        ).rows[0]!.n;
+      for (let i = 0; i < 100 && (await waiting()) < 2; i++)
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(await waiting()).toBe(2);
+      await holder.query('rollback');
+      expect((await both).sort((a, b) => a - b)).toEqual([200, 409]);
+    } finally {
+      await holder.end();
+    }
+    expect(await closeRecords([id])).toHaveLength(1);
   });
 });
