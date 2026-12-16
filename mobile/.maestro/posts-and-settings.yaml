@@ -1,111 +1,28 @@
-# Posts, notifications, New update and Settings (development build only, signed in as Karl Burke):
+# Posts, notifications, New update and Settings (development build only, as the development owner, then the trainer):
 # open a post, like it, see who liked it, comment, make a new post, open the bell, and Settings.
 #
-# Run (Maestro installed, the app open in a simulator):
-#   maestro --device <simulator-id> test .maestro/posts-and-settings.yaml
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/posts-and-settings.yaml; unset PASSWORD
 appId: com.alleithracing.app
 env:
   # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
   DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
 ---
-- stopApp
-- openLink: alleithracing://?__expo_url=${DEV_SERVER}&__expo_disable_fab=1&disableOnboarding=1
-- extendedWaitUntil:
-    visible: 'Open'
-    timeout: 5000
-    optional: true
-- tapOn:
-    text: 'Open'
-    optional: true
-# iPhone offers to save the password; say Not Now so the test can go on.
 - runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Explore Al Leith Racing|Account'
-    timeout: 90000
-# The launch animation (about 2 seconds) plays first; let it end before tapping.
-- waitForAnimationToEnd:
-    timeout: 4000
-- runFlow:
-    when:
-      visible: 'Runtime version.*'
-    commands:
-      - tapOn: 'Close'
-# The development build reopens where it was left. If that is the members' area, sign out first.
-- runFlow:
-    when:
-      visible: 'Account'
-    commands:
-      - tapOn: 'Account'
-      # A trainer opens Settings from the gear; for owners and the admin, Account is Settings.
-      - tapOn:
-          text: 'Settings'
-          optional: true
-      - scrollUntilVisible:
-          element: 'Sign out'
-          direction: DOWN
-          # Bring it to the middle: on Android the bottom bar can sit over it.
-          centerElement: true
-      - tapOn: 'Sign out'
-      # Sign out asks first.
-      - tapOn:
-          text: 'Sign out'
-          rightOf:
-            text: 'Cancel'
-- runFlow:
-    when:
-      visible: 'Explore Al Leith Racing'
-    commands:
-      # The welcome slide only starts with a slide: drag the handle along the track to the end.
-      - swipe:
-          start: 13%, 90%
-          end: 97%, 90%
-          duration: 1500
-# Open the members' area: sign in as the practice trainer Karl Burke (trainer11, local database), after signing out whoever is.
-- extendedWaitUntil:
-    visible: 'Team'
-    timeout: 15000
-- tapOn: 'Sign in'
-- extendedWaitUntil:
-    visible: 'Welcome back'
-    timeout: 10000
-# The label and the box share the name; the second one is the box.
-- tapOn:
-    text: 'Email'
-    index: 1
-- eraseText: 40
-- inputText: 'trainer11@example.com'
-# Let the form slide up above the keyboard, then tap the password box (the second "Password").
-- waitForAnimationToEnd:
-    timeout: 2000
-- tapOn:
-    text: 'Password'
-    index: 1
-- inputText: '1234567890'
-- tapOn:
-    text: 'Sign in'
-    below:
-      text: 'Forgot password\?'
-# iPhone offers to save the password; say Not Now so the test can go on.
-- runFlow:
-    when:
-      visible: 'Save Password\?'
-    commands:
-      - tapOn: 'Not Now'
-- extendedWaitUntil:
-    visible: 'Account'
-    timeout: 10000
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+owner@midline-investment.com
 
-# A post: open it from Karl Burke's profile (his name in Updates), like it, see who liked it, comment.
-- tapOn: 'Updates'
+# A post, as the owner (the development trainer has posted nothing yet): open it from Karl Burke's
+# profile (his name in Updates), like it, see who liked it, comment.
 - tapOn:
     text: "Open Karl Burke's profile"
     index: 0
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    visible:
+      text: 'Open update'
+      index: 0
     timeout: 5000
 - tapOn:
     text: 'Open update'
@@ -114,15 +31,27 @@ env:
     visible: 'Update'
     timeout: 5000
 - tapOn: 'Like'
-- tapOn: 'Liked by Karl Burke'
+- tapOn: 'Liked by Khadija'
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000
-- tapOn: "Open Karl Burke's profile"
+- assertVisible: 'Khadija, Al Leith Racing Member'
+# Likes is a sheet: swipe it down on iPhone, the Back button on Android.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 25%
+          end: 50%, 95%
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    notVisible: 'Likes'
     timeout: 5000
-- tapOn: 'Back'
 - tapOn: 'Add a comment…'
 - extendedWaitUntil:
     visible: 'No comments yet.'
@@ -149,22 +78,19 @@ env:
 - extendedWaitUntil:
     visible: 'View 1 comment'
     timeout: 5000
-- tapOn: 'Back'
-# The profile also has an "Updates" tab, so pick the one in the bottom bar (not the profile's, by id).
-- tapOn:
-    text: 'Updates'
-    index: 1
-- extendedWaitUntil:
-    visible: 'New update'
-    timeout: 5000
 
-# New update (the + in the menu): an optional horse and a description, but Post stays off without a
+# The rest as the development trainer.
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+# New update (the + in the menu): a description (the horse is optional), but Post stays off without a
 # video (rule R4). The simulator has no videos to choose, so Cancel closes it.
 - tapOn: 'New update'
 - extendedWaitUntil:
     visible: 'Add a video'
     timeout: 5000
-- tapOn: 'Miss Yechance'
 - tapOn:
     id: 'new-post-description'
 - inputText: 'Morning work at Newmarket'
