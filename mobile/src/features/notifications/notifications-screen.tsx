@@ -1,4 +1,4 @@
-import { type Href, useRouter } from 'expo-router';
+import { type Href, useNavigation, useRouter } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { getLatestWins } from '@/lib/data/wins';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
 import { NoticePlaceholders } from './notice-placeholder';
+import { tabOfList } from './notice-tab';
 import { buildVisitorNotices, noticeWords } from './notifications';
 import { serverNoticeWords } from './server-notice-words';
 
@@ -197,6 +198,7 @@ function NoticeList({ lines, fallback, onOpen, children }: NoticeListProps) {
 function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const navigation = useNavigation();
   const column = useColumnPadding();
 
   return (
@@ -205,7 +207,10 @@ function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) {
       accessibilityLabel={`${line.who} ${line.text}${line.unread ? `, ${t('notifications.unread')}` : ''}`}
       onPress={() => {
         onOpen();
-        router.push(line.href);
+        const tab = tabOfList(line.href);
+        // A tab's own list cannot be pushed from inside another tab, so switch to that tab instead.
+        if (tab) navigation.navigate(tab as never);
+        else router.push(line.href);
       }}
       className={`active:opacity-70 ${line.unread ? 'bg-tint' : ''}`}
     >

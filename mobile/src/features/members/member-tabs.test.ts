@@ -26,7 +26,7 @@ describe('isMembersStart', () => {
     expect(isMembersStart(['members', '(home)', 'post', '[key]'])).toBe(false);
     expect(isMembersStart(['members', '(home)', 'comments', '[key]'])).toBe(false);
     expect(isMembersStart(['members', '(horses)', 'horses'])).toBe(false);
-    expect(isMembersStart(['members', 'races'])).toBe(false);
+    expect(isMembersStart(['members', '(races)', 'races'])).toBe(false);
     expect(isMembersStart(['(tabs)', 'home'])).toBe(false);
   });
 });

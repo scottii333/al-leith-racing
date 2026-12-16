@@ -45,12 +45,12 @@ describe('serverNoticeWords', () => {
 
   it('opens Horses when a new horse has no link, and keeps a link to one page', () => {
     const notice: ServerNotice = { ...base, kind: 'horseAdded', horseName: 'Al Mubhir' };
-    expect(serverNoticeWords(notice, 'en').href).toBe('/members/horses');
+    expect(serverNoticeWords(notice, 'en').href).toBe('/members/(horses)/horses');
     const odd: ServerNotice = { ...notice, horseSlug: '../races' };
     expect(serverNoticeWords(odd, 'en').href).toBe('/members/horse/..%2Fraces');
   });
 
-  it('names the trainer, horse, race, racecourse and day of a new race, and opens Races', () => {
+  it('names the trainer, horse, race, racecourse and day of a new race, and opens Races without its id', () => {
     const notice: ServerNotice = {
       ...base,
       kind: 'raceAdded',
@@ -65,8 +65,26 @@ describe('serverNoticeWords', () => {
     const words = serverNoticeWords(notice, 'en');
     expect(words.who).toBe('Karl Burke');
     expect(words.text).toMatch(/^entered Sample Star in Test Stakes at Meydan, .*23.*\.$/);
-    expect(words.href).toBe('/members/races');
+    expect(words.href).toBe('/members/(races)/races');
     expect(serverNoticeWords(notice, 'ar').text).toContain('Test Stakes');
+  });
+
+  it('opens the new race itself when its id is known', () => {
+    const notice: ServerNotice = {
+      ...base,
+      kind: 'raceAdded',
+      actorName: 'Karl Burke',
+      raceEntry: {
+        race: 'Test Stakes',
+        racecourse: 'Meydan',
+        date: '2026-12-23',
+        horse: 'Sample Star',
+        id: '01900000-0000-7000-8000-000000000001',
+      },
+    };
+    expect(serverNoticeWords(notice, 'en').href).toBe(
+      '/members/race/01900000-0000-7000-8000-000000000001',
+    );
   });
 
   it('opens a win the app holds, in the reader’s language', () => {
@@ -103,6 +121,6 @@ describe('serverNoticeWords', () => {
     const words = serverNoticeWords(notice, 'en');
     expect(words.text).toContain('Meydan');
     expect(words.text).toContain('20');
-    expect(words.href).toBe('/members/races');
+    expect(words.href).toBe('/members/(races)/races');
   });
 });

@@ -4,17 +4,18 @@ import { Stack } from 'expo-router';
 // "form sheet" pushed its list up out of view, so it is not used here.)
 const POST_SHEET = { presentation: 'modal' as const };
 
-// Each of the four tabs keeps its own history and starts on its own page.
+// Each of the five tabs keeps its own history and starts on its own page.
 export const unstable_settings = {
   home: { anchor: 'home' },
+  races: { anchor: 'races' },
   trainers: { anchor: 'trainers' },
   horses: { anchor: 'horses' },
   account: { anchor: 'account' },
 };
 
 /**
- * One stack for each of Home, Trainers, Horses and Account, so a horse or a profile opens
- * inside the tab and the tab bar stays. Every page draws its own header.
+ * One stack for each of Home, Races, Trainers, Horses and Account, so a horse, a race or a profile
+ * opens inside the tab and the tab bar stays. Every page draws its own header.
  */
 export default function MembersTabStack({ segment }: { segment: string }) {
   const screen = /\((.*)\)/.exec(segment)?.[1] ?? 'home';

@@ -162,3 +162,17 @@ env:
 - extendedWaitUntil:
     visible: 'Your races'
     timeout: 5000
+
+# One race (decision 0073): the card of the race just added opens its page. The trainer sees their
+# own race without a Trainer row, and Back returns to the list.
+- tapOn:
+    text: '.*, ${output.raceName} at .*'
+- extendedWaitUntil:
+    visible: '${output.raceName} at .*'
+    timeout: 10000
+- assertVisible: 'Horse, .*'
+- assertNotVisible: 'Trainer, .*'
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Your races'
+    timeout: 5000

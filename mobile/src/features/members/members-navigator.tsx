@@ -31,7 +31,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
   const plus = plusPicture(plusTabIcon(useScheme()));
   const pictures: Record<string, TabPicture> = {
     '(home)': tabIcons.updates,
-    races: tabIcons.races,
+    '(races)': tabIcons.races,
     'new-update': plus,
     '(trainers)': tabIcons.team,
     '(horses)': tabIcons.horses,
@@ -52,7 +52,7 @@ export function MembersNavigator({ tabs, onNewUpdate }: MembersNavigatorProps) {
           }}
         />
         <Tabs.Screen
-          name="races"
+          name="(races)"
           options={{
             tabBarAccessibilityLabel: t('members.tabs.races'),
             tabBarIcon: capsuleIcon(tabIcons.races),

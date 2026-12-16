@@ -19,7 +19,7 @@
 - **Opening the list marks everything read** (`POST /notifications/read-all`), so the red number on the bell goes away at once. The rows that were new stay under **New** until the next visit, as in Instagram; then they move to **Earlier**. If marking fails, the next visit tries again.
 - **While it loads:** shimmer rows after a short wait (decision 0064). **If it cannot load:** "Could not load notifications" with Try again. **Nothing yet:** "Nothing new yet."
 - **Who did it:** the person's initials (accounts have no photo yet, issue #199), or the club's logo for news from the club.
-- **Each opens its page:** a race day or a new race opens Races, a trainer's new horse opens that horse's page (since 2026-12-16; Horses if the link is missing), a win opens its race report when the app has it, and an update, like or comment opens Updates (updates on our server are not shown in the app yet).
+- **Each opens its page:** a race day opens the Races tab (the app switches to that tab, since 2026-12-16), a trainer's new race opens that race's page (since 2026-12-16; Races if the link is missing, [decision 0073](./decisions/0073-race-page.md)), a trainer's new horse opens that horse's page (since 2026-12-16; Horses if the link is missing), a win opens its race report when the app has it, and an update, like or comment opens Updates (updates on our server are not shown in the app yet).
 - **Flat rows, like a phone's own list:** no rounded cards and no gap at the sides. An unread row has a sand tint that reaches both edges of the screen, with square corners, and a red dot. A read row is plain. A thin line (`hairline`) sits under every row.
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. The newest three start unread; opening one marks it read (visitors have no account to remember it). Route: `src/app/notifications.tsx`.
 - The words of a server row come from `serverNoticeWords` (`src/features/notifications/server-notice-words.ts`, with tests); the visitors' list and the test notifications below use `noticeWords` (`notifications.ts`). Both use the same sentences (`notifications.*`).
@@ -79,7 +79,8 @@ flowchart LR
   likes -->|"a person"| person["Their profile"]
   home["Home header"] -->|"bell"| notifications["Notifications"]
   menu["Bottom menu (trainers)"] -->|"+"| newpost["New update"]
-  notifications --> races["Races"]
+  notifications -->|"a race day"| races["Races"]
+  notifications -->|"a new race (built 2026-12-16)"| race["The race's page"]
   notifications --> post
   notifications --> horse["Horse page"]
   account["Account (trainer)"] -->|"gear"| settings["Settings"]
@@ -102,11 +103,11 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Routes (inside the Home, Trainers, Horses and Account stacks) | `src/app/members/(home,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
+| Routes (inside the Home, Races, Trainers, Horses and Account stacks) | `src/app/members/(home,races,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
 | Post page, the footer under a post, comments, likes, Seen by, the store (with tests) | `src/features/post/` |
 | Who watched each update (with tests) | `src/lib/data/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
-| Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,trainers,horses,account)/test-notifications.tsx` |
+| Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` |
 | Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
 | New update and the video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
 | Settings, its rows, password check (with tests), language, contact, where each person's Settings page is (`settings-href.ts`, with tests) | `src/features/settings/` |

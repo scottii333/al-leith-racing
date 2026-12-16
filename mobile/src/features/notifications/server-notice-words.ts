@@ -21,7 +21,7 @@ const horseWords: Words = (notice, say) => ({
   text: say('notifications.horseAdded', { horse: notice.horseName ?? '' }),
   href: notice.horseSlug
     ? `/members/horse/${encodeURIComponent(notice.horseSlug)}`
-    : '/members/horses',
+    : '/members/(horses)/horses',
 });
 
 const winWords: Words = ({ win }, say, language) => {
@@ -40,8 +40,9 @@ const winWords: Words = ({ win }, say, language) => {
   };
 };
 
+// Lists are named with their tab: a plain /members/races would open Races inside Updates, without Back.
 const raceDayWords: Words = ({ raceDay }, say, language) => {
-  if (!raceDay) return { who: say('notifications.club'), text: '', href: '/members/races' };
+  if (!raceDay) return { who: say('notifications.club'), text: '', href: '/members/(races)/races' };
   const venue = translateIfPresent(language, `races.venueNames.${raceDay.venue}`);
   return {
     who: say('notifications.club'),
@@ -49,14 +50,14 @@ const raceDayWords: Words = ({ raceDay }, say, language) => {
       venue: venue ?? raceDay.venue,
       date: raceDayDate(raceDay, language, true),
     }),
-    href: '/members/races',
+    href: '/members/(races)/races',
   };
 };
 
-// The race as the trainer typed it, on Races, where owners and the admin see every trainer's races.
+// The race's own page; without its id, Races, where owners and the admin see every trainer's races.
 const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
   const who = actorName ?? say('notifications.club');
-  if (!raceEntry) return { who, text: '', href: '/members/races' };
+  if (!raceEntry) return { who, text: '', href: '/members/(races)/races' };
   return {
     who,
     text: say('notifications.raceAdded', {
@@ -65,7 +66,9 @@ const raceAddedWords: Words = ({ actorName, raceEntry }, say, language) => {
       racecourse: raceEntry.racecourse,
       date: raceDayDate(raceEntry, language, true),
     }),
-    href: '/members/races',
+    href: raceEntry.id
+      ? `/members/race/${encodeURIComponent(raceEntry.id)}`
+      : '/members/(races)/races',
   };
 };
 

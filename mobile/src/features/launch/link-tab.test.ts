@@ -6,6 +6,11 @@ describe('linkInTab', () => {
     expect(linkInTab('/members/horses')).toBe('/members/(horses)/horses');
   });
 
+  it('opens Races and one race in the Races tab', () => {
+    expect(linkInTab('/members/races')).toBe('/members/(races)/races');
+    expect(linkInTab('/members/race/r1')).toBe('/members/(races)/race/r1');
+  });
+
   it('opens the trainers list (and its old address) in the Trainers tab', () => {
     expect(linkInTab('/members/trainers')).toBe('/members/(trainers)/trainers');
     expect(linkInTab('/members/community')).toBe('/members/(trainers)/community');
@@ -36,7 +41,6 @@ describe('linkInTab', () => {
       '/members/member/burke',
       '/members/notifications',
       '/members/home',
-      '/members/races',
       '/members/(home)/horse/zaaher',
       '/win/w1',
       '/trainer/burke',

@@ -1,6 +1,6 @@
 import type { UpcomingRace } from '@/lib/api/races';
 
-import { raceExtras } from './trainer-race-card';
+import { raceExtras } from './race-text';
 
 const race: UpcomingRace = {
   key: 'k',

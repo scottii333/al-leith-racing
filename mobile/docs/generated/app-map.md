@@ -76,6 +76,9 @@ flowchart LR
   n_members_post__key_ --> n_members_likes__key_
   n_members_post__key_ --> n_members_member__key_
   n_members_post__key_ --> n_members_seen__key_
+  n_members_race__id_["/members/race/[id]"]
+  n_members_races["/members/races"]
+  n_members_races --> n_members_race__id_
   n_members_seen__key_["/members/seen/[key]"]
   n_members_settings["/members/settings"]
   n_members_settings --> n_home
@@ -91,7 +94,6 @@ flowchart LR
   n_members_trainers["/members/trainers"]
   n_members_trainers --> n_members_member__key_
   n_members_new_update["/members/new-update"]
-  n_members_races["/members/races"]
   n_notifications["/notifications"]
   n_search["/search"]
   n_set_password["/set-password"]
@@ -114,33 +116,34 @@ flowchart LR
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
-| `/members/account` | `src/app/members/(home,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
-| `/members/admin-invite` | `src/app/members/(home,trainers,horses,account)/admin-invite.tsx` | — |
-| `/members/admin-member/[key]` | `src/app/members/(home,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]`, `/members/admin-role/[key]` |
-| `/members/admin-members` | `src/app/members/(home,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
-| `/members/admin-name/[key]` | `src/app/members/(home,trainers,horses,account)/admin-name/[key].tsx` | — |
-| `/members/admin-record` | `src/app/members/(home,trainers,horses,account)/admin-record.tsx` | — |
-| `/members/admin-role/[key]` | `src/app/members/(home,trainers,horses,account)/admin-role/[key].tsx` | — |
-| `/members/change-password` | `src/app/members/(home,trainers,horses,account)/change-password.tsx` | — |
-| `/members/comments/[key]` | `src/app/members/(home,trainers,horses,account)/comments/[key].tsx` | — |
-| `/members/community` | `src/app/members/(home,trainers,horses,account)/community.tsx` | — |
-| `/members/contact` | `src/app/members/(home,trainers,horses,account)/contact.tsx` | — |
-| `/members/edit-profile` | `src/app/members/(home,trainers,horses,account)/edit-profile.tsx` | — |
-| `/members/home` | `src/app/members/(home,trainers,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/seen/[key]` |
-| `/members/horse/[key]` | `src/app/members/(home,trainers,horses,account)/horse/[key].tsx` | `/win/[key]` |
-| `/members/horses` | `src/app/members/(home,trainers,horses,account)/horses.tsx` | `/members/horse/[key]` |
-| `/members/language` | `src/app/members/(home,trainers,horses,account)/language.tsx` | — |
-| `/members/likes/[key]` | `src/app/members/(home,trainers,horses,account)/likes/[key].tsx` | `/members/member/[key]` |
-| `/members/member/[key]` | `src/app/members/(home,trainers,horses,account)/member/[key].tsx` | `/members/edit-profile`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
-| `/members/new-post` | `src/app/members/(home,trainers,horses,account)/new-post.tsx` | `/members/home` |
-| `/members/notifications` | `src/app/members/(home,trainers,horses,account)/notifications.tsx` | — |
-| `/members/post/[key]` | `src/app/members/(home,trainers,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
-| `/members/seen/[key]` | `src/app/members/(home,trainers,horses,account)/seen/[key].tsx` | — |
-| `/members/settings` | `src/app/members/(home,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
-| `/members/test-notifications` | `src/app/members/(home,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
-| `/members/trainers` | `src/app/members/(home,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
+| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/admin-invite` | `src/app/members/(home,races,trainers,horses,account)/admin-invite.tsx` | — |
+| `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]`, `/members/admin-role/[key]` |
+| `/members/admin-members` | `src/app/members/(home,races,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
+| `/members/admin-name/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-name/[key].tsx` | — |
+| `/members/admin-record` | `src/app/members/(home,races,trainers,horses,account)/admin-record.tsx` | — |
+| `/members/admin-role/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-role/[key].tsx` | — |
+| `/members/change-password` | `src/app/members/(home,races,trainers,horses,account)/change-password.tsx` | — |
+| `/members/comments/[key]` | `src/app/members/(home,races,trainers,horses,account)/comments/[key].tsx` | — |
+| `/members/community` | `src/app/members/(home,races,trainers,horses,account)/community.tsx` | — |
+| `/members/contact` | `src/app/members/(home,races,trainers,horses,account)/contact.tsx` | — |
+| `/members/edit-profile` | `src/app/members/(home,races,trainers,horses,account)/edit-profile.tsx` | — |
+| `/members/home` | `src/app/members/(home,races,trainers,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/seen/[key]` |
+| `/members/horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/horse/[key].tsx` | `/win/[key]` |
+| `/members/horses` | `src/app/members/(home,races,trainers,horses,account)/horses.tsx` | `/members/horse/[key]` |
+| `/members/language` | `src/app/members/(home,races,trainers,horses,account)/language.tsx` | — |
+| `/members/likes/[key]` | `src/app/members/(home,races,trainers,horses,account)/likes/[key].tsx` | `/members/member/[key]` |
+| `/members/member/[key]` | `src/app/members/(home,races,trainers,horses,account)/member/[key].tsx` | `/members/edit-profile`, `/members/horse/[key]`, `/members/post/[key]`, `/members/settings` |
+| `/members/new-post` | `src/app/members/(home,races,trainers,horses,account)/new-post.tsx` | `/members/home` |
+| `/members/notifications` | `src/app/members/(home,races,trainers,horses,account)/notifications.tsx` | — |
+| `/members/post/[key]` | `src/app/members/(home,races,trainers,horses,account)/post/[key].tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/seen/[key]` |
+| `/members/race/[id]` | `src/app/members/(home,races,trainers,horses,account)/race/[id].tsx` | — |
+| `/members/races` | `src/app/members/(home,races,trainers,horses,account)/races.tsx` | `/members/race/[id]` |
+| `/members/seen/[key]` | `src/app/members/(home,races,trainers,horses,account)/seen/[key].tsx` | — |
+| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
+| `/members/test-notifications` | `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
+| `/members/trainers` | `src/app/members/(home,races,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
-| `/members/races` | `src/app/members/races.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
 | `/search` | `src/app/search.tsx` | — |
 | `/set-password` | `src/app/set-password.tsx` | `/`, `/members/home`, `/sign-in` |

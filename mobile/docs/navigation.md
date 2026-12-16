@@ -48,7 +48,7 @@ A page can be opened four ways: **a tap** inside the app; **a link** (a notifica
 
 How it works:
 
-- **Links open in the right tab.** Every link passes through `src/app/+native-intent.tsx`, which names the members' tab a page belongs to (`linkInTab` in `src/features/launch/link-tab.ts`, tested). A horse opens in Horses, the trainers list in Trainers (a trainer, who has no Trainers tab, is sent to Updates), the settings pages in Account, everything else in Updates. Each tab then puts its first page under the linked page (`unstable_settings` anchors), so Back and the phone's gestures stay in that tab.
+- **Links open in the right tab.** Every link passes through `src/app/+native-intent.tsx`, which names the members' tab a page belongs to (`linkInTab` in `src/features/launch/link-tab.ts`, tested). A horse opens in Horses, Races and one race in Races (since 2026-12-16), the trainers list in Trainers (a trainer, who has no Trainers tab, is sent to Updates), the settings pages in Account, everything else in Updates. Each tab then puts its first page under the linked page (`unstable_settings` anchors), so Back and the phone's gestures stay in that tab.
 - **Back buttons check their own stack.** `useBack` (`src/hooks/use-back.ts`, tested) goes back only when a real page of the same stack is under this one. Otherwise it puts the page's natural parent in its place. It never uses `router.canGoBack()`, which also says yes when only another tab is behind.
 - **Settings pages always return to Settings.** Language, Contact us and Change password use `PageHeader`'s `backTo` with the person's Settings page (`settingsHref`).
 - **Updates is the end of the members' area.** On Updates with nothing opened on top, Android Back closes the app, as on any tab root (`isMembersStart` in `src/features/members/member-tabs.ts`, tested, used by `src/app/members/_layout.tsx`). Before, it left the members' area: after signing in it showed the public Home while still signed in, and after a cold start it flashed Welcome and came straight back. Back on another tab's first page still goes to Updates first.
@@ -62,6 +62,7 @@ How it works:
 | Search `/search` | Home | The Welcome screen (nothing links to Search today; the same known limit as Sign in) | Was a tab |
 | Sign in `/sign-in` | The page it came from | The Welcome screen (unchanged: the start of the public app) | Same |
 | A horse `/members/horse/<key>` | The list, profile or notification it came from | The Horses list, in Horses | The Updates list, in Updates |
+| A race `/members/race/<id>` (since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)) | The Races list or notification it came from | The Races list, in Races | (new page) |
 | Horses `/members/horses`, Account `/members/account` | (tabs, no Back) | Opens in its own tab | Opened inside Updates |
 | Trainers `/members/trainers` (and the old `/members/community`) | (tab, no Back) | Owners and the admin: the Trainers tab. Trainers: Updates | Opened inside Updates |
 | Updates, nothing on top | Android Back closes the app | Same | Left the members' area: public Home after signing in, a flash of Welcome after a cold start |

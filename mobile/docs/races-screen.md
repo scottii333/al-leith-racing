@@ -1,6 +1,6 @@
 # Races screen (members)
 
-**In plain words:** the members' **Races** tab. **There is no calendar any more** (owner, 2026-11-09). A **trainer** sees and adds only their own races. An **owner or the admin** sees every trainer's upcoming races in one list, read only, and narrows it with the search and the Filter and sort sheet ([decision 0043](./decisions/0043-owner-races-all-trainers.md), which updates [0037](./decisions/0037-owner-races.md) and [0039](./decisions/0039-one-filter-sheet.md)).
+**In plain words:** the members' **Races** tab. **There is no calendar any more** (owner, 2026-11-09). A **trainer** sees and adds only their own races. An **owner or the admin** sees every trainer's upcoming races in one list, read only, and narrows it with the search and the Filter and sort sheet ([decision 0043](./decisions/0043-owner-races-all-trainers.md), which updates [0037](./decisions/0037-owner-races.md) and [0039](./decisions/0039-one-filter-sheet.md)). For everyone, a race card opens **that race on its own page** (since 2026-12-16, [decision 0073](./decisions/0073-race-page.md), see [One race](#one-race)).
 
 ## An owner's Races
 
@@ -8,7 +8,7 @@
 2. **"Search races, horses or trainers"**: typing narrows the list at once. It looks at the trainer, the horse, the race and the racecourse.
 3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer A to Z), **Trainer** (tick several; only the trainers who have upcoming races, A to Z, each with their initials), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged. A trainer account is not the public Team page ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)), so the sheet lists the trainers found in the races, not the team.
 4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first". The count shows once our server has answered.
-5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's full name above the horse. No Add. They fade in where the shapes were.
+5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's full name above the horse. No Add. They fade in where the shapes were. A tap on a card opens [the race's page](#one-race).
 6. **Empty:** a note over the latest win's photo, "No upcoming races yet." when no trainer has added one, or "No race matches your choice." when the search or filter leaves nothing.
 
 **Where the races come from (2026-12-15, issue #156):** our server, `GET /race-entries`, in pages of 50 (at most 10 pages). The server decides who sees what: owners and the admin get every trainer's races. The app keeps the answer in memory for 30 seconds before asking again, and wipes it at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
@@ -20,7 +20,7 @@
 
 | Part | File |
 |---|---|
-| Which Races tab (trainer, or owner and admin) | `src/app/members/races.tsx` |
+| Which Races tab (trainer, or owner and admin) | `src/app/members/(home,races,trainers,horses,account)/races.tsx` |
 | The owner's screen | `src/features/races/owner-races-screen.tsx` |
 | Loading the races from our server (with tests; shared with the trainer's list) | `src/lib/api/races.ts` |
 | The race-card shapes while waiting | `src/features/races/race-card-placeholder.tsx` |
@@ -39,6 +39,7 @@ flowchart LR
   server -->|"no answer after 3 tries"| problem["Could not load races + Try again"] -->|"Try again"| server
   server -->|"answer"| races["Every trainer's races, soonest first, read only (built)"]
   races -->|"pull down"| server
+  races -->|"tap a card"| one["The race's page (built 2026-12-16)"]
   races -->|"type in Search"| races
   races -->|"Filter"| sheet["Filter and sort sheet: Sort, Trainer (tick several), Clear all (built)"]
   sheet -->|"Show N races"| races
@@ -50,7 +51,7 @@ flowchart LR
 ## A trainer's Races
 
 1. **"Your races"**, the title alone. Until 2026-12-15 a line under it explained which races are listed; the owner removed it to keep the words short. A race still leaves the list after its day.
-2. **The races, soonest first** (earlier time first on the same day), from our server. Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence. The cards fade in where the shapes were.
+2. **The races, soonest first** (earlier time first on the same day), from our server. Each card has a date tile (month and day), the horse in bold, "race · racecourse", and the time, distance and class when the trainer gave them. A screen reader hears it as one sentence, and as a button. The cards fade in where the shapes were. Since 2026-12-16 each card has a small arrow at the end, dims while pressed, and opens [the race's page](#one-race).
 3. **One "Add race" on the screen at any time.** When there are races, while they load and after a failed load, it is the outlined "+ Add race" pill at the top. When the list has loaded with no race, the pill is gone and the empty note holds a filled "Add race" button instead. Either one opens **Add a race**: a sheet that slides up, with Cancel and Add. Until 2026-12-15 a dashed "+ Add a race" also sat under the list; the owner removed it so each screen has one Add ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
    - **Horse** opens our own page inside the sheet: the trainer's horses with their photos, a search box, "Use …", and Back. Since 2026-12-15 these are the horses linked to the trainer's account on our server, the same list as their Horses tab (issue #156). While they load the page shows two tile shapes and no count; if they cannot load, "Could not load horses" with Try again. A trainer with no horses yet sees "No horses yet." (the same words as their Horses tab since 2026-12-15, issue #240).
    - **Race name**, **Racecourse**, **Date** (the phone's own date picker; past days cannot be picked).
@@ -72,11 +73,12 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Which Races tab (trainer or not) | `src/app/members/races.tsx` |
+| Which Races tab (trainer or not) | `src/app/members/(home,races,trainers,horses,account)/races.tsx` |
 | The trainer's list, and its one Add | `src/features/races/trainer-races-screen.tsx` |
 | Where the one Add sits, at the top or in the empty note (shared with Horses, with tests) | `src/features/members/add-place.ts` |
 | What the list shows while it loads, fails or is empty (with tests) | `src/features/races/own-races.ts` |
-| One race card (with tests) | `src/features/races/trainer-race-card.tsx` |
+| One race card (it opens the race's page) | `src/features/races/trainer-race-card.tsx` |
+| The card's line of time, distance and class (`raceExtras`), dates and Arabic plurals (with tests: `race-extras.test.ts`) | `src/features/races/race-text.ts` |
 | Add a race | `src/features/races/add-race-sheet.tsx`, `race-fields.tsx`, `use-race-form.ts` |
 | What Add does with our server's answer (with tests) | `src/features/races/race-form-outcome.ts` |
 | Loading the trainer's races and sending Add a race (with tests) | `src/lib/api/trainer-races.ts` (uses `loadUpcomingRaces` in `src/lib/api/races.ts`) |
@@ -93,6 +95,7 @@ flowchart LR
   server -->|"no answer after 3 tries"| problem["Could not load races + Try again"] -->|"Try again"| server
   server -->|"answer"| list["Your races, soonest first (built)"]
   list -->|"pull down"| server
+  list -->|"tap a card"| one["The race's page (built 2026-12-16)"]
   server -->|"answer, no race"| empty["No races yet. + Add race button (built)"]
   list -->|"+ Add race pill at the top"| form["Add a race"]
   empty -->|"Add race"| form
@@ -107,6 +110,52 @@ flowchart LR
   form -->|"Cancel"| list
 ```
 
+## One race
+
+Built 2026-12-16 from design A, the race ticket, chosen by the owner on the design canvas ([Race page](https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE#page-racepage), [decision 0073](./decisions/0073-race-page.md)).
+
+**Two ways in:** a race card on Races, or the notification about a new race ("Karl Burke entered Sample Star in Test Stakes at Meydan, …"). The page's address is `/members/race/<id>`.
+
+1. **Back**, floating at the top. It returns to the page the race was opened from (the list, or Notifications). Opened from a link or a phone notification, with nothing under it, it lands on the Races list.
+2. **The race ticket**, in our navy: the racecourse, the race name, the long date ("Wednesday 23 December 2026"), and a small "Today", "Tomorrow" or "In 7 days" while the race is still ahead, counted on the UAE calendar. Under a dashed, torn edge: **Time**, **Distance** and **Class**, each "Not added yet" when the trainer left it out. A screen reader reads the race, racecourse, date and how soon in one line.
+3. **Horse**: the horse's name with an arrow; it opens the horse's page (`/members/horse/<slug>`).
+4. **Trainer** (owners and the system admin only): the trainer's full name. It does not open a page yet, because trainers' profiles are not on our server yet. A trainer does not get this row: the race is their own.
+
+**Who sees what:** our server answers `GET /race-entries/<id>` only for a race this person may see. Owners and the admin may open any trainer's race; a trainer only their own (rule R3).
+
+- **Waiting:** nothing for the first 0.3 seconds, then the ticket's shape with the shimmer ([decision 0064](./decisions/0064-skeleton-loading.md)).
+- **No answer:** "Could not load this race" with **Try again**.
+- **Not found:** a removed race, another trainer's race, or an address that is not a race id: "This race could not be found." with Back.
+
+**Races has its own page history (2026-12-16):** `races.tsx` moved into the shared tab folder, renamed `src/app/members/(home,races,trainers,horses,account)/`. So a race opened from a card opens inside Races: the menu stays and Back returns to the list. A link to `/members/races` or `/members/race/<id>` opens in the Races tab. The menu's + still opens New update over Updates when the trainer is on Races.
+
+**Not built yet:** **Remove race** on the page, for the trainer who added it (our server can already remove and bring back a race), is the next step. The Trainer row opens the trainer's profile once trainers' profiles come from our server.
+
+| Part | File |
+|---|---|
+| The page's address | `src/app/members/(home,races,trainers,horses,account)/race/[id].tsx` |
+| Loading, the shimmer, the problem and "not found" | `src/features/races/race-screen.tsx` |
+| The ticket, the torn edge, the Horse and Trainer rows | `src/features/races/race-page.tsx` |
+| The floating Back (lands on Races from a link) | `src/features/races/race-back.tsx` |
+| "Today", "Tomorrow", "In N days" on the UAE calendar (with tests) | `src/features/races/race-when.ts` |
+| Loading one race from our server (`useRace`, `loadRace`, with tests) | `src/lib/api/races.ts` |
+| Which tab a link opens in (with tests) | `src/features/launch/link-tab.ts` |
+| Words | `src/messages/en.json`, `ar.json` (`race.*`; "not found" is `report.notFound`; "Not added yet" is `horses.notAdded`) |
+
+```mermaid
+flowchart LR
+  card["Tap a race card on Races"] --> page["/members/race/id, inside Races"]
+  notice["Tap a new-race notification"] --> page
+  page --> server["Our server: GET /race-entries/id"]
+  server -->|"slower than 0.3 s"| shapes["The ticket's shape with the shimmer"] --> server
+  server -->|"no answer"| problem["Could not load this race + Try again"] -->|"Try again"| server
+  server -->|"not found (removed, another trainer's, or not a race id)"| missing["This race could not be found. + Back"]
+  server -->|"answer"| ticket["Race ticket, Horse row, Trainer row for owners and the admin (built)"]
+  ticket -->|"Horse"| horse["The horse's page"]
+  ticket -->|"Back"| list["The Races list"]
+  ticket -.->|"Remove race (planned, next step)"| server
+```
+
 ## Good to know
 
 - The phone's JavaScript engine (Hermes) has no `Intl.PluralRules`, so Arabic plural words are chosen by our own small rule, `pluralForm` in `race-text.ts`, with tests.
@@ -114,6 +163,7 @@ flowchart LR
 
 ## What was checked, and what was not
 
+- **Checked (2026-12-16), one race and tappable cards ([decision 0073](./decisions/0073-race-page.md)):** `npm run check` (827 tests, with new ones for "Today", "Tomorrow" and "In N days" on the UAE calendar, links to Races and to one race opening in the Races tab, a new-race notification opening the race, which page a race shows while it loads, and a list link switching tabs). `owner-races.yaml` opens a race card and checks the horse, trainer and time rows. iPhone 17 Pro Max simulator, signed in as the owner: a card opens the race and Back returns to the list; a notification that leads to the list switches to the Races tab. The owner's iPhone: a card and a new-race notification open the race. **Not checked yet:** the ticket in dark mode on a phone, Arabic, larger text, Android and tablets; the trainer's part of `trainer-races.yaml` (it adds a race, so it waits for the owner's go).
 - **Checked on the iPhone 17 Pro Max simulator, 2026-12-15 (one Add per screen):** Races with items and empty (light and dark); one Add in every state. `npm run check` passes, with tests for where the one Add sits (`add-place.test.ts`: waiting, shimmer, problem, items, empty, and an empty saved copy). **Not checked yet:** Arabic, larger text, Android, tablets; the screen tests wait for sign-in (issue #226).
 - **Checked (2026-12-15), a trainer's races from our server (issue #156):** `npm run check` (652 tests, 36 new: sending a race with the horse's server id, "already added", a horse our server does not know, why a save failed, which lists load again (the races also after a lost answer), the chosen horse's server id from the check, the list labelled with the trainer's own account, and what the list shows while it loads, fails or is empty). `.maestro/trainer-races.yaml` now signs in with a development trainer account passed in (like `owner-races.yaml`), adds a race for the trainer's first horse, finds its card, and adds it again to see "This race is already added." iPhone 17 Pro Max simulator, signed in as Karl Burke, against the local API with the "already added" rule (PR #233): the steps of `trainer-races.yaml` after sign-in pass (the race is saved and its card appears; the same race again says "This race is already added."); three fast taps on Add send one save (the server saw one request; one row in the database); through a test relay: a failing server shows "Could not load races" with Try again, and Try again brings the races back; a slow server shows the shimmer; a save while the server fails says "Saving is not available right now. Try again in a few minutes." and keeps what was typed; Cancel during a slow save leaves an empty form when it opens again, and the race fades into the list once it is kept. **Not checked yet:** the whole flow with its sign-in (the owner types the password, issue #226), the owner's Races after this change on a phone (covered by tests), Android, Arabic, dark mode, tablets and larger text.
 - **Checked (2026-12-15), an owner's Races from our server (issue #156):** `npm run check` (539 tests, 20 new: loading the races and stopping when the load is cancelled, the 0.3 s / 0.5 s timing, the trainers found in the races). iPhone 17 Pro Max simulator, signed in as the development admin, through a small test relay in front of the local API that could answer with sample races, wait 20 seconds, or fail: 4 sample races and "4 races · Soonest first"; the shimmer in light and dark; three tries, then "Could not load races" and Try again; Try again loads the races; the sheet lists Antonio Cintra, Doug Watson and Karl Burke with initials and "Show 4 races". Against the real local API (no race in the database yet): "No races · Soonest first" and the empty note, and the Races part of `.maestro/owner-races.yaml` passes. **Not checked yet:** the whole flow with sign-in (it now takes the account's email and password, like `sign-in.yaml`), Android, Arabic (the shine should sweep right to left), Reduce Motion on a phone, and the trainer ticks with real races (the development database holds none until trainers add races through our server).
