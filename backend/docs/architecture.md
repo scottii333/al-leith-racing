@@ -87,7 +87,7 @@ flowchart TD
 | `src/profiles/` | `GET /me` and agreeing to the community rules (`POST /me/community-rules`, `community-rules.ts` holds the current version), `GET /trainer-accounts` (owners and the admin, `trainer-accounts.controller.ts`), and the admin's tools under `/members`: list, correct a name, invite a member (Cognito makes the account and emails the invite, through `member-accounts.ts`), change a role, remove access. Also the one-time command that creates the first system admin (`first-admin.*`, `npm run admin:first`), never an address | Built (inviting since 2026-12-15; profile photos wait for S3) |
 | `src/devices/` | `POST /devices`, `POST /devices/unregister`: the phones that receive push messages | Built (sending planned) |
 | `src/reports/` | `POST /reports`: a member reports an update, a comment or an account, and every system admin is notified; `GET /reports`, `GET /reports/open-count` and `POST /reports/:id/close`: the system admin's list of reports and closing one ([decision 0075](../../mobile/docs/decisions/0075-reports.md)) | Built (the app's Admin › Reports screen comes next) |
-| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 12 changes |
+| `drizzle/` | The SQL change files, written by `npm run db:generate`. | Built: 13 changes |
 | `test/` | Tests of the whole server and of the database's own rules, on a throwaway database made for each run (`test/support/`). | Built |
 
 ## Adding a feature
