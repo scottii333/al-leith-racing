@@ -27,12 +27,38 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(comment, 'ar').text).toBe('علّق على تحديثك عن X.');
   });
 
-  it('opens Horses for a horse added', () => {
-    const notice: ServerNotice = { ...base, kind: 'horseAdded', horseName: 'Al Mubhir' };
-    expect(serverNoticeWords(notice, 'en')).toMatchObject({
-      who: 'Al Leith Racing',
+  it('names the trainer who added a horse, and opens Horses', () => {
+    const notice: ServerNotice = {
+      ...base,
+      kind: 'horseAdded',
+      actorName: 'Karl Burke',
+      horseName: 'Al Mubhir',
+    };
+    expect(serverNoticeWords(notice, 'en')).toEqual({
+      who: 'Karl Burke',
+      text: 'added Al Mubhir.',
       href: '/members/horses',
     });
+    expect(serverNoticeWords(notice, 'ar').text).toBe('أضاف Al Mubhir.');
+  });
+
+  it('names the trainer, horse, race, racecourse and day of a new race, and opens Races', () => {
+    const notice: ServerNotice = {
+      ...base,
+      kind: 'raceAdded',
+      actorName: 'Karl Burke',
+      raceEntry: {
+        race: 'Test Stakes',
+        racecourse: 'Meydan',
+        date: '2026-12-23',
+        horse: 'Sample Star',
+      },
+    };
+    const words = serverNoticeWords(notice, 'en');
+    expect(words.who).toBe('Karl Burke');
+    expect(words.text).toMatch(/^entered Sample Star in Test Stakes at Meydan, .*23.*\.$/);
+    expect(words.href).toBe('/members/races');
+    expect(serverNoticeWords(notice, 'ar').text).toContain('Test Stakes');
   });
 
   it('opens a win the app holds, in the reader’s language', () => {

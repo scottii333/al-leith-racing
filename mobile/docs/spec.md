@@ -75,7 +75,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 
 **Admin tools, Built 2026-12-05 (screens; saving needs our server), [admin.md](./admin.md):** see every member (read from our server since 2026-12-15: every account, owners included, with full name, email and role), invite a member, correct a member's name, change a member's role, remove (block) a member, delete a member's account on their request from the website (Planned, [decision 0066](./decisions/0066-account-deletion.md)), and see the admin record (every invite, name correction, role change and removal, with who did it and when). The admin does not add horses or races: only the trainer adds their own.
 
-**Saved on our server, Planned:** posts, likes, comments and profile photos. Members' notifications are read from our server since 2026-12-16 (issue #263). Until then, likes, comments and views stay on the phone while the app is open ([decision 0021](./decisions/0021-members-area-before-backend.md)). A trainer's horses and races are already saved on our server, since 2026-12-15 (issue #156).
+**Saved on our server, Planned:** posts, likes, comments and profile photos. Members' notifications are read from our server since 2026-12-16 (issue #263); owners and the system admin are told when a trainer adds a horse or a race. Until then, likes, comments and views stay on the phone while the app is open ([decision 0021](./decisions/0021-members-area-before-backend.md)). A trainer's horses and races are already saved on our server, since 2026-12-15 (issue #156).
 
 ## 4. Business rules
 

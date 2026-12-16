@@ -46,6 +46,7 @@ export const NOTICE_KINDS = [
   'horseAdded',
   'newWin',
   'raceDay',
+  'raceAdded',
 ] as const;
 export type ServerNoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -67,6 +68,8 @@ export type ServerNotice = {
     slug: string;
   };
   raceDay?: { date: string; venue: string };
+  /** A trainer's new race: its name, racecourse, day and horse, as the trainer typed them. */
+  raceEntry?: { race: string; racecourse: string; date: string; horse: string };
 };
 
 /** The most our server sends in one page; older ones are not shown. */
@@ -96,6 +99,18 @@ function readRaceDay(value: unknown): ServerNotice['raceDay'] {
   return date && venue ? { date, venue } : undefined;
 }
 
+function readRaceEntry(value: unknown): ServerNotice['raceEntry'] {
+  const entry = record(value);
+  const parts = {
+    race: text(entry?.raceName),
+    racecourse: text(entry?.racecourse),
+    date: text(entry?.raceDate),
+    horse: text(record(entry?.horse)?.name),
+  };
+  const complete = Object.values(parts).every((part) => part !== undefined);
+  return complete ? (parts as NonNullable<ServerNotice['raceEntry']>) : undefined;
+}
+
 const withUpdate = (notice: ServerNotice) =>
   notice.actorName !== undefined && notice.horseName !== undefined;
 
@@ -107,6 +122,7 @@ const COMPLETE: Record<ServerNoticeKind, (notice: ServerNotice) => boolean> = {
   horseAdded: (notice) => notice.horseName !== undefined,
   newWin: (notice) => notice.win !== undefined,
   raceDay: (notice) => notice.raceDay !== undefined,
+  raceAdded: (notice) => notice.actorName !== undefined && notice.raceEntry !== undefined,
 };
 
 /** The horse of the update, or the horse added. */
@@ -127,6 +143,7 @@ export function readServerNotice(value: unknown): ServerNotice | undefined {
     horseName: horseName(row),
     win: readWin(row.win),
     raceDay: readRaceDay(row.raceDay),
+    raceEntry: readRaceEntry(row.raceEntry),
   };
   return COMPLETE[notice.kind](notice) ? notice : undefined;
 }
