@@ -5,12 +5,13 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
+import { useRenameMember } from '@/lib/api/rename-member';
 import { useSession } from '@/lib/session';
 
 import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
 import { mayChange } from './member-list';
-import { sayNeedsServer } from './needs-server';
+import { saveName } from './save-name';
 import { SheetFrame } from './sheet-frame';
 
 /**
@@ -39,10 +40,12 @@ function NameForm({ member }: { member: Account }) {
   const router = useRouter();
   const [name, setName] = useState(member.fullName);
   const [problem, setProblem] = useState<NameProblem>();
+  const rename = useRenameMember();
+  // Returns the saving, so Save shows its spinner and ignores taps until it ends.
   const save = () => {
     const found = checkFullName(name);
     setProblem(found);
-    if (!found) sayNeedsServer(t, () => router.back());
+    return found ? undefined : saveName(t, { member, name }, () => router.back(), rename);
   };
   return (
     <SheetFrame

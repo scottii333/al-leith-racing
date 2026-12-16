@@ -15,11 +15,11 @@ export function detailsOf(form: InviteForm): InviteDetails {
 /** Which words explain a failed invite. */
 export function failureKey(result: Exclude<InviteResult, 'sent'>) {
   const keys = {
-    taken: 'taken',
-    'signed-out': 'signedOut',
-    refused: 'refused',
-    network: 'network',
-    unavailable: 'unavailable',
+    taken: 'admin.inviteSheet.errors.taken',
+    'signed-out': 'admin.serverErrors.signedOut',
+    refused: 'admin.inviteSheet.errors.refused',
+    network: 'admin.serverErrors.network',
+    unavailable: 'admin.serverErrors.unavailable',
   } as const;
   return keys[result];
 }
@@ -62,7 +62,5 @@ export async function sendInvite(
     );
     return;
   }
-  Alert.alert(t(`admin.inviteSheet.errors.${failureKey(result)}`), undefined, [
-    { text: t('admin.ok') },
-  ]);
+  Alert.alert(t(failureKey(result)), undefined, [{ text: t('admin.ok') }]);
 }

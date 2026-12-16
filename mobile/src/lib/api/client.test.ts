@@ -100,6 +100,26 @@ describe('createApiClient', () => {
     expect(send).toHaveBeenLastCalledWith(`${BASE}/me`, expect.objectContaining({ method: 'GET' }));
   });
 
+  it('sends a change as PATCH with its JSON and the pass', async () => {
+    const send = answer(200, { id: 'p1' });
+    const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: send });
+    await expect(call('/members/p1/name', { patch: { fullName: 'Karl Burke' } })).resolves.toEqual({
+      ok: true,
+      data: { id: 'p1' },
+    });
+    expect(send).toHaveBeenCalledWith(
+      `${BASE}/members/p1/name`,
+      expect.objectContaining({
+        method: 'PATCH',
+        body: '{"fullName":"Karl Burke"}',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer the-pass',
+          'Content-Type': 'application/json',
+        }) as unknown,
+      }),
+    );
+  });
+
   it('takes an answer with no body as a yes', async () => {
     const empty = () => Promise.resolve(new Response(null, { status: 204 }));
     const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: empty });

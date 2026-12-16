@@ -106,10 +106,10 @@ describe('sendInvite', () => {
 
 describe('failureKey', () => {
   it('has words for every failure; a 409 is always the email', () => {
-    expect(failureKey('taken')).toBe('taken');
-    expect(failureKey('signed-out')).toBe('signedOut');
-    expect(failureKey('refused')).toBe('refused');
-    expect(failureKey('network')).toBe('network');
-    expect(failureKey('unavailable')).toBe('unavailable');
+    expect(failureKey('taken')).toBe('admin.inviteSheet.errors.taken');
+    expect(failureKey('signed-out')).toBe('admin.serverErrors.signedOut');
+    expect(failureKey('refused')).toBe('admin.inviteSheet.errors.refused');
+    expect(failureKey('network')).toBe('admin.serverErrors.network');
+    expect(failureKey('unavailable')).toBe('admin.serverErrors.unavailable');
   });
 });
