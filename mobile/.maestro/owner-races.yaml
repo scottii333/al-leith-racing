@@ -57,7 +57,7 @@ env:
     timeout: 5000
 - assertNotVisible: 'Add race'
 
-# One race (decision 0073): a card opens the race's own page, with the trainer named for owners, and
+# One race (decision 0073): a card opens the race's own page, whose Trainer row opens the trainer's profile, and
 # Back returns to the list. Skipped while the development database holds no race.
 - runFlow:
     when:
@@ -71,6 +71,16 @@ env:
           timeout: 10000
       - assertVisible: 'Trainer, Karl Burke'
       - assertVisible: 'Time, .*'
+      # The Trainer row opens his profile inside Races; its own tabs show only once it has opened.
+      - tapOn: 'Trainer, Karl Burke'
+      - extendedWaitUntil:
+          visible:
+            id: 'profile-tab-horses'
+          timeout: 10000
+      - tapOn: 'Back'
+      - extendedWaitUntil:
+          visible: 'Trainer, Karl Burke'
+          timeout: 5000
       - tapOn: 'Back'
       - extendedWaitUntil:
           visible: '(No races|\d+ races?) · Latest first'
