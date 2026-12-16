@@ -61,8 +61,8 @@ Cognito sends two emails; our server sends none. Both use the same design (optio
 | Invitation message | The system admin invites someone | "Your invitation to Al Leith Racing" | [`emails/cognito-invite.html`](./emails/cognito-invite.html) | `{username}` (their email) and `{####}` (the temporary password, 7 days) |
 | Verification message (Code) | Someone taps Forgot password | "Your Al Leith Racing code" | [`emails/cognito-code.html`](./emails/cognito-code.html) | `{####}` (the code, 1 hour) |
 
-- **Works in every email app:** tables and inline styles, so Gmail, Outlook and Apple Mail show the same layout. Email apps in dark mode get dark colours. Titles use Fraunces in Apple Mail and Georgia elsewhere.
-- **Logo** loads from `https://al-leithracing.com/leith-logo.png`. If pictures are blocked, the words and the password still read right.
+- **Works in every email app:** tables and inline styles, so Gmail, Outlook and Apple Mail show the same layout. Email apps in dark mode get dark colours. Titles use Georgia: email apps do not load our own fonts. Line spacing grows with the text, because some apps make the text larger (on 2026-12-16 the footer lines overlapped before this fix).
+- **Logo** loads from `https://al-leithracing.com/images/email/al-leith-racing-logo-tile.png` (in `client/public/images/email/`): the crest on its cream tile in one picture, because some email apps darken a coloured box in their own dark mode but never a picture. Moving or renaming that file breaks the emails' logo. If pictures are blocked, the words and the password still read right.
 - **No "Open app" button yet:** email apps remove links into an app. App Store and Google Play buttons are added when the app is live.
 - **SMS messages** are left as Cognito's own: no account has a phone number and Cognito sends no texts.
 - **Sender:** development uses Cognito's own (`no-reply@verificationemail.com`). Production sends from `no-reply@al-leithracing.com` through Amazon SES (issue #209).
