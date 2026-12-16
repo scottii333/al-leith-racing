@@ -1,6 +1,7 @@
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FormScroll } from '@/components/ui/form-scroll';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { TextField } from '@/components/ui/text-field';
@@ -48,7 +49,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
   const nameProblem = problems.find((problem) => problem === 'name' || problem === 'duplicate');
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+    <View className="flex-1 bg-background">
       <SheetHeader
         title={t('addHorse.title')}
         cancel={t('addHorse.cancel')}
@@ -57,9 +58,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         onAction={save}
         actionTestID="add-horse-save"
       />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+      <FormScroll
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
@@ -97,8 +96,8 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
           wordOf={(sex) => t(`horses.sexes.${sex}`)}
           onChange={(sex) => set('sex', sex)}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </View>
   );
 }
 

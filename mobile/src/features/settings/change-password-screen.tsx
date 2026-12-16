@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, Text } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { FormScroll } from '@/components/ui/form-scroll';
 import { PageHeader } from '@/components/ui/page-header';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
@@ -42,9 +43,8 @@ export function ChangePasswordScreen() {
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
+    <View className="flex-1 bg-background">
+      <FormScroll
         contentInsetAdjustmentBehavior="never"
         contentContainerClassName="gap-lg self-center tablet:max-w-form"
         contentContainerStyle={{
@@ -61,8 +61,8 @@ export function ChangePasswordScreen() {
         />
         <Text className="text-caption text-muted">{t('password.rule', { min })}</Text>
         <Button title={t('password.save')} onPress={save} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </View>
   );
 }
 

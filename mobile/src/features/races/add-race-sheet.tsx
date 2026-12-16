@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  ScrollView,
-  type ScrollViewInstance,
-  Text,
-  View,
-} from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { FormScroll, type FormScrollRef } from '@/components/ui/form-scroll';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
@@ -86,7 +79,7 @@ function SheetBody(props: SheetBodyProps) {
   const { horses, horseLoad, form, set, problems, line, save, cancel, picking, setPicking } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const scroll = useRef<ScrollViewInstance>(null);
+  const scroll = useRef<FormScrollRef>(null);
 
   // The line sits above the boxes, so on a small phone with the keyboard up it is brought into view.
   useEffect(() => {
@@ -108,7 +101,7 @@ function SheetBody(props: SheetBodyProps) {
     );
   }
   return (
-    <KeyboardAvoidingView className="flex-1 bg-background" behavior="padding">
+    <View className="flex-1 bg-background">
       <SheetHeader
         title={t('trainerRaces.form.title')}
         cancel={t('trainerRaces.form.cancel')}
@@ -117,10 +110,8 @@ function SheetBody(props: SheetBodyProps) {
         onAction={save}
         actionTestID="add-race-save"
       />
-      <ScrollView
+      <FormScroll
         ref={scroll}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
@@ -131,8 +122,8 @@ function SheetBody(props: SheetBodyProps) {
           onPress={() => setPicking(true)}
         />
         <RaceFields form={form} set={set} problems={problems} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScroll>
+    </View>
   );
 }
 
