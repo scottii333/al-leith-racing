@@ -23,7 +23,7 @@ const forbiddenSyntax = [
 
 const providerSdks = {
   group: [
-    '@supabase/*',
+    'amazon-cognito-identity-js',
     'aws-amplify',
     'aws-amplify/*',
     'firebase',
