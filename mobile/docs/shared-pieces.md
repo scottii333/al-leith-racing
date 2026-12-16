@@ -93,6 +93,18 @@ Fixed 2026-11-14 after words were cut at the top and bottom on an iPhone. The sa
 - **Several-line boxes** (comment, description) keep the body line height, which works there, and use `multilineInputText` so the words start at the top.
 - **Android:** both styles switch off the extra space Android adds above and below letters (`includeFontPadding: false`), so the words sit in the middle like on iPhone.
 
+## Taps that open a page — `src/hooks/use-open-screen.ts`
+
+A quick double tap must never open the same page twice (two slide-ins, and Back pressed twice). So a tap that opens a page goes through one lock for the whole app: once a page opens, every other open is ignored for 0.6 seconds (`OPEN_LOCK_MS`), whichever button it comes from. Then taps work as normal again. ([Decision 0078](./decisions/0078-open-a-page-once.md), added 2026-12-16.)
+
+- **A button that opens a page:** `const openScreen = useOpenScreen();` then `onPress={() => openScreen('/members/likes/' + key)}`. Always name it `openScreen`: the screen map (`npm run docs:generate`) looks for that name to draw which tap opens which page.
+- **A row inside a sheet** (Likes) passes `{ closeSheet: true }`: the sheet closes first, so Back returns to the page under it. An ignored tap does nothing at all, so it cannot close a second page by mistake.
+- **A `<Link>`** keeps its link and gets `onPress={guardLinkPress}`, so its role and words for screen readers stay the same.
+
+Used today by the members' updates: opening an update from the feed, the author's name, Comment, the comments line, the likes line, Seen by, and a liker's row in Likes. The other pages move to it in a second step (issue #317).
+
+`usePressOnce` (above) is different: it guards one button that saves, with its own short wait after a quick action. `useOpenScreen` guards every button that opens a page, together, for 0.6 seconds, because a page's slide-in takes longer than a saved tap. Its clock is the phone's steady clock, so changing the phone's time can never leave pages locked.
+
 ## Update video — `src/components/ui/update-video.tsx` and `update-video-controls.tsx`
 
 A trainer's update video (used in the feed, on an update's page and in New update's preview). It never plays by itself: a still (`poster`) and its length show until Play is tapped, then it plays with sound. Tap the video to pause; the speaker mutes; ⤢ opens the phone's own full-screen player, where the phone may turn sideways. Give it the video's address, the still, the length, a width and a height, `active` (off when swiped away) and the button words (from `src/features/post/video-words.ts`). `withPositionBar` adds a bar to drag through the video. `onPlay` runs each time playing starts (used to record who watched, [decision 0034](./decisions/0034-seen-by.md)). Only one video plays at a time. Times are written by `src/lib/format-clock.ts`. Built on `expo-video` ([decision 0030](./decisions/0030-tap-to-play-videos.md)).

@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -12,6 +11,7 @@ import { Icon, type IconName } from '@/components/ui/icon';
 import { spacing } from '@/constants/theme';
 import type { FeedPost, PostLikes } from '@/features/members/feed-post';
 import { pluralForm } from '@/features/races/race-text';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useToggleLike } from '@/lib/api/likes';
@@ -27,7 +27,7 @@ const ICON = 24;
 export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
 
   return (
     // The icons sit in 44-point boxes, so the row starts a little early to line them up with the words.
@@ -37,7 +37,7 @@ export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
         label={t('members.post.comment')}
         icon="chat"
         color={theme.foreground}
-        onPress={() => router.push(`/members/comments/${post.key}`)}
+        onPress={() => openScreen(`/members/comments/${post.key}`)}
       />
     </View>
   );
@@ -100,14 +100,14 @@ function useLikeLineWords(likes: PostLikes): string | undefined {
 
 /** The likes line under an update; it opens the Likes sheet. Hidden until someone likes it. */
 export function LikedBy({ post, edge }: { post: FeedPost; edge: number }) {
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const text = useLikeLineWords(post.likes);
   if (!text) return null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(`/members/likes/${post.key}`)}
+      onPress={() => openScreen(`/members/likes/${post.key}`)}
       className="min-h-touch justify-center active:opacity-70"
       style={{ paddingHorizontal: edge }}
     >
@@ -119,13 +119,13 @@ export function LikedBy({ post, edge }: { post: FeedPost; edge: number }) {
 /** "View all 3 comments", or "Add a comment…" when there are none. Opens the comments. */
 export function CommentsLink({ postKey, edge }: { postKey: string; edge: number }) {
   const { t, language } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const count = usePostReactions(postKey).comments.length;
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(`/members/comments/${postKey}`)}
+      onPress={() => openScreen(`/members/comments/${postKey}`)}
       className="min-h-touch justify-center active:opacity-70"
       style={{ paddingHorizontal: edge }}
     >

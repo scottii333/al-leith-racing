@@ -73,6 +73,7 @@ const NAVIGATION = [
   /href=["']([^"']+)["']/g,
   /href=\{\s*["'`]([^"'`]+)["'`]/g,
   /router\.(?:push|replace|navigate|dismissTo)\(\s*["'`]([^"'`]+)["'`]/g,
+  /openScreen\(\s*["'`]([^"'`]+)["'`]/g,
 ];
 
 function targetsOf(file) {

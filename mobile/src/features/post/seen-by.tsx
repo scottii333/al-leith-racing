@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { loadState } from '@/lib/api/load-state';
@@ -47,7 +47,7 @@ function SeenByLine({
   edge: number;
 }) {
   const { t, language } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const label =
     viewers.length === 0
       ? t('seenBy.none')
@@ -62,7 +62,7 @@ function SeenByLine({
       accessibilityLabel={label}
       accessibilityState={{ disabled: viewers.length === 0 }}
       disabled={viewers.length === 0}
-      onPress={() => router.push(`/members/seen/${postKey}`)}
+      onPress={() => openScreen(`/members/seen/${postKey}`)}
       className="min-h-touch flex-row items-center gap-sm active:opacity-70"
       style={{ paddingHorizontal: edge }}
     >
