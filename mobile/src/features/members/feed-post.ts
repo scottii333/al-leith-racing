@@ -29,7 +29,7 @@ export function toFeedPost(update: ServerUpdate): FeedPost {
     key: update.id,
     createdAt: update.createdAt,
     author: update.trainer,
-    horse: update.horse.name,
+    horse: update.horse,
     media: update.videos.map((video) => ({
       kind: 'video',
       uri: video.url,

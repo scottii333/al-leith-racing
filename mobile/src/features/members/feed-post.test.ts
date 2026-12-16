@@ -20,11 +20,11 @@ describe('toFeedPost', () => {
     id: 'u-1',
     createdAt: '2026-12-16T09:30:00.000Z',
     trainer: KARL,
-    horse: { id: 'h-1', name: 'Miss Yechance', key: 'miss-yechance' },
+    horse: 'Miss Yechance',
     likeCount: 0,
     commentCount: 0,
     likedByMe: false,
-    videos: [{ id: 'v-1', url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
+    videos: [{ url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
   };
 
   it("keeps the server id as the post's key and the trainer's account as its author", () => {

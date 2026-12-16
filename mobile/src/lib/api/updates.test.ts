@@ -36,11 +36,11 @@ describe('readUpdate', () => {
       id: ID,
       createdAt: row.createdAt,
       trainer: { id: TRAINER, name: 'Karl Burke' },
-      horse: { id: 'h-1', name: 'Miss Yechance', key: 'miss-yechance' },
+      horse: 'Miss Yechance',
       likeCount: 2,
       commentCount: 1,
       likedByMe: true,
-      videos: [{ id: 'v-1', url: CLIP, posterUrl: STILL, seconds: 20 }],
+      videos: [{ url: CLIP, posterUrl: STILL, seconds: 20 }],
     });
   });
 
@@ -65,9 +65,7 @@ describe('readUpdate', () => {
         { id: 'v-3', position: 2, url: CLIP, posterUrl: 'javascript:alert(1)' },
       ],
     });
-    expect(update?.videos).toEqual([
-      { id: 'v-3', url: CLIP, posterUrl: undefined, seconds: undefined },
-    ]);
+    expect(update?.videos).toEqual([{ url: CLIP, posterUrl: undefined, seconds: undefined }]);
   });
 
   it('keeps an update whose videos cannot play yet, with no videos', () => {
@@ -79,11 +77,11 @@ describe('readUpdate', () => {
     const update = readUpdate({
       ...row,
       videos: [
-        { id: 'second', position: 1, url: CLIP },
-        { id: 'first', position: 0, url: CLIP },
+        { id: 'second', position: 1, url: `${CLIP}?2` },
+        { id: 'first', position: 0, url: `${CLIP}?1` },
       ],
     });
-    expect(update?.videos.map((video) => video.id)).toEqual(['first', 'second']);
+    expect(update?.videos.map((video) => video.url)).toEqual([`${CLIP}?1`, `${CLIP}?2`]);
   });
 
   it('counts nothing for a count of the wrong shape, and likes only on a clear yes', () => {
@@ -126,7 +124,7 @@ describe('loadUpdate', () => {
     const call = server(yes(row));
     await expect(loadUpdate(ID, call)).resolves.toMatchObject({
       id: ID,
-      horse: { key: 'miss-yechance' },
+      horse: 'Miss Yechance',
     });
     expect(call).toHaveBeenCalledWith(`/updates/${ID}`);
   });

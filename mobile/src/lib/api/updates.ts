@@ -1,14 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
-import { linkKey } from '@/lib/api/horses';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid, wholeNumber } from '@/lib/api/read';
 import { type Session, useSession } from '@/lib/session';
 
 /** One video of an update that can play: its link and still come from our server. */
-export type ServerVideo = { id: string; url: string; posterUrl?: string; seconds?: number };
+export type ServerVideo = { url: string; posterUrl?: string; seconds?: number };
 
 /** A trainer's update from our server. Its trainer is an account (decision 0063), not a Team page key. */
 export type ServerUpdate = {
@@ -16,7 +15,9 @@ export type ServerUpdate = {
   /** When it was posted, as an ISO date and time. */
   createdAt: string;
   trainer: { id: string; name: string };
-  horse: { id: string; name: string; key?: string };
+  /** The horse's name. */
+  horse: string;
+  /** Kept for the likes and comments step, which moves them to our server next. */
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
@@ -51,11 +52,9 @@ const date = (value: unknown) => {
 /** A video that can play, or nothing: a video without a link yet is left out. */
 function readVideo(value: unknown): (ServerVideo & { position: number }) | undefined {
   const row = record(value) ?? {};
-  const id = text(row.id);
   const url = secureLink(row.url);
-  if (!id || !url) return undefined;
+  if (!url) return undefined;
   return {
-    id,
     url,
     posterUrl: secureLink(row.posterUrl),
     seconds: wholeNumber(row.seconds),
@@ -69,7 +68,7 @@ function readVideos(value: unknown): ServerVideo[] {
     .map(readVideo)
     .filter((video) => video !== undefined)
     .sort((a, b) => a.position - b.position)
-    .map(({ id, url, posterUrl, seconds }) => ({ id, url, posterUrl, seconds }));
+    .map(({ url, posterUrl, seconds }) => ({ url, posterUrl, seconds }));
 }
 
 function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
@@ -79,12 +78,7 @@ function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
   return id && name ? { id, name } : undefined;
 }
 
-function readHorse(value: unknown): ServerUpdate['horse'] | undefined {
-  const row = record(value) ?? {};
-  const id = text(row.id);
-  const name = text(row.name);
-  return id && name ? { id, name, key: linkKey(row.slug) } : undefined;
-}
+const horseName = (value: unknown) => text(record(value)?.name);
 
 /** One update of the answer, or nothing when its shape is wrong, so one bad row never blanks the feed. */
 export function readUpdate(value: unknown): ServerUpdate | undefined {
@@ -92,7 +86,7 @@ export function readUpdate(value: unknown): ServerUpdate | undefined {
   const id = updateIdOf(row.id);
   const createdAt = date(row.createdAt);
   const trainer = readTrainer(row.trainer);
-  const horse = readHorse(row.horse);
+  const horse = horseName(row.horse);
   if (!id || !createdAt || !trainer || !horse) return undefined;
   return {
     id,
