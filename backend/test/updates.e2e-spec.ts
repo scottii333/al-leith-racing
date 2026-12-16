@@ -376,6 +376,7 @@ describe('Updates (e2e)', () => {
       // Other tests count trainer one's updates in the feed.
       await db.delete(updates).where(eq(updates.id, seen));
     }
+  });
 
   describe('who liked an update (R6)', () => {
     const likes = (id: string) => `/updates/${id}/likes`;
