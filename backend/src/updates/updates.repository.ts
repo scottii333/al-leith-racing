@@ -15,7 +15,7 @@ import {
 import { recordAudit } from '../audit/audit.repository.js';
 import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
-import type { Database } from '../database/database.js';
+import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
   profiles,
@@ -29,6 +29,28 @@ import type { Feed, LikersPage } from './updates.schemas.js';
 
 // The app shows "99+" past this, so counting further would be wasted work.
 export const UNSEEN_COUNT_CAP = 100;
+
+// Hidden, not deleted, and written in the admin record in the same step (decision 2).
+// Takes the caller's transaction, so closing a report can hide the update in its own step (decision 0075).
+export async function hideUpdate(
+  tx: Transaction,
+  actorId: string,
+  id: string,
+): Promise<boolean> {
+  const [row] = await tx
+    .update(updates)
+    .set({ deletedAt: sql`now()` })
+    .where(and(eq(updates.id, id), isNull(updates.deletedAt)))
+    .returning({ id: updates.id });
+  if (!row) return false;
+  await recordAudit(tx, {
+    actorId,
+    action: 'hide',
+    targetTable: 'updates',
+    targetId: id,
+  });
+  return true;
+}
 
 @Injectable()
 export class UpdatesRepository {
@@ -139,23 +161,8 @@ export class UpdatesRepository {
       .orderBy(asc(updateVideos.position));
   }
 
-  // Hidden, not deleted, and written in the admin record in the same step (decision 2).
   hide(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(updates)
-        .set({ deletedAt: sql`now()` })
-        .where(and(eq(updates.id, id), isNull(updates.deletedAt)))
-        .returning({ id: updates.id });
-      if (!row) return false;
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'hide',
-        targetTable: 'updates',
-        targetId: id,
-      });
-      return true;
-    });
+    return this.db.transaction((tx) => hideUpdate(tx, member.id, id));
   }
 
   // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).

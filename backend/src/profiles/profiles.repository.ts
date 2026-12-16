@@ -3,7 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { Member } from '../auth/member.js';
-import type { Database } from '../database/database.js';
+import type { Database, Transaction } from '../database/database.js';
 import {
   pgConstraint,
   pgErrorCode,
@@ -28,6 +28,30 @@ const changeable = (id: string) =>
     ne(profiles.status, 'removed'),
     ne(profiles.role, 'system_admin'),
   );
+
+// The account stays for the admin record; its phones are forgotten so they stop getting members' news.
+// Takes the caller's transaction, so closing a report can remove access in its own step (decision 0075).
+export async function removeAccess(
+  tx: Transaction,
+  actorId: string,
+  id: string,
+): Promise<boolean> {
+  const [row] = await tx
+    .update(profiles)
+    .set({ status: 'removed' })
+    .where(changeable(id))
+    .returning({ fullName: profiles.fullName });
+  if (!row) return false;
+  await tx.delete(devices).where(eq(devices.profileId, id));
+  await recordAudit(tx, {
+    actorId,
+    action: 'remove',
+    targetTable: 'profiles',
+    targetId: id,
+    details: { fullName: row.fullName },
+  });
+  return true;
+}
 
 @Injectable()
 export class ProfilesRepository {
@@ -159,25 +183,8 @@ export class ProfilesRepository {
     });
   }
 
-  // The account stays for the admin record; its phones are forgotten so they stop getting members' news.
   remove(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(profiles)
-        .set({ status: 'removed' })
-        .where(changeable(id))
-        .returning({ fullName: profiles.fullName });
-      if (!row) return false;
-      await tx.delete(devices).where(eq(devices.profileId, id));
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'remove',
-        targetTable: 'profiles',
-        targetId: id,
-        details: { fullName: row.fullName },
-      });
-      return true;
-    });
+    return this.db.transaction((tx) => removeAccess(tx, member.id, id));
   }
 }
 
