@@ -5,7 +5,11 @@ import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
-import type { Feed } from './updates.schemas.js';
+import {
+  writeLikesCursor,
+  type Feed,
+  type LikersPage,
+} from './updates.schemas.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
 
@@ -64,6 +68,15 @@ export class UpdatesService {
   async unlike(member: Member, id: string) {
     await this.findVisible(member, id);
     await this.updates.unlike(id, member.id);
+  }
+
+  // Everyone who may see the update may see who liked it (R6); only the name and role go out, never the email.
+  async likers(member: Member, id: string, page: LikersPage) {
+    await this.findVisible(member, id);
+    const rows = await this.updates.likers(id, page);
+    return toPage(rows, page.limit, (last) =>
+      writeLikesCursor(last.likedAt, last.id),
+    );
   }
 
   // R5: only owners and the admin count in "Seen by"; a trainer watching is not recorded.
