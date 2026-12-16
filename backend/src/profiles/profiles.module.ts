@@ -7,9 +7,10 @@ import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesController } from './profiles.controller.js';
 import { ProfilesRepository } from './profiles.repository.js';
 import { ProfilesService } from './profiles.service.js';
+import { TrainerAccountsController } from './trainer-accounts.controller.js';
 
 @Module({
-  controllers: [ProfilesController],
+  controllers: [ProfilesController, TrainerAccountsController],
   providers: [
     ProfilesService,
     ProfilesRepository,

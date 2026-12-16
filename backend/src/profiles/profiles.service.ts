@@ -26,6 +26,10 @@ export class ProfilesService {
     return { items: await this.profiles.list() };
   }
 
+  async trainers() {
+    return { items: await this.profiles.trainers() };
+  }
+
   async findOne(id: string) {
     const account = await this.profiles.find(id);
     if (!account) throw new NotFoundException('Account not found');
