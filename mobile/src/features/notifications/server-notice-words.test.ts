@@ -6,7 +6,7 @@ import { serverNoticeWords } from './server-notice-words';
 const base = { id: 'n1', unread: true } as const;
 
 describe('serverNoticeWords', () => {
-  it('names who posted and the horse, and opens Updates', () => {
+  it('names who posted and the horse, and opens Updates without the update id', () => {
     const notice: ServerNotice = {
       ...base,
       kind: 'newPost',
@@ -19,6 +19,25 @@ describe('serverNoticeWords', () => {
       href: '/members/home',
     });
   });
+
+  it.each(['newPost', 'postLiked', 'newComment'] as const)(
+    'opens the update itself from a %s notification when its id is known',
+    (kind) => {
+      const notice: ServerNotice = {
+        ...base,
+        kind,
+        actorName: 'Karl Burke',
+        horseName: 'Miss Yechance',
+        updateId: '01900000-0000-7000-8000-0000000000a1',
+      };
+      expect(serverNoticeWords(notice, 'en').href).toBe(
+        '/members/post/01900000-0000-7000-8000-0000000000a1',
+      );
+      expect(serverNoticeWords({ ...notice, updateId: undefined }, 'en').href).toBe(
+        '/members/home',
+      );
+    },
+  );
 
   it('says a like and a comment in Arabic', () => {
     const liked: ServerNotice = { ...base, kind: 'postLiked', actorName: 'خديجة', horseName: 'X' };

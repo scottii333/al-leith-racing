@@ -8,11 +8,11 @@ import type { NoticeWords } from './notifications';
 type Say = (key: MessageKey, values?: Record<string, string>) => string;
 type Words = (notice: ServerNotice, say: Say, language: Language) => NoticeWords;
 
-// Updates on our server are not shown in the app yet, so their notifications open Updates.
+// The update's own page; without its id, Updates. Notifications sits in the Updates tab, so a push keeps Back.
 const updateWords: Words = (notice, say) => ({
   who: notice.actorName ?? say('notifications.club'),
   text: say(`notifications.${notice.kind as 'newPost'}`, { horse: notice.horseName ?? '' }),
-  href: '/members/home',
+  href: notice.updateId ? `/members/post/${encodeURIComponent(notice.updateId)}` : '/members/home',
 });
 
 // The horse's own page; without its link, Horses, where owners and the admin see every horse.

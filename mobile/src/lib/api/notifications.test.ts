@@ -47,13 +47,15 @@ describe('loadUnreadCount', () => {
 });
 
 const karl = { id: 'a1', fullName: 'Karl Burke' };
+const UPDATE_ID = '01900000-0000-7000-8000-0000000000a1';
+
 const post = {
   id: 'n1',
   kind: 'newPost',
   createdAt: '2026-12-16T08:00:00Z',
   readAt: null,
   actor: karl,
-  update: { id: 'u1', horse: { slug: 'miss-yechance', name: 'Miss Yechance' } },
+  update: { id: UPDATE_ID, horse: { slug: 'miss-yechance', name: 'Miss Yechance' } },
   horse: null,
   win: null,
   raceDay: null,
@@ -67,9 +69,17 @@ describe('readServerNotice', () => {
       unread: true,
       actorName: 'Karl Burke',
       horseName: 'Miss Yechance',
+      updateId: UPDATE_ID,
       win: undefined,
       raceDay: undefined,
     });
+  });
+
+  it('drops an update id of the wrong shape but still shows the notification', () => {
+    for (const id of ['u1', '../races', 42, null]) {
+      const odd = { ...post, update: { ...post.update, id } };
+      expect(readServerNotice(odd)).toMatchObject({ kind: 'newPost', updateId: undefined });
+    }
   });
 
   it('keeps no horse link for an update, whose horse is not the one added', () => {
