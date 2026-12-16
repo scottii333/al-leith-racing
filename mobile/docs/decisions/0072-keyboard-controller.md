@@ -9,7 +9,7 @@
 - **Library:** `react-native-keyboard-controller` 1.22.7, the version Expo SDK 58 lists for itself (`npx expo install`). The newest release is 1.25.1 (12 December 2026); it waits for the next Expo upgrade so it stays matched with the SDK ([Expo, Keyboard handling](https://docs.expo.dev/guides/keyboard-handling/)).
 - **One wrapper at the root:** `KeyboardProvider` in `src/app/_layout.tsx`, so every screen knows where the keyboard is.
 - **One shared form body:** `FormScroll` (`src/components/ui/form-scroll.tsx`) used by Add a horse, Add a race, New update, Change password and the admin's sheets (Invite, Correct name). It leaves a small gap between the box and the keyboard, lets a tap on a button go through while the keyboard is open, and closes the keyboard when the form is dragged.
-- **Comments:** the comment box sits at the bottom of its sheet, so it uses the library's own `KeyboardAvoidingView`, which lifts the box with the keyboard.
+- **Comments:** the comment box sits at the bottom of its sheet, so it uses the library's own `KeyboardAvoidingView`, which lifts the box with the keyboard. It has `automaticOffset` on: the sheet starts below the top of the screen, and without it the box stopped short, half behind the keyboard (seen on the owner's iPhone, 2026-12-16).
 - **Sign in stays as it is:** it already worked with the iPhone's own setting and Android padding, so it was not changed.
 - **Saving closes the keyboard first** (pull request #253, `use-press-once.ts`), so the toast and the closing sheet are not hidden behind it.
 
