@@ -3,6 +3,7 @@ import { FlatList, KeyboardAvoidingView, Pressable, Text, TextInput, View } from
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
@@ -98,6 +99,8 @@ function CommentBox({ postKey }: { postKey: string }) {
   // On Android the tab bar stays over the sheet, so the box sits above it.
   const tabBar = useTabBarSpace();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
+  const box = { focused };
   const me = useMe();
   const send = () => {
     if (me && addComment(postKey, me, text)) setText('');
@@ -118,8 +121,10 @@ function CommentBox({ postKey }: { postKey: string }) {
         onChangeText={setText}
         maxLength={COMMENT_MAX}
         multiline
-        className="min-h-control flex-1 rounded-card border border-hairline bg-background px-md py-compact text-body text-foreground"
-        style={multilineInputText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className={`flex-1 py-compact text-body text-foreground ${fieldBoxClass(box)}`}
+        style={[multilineInputText, fieldBoxStyle(box, theme)]}
       />
       <Pressable
         accessibilityRole="button"

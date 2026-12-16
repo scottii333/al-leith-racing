@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { inputText, size, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -18,12 +20,20 @@ type SearchBarProps = {
 const ICON = 18;
 const BADGE = spacing.md + spacing.xs;
 
-/** A rounded search bar with an optional round filter button beside it (approved design C). */
+/**
+ * The search box, in the same filled box as every form (decision 0070), with an optional round
+ * filter button beside it. Like the phone's own search field, its hint sits inside the box.
+ */
 export function SearchBar({ placeholder, value, onChangeText, filter }: SearchBarProps) {
   const theme = useTheme();
+  const [focused, setFocused] = useState(false);
+  const box = { focused };
   return (
     <View className="flex-row items-center gap-sm">
-      <View className="min-h-control flex-1 flex-row items-center gap-sm rounded-full border border-hairline bg-surface px-md">
+      <View
+        className={`flex-1 flex-row items-center gap-sm ${fieldBoxClass(box)}`}
+        style={fieldBoxStyle(box, theme)}
+      >
         <Icon name="search" size={ICON} color={theme.muted} />
         <TextInput
           accessibilityLabel={placeholder}
@@ -33,6 +43,8 @@ export function SearchBar({ placeholder, value, onChangeText, filter }: SearchBa
           onChangeText={onChangeText}
           autoCorrect={false}
           returnKeyType="search"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           className="flex-1 py-sm text-foreground"
           style={inputText}
         />

@@ -96,7 +96,7 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 ## Search bar — `src/components/ui/search-bar.tsx`
 
-A rounded search bar to type in: give it `value` and `onChangeText`. (The mode where the whole bar opened something was removed on 2026-11-14, when Races got a typed search, [decision 0043](./decisions/0043-owner-races-all-trainers.md).) `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
+The search box to type in, in the shared field box with its hint inside (since 2026-12-16): give it `value` and `onChangeText`. Every search in the app uses it, Community's included. (The mode where the whole bar opened something was removed on 2026-11-14, when Races got a typed search, [decision 0043](./decisions/0043-owner-races-all-trainers.md).) `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
 
 ## Add pill — `src/components/ui/add-pill.tsx`
 
@@ -143,7 +143,7 @@ The one look for every box you type in or choose from, so forms never drift apar
 | Wrong | The same in `error`, with the message under the box |
 | Locked | Faded to 40% |
 
-The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race and the search in the horse picker. The search bars, the comment box and New update's description follow in the next step ([issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
+The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race, the search in the horse picker, the shared search bar, the comment box and New update's description (the last three since 2026-12-16, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 

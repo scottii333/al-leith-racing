@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { usePressOnce } from '@/hooks/use-press-once';
@@ -146,6 +147,8 @@ function DescriptionField({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const [focused, setFocused] = useState(false);
+  const box = { focused };
   return (
     <View className="gap-sm">
       <Text className="text-label text-muted">{t('newPost.description')}</Text>
@@ -158,8 +161,14 @@ function DescriptionField({
         onChangeText={onChange}
         maxLength={DESCRIPTION_MAX}
         multiline
-        className="rounded-card border border-hairline bg-surface px-md py-compact text-body text-foreground"
-        style={[multilineInputText, { minHeight: size.thumbLarge + spacing.lg }]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className={`py-compact text-body text-foreground ${fieldBoxClass(box)}`}
+        style={[
+          multilineInputText,
+          fieldBoxStyle(box, theme),
+          { minHeight: size.thumbLarge + spacing.lg },
+        ]}
       />
       <View className="flex-row items-center gap-xs">
         <Icon name="lock" size={12} color={theme.muted} />
