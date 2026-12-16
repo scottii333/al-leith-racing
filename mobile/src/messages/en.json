@@ -710,7 +710,9 @@
     "removeTitle": "Remove this race?",
     "removeText": "Owners will no longer see it.",
     "removed": "Race removed",
-    "cantRemove": "Could not remove this race"
+    "cantRemove": "Could not remove this race",
+    "edit": "Edit race",
+    "updated": "Race updated"
   },
   "horses": {
     "title": "Your horses",

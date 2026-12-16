@@ -1,6 +1,6 @@
 # 0074 — A trainer edits or removes their own race from its page
 
-**State:** Accepted (owner's choice, 2026-12-16). Remove race built 2026-12-16; Edit race follows (issue #284).   **Date:** 2026-12-16
+**State:** Accepted (owner's choice, 2026-12-16). Remove race and Edit race built 2026-12-16 (issue #284).   **Date:** 2026-12-16
 
 **In plain words:** on the page of one of their own races, a trainer has a round "…" button at the top, opposite Back. It opens the phone's own menu with **Edit race** and **Remove race** (in red). Remove asks first ("Remove this race?", "Owners will no longer see it.") and then returns to the list with the short message "Race removed". There is no Undo. Owners and the system admin see no "…": only the trainer changes their own races. The owner compared three places for these buttons and two kinds of Undo on the design canvas on 16 December ([Edit and remove a race](https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE#page-editrace)) and chose A, the "…" menu, with no Undo.
 
@@ -10,7 +10,7 @@
 - **The menu:** the phone's own: the iPhone's action sheet (opening from the button on iOS 26), and Android's own dialog. One shared piece, `showActionMenu` (`src/components/ui/action-menu.ts`), so later menus (Report, issue #206) look the same.
 - **Remove:** asks first with the phone's alert, then `DELETE /race-entries/<id>`. Our server hides the race (it is not erased), so the system admin can bring it back. A race already gone counts as removed. If it fails, the alert says why (signed out, no connection, server busy or refused), and the race stays.
 - **No Undo:** the question before removing is the safety. Only the system admin can bring a race back, so an Undo for the trainer would need our server to change, or a wait of a few seconds before removing.
-- **Edit:** the Add a race form, filled in, with Save off until something changes, then "Race updated" (next step; our server's `PATCH /race-entries/<id>` is pull request #289).
+- **Edit:** the Add a race form, titled "Edit race" and filled in with the race, with Save off until a box changes. Save sends the whole race (`PATCH /race-entries/<id>`; a box left empty clears it), and the page shows the change after "Race updated". The same checks and messages as Add a race. A race whose day has passed offers only Remove, because our server refuses a past date. No notification on an edit: owners were told when the race was added, and the race page shows the change.
 
 ## Pros
 

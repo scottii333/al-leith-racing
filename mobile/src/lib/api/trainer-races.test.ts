@@ -1,5 +1,6 @@
 import {
   addRace,
+  editRace,
   listsToRefresh,
   ownRacesQuery,
   type RaceEntry,
@@ -59,6 +60,33 @@ describe('addRace', () => {
   ])('turns %s into %s', async (problem, result) => {
     const call = jest.fn().mockResolvedValue({ ok: false, problem });
     await expect(addRace(entry, call)).resolves.toBe(result);
+  });
+});
+
+describe('editRace', () => {
+  it('sends the whole race as a change to that race', async () => {
+    const call = jest.fn().mockResolvedValue({ ok: true, data: { id: 'race-1' } });
+    await expect(editRace('race-1', entry, call)).resolves.toBe('saved');
+    expect(call).toHaveBeenCalledWith('/race-entries/race-1', { patch: entry });
+  });
+
+  it('keeps an odd id inside the path', async () => {
+    const call = jest.fn().mockResolvedValue({ ok: true, data: {} });
+    await editRace('a/b?c', entry, call);
+    expect(call).toHaveBeenCalledWith('/race-entries/a%2Fb%3Fc', { patch: entry });
+  });
+
+  it.each([
+    ['conflict', 'duplicate'],
+    ['not-found', 'horse-not-found'],
+    ['signed-out', 'signed-out'],
+    ['network', 'network'],
+    ['no-pass', 'network'],
+    ['unavailable', 'unavailable'],
+    ['refused', 'refused'],
+  ])('turns %s into %s', async (problem, result) => {
+    const call = jest.fn().mockResolvedValue({ ok: false, problem });
+    await expect(editRace('race-1', entry, call)).resolves.toBe(result);
   });
 });
 

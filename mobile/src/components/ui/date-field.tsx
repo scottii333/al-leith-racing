@@ -146,17 +146,3 @@ function formatValue(value: Date, mode: 'date' | 'time', language: Language): st
       : { hour: '2-digit', minute: '2-digit', hour12: false };
   return new Intl.DateTimeFormat(locale, options).format(value);
 }
-
-/** "2026-11-22" from a picked date, on the phone's own calendar day. */
-export function toIsoDate(value: Date): string {
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-  return `${value.getFullYear()}-${month}-${day}`;
-}
-
-/** "14:30" from a picked time. */
-export function toTime(value: Date): string {
-  const hours = String(value.getHours()).padStart(2, '0');
-  const minutes = String(value.getMinutes()).padStart(2, '0');
-  return `${hours}:${minutes}`;
-}

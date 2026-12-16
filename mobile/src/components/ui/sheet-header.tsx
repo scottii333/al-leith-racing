@@ -14,6 +14,8 @@ type SheetHeaderProps = {
   onAction: () => unknown;
   /** For screen tests. */
   actionTestID?: string;
+  /** True while the action has nothing to do, such as an edit with nothing changed. */
+  actionOff?: boolean;
 };
 
 /** The top of a form sheet, like the phone's own: Cancel, the title, and the main action. */
@@ -24,6 +26,7 @@ export function SheetHeader({
   action,
   onAction,
   actionTestID,
+  actionOff = false,
 }: SheetHeaderProps) {
   const top = useSheetTop(spacing.sm);
   const theme = useTheme();
@@ -47,10 +50,10 @@ export function SheetHeader({
         testID={actionTestID}
         accessibilityRole="button"
         accessibilityLabel={action}
-        accessibilityState={{ busy, disabled: busy }}
-        disabled={busy}
+        accessibilityState={{ busy, disabled: busy || actionOff }}
+        disabled={busy || actionOff}
         onPress={press}
-        className="min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70"
+        className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${actionOff ? 'opacity-40' : ''}`}
       >
         {busy ? (
           <ActivityIndicator color={theme['on-primary']} />

@@ -1,26 +1,17 @@
 import { useRef, useState } from 'react';
 
-import { toIsoDate, toTime } from '@/components/ui/date-field';
 import { useTranslation } from '@/i18n';
 import type { ServerHorse } from '@/lib/api/horses';
-import { toRaceEntry, useAddRace } from '@/lib/api/trainer-races';
+import { type RaceEntry, toRaceEntry, useAddRace, useEditRace } from '@/lib/api/trainer-races';
 import { todayIso } from '@/lib/data/race-days';
 import { checkRace, type RaceProblem } from '@/lib/data/trainer-races';
 import { showToast } from '@/lib/toast';
 
 import { outcomeOfRaceAdd, type RaceSaveLine } from './race-form-outcome';
+import { asInput, EMPTY_RACE_FORM, type RaceForm, sameRaceForm } from './race-form-values';
 
-const EMPTY = {
-  horseKey: undefined as string | undefined,
-  race: '',
-  racecourse: '',
-  date: undefined as Date | undefined,
-  time: undefined as Date | undefined,
-  metres: '',
-  raceClass: '',
-};
-
-export type RaceForm = typeof EMPTY;
+/** The race being edited and how it stood, or nothing for Add a race. */
+export type RaceEditing = { id: string; start: RaceForm };
 
 /** Which problems belong to which box. */
 const PROBLEMS_OF: Record<keyof RaceForm, readonly RaceProblem[]> = {
@@ -33,38 +24,51 @@ const PROBLEMS_OF: Record<keyof RaceForm, readonly RaceProblem[]> = {
   raceClass: ['raceClass'],
 };
 
-/** The picked day and time as the checks read them: "2026-11-22" and "14:30". */
-const asInput = (form: RaceForm) => ({
-  ...form,
-  date: form.date ? toIsoDate(form.date) : undefined,
-  time: form.time ? toTime(form.time) : undefined,
-});
-
-/**
- * The Add a race form's boxes, its problems, and Add. Add checks the boxes on the phone, then our
- * server checks again and keeps the race for the signed-in trainer (rule R7).
- */
-export function useRaceForm(horses: readonly ServerHorse[], onDone: () => void) {
-  const add = useAddRace();
-  const { t } = useTranslation();
-  const [form, setForm] = useState<RaceForm>(EMPTY);
+/** The boxes, their problems and the line over them; changing a box clears its own problem. */
+function useRaceBoxes(start: RaceForm) {
+  const [form, setForm] = useState<RaceForm>(start);
   const [problems, setProblems] = useState<readonly RaceProblem[]>([]);
   const [line, setLine] = useState<RaceSaveLine>();
-  // Counts the times the sheet was closed, so a late answer never writes on a sheet opened again.
-  const closes = useRef(0);
-
-  // Changing a box clears its own problem, so the red goes away as soon as it is fixed.
   const set = <K extends keyof RaceForm>(key: K, value: RaceForm[K]) => {
     setForm((before) => ({ ...before, [key]: value }));
     setProblems((before) => before.filter((problem) => !PROBLEMS_OF[key].includes(problem)));
     setLine(undefined);
   };
+  const reset = () => {
+    setForm(start);
+    setProblems([]);
+    setLine(undefined);
+  };
+  return { form, set, problems, setProblems, line, setLine, reset };
+}
+
+/** Add or Edit, and the words of its toast once our server kept the race. */
+function useSendRace(editing: RaceEditing | undefined) {
+  const add = useAddRace();
+  const edit = useEditRace();
+  if (!editing) return { send: add, kept: 'trainerRaces.form.added' } as const;
+  return { send: (entry: RaceEntry) => edit(editing.id, entry), kept: 'race.updated' } as const;
+}
+
+/**
+ * The race form's boxes, its problems, and its save (Add or Edit). The boxes are checked on the
+ * phone, then our server checks again and keeps the race for the signed-in trainer (rule R7).
+ */
+export function useRaceForm(
+  horses: readonly ServerHorse[],
+  onDone: () => void,
+  editing?: RaceEditing,
+) {
+  const { send, kept } = useSendRace(editing);
+  const { t } = useTranslation();
+  const start = editing?.start ?? EMPTY_RACE_FORM;
+  const { form, set, problems, setProblems, line, setLine, reset } = useRaceBoxes(start);
+  // Counts the times the sheet was closed, so a late answer never writes on a sheet opened again.
+  const closes = useRef(0);
 
   const cancel = () => {
     closes.current += 1;
-    setForm(EMPTY);
-    setProblems([]);
-    setLine(undefined);
+    reset();
     onDone();
   };
 
@@ -76,16 +80,16 @@ export function useRaceForm(horses: readonly ServerHorse[], onDone: () => void) 
     }
     setLine(undefined);
     const opened = closes.current;
-    const outcome = outcomeOfRaceAdd(await add(toRaceEntry(result.race)));
+    const outcome = outcomeOfRaceAdd(await send(toRaceEntry(result.race)));
     if (opened !== closes.current) return;
     if (outcome.done) {
       cancel();
-      showToast(t('trainerRaces.form.added'));
+      showToast(t(kept));
       return;
     }
     setProblems(outcome.problems);
     setLine(outcome.line);
   };
 
-  return { form, set, problems, line, save, cancel };
+  return { form, set, problems, line, save, cancel, changed: !sameRaceForm(form, start) };
 }

@@ -99,3 +99,36 @@ export function useAddRace() {
     return result;
   };
 }
+
+/** How Edit race ended, in words the form turns into a message. */
+export type EditRaceResult = 'saved' | 'duplicate' | 'horse-not-found' | SaveProblem;
+
+/**
+ * Asks our server to change one of the trainer's own races; the whole race is sent, so a box left
+ * empty clears it. The server checks every box again and that the race and horse are the caller's own.
+ */
+export async function editRace(
+  id: string,
+  entry: RaceEntry,
+  call: Call = callApi,
+): Promise<EditRaceResult> {
+  const answer = await call(`/race-entries/${encodeURIComponent(id)}`, { patch: entry });
+  if (answer.ok) return 'saved';
+  if (answer.problem === 'conflict') return 'duplicate';
+  // Our server says "not found" for a horse that is not theirs and for a race removed meanwhile; both mean choose again.
+  if (answer.problem === 'not-found') return 'horse-not-found';
+  return saveProblemFor(answer.problem);
+}
+
+/** Edit a race, then ask again for the races (and the horses when one was not found), as after Add. */
+export function useEditRace() {
+  const client = useQueryClient();
+  return async (id: string, entry: RaceEntry): Promise<EditRaceResult> => {
+    const result = await editRace(id, entry);
+    const lists = result === 'horse-not-found' ? ['races', 'horses'] : ['races'];
+    if (result !== 'signed-out') {
+      lists.forEach((list) => void client.invalidateQueries({ queryKey: [list] }));
+    }
+    return result;
+  };
+}

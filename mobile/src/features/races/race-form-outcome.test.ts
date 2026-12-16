@@ -5,6 +5,10 @@ describe('outcomeOfRaceAdd', () => {
     expect(outcomeOfRaceAdd('added')).toEqual({ done: true });
   });
 
+  it('closes the sheet once our server kept an edit', () => {
+    expect(outcomeOfRaceAdd('saved')).toEqual({ done: true });
+  });
+
   it('says the race is already added, with no box turned red', () => {
     expect(outcomeOfRaceAdd('duplicate')).toEqual({ done: false, problems: [], line: 'duplicate' });
   });
