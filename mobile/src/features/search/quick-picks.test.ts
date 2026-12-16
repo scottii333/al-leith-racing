@@ -67,6 +67,14 @@ describe('getQuickPicks: places', () => {
     expect(new Set(names(english.places)).size).toBe(english.places.length);
   });
 
+  it('gives a UAE racecourse its colour, in Arabic too, and leaves other places plain', () => {
+    const courses = (picks: typeof english.places) => picks.map((pick) => pick.course);
+    expect(courses(english.places).slice(0, 3)).toEqual(['meydan', 'abudhabi', 'jebelali']);
+    expect(courses(arabic.places)).toEqual(courses(english.places));
+    const southwell = english.places.find((pick) => pick.words === 'Southwell');
+    expect(southwell).toEqual({ words: 'Southwell' });
+  });
+
   it('uses the Arabic place names from the words file', () => {
     expect(names(arabic.places).slice(0, 3)).toEqual(['ميدان', 'أبوظبي', 'جبل علي']);
   });

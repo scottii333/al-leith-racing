@@ -1,7 +1,9 @@
 import type { ImageContentPosition, ImageSource } from 'expo-image';
 
+import type { VenueKey } from '@/lib/data/race-days';
 import type { TeamMember } from '@/lib/data/team';
 import { newestFirst, type Win } from '@/lib/data/wins';
+import en from '@/messages/en.json';
 
 /** One chip shown before typing: its words go into the search bar when tapped. */
 export type QuickPick = {
@@ -9,6 +11,8 @@ export type QuickPick = {
   /** A small round photo: the horse's newest win or the trainer's portrait. Places show a pin. */
   photo?: ImageSource;
   focus?: ImageContentPosition;
+  /** A UAE racecourse, so its pin takes that course's colour from the Races tab. */
+  course?: VenueKey;
 };
 
 export type QuickPicks = {
@@ -60,9 +64,21 @@ function trainerPicks(
     .map((member) => ({ words: name(member), photo: member.thumb }));
 }
 
+/** The UAE racecourses with their own colour, found by the English name so Arabic finds them too. */
+const UAE_COURSES: Record<string, VenueKey> = {
+  Meydan: 'meydan',
+  'Abu Dhabi': 'abudhabi',
+  'Jebel Ali': 'jebelali',
+  'Al Ain': 'alain',
+  Sharjah: 'sharjah',
+};
+
 /** Racecourses where the horses won, the most wins first, each once. */
 function placePicks(newest: readonly Win[], venue: QuickPickTexts['venue']): QuickPick[] {
-  return mostFirst(newest, venue).map(({ words }) => ({ words }));
+  return mostFirst(newest, venue).map(({ words, first }) => {
+    const course = UAE_COURSES[en.wins[first.key].venue];
+    return course ? { words, course } : { words };
+  });
 }
 
 /**

@@ -7,7 +7,7 @@
 1. **Before typing:** "Search" is said once, as the hint inside the search bar (the header shows only the Back button). Below it, three sections of chips, each at most 6:
    - **Horses:** the horses with the most wins first; the same number of wins puts the newest win first. Each chip has a small round photo of that newest win.
    - **Trainers:** in the Team page's order, each with a portrait. A trainer with no portrait yet is left out.
-   - **Places:** the racecourses where the horses won, each once, the most wins first, with a pin.
+   - **Places:** the racecourses where the horses won, each once, the most wins first, with a pin. A UAE racecourse (Meydan, Abu Dhabi, Jebel Ali, Al Ain, Sharjah) gets a solid pin in its own colour from the Races tab (`venue-*` in [design-system.md](./design-system.md)); other places keep a plain grey pin (owner's choice, 2026-12-16).
 
    Tapping a chip puts its words in the search bar, puts the keyboard away and shows the results, as if they had been typed. Clearing the search (or Cancel) brings the picks back.
 2. **While typing:** the cards update with every letter. Capital letters do not matter, and every word typed must match (so "Miss Yechance" finds her, "Miss Nobody" finds nothing).

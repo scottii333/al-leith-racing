@@ -32,7 +32,12 @@ export function QuickPickChip({ pick, onPress }: QuickPickChipProps) {
           style={{ width: PHOTO, height: PHOTO, borderRadius: radius.full }}
         />
       ) : (
-        <Icon name="map-pin" size={PIN} color={theme.muted} />
+        <Icon
+          name="map-pin"
+          size={PIN}
+          color={pick.course ? theme[`venue-${pick.course}`] : theme.muted}
+          filled={pick.course !== undefined}
+        />
       )}
       <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
         {pick.words}
