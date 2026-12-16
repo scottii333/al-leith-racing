@@ -8,9 +8,12 @@ export type Member = {
   role: MemberRole;
 };
 
+// Loaded in the same query as the member, so checking the community rules (decision 0076) costs no extra query.
+export type SignedInMember = Member & { rulesVersion: number | null };
+
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {
-    user: Member;
+    user: SignedInMember;
   }
 }
 

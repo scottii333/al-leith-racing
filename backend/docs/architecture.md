@@ -94,7 +94,7 @@ flowchart TD
 
 1. Read the rule in [spec.md](../../mobile/docs/spec.md) and the table in [database.md](../../mobile/docs/database.md). If a rule is missing, ask the owner first.
 2. Add the tables to the right group file in `src/database/schema/`, run `npm run db:generate -- --name=<what changed>`, read the SQL file it writes, and run `npm run db:migrate`.
-3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only the health checks and public facts (reading wins) are `@Public()`.
+3. Make the feature folder: schemas, repository, service, policy, controller, module. Add the module to `app.module.ts`. Every address declares `@Can(...)` or `@Can.Anyone()`; only the health checks and public facts (reading wins) are `@Public()`. An address where members create or edit posts or comments also carries `@RulesAgreed()` (decision 0076).
 4. Write the tests in the same change ([testing.md](./testing.md)), including "someone else's row is not found".
 5. Check the [security list](./security.md) and update the docs the feature touches.
 
@@ -123,8 +123,8 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `POST /updates/:id/views` | Every member | Counts a watch; only owners and the admin are counted (R5) |
 | `GET /updates/:id/views` | The trainer who posted it | "Seen by" (R5) |
 | `GET /updates/:id/comments` | Every member, own | Comments, oldest first. Each has `editedAt`: when its author last changed the words, or `null`, so the app shows "Edited" to everyone |
-| `POST /updates/:id/comments` | Every member | Adds a comment, trimmed, 1 to 500 characters (R6) |
-| `PATCH /updates/:id/comments/:commentId` | The author only, never the system admin (issue #287) | Changes the words with the same checks as adding (`{ body }`) and answers the comment. `editedAt` is set only when the words really change. Someone else's comment answers 403; a removed comment, or one on an update the caller cannot see, 404. Nobody is notified |
+| `POST /updates/:id/comments` | Every member who agreed to the current community rules | Adds a comment, trimmed, 1 to 500 characters (R6). Before agreeing: 403 `community_rules_not_agreed` (see below) |
+| `PATCH /updates/:id/comments/:commentId` | The author only, never the system admin (issue #287) | Changes the words with the same checks as adding (`{ body }`) and answers the comment. `editedAt` is set only when the words really change. Someone else's comment answers 403; a removed comment, or one on an update the caller cannot see, 404. Nobody is notified. Before agreeing to the current community rules: 403 `community_rules_not_agreed` |
 | `DELETE /updates/:id/comments/:commentId` | The author, the system admin | Hides it and writes the admin record |
 | `POST /updates/:id/restore`, `POST /updates/:id/comments/:commentId/restore`, `POST /race-entries/:id/restore`, `POST /wins/:id/restore` | The system admin | Brings back a hidden item and writes the admin record; a race answers 409 if the same race was added again since |
 | `GET /wins` | Everyone, no sign-in | The wins, newest race first, in English and Arabic, with the horse and trainers |
@@ -145,6 +145,14 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /trainers/:slug` | Everyone, no sign-in | One trainer |
 | `GET /me` | Every member | Their own account: name, email, role and status, and `rulesToAccept`: `true` until they agree to the current community rules (never agreed, or agreed to an older version), so the app asks first. Never a place on the public Team page (decision 0063) |
 | `POST /me/community-rules` | Every member | Agrees to the community rules: `{ version }`, which must be the current version (`COMMUNITY_RULES_VERSION` in `src/profiles/community-rules.ts`, today 1); any other version answers 409, a body that is not a whole number from 1 answers 400. Saves the database's time and the version, and answers 200 with the same account as `GET /me`. Agreeing again keeps the first time. Posting limit (decision 0076) |
+
+**Community rules before posting (decision 0076).** An address that creates or edits a post or comment carries `@RulesAgreed()` (`src/profiles/rules-agreed.guard.ts`). Until the member agrees to the current rules, it answers 403 with this body, for every role, the system admin too:
+
+```json
+{ "statusCode": 403, "error": "Forbidden", "message": "Agree to the community rules first", "errorCode": "community_rules_not_agreed" }
+```
+
+The app recognises `errorCode`. Today it is on `POST /updates/:id/comments` and `PATCH /updates/:id/comments/:commentId`; posting a new update (waiting for S3) gets it too when built. Never on removing (`DELETE`), likes, seen, views, reports, reading or the agreement itself. The check comes after sign-in (401 first) and before the body is read.
 | `GET /trainer-accounts` | Owners, the system admin (a trainer gets 403, R3) | The trainers who have an account and are not removed (invited ones included), A to Z whatever the capitals, with only their id and full name, for the members' Trainers row and tab. Never an email, role or status |
 | `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
 | `POST /members` | The system admin | Invites an owner or a trainer with only a full name, an email and a role (R2, R14, decision 0063). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email already taken: 409. Cognito not reachable: 503 |
