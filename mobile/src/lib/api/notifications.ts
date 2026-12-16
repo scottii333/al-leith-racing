@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, wholeNumber } from '@/lib/api/read';
+import { record, text, uuid, wholeNumber } from '@/lib/api/read';
 import { useSession } from '@/lib/session';
 
 type ApiCall = ReturnType<typeof createApiClient>;
@@ -61,6 +61,8 @@ export type ServerNotice = {
   horseName?: string;
   /** The horse added, so its notification opens that horse's page. */
   horseSlug?: string;
+  /** The update a post, like or comment is about, so its notification opens that update. */
+  updateId?: string;
   win?: {
     raceEn: string;
     raceAr: string;
@@ -146,6 +148,8 @@ export function readServerNotice(value: unknown): ServerNotice | undefined {
     actorName: text(record(row.actor)?.fullName),
     horseName: horseName(row),
     horseSlug: text(record(row.horse)?.slug),
+    // An id of the wrong shape is dropped, so the notification still shows and opens Updates.
+    updateId: uuid(record(row.update)?.id),
     win: readWin(row.win),
     raceDay: readRaceDay(row.raceDay),
     raceEntry: readRaceEntry(row.raceEntry),
