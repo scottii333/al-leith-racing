@@ -4,7 +4,7 @@
 
 **State:** Plan agreed (owner's decisions 2026-12-08, section 8). **All 17 tables built on 2026-12-08** in `backend/` as Drizzle migration files, with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Addresses built for every table the app uses: horses, race entries, updates, wins, the race calendar, notifications, phones, the team, accounts with the admin's tools, and the admin record (inviting through Cognito since 2026-12-15); sending push and live notifications comes with AWS. The public facts still live in the app's code until they are copied into the database. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` is deployed, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
 
-**The same plan as a page to view and share:** https://claude.ai/artifact/RHj3p6DeThJKu7TKheMURm
+**As pages to view** (in "Al Leith Racing: how the system works", for the owner and developers only): [the database as built, with its data flows](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database) and [this first plan](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database-plan).
 
 ## 1. What goes where
 

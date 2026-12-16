@@ -38,7 +38,7 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 
 ## Keeping development almost free
 
-**Cost estimate:** worked out from AWS's own price list for the UAE region on 2026-12-07, for 20 to 50 people: [Al Leith Racing app: AWS cost estimate (UAE region)](https://claude.ai/artifact/V5qqupMhXjfz1U3cjijMyB) (a private page, shared by the owner on request).
+**Cost estimate:** worked out from AWS's own price list for the UAE region on 2026-12-07, for 20 to 50 people: [the AWS cost page](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#costs) in "Al Leith Racing: how the system works" (a private page for the owner and developers).
 
 | Setup | Cost (USD) |
 |---|---|
