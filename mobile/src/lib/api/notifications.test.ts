@@ -72,13 +72,25 @@ describe('readServerNotice', () => {
     });
   });
 
+  it('keeps no horse link for an update, whose horse is not the one added', () => {
+    expect(readServerNotice(post)?.horseSlug).toBeUndefined();
+  });
+
   it('knows a read one', () => {
     expect(readServerNotice({ ...post, readAt: '2026-12-16T09:00:00Z' })?.unread).toBe(false);
   });
 
   it('reads a horse, a win and a race day', () => {
-    const horse = { ...post, kind: 'horseAdded', update: null, horse: { name: 'Al Mubhir' } };
-    expect(readServerNotice(horse)?.horseName).toBe('Al Mubhir');
+    const horse = {
+      ...post,
+      kind: 'horseAdded',
+      update: null,
+      horse: { slug: 'al-mubhir', name: 'Al Mubhir' },
+    };
+    expect(readServerNotice(horse)).toMatchObject({
+      horseName: 'Al Mubhir',
+      horseSlug: 'al-mubhir',
+    });
     const win = {
       ...post,
       kind: 'newWin',

@@ -15,10 +15,13 @@ const updateWords: Words = (notice, say) => ({
   href: '/members/home',
 });
 
+// The horse's own page; without its link, Horses, where owners and the admin see every horse.
 const horseWords: Words = (notice, say) => ({
   who: notice.actorName ?? say('notifications.club'),
   text: say('notifications.horseAdded', { horse: notice.horseName ?? '' }),
-  href: '/members/horses',
+  href: notice.horseSlug
+    ? `/members/horse/${encodeURIComponent(notice.horseSlug)}`
+    : '/members/horses',
 });
 
 const winWords: Words = ({ win }, say, language) => {

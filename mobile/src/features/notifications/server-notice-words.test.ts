@@ -27,19 +27,27 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(comment, 'ar').text).toBe('علّق على تحديثك عن X.');
   });
 
-  it('names the trainer who added a horse, and opens Horses', () => {
+  it('names the trainer who added a horse, and opens that horse', () => {
     const notice: ServerNotice = {
       ...base,
       kind: 'horseAdded',
       actorName: 'Karl Burke',
       horseName: 'Al Mubhir',
+      horseSlug: 'al-mubhir',
     };
     expect(serverNoticeWords(notice, 'en')).toEqual({
       who: 'Karl Burke',
       text: 'added Al Mubhir.',
-      href: '/members/horses',
+      href: '/members/horse/al-mubhir',
     });
     expect(serverNoticeWords(notice, 'ar').text).toBe('أضاف Al Mubhir.');
+  });
+
+  it('opens Horses when a new horse has no link, and keeps a link to one page', () => {
+    const notice: ServerNotice = { ...base, kind: 'horseAdded', horseName: 'Al Mubhir' };
+    expect(serverNoticeWords(notice, 'en').href).toBe('/members/horses');
+    const odd: ServerNotice = { ...notice, horseSlug: '../races' };
+    expect(serverNoticeWords(odd, 'en').href).toBe('/members/horse/..%2Fraces');
   });
 
   it('names the trainer, horse, race, racecourse and day of a new race, and opens Races', () => {
