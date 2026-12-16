@@ -1,16 +1,20 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
+import { ErrorText } from '@/components/ui/error-text';
+import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
+import { type RenameResult, useRenameMember } from '@/lib/api/rename-member';
 import { useSession } from '@/lib/session';
 
 import { MemberGate } from './member-gate';
 import { checkFullName, NAME_MAX, type NameProblem } from './member-input';
 import { mayChange } from './member-list';
-import { sayNeedsServer } from './needs-server';
+import { saveName } from './save-name';
 import { SheetFrame } from './sheet-frame';
 
 /**
@@ -39,10 +43,26 @@ function NameForm({ member }: { member: Account }) {
   const router = useRouter();
   const [name, setName] = useState(member.fullName);
   const [problem, setProblem] = useState<NameProblem>();
-  const save = () => {
+  const [saveProblem, setSaveProblem] = useState<Exclude<RenameResult, 'saved'>>();
+  const rename = useRenameMember();
+  const edit = (text: string) => {
+    setName(text);
+    setProblem(undefined);
+    setSaveProblem(undefined);
+  };
+  // Returns the saving, so Save shows its spinner and ignores taps until it ends.
+  const save = async () => {
     const found = checkFullName(name);
     setProblem(found);
-    if (!found) sayNeedsServer(t, () => router.back());
+    setSaveProblem(undefined);
+    if (found) return;
+    const result = await saveName({ member, name }, rename);
+    if (result !== 'saved') return setSaveProblem(result);
+    // A closing sheet says nothing to VoiceOver, so the save is announced after the page it opens on.
+    AccessibilityInfo.announceForAccessibilityWithOptions(t('admin.nameSheet.saved'), {
+      queue: true,
+    });
+    router.back();
   };
   return (
     <SheetFrame
@@ -52,10 +72,15 @@ function NameForm({ member }: { member: Account }) {
       action={t('admin.save')}
       onAction={save}
     >
+      {saveProblem === 'not-found' ? (
+        <ErrorText text={t('admin.notFound')} />
+      ) : (
+        <SaveProblemText problem={saveProblem} />
+      )}
       <TextField
         label={t('admin.nameSheet.label')}
         value={name}
-        onChangeText={setName}
+        onChangeText={edit}
         maxLength={NAME_MAX}
         autoCapitalize="words"
         autoCorrect={false}

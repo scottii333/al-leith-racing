@@ -1125,7 +1125,8 @@
     },
     "nameSheet": {
       "title": "Correct name",
-      "label": "Full name"
+      "label": "Full name",
+      "saved": "Name saved"
     },
     "roleSheet": {
       "title": "Change role",
