@@ -40,7 +40,7 @@ There are three separate copies of the database: development (fake data), previe
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, role change, account removal, hiding or bringing back an update, comment or race entry) | R14: a record that cannot be changed (the database refuses any change or delete) |
+| Messages | `audit_log` | One admin action (invite, name correction, role change, account removal, hiding or bringing back an update, comment or race entry, closing a report) | R14: a record that cannot be changed (the database refuses any change or delete) |
 
 ## 3. Table diagrams (ERD)
 
@@ -268,7 +268,7 @@ erDiagram
   audit_log {
     bigint id PK
     uuid actor_id FK
-    text action "invite, rename, change_role, remove, hide, restore"
+    text action "invite, rename, change_role, remove, hide, restore, close_report"
     text target_table
     uuid target_id
     jsonb details
@@ -295,7 +295,7 @@ erDiagram
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
 | `notifications` | — | R own, U own (mark read) | Same | Same | C |
 | `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
-| `reports` | — | C: someone else's comment on their own update, someone else's account (never another trainer's, R3, and never the system admin's) | C: a trainer's update, someone else's comment or account (never the system admin's) | R, U (close; step 2, planned). Never C, and never reported | C: every system admin's notification in the same step |
+| `reports` | — | C: someone else's comment on their own update, someone else's account (never another trainer's, R3, and never the system admin's) | C: a trainer's update, someone else's comment or account (never the system admin's) | R, U (closes with Remove content, Remove access or No action, and the other open reports about the same thing with it; each close in `audit_log`). Never C, and never reported | C: every system admin's notification in the same step |
 | `audit_log` | — | — | — | R | C only: never U or D |
 
 ## 5. Where data flows (DFD)

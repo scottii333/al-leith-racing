@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "54c90bc7-a574-432f-9b52-4747790c94d3",
+  "prevIds": [
+    "6d9c1d61-00f8-4efb-a191-95d76df61474"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "audit_log"
+      ],
+      "writes": [
+        "s|ck|app.audit_log.audit_log_action"
+      ],
+      "reads": [
+        "n|tbl|app.audit_log",
+        "n|sch|app",
+        "n|col|app.audit_log.action",
+        "e|col|app.audit_log.action"
+      ],
+      "sqlHash": "3cf5c0c40b932d86"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"audit_log\",\"audit_log_action\"]",
+      "set": {
+        "value": "\"action\" in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report')"
+      }
+    }
+  ]
+}

@@ -1,4 +1,9 @@
-import { createReportSchema } from './reports.schemas.js';
+import {
+  closeReportSchema,
+  createReportSchema,
+  readReportsCursor,
+  reportsPageSchema,
+} from './reports.schemas.js';
 
 const id = '0193b6a2-7c1e-7d3a-9f00-1a2b3c4d5e6f';
 
@@ -70,5 +75,27 @@ describe('createReportSchema', () => {
     expect(
       createReportSchema.safeParse({ ...ok, id: 'karl-burke' }).success,
     ).toBe(false);
+  });
+});
+
+describe('closeReportSchema', () => {
+  it('takes only Remove content, Remove access or No action', () => {
+    for (const action of ['remove_content', 'remove_access', 'no_action'])
+      expect(closeReportSchema.parse({ action })).toEqual({ action });
+    expect(closeReportSchema.safeParse({ action: 'delete' }).success).toBe(
+      false,
+    );
+    expect(closeReportSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe('reportsPageSchema and readReportsCursor', () => {
+  it('reads which part of the list the cursor is in, and refuses anything else', () => {
+    expect(reportsPageSchema.parse({})).toEqual({ limit: 20 });
+    expect(readReportsCursor(`open_${id}`)).toEqual({ state: 'open', id });
+    expect(readReportsCursor(`closed_${id}`)).toEqual({ state: 'closed', id });
+    expect(readReportsCursor(undefined)).toBeUndefined();
+    for (const after of [id, `hidden_${id}`, 'open_karl-burke', `open_${id}x`])
+      expect(reportsPageSchema.safeParse({ after }).success).toBe(false);
   });
 });

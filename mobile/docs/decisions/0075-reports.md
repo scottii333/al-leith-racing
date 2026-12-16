@@ -1,6 +1,6 @@
 # 0075 — Members report an update, a comment or an account to the system admin
 
-**State:** Accepted (owner's choices, 2026-12-15 and 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server taking reports and telling the system admin, built 2026-12-16. Step 2, the admin's list of reports and closing one, comes next; the Report button in the app after it.   **Date:** 2026-12-16
+**State:** Accepted (owner's choices, 2026-12-15 and 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server taking reports and telling the system admin, built 2026-12-16. Step 2, the admin's list of reports and closing one, built on our server 2026-12-16 (see "Admin part"); the app's Admin › Reports screen and the Report button in the app come next.   **Date:** 2026-12-16
 
 **In plain words:** a member who sees something wrong (a post, a comment, or a person) can report it. They pick a reason, may add a short explanation, and send it. Every system admin gets a notification and later decides what to do: remove the post or comment, remove the person's access, or nothing. Nobody else is told, and the person reported never learns who reported them.
 
@@ -25,13 +25,27 @@ The owner decided that the system admin removing a member's access covers Apple'
 - **A report has a reason:** spam or advertising (`spam`); rude, abusive or hateful (`abuse`); false or misleading (`false`); something else (`other`). An explanation of up to 500 letters is optional, and required for "Something else". Spaces at the ends do not count.
 - **Once while open:** the same person reporting the same thing again, while their report is still open, gets "Already reported" (409). The database holds this rule (a unique index on open reports), so a double tap or two requests at once cannot make two.
 - **Who is told:** every system admin gets a "new report" notification, saved in the same step as the report (all or nothing). Nobody else is told. The reported member is never told who reported them, and the reporter is not told the outcome: the answer is only the report's number.
-- **Kept for the admin:** each report stays open until the admin closes it, saying who closed it, when, and what was done (Remove content, Remove access or No action). These are empty until step 2 builds closing.
+- **Kept for the admin:** each report stays open until the admin closes it, saying who closed it, when, and what was done (Remove content, Remove access or No action).
 - **When the reported thing is deleted for good** (a member deleting their account, rule R21), the reports about their updates and comments go with them, since nothing is left to act on. Reports about the account itself stay, because an empty account record stays ([decision 0066](./0066-account-deletion.md)).
-- **Where it lives:** the `reports` table in the app's schema ([database.md](../database.md)), and `POST /reports` on our server ([backend architecture](../../../backend/docs/architecture.md#the-addresses)).
+- **Where it lives:** the `reports` table in the app's schema ([database.md](../database.md)), and `POST /reports`, `GET /reports`, `GET /reports/open-count` and `POST /reports/:id/close` on our server ([backend architecture](../../../backend/docs/architecture.md#the-addresses)).
 
 ## App part
 
 Built 2026-12-16 (issue #206): the app's call to `POST /reports` with its checks, the sheet's words in English and Arabic, and the admin's "new report" notification, which opens the Account tab for now (`src/lib/api/reports.ts`, `src/lib/api/notifications.ts`, `src/features/notifications/server-notice-words.ts`, with tests). The Report choices on an update, a comment and a profile, and the sheet itself, come next.
+
+## Admin part
+
+Built on our server 2026-12-16 (issue #206). Only the system admin reads and closes reports; anyone else gets "not allowed" (403), like every other admin tool.
+
+- **The list** (`GET /reports`): open reports first, newest first, then closed ones, most recently closed first, a page at a time. Each shows the reason, the explanation, who reported it, and what it is about: for an update, its trainer and horse (an update has no words of its own); for a comment, its writer and words; for an account, the name, role and status. Each also says whether the update or comment is already hidden, and for a closed report what was done, by whom and when. A report whose update or comment was deleted for good is gone with it.
+- **The number** (`GET /reports/open-count`): how many are open, counted up to 100, for a number on the Admin row.
+- **Closing** (`POST /reports/:id/close`), with one of three actions:
+  - **Remove content:** hides the update or comment, exactly as the admin's own Remove does (it can be brought back). Not for a report about an account.
+  - **Remove access:** removes the access of the account reported, or of the update's trainer or the comment's writer, exactly as Remove access on the Members screen does. Never a system admin's account. For an update, that is the update's trainer (`trainerId`): today the person who posted (`postedBy`) is always that trainer, so this is to look at again if an admin ever posts for a trainer.
+  - **No action:** nothing changes.
+- **One report closes the others about the same thing.** When the admin closes a report, every other open report about the same update, comment or account closes with it, with the same action. The admin decides once, and does not see the same thing again in the open list. A new report made after that is a new decision.
+- **All or nothing, and written down:** the action, the closing and one admin record line per closed report (`close_report`, with the kind and the action) are saved in one step. Something already hidden or already removed counts as done, so the admin can close a report about something they removed before reading it. Closing a report that is already closed answers 409, also when two closes arrive at once.
+- **Nobody is told.** No notification goes to the reporter or to the member reported. Who reported reaches only the system admin.
 
 ## Pros
 
