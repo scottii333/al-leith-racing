@@ -57,6 +57,8 @@ export class UpdatesRepository {
         likeCount: sql<number>`(select count(*)::int from ${updateLikes} where ${updateLikes.updateId} = ${updates.id})`,
         commentCount: sql<number>`(select count(*)::int from ${updateComments} where ${updateComments.updateId} = ${updates.id} and ${updateComments.deletedAt} is null)`,
         likedByMe: sql<boolean>`exists (select 1 from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${updateLikes.profileId} = ${member.id})`,
+        // A trainer's watch is never stored (R5), so for a trainer this is always false.
+        seenByMe: sql<boolean>`exists (select 1 from ${updateViews} where ${updateViews.updateId} = ${updates.id} and ${updateViews.profileId} = ${member.id})`,
       })
       .from(updates)
       .innerJoin(profiles, eq(profiles.id, updates.trainerId))

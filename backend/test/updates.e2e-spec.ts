@@ -76,6 +76,7 @@ describe('Updates (e2e)', () => {
       likeCount: 0,
       commentCount: 0,
       likedByMe: false,
+      seenByMe: false,
     });
     expect(res.body.videos).toEqual([
       {
@@ -331,6 +332,46 @@ describe('Updates (e2e)', () => {
     ]);
     await request(server()).get(views).set(as(s.token.owner)).expect(403);
     await request(server()).get(views).set(as(s.token.two)).expect(404);
+  });
+
+  it('says whether each person has seen the update, in the feed and on its own page (R5)', async () => {
+    const seen = await postUpdate();
+    const seenByMe = async (token: string) => {
+      const one = await request(server())
+        .get(`/updates/${seen}`)
+        .set(as(token))
+        .expect(200);
+      const feed = await request(server())
+        .get('/updates')
+        .query({ trainerId: s.accounts.one.id, limit: 50 })
+        .set(as(token))
+        .expect(200);
+      const inFeed = feed.body.items.find((u: { id: string }) => u.id === seen);
+      // The feed and the update's own page must always agree.
+      expect(inFeed.seenByMe).toBe(one.body.seenByMe);
+      return one.body.seenByMe as boolean;
+    };
+    try {
+      expect(await seenByMe(s.token.owner)).toBe(false);
+
+      await request(server())
+        .post(`/updates/${seen}/views`)
+        .set(as(s.token.owner))
+        .expect(204);
+      expect(await seenByMe(s.token.owner)).toBe(true);
+      // Each person's own: the owner watching does not count for the admin.
+      expect(await seenByMe(s.token.admin)).toBe(false);
+
+      // A trainer's watch is never stored (R5), so it stays false for them.
+      await request(server())
+        .post(`/updates/${seen}/views`)
+        .set(as(s.token.one))
+        .expect(204);
+      expect(await seenByMe(s.token.one)).toBe(false);
+    } finally {
+      // Other tests count trainer one's updates in the feed.
+      await db.delete(updates).where(eq(updates.id, seen));
+    }
   });
 
   it('lets the trainer remove their own update and the admin any update, never owners (decision 2)', async () => {
