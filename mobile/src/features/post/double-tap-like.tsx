@@ -46,7 +46,7 @@ export function DoubleTapLike({
   const lastTap = useRef(0);
   const single = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(single.current), []);
-  const toggleLike = useToggleLike(t('members.post.likeFailed'));
+  const toggleLike = useToggleLike(postKey, t('members.post.likeFailed'));
   const heart = useSharedValue(0);
   const heartStyle = useAnimatedStyle(() => ({
     opacity: heart.value > 0 ? Math.min(1, heart.value * 2) : 0,
@@ -54,7 +54,7 @@ export function DoubleTapLike({
   }));
 
   const like = () => {
-    if (!liked) toggleLike({ id: postKey, liked: true });
+    if (!liked) toggleLike(true);
     heart.set(
       // Two quick bounces, then it fades: about half a second in all.
       withSequence(

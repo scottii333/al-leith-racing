@@ -10,7 +10,7 @@ import {
   withLike,
 } from '@/lib/api/likes';
 import { callApi } from '@/lib/api/our-api';
-import type { ServerUpdate } from '@/lib/api/updates';
+import { feedQuery, type ServerUpdate } from '@/lib/api/updates';
 import { getToast, hideToast } from '@/lib/toast';
 
 jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
@@ -110,39 +110,110 @@ describe('likeEverywhere', () => {
 
 describe('likeMutation', () => {
   const send = jest.mocked(callApi);
-  const tap = (client: QueryClient, liked: boolean) =>
-    new MutationObserver(client, likeMutation(client, ['updates', 'me'], 'Like not saved.'))
-      .mutate({ id: ID, liked })
+  const mine = { key: ['updates', 'me'], on: true } as const;
+  const tap = (
+    client: QueryClient,
+    liked: boolean,
+    feed = feedQuery({ userId: 'me', role: 'owner' }),
+  ) =>
+    new MutationObserver(client, likeMutation(client, feed, ID, 'Like not saved.'))
+      .mutate(liked)
       .catch(() => undefined);
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  /** An answer from our server that waits until the test lets it through. */
+  const held = () => {
+    let answer = () => {};
+    const promise = new Promise<ApiAnswer>(
+      (resolve) => (answer = () => resolve({ ok: true, data: null })),
+    );
+    return { promise, answer };
+  };
+  const saved = (client: QueryClient) => client.getQueryData(mine.key);
 
   beforeEach(() => send.mockReset());
   afterEach(hideToast);
 
   it('shows the like before our server answers, keeps it on a yes, then asks again', async () => {
     const client = newClient();
-    client.setQueryData(['updates', 'me'], [update(ID)]);
-    let yes = () => {};
-    send.mockReturnValue(new Promise((resolve) => (yes = () => resolve({ ok: true, data: null }))));
+    client.setQueryData(mine.key, [update(ID)]);
+    const first = held();
+    send.mockReturnValue(first.promise);
     const refresh = jest.spyOn(client, 'invalidateQueries');
     const done = tap(client, true);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(client.getQueryData(['updates', 'me'])).toEqual([update(ID, 2, true)]);
+    await settle();
+    expect(saved(client)).toEqual([update(ID, 2, true)]);
     expect(refresh).not.toHaveBeenCalled();
-    yes();
+    first.answer();
     await done;
-    expect(client.getQueryData(['updates', 'me'])).toEqual([update(ID, 2, true)]);
-    expect(refresh).toHaveBeenCalledWith({ queryKey: ['updates', 'me'] });
+    expect(saved(client)).toEqual([update(ID, 2, true)]);
+    expect(refresh).toHaveBeenCalledWith({ queryKey: mine.key });
     expect(getToast()).toBeUndefined();
+  });
+
+  it('stops a refresh on its way before changing the like, so it cannot bring the old one back', async () => {
+    const client = newClient();
+    client.setQueryData(mine.key, [update(ID)]);
+    send.mockResolvedValue({ ok: true, data: null });
+    const seenOnCancel: unknown[] = [];
+    jest.spyOn(client, 'cancelQueries').mockImplementation((filters) => {
+      seenOnCancel.push(filters, saved(client));
+      return Promise.resolve();
+    });
+    await tap(client, true);
+    expect(seenOnCancel).toEqual([{ queryKey: mine.key }, [update(ID)]]);
+  });
+
+  it('sends quick taps one at a time, in order, and asks again only after the last answer', async () => {
+    const client = newClient();
+    client.setQueryData(mine.key, [update(ID)]);
+    const on = held();
+    const off = held();
+    send.mockReturnValueOnce(on.promise).mockReturnValueOnce(off.promise);
+    const refresh = jest.spyOn(client, 'invalidateQueries');
+    const first = tap(client, true);
+    const second = tap(client, false);
+    await settle();
+    expect(saved(client)).toEqual([update(ID, 1, false)]);
+    expect(send.mock.calls).toEqual([[`/updates/${ID}/like`, { put: true }]]);
+    on.answer();
+    await first;
+    await settle();
+    expect(refresh).not.toHaveBeenCalled();
+    expect(send.mock.calls).toEqual([
+      [`/updates/${ID}/like`, { put: true }],
+      [`/updates/${ID}/like`, { remove: true }],
+    ]);
+    off.answer();
+    await second;
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it('puts the like back and says so when our server refuses or cannot be reached', async () => {
     for (const problem of ['refused', 'network'] as const) {
       const client = newClient();
-      client.setQueryData(['updates', 'me'], [update(ID, 3, true)]);
+      client.setQueryData(mine.key, [update(ID, 3, true)]);
       send.mockResolvedValue({ ok: false, problem });
       await tap(client, false);
-      expect(client.getQueryData(['updates', 'me'])).toEqual([update(ID, 3, true)]);
+      expect(saved(client)).toEqual([update(ID, 3, true)]);
       expect(getToast()?.text).toBe('Like not saved.');
     }
+  });
+
+  it('says nothing when the update was removed, since the refresh takes it away', async () => {
+    const client = newClient();
+    client.setQueryData(mine.key, [update(ID)]);
+    send.mockResolvedValue({ ok: false, problem: 'not-found' });
+    await tap(client, true);
+    expect(saved(client)).toEqual([update(ID)]);
+    expect(getToast()).toBeUndefined();
+  });
+
+  it('sends nothing and changes nothing when nobody is signed in', async () => {
+    const client = newClient();
+    client.setQueryData(['updates', undefined], [update(ID)]);
+    await tap(client, true, feedQuery(undefined));
+    expect(send).not.toHaveBeenCalled();
+    expect(client.getQueryData(['updates', undefined])).toEqual([update(ID)]);
+    expect(getToast()).toBeUndefined();
   });
 });

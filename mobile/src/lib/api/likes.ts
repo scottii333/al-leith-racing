@@ -61,26 +61,37 @@ export function likeEverywhere(
 
 const LIKE_KEY = ['like'] as const;
 
+/** The saved updates of the signed-in person, as `feedQuery` gives them. */
+type Feed = ReturnType<typeof feedQuery>;
+
+// The update was removed: there is nothing to save, and the refresh takes it off the screen.
+const isGone = (error: Error) => error instanceof ApiFailure && error.problem === 'not-found';
+
 /**
- * The heart's steps: the like shows at once, then our server is asked. If it refuses or cannot be
- * reached, the like goes back and a short toast says so.
+ * One update's heart: the like shows at once, then our server is asked, one tap at a time and in
+ * order. If our server refuses or cannot be reached, the like goes back and a short toast says so.
  */
 export function likeMutation(
   client: QueryClient,
-  key: readonly unknown[],
+  { key, on }: Feed,
+  id: string,
   problemWords: string,
-): UseMutationOptions<void, Error, LikeChange> {
+): UseMutationOptions<void, Error, boolean> {
+  // Signed out, a tap changes nothing on screen and sends nothing.
+  if (!on) return { mutationFn: () => Promise.resolve() };
   return {
     mutationKey: LIKE_KEY,
-    mutationFn: ({ id, liked }) => (liked ? likeUpdate(id) : unlikeUpdate(id)),
-    onMutate: async (change) => {
+    // Taps on one update reach our server one by one, so a quick on and off never lands out of order.
+    scope: { id: `like:${id}` },
+    mutationFn: (liked) => (liked ? likeUpdate(id) : unlikeUpdate(id)),
+    onMutate: async (liked) => {
       // A refresh already on its way would bring the old like back over the new one.
       await client.cancelQueries({ queryKey: key });
-      likeEverywhere(client, key, change);
+      likeEverywhere(client, key, { id, liked });
     },
-    onError: (_error, change) => {
-      likeEverywhere(client, key, { ...change, liked: !change.liked });
-      showToast(problemWords);
+    onError: (error, liked) => {
+      likeEverywhere(client, key, { id, liked: !liked });
+      if (!isGone(error)) showToast(problemWords);
     },
     onSettled: () => {
       // Only after the last tap's answer, so an earlier answer never undoes a later tap on screen.
@@ -90,12 +101,9 @@ export function likeMutation(
   };
 }
 
-/** Turns the signed-in person's like on or off on an update. */
-export function useToggleLike(problemWords: string) {
+/** Turns the signed-in person's like on (true) or off (false) on one update. */
+export function useToggleLike(id: string, problemWords: string): (liked: boolean) => void {
   const client = useQueryClient();
-  const { key, on } = feedQuery(useSession());
-  const mutation = useMutation(likeMutation(client, key, problemWords));
-  return (change: LikeChange) => {
-    if (on) mutation.mutate(change);
-  };
+  const feed = feedQuery(useSession());
+  return useMutation(likeMutation(client, feed, id, problemWords)).mutate;
 }

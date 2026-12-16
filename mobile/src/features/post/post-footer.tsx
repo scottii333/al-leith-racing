@@ -46,7 +46,7 @@ export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
 function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const toggleLike = useToggleLike(t('members.post.likeFailed'));
+  const toggleLike = useToggleLike(postKey, t('members.post.likeFailed'));
   const scale = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const press = () => {
@@ -58,7 +58,7 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
         ),
       );
     }
-    toggleLike({ id: postKey, liked: !liked });
+    toggleLike(!liked);
   };
   return (
     <Pressable
