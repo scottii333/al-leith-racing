@@ -50,6 +50,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 | AWS reached with a borrowed one-hour role allowed five Cognito actions on one pool, never a stored key (decision 0060) | `src/profiles/member-accounts.ts`, `mobile/docs/aws-setup.md` |
 | The first system admin only by a server command, once per database | `src/profiles/first-admin.*`, `test/first-admin.e2e-spec.ts` |
 | Fake test updates only on this computer: the command refuses unless `NODE_ENV` is `development` and the database is local, before connecting | `src/updates/dev-test-updates.safety.spec.ts`, `test/dev-test-updates.e2e-spec.ts` |
+| The app never gets a stored file name: each video comes only as a link, made in one place, and test clips get none in production. Real uploads get short-lived signed S3 links when file storage is built | `src/updates/video-links.ts`, `src/updates/video-links.spec.ts`, `test/updates.e2e-spec.ts` |
 | Removing an account takes effect on the next request and forgets its phones | `src/profiles/profiles.repository.ts`, `src/auth/` |
 | The team list shows team facts only, never emails or who has an account | `src/trainers/`, `test/trainers.e2e-spec.ts` |
 | Only the system admin adds or removes wins and race days, or brings back a hidden item | `src/common/admin.policy.ts`, `test/wins.e2e-spec.ts`, `test/race-days.e2e-spec.ts` |

@@ -7,6 +7,7 @@ import { UpdatesController } from './updates.controller.js';
 import { UpdateCommentPolicy, UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { UpdatesService } from './updates.service.js';
+import { VideoLinks } from './video-links.js';
 
 @Module({
   controllers: [UpdatesController, UpdateCommentsController],
@@ -18,6 +19,7 @@ import { UpdatesService } from './updates.service.js';
     UpdateCommentsRepository,
     UpdatePolicy,
     UpdateCommentPolicy,
+    VideoLinks,
   ],
 })
 export class UpdatesModule {}

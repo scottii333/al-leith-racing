@@ -79,7 +79,7 @@ flowchart TD
 | `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses` | Built |
 | `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `DELETE /race-entries/:id` | Built |
-| `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address | Built (posting waits for S3) |
+| `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address. `sample-clips.ts` is the one list of those test clips; `video-links.ts` is the one place that turns a stored file name into a link | Built (posting waits for S3) |
 | `src/wins/` | `GET /wins`, `GET /wins/:slug`, `POST /wins`, `DELETE /wins/:id` | Built (editing waits for the admin screens) |
 | `src/race-days/` | `GET /race-days`, `POST /race-days`, `DELETE /race-days/:id` | Built |
 | `src/notifications/` | The member's notifications, the unread count, marking read; and the helpers that write them when someone likes, comments, a trainer adds a horse or race, or the admin adds a win or race day | Built (push and live delivery planned) |
@@ -110,8 +110,8 @@ All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and t
 | `GET /race-entries/:id` | Every member, own | One race, with its trainer and horse, for the race's own page (from a race card or a notification); a removed race answers 404 |
 | `POST /race-entries` | Trainers | Enters one of their own horses (R7); 409 if that horse already has a race with the same name that day (capitals and spaces at the ends do not count) |
 | `DELETE /race-entries/:id` | The trainer who entered it | Hides it and writes the admin record |
-| `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos |
-| `GET /updates/:id` | Every member, own | One update |
+| `GET /updates` | Every member, own | The feed, newest first, with likes, comments and ready videos. Each video comes with a play link (`url`) and a still (`posterUrl`), never its stored file name; for now only the development test clips have links, and never in production (real uploads get short-lived S3 links later) |
+| `GET /updates/:id` | Every member, own | One update, its videos the same as in the feed |
 | `DELETE /updates/:id` | The trainer who posted it, the system admin | Hides it and writes the admin record |
 | `PUT /updates/:id/like`, `DELETE /updates/:id/like` | Every member | Like and unlike; doing it twice changes nothing (R6) |
 | `POST /updates/:id/views` | Every member | Counts a watch; only owners and the admin are counted (R5) |

@@ -4,6 +4,7 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
+import { VideoLinks } from './video-links.js';
 import type { PageAfterId } from '../common/paging.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
@@ -13,6 +14,7 @@ export class UpdatesService {
   constructor(
     private readonly updates: UpdatesRepository,
     private readonly authorization: AuthorizationService,
+    private readonly links: VideoLinks,
   ) {}
 
   async feed(member: Member, page: PageAfterId) {
@@ -89,7 +91,13 @@ export class UpdatesService {
         horse: { id: horseId, slug: horseSlug, name: horseName },
         videos: videos
           .filter((video) => video.updateId === update.id)
-          .map(({ id, position, seconds }) => ({ id, position, seconds })),
+          .map(({ id, position, seconds, videoKey, posterKey }) => ({
+            id,
+            position,
+            seconds,
+            url: this.links.signedLink(videoKey),
+            posterUrl: this.links.signedLink(posterKey),
+          })),
       }),
     );
   }

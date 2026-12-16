@@ -1,8 +1,14 @@
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { eq } from 'drizzle-orm';
 import type { Database } from '../src/database/database.js';
 import { updates, updateVideos } from '../src/database/schema/index.js';
+import {
+  SAMPLE_CLIPS,
+  samplePosterKey,
+  sampleVideoKey,
+} from '../src/updates/sample-clips.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -71,7 +77,71 @@ describe('Updates (e2e)', () => {
       commentCount: 0,
       likedByMe: false,
     });
-    expect(res.body.videos).toHaveLength(1);
+    expect(res.body.videos).toEqual([
+      {
+        id: expect.any(String),
+        position: 1,
+        seconds: 12,
+        url: null,
+        posterUrl: null,
+      },
+    ]);
+  });
+
+  it('sends a play link and a still for a test clip, never the stored file name', async () => {
+    const [clip] = SAMPLE_CLIPS;
+    const [update] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.accounts.one.id,
+        horseId: s.horseOne.id,
+        postedBy: s.accounts.one.id,
+      })
+      .returning();
+    await db.insert(updateVideos).values({
+      updateId: update!.id,
+      position: 1,
+      videoKey: sampleVideoKey(clip.clip),
+      posterKey: samplePosterKey(clip.clip),
+      seconds: clip.seconds,
+      status: 'ready',
+    });
+    try {
+      const one = await request(server())
+        .get(`/updates/${update!.id}`)
+        .set(as(s.token.owner))
+        .expect(200);
+      expect(one.body.videos).toEqual([
+        {
+          id: expect.any(String),
+          position: 1,
+          seconds: clip.seconds,
+          url: clip.url,
+          posterUrl: clip.posterUrl,
+        },
+      ]);
+
+      const feed = await request(server())
+        .get('/updates')
+        .set(as(s.token.owner))
+        .expect(200);
+      const inFeed = feed.body.items.find(
+        (item: { id: string }) => item.id === update!.id,
+      );
+      expect(inFeed.videos[0]).toMatchObject({
+        url: clip.url,
+        posterUrl: clip.posterUrl,
+      });
+      expect(JSON.stringify(feed.body)).not.toMatch(
+        /videoKey|posterKey|sample:/,
+      );
+      expect(JSON.stringify(one.body)).not.toMatch(
+        /videoKey|posterKey|sample:/,
+      );
+    } finally {
+      // Other tests count the updates in the feed, and the seed test looks for this clip.
+      await db.delete(updates).where(eq(updates.id, update!.id));
+    }
   });
 
   it('counts one like per person, and a second tap takes it back (R6)', async () => {

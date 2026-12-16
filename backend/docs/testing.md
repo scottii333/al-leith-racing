@@ -7,8 +7,8 @@
 | Layer | What it catches | Command | State |
 |---|---|---|---|
 | Types, code rules, format | Wrong types, risky code patterns, untidy files | `npm run check` (also runs the next row) | Built |
-| Unit tests (Vitest) | Wrong answers in one piece: settings, input checks, permission rules, paging, the date cursor, the UAE date, names | `npm test` | Built: 78 tests |
-| Whole-server tests | The real server and addresses on a real database: who sees what, who may change what, what is refused | `npm run test:e2e` (needs `npm run db:up`) | Built: 112 tests, the database rules below included (rate limits and security headers, sign-in, horses, race entries, updates, wins, race days, notifications, phones, the team, accounts and admin tools, the admin record, health, the development test updates) |
+| Unit tests (Vitest) | Wrong answers in one piece: settings, input checks, permission rules, paging, the date cursor, the UAE date, names, video links | `npm test` | Built: 83 tests |
+| Whole-server tests | The real server and addresses on a real database: who sees what, who may change what, what is refused | `npm run test:e2e` (needs `npm run db:up`) | Built: 113 tests, the database rules below included (rate limits and security headers, sign-in, horses, race entries, updates, wins, race days, notifications, phones, the team, accounts and admin tools, the admin record, health, the development test updates) |
 | Database rules | The database itself refuses bad data, even if a bug gets past the server: limits, one like per person, a trainer's own horses only, the same race once per horse and day, the admin record locked, the app's people kept in the `app` schema | Part of `npm run test:e2e` (`test/database.e2e-spec.ts`) | Built: 16 tests |
 | Automatic check on GitHub | All of the above, plus the build, on every pull request and every push to `main`, with its own throwaway database | Runs by itself (`.github/workflows/backend-check.yml`) | Built |
 | Security review | Holes in sign-in, data and key changes | `/security-review` | Before merging those changes |
@@ -47,7 +47,7 @@
 - 6 updates on his horse, each with one finished video (one per free Mixkit sample clip the app already uses). If he has no horse, it first adds one called "Test Horse", linked to him the same way `POST /horses` does.
 - On those updates, from every owner and admin account: a view on each, a like on every other one, and the comment "Test comment." on the first two. Trainers' views are never recorded ("Seen by" counts only owners and the admin, R5).
 
-The videos are stored as `sample:<clip>.mp4` and `sample:<clip>.jpg`, not real file names, so the server can later tell a test clip from a real upload.
+The videos are stored as `sample:<clip>.mp4` and `sample:<clip>.jpg`, not real file names, so the server can tell a test clip from a real upload. When the feed is read, the server turns them into the clip's Mixkit play link and still (`src/updates/sample-clips.ts`, the one list of these clips), except in production, where they get no link at all (`src/updates/video-links.ts`).
 
 - **Fake data only.** No real horse, race or result is invented; updates have no text, only a video (R4).
 - **Safe to run again.** Each clip is used once, so a second run adds nothing (it says "Nothing added").
