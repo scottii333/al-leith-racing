@@ -7,7 +7,7 @@ import { SeenBy } from '@/features/post/seen-by';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { guardLinkPress, useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
-import { formatDayOf } from '@/lib/format-date';
+import { formatMoment } from '@/lib/format-date';
 
 import type { FeedPost } from './feed-post';
 
@@ -29,7 +29,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
   const { t, language } = useTranslation();
   const openScreen = useOpenScreen();
   const { author } = post;
-  const meta = `${t('members.roles.trainer')} · ${formatDayOf(post.createdAt, language)}`;
+  const meta = `${t('members.roles.trainer')} · ${formatMoment(post.createdAt, language)}`;
 
   return (
     <View className="gap-sm">

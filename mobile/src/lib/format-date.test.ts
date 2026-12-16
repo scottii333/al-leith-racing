@@ -1,4 +1,4 @@
-import { formatDate, formatDayOf, formatToday } from './format-date';
+import { formatDate, formatMoment, formatToday } from './format-date';
 
 describe('formatDate', () => {
   it('writes a short English date', () => {
@@ -14,14 +14,24 @@ describe('formatDate', () => {
   });
 });
 
-describe('formatDayOf', () => {
-  it('writes the day of a moment like formatDate, in the phone’s own time zone', () => {
-    const moment = new Date(2026, 11, 16, 12, 0).toISOString();
-    expect(formatDayOf(moment, 'en')).toBe('16 Dec 2026');
+describe('formatMoment', () => {
+  // Newer ICU data puts a narrow no-break space before "pm"; the test reads any space the same.
+  const plain = (text: string) => text.replace(/\s/g, ' ');
+
+  it('writes the day and the time in 12 hours, in the phone’s own time zone', () => {
+    expect(plain(formatMoment(new Date(2026, 11, 16, 18, 42).toISOString(), 'en'))).toBe(
+      '16 Dec 2026, 6:42 pm',
+    );
+  });
+
+  it('writes the morning as am and the minutes with two digits', () => {
+    expect(plain(formatMoment(new Date(2026, 11, 16, 6, 5).toISOString(), 'en'))).toBe(
+      '16 Dec 2026, 6:05 am',
+    );
   });
 
   it('writes Arabic with Arabic letters', () => {
-    expect(formatDayOf('2026-12-16T09:30:00.000Z', 'ar')).toMatch(/[؀-ۿ]/);
+    expect(formatMoment('2026-12-16T09:30:00.000Z', 'ar')).toMatch(/[؀-ۿ]/);
   });
 });
 
