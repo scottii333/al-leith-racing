@@ -8,7 +8,9 @@ import {
   horses,
   horseTrainers,
   notifications,
+  wins,
 } from '../src/database/schema/index.js';
+import { daysFromToday } from './support/dates.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -300,5 +302,83 @@ describe('Horses (e2e)', () => {
     } finally {
       await makeRole('trainer');
     }
+  });
+
+  describe('a horse with wins (decision 0077)', () => {
+    const addWin = (horseId: string, slug: string) =>
+      db.insert(wins).values({
+        slug,
+        horseId,
+        raceDate: daysFromToday(-10),
+        country: 'uae',
+        raceNameEn: 'Test Stakes',
+        raceNameAr: 'سباق تجريبي',
+        racecourseEn: 'Meydan',
+        racecourseAr: 'ميدان',
+        categoryEn: 'Group 3 · UAE',
+        categoryAr: 'الفئة الثالثة · الإمارات',
+        reportEn: 'Won over 1,200m on dirt.',
+        reportAr: 'فاز على مسافة 1200 متر على المضمار الرملي.',
+      });
+
+    it('refuses a new name, even in other capitals only, and changes nothing', async () => {
+      const { body: horse } = await add(s.token.one, {
+        name: 'Proven Winner',
+        sex: 'colt',
+      });
+      await addWin(horse.id, 'horses-proven-winner-win');
+
+      const res = await edit(s.token.one, horse.id, {
+        name: 'Renamed Winner',
+        sex: 'colt',
+      }).expect(409);
+      expect(res.body.message).toBe(
+        'This horse has wins, so only the system admin can change its name',
+      );
+      await edit(s.token.one, horse.id, {
+        name: 'PROVEN winner',
+        sex: 'colt',
+      }).expect(409);
+
+      const [row] = await db
+        .select({ name: horses.name, slug: horses.slug, sex: horses.sex })
+        .from(horses)
+        .where(eq(horses.id, horse.id));
+      expect(row).toEqual({
+        name: 'Proven Winner',
+        slug: 'proven-winner',
+        sex: 'colt',
+      });
+    });
+
+    it('still lets the trainer change its other details', async () => {
+      const { body: horse } = await add(s.token.one, { name: 'Detail Winner' });
+      await addWin(horse.id, 'horses-detail-winner-win');
+
+      const res = await edit(s.token.one, horse.id, {
+        name: 'Detail Winner',
+        bredIn: 'IRE',
+        sex: 'filly',
+        foaledYear: uaeYear() - 3,
+      }).expect(200);
+      expect(res.body).toMatchObject({
+        name: 'Detail Winner',
+        slug: 'detail-winner',
+        bredIn: 'IRE',
+        sex: 'filly',
+        foaledYear: uaeYear() - 3,
+      });
+    });
+
+    it('still lets a horse without wins be renamed', async () => {
+      const { body: horse } = await add(s.token.one, { name: 'No Wins Yet' });
+      const res = await edit(s.token.one, horse.id, {
+        name: 'Still No Wins',
+      }).expect(200);
+      expect(res.body).toMatchObject({
+        name: 'Still No Wins',
+        slug: 'still-no-wins',
+      });
+    });
   });
 });

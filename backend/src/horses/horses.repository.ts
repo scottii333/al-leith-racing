@@ -4,7 +4,12 @@ import { and, asc, eq, exists, inArray, type SQL } from 'drizzle-orm';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
-import { horses, horseTrainers, profiles } from '../database/schema/index.js';
+import {
+  horses,
+  horseTrainers,
+  profiles,
+  wins,
+} from '../database/schema/index.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
@@ -23,7 +28,7 @@ const horseColumns = {
 export type HorseRow = {
   [K in keyof typeof horseColumns]: (typeof horses.$inferSelect)[K];
 };
-export type UpdateResult = HorseRow | 'not-found' | 'same-name';
+export type UpdateResult = HorseRow | 'not-found' | 'same-name' | 'has-wins';
 
 // The name (whatever the capitals) and the link are both unique, and two names can make one link, so either means "taken" (R9).
 function isSameName(error: unknown): boolean {
@@ -131,18 +136,37 @@ export class HorsesRepository {
     input: CreateHorse,
   ): Promise<UpdateResult> {
     try {
-      const [row] = await this.db
-        .update(horses)
-        .set({
-          name: input.name,
-          slug: horseSlug(input.name),
-          bredIn: input.bredIn ?? null,
-          sex: input.sex ?? null,
-          foaledYear: input.foaledYear ?? null,
-        })
-        .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
-        .returning(horseColumns);
-      return row ?? 'not-found';
+      return await this.db.transaction(async (tx): Promise<UpdateResult> => {
+        // The lock makes a win being added for this horse wait, so it cannot slip in between the check and the change.
+        const [current] = await tx
+          .select({ name: horses.name })
+          .from(horses)
+          .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
+          .for('update');
+        if (!current) return 'not-found';
+        // Decision 0077: wins are public facts, so their horse keeps the name the stable published, capitals included.
+        // Hidden wins count too, since the admin can bring them back.
+        if (input.name !== current.name) {
+          const [win] = await tx
+            .select({ id: wins.id })
+            .from(wins)
+            .where(eq(wins.horseId, id))
+            .limit(1);
+          if (win) return 'has-wins';
+        }
+        const [row] = await tx
+          .update(horses)
+          .set({
+            name: input.name,
+            slug: horseSlug(input.name),
+            bredIn: input.bredIn ?? null,
+            sex: input.sex ?? null,
+            foaledYear: input.foaledYear ?? null,
+          })
+          .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
+          .returning(horseColumns);
+        return row ?? 'not-found';
+      });
     } catch (error) {
       if (isSameName(error)) return 'same-name';
       throw error;

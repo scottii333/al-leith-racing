@@ -44,6 +44,10 @@ export class HorsesService {
     if (saved === 'not-found') throw new NotFoundException('Horse not found');
     if (saved === 'same-name')
       throw new ConflictException('This horse is already in the stable');
+    if (saved === 'has-wins')
+      throw new ConflictException(
+        'This horse has wins, so only the system admin can change its name',
+      );
     const [withTrainers] = await this.withTrainers([saved]);
     return withTrainers!;
   }
