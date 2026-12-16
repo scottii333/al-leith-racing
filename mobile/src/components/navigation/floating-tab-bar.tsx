@@ -10,6 +10,7 @@ import { useMenuDrag } from '@/components/navigation/menu-drag';
 import { NativeTabButtons } from '@/components/navigation/native-tab-buttons';
 import { ShrinkingCapsule } from '@/components/navigation/shrinking-capsule';
 import { settlePill, SlidingPill, usePillMotion } from '@/components/navigation/sliding-pill';
+import { CountBadge } from '@/components/ui/count-badge';
 import type { TabPicture } from '@/constants/tab-icons';
 import { withAlpha } from '@/constants/theme';
 import { useKeyboardOpen } from '@/hooks/use-keyboard-open';
@@ -64,7 +65,12 @@ function TabButton({ options, focused, onPress, onLongPress }: TabButtonProps) {
       onLongPress={onLongPress}
       className="min-h-touch flex-1 items-center justify-center self-stretch active:opacity-70"
     >
-      {options.tabBarIcon?.({ focused, color: theme.primary, size: ICON })}
+      <View>
+        {options.tabBarIcon?.({ focused, color: theme.primary, size: ICON })}
+        {options.tabBarBadge === undefined ? null : (
+          <CountBadge figures={String(options.tabBarBadge)} />
+        )}
+      </View>
     </Pressable>
   );
 }

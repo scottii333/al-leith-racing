@@ -12,6 +12,8 @@ export type GlassTab = {
   size?: number;
   /** A ready-coloured picture (the trainers' +) is shown as drawn instead of tinted. */
   keepsOwnColour?: boolean;
+  /** The red number on the tab (the Updates tab's new updates); nothing hides it. */
+  badge?: string;
 };
 
 export type GlassTabBarHandle = {
@@ -25,6 +27,8 @@ export type GlassTabBarProps = ViewProps & {
   /** The pictures' usual size in points. */
   iconSize: number;
   tint: string;
+  /** The red number's colour, the same as the bell's. */
+  badgeColor: string;
   rightToLeft: boolean;
   onSelect: (event: { nativeEvent: { key: string } }) => void;
   ref?: Ref<GlassTabBarHandle>;

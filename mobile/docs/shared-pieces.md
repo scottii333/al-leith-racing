@@ -44,6 +44,10 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 
 An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
+## Count badge — `src/components/ui/count-badge.tsx`
+
+The small red number on the bell and on the members' Updates tab ("option A", issues #263 and #296): white figures on the `badge` colour, on the top end corner of its parent, so it mirrors in Arabic. It is hidden from screen readers: the parent's name carries the number ("Notifications, 3 unread", "Updates, 3 new"). The figures ("99+" above 99) come from `bellNumber` in `src/features/notifications/bell-number.ts`. On Apple's own tab bar, Apple draws the number itself in the same red.
+
 ## ScrollHeader — `src/components/ui/scroll-header.tsx`
 
 The floating buttons at the top of a page that starts with a photo or the navy cover: a horse's page, a profile and a race report ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)). While the photo shows, the buttons are light glass on the photo. Once the photo has scrolled behind them, a bar fades in that covers the clock, shows the page's name in the middle, and the buttons turn to the page's colours. The bar is the system's glass on new iPhones and a plain page-coloured bar elsewhere (Android, older iPhones, "Reduce Transparency"). The fade is skipped with reduced motion.

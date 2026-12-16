@@ -36,6 +36,8 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 
 **From our server (2026-12-16, issue #156):** the feed is the newest 50 updates our server sends (`GET /updates`); a trainer gets only their own. There are no sample updates any more ([decision 0029](./decisions/0029-sample-video-updates.md) is replaced). The first load with nothing saved shows update-card shapes with a shimmer after 0.3 seconds ([decision 0064](./decisions/0064-skeleton-loading.md)); a failed load shows "Could not load updates" with "Try again"; pulling the feed down asks again, and a failed refresh keeps the saved copy with a short note. Likes are kept on our server since 2026-12-16 ([posts-notifications-settings.md](./posts-notifications-settings.md)); Seen by too, since 2026-12-16; comments are still kept on the phone while the app is open and move to our server next. Older updates past the first 50 come with paging (planned).
 
+**The number of new updates (owners and the admin, built 2026-12-16, issue #296, rule R24):** a red number on the Updates tab icon, the same as the bell's ("option A"): white figures on red, "99+" above 99, nothing at 0, mirrored in Arabic. It counts the updates posted since the person last opened Updates; a screen reader says "Updates, 3 new". Opening Updates asks the feed again; once that fresh answer shows, the app tells our server (`POST /updates/seen`) and the number goes away. An old copy shown while the refresh loads, or after it failed, never counts as seen, so a new update is never missed. A newer update that loads while Updates stays open (pulling down, or coming back to the app) is marked too, and the same newest update is never sent twice. A failed call only leaves the number up until the next time. The number is asked again when the app comes back to the front; it is not live yet ([decision 0008](./decisions/0008-realtime.md): realtime comes later). Trainers never get it: the app never asks for them, and our server refuses them. On iPhone with iOS 26 or newer, Apple's own bar draws the number in the bell's red and reads it out itself, so it gets the plain name "Updates"; that needs a new development build, since the bar's native code changed.
+
 ## Races, Trainers, Horses, Account
 
 - **Trainers (owners and the admin, built 2026-11-14):** the middle tab. Every trainer account from our server (since 2026-12-16, never the public Team page) with a search box, and no Back because it is a tab's first page; a trainer opens their profile inside the tab, and Back returns to the list. Trainers do not get this tab. See [horses-and-profiles.md](./horses-and-profiles.md).
@@ -64,6 +66,8 @@ flowchart LR
   server["Our server: GET /updates (built 2026-12-16)"] -->|"newest 50, a trainer's own only"| home
   home -->|"tap an update"| post["The update's page: GET /updates/<id> (built)"]
   home -->|"tap who posted"| account2["The trainer account's profile (built)"]
+  unseen["Our server: GET /updates/unseen-count (built 2026-12-16)"] -->|"owners and the admin"| bar
+  home -->|"opened: POST /updates/seen (owners and the admin)"| unseen
   home -->|"Filter (owners)"| sheet["Filter sheet: Show (All, Unseen), Trainer (built)"]
   sheet -->|"Show N updates"| home
   account -->|"Settings, Sign out"| public["Public Home"]
@@ -82,6 +86,7 @@ flowchart LR
 | One history for each of Home, Races, Trainers, Horses and Account | `src/app/members/(home,races,trainers,horses,account)/_layout.tsx` | A horse, a race or a profile opens inside its tab, so the bar stays (Races since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)) |
 | The tab pages | `home.tsx`, `races.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `src/app/members/(home,races,trainers,horses,account)/` | Show the screens. Nothing else. |
 | Home | `src/features/members/members-home.tsx` | Header, search and Filter (owners), Trainers row (owners), the feed |
+| The number of new updates (with tests) | `src/lib/api/updates-seen.ts` (count and "seen"), `src/features/members/updates-tab.ts` (the figures and the screen reader's words), `src/features/members/use-mark-updates-seen.ts` (marks seen when the feed opens), `src/components/ui/count-badge.tsx` (the red number, shared with the bell) | Owners and the admin only; Apple's bar draws its own in `modules/glass-tab-bar` |
 | Owner feed: choices, search, Unseen from `seenByMe` (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
@@ -100,6 +105,7 @@ flowchart LR
 - **Built (2026-11-14), design C:** one Filter button beside the search bar and one sheet replace the chips and the full-screen trainer list; the line under the bar says what is shown. `npm run check` passes; `owner-feed.yaml` is updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets, larger text.
 - **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes (new `member-tabs.test.ts`); `horses-and-profiles.yaml` and `members-home.yaml` are updated. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 - **Built (2026-12-16), the feed from our server:** `npm run check` passes (new `updates.test.ts`, `feed-post.test.ts`, `visible-post.test.ts`). **Not checked yet:** a run on the owner's phone with the development trainer's 6 test updates, the Maestro flows (updated to the development data, not run), Arabic, dark mode, Android, tablets.
+- **Built (2026-12-16), the number of new updates:** `npm run check` passes (new `updates-seen.test.ts`, `updates-tab.test.ts`); `horses-and-profiles.yaml` checks the number goes away when Updates opens (not run). **Not checked yet:** a run on the owner's phone (needs a new development build for Apple's bar), Arabic, dark mode, Android, VoiceOver and TalkBack.
 - **Not checked yet:** dark mode, Arabic, larger text, Android and tablets.
 
 ## Planned (needs our server)

@@ -97,6 +97,7 @@ The company's two apps are often open on this Mac at the same time, each with it
 
   It must answer `UPDATE 1`. Development only: never run it against any deployed database. Then run the flow on its own (the command is at the top of the file).
 - **"Enable Dictation?" over the app:** a flow tapped the menu while the keyboard covered it, and hit the keyboard's microphone key. Close the keyboard first (tap plain words such as the page title), then tap the menu. Every flow after it fails until Not Now is tapped on that simulator.
+- **The Updates tab's red number (issue #296):** owners and the admin may see "Updates, 3 new" as the tab's name, so a flow taps the tab with `'Updates(, .+ new)?'`, never `'Updates'` alone. `horses-and-profiles.yaml` checks the number goes away once Updates is open (added 2026-12-16, not run yet).
 - **Known emulator quirk:** `Pixel_8_API_35_ALR` uses Gboard's floating keyboard, where Maestro's `hideKeyboard` acts as Back. `posts-and-settings.yaml` then closes the comments sheet one step too far.
 - **agent-device** finds every simulator and phone on this Mac, including Midline Hub's and the owner's own iPhone, so always name ours (`--platform ios --device "iPhone 17 Pro Max"`, or `--device Pixel_8_API_35_ALR` on Android). It never signs in with a real password, never taps anything that saves data without the owner's go, and its screenshots stay outside the repository. `agent-device close` ends its session and leaves the app running.
 - **A real iPhone:** see "Try it on your own iPhone" in [releasing.md](./releasing.md).

@@ -10,6 +10,8 @@ struct GlassTab: Record {
   @Field var size: Double?
   /// A ready-coloured picture (the trainers' +) is shown as drawn instead of tinted.
   @Field var keepsOwnColour: Bool = false
+  /// The red number on the tab (the Updates tab's new updates); nothing hides it.
+  @Field var badge: String?
 }
 
 public class GlassTabBarModule: Module {
@@ -30,6 +32,9 @@ public class GlassTabBarModule: Module {
       }
       Prop("tint") { (view: GlassTabBarView, color: UIColor?) in
         view.setTint(color)
+      }
+      Prop("badgeColor") { (view: GlassTabBarView, color: UIColor?) in
+        view.setBadgeColor(color)
       }
       Prop("rightToLeft") { (view: GlassTabBarView, rightToLeft: Bool) in
         view.setRightToLeft(rightToLeft)

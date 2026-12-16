@@ -12,6 +12,7 @@ final class GlassTabBarView: ExpoView, UITabBarDelegate {
   private var signature: [String] = []
   private var selectedKey: String?
   private var pictures: [String: UIImage] = [:]
+  private var badgeColor: UIColor?
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -42,15 +43,34 @@ final class GlassTabBarView: ExpoView, UITabBarDelegate {
   }
 
   func setItems(_ items: [GlassTab]) {
+    tabs = items
     let next = items.map {
-      "\($0.key)|\($0.label)|\($0.icon)|\($0.selectedIcon)|\($0.size ?? 0)|\($0.keepsOwnColour)"
+      "\($0.key)|\($0.icon)|\($0.selectedIcon)|\($0.size ?? 0)|\($0.keepsOwnColour)"
     }
     // The menu sends its tabs on every render; rebuilding them would reload the pictures and reset the bar.
-    guard next != signature else { return }
-    signature = next
-    tabs = items
-    tabBar.items = items.enumerated().map { index, item in makeTab(item, tag: index) }
-    restoreSelection()
+    if next != signature {
+      signature = next
+      tabBar.items = items.enumerated().map { index, item in makeTab(item, tag: index) }
+      restoreSelection()
+    }
+    // A name and a number change in place, so a new count never rebuilds the bar.
+    nameTabs()
+    showBadges()
+  }
+
+  func setBadgeColor(_ color: UIColor?) {
+    badgeColor = color
+    showBadges()
+  }
+
+  /// The red numbers in the bell's colour; Apple's bar draws them, mirrored in Arabic.
+  private func showBadges() {
+    for (index, item) in (tabBar.items ?? []).enumerated() where tabs.indices.contains(index) {
+      item.badgeColor = badgeColor
+      if item.badgeValue != tabs[index].badge {
+        item.badgeValue = tabs[index].badge
+      }
+    }
   }
 
   func setSelectedKey(_ key: String?) {

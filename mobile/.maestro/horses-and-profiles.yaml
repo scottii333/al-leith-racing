@@ -114,9 +114,13 @@ env:
 
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
-- tapOn: 'Updates'
+# The tab may carry a red number ("Updates, 3 new"); opening Updates clears it (issue #296).
+- tapOn: 'Updates(, .+ new)?'
 - extendedWaitUntil:
     visible: 'Trainers'
+    timeout: 5000
+- extendedWaitUntil:
+    notVisible: 'Updates, .+ new'
     timeout: 5000
 - assertNotVisible: 'Next race'
 - assertNotVisible: 'Community'
