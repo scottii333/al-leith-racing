@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
-import { useTrainerList } from '@/features/community/use-trainer-list';
+import { useTrainerList } from '@/hooks/use-trainer-list';
 import { useTrainerPosts } from '@/features/members/feed-post';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';

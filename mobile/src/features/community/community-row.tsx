@@ -8,7 +8,7 @@ import { radius, size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TrainerAccount } from '@/lib/api/trainer-accounts';
 
-import { useTrainerList } from './use-trainer-list';
+import { useTrainerList } from '@/hooks/use-trainer-list';
 
 const CARD_WIDTH = size.thumbLarge + spacing.sm;
 const CARD_PHOTO = size.thumbLarge + spacing.xl;

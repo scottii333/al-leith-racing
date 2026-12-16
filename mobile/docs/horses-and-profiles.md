@@ -131,7 +131,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | Edit profile | `src/features/profile/edit-profile-screen.tsx` | |
 | The signed-in person's round photo (or initials) | `src/features/profile/signed-in-avatar.tsx` | Used by Edit profile and the profile card in Settings |
 | Owner Horses: search, filter, sort (with tests) | `src/features/horses/horse-filter.ts`, `use-owner-horses.ts`, `horses-filter.tsx` (the bar and the Filter and sort sheet) | |
-| Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `use-trainer-list.ts` (the trainer accounts and where they stand), `community-people.ts` (search and horse count, with tests) | |
+| Trainers row and page | `src/features/community/community-row.tsx`, `community-screen.tsx`, `src/hooks/use-trainer-list.ts` (the trainer accounts and where they stand, also used by the profile), `community-people.ts` (search and horse count, with tests) | |
 | Words | `src/messages/en.json`, `ar.json` (`horses.*`, `profile.*`, `community.*`) | |
 
 ## What was checked, and what was not

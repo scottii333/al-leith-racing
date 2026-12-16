@@ -21,7 +21,7 @@ import { type ServerHorse, useHorses } from '@/lib/api/horses';
 import type { TrainerAccount } from '@/lib/api/trainer-accounts';
 
 import { filterTrainers, horseCountOf } from './community-people';
-import { useTrainerList } from './use-trainer-list';
+import { useTrainerList } from '@/hooks/use-trainer-list';
 
 const AVATAR = size.avatar;
 /** About one phone screen of row shapes while the trainers load. */

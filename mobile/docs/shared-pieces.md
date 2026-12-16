@@ -181,6 +181,7 @@ When a screen could not load: a tinted card with a short title (each screen give
 ## Helpers — `src/hooks/`
 
 - **use-slow-wait.ts** — `useSlowWait(waiting)` says when to show the `Skeleton`: only after 0.3 seconds of waiting, and then for at least 0.5 seconds so it never flickers. The rule is a plain function, `nextSlowWaitStep`, with tests.
+- **use-trainer-list.ts** — `useTrainerList()` gives the trainer accounts from our server (owners and the admin only) and where they stand (shimmer, problem, ready), for the Trainers row, the Trainers tab and a trainer's profile.
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).
 - **use-page-progress.ts** — follows a sideways list while the finger moves: gives the page as a fraction (for the page dots) and the nearest whole page (for "1/2" and screen readers). The rounding rule is in `src/lib/page-at.ts`, with tests.
