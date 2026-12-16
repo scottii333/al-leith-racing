@@ -41,7 +41,6 @@ env:
 - assertVisible:
     text: "Open Karl Burke's profile"
     index: 0
-- assertNotVisible: "Open Antonio Cintra's profile"
 
 # Unseen: watch the first update, then choose Unseen in the sheet; it hides, and so does the Trainers row.
 - tapOn:

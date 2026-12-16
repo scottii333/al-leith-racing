@@ -139,8 +139,10 @@ env:
 - tapOn:
     id: 'community-person-.*'
     index: 0
+# The profile's own tabs show only once it has opened.
 - extendedWaitUntil:
-    visible: 'Trainer'
+    visible:
+      id: 'profile-tab-horses'
     timeout: 10000
 - assertVisible: 'Karl Burke'
 - assertNotVisible: 'Edit profile'
