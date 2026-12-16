@@ -23,9 +23,11 @@ describe('saveName', () => {
     expect(rename).toHaveBeenCalledWith(karl.id, 'Karl Burke Smith');
   });
 
-  it('sends nothing when the name did not change, and counts it as saved', async () => {
-    const rename = answering('refused');
-    await expect(saveName({ member: karl, name: ' Karl  Burke ' }, rename)).resolves.toBe('saved');
+  it('sends nothing when the name did not change, so no "Name saved" shows', async () => {
+    const rename = answering('saved');
+    await expect(saveName({ member: karl, name: ' Karl  Burke ' }, rename)).resolves.toBe(
+      'unchanged',
+    );
     expect(rename).not.toHaveBeenCalled();
   });
 
