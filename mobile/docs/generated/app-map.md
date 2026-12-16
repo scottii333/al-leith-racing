@@ -250,7 +250,6 @@ flowchart TD
   nfeatures_notifications["features/notifications"] --> nfeatures_post["features/post"]
   nfeatures_notifications["features/notifications"] --> nfeatures_races["features/races"]
   nfeatures_notifications["features/notifications"] --> nfeatures_settings["features/settings"]
-  nfeatures_notifications["features/notifications"] --> nfeatures_team["features/team"]
   nfeatures_notifications["features/notifications"] --> nhooks["hooks"]
   nfeatures_notifications["features/notifications"] --> ni18n["i18n"]
   nfeatures_notifications["features/notifications"] --> nlib["lib"]

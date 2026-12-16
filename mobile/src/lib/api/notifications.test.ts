@@ -1,7 +1,15 @@
 import { ApiFailure, type ApiAnswer } from '@/lib/api/client';
-import { loadUnreadCount, readUnreadCount } from '@/lib/api/notifications';
+import {
+  loadNotices,
+  loadUnreadCount,
+  markAllRead,
+  readNotices,
+  readServerNotice,
+  readUnreadCount,
+} from '@/lib/api/notifications';
 
-const answering = (answer: ApiAnswer) => jest.fn(async (_path: string) => answer);
+const answering = (answer: ApiAnswer) =>
+  jest.fn(async (_path: string, _request?: unknown) => answer);
 
 describe('readUnreadCount', () => {
   it('reads the count our server sends', () => {
@@ -35,5 +43,115 @@ describe('loadUnreadCount', () => {
   it('treats an answer of the wrong shape like a busy server', async () => {
     const call = answering({ ok: true, data: { count: 'many' } });
     await expect(loadUnreadCount(call)).rejects.toEqual(new ApiFailure('unavailable'));
+  });
+});
+
+const karl = { id: 'a1', fullName: 'Karl Burke' };
+const post = {
+  id: 'n1',
+  kind: 'newPost',
+  createdAt: '2026-12-16T08:00:00Z',
+  readAt: null,
+  actor: karl,
+  update: { id: 'u1', horse: { slug: 'miss-yechance', name: 'Miss Yechance' } },
+  horse: null,
+  win: null,
+  raceDay: null,
+};
+
+describe('readServerNotice', () => {
+  it('reads an update notification', () => {
+    expect(readServerNotice(post)).toEqual({
+      id: 'n1',
+      kind: 'newPost',
+      unread: true,
+      actorName: 'Karl Burke',
+      horseName: 'Miss Yechance',
+      win: undefined,
+      raceDay: undefined,
+    });
+  });
+
+  it('knows a read one', () => {
+    expect(readServerNotice({ ...post, readAt: '2026-12-16T09:00:00Z' })?.unread).toBe(false);
+  });
+
+  it('reads a horse, a win and a race day', () => {
+    const horse = { ...post, kind: 'horseAdded', update: null, horse: { name: 'Al Mubhir' } };
+    expect(readServerNotice(horse)?.horseName).toBe('Al Mubhir');
+    const win = {
+      ...post,
+      kind: 'newWin',
+      actor: null,
+      update: null,
+      win: {
+        slug: 'w1',
+        raceNameEn: 'Cup',
+        raceNameAr: 'كأس',
+        racecourseEn: 'Meydan',
+        racecourseAr: 'ميدان',
+        horseName: 'Miss Yechance',
+      },
+    };
+    expect(readServerNotice(win)?.win?.raceAr).toBe('كأس');
+    const day = {
+      ...post,
+      kind: 'raceDay',
+      raceDay: { id: 'd1', raceDate: '2026-12-20', venue: 'meydan' },
+    };
+    expect(readServerNotice(day)?.raceDay).toEqual({ date: '2026-12-20', venue: 'meydan' });
+  });
+
+  it.each([
+    ['an unknown kind', { ...post, kind: 'poke' }],
+    ['no id', { ...post, id: undefined }],
+    ['an update without who posted it', { ...post, actor: null }],
+    ['a win without its race', { ...post, kind: 'newWin', win: { slug: 'w1' } }],
+    ['a race day without its date', { ...post, kind: 'raceDay', raceDay: { venue: 'meydan' } }],
+    ['no object', 'n1'],
+  ])('leaves out %s', (_name, row) => {
+    expect(readServerNotice(row)).toBeUndefined();
+  });
+});
+
+describe('readNotices', () => {
+  it('keeps the good rows, so one bad row never blanks the list', () => {
+    const notices = readNotices({ items: [post, { kind: 'poke' }], next: null });
+    expect(notices?.map((notice) => notice.id)).toEqual(['n1']);
+  });
+
+  it('gives nothing when the answer is not a page', () => {
+    expect(readNotices([post])).toBeUndefined();
+    expect(readNotices(null)).toBeUndefined();
+  });
+});
+
+describe('loadNotices', () => {
+  it('asks for the newest page', async () => {
+    const call = answering({ ok: true, data: { items: [post], next: null } });
+    await expect(loadNotices(call)).resolves.toHaveLength(1);
+    expect(call).toHaveBeenCalledWith('/notifications?limit=50');
+  });
+
+  it('passes on a failed call', async () => {
+    const call = answering({ ok: false, problem: 'unavailable' });
+    await expect(loadNotices(call)).rejects.toEqual(new ApiFailure('unavailable'));
+  });
+
+  it('treats an answer of the wrong shape like a busy server', async () => {
+    const call = answering({ ok: true, data: { count: 3 } });
+    await expect(loadNotices(call)).rejects.toEqual(new ApiFailure('unavailable'));
+  });
+});
+
+describe('markAllRead', () => {
+  it('tells our server everything has been seen', async () => {
+    const call = answering({ ok: true, data: null });
+    await expect(markAllRead(call)).resolves.toBe(true);
+    expect(call).toHaveBeenCalledWith('/notifications/read-all', { post: {} });
+  });
+
+  it('says no when the call fails, so the next visit tries again', async () => {
+    await expect(markAllRead(answering({ ok: false, problem: 'network' }))).resolves.toBe(false);
   });
 });
