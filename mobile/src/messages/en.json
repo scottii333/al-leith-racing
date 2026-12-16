@@ -788,6 +788,7 @@
       "many": "{count} updates",
       "other": "{count} updates"
     },
+    "postCountAtLeast": "{count}+ updates",
     "noPosts": "No updates yet.",
     "back": "Back",
     "settings": "Settings",

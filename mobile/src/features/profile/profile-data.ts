@@ -1,4 +1,5 @@
 import { type FeedPost, postsBy } from '@/features/members/feed-post';
+import { UPDATES_PAGE_SIZE } from '@/lib/api/updates';
 import { type StableHorse, stableHorsesOf } from '@/lib/data/stable-horses';
 
 /** Whose profile it is: an account (decision 0063), with initials until accounts have photos (issue #199). */
@@ -26,6 +27,15 @@ export function buildProfile(
     posts: postsBy(posts, owner.id),
     horses: stableHorsesOf(owner.id, allHorses),
   };
+}
+
+/**
+ * How many updates to state. Only the newest page is asked, so a full page may have more behind it
+ * and reads "50+": a fact, where "50" might not be.
+ */
+export function postCountOf(profile: Profile, pageSize = UPDATES_PAGE_SIZE) {
+  const count = profile.posts.length;
+  return { count, atLeast: count >= pageSize };
 }
 
 /** Splits the posts into rows of three, so the grid can draw only the rows on screen. */

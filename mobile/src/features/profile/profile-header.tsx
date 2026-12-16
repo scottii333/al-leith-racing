@@ -11,7 +11,7 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
-import type { Profile } from './profile-data';
+import { postCountOf, type Profile } from './profile-data';
 
 const AVATAR = size.thumbLarge;
 // Brand navy in both themes: the dark theme's "primary" is cream, which would hide the white buttons.
@@ -94,13 +94,17 @@ type CountsProps = { profile: Profile; horsesCounted: boolean; postsCounted: boo
 /** "4 posts · 4 horses", next to the profile photo. */
 function Counts({ profile, horsesCounted, postsCounted }: CountsProps) {
   const { t, language } = useTranslation();
-  const posts = profile.posts.length;
+  const posts = postCountOf(profile);
   const horses = profile.horses.length;
   return (
     <View className="flex-1 flex-row flex-wrap gap-md pb-sm">
       {postsCounted ? (
         <Text className="text-label text-foreground">
-          {t(`profile.postCount.${pluralForm(posts, language)}`, { count: String(posts) })}
+          {posts.atLeast
+            ? t('profile.postCountAtLeast', { count: String(posts.count) })
+            : t(`profile.postCount.${pluralForm(posts.count, language)}`, {
+                count: String(posts.count),
+              })}
         </Text>
       ) : null}
       {horsesCounted ? (

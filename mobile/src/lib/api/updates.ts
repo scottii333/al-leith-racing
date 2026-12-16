@@ -28,7 +28,7 @@ export type ServerUpdate = {
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
 /** One page is enough for now: our server's largest page, newest first. */
-const PAGE_SIZE = 50;
+export const UPDATES_PAGE_SIZE = 50;
 
 /** An update id from a link, or nothing when it cannot be one, so an id our server would refuse is "not found" without asking. */
 export const updateIdOf = uuid;
@@ -118,7 +118,7 @@ async function loadPage(path: string, call: Call): Promise<ServerUpdate[]> {
 
 /** The newest updates the person may see. Our server shows a trainer only their own (R3). */
 export function loadFeed(call: Call = callApi): Promise<ServerUpdate[]> {
-  return loadPage(`/updates?limit=${PAGE_SIZE}`, call);
+  return loadPage(`/updates?limit=${UPDATES_PAGE_SIZE}`, call);
 }
 
 /**
@@ -130,7 +130,7 @@ export async function loadTrainerUpdates(
   call: Call = callApi,
 ): Promise<ServerUpdate[]> {
   if (!accountIdOf(trainerId)) return [];
-  return loadPage(`/updates?trainerId=${trainerId}&limit=${PAGE_SIZE}`, call);
+  return loadPage(`/updates?trainerId=${trainerId}&limit=${UPDATES_PAGE_SIZE}`, call);
 }
 
 /**

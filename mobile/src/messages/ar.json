@@ -788,6 +788,7 @@
       "many": "{count} تحديثًا",
       "other": "{count} تحديث"
     },
+    "postCountAtLeast": "{count}+ تحديثًا",
     "noPosts": "لا تحديثات بعد.",
     "back": "رجوع",
     "settings": "الإعدادات",

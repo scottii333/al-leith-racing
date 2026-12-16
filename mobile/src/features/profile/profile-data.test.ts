@@ -1,7 +1,7 @@
 import type { FeedPost } from '@/features/members/feed-post';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
-import { buildProfile, inRowsOf } from './profile-data';
+import { buildProfile, inRowsOf, postCountOf } from './profile-data';
 
 const KARL = { id: 'acct-karl', name: 'Karl Burke' };
 const ANTONIO = { id: 'acct-antonio', name: 'Antonio Cintra' };
@@ -40,6 +40,20 @@ describe('buildProfile', () => {
     const profile = buildProfile(owner, posts, []);
     expect(Object.keys(profile).sort()).toEqual(['horses', 'owner', 'posts']);
     expect(profile.owner).toEqual(owner);
+  });
+});
+
+describe('postCountOf', () => {
+  const many = (count: number) => Array.from({ length: count }, (_, index) => post(`u-${index}`));
+
+  it('states the number when fewer than a full page came back', () => {
+    expect(postCountOf(buildProfile(owner, many(49), []))).toEqual({ count: 49, atLeast: false });
+    expect(postCountOf(buildProfile(owner, [], []))).toEqual({ count: 0, atLeast: false });
+  });
+
+  it('says "at least" for a full page, as more may be behind it (facts only)', () => {
+    expect(postCountOf(buildProfile(owner, many(50), []))).toEqual({ count: 50, atLeast: true });
+    expect(postCountOf(buildProfile(owner, many(3), []), 3).atLeast).toBe(true);
   });
 });
 
