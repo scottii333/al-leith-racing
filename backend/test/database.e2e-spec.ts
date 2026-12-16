@@ -160,6 +160,25 @@ describe('Database rules (e2e)', () => {
     ).toBe(CHECK);
   });
 
+  it('saves an agreement to the community rules with both its time and a real version (decision 0076)', async () => {
+    const agree = (fields: Partial<typeof profiles.$inferInsert>) =>
+      db.update(profiles).set(fields).where(eq(profiles.id, s.owner.id));
+    expect(await refusal(() => agree({ rulesVersion: 1 }))).toBe(CHECK);
+    expect(await refusal(() => agree({ rulesAcceptedAt: new Date() }))).toBe(
+      CHECK,
+    );
+    expect(
+      await refusal(() =>
+        agree({ rulesAcceptedAt: new Date(), rulesVersion: 0 }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        agree({ rulesAcceptedAt: new Date(), rulesVersion: 1 }),
+      ),
+    ).toBeUndefined();
+  });
+
   it("links a horse to a trainer's own account, never to the public team (R2, decision 0063)", async () => {
     const link = (trainerId: string) =>
       db.insert(horseTrainers).values({ horseId: s.horse.id, trainerId });

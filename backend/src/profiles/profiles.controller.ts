@@ -16,9 +16,11 @@ import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
 import {
+  acceptRulesSchema,
   changeRoleSchema,
   inviteSchema,
   renameSchema,
+  type AcceptRules,
   type ChangeRole,
   type Invite,
   type Rename,
@@ -36,6 +38,18 @@ export class ProfilesController {
   @Can.Anyone()
   me(@CurrentUser() member: Member) {
     return this.profiles.me(member);
+  }
+
+  // Every member agrees once, and again when the rules change (decision 0076); 200 with the same answer as GET /me.
+  @Post('me/community-rules')
+  @Can.Anyone()
+  @HttpCode(200)
+  @Throttle(POSTING_LIMIT)
+  acceptRules(
+    @CurrentUser() member: Member,
+    @Body({ schema: acceptRulesSchema }) body: AcceptRules,
+  ) {
+    return this.profiles.acceptRules(member, body.version);
   }
 
   @Get('members')

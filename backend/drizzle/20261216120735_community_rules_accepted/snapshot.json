@@ -1,0 +1,140 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6d9c1d61-00f8-4efb-a191-95d76df61474",
+  "prevIds": [
+    "990e2a7f-3a21-4be0-8776-458f68d51817"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "profiles",
+        "rules_accepted_at"
+      ],
+      "writes": [
+        "s|col|app.profiles.rules_accepted_at",
+        "n|col|app.profiles.rules_accepted_at",
+        "e|col|app.profiles.rules_accepted_at"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "profiles",
+        "rules_version"
+      ],
+      "writes": [
+        "s|col|app.profiles.rules_version",
+        "n|col|app.profiles.rules_version",
+        "e|col|app.profiles.rules_version"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|app.profiles.profiles_rules_accepted_together",
+        "n|ck|app.profiles.profiles_rules_accepted_together",
+        "e|ck|app.profiles.profiles_rules_accepted_together",
+        "n|con|app.profiles.profiles_rules_accepted_together"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.rules_accepted_at",
+        "n|col|app.profiles.rules_version"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|app.profiles.profiles_rules_version_positive",
+        "n|ck|app.profiles.profiles_rules_version_positive",
+        "e|ck|app.profiles.profiles_rules_version_positive",
+        "n|con|app.profiles.profiles_rules_version_positive"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.rules_version"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "rules_accepted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "rules_version",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "profiles_rules_accepted_together",
+        "value": "(\"rules_accepted_at\" is null) = (\"rules_version\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "profiles_rules_version_positive",
+        "value": "\"rules_version\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

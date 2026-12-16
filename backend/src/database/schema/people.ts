@@ -1,5 +1,12 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  check,
+  integer,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 
@@ -52,6 +59,9 @@ export const profiles = app.table(
     createdAt: createdAt(),
     // When an owner or the admin last opened Updates; newer updates are "not seen" (issue #296).
     updatesSeenAt: timestamp('updates_seen_at', { withTimezone: true }),
+    // When the member agreed to the community rules, and which version (decision 0076).
+    rulesAcceptedAt: timestamp('rules_accepted_at', { withTimezone: true }),
+    rulesVersion: smallint('rules_version'),
   },
   (t) => [
     // Stored in small letters, so one person cannot get two accounts by changing capitals.
@@ -63,5 +73,11 @@ export const profiles = app.table(
       'profiles_full_name_length',
       sql`char_length(${t.fullName}) between 1 and 80`,
     ),
+    // An agreement always says both when and to which rules, never only one of them.
+    check(
+      'profiles_rules_accepted_together',
+      sql`(${t.rulesAcceptedAt} is null) = (${t.rulesVersion} is null)`,
+    ),
+    check('profiles_rules_version_positive', sql`${t.rulesVersion} > 0`),
   ],
 );
