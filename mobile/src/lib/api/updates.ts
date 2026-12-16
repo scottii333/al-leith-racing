@@ -4,7 +4,7 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { linkKey } from '@/lib/api/horses';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, wholeNumber } from '@/lib/api/read';
+import { record, text, uuid, wholeNumber } from '@/lib/api/read';
 import { type Session, useSession } from '@/lib/session';
 
 /** One video of an update that can play: its link and still come from our server. */
@@ -29,13 +29,8 @@ type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 /** One page is enough for now: our server's largest page, newest first. */
 const PAGE_SIZE = 50;
 
-// The same rule as our server's id check, so an id it would refuse is "not found" without asking.
-const UPDATE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** An update id from a link, or nothing when it cannot be one. The link is untrusted. */
-export function updateIdOf(value: unknown): string | undefined {
-  return typeof value === 'string' && UPDATE_ID.test(value) ? value : undefined;
-}
+/** An update id from a link, or nothing when it cannot be one, so an id our server would refuse is "not found" without asking. */
+export const updateIdOf = uuid;
 
 // A video or a still plays from the internet, so only a secure link is used.
 const secureLink = (value: unknown) => {

@@ -161,6 +161,11 @@ describe('updateIdOf', () => {
     expect(updateIdOf([ID])).toBeUndefined();
     expect(updateIdOf('sample')).toBeUndefined();
   });
+
+  it("follows our server's rule, version and variant digits included", () => {
+    expect(updateIdOf('01900000-0000-0000-0000-0000000000a1')).toBeUndefined();
+    expect(updateIdOf('01900000-0000-7000-c000-0000000000a1')).toBeUndefined();
+  });
 });
 
 describe('feedQuery', () => {
