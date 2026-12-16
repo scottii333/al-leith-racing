@@ -17,8 +17,9 @@ export type ServerUpdate = {
   trainer: { id: string; name: string };
   /** The horse's name. */
   horse: string;
-  /** Kept for the likes and comments step, which moves them to our server next. */
+  /** How many members like it, and whether the signed-in person does. */
   likeCount: number;
+  /** Kept for the comments step, which moves them to our server next. */
   commentCount: number;
   likedByMe: boolean;
   /** Only the videos that can play, in their order. */

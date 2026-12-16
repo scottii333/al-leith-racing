@@ -137,6 +137,23 @@ describe('createApiClient', () => {
     expect(send.mock.calls[0]).not.toHaveProperty([1, 'body']);
   });
 
+  it('sets a mark as PUT with the pass and no body', async () => {
+    const send = jest.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: send });
+    await expect(call('/updates/u1/like', { put: true })).resolves.toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(send).toHaveBeenCalledWith(
+      `${BASE}/updates/u1/like`,
+      expect.objectContaining({
+        method: 'PUT',
+        headers: expect.objectContaining({ Authorization: 'Bearer the-pass' }) as unknown,
+      }),
+    );
+    expect(send.mock.calls[0]).not.toHaveProperty([1, 'body']);
+  });
+
   it('takes an answer with no body as a yes', async () => {
     const empty = () => Promise.resolve(new Response(null, { status: 204 }));
     const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: empty });

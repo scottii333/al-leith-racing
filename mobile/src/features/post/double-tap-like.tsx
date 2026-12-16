@@ -10,10 +10,9 @@ import Animated, {
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { useMe } from '@/lib/person';
+import { useToggleLike } from '@/lib/api/likes';
 
 import { DOUBLE_TAP_MS, isDoubleTap } from './double-tap';
-import { hasLiked, toggleLike, usePostReactions } from './post-reactions';
 
 const BIG_HEART = 96;
 
@@ -23,6 +22,8 @@ const BIG_HEART = 96;
  */
 type DoubleTapLikeProps = {
   postKey: string;
+  /** True when the person already likes the post, so a double-tap asks our server nothing. */
+  liked: boolean;
   children: ReactNode;
   /** What one tap does (play or pause a video). It waits a moment to be sure it is not a double-tap. */
   onSingleTap?: () => void;
@@ -35,6 +36,7 @@ type DoubleTapLikeProps = {
 
 export function DoubleTapLike({
   postKey,
+  liked,
   children,
   onSingleTap,
   accessible = true,
@@ -44,8 +46,7 @@ export function DoubleTapLike({
   const lastTap = useRef(0);
   const single = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(single.current), []);
-  const { likers } = usePostReactions(postKey);
-  const me = useMe();
+  const toggleLike = useToggleLike(postKey, t('members.post.likeFailed'));
   const heart = useSharedValue(0);
   const heartStyle = useAnimatedStyle(() => ({
     opacity: heart.value > 0 ? Math.min(1, heart.value * 2) : 0,
@@ -53,7 +54,7 @@ export function DoubleTapLike({
   }));
 
   const like = () => {
-    if (me && !hasLiked(likers, me)) toggleLike(postKey, me);
+    if (!liked) toggleLike(true);
     heart.set(
       // Two quick bounces, then it fades: about half a second in all.
       withSequence(

@@ -10,33 +10,34 @@ import Animated, {
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { spacing } from '@/constants/theme';
+import type { FeedPost, PostLikes } from '@/features/members/feed-post';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useToggleLike } from '@/lib/api/likes';
 import { useMe } from '@/lib/person';
 
+import { likeLine } from './like-line';
 import { usePersonName } from './person-avatar';
-import { hasLiked, toggleLike, usePostReactions } from './post-reactions';
+import { usePostReactions } from './post-reactions';
 
 const ICON = 24;
 
 /** Like and Comment. No Share and no links out: these are the club's internal updates. */
-export function PostActions({ postKey, edge }: { postKey: string; edge: number }) {
+export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
-  const { likers } = usePostReactions(postKey);
-  const liked = hasLiked(likers, useMe());
 
   return (
     // The icons sit in 44-point boxes, so the row starts a little early to line them up with the words.
     <View className="flex-row items-center" style={{ paddingHorizontal: edge - spacing.compact }}>
-      <LikeButton postKey={postKey} liked={liked} />
+      <LikeButton postKey={post.key} liked={post.likes.mine} />
       <IconButton
         label={t('members.post.comment')}
         icon="chat"
         color={theme.foreground}
-        onPress={() => router.push(`/members/comments/${postKey}`)}
+        onPress={() => router.push(`/members/comments/${post.key}`)}
       />
     </View>
   );
@@ -46,7 +47,7 @@ export function PostActions({ postKey, edge }: { postKey: string; edge: number }
 function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const me = useMe();
+  const toggleLike = useToggleLike(postKey, t('members.post.likeFailed'));
   const scale = useSharedValue(1);
   const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const press = () => {
@@ -58,7 +59,7 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
         ),
       );
     }
-    if (me) toggleLike(postKey, me);
+    toggleLike(!liked);
   };
   return (
     <Pressable
@@ -79,28 +80,34 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
   );
 }
 
-/** "Liked by Karl Burke and 2 others" (opens who liked it), shown once someone has liked the post. */
-export function LikedBy({ postKey, edge }: { postKey: string; edge: number }) {
+/** "Liked by Khadija and 2 others" when the person likes the post, else "3 likes", or nothing yet. */
+function useLikeLineWords(likes: PostLikes): string | undefined {
   const { t, language } = useTranslation();
-  const router = useRouter();
-  const { likers } = usePostReactions(postKey);
   const nameOf = usePersonName();
-  const first = likers[0];
-  if (!first) return null;
-  const name = nameOf(first);
-  const others = likers.length - 1;
-  const text =
-    others === 0
-      ? t('members.post.likedBy', { name })
-      : t(`members.post.likedByOthers.${pluralForm(others, language)}`, {
-          name,
-          count: String(others),
-        });
+  const line = likeLine(likes, useMe());
+  if (!line) return undefined;
+  if (line.kind === 'count')
+    return t(`members.post.likeCount.${pluralForm(line.count, language)}`, {
+      count: String(line.count),
+    });
+  const name = nameOf(line.me);
+  if (line.others === 0) return t('members.post.likedBy', { name });
+  return t(`members.post.likedByOthers.${pluralForm(line.others, language)}`, {
+    name,
+    count: String(line.others),
+  });
+}
+
+/** The likes line under an update; it opens the Likes sheet. Hidden until someone likes it. */
+export function LikedBy({ post, edge }: { post: FeedPost; edge: number }) {
+  const router = useRouter();
+  const text = useLikeLineWords(post.likes);
+  if (!text) return null;
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push(`/members/likes/${postKey}`)}
+      onPress={() => router.push(`/members/likes/${post.key}`)}
       className="min-h-touch justify-center active:opacity-70"
       style={{ paddingHorizontal: edge }}
     >

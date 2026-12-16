@@ -10,6 +10,7 @@ const post: FeedPost = {
   author: { id: 'acct-karl', name: 'Karl Burke' },
   horse: 'Miss Yechance',
   media: [],
+  likes: { count: 0, mine: false },
 };
 
 describe('visiblePost', () => {

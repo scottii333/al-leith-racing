@@ -64,9 +64,9 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         onOpen={openHref ? () => router.push(openHref) : undefined}
         onScreen={onScreen}
       />
-      <PostActions postKey={post.key} edge={edge} />
+      <PostActions post={post} edge={edge} />
       <SeenBy postKey={post.key} author={author.id} edge={edge} />
-      <LikedBy postKey={post.key} edge={edge} />
+      <LikedBy post={post} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
         <Text className="font-semibold">{post.horse}</Text>

@@ -1,4 +1,4 @@
-import { opensProfile, personKey, personOf, samePerson } from './person';
+import { opensProfile, personKey, personOf } from './person';
 
 describe('the signed-in person', () => {
   it('is the account by its id for every role, a trainer included (decision 0063)', () => {
@@ -19,11 +19,8 @@ describe('the signed-in person', () => {
   });
 
   it('tells people apart by their account, whatever name they show', () => {
-    const khadija = { id: 'u-1', name: 'Khadija' };
-    expect(personKey(khadija)).toBe('u-1');
-    expect(samePerson(khadija, { id: 'u-1' })).toBe(true);
-    expect(samePerson(khadija, { id: 'u-2', name: 'Khadija' })).toBe(false);
-    expect(samePerson(undefined, khadija)).toBe(false);
+    expect(personKey({ id: 'u-1', name: 'Khadija' })).toBe('u-1');
+    expect(personKey({ id: 'u-2', name: 'Khadija' })).toBe('u-2');
   });
 });
 

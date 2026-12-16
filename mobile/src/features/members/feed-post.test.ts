@@ -13,6 +13,7 @@ const post = (key: string, author = KARL): FeedPost => ({
   author,
   horse: 'Miss Yechance',
   media: [],
+  likes: { count: 0, mine: false },
 });
 
 describe('toFeedPost', () => {
@@ -21,19 +22,20 @@ describe('toFeedPost', () => {
     createdAt: '2026-12-16T09:30:00.000Z',
     trainer: KARL,
     horse: 'Miss Yechance',
-    likeCount: 0,
+    likeCount: 2,
     commentCount: 0,
-    likedByMe: false,
+    likedByMe: true,
     videos: [{ url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
   };
 
-  it("keeps the server id as the post's key and the trainer's account as its author", () => {
+  it("keeps the server id as the post's key, the trainer's account as its author, and the likes", () => {
     expect(toFeedPost(update)).toEqual({
       key: 'u-1',
       createdAt: update.createdAt,
       author: KARL,
       horse: 'Miss Yechance',
       media: [{ kind: 'video', uri: 'https://example.com/a.mp4', poster: undefined, seconds: 20 }],
+      likes: { count: 2, mine: true },
     });
   });
 
