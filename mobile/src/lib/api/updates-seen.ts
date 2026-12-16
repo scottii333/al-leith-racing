@@ -4,8 +4,8 @@ import { useCallback } from 'react';
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, wholeNumber } from '@/lib/api/read';
-import { useFeed } from '@/lib/api/updates';
-import { type Session, seesAllTrainers, useSession } from '@/lib/session';
+import { feedQuery, loadFeed } from '@/lib/api/updates';
+import { clearOnSignOut, type Session, seesAllTrainers, useSession } from '@/lib/session';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
@@ -48,19 +48,56 @@ export function useUnseenUpdates(): number | undefined {
   return on ? query.data : undefined;
 }
 
-type MarkSeen = { call: Call; client: QueryClient; session: Session | undefined };
+/** The newest update the feed shows, "none" for an empty feed, or nothing until it has loaded. */
+export function newestShown(updates: readonly { id: string }[] | undefined): string | undefined {
+  if (updates === undefined) return undefined;
+  return updates[0]?.id ?? 'none';
+}
+
+/** Where the open feed stands, and the newest update already marked seen for this person. */
+export type FeedMoment = {
+  newest: string | undefined;
+  fetching: boolean;
+  failed: boolean;
+  /** When the feed's last good answer arrived, in milliseconds. */
+  answeredAt: number;
+  /** When the person opened Updates this time, in milliseconds. */
+  openedAt: number;
+  lastMarked: string | undefined;
+};
+
+/**
+ * True once the feed has a fresh answer from this visit: an old copy shown while a refresh loads (or
+ * fails) could hide a new update. Nothing is sent again for the same newest update.
+ */
+export function shouldMarkSeen(moment: FeedMoment): boolean {
+  const fresh = !moment.fetching && !moment.failed && moment.answeredAt >= moment.openedAt;
+  return fresh && moment.newest !== undefined && moment.newest !== moment.lastMarked;
+}
+
+/** The newest update each signed-in person last marked seen, so the same mark is never sent twice. */
+const lastMarked = new Map<string, string>();
+clearOnSignOut(() => lastMarked.clear());
+
+/** The newest update this person last marked seen on this phone, or nothing. */
+export function lastMarkedFor(session: Session | undefined): string | undefined {
+  return session ? lastMarked.get(session.userId) : undefined;
+}
+
+type MarkSeen = { call: Call; client: QueryClient; session: Session | undefined; newest: string };
 
 /**
  * Tells our server this person has just seen Updates, then clears the number at once. A failure only
  * leaves the number up until the next try, so it is logged, never shown.
  */
-export async function markUpdatesSeen({ call, client, session }: MarkSeen): Promise<void> {
+export async function markUpdatesSeen({ call, client, session, newest }: MarkSeen): Promise<void> {
   if (!mayCountUnseen(session)) return;
   const answer = await call('/updates/seen', { post: {} });
   if (!answer.ok) {
     console.warn('Could not mark the updates as seen', answer.problem);
     return;
   }
+  lastMarked.set(session.userId, newest);
   const { key } = unseenQuery(session);
   // A count asked for before this call could land after it and bring back an old number.
   await client.cancelQueries({ queryKey: key });
@@ -68,17 +105,30 @@ export async function markUpdatesSeen({ call, client, session }: MarkSeen): Prom
 }
 
 /**
- * What the open feed needs to mark Updates as seen: the newest update it shows (nothing until it has
- * loaded), and the call itself, which does nothing for a trainer.
+ * What the open feed needs to mark Updates as seen: where the feed stands, a refresh for each visit,
+ * and the call itself. Only owners and the admin are `allowed`.
  */
 export function useUpdatesSeen() {
   const client = useQueryClient();
   const session = useSession();
-  const { updates } = useFeed();
-  const newest = updates === undefined ? undefined : (updates[0]?.id ?? 'none');
+  const { key, on } = feedQuery(session);
+  // The same saved feed as the screen's, so this adds no request of its own.
+  const feed = useQuery({ queryKey: key, queryFn: () => loadFeed(), enabled: on });
+  const { refetch } = feed;
+  // A request already on its way is kept, not started again.
+  const refresh = useCallback(() => refetch({ cancelRefetch: false }), [refetch]);
   const markSeen = useCallback(
-    () => markUpdatesSeen({ call: callApi, client, session }),
+    (newest: string) => markUpdatesSeen({ call: callApi, client, session, newest }),
     [client, session],
   );
-  return { newest, markSeen };
+  return {
+    allowed: on && mayCountUnseen(session),
+    newest: newestShown(feed.data),
+    fetching: feed.isFetching,
+    failed: feed.isError,
+    answeredAt: feed.dataUpdatedAt,
+    lastMarked: lastMarkedFor(session),
+    refresh,
+    markSeen,
+  };
 }
