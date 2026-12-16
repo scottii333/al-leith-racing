@@ -119,7 +119,7 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 1. **Back**, floating at the top. It returns to the page the race was opened from (the list, or Notifications). Opened from a link or a phone notification, with nothing under it, it lands on the Races list.
 2. **The race ticket**, in our navy: the racecourse, the race name, the long date ("Wednesday 23 December 2026"), and a small "Today", "Tomorrow" or "In 7 days" while the race is still ahead, counted on the UAE calendar. Under a dashed, torn edge: **Time**, **Distance** and **Class**, each "Not added yet" when the trainer left it out. A screen reader reads the race, racecourse, date and how soon in one line.
 3. **Horse**: the horse's name with an arrow; it opens the horse's page (`/members/horse/<slug>`).
-4. **Trainer** (owners and the system admin only): the trainer's full name. It does not open a page yet, because trainers' profiles are not on our server yet. A trainer does not get this row: the race is their own.
+4. **Trainer** (owners and the system admin only): the trainer's full name with an arrow, like the Horse row. Since 2026-12-16 it opens that trainer's profile (`/members/member/<account id>`, the trainer's account from our server) inside Races, so the menu stays and Back returns to the race. Only the row reacts to a tap, and it dims while pressed. If a race ever comes without the trainer's account id, the row only names the trainer, with no arrow. A trainer does not get this row: the race is their own.
 
 **Who sees what:** our server answers `GET /race-entries/<id>` only for a race this person may see. Owners and the admin may open any trainer's race; a trainer only their own (rule R3).
 
@@ -131,13 +131,12 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 
 **The trainer's "…" (since 2026-12-16, [decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)):** on their own race, a round "…" opposite Back opens the phone's own menu. **Remove race** (in red) asks "Remove this race?" ("Owners will no longer see it."), then our server hides the race, the page returns to where it was opened from, and "Race removed" shows at the top. There is no Undo: only the system admin can bring a race back. If it fails, the alert says why and the race stays. Owners and the system admin get no "…". **Edit race** opens the Add a race form, titled "Edit race" and filled in, with Save off until a box changes; Save keeps the change on our server and the page shows it after "Race updated". A race whose day has passed offers only Remove race (our server refuses a past date).
 
-**Not built yet:** the Trainer row opens the trainer's profile once trainers' profiles come from our server.
-
 | Part | File |
 |---|---|
 | The page's address | `src/app/members/(home,races,trainers,horses,account)/race/[id].tsx` |
 | Loading, the shimmer, the problem and "not found" | `src/features/races/race-screen.tsx` |
 | The ticket, the torn edge, the Horse and Trainer rows | `src/features/races/race-page.tsx` |
+| The pages the Horse and Trainer rows open, or none (with tests) | `src/features/races/race-links.ts` |
 | The floating Back (lands on Races from a link) | `src/features/races/race-back.tsx` |
 | The trainer's "…" with Edit race and Remove race | `src/features/races/race-actions.tsx` |
 | The race form filled in from a race, and "nothing changed" (with tests) | `src/features/races/race-form-values.ts` |
@@ -158,6 +157,7 @@ flowchart LR
   server -->|"not found (removed, another trainer's, or not a race id)"| missing["This race could not be found. + Back"]
   server -->|"answer"| ticket["Race ticket, Horse row, Trainer row for owners and the admin (built)"]
   ticket -->|"Horse"| horse["The horse's page"]
+  ticket -->|"Trainer (owners and the admin)"| trainer["The trainer's profile, /members/member/account id, inside Races (built)"]
   ticket -->|"Back"| list["The Races list"]
   ticket -->|"… › Remove race › Remove (the trainer's own race)"| removed["Our server: DELETE /race-entries/id, then back with Race removed"]
 ```
@@ -169,6 +169,7 @@ flowchart LR
 
 ## What was checked, and what was not
 
+- **Checked (2026-12-16), the Trainer row opens the trainer's profile:** `npm run check` (926 tests, new ones for the trainer and horse links, an id kept inside one part of the address, and no link without an id). `owner-races.yaml` now taps the Trainer row, waits for the profile, and comes back. **Not checked yet:** on a phone or simulator (the owner checks it), the updated `owner-races.yaml`, Arabic, Android.
 - **Checked (2026-12-16), Edit race ([decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)):** `npm run check` (894 tests, new ones for the edit call and its answers, the form filled in from a race, "nothing changed", and a saved edit closing the form). iPhone 17 Pro Max simulator, signed in as Karl Burke, against the local API with `PATCH /race-entries/<id>` (#289): the menu shows Edit race and Remove race; Edit race opens filled in (horse, name, racecourse, date, distance, class) with Save off; changing the class turns Save on; Cancel keeps the race unchanged. `trainer-races.yaml` now edits the class of the race it added, then removes it. **Not checked yet:** a saved edit on a phone (it changes data, so it waits for the owner's go), Android, Arabic, dark mode.
 - **Checked (2026-12-16), Remove race ([decision 0074](./decisions/0074-trainer-edits-and-removes-a-race.md)):** `npm run check` (841 tests, new ones for the removal call and its answers, a DELETE with no body, the menu's choices and who owns a race). iPhone 17 Pro Max simulator, signed in as Karl Burke: the "…" sits opposite Back, opens the iPhone's menu with the race name and a red Remove race, then asks "Remove this race?"; Cancel keeps the race. `trainer-races.yaml` now removes the race it added. **Not checked yet:** the removal itself on a phone (it changes data, so it waits for the owner's go), Android's dialog, Arabic, dark mode.
 - **Checked (2026-12-16), one race and tappable cards ([decision 0073](./decisions/0073-race-page.md)):** `npm run check` (827 tests, with new ones for "Today", "Tomorrow" and "In N days" on the UAE calendar, links to Races and to one race opening in the Races tab, a new-race notification opening the race, which page a race shows while it loads, and a list link switching tabs). `owner-races.yaml` opens a race card and checks the horse, trainer and time rows. iPhone 17 Pro Max simulator, signed in as the owner: a card opens the race and Back returns to the list; a notification that leads to the list switches to the Races tab. The owner's iPhone: a card and a new-race notification open the race. **Not checked yet:** the ticket in dark mode on a phone, Arabic, larger text, Android and tablets; the trainer's part of `trainer-races.yaml` (it adds a race, so it waits for the owner's go).

@@ -11,6 +11,7 @@ import { useTranslation } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
 
 import { RaceBack } from './race-back';
+import { horsePageHref, trainerProfileHref } from './race-links';
 import { raceDayDate } from './race-text';
 import { daysUntil, raceCountdown, uaeToday } from './race-when';
 
@@ -20,7 +21,7 @@ type RacePageProps = {
   showTrainer: boolean;
 };
 
-/** One race (decision 0073): the race as a navy ticket, then its horse and trainer. */
+/** One race (decision 0073): the race as a navy ticket, then rows that open its horse and trainer. */
 export function RacePage({ race, showTrainer }: RacePageProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -45,19 +46,17 @@ export function RacePage({ race, showTrainer }: RacePageProps) {
               caption={t('race.horse')}
               value={race.horse}
               label={t('race.horseLabel', { horse: race.horse })}
-              href={
-                race.horseSlug ? `/members/horse/${encodeURIComponent(race.horseSlug)}` : undefined
-              }
+              href={horsePageHref(race.horseSlug)}
             />
             {showTrainer ? (
               <>
                 <View className="h-hair bg-hairline" style={{ marginStart: ROW_TEXT_START }} />
-                {/* Trainers' profiles are not on our server yet, so this row names the trainer without opening a page. */}
                 <PageRow
                   icon="user"
                   caption={t('race.trainer')}
                   value={race.trainerName}
                   label={t('race.trainerLabel', { trainer: race.trainerName })}
+                  href={trainerProfileHref(race.trainerId)}
                 />
               </>
             ) : null}
