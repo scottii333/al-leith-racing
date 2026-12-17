@@ -1274,7 +1274,6 @@
     "hidden": "Hidden",
     "explanation": "Explanation",
     "reporter": "Reported by",
-    "closer": "Closed by",
     "nameAndTime": "{name} · {time}",
     "decision": "Decision",
     "removeUpdate": "Remove update",

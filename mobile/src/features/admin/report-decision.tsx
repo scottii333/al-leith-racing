@@ -29,12 +29,14 @@ function useDecide(report: AdminReport) {
     setBusy(action);
     setError(undefined);
     const outcome = closeOutcome(await close(report.id, action));
-    setBusy(undefined);
+    // The buttons stay off while the screen leaves, so a quick second tap sends nothing.
     if (outcome.back) {
       if (outcome.toast) showToast(t(doneKey(report.target, action)));
       back();
-    } else
-      setError('gone' in outcome ? 'reportSheet.notFound' : SAVE_PROBLEM_WORDS[outcome.problem]);
+      return;
+    }
+    setBusy(undefined);
+    setError('gone' in outcome ? 'reportSheet.notFound' : SAVE_PROBLEM_WORDS[outcome.problem]);
   };
   return { busy, error, decide };
 }

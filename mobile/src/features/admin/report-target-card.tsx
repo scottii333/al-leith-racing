@@ -23,7 +23,10 @@ export function TargetCard({ target }: { target: ReportTarget }) {
   const { t } = useTranslation();
   if (target.kind === 'update') {
     return (
-      <Card link={t('adminReports.openUpdate')} href={`/members/post/${target.id}`}>
+      <Card
+        link={t('adminReports.openUpdate')}
+        href={target.hidden ? undefined : `/members/post/${target.id}`}
+      >
         <Headed kind="update" eyebrow={t('adminReports.kinds.update')} title={target.horse}>
           {target.trainer.fullName}
         </Headed>
@@ -33,7 +36,10 @@ export function TargetCard({ target }: { target: ReportTarget }) {
   }
   if (target.kind === 'comment') {
     return (
-      <Card link={t('adminReports.openUpdate')} href={`/members/post/${target.updateId}`}>
+      <Card
+        link={t('adminReports.openUpdate')}
+        href={target.hidden ? undefined : `/members/post/${target.updateId}`}
+      >
         <CommentTop author={target.author.fullName} />
         <Text selectable className="text-body text-foreground">
           {target.body}
@@ -53,13 +59,24 @@ export function TargetCard({ target }: { target: ReportTarget }) {
   );
 }
 
-/** The rounded card: what it is about on top, then the link row under a hairline. */
-function Card({ link, href, children }: { link: string; href: Href; children: ReactNode }) {
-  const theme = useTheme();
-  const openScreen = useOpenScreen();
+/**
+ * The rounded card: what it is about on top, then the link row under a hairline. A hidden update or
+ * comment has no page for the admin (our server says not found), so it has no link.
+ */
+function Card({ link, href, children }: { link: string; href?: Href; children: ReactNode }) {
   return (
     <View className="overflow-hidden rounded-card border border-hairline bg-surface">
       <View className="gap-compact p-md">{children}</View>
+      {href ? <OpenRow link={link} href={href} /> : null}
+    </View>
+  );
+}
+
+function OpenRow({ link, href }: { link: string; href: Href }) {
+  const theme = useTheme();
+  const openScreen = useOpenScreen();
+  return (
+    <>
       <View className="h-hair bg-hairline" />
       <Pressable
         accessibilityRole="button"
@@ -70,7 +87,7 @@ function Card({ link, href, children }: { link: string; href: Href; children: Re
         <Text className="flex-1 text-body text-primary">{link}</Text>
         <Icon name={arrowForward()} size={14} color={theme.muted} />
       </Pressable>
-    </View>
+    </>
   );
 }
 

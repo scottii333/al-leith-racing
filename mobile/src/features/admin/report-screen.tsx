@@ -34,7 +34,8 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
   const state = loadState({ loaded: server.reports !== undefined, slow, failed: server.failed });
   const view = reportView(reportId, server, state);
   // A report further down the list than the pages loaded so far: load on until it is found.
-  const lookFurther = view.show === 'shimmer' && state === 'ready';
+  // Not after a failed page, or it would ask again at once, for ever.
+  const lookFurther = view.show === 'shimmer' && state === 'ready' && !server.failed;
   const { loadMore } = server;
   useEffect(() => {
     if (lookFurther) loadMore();
