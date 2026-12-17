@@ -262,7 +262,7 @@ sequenceDiagram
   H->>Q: After the last answer, ask for the updates again
 ```
 
-The Likes sheet asks our server who liked the update (`GET /updates/<id>/likes`, 30 at a time, newest first, the next page as the list nears its end), and asks again after the person's own like or unlike. The likes line under an update still uses only the count. Other people's likes appear when the updates are asked again: when a screen opens and its saved copy is more than 30 seconds old, when the app comes back to the front, or on a pull down (there is no timer); showing them live is planned with realtime ([decision 0008](./decisions/0008-realtime.md)).
+The Likes sheet asks our server who liked the update (`GET /updates/<id>/likes`, 30 at a time, newest first, the next page as the list nears its end), and asks again after the person's own like or unlike. The number beside the heart comes with the update and opens the sheet. Other people's likes appear when the updates are asked again: when a screen opens and its saved copy is more than 30 seconds old, when the app comes back to the front, or on a pull down (there is no timer); showing them live is planned with realtime ([decision 0008](./decisions/0008-realtime.md)).
 
 ## 7. A live update arrives while the screen is open (planned)
 

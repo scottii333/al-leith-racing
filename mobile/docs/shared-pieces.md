@@ -105,7 +105,7 @@ A quick double tap must never open the same page twice (two slide-ins, and Back 
 - **A row inside a sheet** (Likes) passes `{ closeSheet: true }`: the sheet closes first, so Back returns to the page under it. An ignored tap does nothing at all, so it cannot close a second page by mistake.
 - **A `<Link>`** keeps its link and gets `onPress={guardLinkPress}`, so its role and words for screen readers stay the same.
 
-Used today by the members' updates: opening an update from the feed, the author's name, Comment, the comments line, the likes line, Seen by, and a liker's row in Likes. The other pages move to it in a second step (issue #317).
+Used today by the members' updates: opening an update from the feed, the author's name, Comment, the comments line, the number of likes, Seen by, and a liker's row in Likes. The other pages move to it in a second step (issue #317).
 
 `usePressOnce` (above) is different: it guards one button that saves, with its own short wait after a quick action. `useOpenScreen` guards every button that opens a page, together, for 0.6 seconds, because a page's slide-in takes longer than a saved tap. Its clock is the phone's steady clock, so changing the phone's time can never leave pages locked.
 

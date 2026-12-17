@@ -62,7 +62,10 @@ function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
   const { t } = useTranslation();
   const slow = useSlowWait(liked.waiting);
   const state = loadState({ loaded: liked.likers !== undefined, slow, failed: liked.failed });
-  if (liked.deadEnd === 'refused') return null;
+  if (liked.deadEnd === 'refused')
+    return (
+      <Text className="pt-lg text-center text-body text-muted">{t('saveProblem.refused')}</Text>
+    );
   if (liked.deadEnd === 'gone')
     return (
       <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>

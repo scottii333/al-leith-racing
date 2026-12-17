@@ -76,7 +76,7 @@ flowchart LR
   feed["Home feed"] -->|"a video"| post["Post page"]
   profile["A profile's Posts"] -->|"a tile"| post
   post -->|"Comment, View all comments"| comments["Comments sheet"]
-  post -->|"the likes line"| likes["Likes sheet"]
+  post -->|"the number beside the heart"| likes["Likes sheet"]
   post -->|"heart, double-tap: PUT or DELETE /updates/<id>/like (built 2026-12-16)"| server
   post -->|"Seen by (its trainer only)"| seen["Seen by sheet"]
   views["Our server: POST and GET /updates/<id>/views (built 2026-12-16)"] --> seen

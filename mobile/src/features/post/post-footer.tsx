@@ -93,6 +93,7 @@ function LikeCount({ postKey, count }: { postKey: string; count: number }) {
       accessibilityLabel={t(`members.post.likeCount.${pluralForm(count, language)}`, {
         count: formatNumber(count, language),
       })}
+      accessibilityHint={t('likes.title')}
       onPress={() => openScreen(`/members/likes/${postKey}`)}
       className="-ms-xs min-h-touch justify-center pe-compact active:opacity-70"
     >
