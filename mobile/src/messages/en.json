@@ -874,13 +874,13 @@
     "empty": "No comments yet.",
     "placeholder": "Comment",
     "send": "Post comment",
-    "notSaved": "Only on this phone for now.",
     "time": {
       "now": "now",
       "minutes": "{count}m",
       "hours": "{count}h",
       "days": "{count}d"
-    }
+    },
+    "cantLoad": "Could not load the comments"
   },
   "likes": {
     "title": "Likes",

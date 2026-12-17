@@ -1,33 +1,32 @@
 import { useState } from 'react';
-import { FlatList, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
-import { Icon } from '@/components/ui/icon';
-import { multilineInputText, size, spacing } from '@/constants/theme';
+import { LoadProblem } from '@/components/ui/load-problem';
+import { size, spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
-import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { useMe } from '@/lib/person';
+import { type Comment, useComments } from '@/lib/api/comments';
+import { loadState } from '@/lib/api/load-state';
 import { timeAgo } from '@/lib/time-ago';
 
-import { SheetNotLoaded, useSheetPost } from './sheet-post';
+import { CommentBox } from './comment-box';
 import { PersonAvatar, usePersonName } from './person-avatar';
-import { addComment, COMMENT_MAX, type PostComment, usePostReactions } from './post-reactions';
+import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.thumb / 2;
 
-/** A post's comments in a sheet: the list, and a box at the bottom to write one. */
+/** An update's comments in a sheet, from our server: the list, and a box at the bottom to write one. */
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   const theme = useTheme();
   // A link to an update this person may not see opens a sheet with no box to write in.
   const sheet = useSheetPost(postKey);
   const key = sheet.post?.key ?? '';
-  const { comments } = usePostReactions(key);
+  const server = useComments(sheet.post?.key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());
 
@@ -42,26 +41,48 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         // In an iPhone sheet the list fills the sheet from the top, so the title is part of the list.
         contentInsetAdjustmentBehavior="never"
         className="flex-1"
-        ListHeaderComponent={
-          <SheetTitle title={t('comments.title')} note={t('comments.notSaved')} />
-        }
+        ListHeaderComponent={<SheetTitle title={t('comments.title')} />}
         stickyHeaderIndices={[0]}
-        data={comments}
+        data={server.deadEnd ? [] : (server.comments ?? [])}
         keyExtractor={(comment) => comment.id}
         renderItem={({ item }) => <CommentRow comment={item} now={openedAt} />}
         contentContainerClassName="gap-lg px-md pb-md"
+        onEndReached={server.loadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          server.loadingMore ? (
+            <View className="py-md">
+              <ActivityIndicator />
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
-          key ? (
-            <Text className="pt-lg text-center text-body text-muted">{t('comments.empty')}</Text>
-          ) : (
-            <SheetNotLoaded sheet={sheet} />
-          )
+          key ? <CommentsNotShown server={server} /> : <SheetNotLoaded sheet={sheet} />
         }
         keyboardShouldPersistTaps="handled"
       />
-      {key ? <CommentBox postKey={key} /> : null}
+      {key && !server.deadEnd ? <CommentBox postKey={key} /> : null}
     </KeyboardAvoidingView>
   );
+}
+
+/** In place of the list when it is empty: the shapes, the problem, "not found", or "No comments yet." */
+function CommentsNotShown({ server }: { server: ReturnType<typeof useComments> }) {
+  const { t } = useTranslation();
+  const slow = useSlowWait(server.waiting);
+  const state = loadState({ loaded: server.comments !== undefined, slow, failed: server.failed });
+  const quiet = 'pt-lg text-center text-body text-muted';
+  if (server.deadEnd === 'gone') return <Text className={quiet}>{t('members.post.notFound')}</Text>;
+  if (server.deadEnd === 'refused')
+    return <Text className={quiet}>{t('saveProblem.refused')}</Text>;
+  if (state === 'shimmer') return <PersonRowsShape />;
+  if (state === 'problem')
+    return (
+      <View className="pt-lg">
+        <LoadProblem title={t('comments.cantLoad')} onRetry={server.reload} />
+      </View>
+    );
+  return state === 'ready' ? <Text className={quiet}>{t('comments.empty')}</Text> : null;
 }
 
 /** The sheet's title, with a short note under it. Also used by the Likes sheet. */
@@ -80,7 +101,7 @@ export function SheetTitle({ title, note }: { title: string; note?: string }) {
   );
 }
 
-function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
+function CommentRow({ comment, now }: { comment: Comment; now: number }) {
   const { t } = useTranslation();
   const nameOf = usePersonName();
   const ago = timeAgo(comment.at, now);
@@ -97,58 +118,10 @@ function CommentRow({ comment, now }: { comment: PostComment; now: number }) {
           <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
           {`  ${t(`comments.time.${ago.unit}`, { count: String(ago.count) })}`}
         </Text>
-        <Text className="text-body text-foreground">{comment.text}</Text>
+        <Text selectable className="text-body text-foreground">
+          {comment.text}
+        </Text>
       </View>
     </Animated.View>
-  );
-}
-
-/** Your photo, the box, and the send button (only when something is typed). */
-function CommentBox({ postKey }: { postKey: string }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  // On Android the tab bar stays over the sheet, so the box sits above it.
-  const tabBar = useTabBarSpace();
-  const [text, setText] = useState('');
-  const [focused, setFocused] = useState(false);
-  const box = { focused };
-  const me = useMe();
-  const send = () => {
-    Keyboard.dismiss();
-    if (me && addComment(postKey, me, text)) setText('');
-  };
-
-  return (
-    <View
-      className="flex-row items-center gap-compact border-t border-hairline px-md pt-compact"
-      style={{ paddingBottom: Math.max(insets.bottom, spacing.compact) + tabBar }}
-    >
-      {me ? <PersonAvatar person={me} size={AVATAR} /> : null}
-      <TextInput
-        testID="comment-input"
-        accessibilityLabel={t('comments.placeholder')}
-        placeholder={t('comments.placeholder')}
-        placeholderTextColor={theme.muted}
-        value={text}
-        onChangeText={setText}
-        maxLength={COMMENT_MAX}
-        multiline
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        className={`flex-1 py-compact text-body text-foreground ${fieldBoxClass(box)}`}
-        style={[multilineInputText, fieldBoxStyle(box, theme)]}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('comments.send')}
-        accessibilityState={{ disabled: !text.trim() }}
-        disabled={!text.trim()}
-        onPress={send}
-        className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${text.trim() ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
-      >
-        <Icon name="arrow-up" size={18} color={theme['on-primary']} />
-      </Pressable>
-    </View>
   );
 }

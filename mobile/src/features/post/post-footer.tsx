@@ -17,8 +17,6 @@ import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
 import { useToggleLike } from '@/lib/api/likes';
 
-import { usePostReactions } from './post-reactions';
-
 const ICON = 24;
 
 /**
@@ -104,11 +102,12 @@ function LikeCount({ postKey, count }: { postKey: string; count: number }) {
   );
 }
 
+type CommentsLinkProps = { postKey: string; count: number; edge: number };
+
 /** "View all 3 comments", or "Add a comment…" when there are none. Opens the comments. */
-export function CommentsLink({ postKey, edge }: { postKey: string; edge: number }) {
+export function CommentsLink({ postKey, count, edge }: CommentsLinkProps) {
   const { t, language } = useTranslation();
   const openScreen = useOpenScreen();
-  const count = usePostReactions(postKey).comments.length;
 
   return (
     <Pressable

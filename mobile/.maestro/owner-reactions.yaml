@@ -1,6 +1,6 @@
 # Likes and comments follow whoever is signed in: the owner Khadija likes and comments on Karl
 # Burke's update, and the Likes list names her with no profile to open. Likes are on our server since
-# 2026-12-16; comments stay on the phone until the next #156 step.
+# 2026-12-16 and comments since 2026-12-17, so a comment stays and is there after signing in again.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running, and the development test updates added once with
@@ -28,7 +28,8 @@ env:
     index: 0
 - runFlow: shared/open-video-update.yaml
 - runFlow: shared/like-update.yaml
-- tapOn: 'Add a comment…'
+# Comments stay on our server, so a later run finds the earlier ones: "View all 3 comments".
+- tapOn: 'Add a comment…|View .*comments?'
 - extendedWaitUntil:
     visible: 'Comments'
     timeout: 5000
@@ -73,3 +74,22 @@ env:
     visible: 'Khadija, Al Leith Racing Member'
     timeout: 10000
 - assertNotVisible: "Open Khadija's profile"
+
+# The comment is kept on our server: sign in again, open the update and it is still there.
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+owner@midline-investment.com
+- extendedWaitUntil:
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 10000
+- tapOn:
+    text: "Open Karl Burke's profile"
+    index: 0
+- runFlow: shared/open-video-update.yaml
+- tapOn: 'View .*comments?'
+- extendedWaitUntil:
+    visible: 'Lovely to see him moving well.'
+    timeout: 10000

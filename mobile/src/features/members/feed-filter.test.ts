@@ -17,6 +17,7 @@ const post = (key: string, author: FeedPost['author'], horse: string): FeedPost 
   horse,
   media: [],
   likes: { count: 0, mine: false },
+  comments: 0,
 });
 const posts = [
   post('u-1', KARL, 'Miss Yechance'),
