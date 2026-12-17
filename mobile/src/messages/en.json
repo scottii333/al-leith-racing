@@ -1178,6 +1178,7 @@
   "admin": {
     "group": "Admin",
     "members": "Members",
+    "reports": "Reports",
     "record": "Admin record",
     "back": "Back",
     "invite": "Invite",
@@ -1251,5 +1252,75 @@
     },
     "recordRule": "Every invite, name, role and removal: who, when and what. Nobody can edit or delete it.",
     "recordEmpty": "Entries are not shown here yet."
+  },
+  "adminReports": {
+    "report": "Report",
+    "open": "Open",
+    "closed": "Closed",
+    "empty": "No reports",
+    "cantLoad": "Could not load reports",
+    "openCount": "{count} open",
+    "accountRole": "Account · {role}",
+    "quote": "“{text}”",
+    "reportedBy": "Reported by {name}",
+    "closedBy": "Closed by {name}",
+    "kinds": {
+      "update": "Update",
+      "comment": "Comment",
+      "member": "Account"
+    },
+    "openUpdate": "Open update",
+    "openProfile": "Open profile",
+    "hidden": "Hidden",
+    "explanation": "Explanation",
+    "reporter": "Reported by",
+    "nameAndTime": "{name} · {time}",
+    "decision": "Decision",
+    "removeUpdate": "Remove update",
+    "removeComment": "Remove comment",
+    "noAction": "No action",
+    "alsoCloses": {
+      "update": {
+        "zero": "Also closes {count} other reports about this update.",
+        "one": "Also closes 1 other report about this update.",
+        "two": "Also closes {count} other reports about this update.",
+        "few": "Also closes {count} other reports about this update.",
+        "many": "Also closes {count} other reports about this update.",
+        "other": "Also closes {count} other reports about this update."
+      },
+      "comment": {
+        "zero": "Also closes {count} other reports about this comment.",
+        "one": "Also closes 1 other report about this comment.",
+        "two": "Also closes {count} other reports about this comment.",
+        "few": "Also closes {count} other reports about this comment.",
+        "many": "Also closes {count} other reports about this comment.",
+        "other": "Also closes {count} other reports about this comment."
+      },
+      "member": {
+        "zero": "Also closes {count} other reports about this account.",
+        "one": "Also closes 1 other report about this account.",
+        "two": "Also closes {count} other reports about this account.",
+        "few": "Also closes {count} other reports about this account.",
+        "many": "Also closes {count} other reports about this account.",
+        "other": "Also closes {count} other reports about this account."
+      }
+    },
+    "confirm": {
+      "update": {
+        "title": "Remove this update?",
+        "text": "Owners and {trainer} will no longer see it."
+      },
+      "comment": {
+        "title": "Remove this comment?",
+        "text": "Members will no longer see it."
+      },
+      "remove": "Remove"
+    },
+    "done": {
+      "updateRemoved": "Update removed",
+      "commentRemoved": "Comment removed",
+      "accessRemoved": "Access removed",
+      "reportClosed": "Report closed"
+    }
   }
 }

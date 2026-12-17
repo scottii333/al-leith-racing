@@ -21,6 +21,8 @@ const TAB_OF_PAGE: Record<string, string> = {
   'admin-name': '(account)',
   'admin-role': '(account)',
   'admin-record': '(account)',
+  'admin-reports': '(account)',
+  'admin-report': '(account)',
 };
 
 const MEMBERS_PAGE = /\/members\/([a-z-]+)(?=[/?#]|$)/;
