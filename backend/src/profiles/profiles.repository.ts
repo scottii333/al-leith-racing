@@ -10,7 +10,7 @@ import {
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
 import { devices, profiles } from '../database/schema/index.js';
-import type { ChangeRole, Invite } from './profiles.schemas.js';
+import type { Invite } from './profiles.schemas.js';
 
 const accountColumns = {
   id: profiles.id,
@@ -151,33 +151,6 @@ export class ProfilesRepository {
         targetTable: 'profiles',
         targetId: id,
         details: { from: before.fullName, to: fullName },
-      });
-      return true;
-    });
-  }
-
-  async changeRole(
-    member: Member,
-    id: string,
-    input: ChangeRole,
-  ): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [before] = await tx
-        .select({ role: profiles.role })
-        .from(profiles)
-        .where(changeable(id))
-        .for('update');
-      if (!before) return false;
-      await tx
-        .update(profiles)
-        .set({ role: input.role })
-        .where(eq(profiles.id, id));
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'change_role',
-        targetTable: 'profiles',
-        targetId: id,
-        details: { from: before.role, to: input.role },
       });
       return true;
     });

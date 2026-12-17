@@ -17,11 +17,9 @@ import { AdminPolicy } from '../common/admin.policy.js';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
 import {
   acceptRulesSchema,
-  changeRoleSchema,
   inviteSchema,
   renameSchema,
   type AcceptRules,
-  type ChangeRole,
   type Invite,
   type Rename,
 } from './profiles.schemas.js';
@@ -83,16 +81,6 @@ export class ProfilesController {
     @Body({ schema: renameSchema }) body: Rename,
   ) {
     return this.profiles.rename(member, id, body.fullName);
-  }
-
-  @Patch('members/:id/role')
-  @Can(AdminPolicy, 'manage')
-  changeRole(
-    @CurrentUser() member: Member,
-    @Param('id', idParam) id: string,
-    @Body({ schema: changeRoleSchema }) body: ChangeRole,
-  ) {
-    return this.profiles.changeRole(member, id, body);
   }
 
   @Delete('members/:id')

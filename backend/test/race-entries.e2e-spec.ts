@@ -7,6 +7,7 @@ import {
   auditLog,
   notifications,
   raceEntries,
+  profiles,
 } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
@@ -193,12 +194,12 @@ describe('Race entries (e2e)', () => {
       horseId: s.horseTwo.id,
       raceName: 'Role Change Test',
     }).expect(201);
-    const makeRole = (role: string) =>
-      request(server())
-        .patch(`/members/${s.accounts.two.id}/role`)
-        .set(as(s.token.admin))
-        .send({ role })
-        .expect(200);
+    // No way in the API changes a role any more; set it in the database, as an old account might hold it.
+    const makeRole = (role: 'owner' | 'trainer') =>
+      db
+        .update(profiles)
+        .set({ role })
+        .where(eq(profiles.id, s.accounts.two.id));
     await makeRole('owner');
     try {
       const list = await request(server())
@@ -492,12 +493,12 @@ describe('Race entries (e2e)', () => {
       raceDate: daysFromToday(27),
     };
     const { body: entry } = await add(s.token.two, own).expect(201);
-    const makeRole = (role: string) =>
-      request(server())
-        .patch(`/members/${s.accounts.two.id}/role`)
-        .set(as(s.token.admin))
-        .send({ role })
-        .expect(200);
+    // No way in the API changes a role any more; set it in the database, as an old account might hold it.
+    const makeRole = (role: 'owner' | 'trainer') =>
+      db
+        .update(profiles)
+        .set({ role })
+        .where(eq(profiles.id, s.accounts.two.id));
     await makeRole('owner');
     try {
       await edit(

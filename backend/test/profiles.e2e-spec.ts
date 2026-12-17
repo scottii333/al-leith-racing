@@ -82,49 +82,24 @@ describe('Accounts and admin tools (e2e)', () => {
     });
   });
 
-  it('lets the admin change a role, never to an admin (R2)', async () => {
+  it('has no way to change a role: it is fixed at the invite (R2)', async () => {
     const url = `/members/${s.accounts.owner.id}/role`;
-    await request(server())
-      .patch(url)
-      .set(as(s.token.admin))
-      .send({ role: 'system_admin' })
-      .expect(400);
-
+    for (const role of ['trainer', 'system_admin'])
+      await request(server())
+        .patch(url)
+        .set(as(s.token.admin))
+        .send({ role })
+        .expect(404);
     const res = await request(server())
-      .patch(url)
+      .get(`/members/${s.accounts.owner.id}`)
       .set(as(s.token.admin))
-      .send({ role: 'trainer' })
       .expect(200);
-    expect(res.body.role).toBe('trainer');
-    // The new role counts at once: the account now sees only its own horses, and has none yet (R3).
-    const horses = await request(server())
-      .get('/horses')
-      .set(as(s.token.owner))
-      .expect(200);
-    expect(horses.body.items).toEqual([]);
-
-    await request(server())
-      .patch(url)
-      .set(as(s.token.admin))
-      .send({ role: 'owner' })
-      .expect(200);
-    const changes = await records(s.accounts.owner.id, 'change_role');
-    expect(changes.map((r) => r.details)).toEqual(
-      expect.arrayContaining([
-        { from: 'owner', to: 'trainer' },
-        { from: 'trainer', to: 'owner' },
-      ]),
-    );
-    expect(changes).toHaveLength(2);
+    expect(res.body.role).toBe('owner');
+    expect(await records(s.accounts.owner.id, 'change_role')).toHaveLength(0);
   });
 
   it('never lets the admin change their own account or lock themselves out', async () => {
     const own = `/members/${s.accounts.admin.id}`;
-    await request(server())
-      .patch(`${own}/role`)
-      .set(as(s.token.admin))
-      .send({ role: 'owner' })
-      .expect(403);
     await request(server())
       .patch(`${own}/name`)
       .set(as(s.token.admin))

@@ -10,7 +10,7 @@ import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
-import type { ChangeRole, Invite } from './profiles.schemas.js';
+import type { Invite } from './profiles.schemas.js';
 
 @Injectable()
 export class ProfilesService {
@@ -73,13 +73,6 @@ export class ProfilesService {
   async rename(member: Member, id: string, fullName: string) {
     await this.check(member, id);
     if (!(await this.profiles.rename(member, id, fullName)))
-      throw new NotFoundException('Account not found');
-    return this.findOne(id);
-  }
-
-  async changeRole(member: Member, id: string, input: ChangeRole) {
-    await this.check(member, id);
-    if (!(await this.profiles.changeRole(member, id, input)))
       throw new NotFoundException('Account not found');
     return this.findOne(id);
   }

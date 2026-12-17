@@ -35,9 +35,6 @@ export type Rename = z.infer<typeof renameSchema>;
 // A new system admin is made by Al Leith Racing, never in the app (R2).
 const invitedRoleSchema = z.enum(['owner', 'trainer']);
 
-export const changeRoleSchema = z.object({ role: invitedRoleSchema });
-export type ChangeRole = z.infer<typeof changeRoleSchema>;
-
 // An account is a full name, an email and a role, never a place on the public team (decision 0063).
 export const inviteSchema = z.object({
   role: invitedRoleSchema,

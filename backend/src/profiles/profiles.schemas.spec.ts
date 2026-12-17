@@ -1,6 +1,5 @@
 import {
   acceptRulesSchema,
-  changeRoleSchema,
   fullNameSchema,
   inviteSchema,
 } from './profiles.schemas.js';
@@ -24,17 +23,6 @@ describe('fullNameSchema (R13, facts only)', () => {
     ]) {
       expect(fullNameSchema.safeParse(name).success).toBe(false);
     }
-  });
-});
-
-describe('changeRoleSchema (R2)', () => {
-  it('makes a trainer or an owner, never an admin', () => {
-    expect(changeRoleSchema.parse({ role: 'trainer' })).toEqual({
-      role: 'trainer',
-    });
-    expect(changeRoleSchema.safeParse({ role: 'owner' }).success).toBe(true);
-    for (const role of ['system_admin', 'user', undefined])
-      expect(changeRoleSchema.safeParse({ role }).success).toBe(false);
   });
 });
 

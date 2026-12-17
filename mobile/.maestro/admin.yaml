@@ -1,6 +1,6 @@
-# The system admin's tools (docs/admin.md): Members, a member's page, Correct name, Change role,
+# The system admin's tools (docs/admin.md): Members, a member's page, Correct name, the role shown read only,
 # Remove access, Invite and the Admin record. Names and invites go through our server (no invite is
-# sent here); Change role still says it needs our server.
+# sent here).
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -38,7 +38,7 @@ env:
 # Exact words: the Updates tab behind also has an "Open Karl Burke" card.
 - tapOn: 'Open Karl Burke, Trainer.*'
 
-# A member's page, read from our server: Name and Role open their sheets; Remove access asks first.
+# A member's page, read from our server: Name opens its sheet, Role is read only; Remove access asks first.
 # No Trainer profile link: an account is not a Team page trainer (decision 0063).
 - extendedWaitUntil:
     visible: 'Remove access'
@@ -68,15 +68,9 @@ env:
     visible: 'Remove access'
     timeout: 5000
 
-- tapOn: 'Role.*'
-- assertVisible: 'Change role'
-- assertNotVisible: 'Trainer profile'
-- tapOn: 'Save'
-- assertVisible: 'Not available yet.*'
-- tapOn: 'OK'
-- extendedWaitUntil:
-    visible: 'Remove access'
-    timeout: 5000
+# The role is only shown, never changed: it is fixed at the invite.
+- assertVisible: 'Role.*'
+- assertNotVisible: 'Change role'
 
 - tapOn: 'Remove access'
 - assertVisible: 'Remove Karl Burke.*access\?'
