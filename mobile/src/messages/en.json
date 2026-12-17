@@ -670,15 +670,6 @@
       "photoCount": "{index}/{total}",
       "open": "Open update",
       "title": "Update",
-      "likedBy": "Liked by {name}",
-      "likedByOthers": {
-        "zero": "Liked by {name}",
-        "one": "Liked by {name} and 1 other",
-        "two": "Liked by {name} and {count} others",
-        "few": "Liked by {name} and {count} others",
-        "many": "Liked by {name} and {count} others",
-        "other": "Liked by {name} and {count} others"
-      },
       "likeCount": {
         "zero": "No likes",
         "one": "1 like",

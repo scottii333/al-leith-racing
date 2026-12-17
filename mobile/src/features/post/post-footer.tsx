@@ -9,21 +9,22 @@ import Animated, {
 
 import { Icon, type IconName } from '@/components/ui/icon';
 import { spacing } from '@/constants/theme';
-import type { FeedPost, PostLikes } from '@/features/members/feed-post';
+import type { FeedPost } from '@/features/members/feed-post';
 import { pluralForm } from '@/features/races/race-text';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { formatNumber } from '@/lib/format-number';
 import { useToggleLike } from '@/lib/api/likes';
-import { useMe } from '@/lib/person';
 
-import { likeLine } from './like-line';
-import { usePersonName } from './person-avatar';
 import { usePostReactions } from './post-reactions';
 
 const ICON = 24;
 
-/** Like and Comment. No Share and no links out: these are the club's internal updates. */
+/**
+ * Like with its number, then Comment, in one row. The number opens the Likes sheet; there is no Share
+ * and no link out, as these are the club's internal updates.
+ */
 export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -33,6 +34,7 @@ export function PostActions({ post, edge }: { post: FeedPost; edge: number }) {
     // The icons sit in 44-point boxes, so the row starts a little early to line them up with the words.
     <View className="flex-row items-center" style={{ paddingHorizontal: edge - spacing.compact }}>
       <LikeButton postKey={post.key} liked={post.likes.mine} />
+      <LikeCount postKey={post.key} count={post.likes.count} />
       <IconButton
         label={t('members.post.comment')}
         icon="chat"
@@ -80,38 +82,23 @@ function LikeButton({ postKey, liked }: { postKey: string; liked: boolean }) {
   );
 }
 
-/** "Liked by Khadija and 2 others" when the person likes the post, else "3 likes", or nothing yet. */
-function useLikeLineWords(likes: PostLikes): string | undefined {
+/** How many like the update, beside the heart; it opens the Likes sheet. Hidden until someone likes it. */
+function LikeCount({ postKey, count }: { postKey: string; count: number }) {
   const { t, language } = useTranslation();
-  const nameOf = usePersonName();
-  const line = likeLine(likes, useMe());
-  if (!line) return undefined;
-  if (line.kind === 'count')
-    return t(`members.post.likeCount.${pluralForm(line.count, language)}`, {
-      count: String(line.count),
-    });
-  const name = nameOf(line.me);
-  if (line.others === 0) return t('members.post.likedBy', { name });
-  return t(`members.post.likedByOthers.${pluralForm(line.others, language)}`, {
-    name,
-    count: String(line.others),
-  });
-}
-
-/** The likes line under an update; it opens the Likes sheet. Hidden until someone likes it. */
-export function LikedBy({ post, edge }: { post: FeedPost; edge: number }) {
   const openScreen = useOpenScreen();
-  const text = useLikeLineWords(post.likes);
-  if (!text) return null;
-
+  if (count === 0) return null;
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => openScreen(`/members/likes/${post.key}`)}
-      className="min-h-touch justify-center active:opacity-70"
-      style={{ paddingHorizontal: edge }}
+      accessibilityLabel={t(`members.post.likeCount.${pluralForm(count, language)}`, {
+        count: formatNumber(count, language),
+      })}
+      onPress={() => openScreen(`/members/likes/${postKey}`)}
+      className="-ms-xs min-h-touch justify-center pe-compact active:opacity-70"
     >
-      <Text className="text-label text-foreground">{text}</Text>
+      <Text className="text-label font-semibold text-foreground">
+        {formatNumber(count, language)}
+      </Text>
     </Pressable>
   );
 }

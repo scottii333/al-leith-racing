@@ -63,7 +63,8 @@ env:
     timeout: 5000
 
 # The Likes list names the owner; she has no profile to open.
-- tapOn: 'Liked by Khadija.*'
+# The number beside the heart opens the Likes sheet.
+- tapOn: '\d+ likes?'
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000

@@ -30,7 +30,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026, 6:42 pm" (the day and time it was posted, 12-hour, in the phone's own time zone and language, so a member in the UK sees their own local time); tapping it opens their profile,
    - the video from edge to edge, or several videos that swipe sideways with "1/2" and dots; while our server cannot play a video yet, a plain block with the horse sign,
-   - **Like** and **Comment**, "Liked by…" and "View all comments". There is no Share and no link out: updates stay inside the club,
+   - **Like** and **Comment**, the number of likes beside the heart, and "View all comments". There is no Share and no link out: updates stay inside the club,
    - tapping the video opens the update on its own page,
    - the horse's name in bold.
 
