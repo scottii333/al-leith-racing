@@ -880,7 +880,18 @@
       "hours": "{count} س",
       "days": "{count} ي"
     },
-    "cantLoad": "تعذّر تحميل التعليقات"
+    "cantLoad": "تعذّر تحميل التعليقات",
+    "edited": "معدّل",
+    "options": "خيارات التعليق",
+    "optionsTitle": "تعليقك",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteTitle": "حذف هذا التعليق؟",
+    "deleteText": "لن يظهر لأي شخص بعد الآن.",
+    "cantDelete": "تعذّر الحذف",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "editing": "تعديل تعليقك"
   },
   "likes": {
     "title": "الإعجابات",

@@ -880,7 +880,18 @@
       "hours": "{count}h",
       "days": "{count}d"
     },
-    "cantLoad": "Could not load the comments"
+    "cantLoad": "Could not load the comments",
+    "edited": "edited",
+    "options": "Comment options",
+    "optionsTitle": "Your comment",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this comment?",
+    "deleteText": "It will no longer show to anyone.",
+    "cantDelete": "Could not delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "editing": "Editing your comment"
   },
   "likes": {
     "title": "Likes",

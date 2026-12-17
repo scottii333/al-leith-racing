@@ -1,0 +1,102 @@
+import { Alert, Pressable, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+
+import { Icon } from '@/components/ui/icon';
+import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
+import { size } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
+import {
+  type Comment,
+  mayEditComment,
+  mayRemoveComment,
+  useRemoveComment,
+} from '@/lib/api/comments';
+import { useSession } from '@/lib/session';
+import { timeAgo } from '@/lib/time-ago';
+
+import { PersonAvatar, usePersonName } from './person-avatar';
+
+const AVATAR = size.thumb / 2;
+
+type CommentRowProps = {
+  comment: Comment;
+  now: number;
+  postKey: string;
+  /** Called when the writer chooses Edit, so the box below takes the words. */
+  onEdit: (comment: Comment) => void;
+};
+
+/** One comment: who, how long ago, the words, and a "…" for the writer (Edit, Delete) or the admin (Delete). */
+export function CommentRow({ comment, now, postKey, onEdit }: CommentRowProps) {
+  const { t } = useTranslation();
+  const nameOf = usePersonName();
+  const ago = timeAgo(comment.at, now);
+  // Only a comment added while the sheet is open rises in; animating every row would stutter on long threads.
+  const isNew = comment.at > now;
+  const edited = comment.edited ? `  ${t('comments.edited')}` : '';
+  return (
+    <Animated.View
+      entering={isNew ? FadeInDown.duration(280) : undefined}
+      className="flex-row gap-compact"
+    >
+      <PersonAvatar person={comment.author} size={AVATAR} />
+      <View className="flex-1 gap-hair">
+        <Text className="text-caption text-muted">
+          <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
+          {`  ${t(`comments.time.${ago.unit}`, { count: String(ago.count) })}${edited}`}
+        </Text>
+        <Text selectable className="text-body text-foreground">
+          {comment.text}
+        </Text>
+      </View>
+      <RowMenu comment={comment} postKey={postKey} onEdit={onEdit} />
+    </Animated.View>
+  );
+}
+
+/** The "…" and what it offers; nothing for someone who may neither edit nor remove the comment. */
+function RowMenu({
+  comment,
+  postKey,
+  onEdit,
+}: Pick<CommentRowProps, 'comment' | 'postKey' | 'onEdit'>) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const session = useSession();
+  const remove = useRemoveComment(postKey);
+  if (!mayRemoveComment(session, comment)) return null;
+
+  const confirmDelete = () =>
+    Alert.alert(t('comments.deleteTitle'), t('comments.deleteText'), [
+      {
+        text: t('comments.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          const result = await remove(comment.id);
+          if (result !== 'removed')
+            Alert.alert(t('comments.cantDelete'), t(SAVE_PROBLEM_WORDS[result]));
+        },
+      },
+      { text: t('comments.cancel'), style: 'cancel' },
+    ]);
+  const open = () =>
+    Alert.alert(t('comments.optionsTitle'), undefined, [
+      ...(mayEditComment(session, comment)
+        ? [{ text: t('comments.edit'), onPress: () => onEdit(comment) }]
+        : []),
+      { text: t('comments.delete'), style: 'destructive' as const, onPress: confirmDelete },
+      { text: t('comments.cancel'), style: 'cancel' as const },
+    ]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      // The words are part of the label, so a screen reader and a screen test tell the comments apart.
+      accessibilityLabel={`${t('comments.options')}: ${comment.text.slice(0, 40)}`}
+      onPress={open}
+      className="-me-sm min-h-touch min-w-touch items-center justify-start active:opacity-70"
+    >
+      <Icon name="more" size={18} color={theme.muted} />
+    </Pressable>
+  );
+}

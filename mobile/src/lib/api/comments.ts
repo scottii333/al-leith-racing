@@ -12,7 +12,14 @@ import { type Session, useSession } from '@/lib/session';
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
 /** One comment under an update, from our server: who wrote it, the words, and when. */
-export type Comment = { id: string; author: Person; text: string; at: number };
+export type Comment = {
+  id: string;
+  author: Person;
+  text: string;
+  at: number;
+  /** True once the writer changed the words. */
+  edited: boolean;
+};
 
 /** One page of comments, oldest first, and where the next page starts, or null on the last page. */
 export type CommentsPage = { comments: Comment[]; next: string | null };
@@ -41,7 +48,13 @@ export function readComment(value: unknown): Comment | undefined {
   const words = text(row.body);
   const at = Date.parse(text(row.createdAt) ?? '');
   if (!id || !authorId || !name || !words || Number.isNaN(at)) return undefined;
-  return { id, author: { id: authorId, name }, text: words, at };
+  return {
+    id,
+    author: { id: authorId, name },
+    text: words,
+    at,
+    edited: text(row.editedAt) !== undefined,
+  };
 }
 
 /** A page of the answer, or nothing when it is not a list with its next cursor. */
@@ -83,6 +96,45 @@ export async function sendComment(
   const answer = await call(commentsPath(updateId), { post: { body } });
   if (answer.ok) return 'sent';
   return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+}
+
+const commentPath = (updateId: string, id: string) => `${commentsPath(updateId)}/${id}`;
+
+/** True when this person wrote the comment: only the writer changes the words, never the admin (#287). */
+export const mayEditComment = (session: Session | undefined, comment: Comment) =>
+  session !== undefined && comment.author.id === session.userId;
+
+/** True when this person may remove the comment: the writer, or the system admin (decision 2). */
+export const mayRemoveComment = (session: Session | undefined, comment: Comment) =>
+  mayEditComment(session, comment) || session?.role === 'system_admin';
+
+/** Changes the words of a comment. Empty words, or an id our server would refuse, are never sent. */
+export async function editComment(
+  updateId: string,
+  id: string,
+  words: string,
+  call: Call = callApi,
+): Promise<SendResult> {
+  const body = cleanComment(words);
+  if (!body || !uuid(updateId) || !uuid(id)) return 'refused';
+  const answer = await call(commentPath(updateId, id), { patch: { body } });
+  if (answer.ok) return 'sent';
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+}
+
+/** How removing ended. Gone counts as done: someone removed it first, and it is off the list either way. */
+export type RemoveResult = 'removed' | SaveProblem;
+
+/** Removes a comment: the writer's own, or any for the system admin. It is hidden, not erased (decision 2). */
+export async function removeComment(
+  updateId: string,
+  id: string,
+  call: Call = callApi,
+): Promise<RemoveResult> {
+  if (!uuid(updateId) || !uuid(id)) return 'refused';
+  const answer = await call(commentPath(updateId, id), { remove: true });
+  if (answer.ok || answer.problem === 'not-found') return 'removed';
+  return saveProblemFor(answer.problem);
 }
 
 /** The label every saved comments list of one person starts with, so a send can renew them. */
@@ -131,6 +183,8 @@ export function useComments(updateId: string | undefined) {
   });
   return {
     comments: commentsOf(query.data),
+    /** What the list shows: nothing once the update is gone or refused. */
+    listed: commentsDeadEnd(query.error) ? [] : (commentsOf(query.data) ?? []),
     /** True while the first page is on its way and nothing is saved yet. */
     waiting: query.data === undefined && query.fetchStatus === 'fetching',
     failed: query.isError,
@@ -154,6 +208,34 @@ export function useSendComment(updateId: string | undefined) {
   return async (words: string): Promise<SendResult> => {
     const result = await sendComment(id ?? '', words);
     if (result === 'sent') {
+      await client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: feed.key });
+    }
+    return result;
+  };
+}
+
+/** Changes a comment, then asks again for this update's comments. */
+export function useEditComment(updateId: string | undefined) {
+  const client = useQueryClient();
+  const { key, id: update } = commentsQuery(useSession(), updateId);
+  return async (id: string, words: string): Promise<SendResult> => {
+    const result = await editComment(update ?? '', id, words);
+    if (result === 'sent' || result === 'not-found')
+      await client.invalidateQueries({ queryKey: key });
+    return result;
+  };
+}
+
+/** Removes a comment, then asks again for this update's comments and for the comment counts. */
+export function useRemoveComment(updateId: string | undefined) {
+  const client = useQueryClient();
+  const session = useSession();
+  const { key, id: update } = commentsQuery(session, updateId);
+  const feed = feedQuery(session);
+  return async (id: string): Promise<RemoveResult> => {
+    const result = await removeComment(update ?? '', id);
+    if (result === 'removed') {
       await client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: feed.key });
     }
