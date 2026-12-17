@@ -22,7 +22,10 @@ env:
 - extendedWaitUntil:
     visible: '\d+ horses? · A–Z'
     timeout: 10000
-- assertVisible: 'Open Sample Star'
+# The development data holds more horses than fit on the screen, so scroll to this one.
+- scrollUntilVisible:
+    element: 'Open Sample Star'
+    direction: DOWN
 
 # The Filter and sort sheet: Name Z–A and the first trainer (Karl Burke in development), then Show.
 - tapOn: 'Filter and sort'
@@ -39,9 +42,17 @@ env:
     visible: 'Filter and sort, [12] on'
     timeout: 5000
 - assertVisible: '.* · Z–A'
-- assertVisible: 'Open Sample Star'
+# The development data holds more horses than fit on the screen, so scroll to this one.
+- scrollUntilVisible:
+    element: 'Open Sample Star'
+    direction: DOWN
 
 # Clear all brings every horse back, A to Z; search finds a horse by name, or says nothing matches.
+# The list was scrolled to find the horse, so go back up to the button.
+- scrollUntilVisible:
+    element: 'Filter and sort, [12] on'
+    direction: UP
+    timeout: 20000
 - tapOn: 'Filter and sort, [12] on'
 - tapOn: 'Clear all'
 - tapOn: 'Show \d+ horses?'

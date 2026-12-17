@@ -26,19 +26,7 @@ env:
 - tapOn:
     text: "Open Karl Burke's profile"
     index: 0
-- extendedWaitUntil:
-    visible:
-      text: 'Open update'
-      index: 0
-    timeout: 5000
-- tapOn:
-    text: 'Open update'
-    index: 0
-- extendedWaitUntil:
-    visible:
-      text: 'Play video'
-      index: 0
-    timeout: 10000
+- runFlow: shared/open-video-update.yaml
 - runFlow: shared/like-update.yaml
 - tapOn: 'Add a comment…'
 - extendedWaitUntil:
