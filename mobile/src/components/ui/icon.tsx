@@ -19,6 +19,7 @@ import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
 import { ExportIcon } from 'phosphor-react-native/src/icons/Export';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint';
+import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
 import { GearIcon } from 'phosphor-react-native/src/icons/Gear';
 import { GlobeIcon } from 'phosphor-react-native/src/icons/Globe';
 import { GridNineIcon } from 'phosphor-react-native/src/icons/GridNine';
@@ -37,6 +38,7 @@ import { SlidersHorizontalIcon } from 'phosphor-react-native/src/icons/SlidersHo
 import { SpeakerHighIcon } from 'phosphor-react-native/src/icons/SpeakerHigh';
 import { SpeakerSlashIcon } from 'phosphor-react-native/src/icons/SpeakerSlash';
 import { TimerIcon } from 'phosphor-react-native/src/icons/Timer';
+import { TrashIcon } from 'phosphor-react-native/src/icons/Trash';
 import { UserIcon } from 'phosphor-react-native/src/icons/User';
 import { WhatsappLogoIcon } from 'phosphor-react-native/src/icons/WhatsappLogo';
 import { IdentificationBadgeIcon } from 'phosphor-react-native/src/icons/IdentificationBadge';
@@ -68,6 +70,7 @@ const icons = {
   'face-scan': ScanSmileyIcon,
   'file-text': FileTextIcon,
   fingerprint: FingerprintIcon,
+  flag: FlagIcon,
   gear: GearIcon,
   globe: GlobeIcon,
   grid: GridNineIcon,
@@ -88,6 +91,7 @@ const icons = {
   'speaker-off': SpeakerSlashIcon,
   'speaker-on': SpeakerHighIcon,
   timer: TimerIcon,
+  trash: TrashIcon,
   user: UserIcon,
   'user-circle': UserCircleIcon,
   'user-minus': UserMinusIcon,

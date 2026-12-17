@@ -111,7 +111,7 @@ describe('serverNoticeWords', () => {
     ['update', 'reported an update.', 'أبلغ عن تحديث.'],
     ['comment', 'reported a comment.', 'أبلغ عن تعليق.'],
     ['member', 'reported an account.', 'أبلغ عن حساب.'],
-  ] as const)('names who reported a %s, and opens the admin’s Account tab', (kind, en, ar) => {
+  ] as const)('names who reported a %s, and opens the report', (kind, en, ar) => {
     const notice: ServerNotice = {
       ...base,
       kind: 'newReport',
@@ -121,12 +121,12 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(notice, 'en')).toEqual({
       who: 'Khadija',
       text: en,
-      href: '/members/(account)/account',
+      href: '/members/admin-report/01900000-0000-7000-8000-0000000000b1',
     });
     expect(serverNoticeWords(notice, 'ar').text).toBe(ar);
   });
 
-  it('opens the Account tab as a whole, so Back is not needed', () => {
+  it('opens the Account tab as a whole without the report id, so Back is not needed', () => {
     expect(tabOfList(reportHref())).toBe('(account)');
   });
 

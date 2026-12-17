@@ -6,16 +6,20 @@ import { spacing } from '@/constants/theme';
 const BADGE = spacing.md + spacing.xs;
 
 /**
- * The red number on the bell and on the Updates tab (option A, issues #263 and #296). It sits on the
- * top end corner of its parent; the parent's name carries the number for screen readers.
+ * The red number on the bell, the Updates tab (issues #263 and #296) and in a row. It sits on its
+ * parent's top end corner, or `inline` in a row, where it grows with larger text.
  */
-export function CountBadge({ figures }: { figures: string }) {
+export function CountBadge({ figures, inline = false }: { figures: string; inline?: boolean }) {
   return (
     <View
       accessible={false}
       pointerEvents="none"
-      className="absolute items-center justify-center rounded-full bg-badge px-xs"
-      style={{ top: -spacing.xs, end: -spacing.xs, minWidth: BADGE, height: BADGE }}
+      className={`items-center justify-center rounded-full bg-badge px-xs ${inline ? '' : 'absolute'}`}
+      style={
+        inline
+          ? { minWidth: BADGE, minHeight: BADGE }
+          : { top: -spacing.xs, end: -spacing.xs, minWidth: BADGE, height: BADGE }
+      }
     >
       <Text className="text-caption font-semibold text-on-badge" numberOfLines={1}>
         {figures}

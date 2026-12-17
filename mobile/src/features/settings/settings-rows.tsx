@@ -2,6 +2,7 @@ import { Children, Fragment, type ReactNode } from 'react';
 import { I18nManager, Pressable, Switch, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { CountBadge } from '@/components/ui/count-badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -43,6 +44,8 @@ type RowProps = {
   danger?: boolean;
   /** Shows a tick, for a choice in a list such as Language. */
   selected?: boolean;
+  /** A red number before the arrow, and the same number in words for screen readers. */
+  badge?: { figures: string; spoken: string };
   onPress: () => void;
 };
 
@@ -55,6 +58,7 @@ export function SettingsRow({
   kind = 'link',
   danger = false,
   selected,
+  badge,
   onPress,
 }: RowProps) {
   const theme = useTheme();
@@ -63,7 +67,7 @@ export function SettingsRow({
     <Pressable
       accessibilityRole={kind === 'external' ? 'link' : 'button'}
       // Read the words only, not the icons' names.
-      accessibilityLabel={[label, sub, value].filter(Boolean).join(', ')}
+      accessibilityLabel={[label, sub, value, badge?.spoken].filter(Boolean).join(', ')}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
       className="min-h-touch flex-row items-center gap-compact px-md py-compact active:opacity-70"
@@ -73,13 +77,18 @@ export function SettingsRow({
         <Text className={`text-body ${danger ? 'text-error' : 'text-foreground'}`}>{label}</Text>
         {sub ? <Text className="text-caption text-muted">{sub}</Text> : null}
       </View>
-      <RowEnd value={value} kind={kind} selected={selected} />
+      <RowEnd value={value} kind={kind} selected={selected} badge={badge} />
     </Pressable>
   );
 }
 
-/** The end of a row: a value, then a tick (a choice) or an arrow (a page, or leaving the app). */
-function RowEnd({ value, kind, selected }: Pick<RowProps, 'value' | 'kind' | 'selected'>) {
+/** The end of a row: a red number or a value, then a tick (a choice) or an arrow (a page, or leaving the app). */
+function RowEnd({
+  value,
+  kind,
+  selected,
+  badge,
+}: Pick<RowProps, 'value' | 'kind' | 'selected' | 'badge'>) {
   const theme = useTheme();
   const arrow =
     kind === 'external'
@@ -89,6 +98,7 @@ function RowEnd({ value, kind, selected }: Pick<RowProps, 'value' | 'kind' | 'se
         : undefined;
   return (
     <>
+      {badge ? <CountBadge figures={badge.figures} inline /> : null}
       {value ? <Text className="text-body text-muted">{value}</Text> : null}
       {selected ? <Icon name="check" size={16} color={theme.primary} /> : null}
       {arrow ? (

@@ -22,6 +22,8 @@ describe('linkInTab', () => {
     }
     expect(linkInTab('/members/edit-profile')).toBe('/members/(account)/edit-profile');
     expect(linkInTab('/members/admin-members')).toBe('/members/(account)/admin-members');
+    expect(linkInTab('/members/admin-reports')).toBe('/members/(account)/admin-reports');
+    expect(linkInTab('/members/admin-report/abc')).toBe('/members/(account)/admin-report/abc');
     expect(linkInTab('/members/admin-member/burke')).toBe('/members/(account)/admin-member/burke');
     expect(linkInTab('/members/admin-record')).toBe('/members/(account)/admin-record');
   });
