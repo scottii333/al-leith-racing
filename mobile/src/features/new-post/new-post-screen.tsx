@@ -12,9 +12,9 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { stableHorsesOf } from '@/lib/data/stable-horses';
+import { useOwnHorses } from '@/lib/api/horses';
 import type { PickedMedia } from '@/lib/pick-photo';
-import { ownTrainerId, postsUpdates, useSession } from '@/lib/session';
+import { postsUpdates, useSession } from '@/lib/session';
 
 import { MediaPicker } from './media-picker';
 
@@ -89,19 +89,17 @@ export function NewPostScreen() {
   );
 }
 
-/** Optional: which of your horses the post is about. Tap again to untag. */
+/** Optional: which of your horses the post is about, from our server. Tap again to untag. */
 function HorseChoice({
   value,
   onChange,
 }: {
   value: string | undefined;
-  onChange: (key: string | undefined) => void;
+  onChange: (id: string | undefined) => void;
 }) {
   const { t } = useTranslation();
-  const session = useSession();
-  // Only trainers post; their own horses are offered.
-  const trainer = session ? ownTrainerId(session) : undefined;
-  const horses = trainer ? stableHorsesOf(trainer) : [];
+  // Only trainers post, and our server answers a trainer with their own horses.
+  const horses = useOwnHorses().horses ?? [];
   if (horses.length === 0) return null;
   return (
     <View className="gap-sm">
@@ -110,13 +108,13 @@ function HorseChoice({
       </Text>
       <View className="flex-row flex-wrap gap-sm">
         {horses.map((horse) => {
-          const on = horse.key === value;
+          const on = horse.id === value;
           return (
             <Pressable
-              key={horse.key}
+              key={horse.id}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
-              onPress={() => onChange(on ? undefined : horse.key)}
+              onPress={() => onChange(on ? undefined : horse.id)}
               className={`min-h-touch justify-center rounded-full px-md active:opacity-70 ${on ? 'bg-foreground' : 'border border-hairline bg-surface'}`}
             >
               <Text className={`text-label ${on ? 'text-background' : 'text-foreground'}`}>
