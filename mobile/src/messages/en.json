@@ -1229,10 +1229,6 @@
       "label": "Full name",
       "saved": "Name saved"
     },
-    "roleSheet": {
-      "title": "Change role",
-      "note": "Starts the next time {name} opens the app."
-    },
     "inviteSheet": {
       "title": "Invite a member",
       "send": "Send",

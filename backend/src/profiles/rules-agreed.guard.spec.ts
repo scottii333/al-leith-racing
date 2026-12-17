@@ -84,7 +84,6 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'RaceDaysController.create',
   'ProfilesController.invite',
   'ProfilesController.rename',
-  'ProfilesController.changeRole',
   'ReportsController.close',
   'WinsController.restore',
   'UpdatesController.restore',

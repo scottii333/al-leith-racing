@@ -23,7 +23,7 @@ To use them on this computer, our API must be running (`npm run db:up`, then `np
 | `trainer` | Posts video updates and adds their own races and horses. Sees only their own. |
 | `system_admin` | Manages accounts with the admin tools ([admin.md](./admin.md)) and adds wins and race days. Otherwise sees what an owner sees. |
 
-The role lives in our database (`backend/`), not in Cognito, and our server reads it on every request. Only the system admin changes a role, and only to owner or trainer: nobody can make anyone an admin ([backend security](../../backend/docs/security.md), API3).
+The role lives in our database (`backend/`), not in Cognito, and our server reads it on every request. Nobody changes a role after the invite ([decision 0079](./decisions/0079-role-is-fixed-at-the-invite.md)), and nobody can make anyone an admin ([backend security](../../backend/docs/security.md), API3).
 
 ## New accounts
 

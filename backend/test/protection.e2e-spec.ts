@@ -65,7 +65,7 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
       expect.arrayContaining([
         '/horses',
         '/wins',
-        '/members/{id}/role',
+        '/members/{id}/name',
         '/audit-log',
       ]),
     );

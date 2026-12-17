@@ -9,6 +9,7 @@ import {
   horseTrainers,
   notifications,
   wins,
+  profiles,
 } from '../src/database/schema/index.js';
 import { daysFromToday } from './support/dates.js';
 import { as, createTestApp } from './support/test-app.js';
@@ -288,12 +289,12 @@ describe('Horses (e2e)', () => {
   });
 
   it('keeps a trainer made an owner from editing the horses they added (decision 0063)', async () => {
-    const makeRole = (role: string) =>
-      request(server())
-        .patch(`/members/${s.accounts.two.id}/role`)
-        .set(as(s.token.admin))
-        .send({ role })
-        .expect(200);
+    // No way in the API changes a role any more; set it in the database, as an old account might hold it.
+    const makeRole = (role: 'owner' | 'trainer') =>
+      db
+        .update(profiles)
+        .set({ role })
+        .where(eq(profiles.id, s.accounts.two.id));
     await makeRole('owner');
     try {
       await edit(s.token.two, s.horseTwo.id, { name: 'Role Change' }).expect(

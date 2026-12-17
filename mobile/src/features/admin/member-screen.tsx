@@ -113,8 +113,8 @@ function MemberHead({ member }: { member: Account }) {
 }
 
 /**
- * Name and role open their sheets only where our server allows the change. The admin's own
- * account, another admin and a removed account show the name read only and no role.
+ * Name opens its sheet only where our server allows the change; the role is always read only. The
+ * admin's own account, another admin and a removed account show the name read only too.
  */
 function AccountGroup({ member }: { member: Account }) {
   const { t } = useTranslation();
@@ -137,14 +137,12 @@ function AccountGroup({ member }: { member: Account }) {
       ) : (
         <SettingsInfoRow label={label} value={member.fullName} icon="user-circle" />
       )}
-      {changeable ? (
-        <SettingsRow
-          label={t('admin.detail.role')}
-          value={t(`members.roles.${member.role}`)}
-          icon="badge"
-          onPress={() => router.push(`/members/admin-role/${member.id}`)}
-        />
-      ) : null}
+      {/* The role is fixed at the invite. To change it, delete the account and invite the person again. */}
+      <SettingsInfoRow
+        label={t('admin.detail.role')}
+        value={t(`members.roles.${member.role}`)}
+        icon="badge"
+      />
     </SettingsGroup>
   );
 }
