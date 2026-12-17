@@ -1,7 +1,7 @@
 import { type Href, Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { CommentsLink, LikedBy, PostActions } from '@/features/post/post-footer';
+import { CommentsLink, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
@@ -67,7 +67,6 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
       />
       <PostActions post={post} edge={edge} />
       <SeenBy postKey={post.key} author={author.id} edge={edge} onScreen={onScreen} />
-      <LikedBy post={post} edge={edge} />
 
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
         <Text className="font-semibold">{post.horse}</Text>

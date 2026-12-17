@@ -670,15 +670,6 @@
       "photoCount": "{index}/{total}",
       "open": "افتح التحديث",
       "title": "التحديث",
-      "likedBy": "أعجب به {name}",
-      "likedByOthers": {
-        "zero": "أعجب به {name}",
-        "one": "أعجب به {name} وشخص آخر",
-        "two": "أعجب به {name} وشخصان آخران",
-        "few": "أعجب به {name} و{count} آخرون",
-        "many": "أعجب به {name} و{count} آخرون",
-        "other": "أعجب به {name} و{count} آخرون"
-      },
       "likeCount": {
         "zero": "لا إعجابات",
         "one": "إعجاب واحد",
@@ -892,14 +883,7 @@
   "likes": {
     "title": "الإعجابات",
     "empty": "لا إعجابات بعد.",
-    "others": {
-      "zero": "لا آخرون",
-      "one": "شخص آخر",
-      "two": "شخصان آخران",
-      "few": "{count} آخرون",
-      "many": "{count} آخرون",
-      "other": "{count} آخرون"
-    }
+    "cantLoad": "تعذّر تحميل من أعجبه هذا"
   },
   "notifications": {
     "title": "الإشعارات",

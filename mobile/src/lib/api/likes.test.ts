@@ -148,6 +148,8 @@ describe('likeMutation', () => {
     await done;
     expect(saved(client)).toEqual([update(ID, 2, true)]);
     expect(refresh).toHaveBeenCalledWith({ queryKey: mine.key });
+    // The Likes sheet is asked again too, so the person's own row comes or goes.
+    expect(refresh).toHaveBeenCalledWith({ queryKey: ['update-likers'] });
     expect(getToast()).toBeUndefined();
   });
 
@@ -186,7 +188,8 @@ describe('likeMutation', () => {
     ]);
     off.answer();
     await second;
-    expect(refresh).toHaveBeenCalledTimes(1);
+    // Once for the updates and once for the Likes sheet, both after the last answer only.
+    expect(refresh).toHaveBeenCalledTimes(2);
   });
 
   it('puts the like back and says so when our server refuses or cannot be reached', async () => {

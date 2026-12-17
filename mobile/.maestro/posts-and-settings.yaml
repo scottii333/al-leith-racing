@@ -37,11 +37,15 @@ env:
     visible: 'Update'
     timeout: 5000
 - runFlow: shared/like-update.yaml
-- tapOn: 'Liked by Khadija.*'
+# The number beside the heart opens the Likes sheet.
+- tapOn: '\d+ likes?'
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000
-- assertVisible: 'Khadija, Al Leith Racing Member'
+# The names come from our server, so wait for them.
+- extendedWaitUntil:
+    visible: 'Khadija, Al Leith Racing Member'
+    timeout: 10000
 # Likes is a sheet: swipe it down on iPhone, the Back button on Android.
 - runFlow:
     when:
