@@ -62,9 +62,10 @@ env:
 - extendedWaitUntil:
     notVisible: 'Likes'
     timeout: 5000
-- tapOn: 'Add a comment…'
+# Comments stay on our server, so a later run finds the earlier ones.
+- tapOn: 'Add a comment…|View .*comments?'
 - extendedWaitUntil:
-    visible: 'No comments yet.'
+    visible: 'Comments'
     timeout: 5000
 - tapOn:
     id: 'comment-input'
@@ -91,7 +92,7 @@ env:
           commands:
             - back
 - extendedWaitUntil:
-    visible: 'View 1 comment'
+    visible: 'View (1 comment|all \d+ comments)'
     timeout: 5000
 
 # The rest as the development trainer.

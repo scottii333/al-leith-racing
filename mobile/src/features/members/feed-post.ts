@@ -25,6 +25,8 @@ export type FeedPost = {
   /** The videos that can play, in order; none while a new upload is still being prepared. */
   media: PostMediaItem[];
   likes: PostLikes;
+  /** How many comments the update has, from our server. */
+  comments: number;
 };
 
 /** A server update in the shape the post card draws. */
@@ -41,6 +43,7 @@ export function toFeedPost(update: ServerUpdate): FeedPost {
       seconds: video.seconds,
     })),
     likes: { count: update.likeCount, mine: update.likedByMe },
+    comments: update.commentCount,
   };
 }
 

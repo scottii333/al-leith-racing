@@ -91,7 +91,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
       <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
         <Text className="font-semibold">{post.horse}</Text>
       </Text>
-      <CommentsLink postKey={post.key} edge={edge} />
+      <CommentsLink postKey={post.key} count={post.comments} edge={edge} />
     </View>
   );
 }

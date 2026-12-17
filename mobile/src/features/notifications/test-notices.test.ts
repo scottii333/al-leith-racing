@@ -15,6 +15,7 @@ const post: FeedPost = {
   horse: 'Miss Yechance',
   media: [],
   likes: { count: 0, mine: false },
+  comments: 0,
 };
 
 const sources = {

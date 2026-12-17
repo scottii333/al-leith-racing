@@ -12,6 +12,7 @@ const post = (key: string, author = KARL): FeedPost => ({
   horse: 'Miss Yechance',
   media: [],
   likes: { count: 0, mine: false },
+  comments: 0,
 });
 const posts = [post('u-1'), post('u-2', ANTONIO), post('u-3')];
 const horse = (key: string, accounts: { id: string; name: string }[]): StableHorse => ({

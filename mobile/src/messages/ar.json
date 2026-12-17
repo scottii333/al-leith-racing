@@ -874,13 +874,13 @@
     "empty": "لا تعليقات بعد.",
     "placeholder": "تعليق",
     "send": "نشر التعليق",
-    "notSaved": "على هذا الهاتف فقط حاليًا.",
     "time": {
       "now": "الآن",
       "minutes": "{count} د",
       "hours": "{count} س",
       "days": "{count} ي"
-    }
+    },
+    "cantLoad": "تعذّر تحميل التعليقات"
   },
   "likes": {
     "title": "الإعجابات",
