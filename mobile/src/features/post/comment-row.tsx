@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Icon } from '@/components/ui/icon';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size } from '@/constants/theme';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import {
@@ -12,6 +13,7 @@ import {
   mayRemoveComment,
   useRemoveComment,
 } from '@/lib/api/comments';
+import { mayReportComment } from '@/features/report/report-target';
 import { useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
@@ -55,7 +57,7 @@ export function CommentRow({ comment, now, postKey, onEdit }: CommentRowProps) {
   );
 }
 
-/** The "…" and what it offers; nothing for someone who may neither edit nor remove the comment. */
+/** The "…" and what it offers; nothing for someone who may do none of it with this comment. */
 function RowMenu({
   comment,
   postKey,
@@ -64,8 +66,12 @@ function RowMenu({
   const { t } = useTranslation();
   const theme = useTheme();
   const session = useSession();
+  const openScreen = useOpenScreen();
   const remove = useRemoveComment(postKey);
-  if (!mayRemoveComment(session, comment)) return null;
+  const mayEdit = mayEditComment(session, comment);
+  const mayRemove = mayRemoveComment(session, comment);
+  const mayReport = mayReportComment(session, comment.author.id);
+  if (!mayRemove && !mayReport) return null;
 
   const confirmDelete = () =>
     Alert.alert(t('comments.deleteTitle'), t('comments.deleteText'), [
@@ -80,12 +86,21 @@ function RowMenu({
       },
       { text: t('comments.cancel'), style: 'cancel' },
     ]);
+  const choices = [
+    mayEdit && { text: t('comments.edit'), onPress: () => onEdit(comment) },
+    mayRemove && {
+      text: t('comments.delete'),
+      style: 'destructive' as const,
+      onPress: confirmDelete,
+    },
+    mayReport && {
+      text: t('reportSheet.comment'),
+      onPress: () => openScreen(`/members/report/${comment.id}?kind=comment`),
+    },
+  ].filter((choice) => choice !== false);
   const open = () =>
     Alert.alert(t('comments.optionsTitle'), undefined, [
-      ...(mayEditComment(session, comment)
-        ? [{ text: t('comments.edit'), onPress: () => onEdit(comment) }]
-        : []),
-      { text: t('comments.delete'), style: 'destructive' as const, onPress: confirmDelete },
+      ...choices,
       { text: t('comments.cancel'), style: 'cancel' as const },
     ]);
   return (

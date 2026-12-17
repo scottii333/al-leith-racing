@@ -1,0 +1,102 @@
+# Reporting a comment (docs/admin.md, decision 0075): the owner writes a comment, the trainer who
+# owns the update reports it, and the system admin removes it from the report page. Each run removes
+# its own comment, so it can run again.
+#
+# Run (Maestro installed, our API and `npx expo start` running, the app open in a simulator), typing
+# the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/report-comment.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+owner@midline-investment.com
+- extendedWaitUntil:
+    visible:
+      text: "Open Karl Burke's profile"
+      index: 0
+    timeout: 10000
+- tapOn:
+    text: "Open Karl Burke's profile"
+    index: 0
+# The newest update, which the trainer's feed also shows first (it needs no video here).
+- extendedWaitUntil:
+    visible:
+      text: 'Open update'
+      index: 0
+    timeout: 10000
+- tapOn:
+    text: 'Open update'
+    index: 0
+- tapOn: 'Add a comment…|View .*comments?'
+- extendedWaitUntil:
+    visible: 'Comments'
+    timeout: 5000
+- tapOn:
+    id: 'comment-input'
+- inputText: 'Maestro comment to report'
+- tapOn: 'Post comment'
+- extendedWaitUntil:
+    visible: 'Maestro comment to report'
+    timeout: 10000
+# Her own comment offers Edit and Delete, never Report.
+- tapOn: 'Comment options: Maestro comment to report'
+- assertNotVisible: 'Report comment'
+- tapOn: 'Cancel'
+
+# The trainer reports it, from his own update's comments.
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+- scrollUntilVisible:
+    element:
+      text: 'View .*comments?'
+      index: 0
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    text: 'View .*comments?'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Comment options: Maestro comment to report'
+    timeout: 10000
+- tapOn: 'Comment options: Maestro comment to report'
+# Not his comment, so no Edit.
+- assertNotVisible: 'Edit'
+- tapOn: 'Report comment'
+- extendedWaitUntil:
+    visible: 'Spam or advertising'
+    timeout: 5000
+- tapOn: 'Spam or advertising'
+- tapOn: 'Send'
+# On the comments sheet the answer is an alert, as a toast would hide behind the sheet.
+- extendedWaitUntil:
+    visible: 'Report sent|Already reported'
+    timeout: 10000
+- tapOn: 'OK'
+
+# The system admin finds it in Reports and removes the comment.
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+- tapOn: 'Account'
+- tapOn: 'Reports.*'
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 15000
+- tapOn:
+    text: '.*Comment by Khadija.*Maestro comment to report.*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Spam or advertising|Reason, Spam or advertising'
+    timeout: 10000
+- tapOn: 'Remove comment'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Comment removed'
+    timeout: 10000
