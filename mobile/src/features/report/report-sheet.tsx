@@ -95,6 +95,7 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
         }}
         maxLength={REPORT_DETAILS_MAX}
         multiline
+        testID="report-details"
       />
       <LockNote text={t('reportSheet.note')} />
     </SheetFrame>
