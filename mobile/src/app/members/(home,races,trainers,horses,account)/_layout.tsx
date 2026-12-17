@@ -35,6 +35,8 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       <Stack.Screen name="comments/[key]" options={POST_SHEET} />
       <Stack.Screen name="likes/[key]" options={POST_SHEET} />
       <Stack.Screen name="seen/[key]" options={POST_SHEET} />
+      {/* Report slides up over the update or the account it is about. */}
+      <Stack.Screen name="report/[key]" options={POST_SHEET} />
     </Stack>
   );
 }

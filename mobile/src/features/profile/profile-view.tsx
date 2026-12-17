@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, type FlatList, View } from 'react-native';
 import Animated, { useComposedEventHandler } from 'react-native-reanimated';
@@ -11,9 +11,12 @@ import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
+import { mayReportMember } from '@/features/report/report-target';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
+import { useSession } from '@/lib/session';
 
 import {
   HorsesGrid,
@@ -90,7 +93,7 @@ export function ProfileView(props: ProfileViewProps) {
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
       />
-      <TopButtons passed={passed} own={own} opened={opened} name={owner.name} />
+      <TopButtons passed={passed} own={own} opened={opened} owner={owner} />
     </View>
   );
 }
@@ -118,27 +121,32 @@ function PostsEmpty({ load }: { load: Loadable }) {
   return <TabNotLoaded load={load} title={t('members.feed.cantLoad')} />;
 }
 
-type TopButtonsProps = { passed: boolean; own: boolean; opened: boolean; name: string };
+type TopButtonsProps = { passed: boolean; own: boolean; opened: boolean; owner: ProfileOwner };
 
 /**
  * Back whenever the profile was opened from another page (even your own), then Settings on your
  * own profile or More on someone else's. They sit in the bar that appears once the cover has gone.
  */
-function TopButtons({ passed, own, opened, name }: TopButtonsProps) {
+function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const back = useBack('/members/home');
+  const openScreen = useOpenScreen();
+  const reportable = mayReportMember(useSession(), owner.id);
+  const name = owner.name;
   const end = own
     ? {
         label: t('profile.settings'),
         icon: 'gear' as const,
         onPress: () => router.push('/members/settings'),
       }
-    : {
-        label: t('profile.more'),
-        icon: 'more' as const,
-        onPress: () => showMore(name, t),
-      };
+    : reportable
+      ? {
+          label: t('profile.more'),
+          icon: 'more' as const,
+          onPress: () => showMore(owner, t, openScreen),
+        }
+      : undefined;
 
   return (
     <ScrollHeader
@@ -154,12 +162,13 @@ type Translate = ReturnType<typeof useTranslation>['t'];
 
 /**
  * Report, which the App Store requires wherever people post (Guideline 1.2); members do not block
- * each other, reports go to the system admin (issue #206). It needs our server, so for now it says so.
+ * each other, reports go to the system admin (issue #206). Only owners and trainers have it.
  */
-function showMore(name: string, t: Translate) {
-  const notYet = () => Alert.alert(t('common.notSent'));
-  Alert.alert(t('profile.moreTitle', { name }), undefined, [
-    { text: t('profile.report'), onPress: notYet },
+function showMore(owner: ProfileOwner, t: Translate, openScreen: (href: Href) => void) {
+  const report = () =>
+    openScreen(`/members/report/${owner.id}?kind=member&name=${encodeURIComponent(owner.name)}`);
+  Alert.alert(t('profile.moreTitle', { name: owner.name }), undefined, [
+    { text: t('profile.report'), onPress: report },
     { text: t('profile.cancel'), style: 'cancel' },
   ]);
 }

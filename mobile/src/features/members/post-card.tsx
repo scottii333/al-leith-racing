@@ -5,9 +5,13 @@ import { CommentsLink, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { MoreMenu } from '@/components/ui/more-menu';
+import { spacing } from '@/constants/theme';
+import { mayReportUpdate } from '@/features/report/report-target';
 import { guardLinkPress, useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import { formatMoment } from '@/lib/format-date';
+import { useSession } from '@/lib/session';
 
 import type { FeedPost } from './feed-post';
 
@@ -29,33 +33,49 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
   const { t, language } = useTranslation();
   const openScreen = useOpenScreen();
   const { author } = post;
+  // Only an owner reports an update; our server checks again (rule R22).
+  const canReport = mayReportUpdate(useSession());
   const meta = `${t('members.roles.trainer')} · ${formatMoment(post.createdAt, language)}`;
 
   return (
     <View className="gap-sm">
-      {/* Tapping who posted opens their profile. */}
-      <Link href={`/members/member/${author.id}`} onPress={guardLinkPress} asChild>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('community.open', { name: author.name })}
-          className="min-h-touch flex-row items-center gap-compact active:opacity-70"
-          style={{ paddingHorizontal: edge }}
-        >
-          <InitialsAvatar
-            name={author.name}
-            size={AVATAR}
-            textClassName="text-caption font-semibold"
-          />
-          <View className="flex-1">
-            <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
-              {author.name}
-            </Text>
-            <Text className="text-caption text-muted" numberOfLines={1}>
-              {meta}
-            </Text>
+      <View className="flex-row items-center">
+        {/* Tapping who posted opens their profile. */}
+        <Link href={`/members/member/${author.id}`} onPress={guardLinkPress} asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('community.open', { name: author.name })}
+            className="min-h-touch flex-1 flex-row items-center gap-compact active:opacity-70"
+            style={{ paddingStart: edge, paddingEnd: canReport ? spacing.sm : edge }}
+          >
+            <InitialsAvatar
+              name={author.name}
+              size={AVATAR}
+              textClassName="text-caption font-semibold"
+            />
+            <View className="flex-1">
+              <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
+                {author.name}
+              </Text>
+              <Text className="text-caption text-muted" numberOfLines={1}>
+                {meta}
+              </Text>
+            </View>
+          </Pressable>
+        </Link>
+        {canReport ? (
+          <View style={{ paddingEnd: edge }}>
+            <MoreMenu
+              label={t('profile.more')}
+              actions={[
+                { id: 'report', label: t('reportSheet.update'), icon: 'flag', destructive: true },
+              ]}
+              onSelect={() => openScreen(`/members/report/${post.key}?kind=update`)}
+              testID="post-more"
+            />
           </View>
-        </Pressable>
-      </Link>
+        ) : null}
+      </View>
 
       {/* In the feed a tap opens the post; on the post's own page a double-tap likes it. */}
       <PostMedia
