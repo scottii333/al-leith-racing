@@ -42,15 +42,29 @@ env:
     text: "Open Karl Burke's profile"
     index: 0
 
-# Unseen: watch the first update, then choose Unseen in the sheet; it hides, and so does the Trainers row.
+# Unseen: watch the first update with a video (the newest development update has none), then choose
+# Unseen in the sheet; it hides, and so does the Trainers row.
+- scrollUntilVisible:
+    element:
+      text: 'Play video'
+      index: 0
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     text: 'Play video'
     index: 0
 - extendedWaitUntil:
     visible: 'Turn sound off'
     timeout: 15000
+# Tap the video itself to pause it: a screen position moves with the scrolling.
 - tapOn:
-    point: '50%,60%'
+    text: 'Video about .*'
+    index: 0
+# The video was further down the feed, so go back up to the Filter button.
+- scrollUntilVisible:
+    element: 'Filter(, 1 on)?'
+    direction: UP
+    timeout: 20000
 - tapOn: 'Filter(, 1 on)?'
 - tapOn: 'Unseen.*'
 - tapOn: 'Show \d+ updates?'
