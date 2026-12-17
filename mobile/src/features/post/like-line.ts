@@ -2,8 +2,8 @@ import type { PostLikes } from '@/features/members/feed-post';
 import type { Person } from '@/lib/person';
 
 /**
- * What the likes line and the Likes sheet say: the person's own name with how many others, or only
- * how many. Our server sends the count, not who the others are, so no other name can be shown.
+ * What the likes line under an update says: the person's own name with how many others, or only how
+ * many. The feed carries only the count; the Likes sheet asks our server for every name.
  */
 export type LikeLine =
   { kind: 'mine'; me: Person; others: number } | { kind: 'count'; count: number };

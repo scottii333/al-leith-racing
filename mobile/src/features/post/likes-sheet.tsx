@@ -2,34 +2,37 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { size } from '@/constants/theme';
-import { pluralForm } from '@/features/races/race-text';
 import { useOpenScreen } from '@/hooks/use-open-screen';
+import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { opensProfile, type Person, personKey, useMe } from '@/lib/person';
+import { type Liker, useLikers } from '@/lib/api/likers';
+import { loadState } from '@/lib/api/load-state';
+import { opensProfile, personKey } from '@/lib/person';
 import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
-import { type LikeLine, likeLine } from './like-line';
 import { PersonAvatar, usePersonName } from './person-avatar';
-import { SheetNotLoaded, useSheetPost } from './sheet-post';
+import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
+const NONE: readonly Liker[] = [];
 
 /**
- * Who liked a post, in a sheet: the person's own row when they like it, then how many others do. Our
- * server does not list the others' names yet.
+ * Who liked an update, newest first, in a sheet, from our server. Everyone who may see the update
+ * sees every name, the trainer who posted it included (rule R6).
  */
 export function LikesSheet({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   // On Android the tab bar stays over the sheet, so the last row stays above it.
   const tabBar = useTabBarSpace();
   const sheet = useSheetPost(postKey);
-  const me = useMe();
-  const line = sheet.post ? likeLine(sheet.post.likes, me) : undefined;
-  const likers = line?.kind === 'mine' ? [line.me] : [];
+  const liked = useLikers(sheet.post?.key);
+  // A removed update keeps no list, even one saved earlier.
+  const likers = liked.deadEnd ? NONE : (liked.likers ?? NONE);
 
   return (
     <View className="flex-1 bg-surface">
@@ -42,48 +45,50 @@ export function LikesSheet({ postKey }: { postKey: string | undefined }) {
         data={likers}
         keyExtractor={personKey}
         renderItem={({ item }) => <LikerRow person={item} />}
+        onEndReached={liked.loadMore}
+        onEndReachedThreshold={0.5}
         contentContainerClassName="px-md pb-sm"
         contentContainerStyle={{ paddingBottom: tabBar }}
-        ListEmptyComponent={<NoLikers sheet={sheet} line={line} />}
-        ListFooterComponent={<OtherLikes line={line} />}
+        ListEmptyComponent={
+          sheet.post ? <LikersNotShown liked={liked} /> : <SheetNotLoaded sheet={sheet} />
+        }
       />
     </View>
   );
 }
 
-type SheetPost = ReturnType<typeof useSheetPost>;
-
-/** In place of the rows: the update while it loads, "No likes yet.", or nothing when only others like it. */
-function NoLikers({ sheet, line }: { sheet: SheetPost; line: LikeLine | undefined }) {
+/** In place of the list when it is empty: the shimmer, the problem, or "No likes yet." */
+function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
   const { t } = useTranslation();
-  if (!sheet.post) return <SheetNotLoaded sheet={sheet} />;
-  if (line) return null;
+  const slow = useSlowWait(liked.waiting);
+  const state = loadState({ loaded: liked.likers !== undefined, slow, failed: liked.failed });
+  if (liked.deadEnd === 'refused') return null;
+  if (liked.deadEnd === 'gone')
+    return (
+      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
+    );
+  if (state === 'shimmer') return <PersonRowsShape />;
+  if (state === 'problem')
+    return (
+      <View className="pt-lg">
+        <LoadProblem title={t('likes.cantLoad')} onRetry={liked.reload} />
+      </View>
+    );
+  if (state !== 'ready') return null;
   return <Text className="pt-lg text-center text-body text-muted">{t('likes.empty')}</Text>;
-}
-
-/** "2 others" under the person's own row, or "3 likes" without it, as our server gives only how many. */
-function OtherLikes({ line }: { line: LikeLine | undefined }) {
-  const { t, language } = useTranslation();
-  const count = line?.kind === 'mine' ? line.others : (line?.count ?? 0);
-  if (count === 0) return null;
-  const words =
-    line?.kind === 'mine'
-      ? t(`likes.others.${pluralForm(count, language)}`, { count: String(count) })
-      : t(`members.post.likeCount.${pluralForm(count, language)}`, { count: String(count) });
-  return <Text className="pt-sm text-label text-muted">{words}</Text>;
 }
 
 /**
  * A liker's initials with a heart, their name and role. A trainer's row opens their profile, for
  * owners and the admin, or for the trainer themself (rule R3).
  */
-function LikerRow({ person }: { person: Person }) {
+function LikerRow({ person }: { person: Liker }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const openScreen = useOpenScreen();
   const session = useSession();
   const name = usePersonName()(person);
-  const caption = t(`members.roles.${person.role ?? 'owner'}`);
+  const caption = t(`members.roles.${person.role}`);
   const content = (
     <>
       <View>

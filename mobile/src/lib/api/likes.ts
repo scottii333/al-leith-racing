@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
+import { likersListsKey } from '@/lib/api/likers';
 import { callApi } from '@/lib/api/our-api';
 import { feedQuery, type ServerUpdate, updateIdOf } from '@/lib/api/updates';
 import { useSession } from '@/lib/session';
@@ -60,6 +61,7 @@ export function likeEverywhere(
 }
 
 const LIKE_KEY = ['like'] as const;
+const LIKERS_KEY = likersListsKey(undefined);
 
 /** The saved updates of the signed-in person, as `feedQuery` gives them. */
 type Feed = ReturnType<typeof feedQuery>;
@@ -95,8 +97,10 @@ export function likeMutation(
     },
     onSettled: () => {
       // Only after the last tap's answer, so an earlier answer never undoes a later tap on screen.
-      if (client.isMutating({ mutationKey: LIKE_KEY }) === 1)
-        void client.invalidateQueries({ queryKey: key });
+      if (client.isMutating({ mutationKey: LIKE_KEY }) !== 1) return;
+      void client.invalidateQueries({ queryKey: key });
+      // The Likes sheet gains or loses the person's own row too.
+      void client.invalidateQueries({ queryKey: [LIKERS_KEY[0]] });
     },
   };
 }

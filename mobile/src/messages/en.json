@@ -892,14 +892,7 @@
   "likes": {
     "title": "Likes",
     "empty": "No likes yet.",
-    "others": {
-      "zero": "No others",
-      "one": "1 other",
-      "two": "{count} others",
-      "few": "{count} others",
-      "many": "{count} others",
-      "other": "{count} others"
-    }
+    "cantLoad": "Could not load who liked this"
   },
   "notifications": {
     "title": "Notifications",

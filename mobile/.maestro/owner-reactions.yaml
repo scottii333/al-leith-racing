@@ -67,5 +67,8 @@ env:
 - extendedWaitUntil:
     visible: 'Likes'
     timeout: 5000
-- assertVisible: 'Khadija, Al Leith Racing Member'
+# The names come from our server, so wait for them.
+- extendedWaitUntil:
+    visible: 'Khadija, Al Leith Racing Member'
+    timeout: 10000
 - assertNotVisible: "Open Khadija's profile"

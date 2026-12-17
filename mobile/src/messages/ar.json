@@ -892,14 +892,7 @@
   "likes": {
     "title": "الإعجابات",
     "empty": "لا إعجابات بعد.",
-    "others": {
-      "zero": "لا آخرون",
-      "one": "شخص آخر",
-      "two": "شخصان آخران",
-      "few": "{count} آخرون",
-      "many": "{count} آخرون",
-      "other": "{count} آخرون"
-    }
+    "cantLoad": "تعذّر تحميل من أعجبه هذا"
   },
   "notifications": {
     "title": "الإشعارات",
