@@ -57,7 +57,7 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - **Your own profile** (a trainer's Account tab): Edit profile, and the gear that opens Settings. See [posts-notifications-settings.md](./posts-notifications-settings.md).
 - **A trainer account's profile** (built 2026-12-16, opened by tapping who posted an update, a Trainers card or a row of the Trainers tab): initials, full name and "Trainer", their newest 50 updates (`GET /updates?trainerId=`) and their horses (`GET /horses`, the ones linked to their account), both from our server. It is the only profile in the members' area: one per trainer account, never a Team page trainer (decision 0063), so a Team page key in the link says "This profile could not be found." Owners and the admin open any account among the trainer accounts; a trainer only their own (rule R3). While the account is not known yet, a cover-sized shimmer; if the trainer accounts cannot load, "Could not load this profile" with Try again. Each tab then has its own shimmer or problem. Older updates past the first 50 come with paging (planned).
 - **Back:** every profile opened from another page (the Trainers tab, Updates, a post) has Back, so you return to where you were. Only the Account tab has no Back.
-- **Someone else's profile:** Back, and a "•••" button with **Report** (the App Store requires it wherever people post, Guideline 1.2). Members do not block each other; a report goes to the system admin (owner's choice, issue #206). It needs our server, so for now it says "Not available yet. Nothing was sent." instead of pretending to work.
+- **Someone else's profile:** Back, and a "•••" button with **Report** (the App Store requires it wherever people post, Guideline 1.2). Members do not block each other; a report goes to the system admin (owner's choice, issue #206). Report opens a sheet where the member picks a reason and may explain; it is sent to our server (since 2026-12-17). Only owners and trainers see it, never the system admin, and not on your own profile.
 
 ## Edit profile
 
@@ -94,7 +94,7 @@ flowchart LR
   ownerAccount["Account (owner, admin: the settings)"] -->|"profile card"| edit
   ownerAccount -->|"Sign out"| public
   horse -->|"a win"| report["Race report"]
-  profile -->|"•••"| more["Report (needs our server)"]
+  profile -->|"•••"| more["Report (a sheet, sent to our server)"]
   accounts["Our server: GET /trainer-accounts (owners, admin)"] --> home
   accounts --> community
   updates["Our server: GET /updates?trainerId="] --> profile
@@ -154,4 +154,4 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 
 ## Planned (needs our server)
 
-Saving Edit profile, a horse's photo (needs our photo storage), the admin entering a horse's details, accounts' photos (issue #199), Report through our server, and paging a profile's updates past the newest 50.
+Saving Edit profile, a horse's photo (needs our photo storage), the admin entering a horse's details, accounts' photos (issue #199), paging a profile's updates past the newest 50.

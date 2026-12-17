@@ -627,7 +627,9 @@
     "alreadyNote": "The system admin already has your report.",
     "notFound": "This is no longer here.",
     "refused": "This cannot be reported.",
-    "cantSend": "Could not send. Try again."
+    "cantSend": "Could not send. Try again.",
+    "chooseReason": "Choose a reason.",
+    "send": "Send"
   },
   "winsPage": {
     "title": "Wins",
