@@ -51,7 +51,13 @@ describe('readComment', () => {
       author: { id: KHADIJA, name: 'Khadija' },
       text: 'Lovely',
       at: Date.parse(AT),
+      edited: false,
     });
+  });
+
+  it('says when the writer changed the words', () => {
+    expect(readComment({ ...row(FIRST, 'Lovely'), editedAt: AT })?.edited).toBe(true);
+    expect(readComment({ ...row(FIRST, 'Lovely'), editedAt: null })?.edited).toBe(false);
   });
 
   it('drops a row with a bad id, no author, no words or no date', () => {

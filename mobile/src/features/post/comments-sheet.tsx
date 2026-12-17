@@ -1,23 +1,19 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { LoadProblem } from '@/components/ui/load-problem';
-import { size, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type Comment, useComments } from '@/lib/api/comments';
 import { loadState } from '@/lib/api/load-state';
-import { timeAgo } from '@/lib/time-ago';
 
 import { CommentBox } from './comment-box';
-import { PersonAvatar, usePersonName } from './person-avatar';
+import { CommentRow } from './comment-row';
 import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
-
-const AVATAR = size.thumb / 2;
 
 /** An update's comments in a sheet, from our server: the list, and a box at the bottom to write one. */
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
@@ -29,6 +25,8 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const server = useComments(sheet.post?.key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());
+  // The comment the writer is changing, whose words are in the box.
+  const [editing, setEditing] = useState<Comment>();
 
   return (
     // The sheet starts below the top of the screen, so the lift is measured from the real place on screen.
@@ -43,26 +41,37 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         className="flex-1"
         ListHeaderComponent={<SheetTitle title={t('comments.title')} />}
         stickyHeaderIndices={[0]}
-        data={server.deadEnd ? [] : (server.comments ?? [])}
+        data={server.listed}
         keyExtractor={(comment) => comment.id}
-        renderItem={({ item }) => <CommentRow comment={item} now={openedAt} />}
+        renderItem={({ item }) => (
+          <CommentRow comment={item} now={openedAt} postKey={key} onEdit={setEditing} />
+        )}
         contentContainerClassName="gap-lg px-md pb-md"
         onEndReached={server.loadMore}
         onEndReachedThreshold={0.5}
-        ListFooterComponent={
-          server.loadingMore ? (
-            <View className="py-md">
-              <ActivityIndicator />
-            </View>
-          ) : undefined
-        }
+        ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
         ListEmptyComponent={
           key ? <CommentsNotShown server={server} /> : <SheetNotLoaded sheet={sheet} />
         }
         keyboardShouldPersistTaps="handled"
       />
-      {key && !server.deadEnd ? <CommentBox postKey={key} /> : null}
+      {key && !server.deadEnd ? (
+        <CommentBox
+          key={editing?.id ?? 'new'}
+          postKey={key}
+          editing={editing}
+          onDone={() => setEditing(undefined)}
+        />
+      ) : null}
     </KeyboardAvoidingView>
+  );
+}
+
+function MoreLoading() {
+  return (
+    <View className="py-md">
+      <ActivityIndicator />
+    </View>
   );
 }
 
@@ -98,30 +107,5 @@ export function SheetTitle({ title, note }: { title: string; note?: string }) {
       </Text>
       {note ? <Text className="text-caption text-muted">{note}</Text> : null}
     </View>
-  );
-}
-
-function CommentRow({ comment, now }: { comment: Comment; now: number }) {
-  const { t } = useTranslation();
-  const nameOf = usePersonName();
-  const ago = timeAgo(comment.at, now);
-  // Only a comment added while the sheet is open rises in; animating every row would stutter on long threads.
-  const isNew = comment.at > now;
-  return (
-    <Animated.View
-      entering={isNew ? FadeInDown.duration(280) : undefined}
-      className="flex-row gap-compact"
-    >
-      <PersonAvatar person={comment.author} size={AVATAR} />
-      <View className="flex-1 gap-hair">
-        <Text className="text-caption text-muted">
-          <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
-          {`  ${t(`comments.time.${ago.unit}`, { count: String(ago.count) })}`}
-        </Text>
-        <Text selectable className="text-body text-foreground">
-          {comment.text}
-        </Text>
-      </View>
-    </Animated.View>
   );
 }
