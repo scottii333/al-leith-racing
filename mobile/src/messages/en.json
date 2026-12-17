@@ -629,7 +629,8 @@
     "refused": "This cannot be reported.",
     "cantSend": "Could not send. Try again.",
     "chooseReason": "Choose a reason.",
-    "send": "Send"
+    "send": "Send",
+    "ok": "OK"
   },
   "winsPage": {
     "title": "Wins",

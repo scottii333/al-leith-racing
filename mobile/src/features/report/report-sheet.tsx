@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
@@ -38,7 +39,8 @@ export function ReportSheet({ kind, id, name }: ReportSheetProps) {
 
 /** The sheet's title: "Report update", or "Report" and the account's name when the link carried it. */
 function titleKey(thing: ReportedThing): MessageKey {
-  return thing.kind === 'update' ? 'reportSheet.update' : 'reportSheet.member';
+  if (thing.kind === 'member') return 'reportSheet.member';
+  return thing.kind === 'update' ? 'reportSheet.update' : 'reportSheet.comment';
 }
 
 function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
@@ -58,7 +60,10 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
     const outcome = reportOutcome(await send.mutateAsync(draft));
     if ('problem' in outcome) return setProblem(outcome.problem);
     router.back();
-    showToast(t(outcome.toast));
+    // A comment is reported from the comments sheet, which covers a toast, so it says so in an alert.
+    if (thing.kind === 'comment')
+      Alert.alert(t(outcome.toast), undefined, [{ text: t('reportSheet.ok') }]);
+    else showToast(t(outcome.toast));
   };
   const choose = (next: ReportReason) => {
     setReason(next);

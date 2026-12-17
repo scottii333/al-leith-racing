@@ -26,6 +26,7 @@ Account (the admin's Settings) › **Admin**, two rows at the top. Nobody else s
 
 Code: `src/features/admin/member-input.ts` (tests next to it), the list's rules (filter, sections, own account, what a page shows) in `src/features/admin/member-list.ts`, reading our server's answer in `src/lib/api/members.ts` (every row is checked; a bad row is left out, a made-up id is never sent), and `isSystemAdmin` in `src/lib/session.ts`. The saved list is labelled with the admin's own account and wiped at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
 
+- **Checked (2026-12-17), reporting a comment:** Maestro `.maestro/report-comment.yaml` passes on the iPhone simulator: the owner writes a comment and sees no Report on it, the trainer reports it (an alert says "Report sent"), and the system admin removes it from the report page ("Comment removed"). **Not checked yet:** Android, Arabic, and an owner reporting someone else's comment.
 - **Checked (2026-12-17), reporting and closing:** Maestro `.maestro/reports.yaml` passes on the iPhone simulator: an owner reports Karl Burke's account (a reason is required, and words for "Something else"), then the system admin opens the report in Account › Reports and closes it with No action. It runs again and again, as each run closes its own report. **Not checked yet:** Remove update, Remove content and Remove access on a phone, Android, and Arabic.
 
 ## Flow
