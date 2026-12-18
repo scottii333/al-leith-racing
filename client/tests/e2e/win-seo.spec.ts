@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 /**
  * Search-engine and AI-answer checks for a newly added win, using Al Laith's
- * UAE Breeders' Cup (Purebred Arabian, Abu Dhabi, 12 December 2026) — the newest win. What
+ * UAE Breeders' Cup (Purebred Arabian, Abu Dhabi, 12 December 2026) — the newest UAE win. What
  * the structured data says must match what a visitor reads on the page.
  */
 
@@ -134,9 +134,9 @@ test("the News description carries the live win count", async ({ page }) => {
     return page.locator('meta[name="description"]').getAttribute("content");
   };
   expect(await description("/en/news")).toContain(
-    "all 22 Al Leith Racing wins",
+    "all 23 Al Leith Racing wins",
   );
-  expect(await description("/ar/news")).toContain("الـ22");
+  expect(await description("/ar/news")).toContain("الـ23");
 });
 
 test("the sitemap says when the pages built from the wins last changed, and guesses for no others", async ({
@@ -151,7 +151,7 @@ test("the sitemap says when the pages built from the wins last changed, and gues
     "/ar/achievements",
     "/ar/news",
   ]) {
-    expect(entry(path), path).toContain("<lastmod>2026-12-12</lastmod>");
+    expect(entry(path), path).toContain("<lastmod>2026-12-17</lastmod>");
   }
   for (const path of [
     "/",

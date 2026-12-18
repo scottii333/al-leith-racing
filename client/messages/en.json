@@ -333,6 +333,18 @@
           "time": "1:43.27",
           "prize": "AED 300,000 to the winner"
         }
+      },
+      "ezzChelmsford": {
+        "category": "Novice Stakes · UK",
+        "race": "Restricted Novice Stakes",
+        "venue": "Chelmsford City",
+        "detail": "Won for the second time in two starts, as the 4/7 favourite, in 1:27.71 over 7 furlongs on the all-weather (standard), in a 10-runner novice race for 2-year-olds, trained by Karl Burke and ridden by Clifford Lee.",
+        "facts": {
+          "jockey": "Clifford Lee",
+          "distance": "7 furlongs",
+          "odds": "4/7 favourite",
+          "time": "1:27.71"
+        }
       }
     },
     "photos": {
@@ -360,7 +372,8 @@
       "ezzSouthwell": "Ezz Al Leith and his jockey, in black silks and a red cap, cantering on an all-weather track under the lights",
       "warriorJebelAli": "Al Leith Warrior, number 1, and jockey Daniel Tudhope, in blue and white silks, galloping on the dirt at Jebel Ali just ahead of a rival",
       "shadowMeydan": "Al Leith Shadow, number 1, and jockey Daniel Tudhope, in blue and grey silks, galloping on the dirt at Meydan in front of the Longines clock and the big blue timing board",
-      "alLaithBreedersCup": "Al Laith, a grey horse in a red hood, and jockey Connor Beasley, in blue silks, walking back after the race with a groom wearing the Abu Dhabi Turf Club number 4 bib"
+      "alLaithBreedersCup": "Al Laith, a grey horse in a red hood, and jockey Connor Beasley, in blue silks, walking back after the race with a groom wearing the Abu Dhabi Turf Club number 4 bib",
+      "ezzChelmsford": "Ezz Al Leith, number 1, and his jockey, in navy and silver silks and a pink helmet, galloping on the all-weather track at night with spectators behind the rail"
     },
     "factLabels": {
       "distance": "Distance",

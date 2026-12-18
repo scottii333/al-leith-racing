@@ -51,9 +51,9 @@ test("the past wins are one line that opens the Achievements page", async ({
   const band = page.locator("section").filter({
     has: page.getByRole("heading", { level: 2, name: "Wins since July 2025" }),
   });
-  await expect(band).toContainText("22");
+  await expect(band).toContainText("23");
   await expect(band).toContainText(
-    "At 14 racecourses in the UAE, the UK, France and Morocco",
+    "At 15 racecourses in the UAE, the UK, France and Morocco",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await band.getByRole("link", { name: "See every win" }).click();
