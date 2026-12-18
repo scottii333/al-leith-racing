@@ -19,3 +19,13 @@ const UUID =
 /** An id of the shape our server makes, or nothing. Ids from links and answers are untrusted. */
 export const uuid = (value: unknown): string | undefined =>
   typeof value === 'string' && UUID.test(value) ? value : undefined;
+
+/** The known value that equals `value`, or nothing: an answer's word is only trusted if we know it. */
+export const oneOf = <T extends string>(known: readonly T[], value: unknown): T | undefined =>
+  known.find((item) => item === value);
+
+/** A moment written as text that can be read as a date, or nothing. */
+export const moment = (value: unknown): string | undefined => {
+  const written = text(value);
+  return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
+};

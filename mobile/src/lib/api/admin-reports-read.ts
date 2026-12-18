@@ -1,5 +1,5 @@
 import { ACCOUNT_ROLES, type AccountRole, type AccountStatus } from '@/lib/api/members';
-import { record, text, uuid } from '@/lib/api/read';
+import { moment, oneOf, record, text, uuid } from '@/lib/api/read';
 import { REPORT_REASONS, type ReportReason } from '@/lib/api/reports';
 
 /** What the system admin decides when closing a report (decision 0075). */
@@ -41,15 +41,8 @@ const STATUSES: readonly AccountStatus[] = ['invited', 'active', 'removed'];
 // The same shape as our server's cursor, so a made-up one is never sent back.
 const CURSOR = /^(open|closed)_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-const oneOf = <T extends string>(known: readonly T[], value: unknown): T | undefined =>
-  known.find((item) => item === value);
-
-const moment = (value: unknown) => {
-  const written = text(value);
-  return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
-};
-
-function readPerson(value: unknown): ReportPerson | undefined {
+/** Someone named in an answer, or nothing when the id or the name is missing. */
+export function readPerson(value: unknown): ReportPerson | undefined {
   const row = record(value);
   const id = uuid(row?.id);
   const fullName = text(row?.fullName);
