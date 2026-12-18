@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, or } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
@@ -76,10 +76,7 @@ describe('Accounts and admin tools (e2e)', () => {
       .expect(200);
     expect(res.body.fullName).toBe('Accounts Owner Corrected');
     const [record] = await records(s.accounts.owner.id, 'rename');
-    expect(record!.details).toEqual({
-      from: 'Accounts owner',
-      to: 'Accounts Owner Corrected',
-    });
+    expect(record!.details).toEqual({});
   });
 
   it('has no way to change a role: it is fixed at the invite (R2)', async () => {
@@ -124,12 +121,36 @@ describe('Accounts and admin tools (e2e)', () => {
         .from(devices)
         .where(eq(devices.profileId, s.accounts.two.id)),
     ).toEqual([]);
-    expect(await records(s.accounts.two.id, 'remove')).toHaveLength(1);
+    const removed = await records(s.accounts.two.id, 'remove');
+    expect(removed).toHaveLength(1);
+    expect(removed[0]!.details).toEqual({});
     await request(server()).delete(url).set(as(s.token.admin)).expect(404);
     const after = await request(server())
       .get(url)
       .set(as(s.token.admin))
       .expect(200);
     expect(after.body.status).toBe('removed');
+  });
+
+  it('keeps no name or email in the admin record, so a deleted account leaves none (decision 0066)', async () => {
+    const rows = await db
+      .select()
+      .from(auditLog)
+      .where(
+        or(
+          eq(auditLog.targetId, s.accounts.owner.id),
+          eq(auditLog.targetId, s.accounts.two.id),
+        ),
+      );
+    expect(rows.length).toBeGreaterThan(0);
+    const saved = JSON.stringify(rows.map((r) => r.details));
+    for (const text of [
+      s.accounts.owner.fullName,
+      s.accounts.owner.email,
+      'Accounts Owner Corrected',
+      s.accounts.two.fullName,
+      s.accounts.two.email,
+    ])
+      expect(saved).not.toContain(text);
   });
 });

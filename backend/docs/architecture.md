@@ -156,7 +156,7 @@ The app can recognise `errorCode` (it does not yet: today it shows its usual ref
 | `GET /trainer-accounts` | Owners, the system admin (a trainer gets 403, R3) | The trainers who have an account and are not removed (invited ones included), A to Z whatever the capitals, with only their id and full name, for the members' Trainers row and tab. Never an email, role or status |
 | `GET /members`, `GET /members/:id` | The system admin | Every account, A to Z, with role and status (R14) |
 | `POST /members` | The system admin | Invites an owner or a trainer with only a full name, an email and a role (R2, R14, decision 0063). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email already taken: 409. Cognito not reachable: 503 |
-| `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record keeps the old and new name |
+| `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record says which account, never the old or new name (decision 0066) |
 | `DELETE /members/:id` | The system admin | Removes access at once and forgets the person's phones; the account stays for the admin record |
 | `GET /audit-log` | The system admin | The admin record, newest first, with who did what |
 | `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language. A member signing in on it takes it over; a visitor never unlinks a member's phone |

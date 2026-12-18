@@ -53,10 +53,7 @@ describe('Inviting members (e2e)', () => {
         and(eq(auditLog.targetId, saved!.id), eq(auditLog.action, 'invite')),
       );
     expect(record!.actorId).toBe(s.accounts.admin.id);
-    expect(record!.details).toEqual({
-      email: 'invited.owner@example.com',
-      role: 'owner',
-    });
+    expect(record!.details).toEqual({ role: 'owner' });
   });
 
   it('invites a trainer with only a full name, an email and a role (decision 0063)', async () => {
@@ -103,6 +100,9 @@ describe('Inviting members (e2e)', () => {
   });
 
   it('saves nothing when the invite email cannot be sent', async () => {
+    const inviteRecords = () =>
+      db.select().from(auditLog).where(eq(auditLog.action, 'invite'));
+    const before = (await inviteRecords()).length;
     cognito.failSending = true;
     await invite({
       role: 'owner',
@@ -111,17 +111,7 @@ describe('Inviting members (e2e)', () => {
     }).expect(503);
     expect(await profileOf('email.failed@example.com')).toBeUndefined();
     expect(cognito.has('email.failed@example.com')).toBe(false);
-    const records = await db
-      .select()
-      .from(auditLog)
-      .where(eq(auditLog.action, 'invite'));
-    expect(
-      records.some(
-        (r) =>
-          (r.details as { email?: string }).email ===
-          'email.failed@example.com',
-      ),
-    ).toBe(false);
+    expect(await inviteRecords()).toHaveLength(before);
   });
 
   it('keeps the real answer when removing the Cognito account fails too', async () => {
