@@ -17,6 +17,21 @@ describe('checkFullName', () => {
     expect(checkFullName('A'.repeat(81))).toBe('nameLong');
   });
 
+  it('accepts a two-letter word and a letter with a mark inside a longer word', () => {
+    expect(checkFullName('Jo Smith')).toBeUndefined();
+    expect(checkFullName('Jose\u0301 Lopez')).toBeUndefined();
+    expect(
+      checkFullName('\u062E\u062F\u064A\u062C\u0629 \u0628\u0650\u0646\u062A'),
+    ).toBeUndefined();
+  });
+
+  it('refuses a word that is one letter with a separate mark, as our server does', () => {
+    // Arabic "khadija" and a ba with a kasra, then an e with a separate acute accent.
+    expect(checkFullName('\u062E\u062F\u064A\u062C\u0629 \u0628\u0650')).toBe('nameInitials');
+    expect(checkFullName('e\u0301 Lopez')).toBe('nameInitials');
+    expect(checkFullName('\u00E9 Lopez')).toBe('nameInitials');
+  });
+
   it('tidies spaces before saving', () => {
     expect(tidyName('  Karl   Burke ')).toBe('Karl Burke');
   });

@@ -19,7 +19,7 @@ Account (the admin's Settings) › **Admin**, two rows at the top. Nobody else s
 
 ## The checks (on the phone, and again on the server)
 
-- **Full name:** letters in any alphabet, spaces, hyphens and apostrophes; at most 80 characters; no one-letter words and no dots, so initials cannot be saved (facts rule: full names, never initials).
+- **Full name:** letters in any alphabet, spaces, hyphens and apostrophes; at most 80 characters; no one-letter words and no dots, so initials cannot be saved (facts rule: full names, never initials). Since 2026-12-18 (issue #224) a letter with its marks, such as an e with a separate accent, counts as one letter, the same as on our server.
 - **Email:** an address with one @ and a dot after it, at most 128 characters (Cognito's limit; our server checks the same).
 - **Role:** Trainer or Al Leith Racing Member. A trainer account needs no place on the Team page: their horses, races and updates belong to the account (decision 0063).
 

@@ -11,6 +11,8 @@ export const EMAIL_MAX = 128;
  * and no one-letter words, so initials cannot be saved (facts rule: full names, never initials).
  */
 const NAME_WORD = /^[\p{L}][\p{L}\p{M}'’-]*$/u;
+/** One letter with its marks is one letter, exactly as our server counts it (profiles.schemas.ts). */
+const ONE_LETTER = /^\p{L}\p{M}*$/u;
 /** The same rule as our server (Zod's email check), so the app never lets through what the server refuses. */
 const EMAIL =
   /^(?:[A-Za-z0-9_'+-]+\.)*[A-Za-z0-9_'+-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
@@ -30,7 +32,7 @@ export function checkFullName(raw: string): NameProblem | undefined {
   if (name.length > NAME_MAX) return 'nameLong';
   const words = name.split(' ');
   if (!words.every((word) => NAME_WORD.test(word))) return 'nameLetters';
-  if (words.some((word) => [...word].length < 2)) return 'nameInitials';
+  if (words.some((word) => ONE_LETTER.test(word))) return 'nameInitials';
   return undefined;
 }
 
