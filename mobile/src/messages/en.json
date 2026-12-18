@@ -1260,8 +1260,7 @@
       "emailMissing": "Please type the email address.",
       "emailWrong": "Please check the email address."
     },
-    "recordRule": "Every invite, name, role and removal: who, when and what. Nobody can edit or delete it.",
-    "recordEmpty": "Entries are not shown here yet."
+    "recordRule": "Every invite, name, role and removal: who, when and what. Nobody can edit or delete it."
   },
   "adminReports": {
     "report": "Report",
@@ -1331,6 +1330,39 @@
       "commentRemoved": "Comment removed",
       "accessRemoved": "Access removed",
       "reportClosed": "Report closed"
+    }
+  },
+  "adminRecord": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "cantLoad": "Could not load the admin record",
+    "empty": "No entries",
+    "deleted": "Deleted account",
+    "actions": {
+      "removeContent": "Remove content"
+    },
+    "lines": {
+      "invited": "{who} invited {name} as {role}",
+      "invitedNoRole": "{who} invited {name}",
+      "renamed": "{who} corrected the name of {name}",
+      "removed": "{who} removed access of {name}",
+      "closedReport": "{who} closed a report: {action}",
+      "closedReportPlain": "{who} closed a report",
+      "raceDayRemoved": "{who} removed a race day: {venue}",
+      "raceDayRemovedPlain": "{who} removed a race day",
+      "other": "{who} made a change",
+      "hid": {
+        "update": "{who} hid an update",
+        "comment": "{who} hid a comment",
+        "race": "{who} hid a race",
+        "win": "{who} hid a win"
+      },
+      "restored": {
+        "update": "{who} brought back an update",
+        "comment": "{who} brought back a comment",
+        "race": "{who} brought back a race",
+        "win": "{who} brought back a win"
+      }
     }
   }
 }

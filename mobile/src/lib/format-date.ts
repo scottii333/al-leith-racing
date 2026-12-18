@@ -38,3 +38,23 @@ export function formatToday(language: Language, today: Date = new Date()): strin
     month: 'long',
   }).format(today);
 }
+
+/** "16 December 2026" in the phone's own time zone, for the title over one day's entries. */
+export function formatDay(moment: string, language: Language, timeZone?: string): string {
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(moment));
+}
+
+/** "6:42 pm" in the phone's own time zone, 12-hour like `formatMoment`. */
+export function formatTimeOfDay(moment: string, language: Language, timeZone?: string): string {
+  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone,
+  }).format(new Date(moment));
+}

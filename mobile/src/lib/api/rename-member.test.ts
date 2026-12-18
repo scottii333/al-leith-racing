@@ -41,7 +41,12 @@ describe('renameMember', () => {
 describe('listsAfterRename', () => {
   it('asks again for every list that shows the name, after any answer', () => {
     for (const result of ['saved', 'not-found', 'network', 'refused'] as const) {
-      expect(listsAfterRename(result)).toEqual(['members', 'trainer-accounts', 'updates']);
+      expect(listsAfterRename(result)).toEqual([
+        'members',
+        'trainer-accounts',
+        'updates',
+        'admin-record',
+      ]);
     }
   });
 

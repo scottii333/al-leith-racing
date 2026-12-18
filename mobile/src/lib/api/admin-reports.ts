@@ -68,11 +68,13 @@ export function reportsQuery(session: Session | undefined) {
 }
 
 /**
- * The lists a close changes: the reports and their number, the updates (a removed one goes), and
- * the accounts (a removed one shows Removed). Nothing after a sign-out, which clears them anyway.
+ * The lists a close changes: the reports and their number, the updates (a removed one goes), the
+ * accounts (a removed one shows Removed) and the admin record. Nothing after a sign-out, which clears them anyway.
  */
 export function listsAfterClose(result: CloseResult): readonly string[] {
-  return result === 'signed-out' ? [] : ['reports', 'updates', 'members', 'trainer-accounts'];
+  return result === 'signed-out'
+    ? []
+    : ['reports', 'updates', 'members', 'trainer-accounts', 'admin-record'];
 }
 
 /** The number on Account › Admin › Reports, for the system admin only. */

@@ -53,9 +53,9 @@ export function refreshesMembers(result: InviteResult): boolean {
   );
 }
 
-/** The saved lists an invite changes: the Members list, and the trainer accounts for an invited trainer. */
+/** The saved lists an invite changes: the Members list, the trainer accounts for an invited trainer, and the admin record. */
 export function listsAfterInvite(result: InviteResult): readonly string[] {
-  return refreshesMembers(result) ? ['members', 'trainer-accounts'] : [];
+  return refreshesMembers(result) ? ['members', 'trainer-accounts', 'admin-record'] : [];
 }
 
 /** Invite, then ask for those lists again, so the new person shows as our server keeps them. */

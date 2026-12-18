@@ -1,4 +1,4 @@
-import { formatDate, formatMoment, formatToday } from './format-date';
+import { formatDate, formatDay, formatMoment, formatTimeOfDay, formatToday } from './format-date';
 
 describe('formatDate', () => {
   it('writes a short English date', () => {
@@ -42,5 +42,26 @@ describe('formatToday', () => {
 
   it('writes Arabic for Arabic', () => {
     expect(formatToday('ar', new Date(2026, 10, 6))).toMatch(/نوفمبر/);
+  });
+});
+
+describe('formatDay and formatTimeOfDay', () => {
+  const plain = (text: string) => text.replace(/\s/g, ' ');
+  // 18:42 in Dubai (UTC+4) is 14:42 in UTC: the same moment, a different clock.
+  const moment = '2026-12-16T14:42:00.000Z';
+
+  it('writes the day with the full month, in the time zone given', () => {
+    expect(formatDay(moment, 'en', 'Asia/Dubai')).toBe('16 December 2026');
+    expect(formatDay('2026-12-16T21:30:00.000Z', 'en', 'Asia/Dubai')).toBe('17 December 2026');
+  });
+
+  it('writes the time in 12 hours, in the time zone given', () => {
+    expect(plain(formatTimeOfDay(moment, 'en', 'Asia/Dubai'))).toBe('6:42 pm');
+    expect(plain(formatTimeOfDay(moment, 'en', 'UTC'))).toBe('2:42 pm');
+  });
+
+  it('writes Arabic with Arabic letters', () => {
+    expect(formatDay(moment, 'ar', 'Asia/Dubai')).toMatch(/[؀-ۿ]/);
+    expect(formatTimeOfDay(moment, 'ar', 'Asia/Dubai')).toMatch(/[؀-ۿ]/);
   });
 });

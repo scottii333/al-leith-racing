@@ -83,6 +83,7 @@ describe('listsAfterClose', () => {
       'updates',
       'members',
       'trainer-accounts',
+      'admin-record',
     ]);
     expect(listsAfterClose('signed-out')).toEqual([]);
   });

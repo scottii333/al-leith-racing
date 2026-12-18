@@ -17,6 +17,7 @@ import { CopyIcon } from 'phosphor-react-native/src/icons/Copy';
 import { DotsThreeIcon } from 'phosphor-react-native/src/icons/DotsThree';
 import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
 import { ExportIcon } from 'phosphor-react-native/src/icons/Export';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint';
 import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
@@ -29,6 +30,7 @@ import { InstagramLogoIcon } from 'phosphor-react-native/src/icons/InstagramLogo
 import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
+import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScanSmileyIcon } from 'phosphor-react-native/src/icons/ScanSmiley';
@@ -44,6 +46,7 @@ import { WhatsappLogoIcon } from 'phosphor-react-native/src/icons/WhatsappLogo';
 import { IdentificationBadgeIcon } from 'phosphor-react-native/src/icons/IdentificationBadge';
 import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
 import { UserMinusIcon } from 'phosphor-react-native/src/icons/UserMinus';
+import { UserPlusIcon } from 'phosphor-react-native/src/icons/UserPlus';
 import { UsersThreeIcon } from 'phosphor-react-native/src/icons/UsersThree';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 
@@ -67,6 +70,7 @@ const icons = {
   close: XIcon,
   envelope: EnvelopeIcon,
   expand: ArrowsOutIcon,
+  'eye-slash': EyeSlashIcon,
   'face-scan': ScanSmileyIcon,
   'file-text': FileTextIcon,
   fingerprint: FingerprintIcon,
@@ -80,6 +84,7 @@ const icons = {
   lock: LockIcon,
   'map-pin': MapPinIcon,
   more: DotsThreeIcon,
+  pencil: PencilSimpleIcon,
   photos: CopyIcon,
   play: PlayIcon,
   plus: PlusIcon,
@@ -95,6 +100,7 @@ const icons = {
   user: UserIcon,
   'user-circle': UserCircleIcon,
   'user-minus': UserMinusIcon,
+  'user-plus': UserPlusIcon,
   'users-three': UsersThreeIcon,
   whatsapp: WhatsappLogoIcon,
 } as const;

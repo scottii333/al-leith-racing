@@ -87,7 +87,7 @@ env:
 - assertVisible: 'Please type the email address.'
 - tapOn: 'Cancel'
 
-# The Admin record: our server writes it, but the app does not read it yet.
+# The Admin record opens with its note; the lines come from our server and get their own flow in step 3c.
 - tapOn: 'Back'
 - tapOn: 'Admin record.*'
-- assertVisible: 'Entries are not shown here yet.'
+- assertVisible: 'Every invite, name, role and removal.*'

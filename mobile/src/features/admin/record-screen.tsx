@@ -1,41 +1,145 @@
-import { ScrollView, Text } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
+import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
+import { useSlowWait } from '@/hooks/use-slow-wait';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useAdminRecord } from '@/lib/api/admin-record';
+import { loadState, type LoadState } from '@/lib/api/load-state';
+import { formatDay } from '@/lib/format-date';
 
+import { dayName, type RecordListItem, recordListItems } from './record-list';
+import { RecordPlaceholders } from './record-placeholders';
+import { RecordRow } from './record-row';
 import { LockNote } from './sheet-frame';
 
+const itemKey = (item: RecordListItem) =>
+  item.type === 'day' ? `day-${item.id}` : `entry-${item.entry.id}`;
+
 /**
- * Account › Admin record (system admin only): every invite, name correction, role change and
- * removal. Our server writes it; the app does not read it yet, so the screen says so.
+ * Account › Admin record (system admin only): every invite, name correction, removal, hidden item
+ * and closed report, newest first, a page at a time as the admin scrolls. Nobody can change it.
  */
 export function RecordScreen() {
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const server = useAdminRecord();
+  const slow = useSlowWait(server.waiting);
+  const state = loadState({ loaded: server.entries !== undefined, slow, failed: server.failed });
+  const [pulled, setPulled] = useState(false);
+  const [now] = useState(() => Date.now());
+
+  const refresh = () => {
+    setPulled(true);
+    void server.reload().finally(() => setPulled(false));
+  };
+
   return (
-    <ScrollView
+    <FlatList
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="self-center tablet:max-w-form"
       contentContainerStyle={{
         ...edges,
         width: '100%',
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
-    >
+      data={state === 'ready' ? recordListItems(server.entries ?? []) : []}
+      keyExtractor={itemKey}
+      renderItem={({ item }) => <ListItem item={item} now={now} />}
+      ListHeaderComponent={<ListTop note={state === 'ready' && server.failed} />}
+      ListEmptyComponent={<NotShown state={state} onRetry={server.reload} />}
+      ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
+      onEndReached={server.loadMore}
+      onEndReachedThreshold={0.5}
+      refreshControl={
+        state === 'ready' ? <RefreshControl refreshing={pulled} onRefresh={refresh} /> : undefined
+      }
+    />
+  );
+}
+
+/** Back and the title, the rule that nobody can change the record, and the note when a refresh failed. */
+function ListTop({ note }: { note: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <View className="gap-lg pb-sm">
       <PageHeader
         title={t('admin.record')}
         backLabel={t('admin.back')}
         fallback="/members/(account)/account"
       />
       <LockNote text={t('admin.recordRule')} />
-      <Text className="text-body text-muted">{t('admin.recordEmpty')}</Text>
-    </ScrollView>
+      {note ? (
+        <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** A day's title, or one entry inside its day's rounded card. */
+function ListItem({ item, now }: { item: RecordListItem; now: number }) {
+  const { t, language } = useTranslation();
+  if (item.type === 'day') {
+    const name = dayName(item.day, now);
+    return (
+      <Text
+        accessibilityRole="header"
+        className={`px-xs pb-sm text-eyebrow uppercase tracking-widest text-muted ${item.first ? 'pt-sm' : 'pt-lg'}`}
+      >
+        {name === 'date'
+          ? formatDay(item.moment, language)
+          : t(name === 'today' ? 'adminRecord.today' : 'adminRecord.yesterday')}
+      </Text>
+    );
+  }
+  const corners = `${item.first ? 'rounded-t-card border-t' : ''} ${item.last ? 'rounded-b-card border-b' : ''}`;
+  return (
+    <View className={`overflow-hidden border-x border-hairline bg-surface ${corners}`}>
+      {item.first ? null : <View className="h-hair bg-hairline" />}
+      <RecordRow entry={item.entry} />
+    </View>
+  );
+}
+
+function MoreLoading() {
+  return (
+    <View className="py-md">
+      <ActivityIndicator />
+    </View>
+  );
+}
+
+/** In place of the list: nothing for 0.3 seconds, then shapes, the problem, or "No entries". */
+function NotShown({ state, onRetry }: { state: LoadState; onRetry: () => unknown }) {
+  const { t } = useTranslation();
+  if (state === 'shimmer') return <RecordPlaceholders />;
+  if (state === 'problem')
+    return <LoadProblem title={t('adminRecord.cantLoad')} onRetry={onRetry} />;
+  if (state !== 'ready') return null;
+  return <NoEntries />;
+}
+
+function NoEntries() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <View className="items-center gap-md pt-xxl">
+      <View
+        className="items-center justify-center rounded-full bg-tint"
+        style={{ width: size.thumb, height: size.thumb }}
+      >
+        <Icon name="file-text" size={28} color={theme.muted} />
+      </View>
+      <Text className="text-body font-semibold text-foreground">{t('adminRecord.empty')}</Text>
+    </View>
   );
 }
