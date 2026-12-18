@@ -11,7 +11,7 @@ export function pullDownControl(pull: PullDown | undefined) {
 
 /**
  * The short note under the header when asking our server again failed and the page kept its data.
- * `flush` drops its own small inset, for a page that already insets and spaces it.
+ * It starts at the page's own edge; `flush` drops its small space above, for a page that spaces it.
  */
 export function PullDownNote({
   pull,
@@ -22,6 +22,6 @@ export function PullDownNote({
 }) {
   const { t } = useTranslation();
   if (!pull?.failed) return null;
-  const inset = flush ? '' : 'px-xs pt-sm ';
-  return <Text className={`${inset}text-caption text-muted`}>{t('loadProblem.savedNote')}</Text>;
+  const above = flush ? '' : 'pt-sm ';
+  return <Text className={`${above}text-caption text-muted`}>{t('loadProblem.savedNote')}</Text>;
 }
