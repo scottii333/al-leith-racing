@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Alert, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -17,7 +17,7 @@ import { useSession } from '@/lib/session';
 
 import { MemberAvatar } from './member-avatar';
 import { isSelf, mayChange } from './member-list';
-import { sayNeedsServer } from './needs-server';
+import { RemoveGroup } from './remove-group';
 import { StatusPill } from './status-pill';
 import { useMemberView } from './use-member-view';
 
@@ -142,34 +142,6 @@ function AccountGroup({ member }: { member: Account }) {
         label={t('admin.detail.role')}
         value={t(`members.roles.${member.role}`)}
         icon="badge"
-      />
-    </SettingsGroup>
-  );
-}
-
-/** Remove access, asked first; never on the admin's own account. */
-function RemoveGroup({ member }: { member: Account }) {
-  const { t } = useTranslation();
-  const session = useSession();
-  if (!mayChange(member, session)) return null;
-  const name = member.fullName;
-  const confirm = () =>
-    Alert.alert(t('admin.detail.removeTitle', { name }), t('admin.detail.removeText', { name }), [
-      { text: t('admin.cancel'), style: 'cancel' },
-      {
-        text: t('admin.detail.remove'),
-        style: 'destructive',
-        onPress: () => sayNeedsServer(t, () => undefined),
-      },
-    ]);
-  return (
-    <SettingsGroup>
-      <SettingsRow
-        label={t('admin.detail.remove')}
-        icon="user-minus"
-        kind="action"
-        danger
-        onPress={confirm}
       />
     </SettingsGroup>
   );

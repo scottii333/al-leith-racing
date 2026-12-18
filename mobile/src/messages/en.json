@@ -110,7 +110,6 @@
   "common": {
     "loading": "Loading",
     "notSaved": "Not available yet. Nothing was saved.",
-    "notChanged": "Not available yet. Nothing was changed.",
     "notSent": "Not available yet. Nothing was sent."
   },
   "loadProblem": {
@@ -1222,7 +1221,9 @@
       "remove": "Remove access",
       "selfNote": "You cannot change your own name, role or access.",
       "removeTitle": "Remove {name}’s access?",
-      "removeText": "{name} is signed out and cannot sign in. Send a new invite to give access back."
+      "removeText": "{name} is signed out and cannot sign in. This cannot be undone in the app.",
+      "cantRemove": "Could not remove access",
+      "alreadyGone": "Already removed, or no longer here."
     },
     "nameSheet": {
       "title": "Correct name",
