@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -10,6 +9,7 @@ import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -34,7 +34,7 @@ type SettingsScreenProps = {
 
 export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const { t, language } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const insets = useSafeAreaInsets();
   // Only the Account tab shrinks the menu; Settings opened from a trainer's profile keeps it full size.
   const { ref: scrollRef, onScroll } = useTabPageScroll(asTab);
@@ -59,13 +59,13 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       }}
     >
       <SettingsTitle asTab={asTab} />
-      <ProfileCard onPress={() => router.push('/members/edit-profile')} />
+      <ProfileCard onPress={() => openScreen('/members/edit-profile')} />
       <AdminGroup />
       <SettingsGroup title={t('settings.signIn')}>
         <SettingsRow
           label={t('settings.changePassword')}
           icon="lock"
-          onPress={() => router.push('/members/change-password')}
+          onPress={() => openScreen('/members/change-password')}
         />
         <SettingsSwitchRow
           // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
@@ -87,14 +87,14 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           label={t('settings.language')}
           value={t(`language.${language}`)}
           icon="globe"
-          onPress={() => router.push('/members/language')}
+          onPress={() => openScreen('/members/language')}
         />
       </SettingsGroup>
       <SettingsGroup title={t('settings.help')}>
         <SettingsRow
           label={t('settings.contact')}
           icon="chats"
-          onPress={() => router.push('/members/contact')}
+          onPress={() => openScreen('/members/contact')}
         />
         <SettingsRow
           label={t('settings.privacy')}

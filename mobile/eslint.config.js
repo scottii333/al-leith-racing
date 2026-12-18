@@ -11,6 +11,8 @@ const message = {
   rtl: 'Use start/end classes (ms-, me-, ps-, pe-, start-, end-, text-start) so Arabic mirrors.',
   arbitrary: 'No arbitrary Tailwind values. Add a token to src/constants/tokens.json instead.',
   hex: 'No hex colours in code. Colours live in src/constants/tokens.json.',
+  open: 'Open a page with useOpenScreen() (add { navigate: true } for a page already in the app) so a quick double tap opens it once (decision 0078).',
+  link: 'Give every <Link> onPress={guardLinkPress} so a quick double tap opens the page once (decision 0078).',
 };
 
 const forbiddenSyntax = [
@@ -19,6 +21,16 @@ const forbiddenSyntax = [
   { selector: `Literal[value=/${ARBITRARY_CLASS}/]`, message: message.arbitrary },
   { selector: `TemplateElement[value.raw=/${ARBITRARY_CLASS}/]`, message: message.arbitrary },
   { selector: `Literal[value=/${HEX_COLOUR}/]`, message: message.hex },
+  {
+    selector:
+      "CallExpression[callee.object.name='router'][callee.property.name=/^(push|navigate)$/]",
+    message: message.open,
+  },
+  {
+    selector:
+      "JSXOpeningElement[name.name='Link']:not(:has(JSXAttribute[name.name='onPress'] > JSXExpressionContainer > Identifier[name='guardLinkPress']))",
+    message: message.link,
+  },
 ];
 
 const providerSdks = {

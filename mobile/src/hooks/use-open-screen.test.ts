@@ -11,7 +11,7 @@ import {
 function setup() {
   let now = 1_000;
   const claim = createOpenLock(() => now);
-  const navigator = { push: jest.fn(), back: jest.fn() };
+  const navigator = { push: jest.fn(), navigate: jest.fn(), back: jest.fn() };
   const open = createOpener(claim, navigator);
   return { open, navigator, wait: (ms: number) => (now += ms) };
 }
@@ -81,6 +81,24 @@ describe('createOpener', () => {
     expect(navigator.push).toHaveBeenCalledTimes(2);
   });
 
+  it('goes to a page already in the app with navigate, and the lock still stops a second tap', () => {
+    const { open, navigator } = setup();
+    open('/team', { navigate: true });
+    open('/team', { navigate: true });
+    expect(navigator.navigate).toHaveBeenCalledTimes(1);
+    expect(navigator.navigate).toHaveBeenCalledWith('/team');
+    expect(navigator.push).not.toHaveBeenCalled();
+  });
+
+  it('closes the sheet first and then goes to a page already in the app', () => {
+    const { open, navigator } = setup();
+    open('/team', { closeSheet: true, navigate: true });
+    const [backAt] = navigator.back.mock.invocationCallOrder;
+    const [navigateAt] = navigator.navigate.mock.invocationCallOrder;
+    expect(backAt).toBeLessThan(navigateAt ?? 0);
+    expect(navigator.push).not.toHaveBeenCalled();
+  });
+
   it('closes the sheet first when asked, and does nothing at all for an ignored tap', () => {
     const { open, navigator } = setup();
     open('/members/member/trainer-1', { closeSheet: true });
@@ -107,7 +125,7 @@ describe('the app-wide lock', () => {
 
   it('is shared: a tap on a link and a tap on the update never both open a page', () => {
     const now = jest.spyOn(performance, 'now').mockReturnValue(50_000);
-    const navigator = { push: jest.fn(), back: jest.fn() };
+    const navigator = { push: jest.fn(), navigate: jest.fn(), back: jest.fn() };
     guardLinkPress({ preventDefault: jest.fn() });
     now.mockReturnValue(50_000 + 100);
     appOpener(navigator)('/members/post/a');

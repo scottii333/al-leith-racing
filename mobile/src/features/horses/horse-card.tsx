@@ -8,6 +8,7 @@ import { radius, size } from '@/constants/theme';
 import { LABEL_BACKGROUND } from '@/features/home/photo-fade';
 import { pluralForm } from '@/features/races/race-text';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
@@ -21,7 +22,7 @@ type HorseCardProps = { horse: StableHorse; height: number };
 export function HorseCard({ horse, height }: HorseCardProps) {
   const { t } = useTranslation();
   return (
-    <Link href={`/members/horse/${horse.key}`} asChild>
+    <Link href={`/members/horse/${horse.key}`} onPress={guardLinkPress} asChild>
       {/* On iPhone (iOS 18+) the card grows into the horse's page; elsewhere the page slides in. */}
       <Link.Trigger>
         <Pressable

@@ -27,16 +27,23 @@ export function createOpenLock(clock: () => number, windowMs: number = OPEN_LOCK
 type OpenOptions = {
   /** Closes the sheet the tap came from first, so Back returns to the page under it. */
   closeSheet?: boolean;
+  /** For a page that already sits in the app (a tab, or "See all"): go to it instead of stacking another copy. */
+  navigate?: boolean;
 };
 
-type Navigator = { push: (href: Href) => void; back: () => void };
+type Navigator = {
+  push: (href: Href) => void;
+  navigate: (href: Href) => void;
+  back: () => void;
+};
 
 /** Opens a screen only when the lock lets it; an ignored tap does nothing at all, not even close a sheet. */
 export function createOpener(claim: () => boolean, navigator: Navigator) {
   return (href: Href, options?: OpenOptions) => {
     if (!claim()) return;
     if (options?.closeSheet) navigator.back();
-    navigator.push(href);
+    if (options?.navigate) navigator.navigate(href);
+    else navigator.push(href);
   };
 }
 

@@ -1,4 +1,4 @@
-import { type Href, useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { useState } from 'react';
 import { Alert, type FlatList, View } from 'react-native';
 import Animated, { useComposedEventHandler } from 'react-native-reanimated';
@@ -129,7 +129,6 @@ type TopButtonsProps = { passed: boolean; own: boolean; opened: boolean; owner: 
  */
 function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
   const { t } = useTranslation();
-  const router = useRouter();
   const back = useBack('/members/home');
   const openScreen = useOpenScreen();
   const reportable = mayReportMember(useSession(), owner.id);
@@ -138,7 +137,7 @@ function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
     ? {
         label: t('profile.settings'),
         icon: 'gear' as const,
-        onPress: () => router.push('/members/settings'),
+        onPress: () => openScreen('/members/settings'),
       }
     : reportable
       ? {

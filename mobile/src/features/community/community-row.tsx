@@ -5,6 +5,7 @@ import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { radius, size, spacing } from '@/constants/theme';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import type { TrainerAccount } from '@/lib/api/trainer-accounts';
 import { wordLines } from '@/lib/word-lines';
@@ -48,7 +49,7 @@ function RowHeader({ edge, count }: { edge: number; count: number | undefined })
         {t('community.title')}
       </Text>
       {count === undefined ? null : (
-        <Link href="/members/(trainers)/trainers" asChild>
+        <Link href="/members/(trainers)/trainers" onPress={guardLinkPress} asChild>
           <Pressable
             accessibilityRole="link"
             className="min-h-touch justify-center active:opacity-70"
@@ -91,7 +92,7 @@ function RowBody({ list, edge }: { list: Trainers; edge: number }) {
 function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
   const { t } = useTranslation();
   return (
-    <Link href={`/members/member/${trainer.id}`} asChild>
+    <Link href={`/members/member/${trainer.id}`} onPress={guardLinkPress} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('community.open', { name: trainer.name })}

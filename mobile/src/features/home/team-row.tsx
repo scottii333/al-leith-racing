@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 
 import { size, spacing } from '@/constants/theme';
 import { HomeSection } from '@/features/home/home-section';
 import { TeamCard } from '@/features/home/team-card';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getTeam } from '@/lib/data/team';
@@ -11,10 +11,10 @@ import { getTeam } from '@/lib/data/team';
 /** "The team": portrait cards in a sideways row (six across on tablets). Any card opens the Team tab. */
 export function TeamRow() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const { isTablet } = useScreenSize();
   const team = getTeam();
-  const openTeam = () => router.navigate('/team');
+  const openTeam = () => openScreen('/team', { navigate: true });
 
   return (
     <HomeSection

@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { SearchBar } from '@/components/ui/search-bar';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup } from '@/features/settings/settings-rows';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -29,7 +29,7 @@ const NONE: readonly Account[] = [];
  */
 export function MembersScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
@@ -78,7 +78,7 @@ export function MembersScreen() {
         <Text className="flex-1 px-xs text-caption text-muted">
           {state === 'ready' ? t('admin.count', { count: String(shown.length) }) : null}
         </Text>
-        <AddPill title={t('admin.invite')} onPress={() => router.push('/members/admin-invite')} />
+        <AddPill title={t('admin.invite')} onPress={() => openScreen('/members/admin-invite')} />
       </View>
       {state === 'ready' && server.failed ? (
         <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
@@ -86,7 +86,7 @@ export function MembersScreen() {
       {state === 'ready' ? (
         <MemberSections
           members={shown}
-          onOpen={(member) => router.push(`/members/admin-member/${member.id}`)}
+          onOpen={(member) => openScreen(`/members/admin-member/${member.id}`)}
         />
       ) : (
         <NotLoaded state={state} onRetry={server.reload} />

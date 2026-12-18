@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { formatToday } from '@/lib/format-date';
@@ -10,7 +10,7 @@ import { formatToday } from '@/lib/format-date';
 /** The top of Home: today's date, the stable's name in the display font, Notifications and Search (Sign in is in the menu). */
 export function HomeHeader() {
   const { t, language } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.edge });
 
   return (
@@ -32,9 +32,9 @@ export function HomeHeader() {
       <GlassPill
         label={t('notifications.title')}
         icon="bell"
-        onPress={() => router.push('/notifications')}
+        onPress={() => openScreen('/notifications')}
       />
-      <GlassPill label={t('tabs.search')} icon="search" onPress={() => router.push('/search')} />
+      <GlassPill label={t('tabs.search')} icon="search" onPress={() => openScreen('/search')} />
     </View>
   );
 }

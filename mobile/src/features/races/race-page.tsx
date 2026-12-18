@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { size, spacing, withAlpha } from '@/constants/theme';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -206,7 +207,7 @@ function PageRow({ icon, caption, value, label, href }: PageRowProps) {
     );
   }
   return (
-    <Link href={href} asChild>
+    <Link href={href} onPress={guardLinkPress} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

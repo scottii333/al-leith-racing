@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { HorsePhoto } from '@/features/horses/horse-photo';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -82,7 +83,7 @@ export function PostsRow({ posts, tile }: { posts: readonly FeedPost[]; tile: nu
       style={{ gap: GAP, width: tile * 3 + GAP * 2, marginBottom: GAP }}
     >
       {posts.map((post) => (
-        <Link key={post.key} href={`/members/post/${post.key}`} asChild>
+        <Link key={post.key} href={`/members/post/${post.key}`} onPress={guardLinkPress} asChild>
           <Link.Trigger>
             <Pressable
               accessibilityRole="button"
@@ -147,7 +148,7 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
       style={{ width: tile * columns + spacing.compact * (columns - 1) }}
     >
       {profile.horses.map((horse) => (
-        <Link key={horse.key} href={`/members/horse/${horse.key}`} asChild>
+        <Link key={horse.key} href={`/members/horse/${horse.key}`} onPress={guardLinkPress} asChild>
           <Link.Trigger>
             <Pressable
               accessibilityRole="button"

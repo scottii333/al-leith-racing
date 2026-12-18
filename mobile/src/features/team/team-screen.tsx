@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -9,6 +8,7 @@ import { size, spacing } from '@/constants/theme';
 import { TeamFeature } from '@/features/team/team-feature';
 import { TeamSection } from '@/features/team/team-section';
 import { TrainerDetails } from '@/features/team/trainer-details';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -51,7 +51,7 @@ function Sections({ selected, onOpen }: { selected?: TeamKey; onOpen: (key: Team
 
 /** Team: the feature card, then each country as a list. A trainer opens a sheet, or the side panel on a sideways tablet. */
 export function TeamScreen() {
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const insets = useSafeAreaInsets();
   const { isWide } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
@@ -60,7 +60,7 @@ export function TeamScreen() {
   const featured = getMember(FEATURED);
   const chosen = getMember(selected);
   const open = (key: TeamKey) =>
-    isWide ? setSelected(key) : router.push({ pathname: '/trainer/[key]', params: { key } });
+    isWide ? setSelected(key) : openScreen({ pathname: '/trainer/[key]', params: { key } });
 
   return (
     <View className="flex-1 flex-row bg-background">

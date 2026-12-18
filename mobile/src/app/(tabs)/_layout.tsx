@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
 import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
 import { type TabPicture, tabIcons } from '@/constants/tab-icons';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -22,7 +22,7 @@ const PICTURES: Record<string, TabPicture> = {
 
 export default function TabsLayout() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const scheme = useScheme();
 
   return (
@@ -64,7 +64,7 @@ export default function TabsLayout() {
           listeners={{
             tabPress: (event) => {
               event.preventDefault();
-              router.push('/sign-in');
+              openScreen('/sign-in');
             },
           }}
         />

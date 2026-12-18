@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +12,7 @@ import { OurStory } from '@/features/home/our-story';
 import { StableNumbers } from '@/features/home/stable-numbers';
 import { TeamRow } from '@/features/home/team-row';
 import { WinRow } from '@/components/wins/win-row';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestUaeWins } from '@/lib/data/wins';
@@ -20,7 +20,7 @@ import { getLatestUaeWins } from '@/lib/data/wins';
 /** A sideways tablet: the big result on the left, the next wins as a list on the right. */
 function WideTop({ width }: { width: number }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const heroWidth = Math.round(width * 0.6);
 
   return (
@@ -29,7 +29,10 @@ function WideTop({ width }: { width: number }) {
       <View className="flex-1 pe-edge ps-md">
         <HomeSection
           title={t('home.latestWins')}
-          action={{ label: t('home.seeAll'), onPress: () => router.navigate('/achievements') }}
+          action={{
+            label: t('home.seeAll'),
+            onPress: () => openScreen('/achievements', { navigate: true }),
+          }}
           edgeToEdge
         >
           <View className="gap-md">

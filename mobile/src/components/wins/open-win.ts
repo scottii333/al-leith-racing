@@ -1,13 +1,13 @@
-import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import type { WinKey } from '@/lib/data/wins';
 
 /** Opens a win's race report on top of the tabs. */
 export function useOpenWin() {
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   return useCallback(
-    (key: WinKey) => router.push({ pathname: '/win/[key]', params: { key } }),
-    [router],
+    (key: WinKey) => openScreen({ pathname: '/win/[key]', params: { key } }),
+    [openScreen],
   );
 }
