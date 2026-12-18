@@ -1,6 +1,6 @@
 # 0033 — Trainers add their own horses
 
-**State:** Accepted (owner's preview approved, 2026-11-09); updated 2026-12-15: our server keeps the horses, the photo waits for our photo storage, and one Add per screen   **Date:** 2026-11-10
+**State:** Accepted (owner's preview approved, 2026-11-09); updated 2026-12-15: our server keeps the horses, the photo waits for our photo storage, and one Add per screen   **Date:** 2026-11-10   **Update 2026-12-18:** a name will be unique for each trainer, not for the whole stable ([decision 0081](./0081-each-trainers-horses-are-their-own.md), not built).
 
 **In plain words:** a trainer's Horses tab shows the horses linked to their own account on our server, and they add more themselves with **+ Add horse** at the top (or the **Add horse** button in the empty note when they have none). Owners and the admin still see every horse, read only. This replaces the older rule that only the system admin gives horses ([decision 0027](./0027-trainer-and-owner-roles.md) asked for the change). Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (screens 6 and 7).
 
