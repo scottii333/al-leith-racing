@@ -1,12 +1,12 @@
-# Responsive design (phones and tablets)
+# Responsive design (phones only)
 
-**In plain words:** every screen must look right and be easy to use on the smallest phone and on a tablet. Nothing may overlap, be cut off, or need sideways scrolling. We design for the small phone first and then let wider screens use the extra room.
+**In plain words:** the app is for phones only ([decision 0082](./decisions/0082-phones-only.md)). Every screen must look right and be easy to use from the smallest phone to the largest one. Nothing may overlap, be cut off, or need sideways scrolling. Tablets (iPad and Android tablets) are not supported: we do not design, build or test for them.
 
 ## Rules
 
 1. **Smallest phone first.** The smallest width we support is **320 points** (a very small Android phone). If it works there, it works everywhere larger.
-2. **No fixed-width content.** Content fills the width (`w-full`) and is limited by a maximum width from the tokens (`max-w-form` = 480), so it never stretches across a tablet. Fixed heights are only for controls (`min-h-control`).
-3. **One breakpoint: `tablet` (744).** Classes starting with `tablet:` apply from 744 points wide, which is the smallest iPad (mini) held upright. It was 768 until the device check of 2026-11-05 showed the iPad mini was treated as a phone. Nothing else changes the layout by width. Write the phone layout first, then add `tablet:` classes only where a tablet really needs a different layout.
+2. **No fixed-width content.** Content fills the width (`w-full`) and stops at a maximum width from the tokens (`max-w-form` = 480). Fixed heights are only for controls (`min-h-control`).
+3. **No width breakpoints.** The phone layout is the only layout: no `tablet:` classes and no layout that changes by screen width. The widths we support run from 320 (a very small Android phone) to about 440 (the largest iPhone).
 4. **Bigger text must still work.** Many people raise the text size in their phone settings. Controls grow with the text (minimum heights, not fixed heights) and nothing is cut off.
 5. **Touch targets at least 44×44 points.** Tokens `touch` (44) and `control` (48).
 6. **Safe areas.** Respect the notch, camera hole, home bar and tab bar on every screen, on all four sides. Read the sizes from `useSafeAreaInsets` (they differ per phone), never type a number for them. Photos may run under the notch; words and buttons may not.
@@ -30,7 +30,7 @@ Android draws the app edge to edge, under the status bar and under the keyboard,
 
 ## Devices we check (before a release, at a milestone, or when the owner asks)
 
-The app is for iPhone, iPad and Android only. The web build is not a product, so it is not part of this set. While building, each change is seen on one simulator (iPhone 18 Pro) and must follow the rules above so other phones do not break. The whole set below is checked before a release, at a milestone, or when the owner asks, so a phone with a different shape never ships a defect we missed. Anything not checked is named in the report. See [testing.md](./testing.md), "When each check runs".
+The app is for iPhone and Android phones only. The web build is not a product, so it is not part of this set. While building, each change is seen on one simulator (iPhone 18 Pro) and must follow the rules above so other phones do not break. The whole set below is checked before a release, at a milestone, or when the owner asks, so a phone with a different shape never ships a defect we missed. Anything not checked is named in the report. See [testing.md](./testing.md), "When each check runs".
 
 | Device class | Width (points) | Where we check |
 |---|---|---|
@@ -39,8 +39,6 @@ The app is for iPhone, iPad and Android only. The web build is not a product, so
 | iPhone with Dynamic Island | about 402 | iPhone 18 Pro simulator |
 | Large iPhone | about 440 | iPhone 18 Pro Max simulator |
 | Android phone with a punch-hole camera | about 412 | Pixel 8 emulator (`Pixel_8_API_35`) |
-| Small tablet, portrait and landscape | 744 and up (iPad mini is 744 upright) | iPad mini simulator, turned both ways |
-| Large tablet, landscape | 1024 and up | iPad Pro 13-inch simulator |
 
 For every screen, check: nothing hidden behind the notch, camera hole or home bar; no sideways scrolling; nothing overlapping or cut off; text readable; buttons reachable with a thumb; both languages; both themes; larger text size.
 
@@ -64,5 +62,5 @@ Widths 320, 375, 768 and 1024 (before the breakpoint moved to 744), light and da
 
 ## Settings that matter
 
-- `app.json` → `ios.supportsTablet: true` (set 2026-11-05). Without it, an iPad runs the app as a small phone window.
-- **Decided and built 2026-11-05:** phones stay portrait, tablets may rotate to any direction. `app.json` has `orientation: default`, and `src/hooks/use-orientation-lock.ts` locks phones. Reasons, risks and what is still unverified: [decisions/0010-tablet-rotation.md](./decisions/0010-tablet-rotation.md). Check tablets in landscape too.
+- **Decided 2026-12-18 ([decision 0082](./decisions/0082-phones-only.md)):** phones only, always upright. `app.json` will have `ios.supportsTablet: false` and `orientation: portrait`, and `src/hooks/use-orientation-lock.ts` and the `tablet:` classes will go. Until the code is changed (issue #360), the app still has them; do not add new ones.
+- The device checks of 2026-11-05 below include an iPad and a 744-wide check. They are history; the tablet part no longer applies.

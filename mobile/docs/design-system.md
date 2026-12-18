@@ -52,11 +52,11 @@ Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choos
 
 ## Sizes
 
-`min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (forms stop growing on a tablet). For code: the big result card is 420 tall (480 on tablets), a win card 220 wide with a 260 photo, a team card 148 wide with a 184 photo, and `wide` 1024 is where a sideways tablet shows two columns.
+`min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (the widest a form grows). For code: the big result card is 420 tall (480 on tablets), a win card 220 wide with a 260 photo, a team card 148 wide with a 184 photo, and `wide` 1024 is where a sideways tablet shows two columns.
 
 ## Screen width
 
-Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes have 16-point corners. One breakpoint only: `tablet` (744 points, the width of the smallest iPad held upright). Write the phone layout first, then add `tablet:` classes only where a tablet needs a different layout. See [responsive.md](./responsive.md).
+Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes have 16-point corners. No breakpoints: the app is phones only ([decision 0082](./decisions/0082-phones-only.md)), so there is one layout and no `tablet:` classes. See [responsive.md](./responsive.md).
 
 ## Text styles
 
