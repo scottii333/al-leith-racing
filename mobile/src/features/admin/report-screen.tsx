@@ -42,7 +42,11 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
   }, [lookFurther, loadMore, server.reports]);
   if (view.show === 'not-found')
     return (
-      <ScreenPlaceholder title={t('adminReports.report')} message={t('reportSheet.notFound')} />
+      <ScreenPlaceholder
+        title={t('adminReports.report')}
+        message={t('reportSheet.notFound')}
+        back={{ label: t('admin.back'), fallback: LIST }}
+      />
     );
   const header = (
     <PageHeader title={t('adminReports.report')} backLabel={t('admin.back')} fallback={LIST} />

@@ -211,6 +211,10 @@ What a screen shows while it waits for our server: soft shapes where the content
 
 When a screen could not load: a tinted card with a short title (each screen gives its own, for example "Could not load races"), "Check your connection, then try again." and a **Try again** button. When a saved copy is already showing, a screen keeps it and adds the one line "Could not update, pull down to try again." (`loadProblem.savedNote`) instead.
 
+## Nothing to show — `src/components/ui/screen-placeholder.tsx`
+
+**In plain words:** the page or sheet a person sees when what they opened is not there, such as "This horse could not be found." It always has the same Back (a page) or Close (a sheet) as the real page, so nobody is left on a dead end. `back` is required, so a new "not found" page cannot forget it (issue #262). A page shows the Back header with its title and the message in the middle; a sheet shows a Close button, its title and the message. Back follows the rules in [navigation.md](./navigation.md#where-back-goes): it returns to the page under it, and to `fallback` only when a link opened the page.
+
 ## Helpers — `src/hooks/`
 
 - **use-slow-wait.ts** — `useSlowWait(waiting)` says when to show the `Skeleton`: only after 0.3 seconds of waiting, and then for at least 0.5 seconds so it never flickers. The rule is a plain function, `nextSlowWaitStep`, with tests.

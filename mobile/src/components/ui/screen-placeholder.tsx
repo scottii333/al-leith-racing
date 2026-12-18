@@ -1,26 +1,90 @@
+import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { GlassPill } from '@/components/ui/glass-pill';
+import { PageHeader } from '@/components/ui/page-header';
+import { size, spacing } from '@/constants/theme';
+import { useBack } from '@/hooks/use-back';
+import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useScreenSize } from '@/hooks/use-screen-size';
+
+type PlaceholderBack = {
+  /** What a screen reader says for Back (a page) or Close (a sheet), already translated. */
+  label: string;
+  /** Where it goes when no page of its own is behind this one, because a link opened it. */
+  fallback: Href;
+  /** A sheet that slides up gets a Close button and keeps its own title, not a Back header. */
+  sheet?: boolean;
+};
 
 type ScreenPlaceholderProps = {
   title: string;
-  /** Already-translated line under the title, for example "Coming soon". */
+  /** Already-translated line under the title, for example "This horse could not be found." */
   message: string;
+  /** Required, so a page with nothing to show can never be a dead end. */
+  back: PlaceholderBack;
   /** Anything extra to show under the message, such as a link. */
   children?: ReactNode;
 };
 
-/** A temporary page for a tab that is not designed yet. Replace it when the real screen is built. */
-export function ScreenPlaceholder({ title, message, children }: ScreenPlaceholderProps) {
+/** A page or sheet with nothing to show, such as "not found", with the same Back or Close as the real one. */
+export function ScreenPlaceholder(props: ScreenPlaceholderProps) {
+  return props.back.sheet ? <SheetPlaceholder {...props} /> : <PagePlaceholder {...props} />;
+}
+
+function Message({ message, children }: Pick<ScreenPlaceholderProps, 'message' | 'children'>) {
+  return (
+    <>
+      <Text className="text-center text-body text-muted">{message}</Text>
+      {children}
+    </>
+  );
+}
+
+function PagePlaceholder({ title, message, back, children }: ScreenPlaceholderProps) {
+  const insets = useSafeAreaInsets();
+  const { isTablet } = useScreenSize();
+  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   return (
     <ScrollView
       className="bg-background"
-      contentContainerClassName="flex-grow items-center justify-center gap-sm p-lg"
+      contentInsetAdjustmentBehavior="never"
+      contentContainerClassName="flex-grow self-center tablet:max-w-form"
+      contentContainerStyle={{
+        ...edges,
+        width: '100%',
+        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+      }}
     >
-      <Text accessibilityRole="header" className="text-label text-foreground">
-        {title}
-      </Text>
-      <Text className="text-body text-muted">{message}</Text>
-      {children}
+      <PageHeader title={title} backLabel={back.label} fallback={back.fallback} />
+      <View className="flex-1 items-center justify-center gap-sm">
+        <Message message={message}>{children}</Message>
+      </View>
+    </ScrollView>
+  );
+}
+
+// The ScrollView is the sheet's root, as in the trainer's sheet: a wrapping flex view would collapse there.
+function SheetPlaceholder({ title, message, back, children }: ScreenPlaceholderProps) {
+  const close = useBack(back.fallback);
+  const padding = useSafePadding({ bottom: spacing.xl, side: spacing.md });
+  return (
+    <ScrollView
+      className="bg-background"
+      contentContainerClassName="flex-grow pt-md"
+      contentContainerStyle={padding}
+    >
+      <View className="items-end">
+        <GlassPill label={back.label} icon="close" onPress={close} />
+      </View>
+      <View className="flex-1 items-center justify-center gap-sm">
+        <Text accessibilityRole="header" className="text-label text-foreground">
+          {title}
+        </Text>
+        <Message message={message}>{children}</Message>
+      </View>
     </ScrollView>
   );
 }

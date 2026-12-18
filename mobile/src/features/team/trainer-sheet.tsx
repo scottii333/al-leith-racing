@@ -18,7 +18,14 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
   const padding = useSafePadding({ bottom: spacing.xl, side: spacing.edge });
   // The key comes from a link, so only a trainer who is really on the team is shown.
   const member = typeof memberKey === 'string' ? getMember(memberKey) : undefined;
-  if (!member) return <ScreenPlaceholder title={t('team.title')} message={t('team.notFound')} />;
+  if (!member)
+    return (
+      <ScreenPlaceholder
+        title={t('team.title')}
+        message={t('team.notFound')}
+        back={{ label: t('team.close'), fallback: '/team', sheet: true }}
+      />
+    );
   const contentWidth = Math.min(width, size.form) - padding.paddingLeft - padding.paddingRight;
 
   return (

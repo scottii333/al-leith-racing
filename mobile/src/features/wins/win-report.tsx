@@ -95,7 +95,15 @@ export function WinReport({ winKey }: { winKey: string | undefined }) {
   const heroHeight = isTablet ? size.heroCardTablet + spacing.xxl : size.heroCard;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const win = getWin(winKey);
-  if (!win) return <ScreenPlaceholder title={t('home.title')} message={t('report.notFound')} />;
+  const signedIn = useSession() !== undefined;
+  if (!win)
+    return (
+      <ScreenPlaceholder
+        title={t('home.title')}
+        message={t('report.notFound')}
+        back={{ label: t('report.back'), fallback: signedIn ? '/members/home' : '/home' }}
+      />
+    );
   const detail = tIfPresent(`wins.${win.key}.detail`);
 
   return (

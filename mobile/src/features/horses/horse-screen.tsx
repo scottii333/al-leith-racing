@@ -29,7 +29,13 @@ export function HorseScreen({ horseKey }: HorseScreenProps) {
 
 function NotFound() {
   const { t } = useTranslation();
-  return <ScreenPlaceholder title={t('members.tabs.horses')} message={t('horses.notFound')} />;
+  return (
+    <ScreenPlaceholder
+      title={t('members.tabs.horses')}
+      message={t('horses.notFound')}
+      back={{ label: t('profile.back'), fallback: '/members/(horses)/horses' }}
+    />
+  );
 }
 
 /** A horse of the stable's list, for owners and the admin. The key comes from a link, so it is checked. */

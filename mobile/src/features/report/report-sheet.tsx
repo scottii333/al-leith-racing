@@ -32,7 +32,13 @@ export function ReportSheet({ kind, id, name }: ReportSheetProps) {
   const { t } = useTranslation();
   const thing = reportedThing(kind, id, useSession());
   if (!thing) {
-    return <ScreenPlaceholder title={t('reportSheet.update')} message={t('reportSheet.refused')} />;
+    return (
+      <ScreenPlaceholder
+        title={t('reportSheet.update')}
+        message={t('reportSheet.refused')}
+        back={{ label: t('admin.cancel'), fallback: '/members/home', sheet: true }}
+      />
+    );
   }
   return <ReportForm thing={thing} name={name} />;
 }

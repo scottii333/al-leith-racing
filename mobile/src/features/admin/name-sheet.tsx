@@ -31,7 +31,15 @@ export function NameSheet({ accountId }: { accountId: unknown }) {
         mayChange(member, session) ? (
           <NameForm member={member} />
         ) : (
-          <ScreenPlaceholder title={title} message={t('admin.notFound')} />
+          <ScreenPlaceholder
+            title={title}
+            message={t('admin.notFound')}
+            back={{
+              label: t('admin.cancel'),
+              fallback: '/members/(account)/admin-members',
+              sheet: true,
+            }}
+          />
         )
       }
     </MemberGate>
