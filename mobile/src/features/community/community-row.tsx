@@ -7,6 +7,7 @@ import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { radius, size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TrainerAccount } from '@/lib/api/trainer-accounts';
+import { wordLines } from '@/lib/word-lines';
 
 import { useTrainerList } from '@/hooks/use-trainer-list';
 
@@ -104,7 +105,12 @@ function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
           corner={radius.lg}
           textClassName="font-display text-number"
         />
-        <Text className="text-label text-foreground" numberOfLines={1}>
+        <Text
+          className="text-label text-foreground"
+          numberOfLines={wordLines(trainer.name)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
           {trainer.name}
         </Text>
       </Pressable>

@@ -34,6 +34,8 @@ export function PageHeader({ title, backLabel, ...target }: PageHeaderProps) {
       <Text
         accessibilityRole="header"
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
         className="flex-1 font-display text-section-lg text-foreground"
       >
         {title}

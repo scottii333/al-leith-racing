@@ -189,6 +189,8 @@ function MembersHeader({ edge }: { edge: number }) {
       <Text
         accessibilityRole="header"
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.5}
         className="flex-1 font-display text-section text-foreground"
       >
         {t('home.title')}

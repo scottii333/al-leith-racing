@@ -7,7 +7,7 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
-import { palette, size, spacing, withAlpha } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import { FactsGrid } from '@/features/wins/facts-grid';
 import { reportFacts } from '@/features/wins/report-facts';
 import { useBack } from '@/hooks/use-back';
@@ -18,6 +18,7 @@ import { useShareWin } from '@/hooks/use-share-win';
 import { useTranslation } from '@/i18n';
 import { getWin, type Win } from '@/lib/data/wins';
 import { useSession } from '@/lib/session';
+import { wordLines } from '@/lib/word-lines';
 
 const scrim = palette.dark['hero-scrim'];
 // The photo fades to dark at the top (for the buttons) and the bottom (for the title).
@@ -69,7 +70,14 @@ function ReportHero({ win, height }: { win: Win; height: number }) {
             tone={win.grade === 'G1' ? 'gold' : 'glass'}
           />
         ) : null}
-        <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
+        <Text
+          accessibilityRole="header"
+          numberOfLines={wordLines(headline)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+          maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+          className="font-display text-hero text-hero-text"
+        >
           {headline}
         </Text>
         <Text className="text-caption text-hero-text">{t(`wins.${win.key}.race`)}</Text>

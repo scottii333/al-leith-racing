@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
-import { palette, size, spacing, withAlpha } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -13,6 +13,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
+import { wordLines } from '@/lib/word-lines';
 
 import { trainerNames } from './horse-facts';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
@@ -81,7 +82,15 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
         <Text className="text-eyebrow uppercase tracking-widest text-muted">
           {t('horses.trainer', { names: trainer })}
         </Text>
-        <Text accessibilityRole="header" className="font-display text-display text-foreground">
+        {/* One line per word at most, so a long name shrinks instead of breaking in the middle. */}
+        <Text
+          accessibilityRole="header"
+          numberOfLines={wordLines(horse.name)}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+          maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+          className="font-display text-display text-foreground"
+        >
           {horse.name}
         </Text>
       </View>
