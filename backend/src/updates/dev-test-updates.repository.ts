@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
@@ -64,6 +64,10 @@ export async function seedDevTestUpdates(
       await tx
         .select({ id: horseTrainers.horseId })
         .from(horseTrainers)
+        .innerJoin(
+          horses,
+          and(eq(horses.id, horseTrainers.horseId), isNull(horses.deletedAt)),
+        )
         .where(eq(horseTrainers.trainerId, trainerId))
         .orderBy(asc(horseTrainers.horseId))
     ).map((row) => row.id);

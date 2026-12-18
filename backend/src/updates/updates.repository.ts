@@ -52,11 +52,17 @@ export async function hideUpdate(
   return true;
 }
 
+// The join itself drops the updates of a removed horse, so every query that joins it hides them too (decision 0077).
+const shownHorse = and(
+  eq(horses.id, updates.horseId),
+  isNull(horses.deletedAt),
+);
+
 @Injectable()
 export class UpdatesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown.
+  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown, nor those of a removed horse (see shownHorse).
   private visibleTo(member: Member): SQL | undefined {
     const own = ownTrainerOnly(member);
     return and(
@@ -84,7 +90,7 @@ export class UpdatesRepository {
       })
       .from(updates)
       .innerJoin(profiles, eq(profiles.id, updates.trainerId))
-      .innerJoin(horses, eq(horses.id, updates.horseId));
+      .innerJoin(horses, shownHorse);
   }
 
   // Newest first, one row more than asked to tell if there is a next page.
@@ -118,6 +124,7 @@ export class UpdatesRepository {
     const unseen = this.db
       .select({ id: updates.id })
       .from(updates)
+      .innerJoin(horses, shownHorse)
       .where(
         and(
           this.visibleTo(member),

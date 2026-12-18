@@ -32,7 +32,7 @@
 
 ## What changes when it is built
 
-- **Database:** the name rule (`horses_name_lower_key`) and the link (`slug`) become unique for each trainer who added the horse. Only a new migration, never an edit of an old one.
+- **Database:** the name rule (`horses_name_lower_key`) and the link (`slug`) become unique for each trainer who added the horse, and keep counting only horses that are not removed, as they do since decision 0077 (2026-12-18). Only a new migration, never an edit of an old one.
 - **Our server:** "already in the stable" becomes "already in your horses", and only for the same trainer.
 - **The app:** a trainer label on the owner's and the admin's horse cards, the new link, and the words in English and Arabic.
 - **Docs:** rule R9 and decisions 0033 and 0077 say the new rule.

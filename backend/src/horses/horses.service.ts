@@ -8,11 +8,13 @@ import type { Member } from '../auth/member.js';
 import { HorsePolicy } from './horses.policy.js';
 import type { CreateHorse } from './horses.schemas.js';
 import { HorsesRepository, type HorseRow } from './horses.repository.js';
+import { HorseRemovalRepository } from './horse-removal.repository.js';
 
 @Injectable()
 export class HorsesService {
   constructor(
     private readonly horses: HorsesRepository,
+    private readonly removal: HorseRemovalRepository,
     private readonly authorization: AuthorizationService,
   ) {}
 
@@ -50,6 +52,26 @@ export class HorsesService {
       );
     const [withTrainers] = await this.withTrainers([saved]);
     return withTrainers!;
+  }
+
+  async remove(member: Member, id: string) {
+    // "Not found" comes first, so a trainer never learns that another trainer's horse exists (R3).
+    const horse = await this.horses.findById(member, id);
+    if (!horse) throw new NotFoundException('Horse not found');
+    await this.authorization.authorize(HorsePolicy, 'remove', member, horse);
+    // No notification: owners and the admin were told when the horse was added, and a removal tells nobody (decision 0077).
+    if (!(await this.removal.hide(member.id, id)))
+      throw new NotFoundException('Horse not found');
+  }
+
+  async restore(member: Member, id: string) {
+    const result = await this.removal.restore(member.id, id);
+    if (result === 'not-found')
+      throw new NotFoundException('Hidden horse not found');
+    if (result === 'same-name')
+      throw new ConflictException(
+        'A horse with this name is already in the stable',
+      );
   }
 
   // One query for every horse's trainers, never one per horse.

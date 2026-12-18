@@ -203,6 +203,30 @@ describe('Database rules (e2e)', () => {
     );
   });
 
+  it('counts only horses that are not removed for a name and a link, so a removed horse can be added again (decision 0077)', async () => {
+    const horse = (name: string, slug: string) =>
+      db
+        .insert(horses)
+        .values({ slug, name, addedBy: s.trainer.id })
+        .returning();
+    const setRemoved = (id: string, deletedAt: Date | null) =>
+      db.update(horses).set({ deletedAt }).where(eq(horses.id, id));
+
+    await setRemoved(s.horse.id, new Date());
+    const [again] = await horse('Test Horse', 'test-horse');
+    // The new horse holds the name and the link, whatever the capitals.
+    expect(await refusal(() => horse('TEST HORSE', 'other-link'))).toBe(UNIQUE);
+    expect(await refusal(() => horse('Other Name', 'test-horse'))).toBe(UNIQUE);
+    // Bringing the old one back would make a second horse with that name and link.
+    expect(await refusal(() => setRemoved(s.horse.id, null))).toBe(UNIQUE);
+
+    // Removed horses do not count, so any number of them can share a name.
+    await setRemoved(again!.id, new Date());
+    expect(
+      await refusal(() => horse('Test Horse', 'test-horse')),
+    ).toBeUndefined();
+  });
+
   it('lets a trainer enter only a horse they train, with checked limits (R7)', async () => {
     const entry = {
       horseId: s.horse.id,

@@ -1,0 +1,145 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0b2177d4-df46-40d7-ac87-b00b1f1bcd17",
+  "prevIds": [
+    "54c90bc7-a574-432f-9b52-4747790c94d3"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|uq|app.horses.horses_slug_key",
+        "n|uq|app.horses.horses_slug_key",
+        "e|uq|app.horses.horses_slug_key",
+        "n|con|app.horses.horses_slug_key",
+        "n|rel|app.horses_slug_key"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "e|col|app.horses.slug"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|app.horses.slug"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "horses",
+        "deleted_at"
+      ],
+      "writes": [
+        "s|col|app.horses.deleted_at",
+        "n|col|app.horses.deleted_at",
+        "e|col|app.horses.deleted_at"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horses",
+        "horses_name_lower_key"
+      ],
+      "writes": [
+        "s|idx|app.horses_name_lower_key",
+        "n|idx|app.horses_name_lower_key",
+        "e|idx|app.horses_name_lower_key",
+        "n|rel|app.horses_name_lower_key"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "cac1006b9f139adc"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horses",
+        "horses_slug_key"
+      ],
+      "writes": [
+        "s|idx|app.horses_slug_key",
+        "n|idx|app.horses_slug_key",
+        "e|idx|app.horses_slug_key",
+        "n|rel|app.horses_slug_key"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.slug"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_slug_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"app\",\"horses\",\"horses_slug_key\"]"
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"app\",\"horses_name_lower_key\"]",
+      "set": {
+        "where": "\"deleted_at\" is null"
+      }
+    }
+  ]
+}

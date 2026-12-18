@@ -26,4 +26,12 @@ describe('HorsePolicy', () => {
     expect(policy.update(admin, horse)).toBe(false);
     expect(policy.update(formerTrainer, horse)).toBe(false);
   });
+
+  it('lets only the trainer who added a horse remove it, owners and the admin not (issue #285)', () => {
+    expect(policy.remove(trainer, horse)).toBe(true);
+    expect(policy.remove(otherTrainer, horse)).toBe(false);
+    expect(policy.remove(owner, horse)).toBe(false);
+    expect(policy.remove(admin, horse)).toBe(false);
+    expect(policy.remove(formerTrainer, horse)).toBe(false);
+  });
 });

@@ -1,8 +1,18 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
+import { AdminPolicy } from '../common/admin.policy.js';
 import { HorsePolicy } from './horses.policy.js';
 import {
   createHorseSchema,
@@ -56,5 +66,27 @@ export class HorsesController {
     @Body({ schema: createHorseSchema }) body: CreateHorse,
   ) {
     return this.horses.update(member, id, body);
+  }
+
+  // Who may remove which horse is checked in the service, once the horse is found.
+  @Delete(':id')
+  @Can.Anyone()
+  @HttpCode(204)
+  remove(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.horses.remove(member, id);
+  }
+
+  // Only the system admin brings back a hidden horse, and it goes in the admin record.
+  @Post(':id/restore')
+  @Can(AdminPolicy, 'manage')
+  @HttpCode(204)
+  restore(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.horses.restore(member, id);
   }
 }

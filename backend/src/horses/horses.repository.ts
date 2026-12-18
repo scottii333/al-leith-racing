@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, exists, inArray, type SQL } from 'drizzle-orm';
+import { and, asc, eq, exists, inArray, isNull, type SQL } from 'drizzle-orm';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database } from '../database/database.js';
 import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
@@ -35,24 +35,37 @@ function isSameName(error: unknown): boolean {
   return pgErrorCode(error) === UNIQUE_VIOLATION;
 }
 
+// The trainer's own horse, if it was not removed: a removed horse can no longer be edited (decision 0077).
+const ownAndShown = (trainerId: string, id: string) =>
+  and(
+    eq(horses.id, id),
+    eq(horses.addedBy, trainerId),
+    isNull(horses.deletedAt),
+  );
+
 @Injectable()
 export class HorsesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   // R3 in the query itself: a trainer's horses are only those they train, so others are simply not found.
+  // A removed horse is never shown, to anyone.
   private visibleTo(member: Member): SQL | undefined {
     const trainerId = ownTrainerOnly(member);
-    if (!trainerId) return undefined;
-    return exists(
-      this.db
-        .select()
-        .from(horseTrainers)
-        .where(
-          and(
-            eq(horseTrainers.horseId, horses.id),
-            eq(horseTrainers.trainerId, trainerId),
-          ),
-        ),
+    return and(
+      isNull(horses.deletedAt),
+      trainerId
+        ? exists(
+            this.db
+              .select()
+              .from(horseTrainers)
+              .where(
+                and(
+                  eq(horseTrainers.horseId, horses.id),
+                  eq(horseTrainers.trainerId, trainerId),
+                ),
+              ),
+          )
+        : undefined,
     );
   }
 
@@ -141,7 +154,7 @@ export class HorsesRepository {
         const [current] = await tx
           .select({ name: horses.name })
           .from(horses)
-          .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
+          .where(ownAndShown(trainerId, id))
           .for('update');
         if (!current) return 'not-found';
         // Decision 0077: wins are public facts, so their horse keeps the name the stable published, capitals included.
@@ -163,7 +176,7 @@ export class HorsesRepository {
             sex: input.sex ?? null,
             foaledYear: input.foaledYear ?? null,
           })
-          .where(and(eq(horses.id, id), eq(horses.addedBy, trainerId)))
+          .where(ownAndShown(trainerId, id))
           .returning(horseColumns);
         return row ?? 'not-found';
       });

@@ -12,4 +12,9 @@ export class HorsePolicy {
   update(member: Member, horse: { addedBy: string }) {
     return member.role === 'trainer' && horse.addedBy === member.id;
   }
+
+  // Issue #285: removing is the same as editing, so one trainer has the say over a horse with two trainers.
+  remove(member: Member, horse: { addedBy: string }) {
+    return this.update(member, horse);
+  }
 }
