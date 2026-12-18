@@ -43,7 +43,13 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
 
   if (choice.show === 'profile') return <TrainerProfile account={choice.account} opened={opened} />;
   if (choice.show === 'not-found')
-    return <ScreenPlaceholder title={t('members.tabs.account')} message={t('profile.notFound')} />;
+    return (
+      <ScreenPlaceholder
+        title={t('members.tabs.account')}
+        message={t('profile.notFound')}
+        back={{ label: t('profile.back'), fallback: '/members/home' }}
+      />
+    );
   return <ProfileNotLoaded state={choice.show} onRetry={list.reload} />;
 }
 

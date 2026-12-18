@@ -34,7 +34,11 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const state = loadState({ loaded: post !== undefined, slow, failed: server.failed });
   if (post === null)
     return (
-      <ScreenPlaceholder title={t('members.post.title')} message={t('members.post.notFound')} />
+      <ScreenPlaceholder
+        title={t('members.post.title')}
+        message={t('members.post.notFound')}
+        back={{ label: t('members.post.back'), fallback: '/members/home' }}
+      />
     );
 
   return (

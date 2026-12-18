@@ -1,6 +1,7 @@
 # Pages opened straight from a link (a notification, the website) and their Back (docs/navigation.md,
 # "Where Back goes"): a race report goes to Home, not Welcome; a horse to the Horses list in the Horses
-# tab; Contact us to Settings. Needs our API running for the sign-in steps.
+# tab; Contact us to Settings. A page that is not found has a Back as well. Needs our API running
+# for the sign-in steps.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
@@ -60,6 +61,16 @@ env:
     timeout: 10000
 - assertNotVisible: 'Explore Al Leith Racing'
 
+# A race report that does not exist still has Back, and it goes to Home too (issue #262).
+- openLink: alleithracing:///win/no-such-race
+- extendedWaitUntil:
+    visible: 'This race could not be found.'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Latest wins'
+    timeout: 10000
+
 # Sign in as the development owner, who sees every horse.
 - runFlow:
     file: shared/sign-in-form.yaml
@@ -73,6 +84,16 @@ env:
     timeout: 10000
 - tapOn: 'Back'
 # The list comes from our server, which may hold one horse or none in development.
+- extendedWaitUntil:
+    visible: '\d+ horses? · .*|No horses yet\.'
+    timeout: 10000
+
+# A horse that does not exist says so with a Back, which shows the Horses list (issue #262).
+- openLink: alleithracing:///members/horse/no-such-horse
+- extendedWaitUntil:
+    visible: 'This horse could not be found.'
+    timeout: 15000
+- tapOn: 'Back'
 - extendedWaitUntil:
     visible: '\d+ horses? · .*|No horses yet\.'
     timeout: 10000

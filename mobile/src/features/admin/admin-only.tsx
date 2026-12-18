@@ -11,7 +11,13 @@ import { isSystemAdmin, useSession } from '@/lib/session';
 export function AdminOnly({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   if (!isSystemAdmin(useSession())) {
-    return <ScreenPlaceholder title={t('admin.members')} message={t('admin.notFound')} />;
+    return (
+      <ScreenPlaceholder
+        title={t('admin.members')}
+        message={t('admin.notFound')}
+        back={{ label: t('admin.back'), fallback: '/members/(account)/account' }}
+      />
+    );
   }
   return <>{children}</>;
 }

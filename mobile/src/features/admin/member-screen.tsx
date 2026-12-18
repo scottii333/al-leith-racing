@@ -29,7 +29,13 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
   const { view, retry } = useMemberView(accountId);
   if (view.show === 'not-found')
-    return <ScreenPlaceholder title={t('admin.members')} message={t('admin.notFound')} />;
+    return (
+      <ScreenPlaceholder
+        title={t('admin.members')}
+        message={t('admin.notFound')}
+        back={{ label: t('admin.back'), fallback: '/members/(account)/admin-members' }}
+      />
+    );
   if (view.show !== 'page') {
     return (
       <MemberPage>

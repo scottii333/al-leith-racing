@@ -91,3 +91,14 @@ env:
 - tapOn: 'Back'
 - tapOn: 'Admin record.*'
 - assertVisible: 'Every invite, name, role and removal.*'
+
+# An account that does not exist says so with a Back (issue #262). Opened from a link, the Account
+# page is under it, so Back shows Account.
+- openLink: alleithracing:///members/admin-member/00000000-0000-4000-8000-000000000000
+- extendedWaitUntil:
+    visible: 'This account was not found.'
+    timeout: 15000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Admin record.*'
+    timeout: 10000

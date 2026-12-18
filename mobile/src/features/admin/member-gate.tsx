@@ -8,6 +8,8 @@ import type { Account } from '@/lib/api/members';
 
 import { useMemberView } from './use-member-view';
 
+const MEMBERS = '/members/(account)/admin-members';
+
 type MemberGateProps = {
   /** The id from the sheet's link, which nobody checked yet. */
   accountId: unknown;
@@ -24,7 +26,13 @@ export function MemberGate({ accountId, title, children }: MemberGateProps) {
   const { view, retry } = useMemberView(accountId);
   if (view.show === 'page') return <>{children(view.member)}</>;
   if (view.show === 'not-found')
-    return <ScreenPlaceholder title={title} message={t('admin.notFound')} />;
+    return (
+      <ScreenPlaceholder
+        title={title}
+        message={t('admin.notFound')}
+        back={{ label: t('admin.cancel'), fallback: MEMBERS, sheet: true }}
+      />
+    );
   if (view.show !== 'problem') return null;
   return (
     <View className="flex-1 bg-background p-md">
