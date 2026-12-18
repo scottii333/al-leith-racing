@@ -73,7 +73,7 @@ function HorseNotLoaded({ show, onRetry }: HorseNotLoadedProps) {
       <PageHeader
         title={t('members.tabs.horses')}
         backLabel={t('profile.back')}
-        fallback="/members/horses"
+        fallback="/members/(horses)/horses"
       />
       {show === 'shimmer' ? (
         <Skeleton>

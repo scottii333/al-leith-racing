@@ -22,7 +22,7 @@ type T = ReturnType<typeof useTranslation>['t'];
 function useDecide(report: AdminReport) {
   const { t } = useTranslation();
   const close = useCloseReport();
-  const back = useBack('/members/admin-reports');
+  const back = useBack('/members/(account)/admin-reports');
   const [busy, setBusy] = useState<ReportAction>();
   const [error, setError] = useState<MessageKey>();
   const decide = async (action: ReportAction) => {

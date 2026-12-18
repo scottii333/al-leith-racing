@@ -50,7 +50,8 @@ How it works:
 
 - **Links open in the right tab.** Every link passes through `src/app/+native-intent.tsx`, which names the members' tab a page belongs to (`linkInTab` in `src/features/launch/link-tab.ts`, tested). A horse opens in Horses, Races and one race in Races (since 2026-12-16), the trainers list in Trainers (a trainer, who has no Trainers tab, is sent to Updates), the settings pages in Account, everything else in Updates. Each tab then puts its first page under the linked page (`unstable_settings` anchors), so Back and the phone's gestures stay in that tab.
 - **Back buttons check their own stack.** `useBack` (`src/hooks/use-back.ts`, tested) goes back only when a real page of the same stack is under this one. Otherwise it puts the page's natural parent in its place. It never uses `router.canGoBack()`, which also says yes when only another tab is behind.
-- **Settings pages always return to Settings.** Language, Contact us and Change password use `PageHeader`'s `backTo` with the person's Settings page (`settingsHref`).
+- **Settings pages always return to Settings.** Language, Contact us and Change password use `PageHeader`'s `backTo` with the person's Settings page (`settingsHref`), because Settings is the only place that opens them.
+- **A page that several places open goes back to where the person came from (since 2026-12-18).** A report is opened from Reports and from its notification, and an account's page from Members and from a report's Open profile. They used `backTo`, which always put the list in their place, so Back from a notification jumped to Reports. They now use `fallback`: Back returns to the page under them, and the list only when a link opened them straight. Use `backTo` only for a page that has one way in.
 - **Updates is the end of the members' area.** On Updates with nothing opened on top, Android Back closes the app, as on any tab root (`isMembersStart` in `src/features/members/member-tabs.ts`, tested, used by `src/app/members/_layout.tsx`). Before, it left the members' area: after signing in it showed the public Home while still signed in, and after a cold start it flashed Welcome and came straight back. Back on another tab's first page still goes to Updates first.
 - **Sheets inside a page** (Add race, Add horse, every Filter sheet) close on Close, a swipe down or Android Back. In Add race, Android Back first leaves the horse list, then closes the form.
 
@@ -72,6 +73,8 @@ How it works:
 | Contact us, Change password | The person's Settings | The person's Settings | Updates |
 | Edit profile | Account (Cancel or Save) | Account | Updates |
 | Post, comments, likes, seen by, a profile, Notifications (members), New update | The page under it in the same tab | Updates (their own tab) | Same (already right) |
+| A report `/members/admin-report/<id>` (admin) | The page it came from: Reports, or Notifications | Reports, in Account | Reports, even from Notifications |
+| An account's page `/members/admin-member/<id>` (admin) | The page it came from: Members, or the report's Open profile | Members, in Account | Members, even from a report |
 | Add race, Add horse, Filter sheets, the horse list in Add race | Close the sheet (the horse list returns to the form) | — | Android Back closed the whole Add race form from the horse list |
 
 **One known limit.** For a public page opened by a link (race report, visitor Notifications, a trainer's sheet), the Back button goes to Home or Team, but the phone's own gesture (Android Back, the iPhone edge swipe, or swiping the trainer's sheet down) still shows the Welcome screen, the page under it. That is the start of the public app, not another tab, and it leads to Home in one slide.
