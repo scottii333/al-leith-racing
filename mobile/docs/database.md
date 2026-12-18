@@ -26,7 +26,7 @@ There are three separate copies of the database: development (fake data), previe
 |---|---|---|---|
 | People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it (decision 0077) |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
@@ -82,8 +82,8 @@ erDiagram
   }
   horses {
     uuid id PK
-    text slug UK "miss-yechance; per trainer once 0081 is built"
-    text name UK "letters only, 30 max; per trainer once 0081 is built"
+    text slug UK "miss-yechance; once among horses not removed; per trainer once 0081 is built"
+    text name UK "letters only, 30 max; once among horses not removed; per trainer once 0081 is built"
     text bred_in "GB, IRE, FR"
     text sex "colt, filly, gelding, mare, horse"
     int foaled_year
@@ -93,6 +93,7 @@ erDiagram
     text photo_key
     uuid added_by FK
     timestamptz created_at
+    timestamptz deleted_at "empty unless removed"
   }
   horse_trainers {
     uuid horse_id PK, FK
@@ -286,7 +287,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, role, status; own agreement to the community rules), D (remove) | — |
 | `trainers` | R | R | R | R; C U if decision 1 is yes | — |
-| `horses`, `horse_trainers` | — | C, R own; U the horses they added ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all | — |
+| `horses`, `horse_trainers` | — | C, R own; U D the horses they added, D being a hide the admin can undo ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all; brings a removed horse back (in `audit_log`) | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
@@ -389,6 +390,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **The same race only once:** among races that are not removed, a horse has one entry per day and race name, whatever the capitals (a unique index, `race_entries_same_race_key`). A double tap or a retry after a lost answer cannot save it twice; the second one answers "This race is already added". A removed race does not count, so it can be added again; while the new one stays, the admin cannot bring back the removed one.
 - **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
+- **A removed horse is hidden the same way, and takes its races, updates and notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
 - **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
 - **Least privilege:** our API's database user may only read and write these tables, never change their structure, and needs use of both schemas. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
 - **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.
@@ -399,6 +401,6 @@ Standards: PostgreSQL documentation (data types, constraints, indexes); the Post
 ## 8. Owner's decisions (2026-12-08)
 
 1. **Public facts move into the database: yes.** Wins, the trainer list and the race calendar move from the app's code into the database, so the admin adds a win without a new app release and the website reads them from our API too.
-2. **Deleting: all allowed.** A trainer may delete their own update and their own race entry, any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
+2. **Deleting: all allowed.** A trainer may delete their own update, their own race entry and their own horse (added 2026-12-16, decision 0077), any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
 3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.
 4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. The app's 12 tables are in the `app` schema. The app's Invite asks only full name, email and role (PR #219), and the app's sign-in knows every role by their account (issue #200). Still to do: moving the public content into `content` with a public horses list for the wins (issue #198); until then the wins still point at the app's horses ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)).

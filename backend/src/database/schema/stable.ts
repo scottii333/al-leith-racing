@@ -22,7 +22,7 @@ export const horses = app.table(
   'horses',
   {
     id: id(),
-    slug: text('slug').notNull().unique(),
+    slug: text('slug').notNull(),
     name: text('name').notNull(),
     bredIn: text('bred_in'),
     sex: text('sex'),
@@ -35,6 +35,7 @@ export const horses = app.table(
       .notNull()
       .references(() => profiles.id),
     createdAt: createdAt(),
+    deletedAt: deletedAt(),
   },
   (t) => [
     check('horses_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
@@ -53,8 +54,13 @@ export const horses = app.table(
     ),
     // The upper limit moves with the calendar, so our API checks it; the database refuses only nonsense.
     check('horses_foaled_year', sql`${t.foaledYear} >= 1900`),
-    // R9: not already in the stable, whatever the capitals.
-    uniqueIndex('horses_name_lower_key').on(sql`lower(${t.name})`),
+    // R9: not already in the stable, whatever the capitals. A removed horse does not count, so its name can be added again (decision 0077).
+    uniqueIndex('horses_name_lower_key')
+      .on(sql`lower(${t.name})`)
+      .where(sql`${t.deletedAt} is null`),
+    uniqueIndex('horses_slug_key')
+      .on(t.slug)
+      .where(sql`${t.deletedAt} is null`),
     index('horses_added_by_idx').on(t.addedBy),
   ],
 );

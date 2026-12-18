@@ -111,13 +111,21 @@ const raceHorse = alias(horses, 'race_horse');
 export class NotificationsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // Only the caller's own, and never about an update, a win or a race that was removed since.
+  // Only the caller's own, and never about an update, a win, a race or a horse that was removed since.
+  // A race or update of a removed horse counts as removed; a win does not, since wins are public facts (decision 0077).
   private ownAndShown(profileId: string) {
     return and(
       eq(notifications.profileId, profileId),
-      or(isNull(notifications.updateId), isNull(updates.deletedAt)),
+      or(
+        isNull(notifications.updateId),
+        and(isNull(updates.deletedAt), isNull(updateHorse.deletedAt)),
+      ),
       or(isNull(notifications.winId), isNull(wins.deletedAt)),
-      or(isNull(notifications.raceEntryId), isNull(raceEntries.deletedAt)),
+      or(
+        isNull(notifications.raceEntryId),
+        and(isNull(raceEntries.deletedAt), isNull(raceHorse.deletedAt)),
+      ),
+      or(isNull(notifications.horseId), isNull(horses.deletedAt)),
     );
   }
 
@@ -180,8 +188,11 @@ export class NotificationsRepository {
       .select({ count: sql<number>`count(*)::int` })
       .from(notifications)
       .leftJoin(updates, eq(updates.id, notifications.updateId))
+      .leftJoin(updateHorse, eq(updateHorse.id, updates.horseId))
+      .leftJoin(horses, eq(horses.id, notifications.horseId))
       .leftJoin(wins, eq(wins.id, notifications.winId))
       .leftJoin(raceEntries, eq(raceEntries.id, notifications.raceEntryId))
+      .leftJoin(raceHorse, eq(raceHorse.id, raceEntries.horseId))
       .where(and(this.ownAndShown(profileId), isNull(notifications.readAt)));
     return row?.count ?? 0;
   }

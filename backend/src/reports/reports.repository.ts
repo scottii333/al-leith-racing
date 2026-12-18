@@ -63,6 +63,12 @@ export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
 >;
 
+// An update of a removed horse is hidden too, so it cannot be reported (decision 0077).
+const shownHorse = and(
+  eq(horses.id, updates.horseId),
+  isNull(horses.deletedAt),
+);
+
 @Injectable()
 export class ReportsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -86,6 +92,7 @@ export class ReportsRepository {
       const [row] = await this.db
         .select({ trainerId: updates.trainerId, postedBy: updates.postedBy })
         .from(updates)
+        .innerJoin(horses, shownHorse)
         .where(and(eq(updates.id, id), this.visibleUpdates(member)));
       return row && { kind, ...row };
     }
@@ -94,6 +101,7 @@ export class ReportsRepository {
         .select({ authorId: updateComments.profileId })
         .from(updateComments)
         .innerJoin(updates, eq(updates.id, updateComments.updateId))
+        .innerJoin(horses, shownHorse)
         .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
         .where(
           and(

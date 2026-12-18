@@ -14,7 +14,7 @@ import {
 import { recordAudit } from '../audit/audit.repository.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
-import type { Database } from '../database/database.js';
+import type { Database, Transaction } from '../database/database.js';
 import {
   FOREIGN_KEY_VIOLATION,
   pgConstraint,
@@ -60,6 +60,16 @@ const entryColumns = {
   horseName: horses.name,
 };
 
+// The share lock makes a horse being removed at this moment finish first, so a race is never added to a removed horse (decision 0077).
+async function horseIsShown(tx: Transaction, horseId: string) {
+  const [horse] = await tx
+    .select({ id: horses.id })
+    .from(horses)
+    .where(and(eq(horses.id, horseId), isNull(horses.deletedAt)))
+    .for('share');
+  return horse !== undefined;
+}
+
 @Injectable()
 export class RaceEntriesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -79,7 +89,10 @@ export class RaceEntriesRepository {
     return this.db
       .select(entryColumns)
       .from(raceEntries)
-      .innerJoin(horses, eq(horses.id, raceEntries.horseId))
+      .innerJoin(
+        horses,
+        and(eq(horses.id, raceEntries.horseId), isNull(horses.deletedAt)),
+      )
       .innerJoin(profiles, eq(profiles.id, raceEntries.trainerId));
   }
 
@@ -116,7 +129,8 @@ export class RaceEntriesRepository {
     input: CreateRaceEntry,
   ): Promise<CreateResult> {
     try {
-      return await this.db.transaction(async (tx) => {
+      return await this.db.transaction(async (tx): Promise<CreateResult> => {
+        if (!(await horseIsShown(tx, input.horseId))) return 'not-linked';
         const [row] = await tx
           .insert(raceEntries)
           .values({ ...input, trainerId, addedBy: member.id })
@@ -143,23 +157,26 @@ export class RaceEntriesRepository {
     input: CreateRaceEntry,
   ): Promise<UpdateResult> {
     try {
-      const [row] = await this.db
-        .update(raceEntries)
-        .set({
-          ...input,
-          startTime: input.startTime ?? null,
-          metres: input.metres ?? null,
-          raceClass: input.raceClass ?? null,
-        })
-        .where(
-          and(
-            eq(raceEntries.id, id),
-            eq(raceEntries.trainerId, trainerId),
-            isNull(raceEntries.deletedAt),
-          ),
-        )
-        .returning({ id: raceEntries.id });
-      return row ? 'updated' : 'not-found';
+      return await this.db.transaction(async (tx): Promise<UpdateResult> => {
+        if (!(await horseIsShown(tx, input.horseId))) return 'not-linked';
+        const [row] = await tx
+          .update(raceEntries)
+          .set({
+            ...input,
+            startTime: input.startTime ?? null,
+            metres: input.metres ?? null,
+            raceClass: input.raceClass ?? null,
+          })
+          .where(
+            and(
+              eq(raceEntries.id, id),
+              eq(raceEntries.trainerId, trainerId),
+              isNull(raceEntries.deletedAt),
+            ),
+          )
+          .returning({ id: raceEntries.id });
+        return row ? 'updated' : 'not-found';
+      });
     } catch (error) {
       if (pgErrorCode(error) === FOREIGN_KEY_VIOLATION) return 'not-linked';
       if (isSameRace(error)) return 'same-race';
@@ -171,6 +188,10 @@ export class RaceEntriesRepository {
     const [link] = await this.db
       .select({ horseId: horseTrainers.horseId })
       .from(horseTrainers)
+      .innerJoin(
+        horses,
+        and(eq(horses.id, horseTrainers.horseId), isNull(horses.deletedAt)),
+      )
       .where(
         and(
           eq(horseTrainers.horseId, horseId),

@@ -89,6 +89,7 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'UpdatesController.restore',
   'UpdateCommentsController.restore',
   'RaceEntriesController.restore',
+  'HorsesController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
