@@ -38,7 +38,8 @@ export type AchievementPhoto =
   | "ezzSouthwell"
   | "warriorJebelAli"
   | "shadowMeydan"
-  | "alLaithBreedersCup";
+  | "alLaithBreedersCup"
+  | "ezzChelmsford";
 
 export type AchievementRecord = {
   key: string;
@@ -338,6 +339,19 @@ export const ACHIEVEMENTS: readonly AchievementRecord[] = [
       "https://emiratesracing.com/racecard/2026-12-12/3/results",
       "https://emiratesracing.com/horses/2084930",
       "https://emiratesracing.com/owners/acc-00032175-01012025",
+    ],
+  },
+  {
+    key: "ezzChelmsford",
+    horse: "Ezz Al Leith",
+    isoDate: "2026-12-17",
+    country: "uk",
+    trainers: ["burke"],
+    photo: "ezzChelmsford",
+    sources: [
+      "https://www.racingpost.com/results/1083/chelmsford-aw/2026-12-17/933880",
+      "https://www.sportinglife.com/racing/results/2026-12-17/chelmsford-city/953817/awc-season-14-restricted-novice-stakes-gbb-race",
+      "https://www.racingpost.com/profile/horse/10115882/ezz-al-leith/",
     ],
   },
 ];

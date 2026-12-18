@@ -24,6 +24,7 @@ import ezzSouthwell from "../../public/images/wins/ezz-al-leith-southwell.jpg";
 import warriorJebelAli from "../../public/images/wins/al-leith-warrior-jebel-ali.jpg";
 import shadowMeydan from "../../public/images/wins/al-leith-shadow-meydan.jpg";
 import alLaithBreedersCup from "../../public/images/wins/al-laith-uae-breeders-cup-2026.jpg";
+import ezzChelmsford from "../../public/images/wins/ezz-al-leith-chelmsford.jpg";
 import type { AchievementPhoto } from "./achievements";
 
 /** The owner's photo for each win (files in `public/images/wins/`). Both of Antrim's wins show the same photo. */
@@ -53,6 +54,7 @@ export const ACHIEVEMENT_PHOTOS: Record<AchievementPhoto, StaticImageData> = {
   warriorJebelAli,
   shadowMeydan,
   alLaithBreedersCup,
+  ezzChelmsford,
 };
 
 /**
@@ -75,6 +77,7 @@ export const ACHIEVEMENT_PHOTO_FOCUS: Partial<
   warriorJebelAli: "40% 50%",
   shadowMeydan: "68% 50%",
   alLaithBreedersCup: "53% 50%",
+  ezzChelmsford: "70% 50%",
   spareoToulouse: "25% 50%",
   thunderJebelAli: "40% 50%",
 };

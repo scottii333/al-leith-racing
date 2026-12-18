@@ -32,9 +32,9 @@ test("before typing, a latest race report opens it on the News page", async ({
   const dialog = await openSearch(page);
   await dialog
     .getByRole("list", { name: "Latest race reports" })
-    .getByRole("link", { name: /Mossoul wins at Abu Dhabi/ })
+    .getByRole("link", { name: /Ezz Al Leith wins at Southwell/ })
     .click();
-  await expect(page).toHaveURL(/\/en\/news#report-mossoul$/);
+  await expect(page).toHaveURL(/\/en\/news#report-ezz$/);
 });
 
 test("a horse's name finds its race reports and its wins, with the words picked out", async ({

@@ -15,17 +15,19 @@ test("shows the four latest race reports, newest first, from the confirmed wins"
   const news = section(page);
   const headlines = news.getByRole("heading", { level: 3 });
   await expect(headlines).toHaveCount(4);
-  await expect(headlines.first()).toHaveText("Al Laith wins at Abu Dhabi");
-  await expect(headlines.nth(1)).toHaveText("Al Leith Shadow wins at Meydan");
-  await expect(headlines.nth(2)).toHaveText(
+  await expect(headlines.first()).toHaveText(
+    "Ezz Al Leith wins at Chelmsford City",
+  );
+  await expect(headlines.nth(1)).toHaveText("Al Laith wins at Abu Dhabi");
+  await expect(headlines.nth(2)).toHaveText("Al Leith Shadow wins at Meydan");
+  await expect(headlines.nth(3)).toHaveText(
     "Al Leith Warrior wins at Jebel Ali",
   );
-  await expect(headlines.nth(3)).toHaveText("Ezz Al Leith wins at Southwell");
   await expect(news.locator("time").first()).toHaveAttribute(
     "datetime",
-    "2026-12-12",
+    "2026-12-17",
   );
-  await expect(news.getByText("12 December 2026")).toBeVisible();
+  await expect(news.getByText("17 December 2026")).toBeVisible();
   await expect(
     news.getByText(/Antonio Cintra on preparing|settles in/),
   ).toHaveCount(0);
@@ -42,11 +44,11 @@ test("a story opens its report on the News page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en");
   const story = section(page).getByRole("link", {
-    name: "Ezz Al Leith wins at Southwell",
+    name: "Al Leith Warrior wins at Jebel Ali",
   });
   await expect(story).toHaveCSS("cursor", "pointer");
   await story.click();
-  await expect(page).toHaveURL(/\/en\/news#report-ezz$/);
+  await expect(page).toHaveURL(/\/en\/news#report-warrior$/);
 });
 
 test("shows translated content in Arabic", async ({ page }) => {
@@ -59,7 +61,7 @@ test("shows translated content in Arabic", async ({ page }) => {
     news.getByRole("link", { name: "عرض جميع الأخبار" }),
   ).toBeVisible();
   await expect(news.getByRole("heading", { level: 3 }).first()).toContainText(
-    "Al Laith",
+    "Ezz Al Leith",
   );
 });
 

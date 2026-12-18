@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 /**
  * Search-engine and AI-answer checks for a newly added win, using Al Laith's
- * UAE Breeders' Cup (Purebred Arabian, Abu Dhabi, 12 December 2026) — the newest win. What
+ * UAE Breeders' Cup (Purebred Arabian, Abu Dhabi, 12 December 2026) — the newest UAE win. What
  * the structured data says must match what a visitor reads on the page.
  */
 
@@ -66,7 +66,8 @@ for (const locale of ["en", "ar"] as const) {
       page,
     }) => {
       await page.goto(`/${locale}/achievements`);
-      const [event] = await listOf<Event>(page);
+      // Newest first: Ezz Al Leith's Chelmsford win is first, Al Laith's is second.
+      const [, event] = await listOf<Event>(page);
       expect(event["@type"]).toBe("SportsEvent");
       expect(event.name).toBe(RACE[locale]);
       expect(event.startDate).toBe("2026-12-12");
@@ -104,11 +105,12 @@ for (const locale of ["en", "ar"] as const) {
       expect(graph).not.toContain("Breeders");
     });
 
-    test("News publishes it first, as an article with its race photo and the race it is about", async ({
+    test("News publishes it as an article with its race photo and the race it is about", async ({
       page,
     }) => {
       await page.goto(`/${locale}/news`);
-      const [article] = await listOf<Article>(page);
+      // Newest first: Ezz Al Leith's Chelmsford report is first, Al Laith's is second.
+      const [, article] = await listOf<Article>(page);
       expect(article["@type"]).toBe("NewsArticle");
       expect(article.headline).toBe(words.headline);
       expect(article.datePublished).toBe("2026-12-12");
@@ -121,7 +123,7 @@ for (const locale of ["en", "ar"] as const) {
       expect(article.about.name).toBe(RACE[locale]);
       expect(article.about.description).toContain(words.category);
       expect(article.about.location.address.addressCountry).toBe("AE");
-      await expect(page.locator("#report-alLaith2026 h2")).toHaveText(
+      await expect(page.locator("#report-alLaith2026 h3")).toHaveText(
         words.headline,
       );
     });
@@ -134,9 +136,9 @@ test("the News description carries the live win count", async ({ page }) => {
     return page.locator('meta[name="description"]').getAttribute("content");
   };
   expect(await description("/en/news")).toContain(
-    "all 22 Al Leith Racing wins",
+    "all 23 Al Leith Racing wins",
   );
-  expect(await description("/ar/news")).toContain("الـ22");
+  expect(await description("/ar/news")).toContain("الـ23");
 });
 
 test("the sitemap says when the pages built from the wins last changed, and guesses for no others", async ({
@@ -151,7 +153,7 @@ test("the sitemap says when the pages built from the wins last changed, and gues
     "/ar/achievements",
     "/ar/news",
   ]) {
-    expect(entry(path), path).toContain("<lastmod>2026-12-12</lastmod>");
+    expect(entry(path), path).toContain("<lastmod>2026-12-17</lastmod>");
   }
   for (const path of [
     "/",
