@@ -87,7 +87,7 @@ env:
 - assertVisible: 'Please type the email address.'
 - tapOn: 'Cancel'
 
-# The Admin record opens with its note; the lines come from our server and get their own flow in step 3c.
+# The Admin record opens with its note; its lines are checked in admin-record.yaml.
 - tapOn: 'Back'
 - tapOn: 'Admin record.*'
 - assertVisible: 'Every invite, name, role and removal.*'
