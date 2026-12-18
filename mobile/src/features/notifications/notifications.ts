@@ -120,3 +120,16 @@ export function isNewRow(
 ): boolean {
   return (shownNew.has(notice.id) || notice.unread) && !opened.has(notice.id);
 }
+
+/**
+ * Adds the rows that arrived new, for example after a pull down, to the ones kept under New. The
+ * same set comes back when nothing was added, so the screen does not draw again.
+ */
+export function withNewlyUnread(
+  shownNew: ReadonlySet<string>,
+  notices: readonly Pick<ServerNotice, 'id' | 'unread'>[],
+): ReadonlySet<string> {
+  const arrived = notices.filter((notice) => notice.unread && !shownNew.has(notice.id));
+  if (arrived.length === 0) return shownNew;
+  return new Set([...shownNew, ...arrived.map((notice) => notice.id)]);
+}

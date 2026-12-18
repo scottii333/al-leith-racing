@@ -4,7 +4,7 @@ import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getTeam } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildVisitorNotices, isNewRow, noticeWords } from './notifications';
+import { buildVisitorNotices, isNewRow, noticeWords, withNewlyUnread } from './notifications';
 
 const post: FeedPost = {
   key: '01900000-0000-7000-8000-0000000000a1',
@@ -89,5 +89,25 @@ describe('isNewRow', () => {
 
   it('leaves the other rows as they were when one is opened', () => {
     expect(isNewRow({ id: 'b', unread: false }, new Set(['a', 'b']), new Set(['a']))).toBe(true);
+  });
+});
+
+describe('withNewlyUnread', () => {
+  it('keeps a row that arrived new under New, even after our server marks it read', () => {
+    const kept = withNewlyUnread(new Set(['a']), [
+      { id: 'a', unread: false },
+      { id: 'b', unread: true },
+    ]);
+    expect([...kept]).toEqual(['a', 'b']);
+  });
+
+  it('gives back the same set when no new row arrived', () => {
+    const shown = new Set(['a']);
+    expect(withNewlyUnread(shown, [{ id: 'a', unread: true }])).toBe(shown);
+    expect(withNewlyUnread(shown, [{ id: 'c', unread: false }])).toBe(shown);
+  });
+
+  it('starts from nothing for the first list', () => {
+    expect([...withNewlyUnread(new Set(), [{ id: 'a', unread: true }])]).toEqual(['a']);
   });
 });
