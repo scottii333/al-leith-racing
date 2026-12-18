@@ -1,13 +1,11 @@
-import { type Href, useNavigation, useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, SectionList, Text, View } from 'react-native';
+import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
-import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { type ServerNotice, useMarkAllRead, useNotices } from '@/lib/api/notifications';
@@ -15,35 +13,14 @@ import { getLatestWins } from '@/lib/data/wins';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
 import { NoticePlaceholders } from './notice-placeholder';
-import { tabOfList } from './notice-tab';
-import { buildVisitorNotices, noticeWords } from './notifications';
+import { COLUMN, type Line, NoticeRow, useColumnPadding } from './notice-row';
+import { buildVisitorNotices, isNewRow, noticeWords } from './notifications';
 import { serverNoticeWords } from './server-notice-words';
 
 // A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
 const UNREAD_AT_START = 3;
 /** How many of the newest wins a visitor sees. */
 const VISITOR_WINS = 5;
-
-/** Classes and side padding for the centred column; rows stretch wider so their tint reaches the screen edges. */
-const COLUMN = 'w-full self-center tablet:max-w-form';
-
-function useColumnPadding() {
-  const { isTablet } = useScreenSize();
-  const { paddingLeft, paddingRight } = useSafePadding({
-    side: isTablet ? spacing.xl : spacing.md,
-  });
-  return { paddingLeft, paddingRight };
-}
-
-/** One line of the list, whatever it came from. */
-type Line = {
-  key: string;
-  who: string;
-  text: string;
-  href: Href;
-  unread: boolean;
-  avatar: ReactNode;
-};
 
 /**
  * The bell's page: what is new, newest first, and tapping one opens it. Members read theirs from
@@ -100,7 +77,7 @@ function MemberNotifications() {
 
 /**
  * Opening the list marks everything read, so the bell's number goes at once. The rows that were new
- * when it opened stay under New until the next visit, as in Instagram.
+ * when it opened stay under New until the person opens them, or leaves and comes back.
  */
 function MemberList({ notices }: { notices: ServerNotice[] }) {
   const { language } = useTranslation();
@@ -108,6 +85,7 @@ function MemberList({ notices }: { notices: ServerNotice[] }) {
   const [shownNew] = useState<ReadonlySet<string>>(
     () => new Set(notices.filter((notice) => notice.unread).map((notice) => notice.id)),
   );
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const anyUnread = notices.some((notice) => notice.unread);
   const marking = useRef(false);
 
@@ -126,11 +104,17 @@ function MemberList({ notices }: { notices: ServerNotice[] }) {
       who,
       text,
       href,
-      unread: shownNew.has(notice.id) || notice.unread,
+      unread: isNewRow(notice, shownNew, opened),
       avatar: <ActorAvatar name={notice.actorName} />,
     };
   });
-  return <NoticeList lines={lines} fallback="/members/home" />;
+  return (
+    <NoticeList
+      lines={lines}
+      fallback="/members/home"
+      onOpen={(line) => setOpened((before) => new Set(before).add(line.key))}
+    />
+  );
 }
 
 type NoticeListProps = {
@@ -188,44 +172,5 @@ function NoticeList({ lines, fallback, onOpen, children }: NoticeListProps) {
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
     />
-  );
-}
-
-/**
- * Who did it and what happened. Rows are flat with a thin line under each;
- * one not opened yet is tinted edge to edge and has a dot.
- */
-function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const navigation = useNavigation();
-  const column = useColumnPadding();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${line.who} ${line.text}${line.unread ? `, ${t('notifications.unread')}` : ''}`}
-      onPress={() => {
-        onOpen();
-        const tab = tabOfList(line.href);
-        // A tab's own list cannot be pushed from inside another tab, so switch to that tab instead.
-        if (tab) navigation.navigate(tab as never);
-        else router.push(line.href);
-      }}
-      className={`active:opacity-70 ${line.unread ? 'bg-tint' : ''}`}
-    >
-      <View
-        className={`${COLUMN} min-h-touch flex-row items-center gap-compact py-compact`}
-        style={column}
-      >
-        {line.avatar}
-        <Text className="flex-1 text-label font-normal text-foreground">
-          <Text className="font-semibold">{line.who}</Text> {line.text}
-        </Text>
-        {line.unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
-      </View>
-      {/* A drawn line, not a border, so only the bottom edge shows across the full width. */}
-      <View className="h-hair bg-hairline" />
-    </Pressable>
   );
 }

@@ -3,6 +3,7 @@ import type { Href } from 'expo-router';
 import type { FeedPost } from '@/features/members/feed-post';
 import { raceDayDate } from '@/features/races/race-text';
 import { type Language, type MessageKey, translate } from '@/i18n';
+import type { ServerNotice } from '@/lib/api/notifications';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import type { TeamMember } from '@/lib/data/team';
@@ -105,4 +106,17 @@ function postWords(notice: PostNotice, language: Language): NoticeWords {
         href: `/members/comments/${post.key}`,
       };
   }
+}
+
+/**
+ * Whether a member's row still shows as new: it was new when the list opened, or is new on our
+ * server, and the person has not opened it since. An opened row never turns new again, even when
+ * our server was not told it was read.
+ */
+export function isNewRow(
+  notice: Pick<ServerNotice, 'id' | 'unread'>,
+  shownNew: ReadonlySet<string>,
+  opened: ReadonlySet<string>,
+): boolean {
+  return (shownNew.has(notice.id) || notice.unread) && !opened.has(notice.id);
 }
