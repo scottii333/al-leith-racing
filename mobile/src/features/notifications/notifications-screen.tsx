@@ -1,20 +1,18 @@
-import type { Href } from 'expo-router';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { SectionList, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 
 import { LoadProblem } from '@/components/ui/load-problem';
-import { PageHeader } from '@/components/ui/page-header';
-import { size, spacing } from '@/constants/theme';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { type ServerNotice, useMarkAllRead, useNotices } from '@/lib/api/notifications';
 import { getLatestWins } from '@/lib/data/wins';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
+import { NoticeList } from './notice-list';
 import { NoticePlaceholders } from './notice-placeholder';
-import { COLUMN, type Line, NoticeRow, useColumnPadding } from './notice-row';
-import { buildVisitorNotices, isNewRow, noticeWords } from './notifications';
+import type { Line } from './notice-row';
+import { buildVisitorNotices, isNewRow, noticeWords, withNewlyUnread } from './notifications';
 import { serverNoticeWords } from './server-notice-words';
 
 // A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
@@ -61,7 +59,9 @@ function MemberNotifications() {
   const { t } = useTranslation();
   const server = useNotices();
   const slow = useSlowWait(server.waiting);
-  if (server.notices) return <MemberList notices={server.notices} />;
+  if (server.notices) {
+    return <MemberList notices={server.notices} failed={server.failed} reload={server.reload} />;
+  }
   return (
     <NoticeList lines={[]} fallback="/members/home">
       {server.failed ? (
@@ -79,12 +79,16 @@ function MemberNotifications() {
  * Opening the list marks everything read, so the bell's number goes at once. The rows that were new
  * when it opened stay under New until the person opens them, or leaves and comes back.
  */
-function MemberList({ notices }: { notices: ServerNotice[] }) {
+function MemberList({ notices, failed, reload }: MemberListProps) {
   const { language } = useTranslation();
   const markAllRead = useMarkAllRead();
-  const [shownNew] = useState<ReadonlySet<string>>(
-    () => new Set(notices.filter((notice) => notice.unread).map((notice) => notice.id)),
+  const { pulled, refresh } = usePullRefresh(reload);
+  const [shownNew, setShownNew] = useState<ReadonlySet<string>>(() =>
+    withNewlyUnread(new Set(), notices),
   );
+  // After a pull down, rows that arrive new join New before our server marks them read.
+  const grown = withNewlyUnread(shownNew, notices);
+  if (grown !== shownNew) setShownNew(grown);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
   const anyUnread = notices.some((notice) => notice.unread);
   const marking = useRef(false);
@@ -113,64 +117,13 @@ function MemberList({ notices }: { notices: ServerNotice[] }) {
       lines={lines}
       fallback="/members/home"
       onOpen={(line) => setOpened((before) => new Set(before).add(line.key))}
+      refresh={{ pulled, onRefresh: refresh, failed }}
     />
   );
 }
 
-type NoticeListProps = {
-  lines: Line[];
-  fallback: Href;
-  onOpen?: (line: Line) => void;
-  /** Shown in place of the list while it loads or when it could not load. */
-  children?: ReactNode;
+type MemberListProps = {
+  notices: ServerNotice[];
+  failed: boolean;
+  reload: () => Promise<unknown>;
 };
-
-function NoticeList({ lines, fallback, onOpen, children }: NoticeListProps) {
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const column = useColumnPadding();
-  const sections = [
-    { title: t('notifications.new'), data: lines.filter((line) => line.unread) },
-    { title: t('notifications.earlier'), data: lines.filter((line) => !line.unread) },
-  ].filter((section) => section.data.length > 0);
-
-  return (
-    <SectionList
-      className="bg-background"
-      sections={sections}
-      keyExtractor={(line) => line.key}
-      renderItem={({ item }) => <NoticeRow line={item} onOpen={() => onOpen?.(item)} />}
-      renderSectionHeader={({ section }) => (
-        <Text
-          accessibilityRole="header"
-          className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted`}
-          style={column}
-        >
-          {section.title}
-        </Text>
-      )}
-      ListHeaderComponent={
-        <View className={COLUMN} style={column}>
-          <PageHeader
-            title={t('notifications.title')}
-            backLabel={t('notifications.back')}
-            fallback={fallback}
-          />
-        </View>
-      }
-      ListEmptyComponent={
-        <View className={COLUMN} style={column}>
-          {children ?? (
-            <Text className="pt-md text-body text-muted">{t('notifications.empty')}</Text>
-          )}
-        </View>
-      }
-      stickySectionHeadersEnabled={false}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{
-        paddingTop: insets.top + spacing.sm,
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    />
-  );
-}
