@@ -41,7 +41,7 @@ test("the summary gives the owner's results: UAE, Europe and the countries", asy
   );
   await expect(summary).toContainText("Wins in France and the UK");
   await expect(summary).toContainText(
-    "Eight in France and five in the UK, plus 28 more placings — second, third and fourth.",
+    "Eight in France and six in the UK, plus 28 more placings — second, third and fourth.",
   );
   await expect(summary).toContainText("Countries, One Silk");
 });
