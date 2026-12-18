@@ -11,7 +11,7 @@
 - **Every input is checked** with a Zod schema: type, length, range. Unknown fields are dropped.
 - **Errors are plain and safe:** the answer says what went wrong in simple words, never a database message or a code trace. Details go only to the logs.
 - **No secrets in code or in git.** `.env` is for this computer only. On AWS, secrets live in SSM Parameter Store and the server reads them with its own role (IAM task role, least privilege).
-- **Logs never hold passwords or sign-in passes** (masked in `src/main.ts`).
+- **Logs never hold passwords or sign-in passes** (masked in `src/main.ts`), **and never the values of a failed database save** (an email, a full name): only the error code and the names of the table and rule are logged.
 - **Deletes are soft** (`deleted_at`) and written to an audit log, as decided in [database.md](../../mobile/docs/database.md), section 8.
 - **Every sign-in, data or key change** is tested in the same change and passes `/security-review` before it is merged.
 
@@ -39,6 +39,7 @@ We aim for **level 2** (the level for apps that hold personal data), checked are
 |---|---|
 | Settings checked at start, wrong settings stop the server | `src/config/env.ts` |
 | Passwords and sign-in passes masked in logs | `src/main.ts` |
+| An unexpected database error is logged without its values: only its code, class, table, rule and where in our code it failed; the answer to the app stays the same plain 500 (2026-12-18, issue #196) | `src/common/unexpected-error.filter.ts`, `src/common/unexpected-error.filter.spec.ts`, `test/unexpected-errors.e2e-spec.ts` |
 | `/ready` answers only "up" or "down", never the database error | `src/health/database.health.ts` |
 | Practice database reachable only from this computer (`127.0.0.1`) | `compose.yaml` |
 | The database repeats every limit the app checks, and refuses a trainer's race entry or update for someone else's horse, and the same race twice for one horse | `src/database/schema/`, tested in `test/database.e2e-spec.ts` |

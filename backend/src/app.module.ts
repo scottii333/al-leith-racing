@@ -1,10 +1,11 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
 import { AuthModule } from './auth/auth.module.js';
 import { RateLimitModule } from './common/rate-limit.js';
+import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
@@ -44,6 +45,10 @@ import { WinsModule } from './wins/wins.module.js';
     AuditModule,
   ],
   // Every @Body, @Query and @Param schema is checked here, in the app and in the tests alike.
-  providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
+  // Every unexpected error is logged here too, so a failed save never writes its values to the log.
+  providers: [
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+    { provide: APP_FILTER, useClass: UnexpectedErrorFilter },
+  ],
 })
 export class AppModule {}
