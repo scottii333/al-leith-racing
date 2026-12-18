@@ -158,7 +158,7 @@ The app can recognise `errorCode` (it does not yet: today it shows its usual ref
 | `POST /members` | The system admin | Invites an owner or a trainer with only a full name, an email and a role (R2, R14, decision 0063). Cognito makes the account quietly, our database saves it as "invited" with the admin record, then Cognito emails the invite; any failure undoes both (decision 0060). Email already taken: 409. Cognito not reachable: 503 |
 | `PATCH /members/:id/name` | The system admin | Corrects a full name, never to initials (R13); the admin record says which account, never the old or new name (decision 0066) |
 | `DELETE /members/:id` | The system admin | Removes access at once and forgets the person's phones; the account stays for the admin record |
-| `GET /audit-log` | The system admin | The admin record, newest first, with who did what |
+| `GET /audit-log` | The system admin | The admin record, newest first, with who did what. Each entry names the account it is about by its current full name and email (read live, so a correction shows everywhere), or `target: null` when it is about something else. Only the role, report and race day facts of `details` are sent, so the names and emails in older entries never leave the server (decision 0066) |
 | `POST /devices` | Anyone; linked to the member when signed in | Registers the phone for push messages, in its language. A member signing in on it takes it over; a visitor never unlinks a member's phone |
 | `POST /devices/unregister` | The member the phone belongs to; for a visitor's phone, anyone with its push code | Forgets the phone when push messages are turned off. The app calls it before signing out |
 
