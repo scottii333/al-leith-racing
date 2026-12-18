@@ -41,6 +41,8 @@ const ACTIVATE = 8;
 /** A quick flick (points per second) past this share of the track also counts. */
 const FLICK_SPEED = 800;
 const FLICK_AT = 0.35;
+/** The most the words in the track grow with the phone's text size; the screen reader still reads them whole. */
+const TRACK_TEXT_MAX_SCALE = 1.3;
 /** How far a tap nudges the handle, to show that it slides. */
 const NUDGE = 36;
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -140,11 +142,12 @@ function TrackLabel({
       className="absolute inset-0 flex-row items-center"
       style={[{ paddingStart: KNOB + INSET * 2, paddingEnd: INSET * 3 }, fadeStyle]}
     >
-      {/* On a 320-wide phone or with larger text the words shrink a little instead of being cut off. */}
+      {/* The track has a fixed height, so its words grow only a little with larger text. */}
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.7}
+        maxFontSizeMultiplier={TRACK_TEXT_MAX_SCALE}
         className="flex-1 text-center text-button text-hero-text"
       >
         {title}

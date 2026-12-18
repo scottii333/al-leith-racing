@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { spacing } from '@/constants/theme';
@@ -51,36 +51,45 @@ export function WelcomeScreen() {
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE_OVER_PHOTO }]}
       />
 
-      <View className="flex-1 justify-between" style={padding}>
-        <View className="flex-row items-center gap-md">
-          <BrandMark />
-          <Text
-            accessibilityRole="header"
-            className="flex-1 text-caption uppercase tracking-widest text-hero-text"
-          >
-            {t('welcome.brandLine')}
-          </Text>
-        </View>
-
-        <View className="w-full gap-lg tablet:max-w-form">
-          <HeroWords slide={slide} />
-
-          {/* Position dots. Decorative: the photos already have descriptions. */}
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            className="flex-row gap-sm"
-          >
-            {heroSlides.map((item, position) => (
-              <View
-                key={item.key}
-                className={`h-xs rounded-full bg-hero-text ${
-                  position === index ? 'w-lg opacity-100' : 'w-xs opacity-40'
-                }`}
-              />
-            ))}
+      <View className="flex-1" style={padding}>
+        {/* The words scroll when larger text does not fit; the slider below never leaves the screen. */}
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="grow justify-between gap-lg"
+          showsVerticalScrollIndicator={false}
+        >
+          <View className="flex-row items-center gap-md">
+            <BrandMark />
+            <Text
+              accessibilityRole="header"
+              className="flex-1 text-caption uppercase tracking-widest text-hero-text"
+            >
+              {t('welcome.brandLine')}
+            </Text>
           </View>
 
+          <View className="w-full gap-lg tablet:max-w-form">
+            <HeroWords slide={slide} />
+
+            {/* Position dots. Decorative: the photos already have descriptions. */}
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              className="flex-row gap-sm"
+            >
+              {heroSlides.map((item, position) => (
+                <View
+                  key={item.key}
+                  className={`h-xs rounded-full bg-hero-text ${
+                    position === index ? 'w-lg opacity-100' : 'w-xs opacity-40'
+                  }`}
+                />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+
+        <View className="w-full pt-lg tablet:max-w-form">
           {/* Replace, not push, so Back from the app does not return to this screen. */}
           <SlideToStart title={t('welcome.explore')} onComplete={() => router.replace('/home')} />
         </View>
