@@ -1260,8 +1260,7 @@
       "emailMissing": "يرجى كتابة البريد الإلكتروني.",
       "emailWrong": "يرجى التحقق من البريد الإلكتروني."
     },
-    "recordRule": "كل دعوة واسم ودور وإزالة: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه.",
-    "recordEmpty": "لا تظهر السجلات هنا بعد."
+    "recordRule": "كل دعوة واسم ودور وإزالة: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه."
   },
   "adminReports": {
     "report": "البلاغ",
@@ -1331,6 +1330,39 @@
       "commentRemoved": "تمت إزالة التعليق",
       "accessRemoved": "تمت إزالة الوصول",
       "reportClosed": "تم إغلاق البلاغ"
+    }
+  },
+  "adminRecord": {
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "cantLoad": "تعذّر تحميل سجل الإدارة",
+    "empty": "لا توجد سجلات",
+    "deleted": "حساب محذوف",
+    "actions": {
+      "removeContent": "إزالة المحتوى"
+    },
+    "lines": {
+      "invited": "دعا {who} {name} بصفة {role}",
+      "invitedNoRole": "دعا {who} {name}",
+      "renamed": "صحّح {who} اسم {name}",
+      "removed": "أزال {who} وصول {name}",
+      "closedReport": "أغلق {who} بلاغًا: {action}",
+      "closedReportPlain": "أغلق {who} بلاغًا",
+      "raceDayRemoved": "أزال {who} يوم سباق: {venue}",
+      "raceDayRemovedPlain": "أزال {who} يوم سباق",
+      "other": "أجرى {who} تغييرًا",
+      "hid": {
+        "update": "أخفى {who} تحديثًا",
+        "comment": "أخفى {who} تعليقًا",
+        "race": "أخفى {who} سباقًا",
+        "win": "أخفى {who} انتصارًا"
+      },
+      "restored": {
+        "update": "أعاد {who} تحديثًا",
+        "comment": "أعاد {who} تعليقًا",
+        "race": "أعاد {who} سباقًا",
+        "win": "أعاد {who} انتصارًا"
+      }
     }
   }
 }

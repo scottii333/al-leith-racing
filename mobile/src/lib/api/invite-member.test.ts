@@ -67,8 +67,8 @@ describe('refreshesMembers', () => {
 
 describe('listsAfterInvite', () => {
   it('asks for the Members list and the trainer accounts again, so a new trainer shows in Trainers', () => {
-    expect(listsAfterInvite('sent')).toEqual(['members', 'trainer-accounts']);
-    expect(listsAfterInvite('network')).toEqual(['members', 'trainer-accounts']);
+    expect(listsAfterInvite('sent')).toEqual(['members', 'trainer-accounts', 'admin-record']);
+    expect(listsAfterInvite('network')).toEqual(['members', 'trainer-accounts', 'admin-record']);
   });
 
   it('asks for nothing when the invite surely made no account', () => {

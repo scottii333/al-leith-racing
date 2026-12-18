@@ -24,11 +24,11 @@ export async function renameMember(
 }
 
 /**
- * The saved lists that show the name: the Members list and page, the trainer accounts and the updates.
+ * The saved lists that show the name: the Members list and page, the trainer accounts, the updates and the admin record.
  * A failed answer counts too: a lost answer may hide a saved name, and a refusal may mean the account changed.
  */
 export function listsAfterRename(result: RenameResult): readonly string[] {
-  return result === 'signed-out' ? [] : ['members', 'trainer-accounts', 'updates'];
+  return result === 'signed-out' ? [] : ['members', 'trainer-accounts', 'updates', 'admin-record'];
 }
 
 /** Correct a name, then ask for every list that shows it again. */
