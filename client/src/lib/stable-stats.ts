@@ -8,12 +8,13 @@ import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
  * the owner's October 2026 figure (the 2025/26 season: 11 wins, 53 runs, 11
  * placings, AED 1,554,510) plus the 2026/27 season on Emirates Racing (5 wins,
  * 29 runs, 8 placings, AED 725,960). France and the UK are the owner's own
- * count, so they are larger than the win cards, which list only the wins
- * confirmed in public race records.
+ * count (the UK's went from 5 to 6 with the 17 December 2026 Chelmsford win,
+ * the owner's choice), so they can be larger than the win cards, which list
+ * only the wins confirmed in public race records.
  */
 export const OWNER_RESULTS = {
   uae: { wins: 16, runs: 82, placings: 19, prizeMoneyAed: 2_280_470 },
-  europe: { franceWins: 8, ukWins: 5, placings: 28 },
+  europe: { franceWins: 8, ukWins: 6, placings: 28 },
 } as const;
 
 /**
