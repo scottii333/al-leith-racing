@@ -17,6 +17,9 @@ export const size = tokens.size;
 
 export const radius = tokens.radius;
 
+/** How much a big title may grow with the phone's text size; past this it would not fit its cover. */
+export const DISPLAY_MAX_SCALE = 1.3;
+
 /**
  * Text style for one-line typing boxes. It sets only the body size, because a fixed line height
  * makes iPhone cut the top or bottom of the typed words (worst in Arabic and with larger text).

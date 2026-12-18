@@ -44,6 +44,14 @@ The app is for iPhone, iPad and Android only. The web build is not a product, so
 
 For every screen, check: nothing hidden behind the notch, camera hole or home bar; no sideways scrolling; nothing overlapping or cut off; text readable; buttons reachable with a thumb; both languages; both themes; larger text size.
 
+## Larger text (issues #159 and #160)
+
+At the largest accessibility text size, a word must never break in the middle and a title must never end in "…". Three tools, in this order:
+
+- **Big display titles** (a horse's name, a race report's headline) grow at most 1.3 times (`DISPLAY_MAX_SCALE` in `src/constants/theme.ts`), so they still fit their cover. They also shrink a little more when one word is wider than the screen, with one line per word at most (`wordLines` in `src/lib/word-lines.ts`).
+- **Page titles and names** (Notifications, Home, a trainer's name) shrink, down to half, before anything is cut.
+- **Boxes side by side** become one column from text size 1.5 up (the race report's facts).
+
 ## Device check of 2026-11-05 (welcome screen, Home, sign-in sheet)
 
 - **Passed:** iPhone 17e (small, notch), iPhone 18 Pro (Dynamic Island), iPhone 18 Pro Max, iPad mini (portrait), Pixel 8 emulator, web at 320 and 744 wide with no sideways overflow.

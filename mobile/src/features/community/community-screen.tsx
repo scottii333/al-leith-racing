@@ -19,6 +19,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type ServerHorse, useHorses } from '@/lib/api/horses';
 import type { TrainerAccount } from '@/lib/api/trainer-accounts';
+import { wordLines } from '@/lib/word-lines';
 
 import { filterTrainers, horseCountOf } from './community-people';
 import { useTrainerList } from '@/hooks/use-trainer-list';
@@ -139,7 +140,12 @@ function TrainerRow({ trainer, horses }: RowProps) {
           textClassName="font-display text-section"
         />
         <View className="flex-1">
-          <Text className="text-label text-foreground" numberOfLines={1}>
+          <Text
+            className="text-label text-foreground"
+            numberOfLines={wordLines(trainer.name)}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {trainer.name}
           </Text>
           <Text className="text-caption text-muted" numberOfLines={1}>
