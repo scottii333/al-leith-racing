@@ -4,7 +4,7 @@ import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getTeam } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildVisitorNotices, noticeWords } from './notifications';
+import { buildVisitorNotices, isNewRow, noticeWords } from './notifications';
 
 const post: FeedPost = {
   key: '01900000-0000-7000-8000-0000000000a1',
@@ -63,5 +63,31 @@ describe('buildVisitorNotices', () => {
   it('gives every notice its own key', () => {
     const keys = notices.map((notice) => notice.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe('isNewRow', () => {
+  const none = new Set<string>();
+
+  it('keeps a row that was new when the list opened, even after our server marks it read', () => {
+    expect(isNewRow({ id: 'a', unread: false }, new Set(['a']), none)).toBe(true);
+  });
+
+  it('shows a row that is new on our server and was not new when the list opened', () => {
+    expect(isNewRow({ id: 'a', unread: true }, none, none)).toBe(true);
+  });
+
+  it('shows a row that is read and was not new as plain', () => {
+    expect(isNewRow({ id: 'a', unread: false }, none, none)).toBe(false);
+  });
+
+  it('loses the highlight of a row the person opened, whichever way it was new', () => {
+    const opened = new Set(['a']);
+    expect(isNewRow({ id: 'a', unread: false }, new Set(['a']), opened)).toBe(false);
+    expect(isNewRow({ id: 'a', unread: true }, none, opened)).toBe(false);
+  });
+
+  it('leaves the other rows as they were when one is opened', () => {
+    expect(isNewRow({ id: 'b', unread: false }, new Set(['a', 'b']), new Set(['a']))).toBe(true);
   });
 });
