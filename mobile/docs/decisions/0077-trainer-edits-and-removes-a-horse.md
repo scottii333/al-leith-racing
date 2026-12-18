@@ -1,6 +1,6 @@
 # 0077 — A trainer edits or removes their own horse
 
-**State:** Accepted (recommended choices, 2026-12-16; the owner said to go ahead and may change any of them before the matching pull request merges). Step 1 built 2026-12-16: our server's edit (`PATCH /horses/<id>`) and who added each horse in the horse answers (issue #285).   **Date:** 2026-12-16
+**State:** Accepted (recommended choices, 2026-12-16; the owner said to go ahead and may change any of them before the matching pull request merges). Step 1 built 2026-12-16: our server's edit (`PATCH /horses/<id>`) and who added each horse in the horse answers (issue #285).   **Date:** 2026-12-16   **Update 2026-12-18:** "another horse with the same name" will mean another horse of the same trainer ([decision 0081](./0081-each-trainers-horses-are-their-own.md), not built).
 
 **In plain words:** the trainer who added a horse can fix it (for example a typo in its name) or remove it. Nobody else can: not another trainer, not an owner, not the system admin. A removed horse is hidden, not erased, so the system admin can bring it back. The plan and preview are on the design canvas ([Edit or remove a horse](https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE#page-edithorse)).
 

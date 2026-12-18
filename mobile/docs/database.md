@@ -26,7 +26,7 @@ There are three separate copies of the database: development (fake data), previe
 |---|---|---|---|
 | People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable. A horse with wins keeps its name: only the system admin changes it (decision 0077) |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
@@ -82,8 +82,8 @@ erDiagram
   }
   horses {
     uuid id PK
-    text slug UK "miss-yechance"
-    text name UK "letters only, 30 max"
+    text slug UK "miss-yechance; per trainer once 0081 is built"
+    text name UK "letters only, 30 max; per trainer once 0081 is built"
     text bred_in "GB, IRE, FR"
     text sex "colt, filly, gelding, mare, horse"
     int foaled_year
