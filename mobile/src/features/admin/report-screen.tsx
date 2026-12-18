@@ -21,7 +21,7 @@ import { othersAboutSame, outcomeKey, reportView } from './report-list';
 import { Outcome } from './report-row';
 import { TargetCard } from './report-target-card';
 
-const LIST = '/members/admin-reports';
+const LIST = '/members/(account)/admin-reports';
 
 /**
  * One report (system admin only): what it is about, why, who reported it and when, then the
@@ -45,7 +45,7 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
       <ScreenPlaceholder title={t('adminReports.report')} message={t('reportSheet.notFound')} />
     );
   const header = (
-    <PageHeader title={t('adminReports.report')} backLabel={t('admin.back')} backTo={LIST} />
+    <PageHeader title={t('adminReports.report')} backLabel={t('admin.back')} fallback={LIST} />
   );
   if (view.show !== 'page')
     return (

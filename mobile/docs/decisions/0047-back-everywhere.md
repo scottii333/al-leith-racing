@@ -34,3 +34,6 @@
 
 ## Reconsider when
 Push notifications are built (check their links pass through `+native-intent`), or a members' page is added.
+
+## Update 2026-12-18: a page with two ways in
+The admin's report page and an account's page were added after this check, with a fixed Back (`backTo`) to their list. Opened from a notification or from a report's Open profile, Back jumped to the list instead of the page the person came from. They now use `fallback`, and the horse page's fallback and the report decision's fallback name their tab (`/members/(horses)/horses`, `/members/(account)/admin-reports`), as this decision asks. The Maestro flow `reports.yaml` checks both ways. Rule: `backTo` is only for a page with one way in. Not covered yet: the "not found" pages show no Back button at all (issue #262).

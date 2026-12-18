@@ -36,7 +36,7 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
         <PageHeader
           title={t('admin.members')}
           backLabel={t('admin.back')}
-          backTo="/members/admin-members"
+          fallback="/members/(account)/admin-members"
         />
         {view.show === 'shimmer' ? <HeadPlaceholder /> : null}
         {view.show === 'problem' ? (
@@ -96,7 +96,7 @@ function MemberHead({ member }: { member: Account }) {
       <PageHeader
         title={member.fullName}
         backLabel={t('admin.back')}
-        backTo="/members/admin-members"
+        fallback="/members/(account)/admin-members"
       />
       <View className="items-center gap-sm">
         <MemberAvatar member={member} size={size.thumbLarge} />

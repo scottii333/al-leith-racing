@@ -1,6 +1,8 @@
 # Reporting and closing a report (docs/admin.md, decision 0075): an owner reports Karl Burke's account
 # from his profile, then the system admin finds the report in Reports and closes it with No action.
-# Each run closes its own report, so the flow can run again. Nothing is removed from anyone.
+# Back is checked on the way: from the report's notification it returns to Notifications, and from
+# the report's Open profile it returns to the report. Each run closes its own report, so the flow
+# can run again. Nothing is removed from anyone.
 #
 # Run (Maestro installed, our API and `npx expo start` running, the app open in a simulator), typing
 # the development password unseen:
@@ -58,6 +60,23 @@ env:
     file: shared/sign-in-as.yaml
     env:
       EMAIL: appdev@midline-investment.com
+# The report's notification opens the report, and Back returns to Notifications, not to the Reports list.
+- tapOn: 'Notifications.*'
+- extendedWaitUntil:
+    visible: 'Khadija reported an account.*'
+    timeout: 15000
+- tapOn:
+    text: 'Khadija reported an account.*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Explanation, Maestro test report'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Khadija reported an account.*'
+    timeout: 5000
+- tapOn: 'Back'
+
 - tapOn: 'Account'
 - assertVisible: 'Admin record.*'
 - tapOn: 'Reports.*'
@@ -74,6 +93,15 @@ env:
     timeout: 10000
 - assertVisible: 'Reported by, Khadija.*'
 - assertVisible: 'Reason, Something else'
+# Open profile opens the account's page, and Back returns to the report, not to the Members list.
+- tapOn: '.*Open profile.*'
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Reason, Something else'
+    timeout: 10000
 - tapOn: 'No action'
 - extendedWaitUntil:
     visible: 'Report closed'
