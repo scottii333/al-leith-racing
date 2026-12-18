@@ -1,0 +1,78 @@
+# The Admin record's lines (docs/admin.md, decision 0066): the system admin corrects Karl Burke's name
+# and puts it back, then the record shows both corrections as sentences, under Today, with the full
+# email, and names the account as it is now (never the name it had when the line was written).
+# Our server keeps every line for good, so each run adds two lines; nothing else changes.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/admin-record.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+
+# Karl Burke's page: the first correction, then the name put back.
+- tapOn: 'Account'
+- tapOn: 'Members.*'
+- extendedWaitUntil:
+    visible: 'Accounts: .*'
+    timeout: 15000
+- tapOn: 'Search members'
+- inputText: 'Burke'
+- assertVisible: 'Accounts: 1.*'
+# No hideKeyboard: on iPhone it taps the screen, which opened the row by itself.
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: 'Open Karl Burke, Trainer.*'
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+- tapOn: 'Name.*'
+- assertVisible: 'Correct name'
+- tapOn:
+    text: 'Full name'
+    index: 1
+- eraseText: 40
+- inputText: 'Karl Burke Maestro'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    notVisible: 'Correct name'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+- tapOn: 'Name.*'
+- assertVisible: 'Correct name'
+- tapOn:
+    text: 'Full name'
+    index: 1
+- eraseText: 40
+- inputText: 'Karl Burke'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    notVisible: 'Correct name'
+    timeout: 10000
+- extendedWaitUntil:
+    visible: 'Remove access'
+    timeout: 5000
+
+# Back to Account, then the record: a correction made a moment ago is already there, with no pull to refresh.
+- tapOn: 'Back'
+- tapOn: 'Back'
+- tapOn: 'Admin record.*'
+- extendedWaitUntil:
+    visible: 'Every invite, name, role and removal.*'
+    timeout: 5000
+- extendedWaitUntil:
+    visible: '.*corrected the name of Karl Burke.*'
+    timeout: 15000
+- assertVisible: '(?i)today'
+# The line is one sentence, the full email and the time, as a screen reader says it.
+- assertVisible: '.*corrected the name of Karl Burke, appdev\+trainer@midline-investment\.com.*'
+# The server names the account as it is now: the line written while it was "Karl Burke Maestro" says Karl Burke too.
+- assertNotVisible: '.*Karl Burke Maestro.*'
