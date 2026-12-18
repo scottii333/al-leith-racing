@@ -75,6 +75,11 @@ sequenceDiagram
           API-->>A: The profile, no rules to accept
           A->>A: Updates the session, so the tabs open
         end
+        opt Our server refuses a post: 403 community_rules_not_agreed (issue #318)
+          A->>API: GET /me again, once, however many calls were refused
+          API-->>A: The profile, rules to accept
+          A->>A: Updates the session, so the Community rules show
+        end
       else No profile, removed, or no role yet
         A->>S: Signs out on this phone
         F-->>P: Shows "This account does not have access yet"

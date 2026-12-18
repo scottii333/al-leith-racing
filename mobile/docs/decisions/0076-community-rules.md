@@ -32,6 +32,16 @@ Both app stores ask apps with posts and comments to set rules people agree to:
 - **I agree** sends `POST /me/community-rules` with that version (`agreeToCommunityRules` in `src/lib/auth/index.ts`). It shows a spinner and ignores more taps while it waits. The account our server sends back replaces the one on the phone, so the members' area opens at once and the rules do not flash again.
 - **When it does not go through,** the reason shows above I agree and is read aloud, and the screen stays: no connection, our server busy, or the sign-in ended (the same words as other saves). A failure is never a toast ([decision 0071](./0071-saved-toast.md)). A 409 asks `GET /me` again: if the person already agreed (on another phone), the area opens; if our server still asks, this app has older rules, and "Update the app to see the new rules." shows. If that second `GET /me` finds the account removed, the person is signed out; a 401 on I agree itself shows the usual "Your sign-in has ended" words.
 
+## When our server refuses a post (built 2026-12-18, issue [#318](https://github.com/scottii333/al-leith-racing/issues/318))
+
+This is rare: the rules screen already comes first. It happens when the rules version goes up while the app is open, or when an older app is in use.
+
+- **What the app does:** the call that gets the 403 with `community_rules_not_agreed` asks `GET /me` again, the same read the app does when it comes back to the front. `rulesToAccept` is then `true`, so the members' area swaps itself for the Community rules screen. After **I agree**, the person tries the post again. Nothing is repeated for them.
+- **Where it lives:** the API client (`src/lib/api/client.ts`, `rules-refusal.ts`) recognises the code and waits for the answer; the sign-in code (`src/lib/auth/index.ts`) does the `GET /me` and updates the session. No screen handles it.
+- **The screen that made the call:** it keeps its spinner until the account is read, and then the rules screen replaces the whole members' area, so the usual refusal words are never seen. The call itself still says "refused" to its caller, as before.
+- **If the rules screen does not come:** when `GET /me` says no rules are to accept (the person agreed on another phone meanwhile), or cannot be read (no connection), the screen shows the usual refusal words and the person can try again. A removed account is signed out, as when the app opens.
+- **No loop:** two calls refused together ask `GET /me` once. Asking `GET /me` never starts another ask, and the refused post is never sent again by the app. A later refusal asks again.
+
 ## Our server refuses posting before agreeing (built 2026-12-16)
 
 The app already shows the rules first, but the app is never trusted, so our server checks again on every address where a member writes text that other members read (`@RulesAgreed()`, `backend/src/profiles/rules-agreed.guard.ts`).
@@ -44,7 +54,7 @@ The app already shows the rules first, but the app is never trusted, so our serv
   { "statusCode": 403, "error": "Forbidden", "message": "Agree to the community rules first", "errorCode": "community_rules_not_agreed" }
   ```
 
-  The app does not act on this code yet (it shows its usual refusal words); asking `GET /me` again and showing the rules screen is a follow-up. Nothing is saved. Sign-in is checked first (no sign-in is still 401), and the check comes before the body is read.
+  The app recognises this code (see "When our server refuses a post" below). Nothing is saved. Sign-in is checked first (no sign-in is still 401), and the check comes before the body is read.
 - **Refused before agreeing:**
   - `POST /updates/:id/comments` (commenting);
   - `PATCH /updates/:id/comments/:commentId` (editing a comment);

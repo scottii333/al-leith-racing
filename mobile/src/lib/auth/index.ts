@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
 import { callApi } from '@/lib/api/our-api';
+import { setAccountReader } from '@/lib/api/rules-refusal';
 import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import {
   biometricUnlockOwner,
@@ -151,7 +152,7 @@ function takeAccountAnswer(data: unknown): boolean {
 /** Why agreeing did not go through: a save problem, or `old-app` when our server has newer rules than this app shows. */
 export type RulesProblem = SaveProblem | 'old-app';
 
-/** Asks our API again who this is, after it refused the rules' version or sent an answer we cannot use. */
+/** Asks our API again who this is, after it refused the rules' version, refused a post for them, or sent an answer we cannot use. */
 async function reloadAfterRules(started: number): Promise<RulesProblem | undefined> {
   const problem = await loadSession(started);
   if (problem === 'stale') return undefined;
@@ -166,6 +167,14 @@ async function reloadAfterRules(started: number): Promise<RulesProblem | undefin
   const session = getSession();
   return session && mustAgreeToRules(session) ? 'old-app' : undefined;
 }
+
+/**
+ * Our server refused a post until the rules are agreed: asks who this is again, so the session
+ * learns it must show the rules. Whatever the answer, the refused call itself is not repeated.
+ */
+setAccountReader(async () => {
+  await reloadAfterRules(round);
+});
 
 /**
  * Tells our API the person agreed to this version of the community rules (decision 0076). Nothing
