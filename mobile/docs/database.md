@@ -200,6 +200,7 @@ erDiagram
     uuid profile_id FK
     text body "1 to 500 characters"
     timestamptz created_at
+    timestamptz edited_at "empty unless the writer changed the words"
     timestamptz deleted_at
   }
   update_views {
