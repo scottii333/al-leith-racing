@@ -1,5 +1,13 @@
 import { useState } from 'react';
 
+/** What a screen needs for the pull-down: the spinner, what to do on a pull, and the failed note. */
+export type PullDown = {
+  pulled: boolean;
+  onRefresh: () => void;
+  /** The last ask of our server failed, so the screen shows its short note. */
+  failed: boolean;
+};
+
 /** Holds the pull-down spinner until the reload ends, and lets it go even when the reload fails. */
 export async function runPull(
   reload: () => Promise<unknown>,
@@ -14,10 +22,10 @@ export async function runPull(
 }
 
 /**
- * The pull-down spinner for a screen that reads our server: give `pulled` and `refresh` to a
- * `RefreshControl`. A failed reload keeps what is on screen, and the screen shows its short note.
+ * The pull-down for a screen that reads our server: hand the result to a page's `refreshControl`
+ * (see `pullDownControl`). A failed reload keeps what is on screen and shows the short note.
  */
-export function usePullRefresh(reload: () => Promise<unknown>) {
+export function usePullRefresh(reload: () => Promise<unknown>, failed: boolean): PullDown {
   const [pulled, setPulled] = useState(false);
-  return { pulled, refresh: () => void runPull(reload, setPulled) };
+  return { pulled, onRefresh: () => void runPull(reload, setPulled), failed };
 }

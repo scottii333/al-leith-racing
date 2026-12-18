@@ -82,7 +82,7 @@ function MemberNotifications() {
 function MemberList({ notices, failed, reload }: MemberListProps) {
   const { language } = useTranslation();
   const markAllRead = useMarkAllRead();
-  const { pulled, refresh } = usePullRefresh(reload);
+  const pull = usePullRefresh(reload, failed);
   const [shownNew, setShownNew] = useState<ReadonlySet<string>>(() =>
     withNewlyUnread(new Set(), notices),
   );
@@ -117,7 +117,7 @@ function MemberList({ notices, failed, reload }: MemberListProps) {
       lines={lines}
       fallback="/members/home"
       onOpen={(line) => setOpened((before) => new Set(before).add(line.key))}
-      refresh={{ pulled, onRefresh: refresh, failed }}
+      pull={pull}
     />
   );
 }

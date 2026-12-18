@@ -126,6 +126,7 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 - **Waiting:** nothing for the first 0.3 seconds, then the ticket's shape with the shimmer ([decision 0064](./decisions/0064-skeleton-loading.md)).
 - **No answer:** "Could not load this race" with **Try again**.
 - **Not found:** a removed race, another trainer's race, or an address that is not a race id: "This race could not be found." with Back.
+- **Pull down (since 2026-12-18, issue #290):** pulling a race's page down asks our server for that race again. If asking fails, the page stays as it was and shows "Could not update, pull down to try again." above the ticket.
 
 **Races has its own page history (2026-12-16):** `races.tsx` moved into the shared tab folder, renamed `src/app/members/(home,races,trainers,horses,account)/`. So a race opened from a card opens inside Races: the menu stays and Back returns to the list. A link to `/members/races` or `/members/race/<id>` opens in the Races tab. The menu's + still opens New update over Updates when the trainer is on Races.
 
@@ -135,7 +136,8 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 |---|---|
 | The page's address | `src/app/members/(home,races,trainers,horses,account)/race/[id].tsx` |
 | Loading, the shimmer, the problem and "not found" | `src/features/races/race-screen.tsx` |
-| The ticket, the torn edge, the Horse and Trainer rows | `src/features/races/race-page.tsx` |
+| The ticket and the torn edge | `src/features/races/race-page.tsx` |
+| The Horse and Trainer rows | `src/features/races/race-page-row.tsx` |
 | The pages the Horse and Trainer rows open, or none (with tests) | `src/features/races/race-links.ts` |
 | The floating Back (lands on Races from a link) | `src/features/races/race-back.tsx` |
 | The trainer's "…" with Edit race and Remove race | `src/features/races/race-actions.tsx` |

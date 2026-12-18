@@ -3,10 +3,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { PostCard } from '@/features/members/post-card';
 import { PostCardPlaceholders } from '@/features/members/post-card-placeholder';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -32,6 +34,7 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const { post } = server;
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: post !== undefined, slow, failed: server.failed });
+  const pull = usePullRefresh(server.reload, server.failed && state === 'ready');
   if (post === null)
     return (
       <ScreenPlaceholder
@@ -44,6 +47,7 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
   return (
     <ScrollView
       className="bg-background"
+      refreshControl={pullDownControl(pull)}
       contentInsetAdjustmentBehavior="never"
       contentContainerClassName="gap-md"
       contentContainerStyle={{
@@ -57,6 +61,7 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
           backLabel={t('members.post.back')}
           fallback="/members/home"
         />
+        <PullDownNote pull={pull} />
       </View>
       <View className="self-center" style={{ width: postWidth }}>
         {post && state === 'ready' ? (
