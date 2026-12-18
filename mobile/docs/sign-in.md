@@ -110,10 +110,13 @@ flowchart LR
   rules -->|"I agree: POST /me/community-rules"| members
   rules -->|"no connection, server busy, sign-in ended"| rules
   rules -->|"409: GET /me again"| me
+  members -->|"403 community_rules_not_agreed: GET /me again"| me
   rules -->|"Sign out (asks first)"| home["Public Home"]
 ```
 
 Built 2026-12-16: the screen (`src/features/community-rules/community-rules-screen.tsx`, shown by `src/app/members/_layout.tsx`), the rules' version (`community-rules.ts`), and agreeing (`agreeToCommunityRules` in `src/lib/auth/index.ts`).
+
+If our server ever refuses a comment, a race or a horse because the rules are not agreed (403 `community_rules_not_agreed`, for example after the rules changed while the app was open), the app asks `GET /me` again and the same screen shows (built 2026-12-18, issue #318, `src/lib/api/rules-refusal.ts`).
 
 ## Forgot password
 

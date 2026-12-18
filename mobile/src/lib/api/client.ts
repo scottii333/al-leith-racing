@@ -1,3 +1,5 @@
+import { isRulesRefusal } from '@/lib/api/rules-refusal';
+
 /** Why a call to our API gave nothing back, in words a screen turns into a message. */
 export type ApiProblem =
   'no-pass' | 'signed-out' | 'refused' | 'not-found' | 'conflict' | 'network' | 'unavailable';
@@ -22,6 +24,8 @@ export type ApiClientParts = {
   getPass: () => Promise<string | undefined>;
   fetch?: typeof fetch;
   timeoutMs?: number;
+  /** Runs when our server refuses a call until the rules are agreed; it never fails (decision 0076). */
+  onRulesNotAgreed?: () => Promise<void>;
 };
 
 /** Long enough for a slow phone network, short enough that a stuck call does not spin forever. */
@@ -34,6 +38,20 @@ function problemFor(status: number): ApiProblem {
   // Too many requests in a minute: the advice is the same as for a busy server, try again shortly.
   if (status === 429 || status >= 500) return 'unavailable';
   return 'refused';
+}
+
+/**
+ * The problem for a refused answer. A refusal for the community rules waits for the account to be
+ * asked again first, so the members' area already shows the rules when the caller hears of it.
+ */
+async function problemOf(
+  response: Response,
+  path: string,
+  parts: ApiClientParts,
+): Promise<ApiProblem> {
+  // Asking who this is never waits on itself, whatever its answer says.
+  if (path !== '/me' && (await isRulesRefusal(response))) await parts.onRulesNotAgreed?.();
+  return problemFor(response.status);
 }
 
 /**
@@ -77,7 +95,7 @@ export function createApiClient(parts: ApiClientParts) {
         ...httpParts(pass, request),
         signal: stop.signal,
       });
-      if (!response.ok) return { ok: false, problem: problemFor(response.status) };
+      if (!response.ok) return { ok: false, problem: await problemOf(response, path, parts) };
       // A removal answers 204 with no body, which is not JSON but is still a yes.
       return { ok: true, data: response.status === 204 ? null : await response.json() };
     } catch {
