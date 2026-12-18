@@ -85,7 +85,30 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Touch:** targets at least 44×44, main actions within thumb reach, feedback on every press.
 - **Both themes and both languages designed,** not just inverted or translated.
 - **Words short and said once:** within the limits in [conventions.md](./conventions.md) rule 9. Nothing on a screen repeats another line on it, and no long explanation stands in for a clear design.
-- **Generic signs to avoid:** default cards with a grey border and shadow, every gap the same size, centred text everywhere, rainbow accents, emoji as icons, a copy of the website's buttons and inputs (the app has its own design), or anything that looks like a starter template.
+- **An empty screen is centred, with an icon:** when a page or list has nothing to show, one icon and one short sentence sit in the middle of the free space, across and down, never at the top of the screen. See "Empty screens" below.
+- **Generic signs to avoid:** default cards with a grey border and shadow, every gap the same size, centred text everywhere (except an empty screen), rainbow accents, emoji as icons, a copy of the website's buttons and inputs (the app has its own design), or anything that looks like a starter template.
+
+## Empty screens
+
+**In plain words:** when there is nothing to show yet, the screen says so in the middle, with a small picture above the words, so it never looks broken or half-loaded. The same on iPhone and Android.
+
+- **Where:** the icon and the sentence sit together in the middle of the free space, across and down. The free space is what is left under the header and above the bottom menu. Never at the top-left under the title.
+- **The icon:** one Phosphor Regular icon from `src/components/ui/icon.tsx`, 40 high, in the brand blue, on a soft round 88 high cream circle. It is the screen's own sign: Notifications uses the bell, Races the flag and Horses the horse. A new screen picks its own, never a generic one.
+- **The sentence:** one short line, centred, in the muted text colour, with the same words the screen already uses ("Nothing new yet.", "No races yet."). No second line.
+- **An action:** if one tap fixes it (Add race, Add horse), its button sits right under the sentence, centred. A screen that has no action has no button.
+- **Not for these:** loading (a shimmer in the shape of the content, [decision 0064](./decisions/0064-skeleton-loading.md)) and a failed load ("Could not load…" with Try again) keep their own looks.
+- **Checked on:** light and dark, English and Arabic (the icon stays in the middle, so nothing mirrors), larger text, and the smallest phone.
+- **Seen in the flow canvas:** the empty boards for Notifications, Races and Horses.
+
+## A person with no profile photo
+
+**In plain words:** when someone has no profile photo, the app shows its own logo, the Al Leith Racing crest, in their place, never their initials and never a generic person sign.
+
+- **The logo:** the crest in its own colours, flat and solid (the logo rules above stay), about 60% of the avatar, centred on a round cream disc with a thin hairline edge so it shows on white and on tinted rows. The same at every size: 24 for the small "Seen by" faces, 32 in comments, 56 in lists and notifications.
+- **When:** whenever a person's photo is missing, everywhere a person is drawn (comments, likes, who watched, notifications, trainer lists, profiles). A person who has a photo shows the photo.
+- **Why:** the logo is the app's own sign and is the same everywhere, it is never wrong for a name in Arabic, and it does not fight with the name written beside it as a letter in a circle does.
+- **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
+- **Not yet in the app:** `InitialsAvatar` still draws initials until this is built; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
 
 ## Known limit
 
