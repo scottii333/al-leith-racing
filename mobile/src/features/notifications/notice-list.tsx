@@ -4,7 +4,9 @@ import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useTranslation } from '@/i18n';
 
 import { COLUMN, type Line, NoticeRow, useColumnPadding } from './notice-row';
@@ -14,12 +16,12 @@ export type NoticeListProps = {
   fallback: Href;
   onOpen?: (line: Line) => void;
   /** Only for the member's list: the pull-down spinner, and whether the last asking failed. */
-  refresh?: { pulled: boolean; onRefresh: () => void; failed: boolean };
+  pull?: PullDown;
   /** Shown in place of the list while it loads or when it could not load. */
   children?: ReactNode;
 };
 
-export function NoticeList({ lines, fallback, onOpen, refresh, children }: NoticeListProps) {
+export function NoticeList({ lines, fallback, onOpen, pull, children }: NoticeListProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const column = useColumnPadding();
@@ -43,8 +45,7 @@ export function NoticeList({ lines, fallback, onOpen, refresh, children }: Notic
           {section.title}
         </Text>
       )}
-      refreshing={refresh?.pulled ?? false}
-      onRefresh={refresh?.onRefresh}
+      refreshControl={pullDownControl(pull)}
       ListHeaderComponent={
         <View className={COLUMN} style={column}>
           <PageHeader
@@ -52,11 +53,7 @@ export function NoticeList({ lines, fallback, onOpen, refresh, children }: Notic
             backLabel={t('notifications.back')}
             fallback={fallback}
           />
-          {refresh?.failed ? (
-            <Text className="px-xs pt-sm text-caption text-muted">
-              {t('loadProblem.savedNote')}
-            </Text>
-          ) : null}
+          <PullDownNote pull={pull} />
         </View>
       }
       ListEmptyComponent={

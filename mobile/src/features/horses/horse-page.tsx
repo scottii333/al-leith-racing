@@ -4,10 +4,12 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -23,7 +25,7 @@ type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
 
 /** One horse: a tall photo (or the logo) with its name, then Overview or Record. */
-export function HorsePage({ horse }: { horse: StableHorse }) {
+export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({
@@ -37,6 +39,7 @@ export function HorsePage({ horse }: { horse: StableHorse }) {
   return (
     <View className="flex-1 bg-background">
       <Animated.ScrollView
+        refreshControl={pullDownControl(pull)}
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
@@ -47,6 +50,7 @@ export function HorsePage({ horse }: { horse: StableHorse }) {
           className="gap-md self-center pt-md tablet:max-w-form"
           style={{ paddingLeft, paddingRight, width: '100%' }}
         >
+          <PullDownNote pull={pull} />
           <PanelSwitch value={panel} onChange={setPanel} />
           {panel === 'overview' ? (
             <HorseOverview horse={horse} />

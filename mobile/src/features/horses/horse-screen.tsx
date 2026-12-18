@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorse, useHorses } from '@/lib/api/horses';
@@ -52,12 +53,13 @@ function useListedHorse(horseKey: string | undefined, listed: boolean) {
 function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: boolean }) {
   const server = useHorses();
   const slow = useSlowWait(server.waiting);
+  const pull = usePullRefresh(server.reload, server.failed);
   const view = horseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
   const found = view.show === 'page' ? view.horse : undefined;
   const horse = found ? toStableHorse(found) : undefined;
   const choice = horsePageChoice(view, horse, useListedHorse(horseKey, listed));
 
-  if (choice.show === 'horse') return <HorsePage horse={choice.horse} />;
+  if (choice.show === 'horse') return <HorsePage horse={choice.horse} pull={pull} />;
   if (choice.show === 'not-found') return <NotFound />;
   return <HorseNotLoaded show={choice.show} onRetry={server.reload} />;
 }

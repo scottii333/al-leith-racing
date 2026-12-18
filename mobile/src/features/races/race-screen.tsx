@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
@@ -23,12 +24,17 @@ export function RaceScreen({ raceId }: { raceId: string | undefined }) {
   const session = useSession();
   const { race, waiting, failed, reload } = useRace(raceId);
   const slow = useSlowWait(waiting);
+  const pull = usePullRefresh(reload, failed);
   const choice = raceChoice(race, slow, failed);
 
   if (choice === 'race' && race) {
     return (
       <>
-        <RacePage race={race} showTrainer={session !== undefined && seesAllTrainers(session)} />
+        <RacePage
+          race={race}
+          showTrainer={session !== undefined && seesAllTrainers(session)}
+          pull={pull}
+        />
         {ownsAsTrainer(session, race.trainerId) ? <RaceActions race={race} /> : null}
       </>
     );
