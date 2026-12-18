@@ -40,7 +40,7 @@ export async function removeAccess(
     .update(profiles)
     .set({ status: 'removed' })
     .where(changeable(id))
-    .returning({ fullName: profiles.fullName });
+    .returning({ id: profiles.id });
   if (!row) return false;
   await tx.delete(devices).where(eq(devices.profileId, id));
   await recordAudit(tx, {
@@ -48,7 +48,7 @@ export async function removeAccess(
     action: 'remove',
     targetTable: 'profiles',
     targetId: id,
-    details: { fullName: row.fullName },
+    details: {},
   });
   return true;
 }
@@ -126,7 +126,7 @@ export class ProfilesRepository {
           action: 'invite',
           targetTable: 'profiles',
           targetId: row!.id,
-          details: { email: input.email, role: input.role },
+          details: { role: input.role },
         });
         await beforeCommit();
         return row!.id;
@@ -138,19 +138,19 @@ export class ProfilesRepository {
 
   rename(member: Member, id: string, fullName: string): Promise<boolean> {
     return this.db.transaction(async (tx) => {
-      const [before] = await tx
-        .select({ fullName: profiles.fullName })
+      const [found] = await tx
+        .select({ id: profiles.id })
         .from(profiles)
         .where(changeable(id))
         .for('update');
-      if (!before) return false;
+      if (!found) return false;
       await tx.update(profiles).set({ fullName }).where(eq(profiles.id, id));
       await recordAudit(tx, {
         actorId: member.id,
         action: 'rename',
         targetTable: 'profiles',
         targetId: id,
-        details: { from: before.fullName, to: fullName },
+        details: {},
       });
       return true;
     });

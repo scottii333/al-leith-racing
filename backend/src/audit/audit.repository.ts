@@ -7,7 +7,7 @@ import type { AuditPage } from './audit.schemas.js';
 
 export type AuditEntry = typeof auditLog.$inferInsert;
 
-// Takes the caller's transaction, so the change and its record are saved together or not at all.
+// Takes the caller's transaction, so the change and its record are saved together or not at all. The details never hold a name or email, so a deleted account leaves none behind (decision 0066).
 export async function recordAudit(
   tx: Transaction,
   entry: AuditEntry,
