@@ -66,7 +66,8 @@ for (const locale of ["en", "ar"] as const) {
       page,
     }) => {
       await page.goto(`/${locale}/achievements`);
-      const [event] = await listOf<Event>(page);
+      // Newest first: Ezz Al Leith's Chelmsford win is first, Al Laith's is second.
+      const [, event] = await listOf<Event>(page);
       expect(event["@type"]).toBe("SportsEvent");
       expect(event.name).toBe(RACE[locale]);
       expect(event.startDate).toBe("2026-12-12");
@@ -104,11 +105,12 @@ for (const locale of ["en", "ar"] as const) {
       expect(graph).not.toContain("Breeders");
     });
 
-    test("News publishes it first, as an article with its race photo and the race it is about", async ({
+    test("News publishes it as an article with its race photo and the race it is about", async ({
       page,
     }) => {
       await page.goto(`/${locale}/news`);
-      const [article] = await listOf<Article>(page);
+      // Newest first: Ezz Al Leith's Chelmsford report is first, Al Laith's is second.
+      const [, article] = await listOf<Article>(page);
       expect(article["@type"]).toBe("NewsArticle");
       expect(article.headline).toBe(words.headline);
       expect(article.datePublished).toBe("2026-12-12");
@@ -121,7 +123,7 @@ for (const locale of ["en", "ar"] as const) {
       expect(article.about.name).toBe(RACE[locale]);
       expect(article.about.description).toContain(words.category);
       expect(article.about.location.address.addressCountry).toBe("AE");
-      await expect(page.locator("#report-alLaith2026 h2")).toHaveText(
+      await expect(page.locator("#report-alLaith2026 h3")).toHaveText(
         words.headline,
       );
     });
