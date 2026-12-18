@@ -1,3 +1,4 @@
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useMember } from '@/lib/api/members';
 
@@ -7,8 +8,8 @@ import { memberView } from './member-list';
 export function useMemberView(link: unknown) {
   const server = useMember(link);
   const slow = useSlowWait(server.waiting);
-  return {
-    view: memberView({ member: server.member, slow, failed: server.failed }),
-    retry: server.reload,
-  };
+  const view = memberView({ member: server.member, slow, failed: server.failed });
+  // The note only fits a page that is showing a saved account; the problem view has Try again.
+  const pull = usePullRefresh(server.reload, server.failed && view.show === 'page');
+  return { view, retry: server.reload, pull };
 }

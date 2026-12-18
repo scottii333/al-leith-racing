@@ -9,6 +9,7 @@ import { loadState } from '@/lib/api/load-state';
 import { useSession } from '@/lib/session';
 
 import { ProfileView } from './profile-view';
+import { useProfilePull } from './use-profile-pull';
 import { useSignedInName } from './use-signed-in-name';
 
 /**
@@ -31,6 +32,10 @@ export function OwnProfileScreen() {
     slow: postsSlow,
     failed: feed.failed,
   });
+  const pull = useProfilePull(
+    { data: feed.posts, failed: feed.failed, reload: feed.reload },
+    { data: server.horses, failed: server.failed, reload: server.reload },
+  );
   if (!session) return null;
   const owner = { id: session.userId, name, role: t(`members.roles.${session.role}`) };
   return (
@@ -42,6 +47,7 @@ export function OwnProfileScreen() {
       horseLoad={{ state, retry: server.reload }}
       posts={feed.posts}
       postLoad={{ state: postState, retry: feed.reload }}
+      pull={pull}
     />
   );
 }

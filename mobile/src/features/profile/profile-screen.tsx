@@ -18,6 +18,7 @@ import { useSession } from '@/lib/session';
 
 import { accountProfileChoice } from './account-profile-view';
 import { ProfileView } from './profile-view';
+import { useProfilePull } from './use-profile-pull';
 import { useSignedInName } from './use-signed-in-name';
 
 type ProfileScreenProps = {
@@ -61,6 +62,10 @@ function TrainerProfile({ account, opened }: { account: TrainerAccount; opened: 
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const postLoad = useLoadable(updates.posts, updates);
   const horseLoad = useLoadable(server.horses, server);
+  const pull = useProfilePull(
+    { data: updates.posts, failed: updates.failed, reload: updates.reload },
+    { data: server.horses, failed: server.failed, reload: server.reload },
+  );
   return (
     <ProfileView
       owner={{ ...account, role: t('members.roles.trainer') }}
@@ -70,6 +75,7 @@ function TrainerProfile({ account, opened }: { account: TrainerAccount; opened: 
       postLoad={postLoad}
       horses={horses}
       horseLoad={horseLoad}
+      pull={pull}
     />
   );
 }

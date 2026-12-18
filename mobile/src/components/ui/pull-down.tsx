@@ -9,9 +9,19 @@ export function pullDownControl(pull: PullDown | undefined) {
   return <RefreshControl refreshing={pull.pulled} onRefresh={pull.onRefresh} />;
 }
 
-/** The short note under the header when asking our server again failed and the page kept its data. */
-export function PullDownNote({ pull }: { pull: PullDown | undefined }) {
+/**
+ * The short note under the header when asking our server again failed and the page kept its data.
+ * `flush` drops its own small inset, for a page that already insets and spaces it.
+ */
+export function PullDownNote({
+  pull,
+  flush = false,
+}: {
+  pull: PullDown | undefined;
+  flush?: boolean;
+}) {
   const { t } = useTranslation();
   if (!pull?.failed) return null;
-  return <Text className="px-xs pt-sm text-caption text-muted">{t('loadProblem.savedNote')}</Text>;
+  const inset = flush ? '' : 'px-xs pt-sm ';
+  return <Text className={`${inset}text-caption text-muted`}>{t('loadProblem.savedNote')}</Text>;
 }

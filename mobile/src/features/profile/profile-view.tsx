@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowBack } from '@/components/ui/arrow-icons';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
@@ -13,6 +14,9 @@ import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { mayReportMember } from '@/features/report/report-target';
 import { useOpenScreen } from '@/hooks/use-open-screen';
+import type { PullDown } from '@/hooks/use-pull-refresh';
+import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -42,6 +46,8 @@ type ProfileViewProps = {
   posts: readonly FeedPost[] | undefined;
   /** Where those updates stand while they load. */
   postLoad: Loadable;
+  /** Pulling the page down asks our server again; left out, the page has no pull-down. */
+  pull?: PullDown;
 };
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
@@ -79,6 +85,7 @@ export function ProfileView(props: ProfileViewProps) {
               horsesCounted={horsesReady}
               postsCounted={postsReady}
             />
+            <ProfileNote pull={props.pull} />
             <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
               <ProfileTabs value={tab} onChange={setTab} />
             </View>
@@ -88,6 +95,7 @@ export function ProfileView(props: ProfileViewProps) {
         ListFooterComponent={
           tab === 'horses' ? <HorsesTab profile={profile} load={horseLoad} /> : undefined
         }
+        refreshControl={pullDownControl(props.pull)}
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
@@ -99,6 +107,18 @@ export function ProfileView(props: ProfileViewProps) {
 }
 
 const isReady = (load: Loadable) => load.state === 'ready';
+
+/** The failed-refresh note, lined up with the name above it; nothing when the refresh worked. */
+function ProfileNote({ pull }: { pull: PullDown | undefined }) {
+  const { isTablet } = useScreenSize();
+  const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
+  if (!pull?.failed) return null;
+  return (
+    <View className="self-center tablet:max-w-form" style={{ ...edges, width: '100%' }}>
+      <PullDownNote pull={pull} flush />
+    </View>
+  );
+}
 
 /** The person's horses, or their shapes or problem while they load. */
 function HorsesTab({ profile, load }: { profile: Profile; load: Loadable }) {
