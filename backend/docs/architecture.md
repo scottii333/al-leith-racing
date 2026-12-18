@@ -76,7 +76,7 @@ flowchart TD
 | `src/health/` | `/health` (the server is alive) and `/ready` (it can reach the database). | Built |
 | `src/auth/` | Who is asking: the Cognito pass check, the sign-in check that loads the member, and the member type. | Built |
 | `src/audit/` | Writes the admin record (`audit_log`) inside the same step as the change it records, and `GET /audit-log` for the admin. | Built |
-| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`). | Built |
+| `src/common/` | Small helpers two or more features need, one job per file: paging, the date cursor, the UAE date, the "system admin only" rule (`admin.policy.ts`), the rate limits (`rate-limit.ts`), and the error filter that keeps the values of a failed save out of the log (`unexpected-error.filter.ts`). | Built |
 | `src/horses/` | `GET /horses`, `GET /horses/:slug`, `POST /horses`, `PATCH /horses/:id` | Built |
 | `src/race-entries/` | `GET /race-entries`, `GET /race-entries/:id`, `POST /race-entries`, `PATCH /race-entries/:id`, `DELETE /race-entries/:id` | Built |
 | `src/updates/` | The feed, one update, removing, likes, "Seen by", and comments. Also the development-only command that adds fake test updates (`dev-test-updates.*`, `npm run db:seed:dev`), never an address. `sample-clips.ts` is the one list of those test clips; `video-links.ts` is the one place that turns a stored file name into a link | Built (posting waits for S3) |
