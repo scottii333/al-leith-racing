@@ -78,7 +78,7 @@ describe('Who removes and restores a horse (e2e)', () => {
   });
 
   it('refuses a second trainer of the horse, who did not add it (403)', async () => {
-    const horse = await add('Shared Horse');
+    const horse = await add('Second Trainer Horse');
     await db
       .insert(horseTrainers)
       .values({ horseId: horse.id, trainerId: s.accounts.two.id });
