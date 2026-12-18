@@ -1,8 +1,9 @@
-import { type Href, useNavigation, useRouter } from 'expo-router';
+import { type Href, useNavigation } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -36,7 +37,7 @@ export type Line = {
  */
 export function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const navigation = useNavigation();
   const column = useColumnPadding();
 
@@ -49,7 +50,7 @@ export function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) 
         const tab = tabOfList(line.href);
         // A tab's own list cannot be pushed from inside another tab, so switch to that tab instead.
         if (tab) navigation.navigate(tab as never);
-        else router.push(line.href);
+        else openScreen(line.href);
       }}
       className={`active:opacity-70 ${line.unread ? 'bg-tint' : ''}`}
     >

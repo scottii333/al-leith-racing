@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type Language } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
@@ -43,7 +44,7 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
   const extras = raceExtras(race, (metres) => t('races.distance', { metres }), language);
 
   return (
-    <Link href={`/members/race/${encodeURIComponent(race.key)}`} asChild>
+    <Link href={`/members/race/${encodeURIComponent(race.key)}`} onPress={guardLinkPress} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[

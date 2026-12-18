@@ -1,14 +1,14 @@
-import { useRouter } from 'expo-router';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import type { ReportFact } from '@/features/wins/report-facts';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 
 /** From this text size up, a half-width box is too narrow for a long label like "Racecourse". */
 const ONE_COLUMN_FROM = 1.5;
 
 /** The facts as a two-column grid of labelled boxes, one column at large text. The trainer's name opens their details sheet. */
 export function FactsGrid({ facts }: { facts: ReportFact[] }) {
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const single = useWindowDimensions().fontScale >= ONE_COLUMN_FROM;
 
   return (
@@ -38,7 +38,7 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
             key={fact.label}
             accessibilityRole="link"
             accessibilityLabel={label}
-            onPress={() => router.push({ pathname: '/trainer/[key]', params: { key: trainerKey } })}
+            onPress={() => openScreen({ pathname: '/trainer/[key]', params: { key: trainerKey } })}
             className={`${box} active:opacity-70`}
             style={lines}
           >

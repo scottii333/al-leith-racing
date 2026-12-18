@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +8,7 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -124,7 +124,7 @@ function MemberHead({ member }: { member: Account }) {
  */
 function AccountGroup({ member }: { member: Account }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const session = useSession();
   const label = t('admin.detail.name');
   const changeable = mayChange(member, session);
@@ -138,7 +138,7 @@ function AccountGroup({ member }: { member: Account }) {
           label={label}
           value={member.fullName}
           icon="user-circle"
-          onPress={() => router.push(`/members/admin-name/${member.id}`)}
+          onPress={() => openScreen(`/members/admin-name/${member.id}`)}
         />
       ) : (
         <SettingsInfoRow label={label} value={member.fullName} icon="user-circle" />

@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -7,6 +6,7 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
@@ -30,14 +30,14 @@ export function UnlockScreen() {
 /** Face ID (or fingerprint) asked once on arrival, and the password way in, each safe from double taps. */
 function useUnlock() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const [busy, setBusy] = useState(false);
 
   const signInWithPassword = useCallback(async () => {
     await signOut();
     setAppLocked(false);
-    router.push('/sign-in');
-  }, [router]);
+    openScreen('/sign-in');
+  }, [openScreen]);
 
   const unlock = useCallback(async () => {
     setBusy(true);
@@ -52,10 +52,10 @@ function useUnlock() {
     if (result !== 'cancelled') setAppLocked(false);
     if (result === 'changed') {
       Alert.alert(t('unlock.changed'), undefined, [
-        { text: t('unlock.ok'), onPress: () => router.push('/sign-in') },
+        { text: t('unlock.ok'), onPress: () => openScreen('/sign-in') },
       ]);
     }
-  }, [t, router]);
+  }, [t, openScreen]);
 
   // Signing out twice, or opening Sign in twice, would happen on a double tap.
   const usePassword = usePressOnce(signInWithPassword);

@@ -37,6 +37,8 @@ function openTappedPage(path: string) {
   const page = linkInTab(path) as Href;
   // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
   if (isAppLocked() && getSession()) openWhenSignedIn(page);
+  // A tap on a phone notification happens outside the app, so the in-app tap lock must not drop it.
+  // eslint-disable-next-line no-restricted-syntax
   else router.push(page);
 }
 

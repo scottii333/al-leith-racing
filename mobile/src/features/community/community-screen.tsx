@@ -13,6 +13,7 @@ import { SearchBar } from '@/components/ui/search-bar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -126,7 +127,7 @@ function TrainerRow({ trainer, horses }: RowProps) {
       : `${role} · ${t(`horses.count.${pluralForm(count, language)}`, { count: String(count) })}`;
 
   return (
-    <Link href={`/members/member/${trainer.id}`} asChild>
+    <Link href={`/members/member/${trainer.id}`} onPress={guardLinkPress} asChild>
       <Pressable
         // Home has rows with the same label underneath, so screen tests tap this unique id.
         testID={`community-person-${trainer.id}`}

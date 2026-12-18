@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { FlatList, View } from 'react-native';
 
 import { size, spacing } from '@/constants/theme';
 import { HomeSection } from '@/features/home/home-section';
 import { RESULT_COUNT } from '@/features/home/latest-results';
 import { WinCard } from '@/features/home/win-card';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestUaeWins } from '@/lib/data/wins';
@@ -15,14 +15,17 @@ const ROW_COUNT = 5;
 /** "Latest wins": a sideways row on phones, three columns on tablets. "See all" opens Wins. */
 export function LatestWins() {
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const { isTablet } = useScreenSize();
   const wins = getLatestUaeWins(ROW_COUNT, RESULT_COUNT);
 
   return (
     <HomeSection
       title={t('home.latestWins')}
-      action={{ label: t('home.seeAll'), onPress: () => router.navigate('/achievements') }}
+      action={{
+        label: t('home.seeAll'),
+        onPress: () => openScreen('/achievements', { navigate: true }),
+      }}
       edgeToEdge={!isTablet}
     >
       {isTablet ? (

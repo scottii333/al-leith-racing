@@ -205,6 +205,7 @@ flowchart TD
   ncomponents_ui["components/ui"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nmessages["messages"]
   ncomponents_wins["components/wins"] --> nconstants["constants"]
+  ncomponents_wins["components/wins"] --> nhooks["hooks"]
   ncomponents_wins["components/wins"] --> ni18n["i18n"]
   ncomponents_wins["components/wins"] --> nlib["lib"]
   nfeatures_admin["features/admin"] --> ncomponents_ui["components/ui"]

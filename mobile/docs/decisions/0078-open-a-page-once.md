@@ -1,6 +1,6 @@
 # 0078 — A page opens once, however fast the taps
 
-**State:** Accepted (2026-12-16). Step 1, the members' updates, built. Step 2, every other page, waits for the owner's go.   **Date:** 2026-12-16
+**State:** Accepted (2026-12-16). Step 1, the members' updates, built. Step 2, every other page, built 2026-12-18 (issue #317).   **Date:** 2026-12-16
 
 **In plain words:** on the owner's iPhone, a quick double tap on an update opened its page twice: two slide-ins, and Back had to be pressed twice. Now, once a tap opens a page, every other tap that would open a page is ignored for 0.6 seconds. A real second tap a moment later works as normal.
 
@@ -8,7 +8,7 @@
 
 - **One lock for the whole app** in `src/hooks/use-open-screen.ts` ([shared pieces](../shared-pieces.md), "Taps that open a page"). After a page opens, any open in the next 0.6 seconds (`OPEN_LOCK_MS`) is dropped, whichever button it came from. A double tap takes about 0.3 seconds, so 0.6 seconds catches it without slowing a person who taps on purpose.
 - **Buttons** open pages with `useOpenScreen()`. **Links** keep their `<Link>` and get `onPress={guardLinkPress}`, so screen readers still hear the same role and words.
-- **Tested** with a clock the test moves by hand (`use-open-screen.test.ts`): the first tap opens, a second tap within the lock is ignored, a tap after the lock opens, and a different page inside the lock is ignored too.
+- **Tested** with a clock the test moves by hand (`use-open-screen.test.ts`): the first tap opens, a second tap within the lock is ignored, a tap after the lock opens, a different page inside the lock is ignored too, and a page that is already in the app (`navigate`) is held by the same lock. A second test file (`scripts/open-guard-rules.test.js`) proves that the lint rules refuse an unguarded `router.push`, `router.navigate` and `<Link>`.
 - Expo Router 58.0.35 has no built-in way to ignore a second tap. Its only related option is `dangerouslySingular` (below).
 
 ## Pros
@@ -20,16 +20,20 @@
 ## Cons and risks
 
 - A person who really wants a second page within 0.6 seconds must tap again. In practice nobody does that.
-- Every tap that opens a page must go through the hook; a plain `router.push` still opens twice. Step 2 moves the rest, and a review checks new code.
+- Every tap that opens a page must go through the hook; a plain `router.push` still opens twice. ESLint now refuses it (step 2).
 
 ## Other options we turned down, and why
 
 - **Expo Router's `dangerouslySingular`:** removes the copy of the page from Back history instead of stopping the second tap. It is marked dangerous, it changes what Back does, and it filters history even when nothing opens. The second slide-in still plays.
 - **A wait on each button (like `usePressOnce`):** each button would have its own lock, so a tap on the update and then on its author's name would still open two pages. It would also be repeated in every button.
 
-## Step 2 (after the owner's go)
+## Step 2 (built 2026-12-18, issue #317)
 
-Move every other `router.push`, `router.navigate` and `<Link>` that opens a page to the same lock: sign-in, notifications, races, horses, admin, search, wins, team, settings, launch, community and the profile's updates and horses grid. The exact list is in issue #317.
+Every other tap that opens a page now uses the same lock: sign-in, notifications, the bell and Search, races, horses, trainers, the admin pages, wins, team, settings, the unlock screen and the profile's updates and horses. Three things were added with it:
+
+- **`{ navigate: true }`** for a page that already sits in the app (the Team tab, "See all" on Home): it goes there instead of stacking a copy, and the same lock still applies.
+- **A check that keeps it true.** ESLint refuses a `router.push`, a `router.navigate` or a `<Link>` without `onPress`, so new code cannot bring the double-open bug back. This replaces "a review checks new code" in the risks above.
+- **One place left on purpose:** a tap on a phone notification (`src/app/_layout.tsx`). It happens outside the app and cannot be a double tap, and the lock could wrongly drop it right after another page opened.
 
 ## Reconsider when
 

@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +6,7 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -41,7 +41,7 @@ type ProfileHeaderProps = {
 export function ProfileHeader(props: ProfileHeaderProps) {
   const { profile, own, horsesCounted = true, postsCounted = true } = props;
   const { t } = useTranslation();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const { isTablet } = useScreenSize();
   const coverHeight = useProfileCoverHeight();
   const { paddingLeft, paddingRight } = useSafePadding({
@@ -81,7 +81,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
             label={t('profile.editProfile')}
             title={t('profile.editProfile')}
             large
-            onPress={() => router.push('/members/edit-profile')}
+            onPress={() => openScreen('/members/edit-profile')}
           />
         ) : null}
       </View>

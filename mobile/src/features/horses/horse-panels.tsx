@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { isHorseSex } from '@/lib/data/horse-input';
@@ -97,7 +98,7 @@ function WinRow({ win }: { win: Win }) {
   });
 
   return (
-    <Link href={`/win/${win.key}`} asChild>
+    <Link href={`/win/${win.key}`} onPress={guardLinkPress} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${grade}${line}`}

@@ -1,11 +1,4 @@
-import {
-  type Href,
-  Redirect,
-  usePathname,
-  usePreventRemove,
-  useRouter,
-  useSegments,
-} from 'expo-router';
+import { type Href, Redirect, usePathname, usePreventRemove, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler, Platform } from 'react-native';
 
@@ -16,6 +9,7 @@ import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up'
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useScheme } from '@/hooks/use-theme';
 import { mustAgreeToRules, useSession } from '@/lib/session';
 
@@ -32,7 +26,7 @@ export default function MembersLayout() {
 function MembersTabs() {
   const scheme = useScheme();
   const session = useSession();
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const segments = useSegments();
   const pathname = usePathname();
   // Android's Back on Updates closes the app, as on any tab root, instead of showing the public Home or Welcome.
@@ -63,7 +57,7 @@ function MembersTabs() {
           tabs={tabs}
           onNewUpdate={() => {
             // The menu stays visible over New update; a second tap must not cover the draft.
-            if (segments.at(-1) !== 'new-post') router.push(newUpdateHref(segments));
+            if (segments.at(-1) !== 'new-post') openScreen(newUpdateHref(segments));
           }}
         />
       )}

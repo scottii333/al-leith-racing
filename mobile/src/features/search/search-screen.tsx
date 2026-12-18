@@ -1,10 +1,11 @@
-import { type NativeStackNavigationProp, Stack, useNavigation, useRouter } from 'expo-router';
+import { type NativeStackNavigationProp, Stack, useNavigation } from 'expo-router';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Keyboard, Platform, Text, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 
 import { spacing } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
+import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -130,16 +131,16 @@ function useResultGrid() {
 
 /** A win opens its race report; a trainer opens their sheet, as on the Team tab. */
 function useOpenResult() {
-  const router = useRouter();
+  const openScreen = useOpenScreen();
   const openWin = useOpenWin();
   return useCallback(
     (result: SearchResult) => {
       // Otherwise the phone brings the keyboard back over the results when people come Back.
       Keyboard.dismiss();
       if (result.kind === 'win') openWin(result.win.key);
-      else router.push({ pathname: '/trainer/[key]', params: { key: result.member.key } });
+      else openScreen({ pathname: '/trainer/[key]', params: { key: result.member.key } });
     },
-    [openWin, router],
+    [openWin, openScreen],
   );
 }
 
