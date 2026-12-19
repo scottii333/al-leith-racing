@@ -70,7 +70,7 @@ export type PickedMedia = PickedPhoto & {
   bytes?: number;
   seconds?: number;
 };
-export type MediaProblem = 'photoTooLarge' | 'tooLarge' | 'wrongType';
+type MediaProblem = 'photoTooLarge' | 'tooLarge' | 'wrongType';
 export type MediaCheck = { ok: true; media: PickedMedia } | { ok: false; problem: MediaProblem };
 
 type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type' | 'duration'>;

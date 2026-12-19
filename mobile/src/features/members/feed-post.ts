@@ -9,7 +9,7 @@ export type PostMediaItem =
   | { id: string; kind: 'video'; uri: string; poster?: string; seconds?: number };
 
 /** How many members like an update and whether the signed-in person is one of them, from our server. */
-export type PostLikes = { count: number; mine: boolean };
+type PostLikes = { count: number; mine: boolean };
 
 /** The trainer who posted: their account (decision 0063), never a Team page trainer. */
 export type PostAuthor = { id: string; name: string; photoUrl?: string };
