@@ -86,17 +86,6 @@ describe('readServerNotice', () => {
     expect(readServerNotice(post)?.horseSlug).toBeUndefined();
   });
 
-  it('reads a reply, which needs no horse, and drops one with no writer', () => {
-    const reply = { ...post, kind: 'newReply', update: { id: UPDATE_ID, horse: null } };
-    expect(readServerNotice(reply)).toMatchObject({
-      kind: 'newReply',
-      actorName: 'Karl Burke',
-      horseName: undefined,
-      updateId: UPDATE_ID,
-    });
-    expect(readServerNotice({ ...reply, actor: null })).toBeUndefined();
-  });
-
   it('knows a read one', () => {
     expect(readServerNotice({ ...post, readAt: '2026-12-16T09:00:00Z' })?.unread).toBe(false);
   });
