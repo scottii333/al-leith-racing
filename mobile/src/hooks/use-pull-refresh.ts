@@ -8,15 +8,21 @@ export type PullDown = {
   failed: boolean;
 };
 
+/** A quick answer would hide the spinner before anyone sees it, so it shows at least this long. */
+const SPINNER_MIN_MS = 700;
+
 /** Holds the pull-down spinner until the reload ends, and lets it go even when the reload fails. */
 export async function runPull(
   reload: () => Promise<unknown>,
   setPulled: (pulled: boolean) => void,
+  minMs: number = SPINNER_MIN_MS,
 ): Promise<void> {
   setPulled(true);
+  const shownLongEnough = new Promise((resolve) => setTimeout(resolve, minMs));
   try {
     await reload();
   } finally {
+    await shownLongEnough;
     setPulled(false);
   }
 }
