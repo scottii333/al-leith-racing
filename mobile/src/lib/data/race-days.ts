@@ -7,12 +7,12 @@ import raceDaysData from './race-days.json';
  */
 
 export type VenueKey = 'meydan' | 'jebelali' | 'abudhabi' | 'alain' | 'sharjah';
-export type Breed = 'thoroughbred' | 'arabian';
-export type RaceClass = 'G1' | 'G2' | 'G3' | 'listed' | 'maiden' | 'conditions' | 'handicap';
+type Breed = 'thoroughbred' | 'arabian';
+type RaceClass = 'G1' | 'G2' | 'G3' | 'listed' | 'maiden' | 'conditions' | 'handicap';
 /** "For 4YO+" (plus) or "For 4YO" (that age only), or Northern and Southern Hemisphere ages. */
-export type Ages = { age: number; plus: boolean } | { nh: number; sh: number };
+type Ages = { age: number; plus: boolean } | { nh: number; sh: number };
 
-export type Race = {
+type Race = {
   /** The race's own name in its official spelling; unnamed races use their number. */
   name?: string;
   number?: number;

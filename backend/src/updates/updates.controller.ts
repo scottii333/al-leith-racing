@@ -28,11 +28,13 @@ import {
   editUpdateSchema,
   feedSchema,
   likersPageSchema,
+  viewersPageSchema,
   uploadRequestSchema,
   type CreateUpdate,
   type EditUpdate,
   type Feed,
   type LikersPage,
+  type ViewersPage,
   type UploadRequest,
 } from './updates.schemas.js';
 import { UpdateEditsService } from './update-edits.service.js';
@@ -156,7 +158,11 @@ export class UpdatesController {
   }
 
   @Get(':id/views')
-  viewers(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
-    return this.updates.viewers(member, id);
+  viewers(
+    @CurrentUser() member: Member,
+    @Param('id', updateId) id: string,
+    @Query({ schema: viewersPageSchema }) page: ViewersPage,
+  ) {
+    return this.updates.viewers(member, id, page);
   }
 }

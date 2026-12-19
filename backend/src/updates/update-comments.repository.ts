@@ -108,21 +108,38 @@ export class UpdateCommentsRepository {
 
   // The comment and its notification are saved together (R10: never about your own action).
   // A reply tells the writer of the comment it answers and the trainer who posted; a comment tells the trainer who posted.
+  // The same client id again saves nothing and tells no one: the first comment is returned (issue V06).
   create(
     updateId: string,
     profileId: string,
     body: string,
     parentId?: string,
-  ): Promise<string> {
+    clientId?: string,
+  ): Promise<{ id: string; updateId: string }> {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
         .insert(updateComments)
-        .values({ updateId, profileId, body, parentId })
+        .values({ updateId, profileId, body, parentId, clientId })
+        .onConflictDoNothing({
+          target: [updateComments.profileId, updateComments.clientId],
+        })
         .returning({ id: updateComments.id });
+      if (!row) {
+        const [first] = await tx
+          .select({ id: updateComments.id, updateId: updateComments.updateId })
+          .from(updateComments)
+          .where(
+            and(
+              eq(updateComments.profileId, profileId),
+              eq(updateComments.clientId, clientId!),
+            ),
+          );
+        return first!;
+      }
       if (parentId)
         await notifyReplyRecipients(tx, updateId, parentId, profileId);
       else await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
-      return row!.id;
+      return { id: row.id, updateId };
     });
   }
 

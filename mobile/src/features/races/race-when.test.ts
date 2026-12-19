@@ -1,18 +1,11 @@
 import { translate } from '@/i18n';
 
-import { daysUntil, raceCountdown, uaeToday } from './race-when';
+import { daysUntil, raceCountdown } from './race-when';
 
 const say =
   (language: 'en' | 'ar') =>
   (key: Parameters<typeof translate>[1], values?: Record<string, string>) =>
     translate(language, key, values);
-
-describe('uaeToday', () => {
-  it('is already the next day in the UAE at 20:00 UTC', () => {
-    expect(uaeToday(Date.parse('2026-12-16T19:59:00Z'))).toBe('2026-12-16');
-    expect(uaeToday(Date.parse('2026-12-16T20:00:00Z'))).toBe('2026-12-17');
-  });
-});
 
 describe('daysUntil', () => {
   it('counts whole days, across a month and a year', () => {

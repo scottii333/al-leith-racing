@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -80,6 +81,7 @@ export class UpdateCommentsService {
     updateId: string,
     body: string,
     parentId?: string,
+    clientId?: string,
   ) {
     await this.updates.findVisible(member, updateId);
     if (parentId) {
@@ -89,8 +91,17 @@ export class UpdateCommentsService {
       if (parent.parentId)
         throw new BadRequestException('A reply cannot be answered');
     }
-    const id = await this.comments.create(updateId, member.id, body, parentId);
-    return this.toView((await this.comments.find(updateId, id))!);
+    const saved = await this.comments.create(
+      updateId,
+      member.id,
+      body,
+      parentId,
+      clientId,
+    );
+    // A client id is for one post only, so using it for another update is a mistake, not a retry.
+    if (saved.updateId !== updateId)
+      throw new ConflictException('This post was already sent elsewhere');
+    return this.toView((await this.comments.find(updateId, saved.id))!);
   }
 
   async edit(member: Member, updateId: string, id: string, body: string) {

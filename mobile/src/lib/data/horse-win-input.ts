@@ -19,11 +19,11 @@ export const WIN_LIMITS = {
   report: 2000,
 } as const;
 /** The shortest and longest race, in metres, as for a race entry. */
-export const WIN_METRES = { min: 800, max: 7200 } as const;
+const WIN_METRES = { min: 800, max: 7200 } as const;
 /** The fewest and most runners in a race. */
-export const WIN_FIELD = { min: 2, max: 40 } as const;
+const WIN_FIELD = { min: 2, max: 40 } as const;
 /** A win cannot be older than this year, so a typo in the year is caught. */
-export const WIN_FIRST_DATE = '1900-01-01';
+const WIN_FIRST_DATE = '1900-01-01';
 
 /** What the Add a win form holds, before it is checked: every box as the person wrote it. */
 export type WinInput = {

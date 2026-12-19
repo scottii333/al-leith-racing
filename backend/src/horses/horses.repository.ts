@@ -11,6 +11,11 @@ import {
   profiles,
   wins,
 } from '../database/schema/index.js';
+import {
+  HORSES_PER_DAY,
+  refuseAboveDailyLimit,
+  withinLastDay,
+} from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
@@ -46,6 +51,9 @@ const ownAndShown = (trainerId: string, id: string) =>
     isNull(horses.deletedAt),
   );
 
+// The most horses one answer holds; the app reads the list as one array, so there is no paging.
+export const HORSES_LIST_MAX = 500;
+
 @Injectable()
 export class HorsesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -72,13 +80,14 @@ export class HorsesRepository {
     );
   }
 
-  // One stable is a few hundred horses at most, so the list comes in one answer.
+  // One stable is a few hundred horses, so the list comes in one answer; the cap keeps it small if that ever grows.
   list(member: Member): Promise<HorseRow[]> {
     return this.db
       .select(horseColumns)
       .from(horses)
       .where(this.visibleTo(member))
-      .orderBy(asc(horses.name));
+      .orderBy(asc(horses.name))
+      .limit(HORSES_LIST_MAX);
   }
 
   async findBySlug(
@@ -138,18 +147,39 @@ export class HorsesRepository {
   ): Promise<HorseRow> {
     try {
       return await this.db.transaction(async (tx) => {
+        await refuseAboveDailyLimit(
+          tx,
+          horses,
+          member.id,
+          HORSES_PER_DAY,
+          'Too many horses added today',
+        );
+        const slug = horseSlug(input.name);
+        // Add, remove and add again must not tell the owners again (T-06).
+        const [told] = await tx
+          .select({ id: horses.id })
+          .from(horses)
+          .where(
+            and(
+              eq(horses.addedBy, member.id),
+              eq(horses.slug, slug),
+              withinLastDay(horses.createdAt),
+            ),
+          )
+          .limit(1);
         const [horse] = await tx
           .insert(horses)
-          .values({ ...input, slug: horseSlug(input.name), addedBy: member.id })
+          .values({ ...input, slug, addedBy: member.id })
           .returning(horseColumns);
         await tx
           .insert(horseTrainers)
           .values({ horseId: horse!.id, trainerId });
-        await notifyOwnersAndAdmin(tx, {
-          kind: 'horseAdded',
-          horseId: horse!.id,
-          actorId: member.id,
-        });
+        if (!told)
+          await notifyOwnersAndAdmin(tx, {
+            kind: 'horseAdded',
+            horseId: horse!.id,
+            actorId: member.id,
+          });
         return horse!;
       });
     } catch (error) {

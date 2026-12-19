@@ -347,6 +347,45 @@ describe('Updates (e2e)', () => {
     await edit(comment.id, s.token.owner, { body: 'Back again' }).expect(404);
   });
 
+  it('saves a comment sent twice with the same client id once, and tells the trainer once', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const clientId = '0193b6a2-7c1e-7d3a-9f00-aaaaaaaaaaaa';
+    const send = () =>
+      request(server())
+        .post(comments)
+        .set(as(s.token.owner))
+        .send({ body: 'Once only', clientId });
+    const first = await send().expect(201);
+    const again = await send().expect(201);
+    expect(again.body.id).toBe(first.body.id);
+    const list = await request(server())
+      .get(comments)
+      .query({ limit: 50 })
+      .set(as(s.token.owner));
+    expect(
+      list.body.items.filter((c: { body: string }) => c.body === 'Once only'),
+    ).toHaveLength(1);
+    // The id belongs to one post: using it on another update is refused.
+    const other = await postUpdate();
+    try {
+      await request(server())
+        .post(`/updates/${other}/comments`)
+        .set(as(s.token.owner))
+        .send({ body: 'Elsewhere', clientId })
+        .expect(409);
+    } finally {
+      await db.delete(updates).where(eq(updates.id, other));
+    }
+  });
+
+  it('refuses a comment with a NUL character instead of failing in the database', async () => {
+    await request(server())
+      .post(`/updates/${updateId}/comments`)
+      .set(as(s.token.owner))
+      .send({ body: 'Bad\u0000text' })
+      .expect(400);
+  });
+
   it('counts only owners and the admin in "Seen by", shown only to the trainer who posted (R5)', async () => {
     const views = `/updates/${updateId}/views`;
     await request(server()).post(views).set(as(s.token.one)).expect(204);
@@ -362,6 +401,29 @@ describe('Updates (e2e)', () => {
     ]);
     await request(server()).get(views).set(as(s.token.owner)).expect(403);
     await request(server()).get(views).set(as(s.token.two)).expect(404);
+  });
+
+  it('pages "Seen by" with a next cursor', async () => {
+    const views = `/updates/${updateId}/views`;
+    await request(server()).post(views).set(as(s.token.admin)).expect(204);
+    await request(server()).post(views).set(as(s.token.owner)).expect(204);
+    const first = await request(server())
+      .get(views)
+      .query({ limit: 1 })
+      .set(as(s.token.one))
+      .expect(200);
+    expect(first.body.items).toHaveLength(1);
+    expect(first.body.next).toMatch(/^\d{4}-.*Z_[0-9a-f-]{36}$/);
+    const second = await request(server())
+      .get(views)
+      .query({ limit: 1, after: first.body.next })
+      .set(as(s.token.one))
+      .expect(200);
+    expect(second.body.items).toHaveLength(1);
+    expect(second.body.items[0].id).not.toBe(first.body.items[0].id);
+    const all = await request(server()).get(views).set(as(s.token.one));
+    expect(all.body.items.length).toBeGreaterThanOrEqual(2);
+    expect(all.body.next).toBeNull();
   });
 
   it('says whether each person has seen the update, in the feed and on its own page (R5)', async () => {

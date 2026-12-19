@@ -19,6 +19,7 @@ import {
   type CreateUpdate,
   type Feed,
   type LikersPage,
+  type ViewersPage,
   type UploadRequest,
 } from './updates.schemas.js';
 
@@ -100,7 +101,7 @@ export class UpdatesService {
     if (member.role !== 'trainer') await this.updates.recordView(id, member.id);
   }
 
-  async viewers(member: Member, id: string) {
+  async viewers(member: Member, id: string, page: ViewersPage) {
     const update = await this.findVisible(member, id);
     await this.authorization.authorize(
       UpdatePolicy,
@@ -108,9 +109,13 @@ export class UpdatesService {
       member,
       update,
     );
-    const rows = await this.updates.viewers(id);
+    const rows = await this.updates.viewers(id, page);
+    const { items, next } = toPage(rows, page.limit, (last) =>
+      writeLikesCursor(last.lastSeenAt, last.id),
+    );
     return {
-      items: await Promise.all(rows.map((row) => this.withPhotoUrl(row))),
+      items: await Promise.all(items.map((row) => this.withPhotoUrl(row))),
+      next,
     };
   }
 
@@ -192,6 +197,11 @@ export class UpdatesService {
 
   // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).
   async create(member: Member, input: CreateUpdate) {
+    // The same post sent again (a retry or a double tap) is the first one, not a second.
+    const first = input.clientId
+      ? await this.updates.findByClientId(member.id, input.clientId)
+      : undefined;
+    if (first) return this.findOne(member, first.id);
     const media = await checkedMedia(this.storage, member.id, input.media);
     if (
       input.horseId &&

@@ -33,6 +33,20 @@ describe('createRaceEntrySchema (R7)', () => {
   });
 });
 
+describe('createRaceEntrySchema hidden characters', () => {
+  it('refuses a NUL, a direction override and a new line in a one-line field', () => {
+    for (const change of [
+      { raceName: 'Stakes\u0000' },
+      { racecourse: 'Mey\u202edan' },
+      { raceClass: 'G1\nG2' },
+    ]) {
+      expect(
+        createRaceEntrySchema.safeParse({ ...race, ...change }).success,
+      ).toBe(false);
+    }
+  });
+});
+
 describe('listRaceEntriesSchema (R8)', () => {
   it('reads one ticked trainer or several, and refuses a broken cursor', () => {
     const id = race.horseId;

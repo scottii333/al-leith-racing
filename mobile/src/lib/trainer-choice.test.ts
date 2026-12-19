@@ -1,4 +1,4 @@
-import { appliedTrainers, toggleTrainer } from './trainer-choice';
+import { appliedTrainers, stillListed, toggleTrainer } from './trainer-choice';
 
 describe('choosing trainers', () => {
   it('ticks and unticks one trainer', () => {
@@ -10,5 +10,10 @@ describe('choosing trainers', () => {
     expect(appliedTrainers(['burke', 'watson'], 2)).toEqual([]);
     expect(appliedTrainers([], 2)).toEqual([]);
     expect(appliedTrainers(['burke'], 2)).toEqual(['burke']);
+  });
+
+  it('forgets a chosen trainer who is no longer listed', () => {
+    expect(stillListed(['burke', 'gone'], [{ id: 'burke' }, { id: 'watson' }])).toEqual(['burke']);
+    expect(stillListed(['gone'], [])).toEqual([]);
   });
 });

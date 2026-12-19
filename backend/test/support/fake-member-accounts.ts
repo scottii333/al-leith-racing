@@ -8,6 +8,9 @@ export class FakeMemberAccounts extends MemberAccounts {
   readonly invited: string[] = [];
   failSending = false;
   failDeleting = false;
+  failEnding = false;
+  readonly disabled: string[] = [];
+  readonly signedOut: string[] = [];
 
   create(email: string): Promise<string> {
     if ([...this.accounts.values()].includes(email))
@@ -34,6 +37,20 @@ export class FakeMemberAccounts extends MemberAccounts {
         new ServiceUnavailableException('Inviting is not available right now'),
       );
     this.accounts.delete(cognitoId);
+    return Promise.resolve();
+  }
+
+  disable(cognitoId: string): Promise<void> {
+    if (this.failEnding)
+      return Promise.reject(new ServiceUnavailableException('Not available'));
+    this.disabled.push(cognitoId);
+    return Promise.resolve();
+  }
+
+  signOutEverywhere(cognitoId: string): Promise<void> {
+    if (this.failEnding)
+      return Promise.reject(new ServiceUnavailableException('Not available'));
+    this.signedOut.push(cognitoId);
     return Promise.resolve();
   }
 

@@ -3,7 +3,7 @@ import {
   recordingDatabase,
   worked,
 } from '../../test/support/recording-database.js';
-import { HorsesRepository } from './horses.repository.js';
+import { HorsesRepository, HORSES_LIST_MAX } from './horses.repository.js';
 
 const trainer: Member = { id: 'p1', fullName: 'Trainer', role: 'trainer' };
 const owner: Member = { id: 'p3', fullName: 'Owner', role: 'owner' };
@@ -33,6 +33,13 @@ describe('HorsesRepository hides a removed horse', () => {
       for (const { sql } of statements) expect(sql).toContain(NOT_REMOVED);
     },
   );
+
+  it('answers at most 500 horses, so the list can never grow without a bound', async () => {
+    expect(HORSES_LIST_MAX).toBe(500);
+    const { db, statements } = recordingDatabase();
+    await new HorsesRepository(db).list(owner);
+    expect(statements[0]!.params).toContain(HORSES_LIST_MAX);
+  });
 
   it('still shows a trainer only the horses they train, besides hiding removed ones (R3)', async () => {
     const { db, statements } = recordingDatabase();

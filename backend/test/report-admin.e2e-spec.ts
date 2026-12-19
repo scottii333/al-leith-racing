@@ -13,6 +13,7 @@ import {
   updateComments,
   updates,
 } from '../src/database/schema/index.js';
+import type { FakeMemberAccounts } from './support/fake-member-accounts.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -27,6 +28,7 @@ type Item = {
 describe('Admin › Reports (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
+  let accounts: FakeMemberAccounts;
   let s: Awaited<ReturnType<typeof seedStable>>;
   let ownerTwo: string;
   let ownerThree: string;
@@ -109,7 +111,7 @@ describe('Admin › Reports (e2e)', () => {
       );
 
   beforeAll(async () => {
-    ({ app, db } = await createTestApp());
+    ({ app, db, accounts } = await createTestApp());
     s = await seedStable(db, 'moderation');
     const extra = await db
       .insert(profiles)
@@ -376,8 +378,10 @@ describe('Admin › Reports (e2e)', () => {
     expect(removed).toHaveLength(1);
     expect(await closeRecords([mine!.id])).toHaveLength(1);
     expect(await notificationCount()).toBe(notified);
-    // The removed member is signed out of the members' area at once.
+    // The removed member is signed out of the members' area at once, and Cognito is told too (T-01).
     await request(server()).get('/me').set(as(ownerTwoToken)).expect(401);
+    expect(accounts.disabled).toEqual([ownerTwoToken]);
+    expect(accounts.signedOut).toEqual([ownerTwoToken]);
   });
 
   it('No action leaves the account as it was and still writes the admin record', async () => {

@@ -6,7 +6,7 @@ import {
   SheetSection,
 } from '@/features/trainer-filter/filter-rows';
 import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
-import { summaryLine, trainersPart } from '@/features/trainer-filter/filter-summary';
+import { listSummary, trainersPart } from '@/features/trainer-filter/filter-summary';
 import { useTranslation } from '@/i18n';
 import { toggleTrainer } from '@/lib/trainer-choice';
 
@@ -17,17 +17,22 @@ type OwnerHorses = ReturnType<typeof useOwnerHorses>;
 
 type HorsesFilterBarProps = {
   horses: OwnerHorses;
-  /** False until the first answer: the line then says only the sort, never "No horses". */
+  /** False until the first answer: the line then leaves the count out. */
   loaded: boolean;
+  /** True when the load failed with nothing saved: the line then says "No horses". */
+  failed?: boolean;
 };
 
 /** The owner's search bar, Filter and sort button, and the "53 horses · A–Z" line. */
-export function HorsesFilterBar({ horses, loaded }: HorsesFilterBarProps) {
+export function HorsesFilterBar({ horses, loaded, failed = false }: HorsesFilterBarProps) {
   const { t, language } = useTranslation();
   const count = horses.shown.length;
   const nameOf = (id: string) => horses.trainers.find((trainer) => trainer.id === id)?.name ?? '';
-  const summary = summaryLine([
-    loaded ? t(`horses.count.${pluralForm(count, language)}`, { count: String(count) }) : undefined,
+  const words = {
+    count: t(`horses.count.${pluralForm(count, language)}`, { count: String(count) }),
+    zero: t('horses.count.zero', { count: '0' }),
+  };
+  const summary = listSummary({ loaded, failed, count }, words, [
     trainersPart(horses.choice.trainers, nameOf, (n) =>
       t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
     ),

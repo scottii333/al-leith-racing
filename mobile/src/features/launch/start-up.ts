@@ -8,7 +8,7 @@ import { setAppLocked } from './app-lock';
 import { startRelockWatch } from './relock';
 
 /** The longest the launch picture waits for sign-in to be restored, so a slow network never traps it. */
-export const RESTORE_TIME_LIMIT_MS = 3000;
+const RESTORE_TIME_LIMIT_MS = 3000;
 
 let landing: Href = '/members/home';
 let restoring = true;

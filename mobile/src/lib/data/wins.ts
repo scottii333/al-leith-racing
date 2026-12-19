@@ -1,6 +1,6 @@
 import { type Grade, type Win, type WinKey, WINS } from '@/lib/data/wins-list';
 
-export type { Grade, Win, WinCountry, WinKey } from '@/lib/data/wins-list';
+export type { Win, WinCountry, WinKey } from '@/lib/data/wins-list';
 
 /** The newest wins first. When two share a date, the one added later comes first. */
 export function newestFirst(wins: readonly Win[]): Win[] {

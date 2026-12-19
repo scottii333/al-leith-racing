@@ -12,6 +12,12 @@ describe('matchesQuery', () => {
     expect(matchesQuery(texts, 'yechance toulouse')).toBe(false);
   });
 
+  it('ignores accents and Arabic vowel marks', () => {
+    expect(matchesQuery(['François Dupré'], 'francois dupre')).toBe(true);
+    expect(matchesQuery(['Francois'], 'françois')).toBe(true);
+    expect(matchesQuery(['مُحَمَّد'], 'محمد')).toBe(true);
+  });
+
   it('ignores extra spaces', () => {
     expect(matchesQuery(texts, '  miss   yechance ')).toBe(true);
   });

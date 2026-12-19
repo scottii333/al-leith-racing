@@ -3,7 +3,9 @@ import {
   editCommentSchema,
   editUpdateSchema,
   feedSchema,
+  createUpdateSchema,
   likersPageSchema,
+  viewersPageSchema,
   writeLikesCursor,
 } from './updates.schemas.js';
 
@@ -117,5 +119,45 @@ describe('comment schemas (decision 0086)', () => {
     expect(
       editCommentSchema.parse({ body: 'Hi', parentId: trainerId }),
     ).toEqual({ body: 'Hi' });
+  });
+});
+
+describe('safe text in comments and update words', () => {
+  it('keeps new lines but refuses NUL, other controls and direction overrides', () => {
+    expect(createCommentSchema.parse({ body: ' a\nb ' }).body).toBe('a\nb');
+    for (const body of ['a\u0000b', 'a\u0007b', 'a\u202eb'])
+      expect(createCommentSchema.safeParse({ body }).success).toBe(false);
+    expect(editCommentSchema.safeParse({ body: 'a\u0000' }).success).toBe(
+      false,
+    );
+  });
+
+  it('turns blank words into none and refuses a NUL in them', () => {
+    const media = [{ key: `updates/${trainerId}/${trainerId}.jpg` }];
+    expect(
+      createUpdateSchema.safeParse({ description: 'a\u0000', media }).success,
+    ).toBe(false);
+    expect(
+      createUpdateSchema.parse({ description: '   ', media }).description,
+    ).toBeUndefined();
+  });
+});
+
+describe('client id of a post', () => {
+  it('is optional so an older phone still works, and must be a uuid', () => {
+    expect(createCommentSchema.parse({ body: 'a' })).toEqual({ body: 'a' });
+    expect(
+      createCommentSchema.parse({ body: 'a', clientId: trainerId }),
+    ).toEqual({ body: 'a', clientId: trainerId });
+    expect(
+      createCommentSchema.safeParse({ body: 'a', clientId: 'x' }).success,
+    ).toBe(false);
+  });
+});
+
+describe('viewersPageSchema', () => {
+  it('holds up to 50 people by default and never more than the shared cap', () => {
+    expect(viewersPageSchema.parse({})).toEqual({ limit: 50 });
+    expect(viewersPageSchema.safeParse({ limit: '51' }).success).toBe(false);
   });
 });

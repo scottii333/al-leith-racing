@@ -11,7 +11,7 @@ import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScheme } from '@/hooks/use-theme';
 
-export type HeaderButton = { label: string; icon: IconName; onPress: () => void };
+type HeaderButton = { label: string; icon: IconName; onPress: () => void };
 
 type ScrollHeaderProps = {
   /** True once the page has scrolled past its top photo or cover (from `useCoverPassed`). */

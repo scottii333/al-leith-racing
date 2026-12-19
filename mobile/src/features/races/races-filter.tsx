@@ -5,7 +5,7 @@ import {
   SheetSection,
 } from '@/features/trainer-filter/filter-rows';
 import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
-import { summaryLine, trainersPart } from '@/features/trainer-filter/filter-summary';
+import { listSummary, trainersPart } from '@/features/trainer-filter/filter-summary';
 import { useTranslation } from '@/i18n';
 import { toggleTrainer } from '@/lib/trainer-choice';
 
@@ -17,19 +17,22 @@ type OwnerRaces = ReturnType<typeof useOwnerRaces>;
 
 type RacesFilterBarProps = {
   races: OwnerRaces;
-  /** False until the first answer: the line then says only the sort, never "No races". */
+  /** False until the first answer: the line then leaves the count out. */
   loaded: boolean;
+  /** True when the load failed with nothing saved: the line then says "No races". */
+  failed?: boolean;
 };
 
 /** The owner's search bar, Filter and sort button, and the "12 races · Soonest first" line. */
-export function RacesFilterBar({ races, loaded }: RacesFilterBarProps) {
+export function RacesFilterBar({ races, loaded, failed = false }: RacesFilterBarProps) {
   const { t, language } = useTranslation();
   const count = races.shown.length;
   const nameOf = (id: string) => races.trainers.find((trainer) => trainer.id === id)?.name ?? '';
-  const summary = summaryLine([
-    loaded
-      ? t(`trainerFilter.races.${pluralForm(count, language)}`, { count: String(count) })
-      : undefined,
+  const words = {
+    count: t(`trainerFilter.races.${pluralForm(count, language)}`, { count: String(count) }),
+    zero: t('trainerFilter.races.zero', { count: '0' }),
+  };
+  const summary = listSummary({ loaded, failed, count }, words, [
     trainersPart(races.choice.trainers, nameOf, (n) =>
       t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
     ),
