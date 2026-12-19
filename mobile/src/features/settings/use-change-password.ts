@@ -1,5 +1,5 @@
 import { type Href, usePreventRemove, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useTranslation } from '@/i18n';
@@ -28,6 +28,21 @@ function showAlert(outcome: Alerted, t: Translate, router: Router) {
   ]);
 }
 
+type LeaveProps = { saving: boolean; changed: boolean; settings: Href };
+
+/** Holds Back while saving, then leaves for Settings in a later render, once Back is no longer held. */
+function useLeaveWhenChanged({ saving, changed, settings }: LeaveProps) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const allowLeaving = usePreventRemove(saving, () => {});
+  useEffect(() => {
+    if (!changed) return;
+    allowLeaving();
+    router.dismissTo(settings);
+    showToast(t('password.changed'));
+  }, [changed, allowLeaving, router, settings, t]);
+}
+
 /**
  * The Change password form's state and Save. The passwords live only in this state and are cleared
  * when the change went through; Back is held while Cognito answers, so the answer is never missed.
@@ -40,7 +55,8 @@ export function useChangePassword(settings: Href) {
   const [repeat, setRepeat] = useState('');
   const [problem, setProblem] = useState<ChangeProblem>();
   const [saving, setSaving] = useState(false);
-  usePreventRemove(saving, () => {});
+  const [changed, setChanged] = useState(false);
+  useLeaveWhenChanged({ saving, changed, settings });
 
   const save = async () => {
     const found = checkPasswordChange({ current, next, repeat });
@@ -57,8 +73,7 @@ export function useChangePassword(settings: Href) {
       setCurrent('');
       setNext('');
       setRepeat('');
-      router.dismissTo(settings);
-      showToast(t('password.changed'));
+      setChanged(true);
     }
   };
 
