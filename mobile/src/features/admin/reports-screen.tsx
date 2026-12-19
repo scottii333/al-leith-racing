@@ -17,8 +17,8 @@ import { useTranslation } from '@/i18n';
 import { useReports } from '@/lib/api/admin-reports';
 import { loadState, type LoadState } from '@/lib/api/load-state';
 
-import { MemberPlaceholders } from './member-placeholders';
 import { type ReportListItem, reportListItems } from './report-list';
+import { ReportPlaceholders } from './report-placeholders';
 import { ReportRow } from './report-row';
 
 const itemKey = (item: ReportListItem) =>
@@ -116,7 +116,7 @@ function MoreLoading() {
 /** In place of the list: nothing for 0.3 seconds, then shapes, the problem, or "No reports". */
 function NotShown({ state, onRetry }: { state: LoadState; onRetry: () => unknown }) {
   const { t } = useTranslation();
-  if (state === 'shimmer') return <MemberPlaceholders />;
+  if (state === 'shimmer') return <ReportPlaceholders />;
   if (state === 'problem')
     return <LoadProblem title={t('adminReports.cantLoad')} onRetry={onRetry} />;
   if (state !== 'ready') return null;
