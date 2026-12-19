@@ -351,7 +351,7 @@ Every successful write calls `recordAudit(tx, ...)` in the same transaction (the
 | Hide / bring back | `hide` / `restore` | the same tables | the id | `{}` |
 | Reorder a country | `reorder` | `trainers` | the first id of the new order | `{ "country": "uk", "count": 5 }` |
 
-The record never keeps any of the words (decision 0066). `stable_facts` has a UUID `id` made by the migration so it can be a `target_id`, and a one-row rule (a unique index on a constant). `GET /audit-log`: the `show` filter gains `content_changes` (the five actions above on the four content tables), and `hidden_or_restored` keeps including the hide and restore of content items. The entry's `target` for a content item is `null` (it names accounts only); the app writes the sentence from `action`, `targetTable` and, for a win or trainer, nothing more (R35).
+The record never keeps any of the words (decision 0066). `stable_facts` has a UUID `id` made by the migration so it can be a `target_id`, and a one-row rule (a unique index on a constant). `GET /audit-log`: the `show` filter gains `content_changes` (the five actions above on the four content tables), with an optional `content` (`wins`, `team`, `horses`, `stable_numbers`; only with `content_changes`) for one table of them, and `hidden_or_restored` keeps including the hide and restore of content items. The entry's `target` for a content item is `null` (it names accounts only); the app writes the sentence from `action`, `targetTable` and, for a win or trainer, nothing more (R35).
 
 ## 11. What the database needs (for the migration slice)
 

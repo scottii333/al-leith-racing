@@ -9,6 +9,7 @@ import { formatTimeOfDay } from '@/lib/format-date';
 
 import {
   plainSentence,
+  recordArea,
   recordEmail,
   recordIcon,
   recordReported,
@@ -31,14 +32,12 @@ export function RecordRow({ entry }: { entry: RecordEntry }) {
   const theme = useTheme();
   const sentence = recordSentence(entry, t);
   const email = recordEmail(entry);
-  const reported = recordReported(entry, t);
+  const note = recordReported(entry, t) ?? recordArea(entry, t);
   const time = formatTimeOfDay(entry.createdAt, language);
   return (
     <View
       accessible
-      accessibilityLabel={[plainSentence(sentence), email, reported, time]
-        .filter(Boolean)
-        .join(', ')}
+      accessibilityLabel={[plainSentence(sentence), email, note, time].filter(Boolean).join(', ')}
       className="min-h-touch flex-row items-start gap-compact px-md py-compact"
     >
       <View
@@ -60,7 +59,7 @@ export function RecordRow({ entry }: { entry: RecordEntry }) {
             {email}
           </Text>
         ) : null}
-        {reported ? <Text className="text-caption text-muted">{reported}</Text> : null}
+        {note ? <Text className="text-caption text-muted">{note}</Text> : null}
       </View>
       <Text className="text-caption text-muted">{time}</Text>
     </View>

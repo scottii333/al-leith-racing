@@ -66,7 +66,7 @@ env:
 - tapOn: 'Back'
 - tapOn: 'Admin record.*'
 - extendedWaitUntil:
-    visible: 'Every invite, name correction, removal and report decision.*'
+    visible: 'Every invite, name, role, removal and content change.*'
     timeout: 5000
 - extendedWaitUntil:
     visible: '.*corrected the name of Karl Burke.*'

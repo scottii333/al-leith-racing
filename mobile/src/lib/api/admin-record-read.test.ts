@@ -74,6 +74,18 @@ describe('readRecordEntry', () => {
     expect(entry?.details).toEqual({});
   });
 
+  it('reads the content changes of the public content', () => {
+    for (const [action, targetTable] of [
+      ['create', 'horses'],
+      ['update', 'stable_facts'],
+      ['reorder', 'trainers'],
+    ] as const)
+      expect(readRecordEntry({ ...invite, action, targetTable })).toMatchObject({
+        action,
+        table: targetTable,
+      });
+  });
+
   it('still shows an entry whose action or kind is newer than the app', () => {
     const entry = readRecordEntry({ ...invite, action: 'archive', targetTable: 'photos' });
     expect(entry).toMatchObject({ action: 'other', table: 'other' });

@@ -1,6 +1,13 @@
 import { yearChoices } from '@/components/ui/year-choices';
 import type { Language } from '@/i18n';
-import { type RecordFilter, SHOW_KINDS, type ShowKind, tidyFilter } from '@/lib/api/record-filter';
+import {
+  CONTENT_KINDS,
+  type ContentKind,
+  type RecordFilter,
+  SHOW_KINDS,
+  type ShowKind,
+  tidyFilter,
+} from '@/lib/api/record-filter';
 import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
 
 /** The record starts in 2026, so no earlier year can hold an entry. */
@@ -21,11 +28,17 @@ export function monthNames(language: Language): string[] {
   );
 }
 
-/** The "All" row first, then the six kinds, as the Show box lists them. */
+/** The "All" row first, then the seven kinds, as the Show box lists them. */
 export const SHOW_CHOICES: readonly ('all' | ShowKind)[] = ['all', ...SHOW_KINDS];
 
 /** "Anything" first, then what a closed report can be about. */
 export const REPORTED_CHOICES: readonly ('any' | ReportedKind)[] = ['any', ...REPORTED_KINDS];
+
+/** "Anything" first, then the parts of the public content. */
+export const CONTENT_CHOICES: readonly ('any' | ContentKind)[] = ['any', ...CONTENT_KINDS];
+
+/** The Content box takes the Reported box's place while Show is "Content changes". */
+export const contentOn = (draft: RecordFilter): boolean => draft.show === 'content_changes';
 
 /** The Reported box can only be used while Show is "Reports closed". */
 export const reportedOn = (draft: RecordFilter): boolean => draft.show === 'reports_closed';
@@ -40,6 +53,12 @@ export function withShow(draft: RecordFilter, id: string | undefined): RecordFil
 export function withReported(draft: RecordFilter, id: string | undefined): RecordFilter {
   const reported = REPORTED_KINDS.find((kind) => kind === id);
   return tidyFilter({ ...draft, reported });
+}
+
+/** A new Content choice; "Anything" clears it. */
+export function withContent(draft: RecordFilter, id: string | undefined): RecordFilter {
+  const content = CONTENT_KINDS.find((kind) => kind === id);
+  return tidyFilter({ ...draft, content });
 }
 
 /** The date boxes' choice goes into the draft as it is, so "Any" stays empty. */
