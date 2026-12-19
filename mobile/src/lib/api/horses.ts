@@ -2,11 +2,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, wholeNumber } from '@/lib/api/read';
+import { oneOf, record, text, wholeNumber } from '@/lib/api/read';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 import {
   BRED_IN_CHOICES,
+  BREED_CHOICES,
   type CheckedHorse,
+  type HorseBreed,
   isHorseSex,
   type HorseSex,
 } from '@/lib/data/horse-input';
@@ -23,6 +25,10 @@ export type ServerHorse = {
   bredIn?: BredIn;
   sex?: HorseSex;
   foaled?: number;
+  breed?: HorseBreed;
+  colour?: string;
+  sire?: string;
+  dam?: string;
   /** The account that added the horse: only that trainer edits or removes it (rule R9). */
   addedBy?: string;
   trainers: { id: string; name: string }[];
@@ -41,6 +47,7 @@ const linkKey = (value: unknown) => {
   return key && LINK_KEY.test(key) ? key : undefined;
 };
 const bredIn = (value: unknown) => BRED_IN_CHOICES.find((code) => code === value);
+const breed = (value: unknown) => oneOf(BREED_CHOICES, value);
 const sex = (value: unknown) =>
   typeof value === 'string' && isHorseSex(value) ? value : undefined;
 
@@ -66,6 +73,10 @@ export function readHorse(value: unknown): ServerHorse | undefined {
     bredIn: bredIn(row.bredIn),
     sex: sex(row.sex),
     foaled: wholeNumber(row.foaledYear),
+    breed: breed(row.breed),
+    colour: text(row.colour),
+    sire: text(row.sire),
+    dam: text(row.dam),
     addedBy: text(row.addedBy),
     trainers: trainers.filter((trainer) => trainer !== undefined),
   };
@@ -100,7 +111,14 @@ export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): Stable
     bredIn: horse.bredIn,
     trainers: [],
     accounts: horse.trainers,
-    details: { sex: horse.sex, foaled: horse.foaled },
+    details: {
+      sex: horse.sex,
+      foaled: horse.foaled,
+      breed: horse.breed,
+      colour: horse.colour,
+      sire: horse.sire,
+      dam: horse.dam,
+    },
     wins: winsOfHorse(horse.name, wins),
   };
 }
@@ -150,9 +168,23 @@ export function useHorses() {
   return useHorseList(horsesQuery(useSession()));
 }
 
-/** A horse as our server takes it, for Add and for Edit: the year foaled goes by its server name. */
-export function horseBody({ name, bredIn: country, sex: horseSex, foaled }: CheckedHorse) {
-  return { name, bredIn: country, sex: horseSex, foaledYear: foaled };
+/**
+ * A horse as our server takes it, for Add and for Edit: the year foaled goes by its server name. A
+ * blank box is left out, and our server clears what a whole-horse Edit leaves out.
+ */
+export function horseBody(horse: CheckedHorse) {
+  const { name, bredIn: country, sex: horseSex, breed: horseBreed } = horse;
+  const { colour, sire, dam } = horse;
+  return {
+    name,
+    bredIn: country,
+    sex: horseSex,
+    foaledYear: horse.foaled,
+    breed: horseBreed,
+    colour,
+    sire,
+    dam,
+  };
 }
 
 /** How Add a horse ended, in words the form turns into a message. */

@@ -1,4 +1,12 @@
-import { checkHorse, NAME_MAX } from './horse-input';
+import {
+  BREED_CHOICES,
+  checkHorse,
+  COLOUR_MAX,
+  isHorseBreed,
+  NAME_MAX,
+  PARENT_MAX,
+  tidyText,
+} from './horse-input';
 import { getStableHorses } from './stable-horses';
 
 const existing = getStableHorses();
@@ -69,5 +77,63 @@ describe('checkHorse', () => {
         problems: ['wins'],
       });
     }
+  });
+});
+
+describe('breed, colour, sire and dam', () => {
+  it('offers the four breeds our server knows, and tells them from other words', () => {
+    expect(BREED_CHOICES).toEqual(['Thoroughbred', 'Arabian', 'Quarter Horse', 'Other']);
+    expect(isHorseBreed('Quarter Horse')).toBe(true);
+    expect(isHorseBreed('quarter horse')).toBe(false);
+    expect(isHorseBreed('Unicorn')).toBe(false);
+  });
+
+  it('tidies a free-text box, and a blank box is nothing', () => {
+    expect(tidyText('  Dark   bay ')).toBe('Dark bay');
+    expect(tidyText('   ')).toBeUndefined();
+    expect(tidyText('')).toBeUndefined();
+    expect(tidyText(undefined)).toBeUndefined();
+  });
+
+  it('keeps the four new boxes, tidied, on the checked horse', () => {
+    const result = checkHorse(
+      { name: 'New Star', breed: 'Arabian', colour: ' Dark  bay ', sire: 'Dubawi', dam: 'Zarkava' },
+      [],
+      2026,
+    );
+    expect(result).toMatchObject({
+      ok: true,
+      horse: { breed: 'Arabian', colour: 'Dark bay', sire: 'Dubawi', dam: 'Zarkava' },
+    });
+  });
+
+  it('leaves a blank colour, sire or dam out, never an empty text', () => {
+    const result = checkHorse({ name: 'New Star', colour: '  ', sire: '', dam: ' ' }, [], 2026);
+    expect(result).toMatchObject({
+      ok: true,
+      horse: { colour: undefined, sire: undefined, dam: undefined },
+    });
+  });
+
+  it('accepts a colour, sire and dam exactly at their limits and refuses one letter more', () => {
+    const atLimit = {
+      name: 'New Star',
+      colour: 'c'.repeat(COLOUR_MAX),
+      sire: 's'.repeat(PARENT_MAX),
+      dam: 'd'.repeat(PARENT_MAX),
+    };
+    expect(checkHorse(atLimit, [], 2026).ok).toBe(true);
+    expect(
+      checkHorse(
+        {
+          name: 'New Star',
+          colour: 'c'.repeat(COLOUR_MAX + 1),
+          sire: 's'.repeat(PARENT_MAX + 1),
+          dam: 'd'.repeat(PARENT_MAX + 1),
+        },
+        [],
+        2026,
+      ),
+    ).toEqual({ ok: false, problems: ['colour', 'sire', 'dam'] });
   });
 });

@@ -51,7 +51,9 @@ export function AddHorseForm({ horses, onClose }: Pick<AddHorseSheetProps, 'hors
   return <SheetBody {...useHorseForm(horses, onClose)} />;
 }
 
-const NAME_PROBLEMS: readonly HorseProblem[] = ['name', 'duplicate', 'wins'];
+const NAME_PROBLEMS = ['name', 'duplicate', 'wins'] as const;
+const isNameProblem = (problem: HorseProblem): problem is (typeof NAME_PROBLEMS)[number] =>
+  (NAME_PROBLEMS as readonly string[]).includes(problem);
 
 /** The form: Cancel and Add on top, then the boxes. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
@@ -59,7 +61,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const field = useNextField(2);
-  const nameProblem = problems.find((problem) => NAME_PROBLEMS.includes(problem));
+  const nameProblem = problems.find(isNameProblem);
 
   return (
     <View className="flex-1 bg-background">

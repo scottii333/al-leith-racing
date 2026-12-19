@@ -10,6 +10,18 @@ export function isHorseSex(value: string): value is HorseSex {
   return (SEX_CHOICES as readonly string[]).includes(value);
 }
 
+/** The breeds a trainer can choose, written as our server takes them (rule R9). The screen shows them as they are. */
+export const BREED_CHOICES = ['Thoroughbred', 'Arabian', 'Quarter Horse', 'Other'] as const;
+export type HorseBreed = (typeof BREED_CHOICES)[number];
+
+export function isHorseBreed(value: string): value is HorseBreed {
+  return (BREED_CHOICES as readonly string[]).includes(value);
+}
+
+/** The longest colour, sire and dam our server accepts. */
+export const COLOUR_MAX = 40;
+export const PARENT_MAX = 80;
+
 /** The longest name racing authorities accept is 18 letters; we allow a little more for the country. */
 export const NAME_MAX = 30;
 /** The oldest year a racehorse in training could have been born. */
@@ -20,12 +32,35 @@ export type HorseInput = {
   bredIn?: BredIn;
   sex?: HorseSex;
   foaled?: string;
+  breed?: HorseBreed;
+  colour?: string;
+  sire?: string;
+  dam?: string;
 };
 
-/** A horse that passed the checks, as our server takes it (rule R9). */
-export type CheckedHorse = { name: string; bredIn?: BredIn; sex?: HorseSex; foaled?: number };
+/** A horse that passed the checks, as our server takes it (rule R9). A blank box is left out. */
+export type CheckedHorse = {
+  name: string;
+  bredIn?: BredIn;
+  sex?: HorseSex;
+  foaled?: number;
+  breed?: HorseBreed;
+  colour?: string;
+  sire?: string;
+  dam?: string;
+};
 
-export type HorseProblem = 'name' | 'duplicate' | 'foaled' | 'wins';
+export type HorseProblem = 'name' | 'duplicate' | 'foaled' | 'wins' | 'colour' | 'sire' | 'dam';
+
+/** A free-text box without its outer and doubled spaces; a blank box is nothing. */
+export function tidyText(value: string | undefined): string | undefined {
+  const tidy = value?.trim().replace(/\s+/g, ' ') ?? '';
+  return tidy === '' ? undefined : tidy;
+}
+
+function tooLong(value: string | undefined, max: number, problem: HorseProblem) {
+  return value !== undefined && value.length > max ? problem : undefined;
+}
 
 /**
  * A horse's registered name: Latin letters (accents allowed), spaces, and the marks horse names
@@ -55,8 +90,8 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
 
 /**
  * Checks Add a horse before our server checks again: a name in Latin letters with the marks horse
- * names use, not already among the trainer's horses, and a real year foaled if one is given. A horse
- * that must keep its name (one with wins) passes that name as `keepName`.
+ * names use, not already among the trainer's horses, a real year foaled if one is given, and a colour,
+ * sire and dam within their lengths. A horse that must keep its name (one with wins) passes that name as `keepName`.
  */
 export function checkHorse(
   input: HorseInput,
@@ -68,10 +103,28 @@ export function checkHorse(
   const key = horseKey(name);
   const foaledText = input.foaled?.trim() ?? '';
   const foaled = foaledText === '' ? undefined : Number(foaledText);
+  const colour = tidyText(input.colour);
+  const sire = tidyText(input.sire);
+  const dam = tidyText(input.dam);
   const problems = [
     nameProblem(name, key, existing, keepName),
     foaledProblem(foaled, thisYear),
+    tooLong(colour, COLOUR_MAX, 'colour'),
+    tooLong(sire, PARENT_MAX, 'sire'),
+    tooLong(dam, PARENT_MAX, 'dam'),
   ].filter((problem): problem is HorseProblem => problem !== undefined);
   if (problems.length > 0) return { ok: false, problems };
-  return { ok: true, horse: { name, bredIn: input.bredIn, sex: input.sex, foaled } };
+  return {
+    ok: true,
+    horse: {
+      name,
+      bredIn: input.bredIn,
+      sex: input.sex,
+      foaled,
+      breed: input.breed,
+      colour,
+      sire,
+      dam,
+    },
+  };
 }

@@ -16,6 +16,27 @@ describe('editHorse', () => {
     });
   });
 
+  it('sends the breed, colour, sire and dam with the rest of the horse', async () => {
+    const call = answering({ ok: true, data: {} });
+    await editHorse(
+      'h1',
+      { ...horse, breed: 'Other', colour: 'Chestnut', sire: 'Frankel', dam: 'Kind' },
+      call,
+    );
+    expect(call).toHaveBeenCalledWith('/horses/h1', {
+      patch: {
+        name: 'Sample Star',
+        bredIn: 'GB',
+        sex: 'colt',
+        foaledYear: 2023,
+        breed: 'Other',
+        colour: 'Chestnut',
+        sire: 'Frankel',
+        dam: 'Kind',
+      },
+    });
+  });
+
   it('leaves out what was cleared, so our server clears it', async () => {
     const call = answering({ ok: true, data: {} });
     await editHorse('h1', { name: 'Sample Star' }, call);
