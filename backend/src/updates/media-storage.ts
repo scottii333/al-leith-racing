@@ -6,8 +6,14 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ServiceUnavailableException } from '@nestjs/common';
+import { SIGNATURE_BYTES } from './media-signature.js';
 
-export type StoredFile = { bytes: number; contentType: string | undefined };
+export type StoredFile = {
+  bytes: number;
+  contentType: string | undefined;
+  // Only the test copy of storage sets this, to play a file whose bytes do not match its type.
+  firstBytes?: Uint8Array;
+};
 
 // The file storage (S3) is behind this door, so tests can swap in their own copy and never reach AWS.
 export abstract class MediaStorage {
@@ -19,6 +25,8 @@ export abstract class MediaStorage {
   ): Promise<string>;
   // What S3 really holds under this key, or nothing when the upload never arrived.
   abstract inspect(key: string): Promise<StoredFile | undefined>;
+  // The first bytes of the stored file, to check what it really is and not only what the uploader declared.
+  abstract peek(key: string): Promise<Uint8Array>;
   abstract downloadLink(key: string): Promise<string>;
 }
 
@@ -67,6 +75,17 @@ export class S3MediaStorage extends MediaStorage {
     }
   }
 
+  async peek(key: string) {
+    const object = await this.client.send(
+      new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Range: `bytes=0-${SIGNATURE_BYTES - 1}`,
+      }),
+    );
+    return (await object.Body?.transformToByteArray()) ?? new Uint8Array();
+  }
+
   downloadLink(key: string) {
     return getSignedUrl(
       this.client,
@@ -82,6 +101,9 @@ export class NoMediaStorage extends MediaStorage {
     return this.unavailable();
   }
   inspect(): Promise<StoredFile | undefined> {
+    return this.unavailable();
+  }
+  peek(): Promise<Uint8Array> {
     return this.unavailable();
   }
   downloadLink(): Promise<string> {

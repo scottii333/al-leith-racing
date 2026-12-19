@@ -18,8 +18,8 @@ export const envSchema = z
           .filter(Boolean),
       )
       .pipe(z.array(z.url({ protocol: /^https$/ }))),
-    // How many servers (API Gateway, a load balancer) sit in front of this one. 0 means none, so a visitor's address cannot be forged (OWASP API4).
-    TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
+    // How many servers (API Gateway, a load balancer) sit in front of this one. Not set means 0 (none), so a visitor's address cannot be forged (OWASP API4); production must set it, see below.
+    TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).optional(),
     // Database limits (OWASP API4): a slow query is cut off and a full pool fails fast, instead of every request hanging.
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
     DATABASE_STATEMENT_TIMEOUT_MS: z.coerce
@@ -55,6 +55,14 @@ export const envSchema = z
     {
       path: ['NODE_ENV'],
       message: 'development is only for a database on this computer',
+    },
+  )
+  // Production is always behind API Gateway, so 0 or a forgotten setting would put every visitor in one rate-limit bucket (OWASP API4).
+  .refine(
+    (env) => env.NODE_ENV !== 'production' || (env.TRUSTED_PROXIES ?? 0) >= 1,
+    {
+      path: ['TRUSTED_PROXIES'],
+      message: 'production must set TRUSTED_PROXIES to 1 or more',
     },
   );
 
