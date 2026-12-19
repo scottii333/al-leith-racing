@@ -12,7 +12,18 @@ import type { Env } from '../config/env.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         drizzle,
-        connection: config.get('DATABASE_URL', { infer: true }),
+        connection: {
+          connectionString: config.get('DATABASE_URL', { infer: true }),
+          max: config.get('DATABASE_POOL_MAX', { infer: true }),
+          connectionTimeoutMillis: config.get('DATABASE_CONNECT_TIMEOUT_MS', {
+            infer: true,
+          }),
+          statement_timeout: config.get('DATABASE_STATEMENT_TIMEOUT_MS', {
+            infer: true,
+          }),
+          // A stuck open transaction would hold its locks for ever, so the database ends it.
+          idle_in_transaction_session_timeout: 10_000,
+        },
       }),
     }),
   ],

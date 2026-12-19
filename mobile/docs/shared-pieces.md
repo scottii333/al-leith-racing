@@ -88,7 +88,7 @@ Any other button that saves, sends or opens a picker uses `usePressOnce` too (th
 
 **Several actions that must never overlap** (Forgot password's Send code, Send a new code and Save) also share `oneAtATime` from the same file, in the screen's logic: one call runs at a time, a call made meanwhile is dropped, and the answer comes back to the screen. `usePressOnce` guards one button; `oneAtATime` guards a whole screen's calls. Added 2026-12-16.
 
-The box is the shared field box (see "Field box" below): a soft sand fill (deep navy in dark mode), a thin grey-blue edge and 16-point corners. While the user types, the edge turns navy (beige in dark mode) and doubles in thickness; on an error it turns red the same way. A box that cannot be changed (`editable={false}`) is faded (changed 2026-12-15, [decision 0070](./decisions/0070-filled-input-fields.md)).
+The box is the shared field box (see "Field box" below): a soft sand fill (deep navy in dark mode), a thin grey-blue edge and 16-point corners. While the user types, the edge turns navy (beige in dark mode) and doubles in thickness; on an error it turns red the same way. A box that cannot be changed (`editable={false}`) is faded (changed 2026-12-15, [decision 0070](./decisions/0070-filled-input-fields.md)), unless the screen passes `keepFullStrength`: Change password does, because the canvas keeps its three boxes at full strength while Save waits.
 
 ### Typed words are never cut off (every typing box)
 

@@ -20,6 +20,9 @@ describe('envSchema', () => {
       DATABASE_URL: url,
       CORS_ORIGINS: [],
       TRUSTED_PROXIES: 0,
+      DATABASE_POOL_MAX: 10,
+      DATABASE_STATEMENT_TIMEOUT_MS: 5000,
+      DATABASE_CONNECT_TIMEOUT_MS: 3000,
       ...cognito,
     });
   });

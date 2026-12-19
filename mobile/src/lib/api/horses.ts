@@ -13,8 +13,7 @@ import {
   type HorseSex,
 } from '@/lib/data/horse-input';
 import { photoLink } from '@/lib/photo-url';
-import { type BredIn, type StableHorse, winsOfHorse } from '@/lib/data/stable-horses';
-import type { Win } from '@/lib/data/wins';
+import type { BredIn, StableHorse } from '@/lib/data/stable-horses';
 import { ownTrainerId, type Session, useSession } from '@/lib/session';
 
 /** A horse from our server. Its trainers are accounts (decision 0063), not Team page keys. */
@@ -104,10 +103,10 @@ export async function loadHorses(call: Call = callApi): Promise<ServerHorse[]> {
 }
 
 /**
- * A server horse in the shape the horse cards and the horse page draw. Its wins and photo come from
- * the app's wins list by name, until our server keeps wins per horse.
+ * A server horse in the shape the horse cards and the horse page draw. It carries no public wins,
+ * so a trainer's horse never shows another horse's wins or photo that shares its name.
  */
-export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): StableHorse {
+export function toStableHorse(horse: ServerHorse): StableHorse {
   return {
     id: horse.id,
     key: horse.key,
@@ -124,7 +123,7 @@ export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): Stable
       sire: horse.sire,
       dam: horse.dam,
     },
-    wins: winsOfHorse(horse.name, wins),
+    wins: [],
   };
 }
 

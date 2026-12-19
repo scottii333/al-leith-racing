@@ -76,9 +76,9 @@ describe('signIn', () => {
 
   it.each([
     ['an account without a profile', problem('signed-out'), 'no-access'],
-    ['a refused account', problem('refused'), 'no-access'],
+    ['a refusal that says nothing about access', problem('refused'), 'unavailable'],
     ['an account our API cannot find', problem('not-found'), 'no-access'],
-    ['an answer of conflict', problem('conflict'), 'no-access'],
+    ['an answer of conflict', problem('conflict'), 'unavailable'],
     ['a profile with no access yet (R2)', found({ ...admin, role: 'user' }), 'no-access'],
     ['no internet', problem('network'), 'network'],
     ['a pass that could not be renewed offline', problem('no-pass'), 'network'],

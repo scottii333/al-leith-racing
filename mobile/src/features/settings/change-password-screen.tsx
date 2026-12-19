@@ -92,6 +92,7 @@ function PasswordFields({
         autoCapitalize="none"
         autoCorrect={false}
         editable={!locked}
+        keepFullStrength
         {...field(0)}
         error={
           problem === 'missing' || problem === 'wrongCurrent' ? t(`password.${problem}`) : undefined
@@ -107,6 +108,7 @@ function PasswordFields({
         autoCapitalize="none"
         autoCorrect={false}
         editable={!locked}
+        keepFullStrength
         {...field(1)}
         error={
           problem === 'tooShort' || problem === 'same' || problem === 'notAccepted'
@@ -124,6 +126,7 @@ function PasswordFields({
         autoCapitalize="none"
         autoCorrect={false}
         editable={!locked}
+        keepFullStrength
         {...field(2)}
         error={problem === 'mismatch' ? t('password.mismatch') : undefined}
       />

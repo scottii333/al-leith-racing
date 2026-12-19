@@ -9,6 +9,7 @@ import {
   refreshesHorses,
   toStableHorse,
 } from '@/lib/api/horses';
+import { horsePhoto } from '@/lib/data/stable-horses';
 import { getAllWins } from '@/lib/data/wins';
 
 const row = {
@@ -68,7 +69,7 @@ describe('toStableHorse', () => {
   it('keeps the facts the trainer gave and names the trainers by their accounts', () => {
     const horse = readHorse(row);
     if (!horse) throw new Error('The sample row should read as a horse');
-    expect(toStableHorse(horse, [])).toEqual({
+    expect(toStableHorse(horse)).toEqual({
       id: horse.id,
       key: 'sample-star',
       name: 'Sample Star',
@@ -81,22 +82,16 @@ describe('toStableHorse', () => {
   });
 });
 
-describe('toStableHorse and the wins list', () => {
+describe('toStableHorse and the public wins list', () => {
   const [win] = getAllWins();
 
-  it('gives a horse its wins by name, whatever the capitals or spacing', () => {
+  it('gives a trainer-added horse no public wins, even when its name is a famous winner', () => {
     if (!win) throw new Error('The wins list should not be empty');
     const horse = readHorse({ ...row, name: `  ${win.horse.toLowerCase()} ` });
     if (!horse) throw new Error('The sample row should read as a horse');
-    const wins = toStableHorse(horse).wins;
-    expect(wins.length).toBeGreaterThan(0);
-    expect(wins.every((own) => own.horse === win.horse)).toBe(true);
-  });
-
-  it('gives no wins to a horse the wins list does not name', () => {
-    const horse = readHorse(row);
-    if (!horse) throw new Error('The sample row should read as a horse');
-    expect(toStableHorse(horse).wins).toEqual([]);
+    const card = toStableHorse(horse);
+    expect(card.wins).toEqual([]);
+    expect(horsePhoto(card)).toBeUndefined();
   });
 });
 

@@ -65,12 +65,6 @@ export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
 >;
 
-// An update of a removed horse stays and can be reported, but names no horse (decision 0091).
-const shownHorse = and(
-  eq(horses.id, updates.horseId),
-  isNull(horses.deletedAt),
-);
-
 @Injectable()
 export class ReportsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -94,7 +88,6 @@ export class ReportsRepository {
       const [row] = await this.db
         .select({ trainerId: updates.trainerId, postedBy: updates.postedBy })
         .from(updates)
-        .leftJoin(horses, shownHorse)
         .where(and(eq(updates.id, id), this.visibleUpdates(member)));
       return row && { kind, ...row };
     }
@@ -103,7 +96,6 @@ export class ReportsRepository {
         .select({ authorId: updateComments.profileId })
         .from(updateComments)
         .innerJoin(updates, eq(updates.id, updateComments.updateId))
-        .leftJoin(horses, shownHorse)
         .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
         .leftJoin(parentComment, eq(parentComment.id, updateComments.parentId))
         .where(

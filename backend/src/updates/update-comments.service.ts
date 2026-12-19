@@ -26,10 +26,12 @@ export class UpdateCommentsService {
     private readonly photos: PhotoFiles,
   ) {}
 
+  // The role tells the app the writer is the admin, whose comments cannot be reported (decision 0075).
   // The author's stored file name never goes out, only a short-lived link to their photo.
   private async toView({
     profileId,
     authorName,
+    authorRole,
     authorPhotoKey,
     ...comment
   }: CommentRow) {
@@ -38,6 +40,7 @@ export class UpdateCommentsService {
       author: {
         id: profileId,
         fullName: authorName,
+        role: authorRole,
         photoUrl: await this.photos.url(authorPhotoKey),
       },
     };

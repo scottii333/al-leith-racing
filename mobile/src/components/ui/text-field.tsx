@@ -33,9 +33,15 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEn
   error?: string;
   /** Passing this makes it a password field with a show/hide control. */
   passwordToggle?: PasswordToggle;
+  /** Keeps a locked box at full strength, as the canvas draws Change password while it saves. */
+  keepFullStrength?: boolean;
   /** Lets the screen move the cursor into this box. */
   ref?: Ref<TextInputInstance>;
 };
+
+function isDimmed(editable: boolean | undefined, keepFullStrength: boolean | undefined) {
+  return editable === false && !keepFullStrength;
+}
 
 export function TextField({
   label,
@@ -43,6 +49,7 @@ export function TextField({
   radius,
   error,
   passwordToggle,
+  keepFullStrength,
   ref,
   onFocus,
   onBlur,
@@ -55,7 +62,7 @@ export function TextField({
   const box = {
     error: Boolean(error),
     focused,
-    disabled: inputProps.editable === false,
+    disabled: isDimmed(inputProps.editable, keepFullStrength),
     radius,
   };
 

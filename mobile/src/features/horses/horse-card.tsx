@@ -4,7 +4,6 @@ import { Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { palette, radius, withAlpha } from '@/constants/theme';
-import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -57,10 +56,9 @@ export function HorseCard({ horse, height }: HorseCardProps) {
   );
 }
 
-/** Name, trainer and wins, always on a solid cream pill (so the name reads on any photo or the swirl). */
+/** Name and trainer, always on a solid cream pill (so the name reads on any photo or the swirl). */
 function CardBar({ horse }: { horse: StableHorse }) {
-  const { t, language } = useTranslation();
-  const wins = horse.wins.length;
+  const { t } = useTranslation();
   const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
 
   return (
@@ -70,9 +68,7 @@ function CardBar({ horse }: { horse: StableHorse }) {
           {horse.name}
         </Text>
         <Text className="text-caption text-hero-ink" numberOfLines={1}>
-          {wins > 0
-            ? `${trainer} · ${t(`horses.wins.${pluralForm(wins, language)}`, { count: String(wins) })}`
-            : trainer}
+          {trainer}
         </Text>
       </View>
       <Icon name={arrowForward()} size={ARROW} color={ink} />
