@@ -29,6 +29,8 @@ type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
 // The no-photo hero as the canvas draws it: the circle sits 88 under the top of the safe area.
 const CIRCLE_TOP = 88;
+// The canvas draws the horse's name at 43, a little larger than the 40 of the display size.
+const NAME_SIZE = 43;
 
 type HorsePageProps = {
   horse: StableHorse;
@@ -114,6 +116,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
           minimumFontScale={0.5}
           maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
           className="font-display text-display text-foreground"
+          style={{ fontSize: NAME_SIZE }}
         >
           {horse.name}
         </Text>

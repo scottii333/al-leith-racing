@@ -174,7 +174,7 @@ The scrolling body of every form (Add a horse, Add a race, New update, Change pa
 
 ## Date field — `src/components/ui/date-field.tsx`
 
-A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose a day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
+A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose a day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. A chosen day or time sits in a soft grey pill inside the box, as on the canvas (on iPhone the phone's own small picker is that pill; on Android we draw it), and a day is written with a short month, "18 Dec 2026" (`date-text.ts`, with tests), so it fits in half a row. Add a race puts Date and Time side by side in a Pair. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
 
 The box looks like every other form box: the shared field box below, with a red edge and ring on an error.
 
@@ -216,7 +216,7 @@ A box that shows a value nobody can change here, such as a horse's name after it
 
 ## Empty block — `src/components/ui/empty-block.tsx`
 
-What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It fills the free space and centres itself. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
+What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It grows to fill the free space and centres itself there (the list around it needs `flexGrow: 1`), and with `muted` the sign is the muted blue, used for "nothing matches your search". Used by trainer Races and Horses, the Updates feed, Notifications, an Account's Updates and Horses tabs and the horse picker. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 

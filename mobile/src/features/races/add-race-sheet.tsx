@@ -5,6 +5,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { FormScroll, type FormScrollRef } from '@/components/ui/form-scroll';
+import { Icon } from '@/components/ui/icon';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
@@ -177,10 +178,13 @@ function HorseField({
         className={`flex-row items-center active:opacity-70 ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
-        <Text className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}>
+        <Text
+          numberOfLines={1}
+          className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}
+        >
           {shown}
         </Text>
-        <Text className="text-label text-primary">›</Text>
+        <Icon name="caret-up-down" size={16} color={theme.foreground} />
       </Pressable>
       <ErrorText text={error} />
     </View>

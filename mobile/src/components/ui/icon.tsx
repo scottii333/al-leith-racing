@@ -33,6 +33,7 @@ import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
+import { PlayCircleIcon } from 'phosphor-react-native/src/icons/PlayCircle';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScanSmileyIcon } from 'phosphor-react-native/src/icons/ScanSmiley';
 import { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
@@ -107,6 +108,7 @@ const icons = {
   pencil: PencilSimpleIcon,
   photos: CopyIcon,
   play: PlayIcon,
+  'play-circle': PlayCircleIcon,
   plus: PlusIcon,
   search: MagnifyingGlassIcon,
   share: ExportIcon,

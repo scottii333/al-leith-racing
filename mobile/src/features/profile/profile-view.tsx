@@ -84,14 +84,17 @@ export function ProfileView(props: ProfileViewProps) {
             </View>
           </View>
         }
-        ListEmptyComponent={tab === 'posts' ? <PostsEmpty load={postLoad} /> : undefined}
+        ListEmptyComponent={tab === 'posts' ? <PostsEmpty load={postLoad} own={own} /> : undefined}
         ListFooterComponent={
           tab === 'horses' ? <HorsesTab profile={profile} load={horseLoad} /> : undefined
         }
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
       />
       <TopButtons passed={passed} own={own} opened={opened} owner={owner} />
     </View>
@@ -115,9 +118,9 @@ function HorsesTab({ profile, load }: { profile: Profile; load: Loadable }) {
 }
 
 /** No updates, or their shapes or problem while they load. */
-function PostsEmpty({ load }: { load: Loadable }) {
+function PostsEmpty({ load, own }: { load: Loadable; own: boolean }) {
   const { t } = useTranslation();
-  if (isReady(load)) return <NoPosts />;
+  if (isReady(load)) return <NoPosts own={own} />;
   return <TabNotLoaded load={load} title={t('members.feed.cantLoad')} />;
 }
 

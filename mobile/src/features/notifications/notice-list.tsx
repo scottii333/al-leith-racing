@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SectionList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
@@ -57,15 +58,15 @@ export function NoticeList({ lines, fallback, onOpen, pull, children }: NoticeLi
         </View>
       }
       ListEmptyComponent={
-        <View className={COLUMN} style={column}>
-          {children ?? (
-            <Text className="pt-md text-body text-muted">{t('notifications.empty')}</Text>
-          )}
+        <View className={`${COLUMN} grow`} style={column}>
+          {children ?? <EmptyBlock icon="bell" text={t('notifications.empty')} />}
         </View>
       }
       stickySectionHeadersEnabled={false}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{
+        // Lets the empty block fill the free space and sit in its middle.
+        flexGrow: 1,
         paddingTop: insets.top + spacing.sm,
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
