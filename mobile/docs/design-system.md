@@ -111,15 +111,18 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
 - **In the app:** comments, likes and notifications use `LogoAvatar` (since 2026-12-19); Seen by, the posts' header, the trainer lists and the profiles draw initials with `InitialsAvatar`. Both take an optional `photoUrl` and draw the photo through `AvatarPhoto` (`expo-image`, saved under the link without its signature so a replaced photo shows at once and an unchanged one is not downloaded again).
 
-## A horse with no photo
+## A horse's card, tile and cover (the swirl and the circle)
 
-**In plain words:** a horse card or page without a win photo shows the Al Leith swirl (the navy picture with red, green and cream ribbons) with the logo on a cream circle near the top. It matches the flow canvas, boards "Horses" and "Horse, no photo".
+**In plain words:** every place that draws a horse as a card or a tile uses the same look, from the flow canvas: the Al Leith swirl (the navy picture with red, green and cream ribbons) with a cream circle. With no photo the circle holds the logo; with a photo the photo sits in the circle. One component draws all of them (`src/features/horses/horse-photo.tsx`, sizes in `horse-circles.ts`), so a card never looks different from one screen to the next.
 
-- **The swirl:** `src/assets/profile/cover.jpg`, filling the card or cover, centred, with no dark layer over it. Navy (`hero-ink`) shows while it loads.
-- **The circle:** cream (`hero-logo-tile`), so the logo's black parts stay readable, also in dark mode. On a card it is 47% of the card's height with a logo 25% of the height, 3% below the top edge, centred. On a page it is 152 across with a 120 logo, 80 under the top of the Back button.
+- **The swirl:** `src/assets/profile/cover.jpg`, filling the card, tile or cover, centred, with no dark layer over it. Navy (`hero-ink`) shows while it loads.
+- **The circle:** cream (`hero-logo-tile`), so the logo's black parts stay readable, also in dark mode. A photo sits inside it with a 3 point cream ring, filling the circle. A photo that fails to load shows the logo.
+- **Sizes (canvas numbers):** the big card (370 by 208.5, `rounded-hero` 28) has a 98.6 circle with a 52 logo, 7 below the top. The Account Horses tile (a square, `rounded-xl` 24) has a circle 49.6% of its side with a logo 29% of it, in the middle, and the name under it (17, semibold). The picker tile (181 by 159, `rounded-lg` 16, a 1 point hairline, 2 points in blue when chosen) has a 76 circle with a 46 logo, 20 below the top, and a 37 high white name bar at its foot. The page cover has a 152 circle with a 120 logo, 88 under the top of the safe area.
+- **The page is the one place a photo fills the cover** (canvas boards "Horse"): the photo fills it and the page fade runs over it. With no photo it shows the swirl and the logo circle like the card.
 - **The page fade:** the cover (photo or swirl) is darkened a little at the top for the Back button and fades into the page between 40% and 90% of its height, where the name sits.
-- **A horse with a photo:** the trainer's photo fills the card and the cover before any win photo (rule R29); the page fade, the name bar and the buttons stay as they are. A photo that fails to load shows the swirl.
+- **Which photo:** the trainer's photo first, then the newest win photo (rule R29).
 - **The card's name bar:** a solid cream pill (`rounded-bar` 22, fill cream at 97%, a white 1-point edge, a soft navy shadow, navy writing), never glass. Details in [horses-and-profiles.md](./horses-and-profiles.md).
+- **Other cards with a white fill** (race card 20, win row and the horse's facts card 22, settings groups 20) take their corners from the canvas too.
 
 ## Known limit
 
