@@ -5,8 +5,8 @@ import { type ServerUpdate, useFeed, useTrainerUpdates } from '@/lib/api/updates
 
 /** One photo or video of a post; a video has a still to show before it plays and its length when known. */
 export type PostMediaItem =
-  | { kind: 'photo'; uri: string }
-  | { kind: 'video'; uri: string; poster?: string; seconds?: number };
+  | { id: string; kind: 'photo'; uri: string }
+  | { id: string; kind: 'video'; uri: string; poster?: string; seconds?: number };
 
 /** How many members like an update and whether the signed-in person is one of them, from our server. */
 export type PostLikes = { count: number; mine: boolean };
@@ -23,8 +23,12 @@ export type FeedPost = {
   key: string;
   /** When it was posted, as an ISO date and time. */
   createdAt: string;
+  /** When the trainer last changed it, as an ISO date and time; nothing while it was never edited. */
+  editedAt?: string;
   author: PostAuthor;
   horse?: string;
+  /** The horse's id, which an edit sends back. */
+  horseId?: string;
   description?: string;
   feeling?: Feeling;
   /** The photos and videos that can be shown, in order. */
@@ -39,14 +43,22 @@ export function toFeedPost(update: ServerUpdate): FeedPost {
   return {
     key: update.id,
     createdAt: update.createdAt,
+    editedAt: update.editedAt,
     author: update.trainer,
     horse: update.horse,
+    horseId: update.horseId,
     description: update.description,
     feeling: update.feeling,
     media: update.media.map((file) =>
       file.kind === 'photo'
-        ? { kind: 'photo', uri: file.url }
-        : { kind: 'video', uri: file.url, poster: file.posterUrl, seconds: file.seconds },
+        ? { id: file.id, kind: 'photo', uri: file.url }
+        : {
+            id: file.id,
+            kind: 'video',
+            uri: file.url,
+            poster: file.posterUrl,
+            seconds: file.seconds,
+          },
     ),
     likes: { count: update.likeCount, mine: update.likedByMe },
     comments: update.commentCount,

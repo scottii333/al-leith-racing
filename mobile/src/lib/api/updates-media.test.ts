@@ -34,7 +34,7 @@ describe('readUpdate files, feeling and horse', () => {
       ],
     });
     expect(update?.media).toEqual([
-      { kind: 'photo', url: `${CLIP}.jpg`, posterUrl: undefined, seconds: undefined },
+      { id: 'p', kind: 'photo', url: `${CLIP}.jpg`, posterUrl: undefined, seconds: undefined },
     ]);
   });
 
@@ -48,8 +48,23 @@ describe('readUpdate files, feeling and horse', () => {
       ],
     });
     expect(update?.media).toEqual([
-      { kind: 'video', url: CLIP, posterUrl: undefined, seconds: undefined },
+      { id: 'v-3', kind: 'video', url: CLIP, posterUrl: undefined, seconds: undefined },
     ]);
+  });
+
+  it('drops a file with no id, since an edit could not keep it', () => {
+    const update = readUpdate({ ...row, media: [{ kind: 'photo', position: 0, url: CLIP }] });
+    expect(update?.media).toEqual([]);
+  });
+
+  it('reads when it was last edited and the horse id, and nothing for a bad date', () => {
+    expect(readUpdate({ ...row, editedAt: '2026-12-17T10:00:00.000Z' })).toMatchObject({
+      editedAt: '2026-12-17T10:00:00.000Z',
+      horseId: 'h-1',
+    });
+    expect(readUpdate({ ...row, editedAt: null })?.editedAt).toBeUndefined();
+    expect(readUpdate({ ...row, editedAt: 'yesterday' })?.editedAt).toBeUndefined();
+    expect(readUpdate({ ...row, horse: null })?.horseId).toBeUndefined();
   });
 
   it('keeps an update whose files cannot be shown yet, with no files', () => {

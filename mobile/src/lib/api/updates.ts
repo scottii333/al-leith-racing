@@ -9,6 +9,8 @@ import { type Session, useSession } from '@/lib/session';
 
 /** One photo or video of an update that can be shown: its link, and a video's still, come from our server. */
 export type ServerMedia = {
+  /** Our server's name for this file; an edit sends it to keep the file. */
+  id: string;
   kind: 'photo' | 'video';
   url: string;
   posterUrl?: string;
@@ -23,6 +25,10 @@ export type ServerUpdate = {
   trainer: { id: string; name: string };
   /** The horse's name; an update may be about no horse (decision 0085). */
   horse?: string;
+  /** The horse's id, which an edit sends back. */
+  horseId?: string;
+  /** When the trainer last changed it, as an ISO date and time; nothing while it was never edited. */
+  editedAt?: string;
   /** The trainer's words, when there are any. */
   description?: string;
   /** How the trainer felt, one of our eight. */
@@ -67,8 +73,10 @@ function readOneMedia(value: unknown): (ServerMedia & { position: number }) | un
   const row = record(value) ?? {};
   const url = secureLink(row.url);
   const kind = oneOf(['photo', 'video'] as const, row.kind);
-  if (!url || !kind) return undefined;
+  const id = text(row.id);
+  if (!url || !kind || !id) return undefined;
   return {
+    id,
     kind,
     url,
     posterUrl: secureLink(row.posterUrl),
@@ -83,7 +91,7 @@ function readMedia(value: unknown): ServerMedia[] {
     .map(readOneMedia)
     .filter((file) => file !== undefined)
     .sort((a, b) => a.position - b.position)
-    .map(({ kind, url, posterUrl, seconds }) => ({ kind, url, posterUrl, seconds }));
+    .map(({ id, kind, url, posterUrl, seconds }) => ({ id, kind, url, posterUrl, seconds }));
 }
 
 function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
@@ -105,8 +113,10 @@ export function readUpdate(value: unknown): ServerUpdate | undefined {
   return {
     id,
     createdAt,
+    editedAt: date(row.editedAt),
     trainer,
     horse: horseName(row.horse),
+    horseId: text(record(row.horse)?.id),
     description: text(row.description),
     feeling: oneOf(FEELINGS, row.feeling),
     likeCount: count(row.likeCount),

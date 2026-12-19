@@ -23,6 +23,8 @@ describe('toFeedPost', () => {
     createdAt: '2026-12-16T09:30:00.000Z',
     trainer: KARL,
     horse: 'Miss Yechance',
+    horseId: 'h-1',
+    editedAt: '2026-12-17T10:00:00.000Z',
     likeCount: 2,
     commentCount: 3,
     likedByMe: true,
@@ -30,8 +32,14 @@ describe('toFeedPost', () => {
     description: 'Morning gallop',
     feeling: 'proud',
     media: [
-      { kind: 'video', url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 },
-      { kind: 'photo', url: 'https://example.com/b.jpg' },
+      {
+        id: 'm-1',
+        kind: 'video',
+        url: 'https://example.com/a.mp4',
+        posterUrl: undefined,
+        seconds: 20,
+      },
+      { id: 'm-2', kind: 'photo', url: 'https://example.com/b.jpg' },
     ],
   };
 
@@ -39,13 +47,21 @@ describe('toFeedPost', () => {
     expect(toFeedPost(update)).toEqual({
       key: 'u-1',
       createdAt: update.createdAt,
+      editedAt: '2026-12-17T10:00:00.000Z',
       author: KARL,
       horse: 'Miss Yechance',
+      horseId: 'h-1',
       description: 'Morning gallop',
       feeling: 'proud',
       media: [
-        { kind: 'video', uri: 'https://example.com/a.mp4', poster: undefined, seconds: 20 },
-        { kind: 'photo', uri: 'https://example.com/b.jpg' },
+        {
+          id: 'm-1',
+          kind: 'video',
+          uri: 'https://example.com/a.mp4',
+          poster: undefined,
+          seconds: 20,
+        },
+        { id: 'm-2', kind: 'photo', uri: 'https://example.com/b.jpg' },
       ],
       likes: { count: 2, mine: true },
       comments: 3,

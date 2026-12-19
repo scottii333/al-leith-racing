@@ -40,13 +40,14 @@ describe('readUpdate', () => {
       createdAt: row.createdAt,
       trainer: { id: TRAINER, name: 'Karl Burke' },
       horse: 'Miss Yechance',
+      horseId: 'h-1',
       description: 'Morning gallop',
       feeling: 'proud',
       likeCount: 2,
       commentCount: 1,
       likedByMe: true,
       seenByMe: true,
-      media: [{ kind: 'video', url: CLIP, posterUrl: STILL, seconds: 20 }],
+      media: [{ id: 'v-1', kind: 'video', url: CLIP, posterUrl: STILL, seconds: 20 }],
     });
   });
 
