@@ -10,6 +10,7 @@ import { envSchema } from './config/env.js';
 import { ContentHorsesModule } from './content/horses/content-horses.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { ContentWinsModule } from './content/wins/content-wins.module.js';
 import { ContentTrainersModule } from './content/trainers/trainers-admin.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
@@ -40,6 +41,7 @@ import { WinsModule } from './wins/wins.module.js';
     RaceEntriesModule,
     UpdatesModule,
     WinsModule,
+    ContentWinsModule,
     RaceDaysModule,
     NotificationsModule,
     ReportsModule,
