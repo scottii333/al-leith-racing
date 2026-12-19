@@ -222,6 +222,18 @@ What should come back:
 
 **Then:** the first real horse or member photo upload from the simulator proves the whole path, done with the owner's go when the app screens exist.
 
+## The network as code (written 2026-12-20, decision 0094, not deployed yet)
+
+The preview and production accounts do not exist yet, so nothing is clicked for this. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
+
+**What the owner does later** (after the account exists and `cdk bootstrap` was run by the owner, see `infra/README.md`):
+
+1. Read the plan: `ALR_ACCOUNT_ID=<account number> npx cdk diff -c env=preview alr-preview-network` in `infra/`.
+2. Deploy it from your own terminal: `npx cdk deploy -c env=preview alr-preview-network`.
+3. Tell Claude "done". Claude then checks read-only (`aws ec2 describe-vpcs`, `describe-subnets`, `describe-nat-gateways`) that there are four rooms, no NAT Gateway and one S3 shortcut.
+
+Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
+
 ## How to check it (read-only)
 
 ```
