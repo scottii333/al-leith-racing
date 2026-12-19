@@ -130,7 +130,7 @@ region = eu-north-1
 
 Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 
-## Allow the media policy to use horses/ and profiles/ (planned, decision 0089)
+## Allow the media policy to use horses/ and profiles/ (done 2026-12-19, decision 0089)
 
 **In plain words:** the private media box (the S3 bucket `alr-dev-media-627368817173`, decision 0085) has one folder our server may use today: `updates/`. Horse photos and members' photos go in two new folders, `horses/` and `profiles/`. Until the owner adds them to the server's permission, the real upload of these photos is refused by AWS ("access denied"); the tests are not affected, because they use a pretend storage. **Claude does not do this step.** The owner clicks it in the console, and Claude only checks afterwards, read-only.
 
@@ -214,3 +214,5 @@ aws sts get-caller-identity --profile alr-dev-api
 ```
 
 Red "403 Forbidden" or "AccessDenied" notes about SNS or SMS on the Authentication methods page are expected: the development login has no SMS permission, and we do not use SMS.
+
+**Done and checked 2026-12-19 (read-only):** the policy `alr-dev-api-media` is now version v3 with the three folders in both places, the role `alr-dev-api-local` still has both policies, and `head-object` answered 404 for `horses/` and `profiles/` and 403 for `other/`.
