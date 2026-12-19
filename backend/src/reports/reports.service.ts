@@ -7,6 +7,7 @@ import {
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
+import { MemberAccounts } from '../profiles/member-accounts.js';
 import { ProfilePolicy } from '../profiles/profiles.policy.js';
 import { ReportPolicy } from './reports.policy.js';
 import { ReportsRepository } from './reports.repository.js';
@@ -78,6 +79,7 @@ export class ReportsService {
   constructor(
     private readonly reports: ReportsRepository,
     private readonly authorization: AuthorizationService,
+    private readonly accounts: MemberAccounts,
   ) {}
 
   // Found first, so a thing the member may not see answers "not found" before "not allowed" (R3).
@@ -124,6 +126,9 @@ export class ReportsService {
     const closed = await this.reports.close(admin.id, report, action);
     if (closed === 'not-open')
       throw new ConflictException('Report already closed');
-    return { closed };
+    // After the commit and never failing it: our database refuses the person even if Cognito is down.
+    if (closed.removedCognitoId)
+      await this.accounts.endAccess(closed.removedCognitoId);
+    return { closed: closed.ids };
   }
 }

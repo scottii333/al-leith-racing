@@ -1,6 +1,8 @@
 import {
   AdminCreateUserCommand,
   AdminDeleteUserCommand,
+  AdminDisableUserCommand,
+  AdminUserGlobalSignOutCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import {
   BadRequestException,
@@ -133,6 +135,32 @@ describe('Cognito member accounts', () => {
     );
     await expect(accounts.create('odd@example.com')).rejects.toBeInstanceOf(
       BadRequestException,
+    );
+  });
+
+  it('disables an account and ends its sessions, by its Cognito id', async () => {
+    const { send, accounts } = setUp(() => Promise.resolve({}));
+    await accounts.disable(SUB);
+    await accounts.signOutEverywhere(SUB);
+    const [first, second] = send.mock.calls.map((call) => call[0]);
+    expect(first).toBeInstanceOf(AdminDisableUserCommand);
+    expect(second).toBeInstanceOf(AdminUserGlobalSignOutCommand);
+    expect((first as AdminDisableUserCommand).input).toEqual({
+      UserPoolId: POOL,
+      Username: SUB,
+    });
+  });
+
+  it('tries both steps of ending access, never throws, and names the account when one fails', async () => {
+    const { send, accounts } = setUp((_options) =>
+      send.mock.calls.length === 1
+        ? Promise.reject(named('InternalErrorException'))
+        : Promise.resolve({}),
+    );
+    await expect(accounts.endAccess(SUB)).resolves.toBeUndefined();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining(`did not disable the removed account ${SUB}`),
     );
   });
 });
