@@ -12,6 +12,8 @@ type ContentFormProps = {
   title: string;
   kind: ContentKind;
   dirty: boolean;
+  /** True while a box has a problem, so Save stays off even though something changed. */
+  saveOff?: boolean;
   form: ReturnType<typeof useContentSave>;
   /** Loads the item again after "someone changed this". */
   onReload: () => unknown;
@@ -22,7 +24,15 @@ type ContentFormProps = {
  * The frame of every content editor: Cancel, the title and Save on top (Save is off until something
  * changed and spins while saving), then why the last save failed, then the boxes.
  */
-export function ContentForm({ title, kind, dirty, form, onReload, children }: ContentFormProps) {
+export function ContentForm({
+  title,
+  kind,
+  dirty,
+  saveOff = false,
+  form,
+  onReload,
+  children,
+}: ContentFormProps) {
   const { t } = useTranslation();
   return (
     <SheetFrame
@@ -31,7 +41,7 @@ export function ContentForm({ title, kind, dirty, form, onReload, children }: Co
       onCancel={form.cancel}
       action={t('admin.save')}
       onAction={form.submit}
-      actionOff={!dirty}
+      actionOff={!dirty || saveOff}
     >
       <ContentProblemNote problem={form.problem} kind={kind} onReload={onReload} />
       {children}
