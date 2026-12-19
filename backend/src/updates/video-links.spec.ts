@@ -5,6 +5,7 @@ import {
   samplePosterKey,
   sampleVideoKey,
 } from './sample-clips.js';
+import { NoMediaStorage } from './media-storage.js';
 import { signedLink, VideoLinks } from './video-links.js';
 
 const clip = SAMPLE_CLIPS[0];
@@ -41,10 +42,10 @@ describe('signedLink', () => {
 
 describe('VideoLinks', () => {
   const links = (nodeEnv: Env['NODE_ENV']) =>
-    new VideoLinks({ get: () => nodeEnv } as unknown as ConfigService<
-      Env,
-      true
-    >);
+    new VideoLinks(
+      { get: () => nodeEnv } as unknown as ConfigService<Env, true>,
+      new NoMediaStorage(),
+    );
 
   it('reads the setting the server started with', () => {
     expect(links('development').signedLink(sampleVideoKey(clip.clip))).toBe(

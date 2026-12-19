@@ -1,5 +1,9 @@
 import { uaeYear } from '../common/uae-date.js';
-import { createHorseSchema, horseSlug } from './horses.schemas.js';
+import {
+  createHorseSchema,
+  HORSE_BREEDS,
+  horseSlug,
+} from './horses.schemas.js';
 
 describe('createHorseSchema (R9)', () => {
   it('tidies spaces and keeps accents', () => {
@@ -27,6 +31,46 @@ describe('createHorseSchema (R9)', () => {
       createHorseSchema.safeParse({ name: 'Star', foaledYear: year + 1 })
         .success,
     ).toBe(false);
+  });
+});
+
+describe('horse details (decision 0087)', () => {
+  const parse = (extra: Record<string, unknown>) =>
+    createHorseSchema.safeParse({ name: 'Star', ...extra });
+
+  it('keeps the breed list as agreed', () => {
+    expect(HORSE_BREEDS).toEqual([
+      'Thoroughbred',
+      'Arabian',
+      'Quarter Horse',
+      'Other',
+    ]);
+    for (const breed of HORSE_BREEDS)
+      expect(parse({ breed }).success).toBe(true);
+    for (const breed of ['Pony', 'arabian', ''])
+      expect(parse({ breed }).success).toBe(false);
+  });
+
+  it('trims colour, sire and dam and accepts null or nothing', () => {
+    const parsed = createHorseSchema.parse({
+      name: 'Star',
+      colour: '  Bay ',
+      sire: ' Sire',
+      dam: null,
+    });
+    expect(parsed).toMatchObject({ colour: 'Bay', sire: 'Sire', dam: null });
+    expect(parse({}).success).toBe(true);
+  });
+
+  it('refuses blank text and text over 40 (colour) or 80 (sire, dam)', () => {
+    expect(parse({ colour: '   ' }).success).toBe(false);
+    expect(parse({ colour: 'x'.repeat(40) }).success).toBe(true);
+    expect(parse({ colour: 'x'.repeat(41) }).success).toBe(false);
+    for (const field of ['sire', 'dam']) {
+      expect(parse({ [field]: 'x'.repeat(80) }).success).toBe(true);
+      expect(parse({ [field]: 'x'.repeat(81) }).success).toBe(false);
+      expect(parse({ [field]: '' }).success).toBe(false);
+    }
   });
 });
 

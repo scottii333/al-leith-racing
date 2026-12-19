@@ -26,6 +26,7 @@ export const horses = app.table(
     name: text('name').notNull(),
     bredIn: text('bred_in'),
     sex: text('sex'),
+    breed: text('breed'),
     foaledYear: integer('foaled_year'),
     colour: text('colour'),
     sire: text('sire'),
@@ -51,6 +52,28 @@ export const horses = app.table(
     check(
       'horses_sex',
       sql`${t.sex} in ('colt', 'filly', 'gelding', 'mare', 'horse')`,
+    ),
+    // Decision 0087: a fixed breed list, and short free text for the other details (trimmed by our API).
+    check(
+      'horses_breed',
+      sql`${t.breed} in ('Thoroughbred', 'Arabian', 'Quarter Horse', 'Other')`,
+    ),
+    check(
+      'horses_colour',
+      sql`char_length(${t.colour}) between 1 and 40 and ${t.colour} = btrim(${t.colour})`,
+    ),
+    check(
+      'horses_sire',
+      sql`char_length(${t.sire}) between 1 and 80 and ${t.sire} = btrim(${t.sire})`,
+    ),
+    check(
+      'horses_dam',
+      sql`char_length(${t.dam}) between 1 and 80 and ${t.dam} = btrim(${t.dam})`,
+    ),
+    // Decision 0089: a horse's one photo lives in its own folder and is a photo file, so no horse can show another's picture.
+    check(
+      'horses_photo_key',
+      sql`starts_with(${t.photoKey}, 'horses/' || ${t.id}::text || '/') and ${t.photoKey} ~ '\\.(jpg|png|heic)$' and char_length(${t.photoKey}) <= 200`,
     ),
     // The upper limit moves with the calendar, so our API checks it; the database refuses only nonsense.
     check('horses_foaled_year', sql`${t.foaledYear} >= 1900`),
@@ -135,6 +158,95 @@ export const raceEntries = app.table(
       .on(t.trainerId, t.raceDate)
       .where(sql`${t.deletedAt} is null`),
     index('race_entries_added_by_idx').on(t.addedBy),
+  ],
+);
+
+// Decision 0088: a trainer's own record of a horse's wins, shown only to members. It never feeds the public Wins page, which comes from `wins` below.
+export const horseWins = app.table(
+  'horse_wins',
+  {
+    id: id(),
+    // Wins go with their horse if it is ever erased for good (account deletion, R21); a removed horse only hides them.
+    horseId: uuid('horse_id')
+      .notNull()
+      .references(() => horses.id, { onDelete: 'cascade' }),
+    addedBy: uuid('added_by')
+      .notNull()
+      .references(() => profiles.id),
+    raceName: text('race_name').notNull(),
+    racecourse: text('racecourse').notNull(),
+    country: text('country').notNull(),
+    // "Not in the future" moves with the calendar, so our API checks it; the database refuses only nonsense.
+    raceDate: date('race_date').notNull(),
+    level: text('level'),
+    jockey: text('jockey'),
+    metres: integer('metres'),
+    winningTime: text('winning_time'),
+    margin: text('margin'),
+    odds: text('odds'),
+    fieldSize: integer('field_size'),
+    surface: text('surface'),
+    prize: text('prize'),
+    report: text('report'),
+    createdAt: createdAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    check(
+      'horse_wins_race_name',
+      sql`char_length(${t.raceName}) between 1 and 120 and ${t.raceName} = btrim(${t.raceName})`,
+    ),
+    check(
+      'horse_wins_racecourse',
+      sql`char_length(${t.racecourse}) between 1 and 80 and ${t.racecourse} = btrim(${t.racecourse})`,
+    ),
+    check(
+      'horse_wins_country',
+      sql`${t.country} in ('AE', 'FR', 'GB', 'IRE', 'USA', 'CHI')`,
+    ),
+    check('horse_wins_race_date', sql`${t.raceDate} >= date '1900-01-01'`),
+    check(
+      'horse_wins_level',
+      sql`${t.level} in ('G1', 'G2', 'G3', 'listed', 'maiden', 'conditions', 'handicap')`,
+    ),
+    check(
+      'horse_wins_jockey',
+      sql`char_length(${t.jockey}) between 1 and 80 and ${t.jockey} = btrim(${t.jockey})`,
+    ),
+    check('horse_wins_metres', sql`${t.metres} between 800 and 7200`),
+    // A winning time as racing writes it: 1:12.90, 1:26.2 or 55.08 (seconds only), the same as `wins`.
+    check(
+      'horse_wins_winning_time',
+      sql`${t.winningTime} ~ '^([0-9]:)?[0-5]?[0-9]\\.[0-9]{1,2}$'`,
+    ),
+    check(
+      'horse_wins_margin',
+      sql`char_length(${t.margin}) between 1 and 40 and ${t.margin} = btrim(${t.margin})`,
+    ),
+    // Fractional odds as bookmakers write them, like 5/1 or 11/4.
+    check('horse_wins_odds', sql`${t.odds} ~ '^[0-9]{1,3}/[0-9]{1,3}$'`),
+    check('horse_wins_field_size', sql`${t.fieldSize} between 2 and 40`),
+    check(
+      'horse_wins_surface',
+      sql`${t.surface} in ('turf', 'dirt', 'all_weather')`,
+    ),
+    check(
+      'horse_wins_prize',
+      sql`char_length(${t.prize}) between 1 and 40 and ${t.prize} = btrim(${t.prize})`,
+    ),
+    check(
+      'horse_wins_report',
+      sql`char_length(${t.report}) between 1 and 2000 and ${t.report} = btrim(${t.report})`,
+    ),
+    // A horse wins a race once: a double tap or a retry after a lost answer cannot save it twice. A removed win does not count.
+    uniqueIndex('horse_wins_same_race_key')
+      .on(t.horseId, t.raceDate, sql`lower(${t.raceName})`)
+      .where(sql`${t.deletedAt} is null`),
+    // The Record list: one horse's wins, newest first (read backwards).
+    index('horse_wins_record_idx')
+      .on(t.horseId, t.raceDate, t.id)
+      .where(sql`${t.deletedAt} is null`),
+    index('horse_wins_added_by_idx').on(t.addedBy),
   ],
 );
 

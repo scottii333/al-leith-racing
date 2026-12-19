@@ -17,4 +17,9 @@ export class HorsePolicy {
   remove(member: Member, horse: { addedBy: string }) {
     return this.update(member, horse);
   }
+
+  // Decision 0089: the horse's one photo is the adding trainer's to change, like the rest of the horse.
+  photo(member: Member, horse: { addedBy: string }) {
+    return this.update(member, horse);
+  }
 }

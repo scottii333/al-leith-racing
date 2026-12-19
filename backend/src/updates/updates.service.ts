@@ -1,14 +1,25 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
+import { PhotoFiles } from '../photos/photo-files.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
+import { checkedMedia, fileInUse } from './media-check.js';
+import { MEDIA_TYPES, mediaKeyPrefix } from './media-rules.js';
+import { MediaStorage, UPLOAD_LINK_SECONDS } from './media-storage.js';
 import {
   writeLikesCursor,
+  type CreateUpdate,
   type Feed,
   type LikersPage,
+  type UploadRequest,
 } from './updates.schemas.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
@@ -19,12 +30,14 @@ export class UpdatesService {
     private readonly updates: UpdatesRepository,
     private readonly authorization: AuthorizationService,
     private readonly links: VideoLinks,
+    private readonly storage: MediaStorage,
+    private readonly photos: PhotoFiles,
   ) {}
 
   async feed(member: Member, query: Feed) {
     const rows = await this.updates.feed(member, query);
     const { items, next } = toPage(rows, query.limit, (last) => last.id);
-    return { items: await this.withVideos(items), next };
+    return { items: await this.withMedia(items), next };
   }
 
   async unseenCount(member: Member) {
@@ -36,9 +49,7 @@ export class UpdatesService {
   }
 
   async findOne(member: Member, id: string) {
-    const [update] = await this.withVideos([
-      await this.findVisible(member, id),
-    ]);
+    const [update] = await this.withMedia([await this.findVisible(member, id)]);
     return update!;
   }
 
@@ -70,13 +81,17 @@ export class UpdatesService {
     await this.updates.unlike(id, member.id);
   }
 
-  // Everyone who may see the update may see who liked it (R6); only the name and role go out, never the email.
+  // Everyone who may see the update may see who liked it (R6); only the name, role and photo link go out, never the email.
   async likers(member: Member, id: string, page: LikersPage) {
     await this.findVisible(member, id);
     const rows = await this.updates.likers(id, page);
-    return toPage(rows, page.limit, (last) =>
+    const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.likedAt, last.id),
     );
+    return {
+      items: await Promise.all(items.map((row) => this.withPhotoUrl(row))),
+      next,
+    };
   }
 
   // R5: only owners and the admin count in "Seen by"; a trainer watching is not recorded.
@@ -93,33 +108,101 @@ export class UpdatesService {
       member,
       update,
     );
-    return { items: await this.updates.viewers(id) };
+    const rows = await this.updates.viewers(id);
+    return {
+      items: await Promise.all(rows.map((row) => this.withPhotoUrl(row))),
+    };
   }
 
-  private async withVideos(rows: UpdateRow[]) {
-    const videos = await this.updates.readyVideos(rows.map((row) => row.id));
-    return rows.map(
-      ({
-        trainerId,
-        trainerName,
-        horseId,
-        horseSlug,
-        horseName,
-        ...update
-      }) => ({
-        ...update,
-        trainer: { id: trainerId, fullName: trainerName },
-        horse: { id: horseId, slug: horseSlug, name: horseName },
-        videos: videos
-          .filter((video) => video.updateId === update.id)
-          .map(({ id, position, seconds, videoKey, posterKey }) => ({
+  // The stored file name never goes out, only a short-lived link to the person's photo.
+  private async withPhotoUrl<T extends { photoKey: string | null }>({
+    photoKey,
+    ...person
+  }: T) {
+    return { ...person, photoUrl: await this.photos.url(photoKey) };
+  }
+
+  // Every file of the updates shown, as links.
+  private async withMedia(rows: UpdateRow[]) {
+    const files = await this.updates.readyMedia(rows.map((row) => row.id));
+    const linked = await Promise.all(
+      files.map(
+        async ({
+          updateId,
+          id,
+          position,
+          kind,
+          seconds,
+          mediaKey,
+          posterKey,
+        }) => ({
+          updateId,
+          file: {
             id,
             position,
+            kind,
             seconds,
-            url: this.links.signedLink(videoKey),
-            posterUrl: this.links.signedLink(posterKey),
-          })),
-      }),
+            url: await this.links.link(mediaKey),
+            posterUrl: await this.links.link(posterKey),
+          },
+        }),
+      ),
     );
+    return Promise.all(
+      rows.map(
+        async ({
+          trainerId,
+          trainerName,
+          trainerPhotoKey,
+          horseId,
+          horseSlug,
+          horseName,
+          ...update
+        }) => {
+          const media = linked
+            .filter((entry) => entry.updateId === update.id)
+            .map((entry) => entry.file);
+          return {
+            ...update,
+            trainer: {
+              id: trainerId,
+              fullName: trainerName,
+              photoUrl: await this.photos.url(trainerPhotoKey),
+            },
+            horse: horseId
+              ? { id: horseId, slug: horseSlug, name: horseName }
+              : null,
+            media,
+          };
+        },
+      ),
+    );
+  }
+
+  // A trainer asks for a link to upload one file; its name is made here, under their own folder.
+  async requestUpload(member: Member, { contentType, bytes }: UploadRequest) {
+    const key = `${mediaKeyPrefix(member.id)}${randomUUID()}.${MEDIA_TYPES[contentType].ext}`;
+    return {
+      key,
+      uploadUrl: await this.storage.uploadLink(key, contentType, bytes),
+      headers: { 'Content-Type': contentType },
+      expiresInSeconds: UPLOAD_LINK_SECONDS,
+    };
+  }
+
+  // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).
+  async create(member: Member, input: CreateUpdate) {
+    const media = await checkedMedia(this.storage, member.id, input.media);
+    if (
+      input.horseId &&
+      !(await this.updates.ownsHorse(member.id, input.horseId))
+    )
+      throw new BadRequestException('Choose one of your horses');
+    const { id } = await this.updates
+      .create(member, { ...input, media })
+      .catch((error: unknown) => {
+        throw fileInUse(error);
+      });
+    return this.findOne(member, id);
   }
 }

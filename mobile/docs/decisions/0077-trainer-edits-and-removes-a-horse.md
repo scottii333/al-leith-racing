@@ -7,7 +7,7 @@
 ## What we decided
 
 1. **A horse with upcoming races can be removed.** Its races are hidden with it.
-2. **Its updates are hidden with the horse,** and come back with it when the system admin brings the horse back.
+2. **Its updates are hidden with the horse,** and come back with it when the system admin brings the horse back (replaced on 2026-12-19 by [decision 0091](./0091-updates-stay-when-a-horse-is-removed.md): the updates stay).
 3. **The name can be changed, except for a horse with wins,** mainly to fix a typo. The horse's link is made from its name, so a new name gives a new link, and old links answer "not found". Wins are public facts: they keep the horse's name as the stable published it, so a horse with at least one win keeps its name, and only the system admin corrects it. Changing only the capitals counts as a new name, since the public name would change too. A hidden win counts, since the system admin can bring it back. The other details of a horse with wins can still be changed.
 4. **The same name can be added again after a removal,** as with races. While the new horse stays, the system admin cannot bring back the old one.
 5. **No notification** for an edit or a removal, as with races. Owners and the admin were told when the horse was added.

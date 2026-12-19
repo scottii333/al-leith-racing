@@ -21,6 +21,14 @@ describe('UpdatePolicy', () => {
     expect(policy.delete(formerTrainer, update)).toBe(false);
   });
 
+  it('lets only the trainer who posted edit an update, never the admin or an owner (decision 0085)', () => {
+    expect(policy.edit(trainer, update)).toBe(true);
+    expect(policy.edit(admin, update)).toBe(false);
+    expect(policy.edit(owner, update)).toBe(false);
+    expect(policy.edit(otherTrainer, update)).toBe(false);
+    expect(policy.edit(formerTrainer, update)).toBe(false);
+  });
+
   it('gives the number of new updates to owners and the admin, never a trainer (issue #296)', () => {
     expect(policy.countUnseen(owner)).toBe(true);
     expect(policy.countUnseen(admin)).toBe(true);

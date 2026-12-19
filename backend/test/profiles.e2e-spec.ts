@@ -35,6 +35,7 @@ describe('Accounts and admin tools (e2e)', () => {
       email: s.accounts.one.email,
       role: 'trainer',
       status: 'active',
+      photoUrl: null,
       createdAt: s.accounts.one.createdAt.toISOString(),
       rulesToAccept: false,
     });

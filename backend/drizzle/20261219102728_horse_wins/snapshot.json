@@ -1,0 +1,744 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9bc3ee89-748b-4c3c-8969-a66ccd4a5329",
+  "prevIds": [
+    "b2bef1fb-ed35-41c1-b23d-a5d029b329d3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "app",
+        "horse_wins"
+      ],
+      "writes": [
+        "s|tbl|app.horse_wins",
+        "n|tbl|app.horse_wins",
+        "e|tbl|app.horse_wins",
+        "n|rel|app.horse_wins",
+        "n|type|app.horse_wins",
+        "n|rel|app.horse_wins_pkey"
+      ],
+      "reads": [
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horse_wins",
+        "horse_wins_same_race_key"
+      ],
+      "writes": [
+        "s|idx|app.horse_wins_same_race_key",
+        "n|idx|app.horse_wins_same_race_key",
+        "e|idx|app.horse_wins_same_race_key",
+        "n|rel|app.horse_wins_same_race_key"
+      ],
+      "reads": [
+        "n|tbl|app.horse_wins",
+        "n|sch|app",
+        "n|col|app.horse_wins.horse_id",
+        "n|col|app.horse_wins.race_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horse_wins",
+        "horse_wins_record_idx"
+      ],
+      "writes": [
+        "s|idx|app.horse_wins_record_idx",
+        "n|idx|app.horse_wins_record_idx",
+        "e|idx|app.horse_wins_record_idx",
+        "n|rel|app.horse_wins_record_idx"
+      ],
+      "reads": [
+        "n|tbl|app.horse_wins",
+        "n|sch|app",
+        "n|col|app.horse_wins.horse_id",
+        "n|col|app.horse_wins.race_date",
+        "n|col|app.horse_wins.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "horse_wins",
+        "horse_wins_added_by_idx"
+      ],
+      "writes": [
+        "s|idx|app.horse_wins_added_by_idx",
+        "n|idx|app.horse_wins_added_by_idx",
+        "e|idx|app.horse_wins_added_by_idx",
+        "n|rel|app.horse_wins_added_by_idx"
+      ],
+      "reads": [
+        "n|tbl|app.horse_wins",
+        "n|sch|app",
+        "n|col|app.horse_wins.added_by"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "horse_wins"
+      ],
+      "writes": [
+        "s|fk|app.horse_wins.horse_wins_horse_id_horses_id_fkey",
+        "n|fk|app.horse_wins.horse_wins_horse_id_horses_id_fkey",
+        "e|fk|app.horse_wins.horse_wins_horse_id_horses_id_fkey",
+        "n|con|app.horse_wins.horse_wins_horse_id_horses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.horse_wins",
+        "n|sch|app",
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horse_wins.horse_id",
+        "n|col|app.horses.id",
+        "e|uniqueness|app.horses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "horse_wins"
+      ],
+      "writes": [
+        "s|fk|app.horse_wins.horse_wins_added_by_profiles_id_fkey",
+        "n|fk|app.horse_wins.horse_wins_added_by_profiles_id_fkey",
+        "e|fk|app.horse_wins.horse_wins_added_by_profiles_id_fkey",
+        "n|con|app.horse_wins.horse_wins_added_by_profiles_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.horse_wins",
+        "n|sch|app",
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.horse_wins.added_by",
+        "n|col|app.profiles.id",
+        "e|uniqueness|app.profiles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "name": "horse_wins",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "added_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "race_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "racecourse",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "country",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "race_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "jockey",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "metres",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "winning_time",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "margin",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "odds",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "field_size",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "surface",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "prize",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "report",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_same_race_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "horse_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "race_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "lower(\"race_name\")",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_record_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "horse_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "race_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_added_by_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "added_by",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_horse_id_horses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "horse_id"
+        ],
+        "schemaTo": "app",
+        "tableTo": "horses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_added_by_profiles_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "added_by"
+        ],
+        "schemaTo": "app",
+        "tableTo": "profiles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_race_name",
+        "value": "char_length(\"race_name\") between 1 and 120 and \"race_name\" = btrim(\"race_name\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_racecourse",
+        "value": "char_length(\"racecourse\") between 1 and 80 and \"racecourse\" = btrim(\"racecourse\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_country",
+        "value": "\"country\" in ('AE', 'FR', 'GB', 'IRE', 'USA', 'CHI')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_race_date",
+        "value": "\"race_date\" >= date '1900-01-01'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_level",
+        "value": "\"level\" in ('G1', 'G2', 'G3', 'listed', 'maiden', 'conditions', 'handicap')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_jockey",
+        "value": "char_length(\"jockey\") between 1 and 80 and \"jockey\" = btrim(\"jockey\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_metres",
+        "value": "\"metres\" between 800 and 7200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_winning_time",
+        "value": "\"winning_time\" ~ '^([0-9]:)?[0-5]?[0-9]\\.[0-9]{1,2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_margin",
+        "value": "char_length(\"margin\") between 1 and 40 and \"margin\" = btrim(\"margin\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_odds",
+        "value": "\"odds\" ~ '^[0-9]{1,3}/[0-9]{1,3}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_field_size",
+        "value": "\"field_size\" between 2 and 40",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_surface",
+        "value": "\"surface\" in ('turf', 'dirt', 'all_weather')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_prize",
+        "value": "char_length(\"prize\") between 1 and 40 and \"prize\" = btrim(\"prize\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horse_wins",
+        "name": "horse_wins_report",
+        "value": "char_length(\"report\") between 1 and 2000 and \"report\" = btrim(\"report\")",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

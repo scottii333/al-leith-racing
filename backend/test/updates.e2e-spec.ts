@@ -6,7 +6,7 @@ import type { Database } from '../src/database/database.js';
 import {
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
 } from '../src/database/schema/index.js';
 import {
   SAMPLE_CLIPS,
@@ -33,18 +33,18 @@ describe('Updates (e2e)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values([
+    await db.insert(updateMedia).values([
       {
         updateId: update!.id,
         position: 1,
-        videoKey: `test/${update!.id}.mp4`,
+        mediaKey: `test/${update!.id}.mp4`,
         seconds: 12,
         status: 'ready',
       },
       {
         updateId: update!.id,
         position: 2,
-        videoKey: `test/${update!.id}-2.mp4`,
+        mediaKey: `test/${update!.id}-2.mp4`,
         status: 'uploading',
       },
     ]);
@@ -58,7 +58,7 @@ describe('Updates (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  it("hides another trainer's update, and shows owners every update with its ready videos (R3)", async () => {
+  it("hides another trainer's update, and shows owners every update with its ready files (R3)", async () => {
     const other = await request(server())
       .get('/updates')
       .set(as(s.token.two))
@@ -82,9 +82,10 @@ describe('Updates (e2e)', () => {
       likedByMe: false,
       seenByMe: false,
     });
-    expect(res.body.videos).toEqual([
+    expect(res.body.media).toEqual([
       {
         id: expect.any(String),
+        kind: 'video',
         position: 1,
         seconds: 12,
         url: null,
@@ -103,10 +104,10 @@ describe('Updates (e2e)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values({
+    await db.insert(updateMedia).values({
       updateId: update!.id,
       position: 1,
-      videoKey: sampleVideoKey(clip.clip),
+      mediaKey: sampleVideoKey(clip.clip),
       posterKey: samplePosterKey(clip.clip),
       seconds: clip.seconds,
       status: 'ready',
@@ -116,9 +117,10 @@ describe('Updates (e2e)', () => {
         .get(`/updates/${update!.id}`)
         .set(as(s.token.owner))
         .expect(200);
-      expect(one.body.videos).toEqual([
+      expect(one.body.media).toEqual([
         {
           id: expect.any(String),
+          kind: 'video',
           position: 1,
           seconds: clip.seconds,
           url: clip.url,
@@ -133,15 +135,15 @@ describe('Updates (e2e)', () => {
       const inFeed = feed.body.items.find(
         (item: { id: string }) => item.id === update!.id,
       );
-      expect(inFeed.videos[0]).toMatchObject({
+      expect(inFeed.media[0]).toMatchObject({
         url: clip.url,
         posterUrl: clip.posterUrl,
       });
       expect(JSON.stringify(feed.body)).not.toMatch(
-        /videoKey|posterKey|sample:/,
+        /mediaKey|posterKey|sample:/,
       );
       expect(JSON.stringify(one.body)).not.toMatch(
-        /videoKey|posterKey|sample:/,
+        /mediaKey|posterKey|sample:/,
       );
     } finally {
       // Other tests count the updates in the feed, and the seed test looks for this clip.
@@ -388,7 +390,7 @@ describe('Updates (e2e)', () => {
     // Other tests count trainer one's updates in the feed.
     afterAll(() => db.delete(updates).where(eq(updates.id, liked)));
 
-    it('shows owners and the trainer who posted each person who liked, newest first, with name and role only', async () => {
+    it('shows owners and the trainer who posted each person who liked, newest first, with name, role and photo link only', async () => {
       for (const token of [s.token.owner, s.token.admin])
         await request(server())
           .put(`/updates/${liked}/like`)
@@ -410,12 +412,14 @@ describe('Updates (e2e)', () => {
             'fullName',
             'id',
             'likedAt',
+            'photoUrl',
             'role',
           ]);
         expect(res.body.items).toContainEqual({
           id: s.accounts.admin.id,
           fullName: s.accounts.admin.fullName,
           role: 'system_admin',
+          photoUrl: null,
           likedAt: expect.any(String),
         });
       }

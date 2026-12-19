@@ -14,8 +14,8 @@ import { seedStable } from './support/seed.js';
 import { horseWithRaceAndUpdate } from './support/stable-with-horse.js';
 import { as, createTestApp } from './support/test-app.js';
 
-// Decision 0077: a removed horse leaves every list and count, with its races and updates, and tells nobody.
-describe('Removing a horse hides it from every list and count (e2e)', () => {
+// Decisions 0077 and 0091: a removed horse leaves every list and count with its races, its updates stay, and nobody is told.
+describe('Removing a horse hides it and its races, and keeps its updates (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
   let s: Awaited<ReturnType<typeof seedStable>>;
@@ -35,7 +35,7 @@ describe('Removing a horse hides it from every list and count (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  it('hides the horse, its races and its updates from everyone, tells nobody, and brings it all back on restore', async () => {
+  it('hides the horse and its races from everyone, keeps its update, tells nobody, and brings it all back on restore', async () => {
     const { horse, race, updateId } = await horseWithRaceAndUpdate(
       app,
       db,
@@ -63,9 +63,14 @@ describe('Removing a horse hides it from every list and count (e2e)', () => {
       ownerRaces: true,
       feed: true,
     };
-    const nothing = Object.fromEntries(
-      Object.keys(everything).map((key) => [key, false]),
-    );
+    // The update is about the horse's trainer, not the horse, so it stays (decision 0091).
+    const afterRemoval = {
+      trainerHorses: false,
+      ownerHorses: false,
+      trainerRaces: false,
+      ownerRaces: false,
+      feed: true,
+    };
 
     expect(await shown()).toEqual(everything);
     expect(await unseen()).toBe(1);
@@ -79,8 +84,12 @@ describe('Removing a horse hides it from every list and count (e2e)', () => {
       .set(as(s.token.one))
       .expect(204);
 
-    expect(await shown()).toEqual(nothing);
-    expect(await unseen()).toBe(0);
+    expect(await shown()).toEqual(afterRemoval);
+    expect(await unseen()).toBe(1);
+    const stillThere = (
+      await get(s.token.owner, `/updates?limit=50&${own}`)
+    ).body.items.find((item: { id: string }) => item.id === updateId);
+    expect(stillThere.horse).toBeNull();
     for (const token of [s.token.one, s.token.owner, s.token.admin])
       expect(await notices(token)).not.toContain('Vanishing Horse');
     // The unread number counts only what the list shows.
@@ -98,7 +107,7 @@ describe('Removing a horse hides it from every list and count (e2e)', () => {
       .where(eq(horses.id, horse.id));
     expect(row!.deletedAt).not.toBeNull();
 
-    // Only the system admin brings it back, with its races, updates and the owner's like.
+    // Only the system admin brings it back, with its races and the owner's like.
     await request(server())
       .post(`/horses/${horse.id}/restore`)
       .set(as(s.token.admin))

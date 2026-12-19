@@ -9,7 +9,7 @@ import {
   raceEntries,
   updateComments,
   updates,
-  updateVideos,
+  updateMedia,
 } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
@@ -94,10 +94,10 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values({
+    await db.insert(updateMedia).values({
       updateId: update!.id,
       position: 1,
-      videoKey: `test/${update!.id}.mp4`,
+      mediaKey: `test/${update!.id}.mp4`,
       seconds: 10,
       status: 'ready',
     });
@@ -123,6 +123,23 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
 
       expect(await liveComments()).toEqual(before);
     }
+  });
+
+  it('refuses a reply for every role that has not agreed, and saves nothing (decision 0086)', async () => {
+    const parent = await savedComment(s.accounts.owner.id, 'Parent');
+    for (const [, token] of roles()) {
+      const res = await request(server())
+        .post(comments())
+        .set(as(token))
+        .send({ body: 'Reply', parentId: parent.id })
+        .expect(403);
+      expect(res.body).toEqual(NOT_AGREED);
+    }
+    const replies = await db
+      .select({ id: updateComments.id })
+      .from(updateComments)
+      .where(eq(updateComments.parentId, parent.id));
+    expect(replies).toEqual([]);
   });
 
   it('refuses before reading the body, so a broken body gets the same answer', async () => {

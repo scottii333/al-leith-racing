@@ -7,12 +7,19 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
+import {
+  attachPhotoSchema,
+  photoUploadSchema,
+  type AttachPhoto,
+  type PhotoUpload,
+} from '../photos/photos.schemas.js';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
 import {
@@ -23,6 +30,7 @@ import {
   type Invite,
   type Rename,
 } from './profiles.schemas.js';
+import { RulesAgreed } from './rules-agreed.guard.js';
 import { ProfilesService } from './profiles.service.js';
 
 const idParam = { schema: z.uuid() };
@@ -48,6 +56,38 @@ export class ProfilesController {
     @Body({ schema: acceptRulesSchema }) body: AcceptRules,
   ) {
     return this.profiles.acceptRules(member, body.version);
+  }
+
+  // The member's own photo (decision 0089): one link, one upload, then keep it; every role, only their own.
+  @Post('me/photo/upload')
+  @Can.Anyone()
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  requestPhotoUpload(
+    @CurrentUser() member: Member,
+    @Body({ schema: photoUploadSchema }) body: PhotoUpload,
+  ) {
+    return this.profiles.requestPhotoUpload(member, body);
+  }
+
+  // 200 with the same answer as GET /me, so the app shows the new photo at once.
+  @Put('me/photo')
+  @Can.Anyone()
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  setPhoto(
+    @CurrentUser() member: Member,
+    @Body({ schema: attachPhotoSchema }) body: AttachPhoto,
+  ) {
+    return this.profiles.setPhoto(member, body.key);
+  }
+
+  @Delete('me/photo')
+  @Can.Anyone()
+  @Throttle(POSTING_LIMIT)
+  @HttpCode(204)
+  clearPhoto(@CurrentUser() member: Member) {
+    return this.profiles.clearPhoto(member);
   }
 
   @Get('members')

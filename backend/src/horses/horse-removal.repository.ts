@@ -8,8 +8,8 @@ import { horses } from '../database/schema/index.js';
 
 export type RestoreResult = 'restored' | 'not-found' | 'same-name';
 
-// Decision 0077: a removed horse is hidden, never erased. Its races and updates are not touched, because
-// every query that shows them also asks that their horse is not removed, so they come back with it.
+// Decision 0077: a removed horse is hidden, never erased. Its races are not touched, because every query
+// that shows them also asks that their horse is not removed. Its updates stay and name no horse (decision 0091).
 @Injectable()
 export class HorseRemovalRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}

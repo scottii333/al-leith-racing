@@ -1,0 +1,50 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "24f8fd71-185b-49f7-9aac-3cf7966d8e57",
+  "prevIds": [
+    "a15494de-4109-4ba7-8a12-671ef9de48fb"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "notifications"
+      ],
+      "writes": [
+        "s|ck|app.notifications.notifications_kind_target"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.kind",
+        "n|col|app.notifications.update_id",
+        "n|col|app.notifications.horse_id",
+        "n|col|app.notifications.win_id",
+        "n|col|app.notifications.race_day_id",
+        "n|col|app.notifications.race_entry_id",
+        "n|col|app.notifications.report_id",
+        "e|col|app.notifications.kind",
+        "e|col|app.notifications.update_id",
+        "e|col|app.notifications.horse_id",
+        "e|col|app.notifications.win_id",
+        "e|col|app.notifications.race_day_id",
+        "e|col|app.notifications.race_entry_id",
+        "e|col|app.notifications.report_id"
+      ],
+      "sqlHash": "0d68da946a20e92f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"notifications\",\"notifications_kind_target\"]",
+      "set": {
+        "value": "case \"kind\"\n        when 'newPost' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'postLiked' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'newComment' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'newReply' then \"update_id\" is not null and num_nonnulls(\"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'horseAdded' then \"horse_id\" is not null and num_nonnulls(\"update_id\", \"win_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'newWin' then \"win_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"race_day_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'raceDay' then \"race_day_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_entry_id\", \"report_id\") = 0\n        when 'raceAdded' then \"race_entry_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_day_id\", \"report_id\") = 0\n        when 'newReport' then \"report_id\" is not null and num_nonnulls(\"update_id\", \"horse_id\", \"win_id\", \"race_day_id\", \"race_entry_id\") = 0\n        else false end"
+      }
+    }
+  ]
+}

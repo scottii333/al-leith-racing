@@ -14,6 +14,7 @@ import { ProfilesModule } from './profiles/profiles.module.js';
 import { TrainersModule } from './trainers/trainers.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HorsesModule } from './horses/horses.module.js';
+import { HorseWinsModule } from './horse-wins/horse-wins.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { RaceDaysModule } from './race-days/race-days.module.js';
 import { RaceEntriesModule } from './race-entries/race-entries.module.js';
@@ -33,6 +34,7 @@ import { WinsModule } from './wins/wins.module.js';
     AuthModule,
     HealthModule,
     HorsesModule,
+    HorseWinsModule,
     RaceEntriesModule,
     UpdatesModule,
     WinsModule,

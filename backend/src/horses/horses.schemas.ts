@@ -38,11 +38,26 @@ const foaledYear = z
     return year <= thisYear && year >= thisYear - OLDEST_YEAR_BACK;
   }, 'Not a real year foaled');
 
+// Decision 0087: a fixed list, repeated as a database check (horses_breed).
+export const HORSE_BREEDS = [
+  'Thoroughbred',
+  'Arabian',
+  'Quarter Horse',
+  'Other',
+] as const;
+
+// A detail the trainer may leave out or clear with null; blank text is refused, not saved.
+const detailText = (max: number) => z.string().trim().min(1).max(max).nullish();
+
 export const createHorseSchema = z.object({
   name: horseName,
   bredIn: z.enum(['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI']).optional(),
   sex: z.enum(['colt', 'filly', 'gelding', 'mare', 'horse']).optional(),
   foaledYear: foaledYear.optional(),
+  breed: z.enum(HORSE_BREEDS).nullish(),
+  colour: detailText(40),
+  sire: detailText(80),
+  dam: detailText(80),
 });
 export type CreateHorse = z.infer<typeof createHorseSchema>;
 

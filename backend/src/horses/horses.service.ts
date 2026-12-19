@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { PhotoFiles } from '../photos/photo-files.js';
+import type { PhotoUpload } from '../photos/photos.schemas.js';
 import { HorsePolicy } from './horses.policy.js';
 import type { CreateHorse } from './horses.schemas.js';
 import { HorsesRepository, type HorseRow } from './horses.repository.js';
@@ -16,6 +18,7 @@ export class HorsesService {
     private readonly horses: HorsesRepository,
     private readonly removal: HorseRemovalRepository,
     private readonly authorization: AuthorizationService,
+    private readonly photos: PhotoFiles,
   ) {}
 
   async list(member: Member) {
@@ -54,6 +57,25 @@ export class HorsesService {
     return withTrainers!;
   }
 
+  // The app asks for a link; the name is made under this horse's own folder.
+  async requestPhotoUpload(member: Member, id: string, input: PhotoUpload) {
+    await this.ownHorse(member, id);
+    return this.photos.uploadLink('horses', id, input);
+  }
+
+  // The photo is kept only when it really is in storage, in this horse's folder, with its type and size (decision 0089).
+  async setPhoto(member: Member, id: string, key: string) {
+    await this.ownHorse(member, id);
+    await this.photos.check('horses', id, key);
+    return this.savePhoto(member, id, key);
+  }
+
+  // The old file stays in storage until the clean-up job (issue #376) removes unused files.
+  async clearPhoto(member: Member, id: string) {
+    await this.ownHorse(member, id);
+    await this.savePhoto(member, id, null);
+  }
+
   async remove(member: Member, id: string) {
     // "Not found" comes first, so a trainer never learns that another trainer's horse exists (R3).
     const horse = await this.horses.findById(member, id);
@@ -74,14 +96,39 @@ export class HorsesService {
       );
   }
 
-  // One query for every horse's trainers, never one per horse.
+  // "Not found" comes first, so a trainer never learns that another trainer's horse exists (R3).
+  private async ownHorse(member: Member, id: string) {
+    const horse = await this.horses.findById(member, id);
+    if (!horse) throw new NotFoundException('Horse not found');
+    await this.authorization.authorize(HorsePolicy, 'photo', member, horse);
+  }
+
+  private async savePhoto(member: Member, id: string, key: string | null) {
+    if (!(await this.horses.setPhoto(member.id, id, key)))
+      throw new NotFoundException('Horse not found');
+    const horse = await this.horses.findById(member, id);
+    if (!horse) throw new NotFoundException('Horse not found');
+    const [withTrainers] = await this.withTrainers([horse]);
+    return withTrainers!;
+  }
+
+  // One query for every horse's trainers, never one per horse. The stored file name never goes out, only a short-lived link.
   private async withTrainers(rows: HorseRow[]) {
     const links = await this.horses.trainersOf(rows.map((row) => row.id));
-    return rows.map((row) => ({
-      ...row,
-      trainers: links
-        .filter((link) => link.horseId === row.id)
-        .map(({ id, fullName }) => ({ id, fullName })),
-    }));
+    return Promise.all(
+      rows.map(async ({ photoKey, ...row }) => ({
+        ...row,
+        photoUrl: await this.photos.url(photoKey),
+        trainers: await Promise.all(
+          links
+            .filter((link) => link.horseId === row.id)
+            .map(async ({ id, fullName, photoKey: trainerPhoto }) => ({
+              id,
+              fullName,
+              photoUrl: await this.photos.url(trainerPhoto),
+            })),
+        ),
+      })),
+    );
   }
 }

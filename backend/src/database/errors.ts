@@ -1,5 +1,6 @@
 export const UNIQUE_VIOLATION = '23505';
 export const FOREIGN_KEY_VIOLATION = '23503';
+export const CHECK_VIOLATION = '23514';
 
 // Drizzle wraps the driver's error, so the PostgreSQL code sits somewhere down the chain of causes.
 export function pgErrorCode(error: unknown): string | undefined {

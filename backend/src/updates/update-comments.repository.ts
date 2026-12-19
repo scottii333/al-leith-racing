@@ -1,20 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { recordAudit } from '../audit/audit.repository.js';
-import { notifyUpdateTrainer } from '../notifications/notifications.repository.js';
+import {
+  notifyReplyRecipients,
+  notifyUpdateTrainer,
+} from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
 import type { Database, Transaction } from '../database/database.js';
 import { profiles, updateComments } from '../database/schema/index.js';
 import type { PageAfterId } from '../common/paging.js';
 
+const parentComment = alias(updateComments, 'parent_comment');
+
 const commentColumns = {
   id: updateComments.id,
+  parentId: updateComments.parentId,
+  // Only replies that are not removed; always 0 on a reply, which has none (decision 0086).
+  replyCount: sql<number>`(select count(*)::int from ${updateComments} as reply where reply.parent_id = ${updateComments.id} and reply.deleted_at is null)`,
   body: updateComments.body,
   createdAt: updateComments.createdAt,
   editedAt: updateComments.editedAt,
   profileId: updateComments.profileId,
   authorName: profiles.fullName,
+  authorPhotoKey: profiles.photoKey,
 };
 
 // Hidden, not deleted, and written in the admin record in the same step (decision 2).
@@ -47,15 +57,33 @@ export class UpdateCommentsRepository {
     return this.db
       .select(commentColumns)
       .from(updateComments)
-      .innerJoin(profiles, eq(profiles.id, updateComments.profileId));
+      .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
+      .leftJoin(parentComment, eq(parentComment.id, updateComments.parentId));
   }
 
   // Oldest first, like a conversation, one row more than asked to tell if there is a next page.
+  // Replies are not here: they come with their own comment (decision 0086).
   list(updateId: string, page: PageAfterId) {
     return this.selectComments()
       .where(
         and(
           eq(updateComments.updateId, updateId),
+          isNull(updateComments.parentId),
+          isNull(updateComments.deletedAt),
+          page.after ? gt(updateComments.id, page.after) : undefined,
+        ),
+      )
+      .orderBy(asc(updateComments.id))
+      .limit(page.limit + 1);
+  }
+
+  // The caller has already found the top-level comment, so a removed one never reaches this query.
+  listReplies(updateId: string, parentId: string, page: PageAfterId) {
+    return this.selectComments()
+      .where(
+        and(
+          eq(updateComments.updateId, updateId),
+          eq(updateComments.parentId, parentId),
           isNull(updateComments.deletedAt),
           page.after ? gt(updateComments.id, page.after) : undefined,
         ),
@@ -70,19 +98,29 @@ export class UpdateCommentsRepository {
         eq(updateComments.id, id),
         eq(updateComments.updateId, updateId),
         isNull(updateComments.deletedAt),
+        // A reply under a removed comment is gone too, and comes back with it (decision 0086).
+        isNull(parentComment.deletedAt),
       ),
     );
     return row;
   }
 
-  // The comment and the trainer's notification are saved together (R10: never about your own action).
-  create(updateId: string, profileId: string, body: string): Promise<string> {
+  // The comment and its notification are saved together (R10: never about your own action).
+  // A reply tells the writer of the comment it answers and the trainer who posted; a comment tells the trainer who posted.
+  create(
+    updateId: string,
+    profileId: string,
+    body: string,
+    parentId?: string,
+  ): Promise<string> {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
         .insert(updateComments)
-        .values({ updateId, profileId, body })
+        .values({ updateId, profileId, body, parentId })
         .returning({ id: updateComments.id });
-      await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
+      if (parentId)
+        await notifyReplyRecipients(tx, updateId, parentId, profileId);
+      else await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
       return row!.id;
     });
   }

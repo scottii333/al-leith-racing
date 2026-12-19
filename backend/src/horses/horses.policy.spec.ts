@@ -34,4 +34,12 @@ describe('HorsePolicy', () => {
     expect(policy.remove(admin, horse)).toBe(false);
     expect(policy.remove(formerTrainer, horse)).toBe(false);
   });
+
+  it('lets only the trainer who added a horse change its photo (decision 0089)', () => {
+    expect(policy.photo(trainer, horse)).toBe(true);
+    expect(policy.photo(otherTrainer, horse)).toBe(false);
+    expect(policy.photo(owner, horse)).toBe(false);
+    expect(policy.photo(admin, horse)).toBe(false);
+    expect(policy.photo(formerTrainer, horse)).toBe(false);
+  });
 });

@@ -1,0 +1,163 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b2bef1fb-ed35-41c1-b23d-a5d029b329d3",
+  "prevIds": [
+    "24f8fd71-185b-49f7-9aac-3cf7966d8e57"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "horses",
+        "breed"
+      ],
+      "writes": [
+        "s|col|app.horses.breed",
+        "n|col|app.horses.breed",
+        "e|col|app.horses.breed"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_breed",
+        "n|ck|app.horses.horses_breed",
+        "e|ck|app.horses.horses_breed",
+        "n|con|app.horses.horses_breed"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.breed"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_colour",
+        "n|ck|app.horses.horses_colour",
+        "e|ck|app.horses.horses_colour",
+        "n|con|app.horses.horses_colour"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.colour"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_sire",
+        "n|ck|app.horses.horses_sire",
+        "e|ck|app.horses.horses_sire",
+        "n|con|app.horses.horses_sire"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.sire"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_dam",
+        "n|ck|app.horses.horses_dam",
+        "e|ck|app.horses.horses_dam",
+        "n|con|app.horses.horses_dam"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.dam"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "breed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_breed",
+        "value": "\"breed\" in ('Thoroughbred', 'Arabian', 'Quarter Horse', 'Other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_colour",
+        "value": "char_length(\"colour\") between 1 and 40 and \"colour\" = btrim(\"colour\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_sire",
+        "value": "char_length(\"sire\") between 1 and 80 and \"sire\" = btrim(\"sire\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_dam",
+        "value": "char_length(\"dam\") between 1 and 80 and \"dam\" = btrim(\"dam\")",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

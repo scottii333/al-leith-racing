@@ -1,0 +1,90 @@
+import { Logger } from '@nestjs/common';
+import type { MediaStorage, StoredFile } from '../updates/media-storage.js';
+import { PhotoFiles } from './photo-files.js';
+
+const ID = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';
+const OTHER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+const FILE = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+
+function setUp(stored?: StoredFile) {
+  const storage = {
+    uploadLink: vi.fn().mockResolvedValue('https://storage.test/up'),
+    inspect: vi.fn().mockResolvedValue(stored),
+    downloadLink: vi.fn().mockResolvedValue('https://storage.test/view'),
+  };
+  return { storage, files: new PhotoFiles(storage as unknown as MediaStorage) };
+}
+
+describe('PhotoFiles.uploadLink', () => {
+  it('names the file inside the owner folder, with the ending of its type', async () => {
+    const { files, storage } = setUp();
+    const link = await files.uploadLink('horses', ID, {
+      contentType: 'image/png',
+      bytes: 5000,
+    });
+    expect(link.key).toMatch(new RegExp(`^horses/${ID}/[0-9a-f-]{36}\\.png$`));
+    expect(link).toMatchObject({
+      uploadUrl: 'https://storage.test/up',
+      headers: { 'Content-Type': 'image/png' },
+      expiresInSeconds: 900,
+    });
+    expect(storage.uploadLink).toHaveBeenCalledExactlyOnceWith(
+      link.key,
+      'image/png',
+      5000,
+    );
+  });
+});
+
+describe('PhotoFiles.check', () => {
+  const key = `profiles/${ID}/${FILE}.jpg`;
+
+  it('accepts a photo in the owner folder that is in storage with its type and size', async () => {
+    const { files } = setUp({ bytes: 100, contentType: 'image/jpeg' });
+    await expect(files.check('profiles', ID, key)).resolves.toBeUndefined();
+  });
+
+  it('refuses another owner folder, another kind of folder and a video, without asking storage', async () => {
+    const { files, storage } = setUp({ bytes: 100, contentType: 'image/jpeg' });
+    for (const [folder, owner, name] of [
+      ['profiles', OTHER, key],
+      ['horses', ID, key],
+      ['profiles', ID, `profiles/${ID}/${FILE}.mp4`],
+      ['profiles', ID, `profiles/${ID}/../${OTHER}/${FILE}.jpg`],
+    ] as const)
+      await expect(files.check(folder, owner, name)).rejects.toMatchObject({
+        status: 400,
+      });
+    expect(storage.inspect).not.toHaveBeenCalled();
+  });
+
+  it('refuses a photo that never arrived, the wrong type, empty and too large', async () => {
+    for (const stored of [
+      undefined,
+      { bytes: 100, contentType: 'image/png' },
+      { bytes: 0, contentType: 'image/jpeg' },
+      { bytes: 10 * 1024 * 1024 + 1, contentType: 'image/jpeg' },
+    ])
+      await expect(
+        setUp(stored).files.check('profiles', ID, key),
+      ).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('PhotoFiles.url', () => {
+  it('is null for no photo, without asking storage', async () => {
+    const { files, storage } = setUp();
+    await expect(files.url(null)).resolves.toBeNull();
+    expect(storage.downloadLink).not.toHaveBeenCalled();
+  });
+
+  it('gives the viewing link, or null when storage cannot make one', async () => {
+    const { files, storage } = setUp();
+    await expect(files.url('horses/a/b.jpg')).resolves.toBe(
+      'https://storage.test/view',
+    );
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    storage.downloadLink.mockRejectedValue(new Error('no storage'));
+    await expect(files.url('horses/a/b.jpg')).resolves.toBeNull();
+  });
+});

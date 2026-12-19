@@ -6,6 +6,7 @@ import {
   devices,
   horses,
   horseTrainers,
+  horseWins,
   notifications,
   profiles,
   raceDayRaces,
@@ -16,10 +17,11 @@ import {
   updateComments,
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
   updateViews,
   wins,
 } from '../src/database/schema/index.js';
+import { HORSE_BREEDS } from '../src/horses/horses.schemas.js';
 
 // Checks that the database itself refuses bad data, even if a bug gets past our API.
 // Each test runs inside a transaction that is rolled back, so the practice data stays clean.
@@ -203,6 +205,78 @@ describe('Database rules (e2e)', () => {
     );
   });
 
+  it('keeps a horse breed to the fixed list, and colour, sire and dam trimmed within their limits (decision 0087)', async () => {
+    const set = (values: Partial<typeof horses.$inferInsert>) =>
+      db.update(horses).set(values).where(eq(horses.id, s.horse.id));
+    for (const breed of HORSE_BREEDS) {
+      expect(await refusal(() => set({ breed }))).toBeUndefined();
+    }
+    expect(await refusal(() => set({ breed: 'Pony' }))).toBe(CHECK);
+    expect(await refusal(() => set({ breed: 'arabian' }))).toBe(CHECK);
+    expect(await refusal(() => set({ breed: '' }))).toBe(CHECK);
+
+    for (const [column, max] of [
+      ['colour', 40],
+      ['sire', 80],
+      ['dam', 80],
+    ] as const) {
+      expect(await refusal(() => set({ [column]: 'x'.repeat(max) }))).toBe(
+        undefined,
+      );
+      expect(await refusal(() => set({ [column]: 'x'.repeat(max + 1) }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => set({ [column]: '' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: '   ' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: ' Bay' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: null }))).toBeUndefined();
+    }
+  });
+
+  it('keeps a photo inside its own horse or member folder and to a photo file ending (decision 0089)', async () => {
+    const file = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+    const setHorse = (photoKey: string | null) =>
+      db.update(horses).set({ photoKey }).where(eq(horses.id, s.horse.id));
+    const setMember = (photoKey: string | null) =>
+      db
+        .update(profiles)
+        .set({ photoKey })
+        .where(eq(profiles.id, s.trainer.id));
+    for (const ext of ['jpg', 'png', 'heic']) {
+      expect(
+        await refusal(() => setHorse(`horses/${s.horse.id}/${file}.${ext}`)),
+      ).toBeUndefined();
+      expect(
+        await refusal(() =>
+          setMember(`profiles/${s.trainer.id}/${file}.${ext}`),
+        ),
+      ).toBeUndefined();
+    }
+    for (const key of [
+      `horses/${s.trainer.id}/${file}.jpg`,
+      `profiles/${s.horse.id}/${file}.jpg`,
+      `updates/${s.trainer.id}/${file}.jpg`,
+      `horses/${s.horse.id}/${file}.mp4`,
+      `horses/${s.horse.id}/${file}.jpgx`,
+      `horses/${s.horse.id}/${'a'.repeat(200)}.jpg`,
+      `${s.horse.id}/${file}.jpg`,
+      '',
+    ]) {
+      expect(await refusal(() => setHorse(key))).toBe(CHECK);
+    }
+    // A member's folder is their own: a key of another member's folder, or of a horse, is refused.
+    expect(
+      await refusal(() =>
+        setMember(`profiles/${s.otherTrainer.id}/${file}.jpg`),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() => setMember(`horses/${s.horse.id}/${file}.jpg`)),
+    ).toBe(CHECK);
+    expect(await refusal(() => setHorse(null))).toBeUndefined();
+    expect(await refusal(() => setMember(null))).toBeUndefined();
+  });
+
   it('counts only horses that are not removed for a name and a link, so a removed horse can be added again (decision 0077)', async () => {
     const horse = (name: string, slug: string) =>
       db
@@ -308,14 +382,70 @@ describe('Database rules (e2e)', () => {
     ).toBe(FOREIGN_KEY);
   });
 
+  it('lets an update be about no horse, but never about a horse of another trainer (R4)', async () => {
+    const none = await db
+      .insert(updates)
+      .values({ trainerId: s.trainer.id, postedBy: s.trainer.id })
+      .returning();
+    expect(none[0]!.horseId).toBeNull();
+  });
+
+  it("keeps an update's words and feeling inside their limits (decision 0085)", async () => {
+    const base = { trainerId: s.trainer.id, postedBy: s.trainer.id };
+    const post = (change: Partial<typeof updates.$inferInsert>) =>
+      refusal(() => db.insert(updates).values({ ...base, ...change }));
+    expect(await post({ description: 'Morning gallop' })).toBeUndefined();
+    expect(await post({ feeling: 'proud' })).toBeUndefined();
+    expect(await post({ description: '' })).toBe(CHECK);
+    expect(await post({ description: ' padded ' })).toBe(CHECK);
+    expect(await post({ description: 'x'.repeat(2201) })).toBe(CHECK);
+    expect(await post({ description: 'x'.repeat(2200) })).toBeUndefined();
+    expect(await post({ feeling: 'angry' })).toBe(CHECK);
+  });
+
+  it('lets an update be marked edited only at or after the time it was posted (decision 0085)', async () => {
+    const [row] = await db
+      .insert(updates)
+      .values({ trainerId: s.trainer.id, postedBy: s.trainer.id })
+      .returning();
+    const edit = (editedAt: Date) =>
+      refusal(() =>
+        db.update(updates).set({ editedAt }).where(eq(updates.id, row!.id)),
+      );
+    expect(row!.editedAt).toBeNull();
+    expect(await edit(new Date(row!.createdAt.getTime() - 1000))).toBe(CHECK);
+    expect(
+      await edit(new Date(row!.createdAt.getTime() + 1000)),
+    ).toBeUndefined();
+  });
+
+  it('holds at most five photos or videos, a photo with no length or still (decision 0085)', async () => {
+    const put = (position: number, change = {}) =>
+      refusal(() =>
+        db.insert(updateMedia).values({
+          updateId: s.update.id,
+          position,
+          mediaKey: `test/m${position}-${Math.random()}`,
+          ...change,
+        }),
+      );
+    expect(await put(5, { kind: 'photo' })).toBeUndefined();
+    expect(await put(6)).toBe(CHECK);
+    expect(await put(0)).toBe(CHECK);
+    expect(await put(1, { kind: 'gif' })).toBe(CHECK);
+    expect(await put(2, { kind: 'photo', seconds: 3 })).toBe(CHECK);
+    expect(await put(3, { kind: 'photo', posterKey: 'test/p.jpg' })).toBe(
+      CHECK,
+    );
+    expect(await put(4, { kind: 'video', seconds: 3 })).toBeUndefined();
+  });
+
   it('keeps each video in its own place in an update', async () => {
     const video = { updateId: s.update.id, position: 1 };
-    await db
-      .insert(updateVideos)
-      .values({ ...video, videoKey: 'test/one.mp4' });
+    await db.insert(updateMedia).values({ ...video, mediaKey: 'test/one.mp4' });
     expect(
       await refusal(() =>
-        db.insert(updateVideos).values({ ...video, videoKey: 'test/two.mp4' }),
+        db.insert(updateMedia).values({ ...video, mediaKey: 'test/two.mp4' }),
       ),
     ).toBe(UNIQUE);
   });
@@ -341,6 +471,97 @@ describe('Database rules (e2e)', () => {
     expect(await refusal(() => comment(''))).toBe(CHECK);
     expect(await refusal(() => comment(' padded '))).toBe(CHECK);
     expect(await refusal(() => comment('x'.repeat(501)))).toBe(CHECK);
+  });
+
+  it('keeps replies to one level, in the same update, and with the same words rules (decision 0086)', async () => {
+    const comment = (fields: Partial<typeof updateComments.$inferInsert>) =>
+      db
+        .insert(updateComments)
+        .values({
+          updateId: s.update.id,
+          profileId: s.owner.id,
+          body: 'A comment',
+          ...fields,
+        })
+        .returning();
+    const [parent] = await comment({});
+    const [other] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.trainer.id,
+        horseId: s.horse.id,
+        postedBy: s.trainer.id,
+      })
+      .returning();
+    const [elsewhere] = await comment({ updateId: other!.id });
+
+    const [reply] = await comment({ parentId: parent!.id });
+    expect(reply).toMatchObject({ isReply: true, parentIsReply: false });
+    expect(parent).toMatchObject({ isReply: false, parentIsReply: null });
+    // A reply to a reply, a parent that does not exist, and a parent of another update are all refused.
+    expect(await refusal(() => comment({ parentId: reply!.id }))).toBe(
+      FOREIGN_KEY,
+    );
+    expect(
+      await refusal(() =>
+        comment({ parentId: '0197c8a0-0000-7000-8000-000000000000' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+    expect(await refusal(() => comment({ parentId: elsewhere!.id }))).toBe(
+      FOREIGN_KEY,
+    );
+    // The 500-character rule covers replies too.
+    expect(
+      await refusal(() =>
+        comment({ parentId: parent!.id, body: 'x'.repeat(501) }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() => comment({ parentId: parent!.id, body: ' padded ' })),
+    ).toBe(CHECK);
+    // A comment cannot be turned into a reply of a reply afterwards either.
+    expect(
+      await refusal(() =>
+        db
+          .update(updateComments)
+          .set({ parentId: reply!.id })
+          .where(eq(updateComments.id, elsewhere!.id)),
+      ),
+    ).toBe(FOREIGN_KEY);
+    // Deleting a comment for good takes its replies with it (account deletion, R21).
+    await db.delete(updateComments).where(eq(updateComments.id, parent!.id));
+    expect(
+      await db
+        .select()
+        .from(updateComments)
+        .where(eq(updateComments.id, reply!.id)),
+    ).toEqual([]);
+  });
+
+  it('points a reply notification at its update, like a comment one (decision 0086)', async () => {
+    const note = { profileId: s.owner.id, actorId: s.trainer.id };
+    expect(
+      await refusal(() =>
+        db
+          .insert(notifications)
+          .values({ ...note, kind: 'newReply', updateId: s.update.id }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({ ...note, kind: 'newReply' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({
+          profileId: s.owner.id,
+          actorId: s.owner.id,
+          kind: 'newReply',
+          updateId: s.update.id,
+        }),
+      ),
+    ).toBe(CHECK);
   });
 
   it('never lets anyone change or delete the admin record', async () => {
@@ -379,6 +600,143 @@ describe('Database rules (e2e)', () => {
       });
     expect(await refusal(() => entry('close_report'))).toBeUndefined();
     expect(await refusal(() => entry('delete_everything'))).toBe(CHECK);
+  });
+
+  it("keeps a trainer's win inside its limits and lists, a race once per horse, removed wins aside (decision 0088)", async () => {
+    const win = {
+      horseId: s.horse.id,
+      addedBy: s.trainer.id,
+      raceName: 'Test race',
+      racecourse: 'Meydan',
+      country: 'AE',
+      raceDate: '2026-12-18',
+    };
+    const add = (change: Partial<typeof horseWins.$inferInsert> = {}) =>
+      db
+        .insert(horseWins)
+        .values({ ...win, ...change })
+        .returning();
+    const [first] = await add({
+      level: 'G2',
+      jockey: 'Test jockey',
+      metres: 1600,
+      winningTime: '1:36.20',
+      margin: '2 lengths',
+      odds: '5/1',
+      fieldSize: 12,
+      surface: 'turf',
+      prize: 'AED 100,000',
+      report: 'Led all the way.',
+    });
+    for (const change of [
+      { raceName: '' },
+      { raceName: 'x'.repeat(121) },
+      { raceName: ' Test race ' },
+      { racecourse: 'x'.repeat(81) },
+      { country: 'uae' },
+      { raceDate: '1899-12-31' },
+      { level: 'Group 2' },
+      { jockey: '' },
+      { jockey: 'x'.repeat(81) },
+      { metres: 799 },
+      { metres: 7201 },
+      { winningTime: '1:72.00' },
+      { margin: 'x'.repeat(41) },
+      { odds: '5-1' },
+      { fieldSize: 1 },
+      { fieldSize: 41 },
+      { surface: 'sand' },
+      { prize: 'x'.repeat(41) },
+      { report: '' },
+      { report: 'x'.repeat(2001) },
+      { report: ' Won. ' },
+    ]) {
+      expect(
+        await refusal(() => add({ raceDate: '2026-12-01', ...change })),
+        JSON.stringify(change),
+      ).toBe(CHECK);
+    }
+    expect(await refusal(() => add())).toBe(UNIQUE);
+    expect(await refusal(() => add({ raceName: 'TEST RACE' }))).toBe(UNIQUE);
+    expect(
+      await refusal(() => add({ raceDate: '2026-12-19' })),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        add({ horseId: crypto.randomUUID(), raceDate: '2026-12-20' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+    expect(
+      await refusal(() =>
+        add({ addedBy: crypto.randomUUID(), raceDate: '2026-12-21' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+
+    await db
+      .update(horseWins)
+      .set({ deletedAt: new Date() })
+      .where(eq(horseWins.id, first!.id));
+    expect(await refusal(() => add())).toBeUndefined();
+    // While the new one stays, the removed one cannot come back.
+    expect(
+      await refusal(() =>
+        db
+          .update(horseWins)
+          .set({ deletedAt: null })
+          .where(eq(horseWins.id, first!.id)),
+      ),
+    ).toBe(UNIQUE);
+  });
+
+  it('holds at most 200 wins for a horse, not counting removed ones, and refuses to bring one back past the limit (decision 0088)', async () => {
+    const wonOn = (n: number) =>
+      new Date(Date.UTC(2000, 0, 1 + n)).toISOString().slice(0, 10);
+    const row = (n: number) => ({
+      horseId: s.horse.id,
+      addedBy: s.trainer.id,
+      raceName: `Race ${n}`,
+      racecourse: 'Meydan',
+      country: 'AE',
+      raceDate: wonOn(n),
+    });
+    const added = await db
+      .insert(horseWins)
+      .values(Array.from({ length: 200 }, (_, n) => row(n)))
+      .returning({ id: horseWins.id });
+    expect(await refusal(() => db.insert(horseWins).values(row(200)))).toBe(
+      CHECK,
+    );
+
+    // A removed win frees a place; bringing it back while the horse is full is refused.
+    await db
+      .update(horseWins)
+      .set({ deletedAt: new Date() })
+      .where(eq(horseWins.id, added[0]!.id));
+    expect(
+      await refusal(() => db.insert(horseWins).values(row(200))),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db
+          .update(horseWins)
+          .set({ deletedAt: null })
+          .where(eq(horseWins.id, added[0]!.id)),
+      ),
+    ).toBe(CHECK);
+    // Another horse has its own 200.
+    const [other] = await db
+      .insert(horses)
+      .values({
+        slug: 'other-horse',
+        name: 'Other Horse',
+        addedBy: s.trainer.id,
+      })
+      .returning();
+    expect(
+      await refusal(() =>
+        db.insert(horseWins).values({ ...row(0), horseId: other!.id }),
+      ),
+    ).toBeUndefined();
   });
 
   it('keeps every word of a win in English and Arabic, and its facts in racing format (R15, R16)', async () => {
@@ -615,6 +973,7 @@ describe('Database rules (e2e)', () => {
       'audit_log',
       'devices',
       'horse_trainers',
+      'horse_wins',
       'horses',
       'notifications',
       'profiles',
@@ -622,7 +981,7 @@ describe('Database rules (e2e)', () => {
       'reports',
       'update_comments',
       'update_likes',
-      'update_videos',
+      'update_media',
       'update_views',
       'updates',
     ]);
@@ -634,7 +993,10 @@ describe('Database rules (e2e)', () => {
       'wins',
     ]);
     expect(namesOf('list', 'app')).toEqual(['account_status', 'role']);
-    expect(namesOf('function', 'app')).toEqual(['audit_log_refuse_change']);
+    expect(namesOf('function', 'app')).toEqual([
+      'audit_log_refuse_change',
+      'horse_wins_at_most_200',
+    ]);
     expect(namesOf('list', 'public')).toEqual([]);
     expect(namesOf('function', 'public')).toEqual([]);
   });
