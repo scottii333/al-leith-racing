@@ -116,6 +116,7 @@ describe('changePasswordRefusal', () => {
       new NotAuthorizedException('Access Token has been revoked'),
       'signed-out',
     ],
+    ['account the admin disabled', new NotAuthorizedException('User is disabled.'), 'signed-out'],
     [
       'password rules',
       new InvalidPasswordException('Password did not conform with policy'),

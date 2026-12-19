@@ -1,7 +1,11 @@
 import { Text } from 'react-native';
 
 import { TextField } from '@/components/ui/text-field';
-import { PASSWORD_MIN, type NewPasswordProblem } from '@/features/settings/password-check';
+import {
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  type NewPasswordProblem,
+} from '@/features/settings/password-check';
 import type { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 
@@ -30,6 +34,8 @@ export function NewPasswordFields(props: Props) {
     textContentType: 'newPassword',
     autoCapitalize: 'none',
     autoCorrect: false,
+    // Cognito refuses a longer password, so the box stops there.
+    maxLength: PASSWORD_MAX,
     passwordToggle: {
       show: t('password.show'),
       hide: t('password.hide'),

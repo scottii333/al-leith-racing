@@ -39,8 +39,9 @@ export function changePasswordRefusal(error: unknown): ChangePasswordAnswer {
   if (name !== 'NotAuthorizedException') return BY_NAME.get(name) ?? 'unavailable';
   // Cognito locks the account for a while after many wrong passwords; this message is its only sign.
   if (/attempts exceeded/i.test(message)) return 'too-many';
-  // A pass that ran out or was cancelled gets the same name as a wrong password; only the words differ.
-  return /access token/i.test(message) ? 'signed-out' : 'wrong-current';
+  // A pass that ran out or was cancelled, or an account the admin disabled, gets the same name as a
+  // wrong password; only the words differ ("User is disabled.").
+  return /access token|disabled|revoked|expired/i.test(message) ? 'signed-out' : 'wrong-current';
 }
 
 /**

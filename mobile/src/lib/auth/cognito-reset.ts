@@ -15,6 +15,7 @@ export type ResetAnswer =
   | 'wrong-code'
   | 'expired-code'
   | 'weak-password'
+  | 'password-refused'
   | 'too-many'
   | 'network'
   | 'unavailable';
@@ -49,6 +50,9 @@ export function resetRefusal(error: unknown): ResetAnswer {
   if (name === 'CodeMismatchException') return 'wrong-code';
   if (name === 'ExpiredCodeException') return 'expired-code';
   if (name === 'InvalidPasswordException') return 'weak-password';
+  // A space at the start or end, or a very long text: retrying never works, and length is not the cause.
+  if (name === 'InvalidParameterException' || name === 'PasswordHistoryPolicyViolationException')
+    return 'password-refused';
   if (TOO_MANY.includes(name)) return 'too-many';
   return 'unavailable';
 }
