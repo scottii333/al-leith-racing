@@ -19,7 +19,6 @@ describe('envSchema', () => {
       PORT: 4000,
       DATABASE_URL: url,
       CORS_ORIGINS: [],
-      TRUSTED_PROXIES: 0,
       DATABASE_POOL_MAX: 10,
       DATABASE_STATEMENT_TIMEOUT_MS: 5000,
       DATABASE_CONNECT_TIMEOUT_MS: 3000,
@@ -115,5 +114,23 @@ describe('envSchema', () => {
     expect(envSchema.safeParse({ ...base, DATABASE_URL: url }).success).toBe(
       true,
     );
+  });
+
+  it('stops a production server that forgot TRUSTED_PROXIES or set it to 0, so visitors are never lumped into one rate-limit bucket', () => {
+    const base = { ...cognito, NODE_ENV: 'production', DATABASE_URL: url };
+    for (const proxies of [undefined, '', '0'])
+      expect(
+        envSchema.safeParse({ ...base, TRUSTED_PROXIES: proxies }).success,
+      ).toBe(false);
+    expect(
+      envSchema.parse({ ...base, TRUSTED_PROXIES: '1' }).TRUSTED_PROXIES,
+    ).toBe(1);
+  });
+
+  it('leaves TRUSTED_PROXIES unset outside production, which the app reads as 0', () => {
+    expect(
+      envSchema.parse({ ...cognito, NODE_ENV: 'test', DATABASE_URL: url })
+        .TRUSTED_PROXIES,
+    ).toBeUndefined();
   });
 });

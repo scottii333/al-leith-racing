@@ -90,7 +90,7 @@ export function ProfileView(props: ProfileViewProps) {
               postsCounted={postsReady}
               pull={pull}
             />
-            <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
+            <View className="self-center" style={{ width: '100%' }}>
               <ProfileTabs value={tab} onChange={setTab} />
             </View>
           </View>
@@ -128,7 +128,7 @@ function HorsesTab({
 }) {
   const { t } = useTranslation();
   return (
-    <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
+    <View className="self-center" style={{ width: '100%' }}>
       {!isReady(load) ? (
         <TabNotLoaded load={load} title={t('horses.cantLoad')} />
       ) : (

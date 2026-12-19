@@ -27,6 +27,18 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
     }
   });
 
+  it('refuses a JSON body over 100 kb before anything reads it, and takes one just under (OWASP API4)', async () => {
+    const body = (size: number) => ({ pushToken: 'x'.repeat(size) });
+    await request(server())
+      .post('/devices')
+      .send(body(101 * 1024))
+      .expect(413);
+    const small = await request(server())
+      .post('/devices')
+      .send(body(90 * 1024));
+    expect(small.status).toBe(400);
+  });
+
   it('answers no browser from another website while no website is listed', async () => {
     const res = await request(server())
       .get('/wins')

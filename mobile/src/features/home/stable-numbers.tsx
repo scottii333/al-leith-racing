@@ -1,7 +1,6 @@
 import { Text, View } from 'react-native';
 
 import { HomeSection } from '@/features/home/home-section';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getStatFigures } from '@/lib/data/stable-stats';
 
@@ -20,13 +19,12 @@ function Tile({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** The stable's wins as the big navy tile, horses and stables beside it (and countries on tablets). */
+/** The stable's wins as the big navy tile, horses and stables beside it. */
 export function StableNumbers() {
   const { t } = useTranslation();
-  const { isTablet } = useScreenSize();
   const find = (key: Figure['key']) => getStatFigures().find((figure) => figure.key === key);
   const wins = find('wins')?.value ?? '';
-  const small = (['horses', 'stables', ...(isTablet ? (['countries'] as const) : [])] as const)
+  const small = (['horses', 'stables'] as const)
     .map(find)
     .filter((figure): figure is Figure => figure !== undefined);
 
@@ -42,8 +40,7 @@ export function StableNumbers() {
           <Text className="font-display text-number-lg text-on-primary">{wins}</Text>
           <Text className="text-caption text-on-primary">{t('home.numbers.winsWhere')}</Text>
         </View>
-        {/* On tablets the three small tiles share two thirds of the row, so "103+" never wraps. */}
-        <View className={`gap-sm ${isTablet ? 'flex-row' : ''}`} style={{ flex: isTablet ? 2 : 1 }}>
+        <View className="flex-1 gap-sm">
           {small.map((figure) => (
             <Tile key={figure.key} value={figure.value} label={t(`home.numbers.${figure.key}`)} />
           ))}

@@ -18,6 +18,7 @@ import { MEMBER_ROLES, type MemberRole } from '../auth/member.js';
 import type { PageAfterId } from '../common/paging.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
+  contentHorses,
   horses,
   notifications,
   profiles,
@@ -212,7 +213,7 @@ export function notifyAdmins(
 
 const actor = alias(profiles, 'actor');
 const updateHorse = alias(horses, 'update_horse');
-const winHorse = alias(horses, 'win_horse');
+const winHorse = alias(contentHorses, 'win_horse');
 const raceHorse = alias(horses, 'race_horse');
 
 @Injectable()

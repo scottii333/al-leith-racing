@@ -1,7 +1,11 @@
+import { toAsciiDigits } from '@/lib/ascii-digits';
 import { PASSWORD_MAX } from '@/features/settings/password-check';
 
-/** The longest email address the standards allow (RFC 5321). */
-export const EMAIL_MAX = 254;
+/** The longest email address an account can have (Cognito's username limit, the same as the invite). */
+export const EMAIL_MAX = 128;
+
+/** The code box stops here: 6 digits and room for the spaces of a pasted one. */
+export const CODE_BOX_MAX = 8;
 
 /** Cognito accepts passwords up to this long; the box stops here, so a pasted page of text is cut. */
 export { PASSWORD_MAX };
@@ -31,6 +35,6 @@ export function cleanEmail(email: string): string | undefined {
 
 /** Cognito's "forgot password" code is 6 digits; spaces from copying it are left out. */
 export function cleanResetCode(code: string): string | undefined {
-  const clean = code.replace(/\s/g, '');
+  const clean = toAsciiDigits(code).replace(/\s/g, '');
   return /^\d{6}$/.test(clean) ? clean : undefined;
 }

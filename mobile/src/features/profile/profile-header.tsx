@@ -10,7 +10,6 @@ import { pluralForm } from '@/features/races/race-text';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 import { postCountOf, type Profile } from './profile-data';
@@ -22,8 +21,7 @@ const COVER = require('../../assets/profile/cover.jpg');
 
 /** How tall the cover is, clock area included, so the screen knows when it has scrolled away. */
 export function useProfileCoverHeight() {
-  const { isTablet } = useScreenSize();
-  return (isTablet ? size.featureCard : size.storyPhoto) + useSafeAreaInsets().top;
+  return size.storyPhoto + useSafeAreaInsets().top;
 }
 
 /**
@@ -46,10 +44,9 @@ export function ProfileHeader(props: ProfileHeaderProps) {
   const { profile, own, horsesCounted = true, postsCounted = true, pull } = props;
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
-  const { isTablet } = useScreenSize();
   const coverHeight = useProfileCoverHeight();
   const { paddingLeft, paddingRight } = useSafePadding({
-    side: isTablet ? spacing.xl : spacing.md,
+    side: spacing.md,
   });
   const { name, role } = profile.owner;
 
@@ -64,7 +61,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         style={{ width: '100%', height: coverHeight, backgroundColor: BRAND_BACKGROUND }}
       />
       <View
-        className="gap-compact self-center tablet:max-w-form"
+        className="gap-compact self-center"
         style={{ paddingLeft, paddingRight, width: '100%' }}
       >
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}

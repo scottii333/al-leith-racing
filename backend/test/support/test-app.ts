@@ -1,7 +1,6 @@
-import type { INestApplication } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import type { App } from 'supertest/types.js';
 import { AppModule } from '../../src/app.module.js';
 import { setUpApp } from '../../src/app.setup.js';
 import { TokenVerifier } from '../../src/auth/token-verifier.js';
@@ -30,7 +29,7 @@ export async function createTestApp(
   if (options.signIn)
     builder.overrideProvider(TokenVerifier).useValue(testVerifier);
   const moduleRef = await builder.compile();
-  const app: INestApplication<App> = moduleRef.createNestApplication({
+  const app = moduleRef.createNestApplication<NestExpressApplication>({
     logger: false,
   });
   setUpApp(app);

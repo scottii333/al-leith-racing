@@ -36,7 +36,7 @@ export function CommunityRulesScreen() {
       <TopBar />
       <ScrollView
         contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="gap-sm self-center tablet:max-w-form"
+        contentContainerClassName="gap-sm self-center"
         contentContainerStyle={{ ...content, width: '100%', paddingTop: spacing.compact }}
       >
         {/* At the largest text sizes "Community" would break mid-word; twice the size still fits a phone. */}
@@ -72,7 +72,7 @@ function TopBar() {
   const edges = useSafePadding({ top: spacing.sm, side: spacing.edge });
   return (
     <View style={{ ...edges, paddingBottom: spacing.sm }}>
-      <View className="w-full flex-row items-center justify-between self-center tablet:max-w-form">
+      <View className="w-full flex-row items-center justify-between self-center">
         <View className="rounded-md border border-hairline bg-hero-logo-tile p-xs">
           <Logo size={CREST} alt="" />
         </View>

@@ -18,7 +18,6 @@ import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { type ServerHorse, useHorses } from '@/lib/api/horses';
@@ -41,8 +40,7 @@ type Trainers = ReturnType<typeof useTrainerList>;
 export function CommunityScreen() {
   const insets = useSafeAreaInsets();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<TrainerAccount>>();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const [query, setQuery] = useState('');
   const list = useTrainerList();
   const { horses, reload: reloadHorses } = useHorses();
@@ -67,7 +65,7 @@ export function CommunityScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center tablet:max-w-form"
+      contentContainerClassName="self-center"
       contentContainerStyle={{
         width: '100%',
         // Lets an empty block fill the free space and sit in its middle.

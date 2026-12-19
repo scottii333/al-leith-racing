@@ -75,7 +75,7 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
         onSubmit={submit.press}
       />
       <FormScroll
-        contentContainerClassName={`gap-lg self-center px-md pt-sm tablet:max-w-form ${submit.busy ? 'opacity-70' : ''}`}
+        contentContainerClassName={`gap-lg self-center px-md pt-sm ${submit.busy ? 'opacity-70' : ''}`}
         pointerEvents={submit.busy ? 'none' : 'auto'}
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >

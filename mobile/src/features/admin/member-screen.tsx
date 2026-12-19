@@ -11,7 +11,6 @@ import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { useSession } from '@/lib/session';
@@ -70,14 +69,13 @@ function BackRow() {
 
 function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   return (
     <ScrollView
       className="bg-background"
       refreshControl={pullDownControl(pull)}
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-lg self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

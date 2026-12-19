@@ -9,7 +9,6 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { type PullDown, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { useReports } from '@/lib/api/admin-reports';
@@ -117,14 +116,13 @@ function Fact({ label, children }: { label: string; children: string }) {
 
 function ReportPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   return (
     <ScrollView
       className="bg-background"
       refreshControl={pullDownControl(pull)}
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-lg self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

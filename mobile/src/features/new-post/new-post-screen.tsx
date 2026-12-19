@@ -61,7 +61,7 @@ export function NewPostScreen() {
         onSubmit={post.press}
       />
       <FormScroll
-        contentContainerClassName={`gap-lg self-center px-md pt-sm tablet:max-w-form ${post.busy ? 'opacity-70' : ''}`}
+        contentContainerClassName={`gap-lg self-center px-md pt-sm ${post.busy ? 'opacity-70' : ''}`}
         pointerEvents={post.busy ? 'none' : 'auto'}
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >

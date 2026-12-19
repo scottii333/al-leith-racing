@@ -1,6 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, count, desc, eq, inArray, lt, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database, Transaction } from '../database/database.js';
 import { auditLog, profiles } from '../database/schema/index.js';
@@ -38,6 +48,24 @@ function showFilter(show: NonNullable<AuditPage['show']>): SQL | undefined {
       return and(
         eq(auditLog.action, 'remove'),
         eq(auditLog.targetTable, 'race_days'),
+      );
+    // A trainer's own horse is also called `horses` in the record, so a public horse is told apart by its id.
+    case 'content_changes':
+      return and(
+        inArray(auditLog.action, [
+          'create',
+          'update',
+          'reorder',
+          'hide',
+          'restore',
+        ]),
+        or(
+          inArray(auditLog.targetTable, ['trainers', 'wins', 'stable_facts']),
+          and(
+            eq(auditLog.targetTable, 'horses'),
+            inArray(auditLog.targetId, sql`(select id from content.horses)`),
+          ),
+        ),
       );
   }
 }

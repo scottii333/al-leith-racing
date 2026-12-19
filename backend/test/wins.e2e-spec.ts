@@ -11,7 +11,7 @@ describe('Wins (e2e)', () => {
   const server = () => app.getHttpServer();
   const win = (fields: Record<string, unknown> = {}) => ({
     slug: 'test-stakes-win',
-    horseId: s.horseOne.id,
+    horseId: s.publicHorse.id,
     trainerIds: [s.teamOne.id],
     raceDate: daysFromToday(-10),
     country: 'uae',
@@ -44,7 +44,7 @@ describe('Wins (e2e)', () => {
     expect(res.body).toMatchObject({
       slug: 'test-stakes-win',
       raceNameAr: 'سباق تجريبي',
-      horse: { slug: s.horseOne.slug },
+      horse: { slug: s.publicHorse.slug },
       trainers: [{ id: s.teamOne.id }],
     });
   });

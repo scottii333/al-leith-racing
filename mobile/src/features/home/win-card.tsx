@@ -10,8 +10,8 @@ import { formatDate } from '@/lib/format-date';
 
 type WinCardProps = {
   win: Win;
-  /** A fixed width in a sideways row; leave out to fill a column. */
-  width?: number;
+  /** The card's width in the sideways row. */
+  width: number;
 };
 
 /** A win as a rounded photo with the facts written under it, never on top. */
@@ -27,7 +27,7 @@ export function WinCard({ win, width }: WinCardProps) {
       accessibilityLabel={`${win.horse}. ${race}. ${place}`}
       onPress={() => openWin(win.key)}
       className="gap-compact active:opacity-70"
-      style={width ? { width } : { flex: 1 }}
+      style={{ width }}
     >
       <View
         className="bg-tint"

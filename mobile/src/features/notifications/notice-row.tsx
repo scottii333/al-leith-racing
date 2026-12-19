@@ -5,18 +5,16 @@ import { Pressable, Text, View } from 'react-native';
 import { spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 import { tabOfList } from './notice-tab';
 
 /** Classes and side padding for the centred column; rows stretch wider so their tint reaches the screen edges. */
-export const COLUMN = 'w-full self-center tablet:max-w-form';
+export const COLUMN = 'w-full self-center';
 
 export function useColumnPadding() {
-  const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({
-    side: isTablet ? spacing.xl : spacing.md,
+    side: spacing.md,
   });
   return { paddingLeft, paddingRight };
 }

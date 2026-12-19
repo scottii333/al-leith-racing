@@ -5,6 +5,7 @@ import {
   MEDIA_TYPES,
   mediaKeyPrefix,
 } from './media-rules.js';
+import { matchesType } from './media-signature.js';
 import type { MediaStorage } from './media-storage.js';
 
 // A file used by another update already: the same answer as any other file that is not theirs to use.
@@ -38,6 +39,8 @@ export async function checkedMedia(
         stored.bytes < 1 ||
         stored.bytes > maxBytes
       )
+        throw new BadRequestException('A file is the wrong type or too large');
+      if (!matchesType(type, await storage.peek(key)))
         throw new BadRequestException('A file is the wrong type or too large');
       return { key, kind, seconds };
     }),

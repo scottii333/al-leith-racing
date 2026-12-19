@@ -6,7 +6,7 @@ import { radius, size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
 
-type TeamCardProps = { member: TeamMember; onPress: () => void; width?: number };
+type TeamCardProps = { member: TeamMember; onPress: () => void; width: number };
 
 /** A portrait card: the photo (or initials), the name and the role. */
 export function TeamCard({ member, onPress, width }: TeamCardProps) {
@@ -21,7 +21,7 @@ export function TeamCard({ member, onPress, width }: TeamCardProps) {
       accessibilityLabel={`${name}. ${role}`}
       onPress={onPress}
       className="gap-sm active:opacity-70"
-      style={width ? { width } : { flex: 1 }}
+      style={{ width }}
     >
       {member.photo ? (
         <Image

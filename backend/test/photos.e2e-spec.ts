@@ -195,7 +195,13 @@ describe('Horse and member photos (e2e, decision 0089)', () => {
       });
       const empty = `horses/${s.horseOne.id}/2${fileName.slice(1)}.png`;
       storage.files.set(empty, { bytes: 0, contentType: 'image/png' });
-      for (const key of [wrongType, tooBig, empty])
+      const disguised = `horses/${s.horseOne.id}/3${fileName.slice(1)}.png`;
+      storage.files.set(disguised, {
+        bytes: 100,
+        contentType: 'image/png',
+        firstBytes: Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]),
+      });
+      for (const key of [wrongType, tooBig, empty, disguised])
         await horseAttach(s.token.one, s.horseOne.id, key).expect(400);
 
       // Another trainer's horse is not found, and a good file of this horse never lands on it.
