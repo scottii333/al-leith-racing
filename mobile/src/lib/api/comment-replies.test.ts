@@ -99,7 +99,9 @@ describe('repliesQuery', () => {
 describe('sending a reply', () => {
   it('sends the words with the id of the comment answered', async () => {
     const call = answer({ ok: true, data: row(FIRST, 'Thank you') });
-    await expect(sendComment(UPDATE, '  Thank you  ', call, PARENT)).resolves.toBe('sent');
+    await expect(sendComment(UPDATE, '  Thank you  ', call, { parentId: PARENT })).resolves.toBe(
+      'sent',
+    );
     expect(call).toHaveBeenLastCalledWith(`/updates/${UPDATE}/comments`, {
       post: { body: 'Thank you', parentId: PARENT },
     });
@@ -110,13 +112,15 @@ describe('sending a reply', () => {
     await sendComment(UPDATE, 'Hi', call);
     expect(call).toHaveBeenLastCalledWith(`/updates/${UPDATE}/comments`, { post: { body: 'Hi' } });
     call.mockClear();
-    await expect(sendComment(UPDATE, 'Hi', call, 'x')).resolves.toBe('refused');
+    await expect(sendComment(UPDATE, 'Hi', call, { parentId: 'x' })).resolves.toBe('refused');
     expect(call).not.toHaveBeenCalled();
   });
 
   it('says the comment answered is gone when our server cannot find it', async () => {
     await expect(
-      sendComment(UPDATE, 'Hi', answer({ ok: false, problem: 'not-found' }), PARENT),
+      sendComment(UPDATE, 'Hi', answer({ ok: false, problem: 'not-found' }), {
+        parentId: PARENT,
+      }),
     ).resolves.toBe('not-found');
   });
 });

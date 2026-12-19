@@ -34,10 +34,15 @@ export const COMMENT_MAX = 500;
 /** Comments per page: enough to fill a sheet, and well under our server's limit of 50. */
 export const COMMENTS_PER_PAGE = 30;
 
-/** The comment text to send, or nothing when it is empty after trimming. Cut to the limit. */
+/**
+ * The comment text to send, or nothing when it is empty after trimming. Cut to the limit, never in
+ * the middle of an emoji, so no broken half character is saved.
+ */
 export function cleanComment(words: string): string | undefined {
-  const trimmed = words.trim();
-  return trimmed ? trimmed.slice(0, COMMENT_MAX) : undefined;
+  const cut = words.trim().slice(0, COMMENT_MAX);
+  const last = cut.charCodeAt(cut.length - 1);
+  const whole = last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+  return whole.trim() || undefined;
 }
 
 const commentsPath = (updateId: string) => `/updates/${updateId}/comments`;
@@ -96,22 +101,23 @@ export async function loadComments(
 /** How sending a comment ended: kept, the update is gone, or why our server did not keep it. */
 export type SendResult = 'sent' | 'not-found' | SaveProblem;
 
+/** The comment this one answers, and its send id: both optional, both checked before they are sent. */
+type SendIds = { parentId?: string; clientId?: string };
+
 /**
  * Sends a comment to our server, or a reply when `parentId` names the comment it answers. An empty
- * one, or an id our server would refuse, is never sent.
+ * one, or an id our server would refuse, is never sent; the same `clientId` is saved once.
  */
 export async function sendComment(
   updateId: string,
   words: string,
   call: Call = callApi,
-  parentId?: string,
+  ids: SendIds = {},
 ): Promise<SendResult> {
   const body = cleanComment(words);
-  if (!body || !uuid(updateId)) return 'refused';
-  if (parentId !== undefined && !uuid(parentId)) return 'refused';
-  const answer = await call(commentsPath(updateId), {
-    post: parentId ? { body, parentId } : { body },
-  });
+  const bad = Object.values(ids).some((id) => id !== undefined && !uuid(id));
+  if (!body || !uuid(updateId) || bad) return 'refused';
+  const answer = await call(commentsPath(updateId), { post: { body, ...ids } });
   if (answer.ok) return 'sent';
   return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
 }
@@ -222,8 +228,8 @@ export function useSendComment(updateId: string | undefined) {
   const session = useSession();
   const { key, id } = commentsQuery(session, updateId);
   const feed = feedQuery(session);
-  return async (words: string, parentId?: string): Promise<SendResult> => {
-    const result = await sendComment(id ?? '', words, callApi, parentId);
+  return async (words: string, ids?: SendIds): Promise<SendResult> => {
+    const result = await sendComment(id ?? '', words, callApi, ids);
     if (result === 'sent') {
       await client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: feed.key });
