@@ -24,7 +24,7 @@ import {
   UNIQUE_VIOLATION,
 } from '../database/errors.js';
 import {
-  horses,
+  contentHorses,
   trainers,
   wins,
   winTrainers,
@@ -54,8 +54,8 @@ const winColumns = {
   reportAr: wins.reportAr,
   photoAltEn: wins.photoAltEn,
   photoAltAr: wins.photoAltAr,
-  horseSlug: horses.slug,
-  horseName: horses.name,
+  horseSlug: contentHorses.slug,
+  horseName: contentHorses.name,
 };
 
 @Injectable()
@@ -66,7 +66,7 @@ export class WinsRepository {
     return this.db
       .select(winColumns)
       .from(wins)
-      .innerJoin(horses, eq(horses.id, wins.horseId));
+      .innerJoin(contentHorses, eq(contentHorses.id, wins.horseId));
   }
 
   // Newest first, as on the Wins page; a removed win is never shown.
@@ -102,8 +102,10 @@ export class WinsRepository {
       })
       .from(winTrainers)
       .innerJoin(trainers, eq(trainers.id, winTrainers.trainerId))
-      .where(inArray(winTrainers.winId, winIds))
-      .orderBy(asc(trainers.teamOrder));
+      .where(
+        and(inArray(winTrainers.winId, winIds), isNull(trainers.deletedAt)),
+      )
+      .orderBy(asc(trainers.position), asc(trainers.id));
   }
 
   // The win, its trainers and every member's notification are saved together, or not at all.

@@ -9,7 +9,6 @@ import {
   horseTrainers,
   horseWins,
   profiles,
-  wins,
 } from '../database/schema/index.js';
 import {
   HORSES_PER_DAY,
@@ -205,22 +204,14 @@ export class HorsesRepository {
           .where(ownAndShown(trainerId, id))
           .for('update');
         if (!current) return 'not-found';
-        // Decision 0077: wins are public facts, so their horse keeps the name the stable published, capitals included.
-        // Hidden wins count too, since the admin can bring them back; so do a trainer's own wins in the Record (decision 0088).
+        // A horse keeps its name once the trainer has recorded a win for it, a removed win included (decisions 0077 and 0088). Public wins point at their own public horse, so they do not count.
         if (input.name !== current.name) {
-          const [win] = await tx
-            .select({ id: wins.id })
-            .from(wins)
-            .where(eq(wins.horseId, id))
+          const [recordWin] = await tx
+            .select({ id: horseWins.id })
+            .from(horseWins)
+            .where(eq(horseWins.horseId, id))
             .limit(1);
-          const [recordWin] = win
-            ? []
-            : await tx
-                .select({ id: horseWins.id })
-                .from(horseWins)
-                .where(eq(horseWins.horseId, id))
-                .limit(1);
-          if (win || recordWin) return 'has-wins';
+          if (recordWin) return 'has-wins';
         }
         const [row] = await tx
           .update(horses)

@@ -1,0 +1,137 @@
+import { count, eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Client } from 'pg';
+import type { Database } from '../src/database/database.js';
+import {
+  SEED_HORSES,
+  SEED_TRAINERS,
+  SEED_WINS,
+} from '../src/database/content-seed/content-seed.data.js';
+import { seedContent } from '../src/database/content-seed/content-seed.repository.js';
+import {
+  contentHorses,
+  notifications,
+  stableFacts,
+  trainerHorses,
+  trainers,
+  wins,
+  winTrainers,
+} from '../src/database/schema/index.js';
+
+// The first public content, made from the app's own lists. Each test runs inside a transaction that is rolled back, so other files see no seeded rows.
+if (!process.env.DATABASE_URL) process.loadEnvFile('.env');
+const client = new Client({ connectionString: process.env.DATABASE_URL });
+const db = drizzle({ client });
+
+describe('The first public content (e2e)', () => {
+  beforeAll(() => client.connect());
+  afterAll(() => client.end());
+  beforeEach(async () => {
+    await client.query('begin');
+    // Other test files leave their own trainers and wins, which would take the places the seed needs.
+    await client.query('delete from content.wins');
+    await client.query('delete from content.trainers');
+    await client.query('delete from content.horses');
+    await client.query('delete from content.stable_facts');
+  });
+  afterEach(() => client.query('rollback'));
+
+  const totals = async (tx: Database) => ({
+    horses: (await tx.select({ n: count() }).from(contentHorses))[0]!.n,
+    trainers: (await tx.select({ n: count() }).from(trainers))[0]!.n,
+    wins: (await tx.select({ n: count() }).from(wins))[0]!.n,
+    links: (await tx.select({ n: count() }).from(trainerHorses))[0]!.n,
+    winLinks: (await tx.select({ n: count() }).from(winTrainers))[0]!.n,
+    facts: (await tx.select({ n: count() }).from(stableFacts))[0]!.n,
+  });
+
+  it('adds every trainer, horse, win and the stable numbers, and tells nobody', async () => {
+    const result = await seedContent(db);
+    expect(result).toEqual({
+      horses: SEED_HORSES.length,
+      trainers: SEED_TRAINERS.length,
+      wins: SEED_WINS.length,
+      stableFacts: true,
+    });
+    const now = await totals(db);
+    expect(now).toMatchObject({
+      horses: SEED_HORSES.length,
+      trainers: SEED_TRAINERS.length,
+      wins: SEED_WINS.length,
+      facts: 1,
+    });
+    expect(now.links).toBe(
+      SEED_TRAINERS.reduce((sum, t) => sum + t.horseSlugs.length, 0),
+    );
+    expect(now.winLinks).toBe(
+      SEED_WINS.reduce((sum, w) => sum + w.trainerSlugs.length, 0),
+    );
+    expect(
+      (
+        await db
+          .select({ n: count() })
+          .from(notifications)
+          .where(eq(notifications.kind, 'newWin'))
+      )[0]!.n,
+    ).toBe(0);
+  });
+
+  it('adds nothing the second time, and keeps what the admin changed', async () => {
+    await seedContent(db);
+    const before = await totals(db);
+    await db
+      .update(wins)
+      .set({ reportEn: 'Edited by the admin', reportAr: 'عدّله المدير' })
+      .where(eq(wins.slug, 'rakaan'));
+    await db
+      .update(trainers)
+      .set({ fullNameAr: 'اسم جديد' })
+      .where(eq(trainers.slug, 'burke'));
+
+    expect(await seedContent(db)).toEqual({
+      horses: 0,
+      trainers: 0,
+      wins: 0,
+      stableFacts: false,
+    });
+    expect(await totals(db)).toEqual(before);
+    const [win] = await db.select().from(wins).where(eq(wins.slug, 'rakaan'));
+    expect(win!.reportEn).toBe('Edited by the admin');
+  });
+
+  it('sets the words back to the seed’s only when asked', async () => {
+    await seedContent(db);
+    await db
+      .update(trainers)
+      .set({ fullNameAr: 'اسم جديد' })
+      .where(eq(trainers.slug, 'burke'));
+    await seedContent(db, { overwrite: true });
+    const [burke] = await db
+      .select()
+      .from(trainers)
+      .where(eq(trainers.slug, 'burke'));
+    expect(burke!.fullNameAr).toBe('كارل بيرك');
+    expect(await totals(db)).toMatchObject({
+      trainers: SEED_TRAINERS.length,
+      wins: SEED_WINS.length,
+    });
+  });
+
+  it('puts the three wins with a second photo description in place, and the going where the record had more than the surface', async () => {
+    await seedContent(db);
+    const rows = await db.select().from(wins);
+    expect(
+      rows
+        .filter((w) => w.newsPhotoAltEn)
+        .map((w) => w.slug)
+        .sort(),
+    ).toEqual(['karama', 'majd', 'spareo']);
+    expect(rows.find((w) => w.slug === 'al-laith-2026')?.fieldSize).toBe(16);
+    expect(rows.find((w) => w.slug === 'buraak')).toMatchObject({
+      surface: 'dirt',
+      goingEn: 'Sand',
+      goingAr: 'رمل',
+      grade: 'G3',
+    });
+  });
+});

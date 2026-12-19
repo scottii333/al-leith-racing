@@ -39,6 +39,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
 | `npm run build` then `npm run notifications:prune` | Deletes notifications that were read more than 90 days ago. Unread ones stay. Meant to run once a day as a scheduled task when deployed. |
 | `npm run build` then `npm run db:seed:dev` | Development only: adds 6 fake trainer updates with sample videos, likes, comments and views to the practice database, so the feed has something to show. Safe to run again; refuses any database that is not on this computer ([testing.md](./docs/testing.md#test-updates-for-development)). |
+| `npm run build` then `npm run db:seed:content` | Adds the first public content (14 trainers, their horses, 22 wins, the stable numbers) from the app's own lists. Safe to run again: it adds only what is missing and never touches photos. `-- --overwrite` sets the listed words and figures back to the seed's. |
 | `npm run build` then `npm run admin:first -- --email <email> --name "<full name>" --cognito-id <sub>` | Creates the first system admin profile, linked to their Cognito account (the "sub" from the Cognito console). Run once per database: it refuses while a system admin exists, so every later member is invited from the app. |
 
 ## Where things are
