@@ -1,0 +1,271 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cd95cdcb-e86e-4b6e-bc14-0d00ede572c5",
+  "prevIds": [
+    "fa59b038-cdf5-4a47-ae4f-25daf5c34e55"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "wins"
+      ],
+      "writes": [
+        "s|ck|content.wins.wins_race_date",
+        "n|ck|content.wins.wins_race_date",
+        "e|ck|content.wins.wins_race_date",
+        "n|con|content.wins.wins_race_date"
+      ],
+      "reads": [
+        "n|tbl|content.wins",
+        "n|sch|content",
+        "n|col|content.wins.race_date"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|app.profiles.profiles_full_name_length"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.full_name",
+        "e|col|app.profiles.full_name"
+      ],
+      "sqlHash": "e2320e2677fd672f"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_name_format"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.name",
+        "e|col|app.horses.name"
+      ],
+      "sqlHash": "597c42a7f11837d0"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|content.horses.content_horses_name_format"
+      ],
+      "reads": [
+        "n|tbl|content.horses",
+        "n|sch|content",
+        "n|col|content.horses.name",
+        "e|col|content.horses.name"
+      ],
+      "sqlHash": "8d7f635817c5837a"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "race_day_races"
+      ],
+      "writes": [
+        "s|ck|content.race_day_races.race_day_races_name_length"
+      ],
+      "reads": [
+        "n|tbl|content.race_day_races",
+        "n|sch|content",
+        "n|col|content.race_day_races.name",
+        "e|col|content.race_day_races.name"
+      ],
+      "sqlHash": "42f388613d753760"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "race_day_races"
+      ],
+      "writes": [
+        "s|ck|content.race_day_races.race_day_races_band"
+      ],
+      "reads": [
+        "n|tbl|content.race_day_races",
+        "n|sch|content",
+        "n|col|content.race_day_races.band",
+        "e|col|content.race_day_races.band"
+      ],
+      "sqlHash": "aa7fb21b988c853e"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "trainers"
+      ],
+      "writes": [
+        "s|ck|content.trainers.trainers_full_name_length"
+      ],
+      "reads": [
+        "n|tbl|content.trainers",
+        "n|sch|content",
+        "n|col|content.trainers.full_name",
+        "e|col|content.trainers.full_name"
+      ],
+      "sqlHash": "fb6b95e62a05833d"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "trainers"
+      ],
+      "writes": [
+        "s|ck|content.trainers.trainers_full_name_ar_length"
+      ],
+      "reads": [
+        "n|tbl|content.trainers",
+        "n|sch|content",
+        "n|col|content.trainers.full_name_ar",
+        "e|col|content.trainers.full_name_ar"
+      ],
+      "sqlHash": "70e9b79ec1564986"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "trainers"
+      ],
+      "writes": [
+        "s|ck|content.trainers.trainers_bio_length"
+      ],
+      "reads": [
+        "n|tbl|content.trainers",
+        "n|sch|content",
+        "n|col|content.trainers.bio_en",
+        "n|col|content.trainers.bio_ar",
+        "e|col|content.trainers.bio_en",
+        "e|col|content.trainers.bio_ar"
+      ],
+      "sqlHash": "880b2e2a0f69dc90"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "content",
+        "trainers"
+      ],
+      "writes": [
+        "s|ck|content.trainers.trainers_photo_alt_length"
+      ],
+      "reads": [
+        "n|tbl|content.trainers",
+        "n|sch|content",
+        "n|col|content.trainers.photo_alt_en",
+        "n|col|content.trainers.photo_alt_ar",
+        "e|col|content.trainers.photo_alt_en",
+        "e|col|content.trainers.photo_alt_ar"
+      ],
+      "sqlHash": "a61e7accedcb500a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "content",
+        "table": "wins",
+        "name": "wins_race_date",
+        "value": "\"race_date\" >= date '1900-01-01'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"profiles\",\"profiles_full_name_length\"]",
+      "set": {
+        "value": "char_length(\"full_name\") between 1 and 80 and \"full_name\" = btrim(\"full_name\") and \"full_name\" !~ '[\\u0001-\\u001F\\u007F-\\u009F]'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"app\",\"horses\",\"horses_name_format\"]",
+      "set": {
+        "value": "char_length(\"name\") between 1 and 30 and \"name\" = btrim(\"name\") and \"name\" ~ '^[A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF'' .-]+$'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"horses\",\"content_horses_name_format\"]",
+      "set": {
+        "value": "char_length(\"name\") between 1 and 30 and \"name\" = btrim(\"name\") and \"name\" ~ '^[A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF'' .-]+$'"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"race_day_races\",\"race_day_races_name_length\"]",
+      "set": {
+        "value": "char_length(\"name\") between 1 and 120 and \"name\" = btrim(\"name\")"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"race_day_races\",\"race_day_races_band\"]",
+      "set": {
+        "value": "\"band\" ~ '^[0-9]{1,3}-[0-9]{1,3}$' and split_part(\"band\", '-', 1)::int <= split_part(\"band\", '-', 2)::int"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"trainers\",\"trainers_full_name_length\"]",
+      "set": {
+        "value": "char_length(\"full_name\") between 2 and 80 and \"full_name\" = btrim(\"full_name\")"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"trainers\",\"trainers_full_name_ar_length\"]",
+      "set": {
+        "value": "char_length(\"full_name_ar\") between 2 and 80 and \"full_name_ar\" = btrim(\"full_name_ar\")"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"trainers\",\"trainers_bio_length\"]",
+      "set": {
+        "value": "char_length(\"bio_en\") between 1 and 240 and \"bio_en\" = btrim(\"bio_en\") and char_length(\"bio_ar\") between 1 and 240 and \"bio_ar\" = btrim(\"bio_ar\")"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"content\",\"trainers\",\"trainers_photo_alt_length\"]",
+      "set": {
+        "value": "char_length(\"photo_alt_en\") between 1 and 300 and \"photo_alt_en\" = btrim(\"photo_alt_en\") and char_length(\"photo_alt_ar\") between 1 and 300 and \"photo_alt_ar\" = btrim(\"photo_alt_ar\")"
+      }
+    }
+  ]
+}
