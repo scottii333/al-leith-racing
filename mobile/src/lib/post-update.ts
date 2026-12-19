@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { callApi } from '@/lib/api/our-api';
 import {
   createUpdate,
@@ -71,4 +73,14 @@ export async function postUpdate(
   const { media: _chosen, ...rest } = draft;
   const made = await createUpdate({ ...rest, media: files }, parts.call);
   return typeof made === 'string' ? made : { posted: made.id };
+}
+
+/** Posts the update, then asks the lists again so the new update shows as our server keeps it. */
+export function usePostUpdateAndRefresh() {
+  const client = useQueryClient();
+  return async (draft: Draft): Promise<PostResult> => {
+    const result = await postUpdate(draft);
+    if (typeof result !== 'string') void client.invalidateQueries({ queryKey: ['updates'] });
+    return result;
+  };
 }

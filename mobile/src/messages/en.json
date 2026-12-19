@@ -109,8 +109,7 @@
   },
   "common": {
     "loading": "Loading",
-    "notSaved": "Not available yet. Nothing was saved.",
-    "notSent": "Not available yet. Nothing was sent."
+    "notSaved": "Not available yet. Nothing was saved."
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",
@@ -955,7 +954,9 @@
     },
     "photoTooLarge": "A photo must be under 10 MB.",
     "count": "{count} of {max}",
-    "photo": "Photo"
+    "photo": "Photo",
+    "postFailed": "Could not post. Try again.",
+    "posted": "Update posted."
   },
   "unlock": {
     "button": "Unlock with Face ID",
