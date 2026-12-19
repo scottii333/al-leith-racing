@@ -72,8 +72,8 @@ export async function turnOnBiometricUnlock(
 }
 
 /**
- * Asks for Face ID or a fingerprint. A value the phone made unreadable means the faces or
- * fingerprints changed, so the person is signed out at once and must use the password.
+ * Asks for Face ID or a fingerprint. A value the phone made unreadable, or a phone with no face or
+ * fingerprint left, means the unlock cannot work, so the person is signed out at once and must use the password.
  */
 export async function unlockWithBiometrics(
   store: BiometricStoreApi,
@@ -84,7 +84,9 @@ export async function unlockWithBiometrics(
   try {
     value = await store.getItemAsync(LOCKED_KEY, protect(prompt));
   } catch {
-    return 'cancelled';
+    // A phone with no face or fingerprint left can never unlock, so it must not wait here for ever.
+    if (store.canUseBiometricAuthentication()) return 'cancelled';
+    value = null;
   }
   if (value === LOCKED_VALUE) return 'unlocked';
   // Signing out removes the pass before the switch, so closing the app midway never opens it unlocked.

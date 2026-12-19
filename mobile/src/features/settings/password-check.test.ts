@@ -28,6 +28,13 @@ describe('checkNewPassword', () => {
     expect(checkNewPassword(exact, exact)).toBeUndefined();
   });
 
+  it('counts an emoji as one character, as Cognito does', () => {
+    const sixEmoji = '😀'.repeat(6);
+    expect(checkNewPassword(sixEmoji, sixEmoji)).toBe('tooShort');
+    const twelveEmoji = '😀'.repeat(PASSWORD_MIN);
+    expect(checkNewPassword(twelveEmoji, twelveEmoji)).toBeUndefined();
+  });
+
   it('needs the same password typed twice', () => {
     expect(checkNewPassword('new-password-1', 'new-password-2')).toBe('mismatch');
   });

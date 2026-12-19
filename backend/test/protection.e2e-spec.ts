@@ -54,6 +54,23 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
     await comment(s.token.admin).expect(201);
   });
 
+  it('stops liking and unliking in a loop (30 a minute each)', async () => {
+    const [update] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.accounts.one.id,
+        horseId: s.horseOne.id,
+        postedBy: s.accounts.one.id,
+      })
+      .returning();
+    const like = () =>
+      request(server())
+        .put(`/updates/${update!.id}/like`)
+        .set(as(s.token.admin));
+    for (let i = 0; i < 30; i++) await like().expect(204);
+    await like().expect(429);
+  });
+
   it('never rate limits the health checks AWS asks every few seconds', async () => {
     for (let i = 0; i < 130; i++)
       await request(server()).get('/health').expect(200);
