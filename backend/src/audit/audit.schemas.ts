@@ -9,6 +9,7 @@ const SHOW_KINDS = [
   'reports_closed',
   'hidden_or_restored',
   'race_days_removed',
+  'content_changes',
 ] as const;
 
 // What a closed report was about, as the record keeps it in `details.kind`.

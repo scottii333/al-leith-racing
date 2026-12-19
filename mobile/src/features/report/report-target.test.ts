@@ -1,6 +1,12 @@
 import type { Session } from '@/lib/session';
 
-import { mayReportComment, mayReportMember, mayReportUpdate, reportedThing } from './report-target';
+import {
+  mayReportComment,
+  mayReportMember,
+  mayReportUpdate,
+  reportedThing,
+  shownName,
+} from './report-target';
 
 const ID = '01900000-0000-7000-8000-0000000000a1';
 const ME = '01900000-0000-7000-8000-0000000000b1';
@@ -58,5 +64,14 @@ describe('reportedThing', () => {
     expect(reportedThing('update', ID, trainer)).toBeUndefined();
     expect(reportedThing('member', ME, owner)).toBeUndefined();
     expect(reportedThing('member', ID, undefined)).toBeUndefined();
+  });
+});
+
+describe('shownName', () => {
+  it('drops control and direction characters and cuts a long name at 80 characters', () => {
+    expect(shownName('Karl\u202E Burke\n')).toBe('Karl Burke');
+    expect(shownName('a'.repeat(200))).toHaveLength(80);
+    expect(shownName('\u0000 ')).toBeUndefined();
+    expect(shownName(undefined)).toBeUndefined();
   });
 });

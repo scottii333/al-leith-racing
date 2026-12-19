@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { trainers } from '../database/schema/index.js';
 
@@ -17,19 +17,20 @@ const trainerColumns = {
 export class TrainersRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // The team is a few dozen trainers at most, so the list comes in one answer.
+  // The team is a few dozen trainers at most, so the list comes in one answer. A hidden trainer is never shown.
   list() {
     return this.db
       .select(trainerColumns)
       .from(trainers)
-      .orderBy(asc(trainers.teamOrder), asc(trainers.id));
+      .where(isNull(trainers.deletedAt))
+      .orderBy(asc(trainers.country), asc(trainers.position), asc(trainers.id));
   }
 
   async findBySlug(slug: string) {
     const [row] = await this.db
       .select(trainerColumns)
       .from(trainers)
-      .where(eq(trainers.slug, slug));
+      .where(and(eq(trainers.slug, slug), isNull(trainers.deletedAt)));
     return row;
   }
 }

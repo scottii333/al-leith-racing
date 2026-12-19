@@ -106,6 +106,11 @@ describe('checkWin', () => {
     expect(problemsOf({ ...good, metres: '16.5' })).toEqual(['metres']);
   });
 
+  it('reads Arabic digits in the distance and the field', () => {
+    const result = checkWin({ ...good, metres: '١٦٠٠', field: '١٢' }, today);
+    expect(result).toMatchObject({ ok: true, win: { metres: 1600, fieldSize: 12 } });
+  });
+
   it('keeps the field between 2 and 40 runners', () => {
     expect(problemsOf({ ...good, field: '2' })).toEqual([]);
     expect(problemsOf({ ...good, field: '40' })).toEqual([]);

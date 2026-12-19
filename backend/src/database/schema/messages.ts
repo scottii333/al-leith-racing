@@ -12,7 +12,8 @@ import {
 import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 import { profiles } from './people.js';
-import { horses, raceDays, raceEntries, wins } from './stable.js';
+import { raceDays, wins } from './content.js';
+import { horses, raceEntries } from './stable.js';
 import { updateComments, updates } from './updates.js';
 
 // R14 and decision 2: a record of every admin action and every removal that nobody can change.
@@ -36,7 +37,7 @@ export const auditLog = app.table(
   (t) => [
     check(
       'audit_log_action',
-      sql`${t.action} in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report')`,
+      sql`${t.action} in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report', 'create', 'update', 'reorder')`,
     ),
     index('audit_log_actor_id_idx').on(t.actorId),
     index('audit_log_target_idx').on(t.targetTable, t.targetId),

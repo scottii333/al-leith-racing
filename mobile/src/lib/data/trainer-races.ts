@@ -1,3 +1,5 @@
+import { toAsciiDigits } from '@/lib/ascii-digits';
+
 /**
  * A race a trainer adds for one of their own horses, once the form is checked (decision 0032). Our
  * server keeps it; owners and the admin see every trainer's.
@@ -54,7 +56,7 @@ type CleanInput = {
 };
 
 function clean(input: RaceInput, ownHorses: readonly OwnHorse[]): CleanInput {
-  const metres = input.metres?.trim() ?? '';
+  const metres = toAsciiDigits(input.metres?.trim() ?? '');
   return {
     horse: ownHorses.find((own) => own.key === input.horseKey),
     race: input.race.trim(),
@@ -62,7 +64,7 @@ function clean(input: RaceInput, ownHorses: readonly OwnHorse[]): CleanInput {
     raceClass: input.raceClass?.trim() ?? '',
     date: input.date,
     time: input.time || undefined,
-    metres: metres === '' ? undefined : Number(metres),
+    metres: metres === '' ? undefined : /^\d+$/.test(metres) ? Number(metres) : Number.NaN,
   };
 }
 

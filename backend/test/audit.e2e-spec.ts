@@ -5,6 +5,7 @@ import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import {
   auditLog,
+  contentHorses,
   raceEntries,
   updateComments,
   updates,
@@ -248,6 +249,10 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
         actorId: s.accounts.admin.id,
         targetId: s.accounts.two.id,
       };
+      const [publicHorse] = await db
+        .insert(contentHorses)
+        .values({ slug: 'audit-public-horse', name: 'Audit Public Horse' })
+        .returning();
       await db.insert(auditLog).values([
         {
           ...base,
@@ -300,13 +305,48 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
           details: { venue: 'Meydan' },
           createdAt: at('2031-05-02T10:00:00Z'),
         },
+        // Content changes: a public horse and a trainer's own horse share the table name `horses`.
+        {
+          ...base,
+          action: 'create',
+          targetTable: 'trainers',
+          createdAt: at('2031-06-01T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'update',
+          targetTable: 'wins',
+          details: { fields: ['reportEn'] },
+          createdAt: at('2031-06-02T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'reorder',
+          targetTable: 'trainers',
+          details: { country: 'uk', count: 5 },
+          createdAt: at('2031-06-03T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'restore',
+          targetTable: 'horses',
+          targetId: publicHorse!.id,
+          createdAt: at('2031-06-04T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'hide',
+          targetTable: 'horses',
+          targetId: s.horseOne.id,
+          createdAt: at('2031-06-05T10:00:00Z'),
+        },
       ]);
     });
 
     it('counts every entry of the filter, not only the page', async () => {
       const all = await ask({ limit: '3' }).expect(200);
       expect(all.body.items).toHaveLength(3);
-      expect(all.body.count).toBe(8);
+      expect(all.body.count).toBe(13);
       expect(all.body.next).not.toBeNull();
     });
 
@@ -315,8 +355,9 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
       ['name_corrections', 1],
       ['access_removed', 1],
       ['reports_closed', 2],
-      ['hidden_or_restored', 2],
+      ['hidden_or_restored', 4],
       ['race_days_removed', 1],
+      ['content_changes', 4],
     ])('shows only %s', async (show, expected) => {
       const res = await ask({ show }).expect(200);
       expect(res.body.count).toBe(expected);

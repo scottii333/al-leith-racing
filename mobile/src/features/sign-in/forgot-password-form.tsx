@@ -7,7 +7,12 @@ import { TextField } from '@/components/ui/text-field';
 import { checkNewPassword, type NewPasswordProblem } from '@/features/settings/password-check';
 import { NewPasswordFields } from '@/features/sign-in/new-password-fields';
 import { ResendLink } from '@/features/sign-in/resend-link';
-import { cleanEmail, cleanResetCode } from '@/features/sign-in/sign-in-check';
+import {
+  CODE_BOX_MAX,
+  cleanEmail,
+  cleanResetCode,
+  EMAIL_MAX,
+} from '@/features/sign-in/sign-in-check';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 
@@ -59,6 +64,7 @@ export function ForgotEmailForm(props: EmailProps) {
         placeholder={t('signIn.email.placeholder')}
         value={email}
         onChangeText={setEmail}
+        maxLength={EMAIL_MAX}
         editable={!busy}
         keepFullStrength
         error={badEmail ? t('signIn.errors.email') : undefined}
@@ -111,6 +117,7 @@ export function ForgotCodeForm(props: CodeProps) {
         placeholder={t('forgotPassword.codePlaceholder')}
         value={code}
         onChangeText={setCode}
+        maxLength={CODE_BOX_MAX}
         error={problem === 'code' ? t('forgotPassword.errors.code') : undefined}
         editable={!busy}
         keepFullStrength

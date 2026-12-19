@@ -1,8 +1,10 @@
-import { eq, inArray } from 'drizzle-orm';
+import { randomUUID } from 'node:crypto';
+import { eq, inArray, max } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import {
   auditLog,
+  contentHorses,
   devices,
   horses,
   horseTrainers,
@@ -13,6 +15,8 @@ import {
   raceDays,
   raceEntries,
   reports,
+  stableFacts,
+  trainerHorses,
   trainers,
   updateComments,
   updateLikes,
@@ -63,14 +67,21 @@ async function refusal(
 
 async function seed() {
   // The public Team page, kept apart from the accounts below (decision 0063).
+  // A place is used once in a country, so it goes after the trainers other test files left behind.
+  const [last] = await db.select({ n: max(trainers.position) }).from(trainers);
   const [team] = await db
     .insert(trainers)
     .values({
       slug: 'test-trainer-one',
       fullName: 'Test Trainer One',
+      fullNameAr: 'مدرب تجريبي',
       country: 'uae',
-      teamOrder: 1,
+      position: (last?.n ?? 0) + 1,
     })
+    .returning();
+  const [publicHorse] = await db
+    .insert(contentHorses)
+    .values({ slug: 'test-public-horse', name: 'Test Public Horse' })
     .returning();
   const [trainer, owner, otherTrainer] = await db
     .insert(profiles)
@@ -120,6 +131,7 @@ async function seed() {
     otherTrainer: otherTrainer!,
     owner: owner!,
     horse: horse!,
+    publicHorse: publicHorse!,
     update: update!,
   };
 }
@@ -742,7 +754,7 @@ describe('Database rules (e2e)', () => {
   it('keeps every word of a win in English and Arabic, and its facts in racing format (R15, R16)', async () => {
     const win = {
       slug: 'test-win',
-      horseId: s.horse.id,
+      horseId: s.publicHorse.id,
       raceDate: '2026-11-20',
       country: 'uae',
       raceNameEn: 'Test Stakes',
@@ -956,13 +968,13 @@ describe('Database rules (e2e)', () => {
       name: string;
     }>(
       `select 'table' as kind, table_schema as schema, table_name as name from information_schema.tables
-         where table_schema in ('public', 'app') and table_type = 'BASE TABLE'
+         where table_schema in ('public', 'app', 'content') and table_type = 'BASE TABLE'
        union all
        select 'list', n.nspname, t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
          where t.typtype = 'e' and n.nspname in ('public', 'app')
        union all
        select 'function', n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-         where n.nspname in ('public', 'app')`,
+         where n.nspname in ('public', 'app', 'content')`,
     );
     const namesOf = (kind: string, schema: string) =>
       rows
@@ -985,20 +997,354 @@ describe('Database rules (e2e)', () => {
       'update_views',
       'updates',
     ]);
-    expect(namesOf('table', 'public')).toEqual([
+    expect(namesOf('table', 'content')).toEqual([
+      'horses',
       'race_day_races',
       'race_days',
+      'stable_facts',
+      'trainer_horses',
       'trainers',
       'win_trainers',
       'wins',
     ]);
+    expect(namesOf('table', 'public')).toEqual([]);
     expect(namesOf('list', 'app')).toEqual(['account_status', 'role']);
     expect(namesOf('function', 'app')).toEqual([
       'audit_log_refuse_change',
       'horse_wins_at_most_200',
     ]);
+    expect(namesOf('function', 'content')).toEqual(['touch_row']);
     expect(namesOf('list', 'public')).toEqual([]);
     expect(namesOf('function', 'public')).toEqual([]);
+  });
+
+  describe('the public content (decisions 0063 and 0092)', () => {
+    const trainer = (change: Partial<typeof trainers.$inferInsert> = {}) =>
+      db
+        .insert(trainers)
+        .values({
+          slug: `t-${Math.random().toString(36).slice(2, 8)}`,
+          fullName: `Name ${Math.random().toString(36).slice(2, 8)}`,
+          fullNameAr: 'اسم',
+          country: 'france',
+          position: 1000 + Math.floor(Math.random() * 1_000_000),
+          ...change,
+        })
+        .returning();
+    const horse = (change: Partial<typeof contentHorses.$inferInsert> = {}) =>
+      db
+        .insert(contentHorses)
+        .values({
+          slug: `h-${Math.random().toString(36).slice(2, 8)}`,
+          name: `Horse ${Math.random().toString(36).slice(2, 8).replace(/[0-9]/g, 'x')}`,
+          ...change,
+        })
+        .returning();
+
+    it('keeps a trainer’s words, photo and place inside their limits', async () => {
+      expect(await refusal(() => trainer())).toBeUndefined();
+      expect(await refusal(() => trainer({ fullName: 'X' }))).toBe(CHECK);
+      expect(await refusal(() => trainer({ fullNameAr: '' }))).toBe(CHECK);
+      expect(await refusal(() => trainer({ position: 0 }))).toBe(CHECK);
+      expect(await refusal(() => trainer({ knownFor: 'x'.repeat(31) }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => trainer({ bioEn: 'Only English' }))).toBe(
+        CHECK,
+      );
+      expect(
+        await refusal(() => trainer({ bioEn: 'x'.repeat(241), bioAr: 'نص' })),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() => trainer({ bioEn: 'Trains horses', bioAr: 'يدرب' })),
+      ).toBeUndefined();
+      expect(await refusal(() => trainer({ photoAltEn: 'A photo' }))).toBe(
+        CHECK,
+      );
+    });
+
+    it('keeps a trainer’s photo in its own folder and described', async () => {
+      const [row] = await trainer();
+      const key = (folder: string) => `${folder}/${row!.id}/photo.jpg`;
+      const alt = { photoAltEn: 'A trainer', photoAltAr: 'مدرب' };
+      const set = (change: Partial<typeof trainers.$inferInsert>) =>
+        db.update(trainers).set(change).where(eq(trainers.id, row!.id));
+      expect(
+        await refusal(() => set({ photoKey: key('content/trainers'), ...alt })),
+      ).toBeUndefined();
+      expect(
+        await refusal(() => set({ photoKey: key('content/wins'), ...alt })),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() => set({ photoKey: key('horses'), ...alt })),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() =>
+          set({
+            photoKey: `content/trainers/${row!.id}/photo.svg`,
+            ...alt,
+          }),
+        ),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() =>
+          set({
+            photoKey: key('content/trainers'),
+            photoAltEn: null,
+            photoAltAr: null,
+          }),
+        ),
+      ).toBe(CHECK);
+    });
+
+    it('gives a place in a country once, and a name once among the shown trainers', async () => {
+      await trainer({
+        slug: 'dup-a',
+        fullName: 'Dup Name',
+        country: 'uk',
+        position: 900_001,
+      });
+      expect(
+        await refusal(() =>
+          trainer({ fullName: 'Other Name', country: 'uk', position: 900_001 }),
+        ),
+      ).toBe(UNIQUE);
+      expect(
+        await refusal(() => trainer({ country: 'france', position: 900_001 })),
+      ).toBeUndefined();
+      expect(await refusal(() => trainer({ fullName: 'DUP name' }))).toBe(
+        UNIQUE,
+      );
+      expect(await refusal(() => trainer({ slug: 'dup-a' }))).toBe(UNIQUE);
+      // A hidden trainer gives its place and name back, but never its link.
+      await db
+        .update(trainers)
+        .set({ deletedAt: new Date() })
+        .where(eq(trainers.slug, 'dup-a'));
+      expect(
+        await refusal(() =>
+          trainer({ fullName: 'Dup Name', country: 'uk', position: 900_001 }),
+        ),
+      ).toBeUndefined();
+      expect(await refusal(() => trainer({ slug: 'dup-a' }))).toBe(UNIQUE);
+    });
+
+    it('keeps a public horse’s name in the stable’s letters and gives it once, whatever the capitals', async () => {
+      expect(
+        await refusal(() => horse({ name: 'Al Aseel', bredIn: 'USA' })),
+      ).toBeUndefined();
+      expect(await refusal(() => horse({ name: 'AL ASEEL' }))).toBe(UNIQUE);
+      expect(
+        await refusal(() => horse({ name: 'N. Au Dessus' })),
+      ).toBeUndefined();
+      expect(await refusal(() => horse({ name: 'Horse 2' }))).toBe(CHECK);
+      expect(await refusal(() => horse({ name: 'x'.repeat(31) }))).toBe(CHECK);
+      expect(await refusal(() => horse({ bredIn: 'FRA' }))).toBe(CHECK);
+      expect(await refusal(() => horse({ slug: 'Bad Slug' }))).toBe(CHECK);
+    });
+
+    it('lists a trainer’s horses in order, each horse once, each place once', async () => {
+      const [t] = await trainer();
+      const [one] = await horse();
+      const [two] = await horse();
+      const link = (horseId: string, position: number) =>
+        db
+          .insert(trainerHorses)
+          .values({ trainerId: t!.id, horseId, position });
+      expect(await refusal(() => link(one!.id, 1))).toBeUndefined();
+      expect(await refusal(() => link(one!.id, 2))).toBe(UNIQUE);
+      expect(await refusal(() => link(two!.id, 1))).toBe(UNIQUE);
+      expect(await refusal(() => link(two!.id, 0))).toBe(CHECK);
+      expect(await refusal(() => link(two!.id, 2))).toBeUndefined();
+    });
+
+    it('keeps a win’s optional words in both languages, its figures in range and its photos described', async () => {
+      const win = {
+        slug: 'content-win',
+        horseId: s.publicHorse.id,
+        raceDate: '2026-11-20',
+        country: 'uae',
+        raceNameEn: 'Test Stakes',
+        raceNameAr: 'سباق',
+        racecourseEn: 'Meydan',
+        racecourseAr: 'ميدان',
+        categoryEn: 'Maiden race',
+        categoryAr: 'سباق مبتدئين',
+      };
+      const add = (change: Partial<typeof wins.$inferInsert> = {}) =>
+        db
+          .insert(wins)
+          .values({
+            ...win,
+            slug: `content-win-${Math.random().toString(36).slice(2, 8)}`,
+            ...change,
+          })
+          .returning();
+      expect(await refusal(() => add())).toBeUndefined();
+      expect(
+        await refusal(() =>
+          add({
+            marginEn: '2.57 lengths',
+            marginAr: '2.57 طول',
+            goingEn: 'Good-soft',
+            goingAr: 'جيد لين',
+            otherTrainerEn: 'Ali Mohamed',
+            otherTrainerAr: 'علي محمد',
+            fieldSize: 16,
+            prizeAed: 300_000,
+            photoFocusX: 45,
+          }),
+        ),
+      ).toBeUndefined();
+      expect(await refusal(() => add({ marginEn: '2.57 lengths' }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => add({ goingAr: 'جيد' }))).toBe(CHECK);
+      expect(await refusal(() => add({ otherTrainerEn: 'Ali Mohamed' }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => add({ reportEn: 'Only English' }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => add({ fieldSize: 1 }))).toBe(CHECK);
+      expect(await refusal(() => add({ fieldSize: 41 }))).toBe(CHECK);
+      expect(await refusal(() => add({ prizeAed: -1 }))).toBe(CHECK);
+      expect(await refusal(() => add({ photoFocusX: 101 }))).toBe(CHECK);
+      expect(await refusal(() => add({ surface: 'sand' }))).toBe(CHECK);
+      expect(await refusal(() => add({ newsPhotoAltEn: 'A photo' }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => add({ horseId: randomUUID() }))).toBe(
+        FOREIGN_KEY,
+      );
+
+      const [row] = await add();
+      const set = (change: Partial<typeof wins.$inferInsert>) =>
+        db.update(wins).set(change).where(eq(wins.id, row!.id));
+      const alt = { photoAltEn: 'A win', photoAltAr: 'فوز' };
+      expect(
+        await refusal(() =>
+          set({ photoKey: `content/wins/${row!.id}/a.jpg`, ...alt }),
+        ),
+      ).toBeUndefined();
+      expect(
+        await refusal(() =>
+          set({ photoKey: `content/wins-news/${row!.id}/a.jpg` }),
+        ),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() =>
+          set({
+            newsPhotoKey: `content/wins-news/${row!.id}/a.jpg`,
+            newsPhotoAltEn: 'News',
+            newsPhotoAltAr: 'خبر',
+          }),
+        ),
+      ).toBeUndefined();
+      expect(
+        await refusal(() =>
+          set({ newsPhotoKey: `content/wins/${row!.id}/a.jpg` }),
+        ),
+      ).toBe(CHECK);
+    });
+
+    it('gives a win’s link once, even when the win is hidden', async () => {
+      const win = {
+        horseId: s.publicHorse.id,
+        raceDate: '2026-11-20',
+        country: 'uae',
+        raceNameEn: 'Test Stakes',
+        raceNameAr: 'سباق',
+        racecourseEn: 'Meydan',
+        racecourseAr: 'ميدان',
+        categoryEn: 'Maiden race',
+        categoryAr: 'سباق مبتدئين',
+        slug: 'link-once',
+      };
+      await db.insert(wins).values({ ...win, deletedAt: new Date() });
+      expect(await refusal(() => db.insert(wins).values(win))).toBe(UNIQUE);
+    });
+
+    it('holds one set of stable figures only, none negative', async () => {
+      const figures = {
+        horsesTotal: 103,
+        stables: 14,
+        countries: 4,
+        winsTotal: 29,
+        uaeWins: 16,
+        uaeRuns: 82,
+        uaePlacings: 19,
+        uaePrizeAed: 2_280_470,
+        franceWins: 8,
+        ukWins: 5,
+        europePlacings: 28,
+        asOf: '2026-12-12',
+      };
+      await db.delete(stableFacts);
+      expect(
+        await refusal(() => db.insert(stableFacts).values(figures)),
+      ).toBeUndefined();
+      expect(await refusal(() => db.insert(stableFacts).values(figures))).toBe(
+        UNIQUE,
+      );
+      expect(
+        await refusal(() => db.update(stableFacts).set({ ukWins: -1 })),
+      ).toBe(CHECK);
+    });
+
+    it('moves the version and the time on every change, by itself', async () => {
+      const [row] = await trainer();
+      expect(row!.version).toBe(1);
+      await client.query('select pg_sleep(0.01)');
+      const [changed] = await db
+        .update(trainers)
+        .set({ knownFor: 'A horse' })
+        .where(eq(trainers.id, row!.id))
+        .returning();
+      expect(changed!.version).toBe(2);
+      expect(changed!.updatedAt.getTime()).toBeGreaterThan(
+        row!.updatedAt.getTime(),
+      );
+      // Even a change that tries to set the version itself cannot hold it back.
+      const [forced] = await db
+        .update(trainers)
+        .set({ version: 1 })
+        .where(eq(trainers.id, row!.id))
+        .returning();
+      expect(forced!.version).toBe(3);
+      const [h] = await horse();
+      const [hidden] = await db
+        .update(contentHorses)
+        .set({ deletedAt: new Date() })
+        .where(eq(contentHorses.id, h!.id))
+        .returning();
+      expect(hidden!.version).toBe(2);
+    });
+
+    it('lets the admin record say create, update and reorder', async () => {
+      for (const action of ['create', 'update', 'reorder']) {
+        expect(
+          await refusal(() =>
+            db.insert(auditLog).values({
+              actorId: s.owner.id,
+              action,
+              targetTable: 'trainers',
+              targetId: s.team.id,
+            }),
+          ),
+        ).toBeUndefined();
+      }
+      expect(
+        await refusal(() =>
+          db.insert(auditLog).values({
+            actorId: s.owner.id,
+            action: 'publish',
+            targetTable: 'trainers',
+            targetId: s.team.id,
+          }),
+        ),
+      ).toBe(CHECK);
+    });
   });
 
   it('registers each phone once, on a known platform', async () => {

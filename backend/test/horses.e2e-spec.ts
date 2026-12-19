@@ -7,8 +7,8 @@ import type { Database } from '../src/database/database.js';
 import {
   horses,
   horseTrainers,
+  horseWins,
   notifications,
-  wins,
   profiles,
 } from '../src/database/schema/index.js';
 import { daysFromToday } from './support/dates.js';
@@ -325,21 +325,16 @@ describe('Horses (e2e)', () => {
   });
 
   describe('a horse with wins (decision 0077)', () => {
-    const addWin = (horseId: string, slug: string, deletedAt?: Date) =>
-      db.insert(wins).values({
-        slug,
+    // The trainer's own record of a win (decision 0088); public wins point at public horses and do not count.
+    const addWin = (horseId: string, race: string, deletedAt?: Date) =>
+      db.insert(horseWins).values({
         horseId,
-        deletedAt,
+        addedBy: s.accounts.one.id,
+        raceName: race,
+        racecourse: 'Meydan',
+        country: 'AE',
         raceDate: daysFromToday(-10),
-        country: 'uae',
-        raceNameEn: 'Test Stakes',
-        raceNameAr: 'سباق تجريبي',
-        racecourseEn: 'Meydan',
-        racecourseAr: 'ميدان',
-        categoryEn: 'Group 3 · UAE',
-        categoryAr: 'الفئة الثالثة · الإمارات',
-        reportEn: 'Won over 1,200m on dirt.',
-        reportAr: 'فاز على مسافة 1200 متر على المضمار الرملي.',
+        deletedAt,
       });
 
     it('refuses a new name, even in other capitals only, and changes nothing', async () => {
@@ -347,7 +342,7 @@ describe('Horses (e2e)', () => {
         name: 'Proven Winner',
         sex: 'colt',
       });
-      await addWin(horse.id, 'horses-proven-winner-win');
+      await addWin(horse.id, 'Proven Stakes');
 
       const res = await edit(s.token.one, horse.id, {
         name: 'Renamed Winner',
@@ -375,7 +370,7 @@ describe('Horses (e2e)', () => {
     // A hidden win can be brought back by the admin, so it must keep its horse's name too.
     it('refuses a new name when the only win is hidden', async () => {
       const { body: horse } = await add(s.token.one, { name: 'Hidden Winner' });
-      await addWin(horse.id, 'horses-hidden-winner-win', new Date());
+      await addWin(horse.id, 'Hidden Stakes', new Date());
 
       const res = await edit(s.token.one, horse.id, {
         name: 'Unhidden Winner',
@@ -392,7 +387,7 @@ describe('Horses (e2e)', () => {
 
     it('still lets the trainer change its other details', async () => {
       const { body: horse } = await add(s.token.one, { name: 'Detail Winner' });
-      await addWin(horse.id, 'horses-detail-winner-win');
+      await addWin(horse.id, 'Detail Stakes');
 
       const res = await edit(s.token.one, horse.id, {
         name: 'Detail Winner',

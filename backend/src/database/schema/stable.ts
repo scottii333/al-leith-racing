@@ -1,22 +1,19 @@
 import { sql } from 'drizzle-orm';
 import {
-  boolean,
   check,
   date,
   foreignKey,
   index,
   integer,
-  pgTable,
   primaryKey,
   text,
   time,
-  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, deletedAt, id } from './columns.js';
-import { profiles, trainers } from './people.js';
+import { profiles } from './people.js';
 
 export const horses = app.table(
   'horses',
@@ -247,166 +244,5 @@ export const horseWins = app.table(
       .on(t.horseId, t.raceDate, t.id)
       .where(sql`${t.deletedAt} is null`),
     index('horse_wins_added_by_idx').on(t.addedBy),
-  ],
-);
-
-// Wins are public facts (R15): every word in English and Arabic (R16), so both columns are required.
-export const wins = pgTable(
-  'wins',
-  {
-    id: id(),
-    slug: text('slug').notNull().unique(),
-    horseId: uuid('horse_id')
-      .notNull()
-      .references(() => horses.id),
-    raceDate: date('race_date').notNull(),
-    country: text('country').notNull(),
-    grade: text('grade'),
-    surface: text('surface'),
-    winningTime: text('winning_time'),
-    raceNameEn: text('race_name_en').notNull(),
-    raceNameAr: text('race_name_ar').notNull(),
-    racecourseEn: text('racecourse_en').notNull(),
-    racecourseAr: text('racecourse_ar').notNull(),
-    categoryEn: text('category_en').notNull(),
-    categoryAr: text('category_ar').notNull(),
-    // Kept as racing wrote it ("1,200m", "5 furlongs"), so no distance is converted or rounded.
-    distanceEn: text('distance_en'),
-    distanceAr: text('distance_ar'),
-    jockeyEn: text('jockey_en'),
-    jockeyAr: text('jockey_ar'),
-    reportEn: text('report_en').notNull(),
-    reportAr: text('report_ar').notNull(),
-    photoKey: text('photo_key'),
-    photoAltEn: text('photo_alt_en'),
-    photoAltAr: text('photo_alt_ar'),
-    createdAt: createdAt(),
-    deletedAt: deletedAt(),
-  },
-  (t) => [
-    check('wins_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
-    check(
-      'wins_country',
-      sql`${t.country} in ('uae', 'uk', 'france', 'morocco')`,
-    ),
-    check('wins_grade', sql`${t.grade} in ('G1', 'G2', 'G3')`),
-    check('wins_surface', sql`${t.surface} in ('turf', 'dirt', 'all_weather')`),
-    // A winning time as racing writes it: 1:12.90, 1:26.2 or 55.08 (seconds only).
-    check(
-      'wins_winning_time',
-      sql`${t.winningTime} ~ '^([0-9]:)?[0-5]?[0-9]\\.[0-9]{1,2}$'`,
-    ),
-    check(
-      'wins_words_length',
-      sql`char_length(${t.raceNameEn}) between 1 and 120 and char_length(${t.raceNameAr}) between 1 and 120
-        and char_length(${t.racecourseEn}) between 1 and 80 and char_length(${t.racecourseAr}) between 1 and 80
-        and char_length(${t.categoryEn}) between 1 and 80 and char_length(${t.categoryAr}) between 1 and 80
-        and char_length(${t.reportEn}) between 1 and 2000 and char_length(${t.reportAr}) between 1 and 2000`,
-    ),
-    // R16: a distance, a jockey name or a photo description comes in both languages or in neither.
-    check(
-      'wins_distance_both_languages',
-      sql`(${t.distanceEn} is null) = (${t.distanceAr} is null)`,
-    ),
-    check(
-      'wins_jockey_both_languages',
-      sql`(${t.jockeyEn} is null) = (${t.jockeyAr} is null)`,
-    ),
-    check(
-      'wins_photo_alt_both_languages',
-      sql`(${t.photoAltEn} is null) = (${t.photoAltAr} is null)`,
-    ),
-    index('wins_horse_id_idx').on(t.horseId),
-    // The Wins page lists the newest first.
-    index('wins_race_date_idx')
-      .on(t.raceDate)
-      .where(sql`${t.deletedAt} is null`),
-  ],
-);
-
-export const winTrainers = pgTable(
-  'win_trainers',
-  {
-    winId: uuid('win_id')
-      .notNull()
-      .references(() => wins.id, { onDelete: 'cascade' }),
-    trainerId: uuid('trainer_id')
-      .notNull()
-      .references(() => trainers.id),
-  },
-  (t) => [
-    primaryKey({ columns: [t.winId, t.trainerId] }),
-    index('win_trainers_trainer_id_idx').on(t.trainerId),
-  ],
-);
-
-// The UAE racing calendar: one meeting a day at a racecourse.
-export const raceDays = pgTable(
-  'race_days',
-  {
-    id: id(),
-    raceDate: date('race_date').notNull(),
-    venue: text('venue').notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    check(
-      'race_days_venue',
-      sql`${t.venue} in ('meydan', 'jebelali', 'abudhabi', 'alain', 'sharjah')`,
-    ),
-    unique('race_days_date_venue_key').on(t.raceDate, t.venue),
-  ],
-);
-
-export const raceDayRaces = pgTable(
-  'race_day_races',
-  {
-    id: id(),
-    raceDayId: uuid('race_day_id')
-      .notNull()
-      .references(() => raceDays.id, { onDelete: 'cascade' }),
-    // The order on our list; the official race number and name are not known for every race.
-    position: integer('position').notNull(),
-    number: integer('number'),
-    name: text('name'),
-    breed: text('breed').notNull(),
-    raceClass: text('race_class'),
-    band: text('band'),
-    // Ages are "4 and up" (min_age, and_up) or by hemisphere (northern, southern), never both.
-    minAge: integer('min_age'),
-    andUp: boolean('and_up'),
-    northernAge: integer('northern_age'),
-    southernAge: integer('southern_age'),
-    metres: integer('metres').notNull(),
-    surface: text('surface').notNull(),
-    prizeAed: integer('prize_aed'),
-  },
-  (t) => [
-    unique('race_day_races_day_position_key').on(t.raceDayId, t.position),
-    unique('race_day_races_day_number_key').on(t.raceDayId, t.number),
-    check('race_day_races_position_positive', sql`${t.position} > 0`),
-    check('race_day_races_number_positive', sql`${t.number} > 0`),
-    check(
-      'race_day_races_name_length',
-      sql`char_length(${t.name}) between 1 and 120`,
-    ),
-    check(
-      'race_day_races_breed',
-      sql`${t.breed} in ('thoroughbred', 'arabian')`,
-    ),
-    check(
-      'race_day_races_class',
-      sql`${t.raceClass} in ('G1', 'G2', 'G3', 'listed', 'maiden', 'conditions', 'handicap')`,
-    ),
-    check('race_day_races_band', sql`${t.band} ~ '^[0-9]{1,3}-[0-9]{1,3}$'`),
-    check(
-      'race_day_races_ages',
-      sql`(${t.minAge} is not null and ${t.andUp} is not null and ${t.northernAge} is null and ${t.southernAge} is null)
-        or (${t.minAge} is null and ${t.andUp} is null and ${t.northernAge} is not null and ${t.southernAge} is not null)
-        or (${t.minAge} is null and ${t.andUp} is null and ${t.northernAge} is null and ${t.southernAge} is null)`,
-    ),
-    check('race_day_races_metres', sql`${t.metres} between 800 and 7200`),
-    check('race_day_races_surface', sql`${t.surface} in ('turf', 'dirt')`),
-    check('race_day_races_prize', sql`${t.prizeAed} >= 0`),
   ],
 );
