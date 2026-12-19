@@ -19,6 +19,7 @@ export function RoleFields({ role, onRole }: RoleFieldsProps) {
         value={role}
         wordOf={(choice) => t(`members.roles.${choice}`)}
         onChange={onRole}
+        look="choice"
       />
     </View>
   );
