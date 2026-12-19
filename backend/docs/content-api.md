@@ -2,7 +2,7 @@
 
 **In plain words:** this page is the exact agreement between our server and the app for the content system (the "CMS", [decision 0092](../../mobile/docs/decisions/0092-cms-for-public-content.md)). It says which addresses exist, who may call each, the shape of every answer, every limit on every field, every error and how the answer is cached. The server engineers and the app engineer build against this page at the same time, so a change here is a change to both and is made in the same pull request. Rules R32 to R35 in [spec.md](../../mobile/docs/spec.md) say what must be true; this page says how.
 
-**State (2026-12-20):** the contract is written, nothing is built. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
+**State (2026-12-20):** the contract is written. Built so far: the schema (B1), the shared rules (B2) and the admin addresses for trainers (B3, `src/content/trainers/`). The rest is built slice by slice. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
 
 **Built so far (slice B4):** the five addresses of the public horses, `GET`, `POST`, `PATCH`, `DELETE` and `POST .../restore` under `/admin/content/horses` (`src/content/horses/`, tests in `test/content-horses.e2e-spec.ts`). A horse's `bredIn` may be left out or `null` (the seed has horses without one). An edit that changes nothing saves nothing: the same version comes back and the record gets no line. Hiding or restoring one that is already so answers 204 and writes nothing.
 
@@ -164,6 +164,7 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 
 (plus every key of the public item). `hidden` is `true` for a hidden item. `version` starts at 1 and grows by 1 on every change to the row, including hide, restore, reorder, photo and horses changes. `trainers` items also carry `horseIds` (all trainers, hidden horses left out); wins carry `trainerIds` (hidden trainers left out) and `horseId` (always set, even when the horse is hidden, so the editor can say so).
 
+- Trainers: inside a country the shown ones come first in their place, then the hidden ones. A reorder saves each moved trainer in two steps, so its `version` grows by 2, not 1. A guard answer (401, 403) is sent before the handler and has no `Cache-Control: no-store`; it holds no data.
 - `GET /admin/content/trainers|horses|wins` answers `{ "items": [ ...admin items... ], "total": 14 }`: **the whole set, in the order of section 2, not paged**, at most 500 rows. This is the one exception to "every list comes in pages": content is a few dozen rows, and Reorder and the phone-side search need all of them. (If `total` ever passes 300, decision 0092 says to page them.)
 - `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`.
 
