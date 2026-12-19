@@ -2,9 +2,8 @@ import { Text, View } from 'react-native';
 
 import { HomeSection } from '@/features/home/home-section';
 import { useTranslation } from '@/i18n';
-import { getStatFigures } from '@/lib/data/stable-stats';
-
-type Figure = ReturnType<typeof getStatFigures>[number];
+import { stableTiles } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 
 function Tile({ value, label }: { value: string; label: string }) {
   return (
@@ -22,11 +21,8 @@ function Tile({ value, label }: { value: string; label: string }) {
 /** The stable's wins as the big navy tile, horses and stables beside it. */
 export function StableNumbers() {
   const { t } = useTranslation();
-  const find = (key: Figure['key']) => getStatFigures().find((figure) => figure.key === key);
-  const wins = find('wins')?.value ?? '';
-  const small = (['horses', 'stables'] as const)
-    .map(find)
-    .filter((figure): figure is Figure => figure !== undefined);
+  const { facts } = usePublicContent();
+  const { wins, small } = stableTiles(facts);
 
   return (
     <HomeSection title={t('home.numbers.title')}>

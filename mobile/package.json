@@ -82,7 +82,8 @@
     "preset": "jest-expo",
     "roots": [
       "<rootDir>/src",
-      "<rootDir>/scripts"
+      "<rootDir>/scripts",
+      "<rootDir>/config"
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"

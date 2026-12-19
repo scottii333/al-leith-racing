@@ -1,4 +1,4 @@
-# 0094 — The sign-in pool is written as code
+# 0095 — The sign-in pool is written as code
 
 **State:** Accepted (lead's choice, 2026-12-20; the owner reads the code in the pull request and presses every deploy button)   **Date:** 2026-12-20
 

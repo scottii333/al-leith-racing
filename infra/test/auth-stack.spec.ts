@@ -1,9 +1,8 @@
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Match } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
-import { buildStack } from './helpers.js';
+import { templateOf } from './helpers.js';
 
-const template = (place: string) =>
-  Template.fromStack(buildStack(place, 'auth'));
+const template = (place: string) => templateOf(place, 'auth');
 
 describe('auth stack: the sign-in pool', () => {
   it.each(['development', 'preview', 'production'])(

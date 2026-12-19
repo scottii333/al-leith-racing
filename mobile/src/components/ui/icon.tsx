@@ -19,6 +19,7 @@ import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 import { ChartBarIcon } from 'phosphor-react-native/src/icons/ChartBar';
 import { CopyIcon } from 'phosphor-react-native/src/icons/Copy';
+import { DotsSixVerticalIcon } from 'phosphor-react-native/src/icons/DotsSixVertical';
 import { DotsThreeIcon } from 'phosphor-react-native/src/icons/DotsThree';
 import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
 import { ExportIcon } from 'phosphor-react-native/src/icons/Export';
@@ -101,6 +102,7 @@ const icons = {
   'chart-bar': ChartBarIcon,
   'check-circle': CheckCircleIcon,
   close: XIcon,
+  drag: DotsSixVerticalIcon,
   envelope: EnvelopeIcon,
   expand: ArrowsOutIcon,
   reorder: ArrowsDownUpIcon,

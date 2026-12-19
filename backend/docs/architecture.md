@@ -48,6 +48,7 @@ flowchart TD
 | An input check | The feature's `*.schemas.ts` (Zod) | `src/horses/horses.schemas.ts` |
 | A test of one piece | Beside it, ending in `.spec.ts` | `horses.service.spec.ts` |
 | A test of the whole server or of the database's own rules | `test/`, ending in `.e2e-spec.ts` | `test/database.e2e-spec.ts` |
+| The database change task for AWS | `src/database/migrate.command.ts` (the start) and `migrate.ts` (the work), explained in [deploy.md](./deploy.md) | `node dist/database/migrate.command.js` |
 | How the server is packed for AWS | `Dockerfile` and `.dockerignore` in `backend/`, explained in [deploy.md](./deploy.md) | `docker build -t alr-api backend` |
 
 **The table groups:**
@@ -213,7 +214,9 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 |---|---|
 | `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake. `development` is also refused when `DATABASE_URL` is not on this computer (localhost), so a real server cannot show `/docs` by choosing it |
 | `PORT` | The port the server listens on (3000) |
-| `DATABASE_URL` | Where the database is, with its user and password |
+| `DATABASE_URL` | Where the database is, with its user and password (the password written URL-encoded). It must not carry TLS choices such as `?sslmode=`: the server refuses them |
+| `DATABASE_SSL` | `true` encrypts the link to the database and checks who answers. Default `false`, allowed only for a database on this computer: **any other address needs `true`** or the server does not start |
+| `DATABASE_SSL_CA_FILE` | Optional: a file of certificates to trust instead of the Amazon RDS bundle in `certs/` (a test database with its own certificate) |
 | `MEDIA_BUCKET` | The private S3 bucket for update photos and videos. Optional: without it posting answers 503 "Photos and videos are not available yet" and the rest works. Public value (a name, not a key); access comes from the role |
 | `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |
 | `TRUSTED_PROXIES` | How many servers sit in front of this one (API Gateway alone is 1; with a load balancer too, 2). Not set means 0 outside production: no forwarded address is believed. **Production refuses to start unless it is 1 or more**, because a forgotten setting would put every visitor in one rate-limit bucket. Set it right on AWS, or every visitor shares one rate-limit bucket (too low) or can fake an address to dodge the limit (too high). Allowed 0 to 5 |

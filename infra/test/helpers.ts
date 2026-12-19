@@ -1,4 +1,5 @@
 import { App, type Stack } from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
 import { readFileSync } from 'node:fs';
 import { buildApp } from '../lib/app.js';
 import { loadConfig } from '../lib/config/load-config.js';
@@ -21,6 +22,11 @@ export function buildPlace(
   return { config, app, assembly: app.synth() };
 }
 
-export function buildStack(place: string, part: string): Stack {
+function stackOf(place: string, part: string): Stack {
   return buildPlace(place).app.node.findChild(`alr-${place}-${part}`) as Stack;
+}
+
+// Builds one place the way `cdk synth` does (security rules on) and hands back one stack's template.
+export function templateOf(place: string, part: string): Template {
+  return Template.fromStack(stackOf(place, part));
 }

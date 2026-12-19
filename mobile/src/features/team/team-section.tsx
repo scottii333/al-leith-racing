@@ -3,18 +3,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { size } from '@/constants/theme';
+import type { PublicTrainer } from '@/features/public-content/public-views';
+import { membersIn } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { getTeamIn, type TeamCountry, type TeamKey, type TeamMember } from '@/lib/data/team';
+import type { ContentCountry } from '@/lib/content/types';
 
-type RowProps = { member: TeamMember; first: boolean; onPress: () => void };
+type RowProps = { member: PublicTrainer; first: boolean; onPress: () => void };
 
 function TeamListRow({ member, first, onPress }: RowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const name = t(`team.members.${member.key}.name`);
-  const trains = t('team.trains', { horse: member.knownFor });
+  const { name } = member;
+  const trains = member.knownFor ? t('team.trains', { horse: member.knownFor }) : member.role;
 
   return (
     <Pressable
@@ -45,14 +48,14 @@ function TeamListRow({ member, first, onPress }: RowProps) {
 }
 
 type TeamSectionProps = {
-  country: TeamCountry;
-  onOpen: (key: TeamKey) => void;
+  country: ContentCountry;
+  onOpen: (key: string) => void;
 };
 
 /** One country: a small heading with the count, then its trainers as a tidy list. */
 export function TeamSection({ country, onOpen }: TeamSectionProps) {
   const { t } = useTranslation();
-  const members = getTeamIn(country);
+  const members = membersIn(usePublicContent().team, country);
 
   return (
     <View className="gap-sm">

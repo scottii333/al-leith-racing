@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  checkDatabaseTls,
+  databaseShape,
+  isLocalDatabase,
+} from './database-env.js';
 
 // A missing or wrong setting stops the server at start, not at the first request that needs it.
 export const envSchema = z
@@ -6,7 +11,7 @@ export const envSchema = z
     // No default: a deployed server that forgets it must not start as "development" and show /docs.
     NODE_ENV: z.enum(['development', 'test', 'production']),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    ...databaseShape,
     // Websites allowed to call from a browser, comma-separated (https only); empty means none.
     CORS_ORIGINS: z
       .string()
@@ -45,13 +50,11 @@ export const envSchema = z
       .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
       .optional(),
   })
+  .superRefine(checkDatabaseTls)
   // /docs lists every address outside production, so a server on a real database must never say "development" (OWASP API9).
   .refine(
     (env) =>
-      env.NODE_ENV !== 'development' ||
-      ['localhost', '127.0.0.1', '[::1]'].includes(
-        new URL(env.DATABASE_URL).hostname,
-      ),
+      env.NODE_ENV !== 'development' || isLocalDatabase(env.DATABASE_URL),
     {
       path: ['NODE_ENV'],
       message: 'development is only for a database on this computer',

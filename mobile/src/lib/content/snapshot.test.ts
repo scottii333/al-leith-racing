@@ -6,6 +6,7 @@ import { splitName } from '@/lib/data/stable-horses';
 import rawSnapshot from '@/lib/content/snapshot.json';
 import { readContent } from '@/lib/content/read-content';
 import { SEED_TRAINER_PHOTOS, SEED_WIN_PHOTOS } from '@/lib/content/seed-photos';
+import { LEGACY_TRAINER_SLUGS, LEGACY_WIN_SLUGS } from '@/lib/content/legacy-keys';
 import { SNAPSHOT } from '@/lib/content/snapshot';
 import en from '@/messages/en.json';
 import ar from '@/messages/ar.json';
@@ -68,11 +69,23 @@ describe('the bundled snapshot', () => {
         raceNameEn: winWords[win.key]?.race,
         raceNameAr: winWordsAr[win.key]?.race,
         reportEn: winWords[win.key]?.detail,
+        odds: (winWords[win.key] as { facts: { odds?: string } }).facts.odds,
       });
       expect(horse?.name).toBe(win.horse);
       expect(found?.trainerIds).toHaveLength(win.trainers.length);
       expect(Boolean(found && SEED_WIN_PHOTOS[found.slug]?.newsPhoto)).toBe(Boolean(win.newsPhoto));
     });
+  });
+
+  it('has an address for every older key of a trainer or a win', () => {
+    for (const member of getTeam()) {
+      expect(SNAPSHOT.trainers.some((one) => one.slug === LEGACY_TRAINER_SLUGS[member.key])).toBe(
+        true,
+      );
+    }
+    for (const win of getAllWins()) {
+      expect(SNAPSHOT.wins.some((one) => one.slug === LEGACY_WIN_SLUGS[win.key])).toBe(true);
+    }
   });
 
   it('holds the stable numbers the app shows today', () => {

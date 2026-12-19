@@ -1,6 +1,6 @@
 /**
  * Makes the bundled copy of the public content (src/lib/content/snapshot.json) and the list of
- * bundled photos (seed-photos.ts) from the facts and words the app holds today, in the shape of
+ * bundled photos (seed-photos.ts) and the old keys of wins and trainers (legacy-keys.ts) from the facts and words the app holds today, in the shape of
  * `GET /content` (backend/docs/content-api.md). Run from mobile/ with `npm run content:snapshot`;
  * `--check` only says whether the files are current. Docs: docs/data-flow.md, "Public content".
  */
@@ -15,6 +15,7 @@ const ROOT = process.cwd();
 const SRC = path.join(ROOT, 'src');
 const OUT_JSON = path.join(SRC, 'lib/content/snapshot.json');
 const OUT_PHOTOS = path.join(SRC, 'lib/content/seed-photos.ts');
+const OUT_KEYS = path.join(SRC, 'lib/content/legacy-keys.ts');
 const AS_OF = '2026-12-12';
 
 const modules = new Map();
@@ -155,7 +156,8 @@ function buildWin(win, index, { en, ar, horseOf, trainers, taken }) {
     country: win.country,
     grade: win.grade ?? null,
     ...surfaceOf(w.facts.surface, wa.facts.surface),
-    winningTime: w.facts.time ?? null,
+    winningTime: w.facts.time?.replace(/ seconds$/, '') ?? null,
+    odds: w.facts.odds ?? null,
     horseId: horse.id,
     trainerIds,
     ...pair('otherTrainer', w.facts.trainer, wa.facts.trainer),
@@ -225,7 +227,11 @@ function buildContent() {
       asOf: AS_OF,
     },
   };
-  return { content, trainerSeeds, winSeeds };
+  const legacy = {
+    wins: Object.fromEntries(wins.map((win, index) => [win.key, built[index].slug])),
+    trainers: Object.fromEntries(trainers.map((trainer) => [trainer.key, trainer.slug])),
+  };
+  return { content, trainerSeeds, winSeeds, legacy };
 }
 
 const requireLine = (file) =>
@@ -254,6 +260,16 @@ ${seedLiteral('SEED_TRAINER_PHOTOS', trainerSeeds)}
 ${seedLiteral('SEED_WIN_PHOTOS', winSeeds)}`;
 }
 
+function keysSource({ legacy }) {
+  const table = (name, keys) =>
+    `export const ${name}: Readonly<Record<string, string>> = ${JSON.stringify(keys)};\n`;
+  return `// Made by scripts/content-snapshot.mjs: do not edit by hand.
+// The keys screens used before the public content came from our server, and the address each one has now.
+
+${table('LEGACY_WIN_SLUGS', legacy.wins)}
+${table('LEGACY_TRAINER_SLUGS', legacy.trainers)}`;
+}
+
 async function pretty(source, file) {
   const config = (await prettier.resolveConfig(file)) ?? {};
   return prettier.format(source, { ...config, filepath: file });
@@ -263,6 +279,7 @@ const made = buildContent();
 const files = [
   [OUT_JSON, await pretty(JSON.stringify(made.content), OUT_JSON)],
   [OUT_PHOTOS, await pretty(photosSource(made), OUT_PHOTOS)],
+  [OUT_KEYS, await pretty(keysSource(made), OUT_KEYS)],
 ];
 
 if (process.argv.includes('--check')) {
@@ -276,5 +293,5 @@ if (process.argv.includes('--check')) {
   console.log('The content snapshot is current.');
 } else {
   for (const [file, source] of files) writeFileSync(file, source);
-  console.log(`Wrote ${files.map(([file]) => path.relative(ROOT, file)).join(' and ')}.`);
+  console.log(`Wrote ${files.map(([file]) => path.relative(ROOT, file)).join(', ')}.`);
 }

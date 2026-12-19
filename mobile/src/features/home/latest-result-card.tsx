@@ -7,19 +7,19 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { radius } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
 import { FADE_OVER_PHOTO } from '@/features/home/photo-fade';
-import { useShareWin } from '@/hooks/use-share-win';
+import { useShareWin } from '@/features/public-content/use-share-win';
 import { useTranslation } from '@/i18n';
-import type { Win } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
 
-type LatestResultCardProps = { win: Win; width: number; height: number };
+type LatestResultCardProps = { win: PublicWin; width: number; height: number };
 
 /** One big result: the photo, a glass label, the headline, the race and date, and the report button. */
 export function LatestResultCard({ win, width, height }: LatestResultCardProps) {
   const { t, language } = useTranslation();
   const openWin = useOpenWin();
   const shareWin = useShareWin();
-  const headline = t('home.headline', { horse: win.horse, venue: t(`wins.${win.key}.venue`) });
+  const headline = t('home.headline', { horse: win.horse, venue: win.venue });
   const label = win.grade
     ? `${t('home.latestResult')} · ${t(`report.grades.${win.grade}`)}`
     : t('home.latestResult');
@@ -35,7 +35,7 @@ export function LatestResultCard({ win, width, height }: LatestResultCardProps) 
     >
       <Image
         source={win.photo}
-        alt={t(`wins.${win.key}.alt`)}
+        alt={win.alt}
         contentFit="cover"
         contentPosition={win.focus ?? 'center'}
         transition={200}
@@ -59,7 +59,7 @@ export function LatestResultCard({ win, width, height }: LatestResultCardProps) 
             {headline}
           </Text>
           <Text className="text-caption text-hero-text" numberOfLines={2}>
-            {`${t(`wins.${win.key}.race`)} · ${formatDate(win.isoDate, language)}`}
+            {`${win.race} · ${formatDate(win.isoDate, language)}`}
           </Text>
           <View className="flex-row pt-xs">
             <GlassPill

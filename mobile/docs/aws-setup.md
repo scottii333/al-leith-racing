@@ -222,7 +222,18 @@ What should come back:
 
 **Then:** the first real horse or member photo upload from the simulator proves the whole path, done with the owner's go when the app screens exist.
 
-## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0094, not deployed yet)
+## The network as code (written 2026-12-20, decision 0094, not deployed yet)
+
+The preview and production accounts do not exist yet, so nothing is clicked for this. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
+
+**What the owner does later** (after the account exists and `cdk bootstrap` was run by the owner, see `infra/README.md`):
+
+1. Read the plan: `ALR_ACCOUNT_ID=<account number> npx cdk diff -c env=preview alr-preview-network` in `infra/`.
+2. Deploy it from your own terminal: `npx cdk deploy -c env=preview alr-preview-network`.
+3. Tell Claude "done". Claude then checks read-only (`aws ec2 describe-vpcs`, `describe-subnets`, `describe-nat-gateways`) that there are four rooms, no NAT Gateway and one S3 shortcut.
+
+Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
+## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095, not deployed yet)
 
 **In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. Nothing in AWS changed: this is only code, checked by tests and by AWS's security rules on every build. The owner will deploy it later, once per place, after the new accounts exist and "Activate advanced features" is pressed (decision 0054).
 
@@ -241,7 +252,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 4. Production email sender: Cognito's own sender allows about 50 emails a day. SES does not exist in the UAE region, and AWS allows a UAE pool to send through SES only in Frankfurt (`eu-central-1`) or London. So the owner verifies `al-leithracing.com` (DKIM) and asks for production access in SES **Frankfurt**, and the identity's sending policy must trust `cognito-idp.me-central-1.amazonaws.com`. Then a small setting that points the pool at that address is added in its own pull request. Names and email addresses in invites then pass through Frankfurt: the privacy policy says so.
 5. The server's permission for the pool (the same shape as `alr-dev-api-cognito-members`) belongs to the later `api` stack, not to this one.
 
-**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0094.
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0095.
 
 ## How to check it (read-only)
 
