@@ -135,12 +135,19 @@ env:
 - tapOn: 'Change password'
 - tapOn: 'Save new password'
 - assertVisible: 'Enter your current password.'
+# The label and the box share one name: index 1 is the box.
 # Only a WRONG current password is ever sent: a right one would change the shared dev password.
-- tapOn: 'Current password'
+- tapOn:
+    text: 'Current password'
+    index: 1
 - inputText: 'Not-the-right-one-1'
-- tapOn: 'New password'
+- tapOn:
+    text: 'New password'
+    index: 1
 - inputText: 'Another-new-pass-1234'
-- tapOn: 'Type the new password again'
+- tapOn:
+    text: 'Type the new password again'
+    index: 1
 - inputText: 'Another-new-pass-1234'
 - tapOn: 'Save new password'
 - extendedWaitUntil:
