@@ -25,7 +25,7 @@ export function HorseOverview({ horse }: { horse: StableHorse }) {
   });
 
   return (
-    <View className="overflow-hidden rounded-card border border-hairline bg-surface">
+    <View className="overflow-hidden rounded-bar border border-hairline bg-surface">
       {facts.map((fact, index) => (
         <Fragment key={fact.key}>
           {index > 0 ? <View className="h-hair bg-hairline" /> : null}

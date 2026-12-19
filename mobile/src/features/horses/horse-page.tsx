@@ -22,13 +22,12 @@ import { HorseWinsRecord } from '@/features/horse-wins/horse-wins-record';
 import { trainerNames } from './horse-facts';
 import { HorseActions } from './horse-actions';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
+import { pageCircle } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
 
 type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
-// The no-photo hero as the canvas draws it: a 152 circle with a 120 logo, 80 under the Back button.
-const CIRCLE = 152;
-const LOGO = 120;
+// The no-photo hero as the canvas draws it: the circle sits 88 under the top of the safe area.
 const CIRCLE_TOP = 88;
 
 type HorsePageProps = {
@@ -95,11 +94,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
 
   return (
     <View style={{ height }} className="bg-tint">
-      <HorsePhoto
-        horse={horse}
-        logoSize={LOGO}
-        swirl={{ circle: CIRCLE, top: insets.top + CIRCLE_TOP }}
-      />
+      <HorsePhoto horse={horse} circle={pageCircle(insets.top + CIRCLE_TOP)} fillsCover />
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: fade }]}

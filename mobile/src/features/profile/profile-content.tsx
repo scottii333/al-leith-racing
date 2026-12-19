@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
+import { tileCircle } from '@/features/horses/horse-circles';
 import { HorsePhoto } from '@/features/horses/horse-photo';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -159,19 +160,19 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('horses.open', { horse: horse.name })}
-              className="gap-xs active:opacity-70"
+              className="gap-hair active:opacity-70"
               style={{ width: tile }}
             >
               {/* Only the photo grows into the horse's page; the name stays. */}
               <Link.AppleZoom>
                 <View
-                  className="overflow-hidden rounded-card bg-tint"
+                  className="overflow-hidden rounded-xl bg-tint"
                   style={{ width: tile, height: tile }}
                 >
-                  <HorsePhoto horse={horse} logoSize={tile * 0.32} />
+                  <HorsePhoto horse={horse} circle={tileCircle(tile)} />
                 </View>
               </Link.AppleZoom>
-              <Text className="text-label text-foreground" numberOfLines={1}>
+              <Text className="text-body font-semibold text-foreground" numberOfLines={1}>
                 {horse.name}
               </Text>
             </Pressable>
