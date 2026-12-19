@@ -59,7 +59,8 @@ Built on our server 2026-12-16 (issue #206). Only the system admin reads and clo
 - The admin must actually read reports: Apple asks for "timely responses". Until push messages are sent, the admin sees new reports only in the app's notifications.
 - Someone could report many things to annoy the admin. The posting limit (20 a minute) and "once while open" keep it small; the admin can remove access for abuse of reports too.
 - A report about an account cannot be made for a removed account, since it is already out of the service.
-- Members cannot report the system admin in the app, since the admin is the one who handles reports.
+- Members cannot report the system admin in the app, since the admin is the one who handles reports. Our server tells the app who wrote each comment (its role), so the app does not offer "Report comment" on the admin's comment.
+- Reporting does not need the community rules to be agreed first (unlike posting a comment), because it is a safety path and must stay open to anyone who feels unsafe.
 
 ## Other options we turned down, and why
 

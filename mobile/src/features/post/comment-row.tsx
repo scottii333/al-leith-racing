@@ -106,7 +106,7 @@ function RowMenu({
   const remove = useRemoveComment(postKey);
   const mayEdit = mayEditComment(session, comment);
   const mayRemove = mayRemoveComment(session, comment);
-  const mayReport = mayReportComment(session, comment.author.id);
+  const mayReport = mayReportComment(session, comment.author.id, comment.author.role);
   if (!mayRemove && !mayReport) return null;
 
   const confirmDelete = () =>

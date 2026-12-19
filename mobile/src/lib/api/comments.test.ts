@@ -56,6 +56,15 @@ describe('readComment', () => {
     });
   });
 
+  it("reads the writer's role, and leaves it out when unknown or from an older server", () => {
+    const withRole = (role: unknown) =>
+      readComment(row(FIRST, 'Lovely', { id: KHADIJA, fullName: 'Khadija', role } as never));
+    expect(withRole('system_admin')?.author.role).toBe('system_admin');
+    expect(withRole('owner')?.author.role).toBe('owner');
+    expect(withRole('user')?.author.role).toBeUndefined();
+    expect(withRole(undefined)?.author.role).toBeUndefined();
+  });
+
   it('says when the writer changed the words', () => {
     expect(readComment({ ...row(FIRST, 'Lovely'), editedAt: AT })?.edited).toBe(true);
     expect(readComment({ ...row(FIRST, 'Lovely'), editedAt: null })?.edited).toBe(false);

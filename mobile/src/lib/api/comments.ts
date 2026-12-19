@@ -1,9 +1,9 @@
 import { type InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
-import { accountIdOf } from '@/lib/api/members';
+import { ACCOUNT_ROLES, accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { oneOf, record, text, uuid, wholeNumber } from '@/lib/api/read';
 import { photoLink } from '@/lib/photo-url';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 import { feedQuery } from '@/lib/api/updates';
@@ -53,7 +53,13 @@ export function readComment(value: unknown): Comment | undefined {
   if (!id || !authorId || !name || !words || Number.isNaN(at)) return undefined;
   return {
     id,
-    author: { id: authorId, name, photoUrl: photoLink(author.photoUrl) },
+    // An older server sends no role: then it stays unknown and the comment behaves as before.
+    author: {
+      id: authorId,
+      name,
+      role: oneOf(ACCOUNT_ROLES, author.role),
+      photoUrl: photoLink(author.photoUrl),
+    },
     text: words,
     at,
     edited: text(row.editedAt) !== undefined,
@@ -165,14 +171,9 @@ export function commentsQuery(session: Session | undefined, updateId: string | u
 /** Every comment of the pages loaded so far, in order, with none twice if a page shifted. */
 export function commentsOf(data: InfiniteData<CommentsPage> | undefined): Comment[] | undefined {
   if (!data) return undefined;
-  const seen = new Set<string>();
   return data.pages
     .flatMap((page) => page.comments)
-    .filter((comment) => {
-      if (seen.has(comment.id)) return false;
-      seen.add(comment.id);
-      return true;
-    });
+    .filter((comment, at, all) => all.findIndex((one) => one.id === comment.id) === at);
 }
 
 /** Why asking again cannot help: the update is gone, or our server refuses this person. */

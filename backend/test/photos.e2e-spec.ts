@@ -385,6 +385,7 @@ describe('Horse and member photos (e2e, decision 0089)', () => {
       expect(listed.items[0].author).toEqual({
         id: s.accounts.owner.id,
         fullName: s.accounts.owner.fullName,
+        role: 'owner',
         photoUrl: VIEW(owner),
       });
       // A person without a photo has a null link, never a missing field.
