@@ -175,6 +175,10 @@ A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Mater
 
 The box looks like every other form box: the shared field box below, with a red edge and ring on an error.
 
+## Select field — `src/components/ui/select-field.tsx`
+
+A field box that opens the phone's own menu (SwiftUI on iPhone, through `@expo/ui`) to choose one item from a longer list ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)). It shows the label (with a note such as "(optional)"), the chosen word and arrows, or the placeholder. `noneLabel` adds a first row that clears the choice ("No horse"); `clearLabel` shows an x instead of the arrows. The iPhone menu can carry a small symbol per row; Android's own menu look is still to do. Used for the horse and the feeling in New update.
+
 ## Field box — `src/components/ui/field-box.ts`
 
 The one look for every box you type in or choose from, so forms never drift apart ([decision 0070](./decisions/0070-filled-input-fields.md), 2026-12-15). `fieldBoxClass` gives the classes and `fieldBoxStyle` the outer line; each takes whether the box is in use (`focused`), wrong (`error`) or locked (`disabled`).

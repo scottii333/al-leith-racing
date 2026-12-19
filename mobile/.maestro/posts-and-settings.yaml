@@ -101,11 +101,11 @@ env:
     env:
       EMAIL: appdev+trainer@midline-investment.com
 
-# New update (the + in the menu): a description (the horse is optional), but Post stays off without a
-# video (rule R4). The simulator has no videos to choose, so Cancel closes it.
+# New update (the + in the menu): a description (the horse and feeling are optional), but Post stays off
+# without a photo or a video (rule R4). This flow chooses none, so Cancel closes it.
 - tapOn: 'New update'
 - extendedWaitUntil:
-    visible: 'Add a video'
+    visible: 'Add media'
     timeout: 5000
 - tapOn:
     id: 'new-post-description'

@@ -1,4 +1,11 @@
-import { checkMedia, checkPhoto, MAX_PHOTO_BYTES, MAX_VIDEO_BYTES } from './pick-photo';
+import {
+  checkMedia,
+  checkPhoto,
+  MAX_PHOTO_BYTES,
+  MAX_VIDEO_BYTES,
+  mergeMedia,
+  type PickedMedia,
+} from './pick-photo';
 
 jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn() }));
 
@@ -42,8 +49,25 @@ describe('checkMedia', () => {
     });
   });
 
-  it('refuses a photo, because updates are video only (R4)', () => {
-    expect(checkMedia({ ...photo, type: 'image', mimeType: 'image/jpeg' })).toEqual({
+  it('accepts a photo, marked as one', () => {
+    expect(
+      checkMedia({ ...photo, type: 'image', mimeType: 'image/jpeg', fileSize: 2_000_000 }),
+    ).toEqual({
+      ok: true,
+      media: { ...photo, kind: 'photo' },
+    });
+  });
+
+  it('refuses a photo that is too large or of an unknown type', () => {
+    expect(
+      checkMedia({
+        ...photo,
+        type: 'image',
+        mimeType: 'image/jpeg',
+        fileSize: MAX_PHOTO_BYTES + 1,
+      }),
+    ).toEqual({ ok: false, problem: 'photoTooLarge' });
+    expect(checkMedia({ ...photo, type: 'image', mimeType: 'image/gif' })).toEqual({
       ok: false,
       problem: 'wrongType',
     });
@@ -58,5 +82,19 @@ describe('checkMedia', () => {
       ok: false,
       problem: 'wrongType',
     });
+  });
+});
+
+describe('mergeMedia', () => {
+  const item = (name: string): PickedMedia => ({ ...photo, uri: `file:///${name}`, kind: 'photo' });
+
+  it('keeps the same file once', () => {
+    const merged = mergeMedia([item('a')], [item('a'), item('b'), item('b')], 5);
+    expect(merged.map((m) => m.uri)).toEqual(['file:///a', 'file:///b']);
+  });
+
+  it('never goes past the limit', () => {
+    const many = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(item);
+    expect(mergeMedia([], many, 5)).toHaveLength(5);
   });
 });

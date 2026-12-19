@@ -925,7 +925,7 @@
     "title": "New update",
     "cancel": "Cancel",
     "post": "Post",
-    "addMedia": "Add a video",
+    "addMedia": "Add media",
     "addMore": "Add more",
     "remove": "Remove",
     "video": "Video",
@@ -936,8 +936,26 @@
     "membersOnly": "Only Al Leith Racing members can see it.",
     "ok": "OK",
     "tooLarge": "A video must be under 100 MB.",
-    "wrongType": "Choose an MP4 or MOV video.",
-    "pickFailed": "Could not open the video. Try again."
+    "wrongType": "Choose a photo, or an MP4 or MOV video.",
+    "pickFailed": "Could not open the file. Try again.",
+    "chooseHorse": "Choose a horse",
+    "noHorse": "No horse",
+    "feeling": "Feeling",
+    "chooseFeeling": "Choose a feeling",
+    "clearFeeling": "Remove feeling",
+    "feelings": {
+      "happy": "Happy",
+      "excited": "Excited",
+      "proud": "Proud",
+      "thankful": "Thankful",
+      "hopeful": "Hopeful",
+      "calm": "Calm",
+      "worried": "Worried",
+      "sad": "Sad"
+    },
+    "photoTooLarge": "A photo must be under 10 MB.",
+    "count": "{count} of {max}",
+    "photo": "Photo"
   },
   "unlock": {
     "button": "Unlock with Face ID",

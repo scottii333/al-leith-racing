@@ -43,11 +43,12 @@ Since 2026-11-14 ([decision 0046](./decisions/0046-local-test-notifications.md))
 
 Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decision 0040](./decisions/0040-icon-menus-and-trainer-plus.md)). It opens this page over the tab the trainer is on (over Updates from Races).
 
-- **Photos or a video:** up to 10, chosen with the phone's own picker. A photo must be under 10 MB, a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview plays a chosen video. Tap a small one to remove it.
-- **Which horse is it about? (optional):** your horses as chips. Tap again to untag.
+- **Add media:** photos or videos together, up to 5 ("3 of 5" says how many), chosen with the phone's own picker ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)). A photo must be under 10 MB (JPEG, PNG or HEIC), a video under 100 MB (MP4 or MOV); the server will set the final limits. The big preview shows the first photo or plays the first video. Tap a small one to remove it.
+- **Which horse is it about? (optional):** a box with the phone's own menu of your horses; the first row, "No horse", clears it.
+- **Feeling (optional):** a box with the phone's own menu of eight feelings (Happy, Excited, Proud, Thankful, Hopeful, Calm, Worried, Sad), each with a small drawing; an x takes the choice back.
 - **Description:** up to 2,200 characters.
 - "Only Al Leith Racing members can see it."
-- **Post** is ready once there is a photo, a video or words. Sending needs our server, so it says "Not available yet. Nothing was sent."
+- **Post** is ready once there is a photo or a video. Sending needs our server (file storage and the update itself are still to build, decision 0085), so it says "Not available yet. Nothing was sent."
 
 ## Settings (the Account tab for owners and the admin; the gear on a trainer's Account)
 
@@ -118,7 +119,7 @@ flowchart LR
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
 | Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` |
 | Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
-| New update and the video chooser | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests) |
+| New update, its media chooser and the horse and feeling boxes | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests), `src/lib/data/update-feelings.ts` |
 | Settings, its rows, password check (with tests), language, contact, where each person's Settings page is (`settings-href.ts`, with tests) | `src/features/settings/` |
 | Back and title at the top of a page | `src/components/ui/page-header.tsx` |
 | Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |

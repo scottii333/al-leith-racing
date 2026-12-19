@@ -48,6 +48,15 @@ import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
 import { UserMinusIcon } from 'phosphor-react-native/src/icons/UserMinus';
 import { UserPlusIcon } from 'phosphor-react-native/src/icons/UserPlus';
 import { UsersThreeIcon } from 'phosphor-react-native/src/icons/UsersThree';
+import { CaretUpDownIcon } from 'phosphor-react-native/src/icons/CaretUpDown';
+import { ConfettiIcon } from 'phosphor-react-native/src/icons/Confetti';
+import { HandHeartIcon } from 'phosphor-react-native/src/icons/HandHeart';
+import { LeafIcon } from 'phosphor-react-native/src/icons/Leaf';
+import { SmileyIcon } from 'phosphor-react-native/src/icons/Smiley';
+import { SmileyNervousIcon } from 'phosphor-react-native/src/icons/SmileyNervous';
+import { SmileySadIcon } from 'phosphor-react-native/src/icons/SmileySad';
+import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
+import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 
 // One import per icon keeps the other 1,500 Phosphor icons out of the app.
@@ -63,6 +72,15 @@ const icons = {
   'caret-double-right': CaretDoubleRightIcon,
   'caret-left': CaretLeftIcon,
   'caret-right': CaretRightIcon,
+  'caret-up-down': CaretUpDownIcon,
+  confetti: ConfettiIcon,
+  'hand-heart': HandHeartIcon,
+  leaf: LeafIcon,
+  smiley: SmileyIcon,
+  'smiley-nervous': SmileyNervousIcon,
+  'smiley-sad': SmileySadIcon,
+  sun: SunIcon,
+  trophy: TrophyIcon,
   chat: ChatCircleIcon,
   chats: ChatsCircleIcon,
   check: CheckIcon,
