@@ -18,6 +18,7 @@ import { mayReportComment } from '@/features/report/report-target';
 import { useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
+import { showMenu } from './comment-menu';
 import { commentOptionsTitle } from './comment-options-title';
 import { usePersonName } from './person-avatar';
 
@@ -56,7 +57,10 @@ export function CommentRow({ comment, now, postKey, onEdit, onReply, reply }: Co
           <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
           {`  ${t(`comments.time.${ago.unit}`, { count: String(ago.count) })}${edited}`}
         </Text>
-        <Text selectable className="text-body text-foreground">
+        <Text
+          selectable
+          className={`text-foreground ${reply ? 'text-label font-normal' : 'text-body'}`}
+        >
           {comment.text}
         </Text>
         {onReply ? <ReplyLink comment={comment} onReply={onReply} /> : null}
@@ -120,11 +124,7 @@ function RowMenu({
     ]);
   const choices = [
     mayEdit && { text: t('comments.edit'), onPress: () => onEdit(comment) },
-    mayRemove && {
-      text: t('comments.delete'),
-      style: 'destructive' as const,
-      onPress: confirmDelete,
-    },
+    mayRemove && { text: t('comments.delete'), onPress: confirmDelete, destructive: true },
     mayReport && {
       text: t('reportSheet.comment'),
       onPress: () => openScreen(`/members/report/${comment.id}?kind=comment`),
@@ -132,10 +132,7 @@ function RowMenu({
   ].filter((choice) => choice !== false);
   const open = () => {
     const title = commentOptionsTitle(mayEdit, nameOf(comment.author));
-    Alert.alert(t(title.key, title.values), undefined, [
-      ...choices,
-      { text: t('comments.cancel'), style: 'cancel' as const },
-    ]);
+    showMenu(t(title.key, title.values), choices, t('comments.cancel'));
   };
   return (
     <Pressable

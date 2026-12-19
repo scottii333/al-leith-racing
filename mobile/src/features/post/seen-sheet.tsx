@@ -98,8 +98,8 @@ function ViewerRow({ viewer, now }: { viewer: Viewer; now: number }) {
         size={AVATAR}
         textClassName="text-label font-semibold"
       />
-      <Text className="flex-1 text-label font-semibold text-foreground">{viewer.name}</Text>
-      <Text className="text-caption text-muted">{when}</Text>
+      <Text className="flex-1 text-row-name font-semibold text-foreground">{viewer.name}</Text>
+      <Text className="text-row-note text-muted">{when}</Text>
     </View>
   );
 }

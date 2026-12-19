@@ -3,7 +3,7 @@ import { ActivityIndicator, Keyboard, Pressable, TextInput, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
@@ -106,12 +106,12 @@ function SendButton({ saving, ready, sending, onPress }: SendButtonProps) {
       accessibilityState={{ disabled: !ready, busy: sending }}
       disabled={!ready}
       onPress={onPress}
-      className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${ready ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
+      className={`-ms-xs min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${ready ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
     >
       {sending ? (
         <ActivityIndicator color={theme['on-primary']} />
       ) : (
-        <Icon name="arrow-up" size={18} color={theme['on-primary']} />
+        <Icon name="arrow-up" size={20} color={theme['on-primary']} />
       )}
     </Pressable>
   );
@@ -119,12 +119,12 @@ function SendButton({ saving, ready, sending, onPress }: SendButtonProps) {
 
 type CommentFieldProps = { value: string; onChange: (next: string) => void; autoFocus: boolean };
 
-/** The box the words are written in. Changing a comment opens the keyboard with the cursor at the end. */
+/** The pill the words are written in (50 high, as on the canvas). Changing a comment opens the keyboard with the cursor at the end. */
 function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
-  const box = { focused };
+  const edge = focused ? 'border-primary' : 'border-field-edge';
   return (
     <TextInput
       testID="comment-input"
@@ -138,8 +138,8 @@ function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
       autoFocus={autoFocus}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      className={`flex-1 py-compact text-body text-foreground ${fieldBoxClass(box)}`}
-      style={[multilineInputText, fieldBoxStyle(box, theme)]}
+      className={`flex-1 rounded-pill border bg-field px-md py-compact text-body text-foreground ${edge}`}
+      style={[multilineInputText, fieldBoxStyle({ focused }, theme)]}
     />
   );
 }
