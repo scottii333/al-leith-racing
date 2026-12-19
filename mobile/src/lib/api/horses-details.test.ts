@@ -41,7 +41,7 @@ describe('the breed, colour, sire and dam of a horse', () => {
   it('hands the four facts to the horse page', () => {
     const horse = readHorse(row);
     if (!horse) throw new Error('The sample row should read as a horse');
-    expect(toStableHorse(horse, []).details).toEqual({
+    expect(toStableHorse(horse).details).toEqual({
       sex: 'colt',
       foaled: 2023,
       breed: 'Quarter Horse',
