@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { GlassPill } from '@/components/ui/glass-pill';
+import type { IconName } from '@/components/ui/icon';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
@@ -25,6 +27,8 @@ type ScreenPlaceholderProps = {
   message: string;
   /** Required, so a page with nothing to show can never be a dead end. */
   back: PlaceholderBack;
+  /** A page's own sign above the message, in the empty-screen look; leave out for the plain line. */
+  icon?: IconName;
   /** Anything extra to show under the message, such as a link. */
   children?: ReactNode;
 };
@@ -43,7 +47,7 @@ function Message({ message, children }: Pick<ScreenPlaceholderProps, 'message' |
   );
 }
 
-function PagePlaceholder({ title, message, back, children }: ScreenPlaceholderProps) {
+function PagePlaceholder({ title, message, back, icon, children }: ScreenPlaceholderProps) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
@@ -59,9 +63,13 @@ function PagePlaceholder({ title, message, back, children }: ScreenPlaceholderPr
       }}
     >
       <PageHeader title={title} backLabel={back.label} fallback={back.fallback} />
-      <View className="flex-1 items-center justify-center gap-sm">
-        <Message message={message}>{children}</Message>
-      </View>
+      {icon ? (
+        <EmptyBlock icon={icon} text={message} muted />
+      ) : (
+        <View className="flex-1 items-center justify-center gap-sm">
+          <Message message={message}>{children}</Message>
+        </View>
+      )}
     </ScrollView>
   );
 }

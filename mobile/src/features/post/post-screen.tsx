@@ -46,6 +46,7 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
       <ScreenPlaceholder
         title={t('members.post.title')}
         message={t('members.post.notFound')}
+        icon="play-circle"
         back={{ label: t('members.post.back'), fallback: '/members/home' }}
       />
     );

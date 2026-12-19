@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { caretForward } from '@/components/ui/arrow-icons';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -67,6 +68,8 @@ export function CommunityScreen() {
       contentContainerClassName="self-center tablet:max-w-form"
       contentContainerStyle={{
         width: '100%',
+        // Lets an empty block fill the free space and sit in its middle.
+        flexGrow: 1,
         paddingTop: edges.paddingTop,
         paddingLeft: edges.paddingLeft,
         paddingRight: edges.paddingRight,
@@ -104,9 +107,11 @@ function NoTrainers({ list }: { list: Trainers }) {
   if (list.state === 'quiet') return null;
   const none = (list.trainers ?? []).length === 0;
   return (
-    <Text className="pt-md text-body text-muted">
-      {none ? t('community.none') : t('community.empty')}
-    </Text>
+    <EmptyBlock
+      icon={none ? 'users-three' : 'search'}
+      text={none ? t('community.none') : t('community.empty')}
+      muted
+    />
   );
 }
 

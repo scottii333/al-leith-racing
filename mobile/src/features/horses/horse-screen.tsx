@@ -35,6 +35,7 @@ function NotFound() {
     <ScreenPlaceholder
       title={t('members.tabs.horses')}
       message={t('horses.notFound')}
+      icon="horse"
       back={{ label: t('profile.back'), fallback: '/members/(horses)/horses' }}
     />
   );

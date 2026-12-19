@@ -13,7 +13,7 @@ import { useViewers, type Viewer } from '@/lib/api/update-views';
 import { timeAgo } from '@/lib/time-ago';
 
 import { SheetTitle } from './comments-sheet';
-import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { PersonRowsShape, SheetNotFound, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 const NONE: readonly Viewer[] = [];
@@ -67,10 +67,7 @@ function ViewersNotShown({ seen }: { seen: ReturnType<typeof useViewers> }) {
   const slow = useSlowWait(seen.waiting);
   const state = loadState({ loaded: seen.viewers !== undefined, slow, failed: seen.failed });
   if (!seen.allowed || seen.deadEnd === 'refused') return null;
-  if (seen.deadEnd === 'gone')
-    return (
-      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
-    );
+  if (seen.deadEnd === 'gone') return <SheetNotFound />;
   if (state === 'shimmer') return <PersonRowsShape />;
   if (state === 'problem')
     return (

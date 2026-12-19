@@ -14,7 +14,7 @@ import { loadState } from '@/lib/api/load-state';
 import { CommentBox } from './comment-box';
 import { CommentThread } from './comment-thread';
 import { NoComments } from './no-comments';
-import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { PersonRowsShape, SheetNotFound, SheetNotLoaded, useSheetPost } from './sheet-post';
 import { boxKey, showsReplies } from './reply-view';
 import { useCommentBox } from './use-comment-box';
 
@@ -95,7 +95,7 @@ function CommentsNotShown({ server }: { server: ReturnType<typeof useComments> }
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.comments !== undefined, slow, failed: server.failed });
   const quiet = 'pt-lg text-center text-body text-muted';
-  if (server.deadEnd === 'gone') return <Text className={quiet}>{t('members.post.notFound')}</Text>;
+  if (server.deadEnd === 'gone') return <SheetNotFound />;
   if (server.deadEnd === 'refused')
     return <Text className={quiet}>{t('saveProblem.refused')}</Text>;
   if (state === 'shimmer') return <PersonRowsShape />;

@@ -5,6 +5,7 @@ import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowUpRightIcon } from 'phosphor-react-native/src/icons/ArrowUpRight';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
+import { CalendarIcon } from 'phosphor-react-native/src/icons/Calendar';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretDoubleLeftIcon } from 'phosphor-react-native/src/icons/CaretDoubleLeft';
 import { CaretDoubleRightIcon } from 'phosphor-react-native/src/icons/CaretDoubleRight';
@@ -22,6 +23,7 @@ import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint';
 import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
+import { FlagCheckeredIcon } from 'phosphor-react-native/src/icons/FlagCheckered';
 import { GearIcon } from 'phosphor-react-native/src/icons/Gear';
 import { GlobeIcon } from 'phosphor-react-native/src/icons/Globe';
 import { GridNineIcon } from 'phosphor-react-native/src/icons/GridNine';
@@ -70,6 +72,7 @@ const icons = {
   badge: IdentificationBadgeIcon,
   bell: BellIcon,
   'bell-ringing': BellRingingIcon,
+  calendar: CalendarIcon,
   camera: CameraIcon,
   'caret-double-left': CaretDoubleLeftIcon,
   'caret-double-right': CaretDoubleRightIcon,
@@ -96,6 +99,7 @@ const icons = {
   'file-text': FileTextIcon,
   fingerprint: FingerprintIcon,
   flag: FlagIcon,
+  'flag-checkered': FlagCheckeredIcon,
   gear: GearIcon,
   globe: GlobeIcon,
   grid: GridNineIcon,
