@@ -7,6 +7,7 @@ import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { FormScroll, type FormScrollRef } from '@/components/ui/form-scroll';
 import { Icon } from '@/components/ui/icon';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
+import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
 import { AddHorseForm } from '@/features/horses/add-horse-sheet';
@@ -125,7 +126,7 @@ function SheetBody(props: SheetBodyProps) {
     );
   }
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <SheetHeader
         title={t(editing ? 'race.edit' : 'trainerRaces.form.title')}
         cancel={t('trainerRaces.form.cancel')}
@@ -148,7 +149,7 @@ function SheetBody(props: SheetBodyProps) {
         />
         <RaceFields form={form} set={set} problems={problems} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }
 

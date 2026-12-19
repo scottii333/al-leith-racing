@@ -46,3 +46,11 @@ export function wheelPlacement(input: PlacementInput): WheelPlacement {
     above,
   };
 }
+
+/**
+ * Moves a box measured in the window into the coordinates of the host that draws its card. Both are
+ * measured in the same window, so what the sheet is offset by cancels out.
+ */
+export function hostRelative(box: WheelAnchor, host: { x: number; y: number }): WheelAnchor {
+  return { ...box, x: box.x - host.x, y: box.y - host.y };
+}

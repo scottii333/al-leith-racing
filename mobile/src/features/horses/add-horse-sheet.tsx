@@ -1,7 +1,8 @@
-import { Modal, View } from 'react-native';
+import { Modal } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
+import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
@@ -55,7 +56,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <SheetHeader
         title={t(editing ? 'horseActions.edit' : 'addHorse.title')}
         cancel={t('addHorse.cancel')}
@@ -71,6 +72,6 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
       >
         <HorseBoxes {...props} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }

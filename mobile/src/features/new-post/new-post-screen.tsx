@@ -1,9 +1,9 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
+import { PopupHost } from '@/components/ui/popup-host';
 import { size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import { usePressOnce } from '@/hooks/use-press-once';
@@ -50,7 +50,7 @@ export function NewPostScreen() {
   if (!session || !postsUpdates(session)) return <Redirect href="/members/home" />;
 
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <NewPostHeader
         title={t('newPost.title')}
         action={t('newPost.post')}
@@ -74,6 +74,6 @@ export function NewPostScreen() {
         <FeelingField value={feeling} onChange={setFeeling} />
         <DescriptionField value={description} onChange={setDescription} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }

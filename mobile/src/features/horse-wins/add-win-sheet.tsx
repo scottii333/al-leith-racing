@@ -1,9 +1,10 @@
-import { Modal, View } from 'react-native';
+import { Modal } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { FormScroll } from '@/components/ui/form-scroll';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
+import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
@@ -48,7 +49,7 @@ function SheetBody(props: ReturnType<typeof useWinForm> & { editing: boolean }) 
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <SheetHeader
         title={t(editing ? 'horseWins.edit' : 'horseWins.form.title')}
         cancel={t('horseWins.form.cancel')}
@@ -65,7 +66,7 @@ function SheetBody(props: ReturnType<typeof useWinForm> & { editing: boolean }) 
         <SaveLine line={line} />
         <WinFields form={form} set={set} problems={problems} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }
 

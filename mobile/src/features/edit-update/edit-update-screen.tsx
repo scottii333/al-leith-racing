@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
+import { PopupHost } from '@/components/ui/popup-host';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size, spacing } from '@/constants/theme';
 import { DescriptionField } from '@/features/new-post/description-field';
@@ -63,7 +64,7 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
   );
 
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <NewPostHeader
         title={t('editUpdate.title')}
         action={t('editUpdate.save')}
@@ -87,6 +88,6 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
         <FeelingField value={feeling} onChange={setFeeling} />
         <DescriptionField value={description} onChange={setDescription} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }

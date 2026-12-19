@@ -1,4 +1,4 @@
-import { wheelPlacement, type WheelAnchor } from './wheel-placement';
+import { hostRelative, wheelPlacement, type WheelAnchor } from './wheel-placement';
 
 const SCREEN = { width: 402, height: 874 };
 const BOX: WheelAnchor = { x: 16, y: 330, width: 177, height: 48 };
@@ -65,5 +65,21 @@ describe('wheelPlacement', () => {
   it('keeps a wide card inside the screen sideways', () => {
     const edge = wheelPlacement({ ...BASE, cardWidth: 320, anchor: { ...BOX, x: 209 } });
     expect(edge.start).toBe(402 - 320);
+  });
+});
+
+describe('hostRelative', () => {
+  it('measures from the host corner, so a sheet 68 lower than the screen does not shift the card', () => {
+    const sheetTop = 68;
+    const host = { x: 0, y: sheetTop };
+    const box = { x: 16, y: 330 + sheetTop, width: 177, height: 48 };
+    const mine = hostRelative(box, host);
+    expect(mine).toEqual({ ...box, y: box.y - sheetTop });
+    const placed = wheelPlacement({ ...BASE, anchor: mine, screen: { width: 402, height: 806 } });
+    expect(placed).toEqual({ start: 16, top: 386, height: 204, above: false });
+  });
+
+  it('leaves a box alone when the host starts at the window corner', () => {
+    expect(hostRelative(BOX, { x: 0, y: 0 })).toEqual(BOX);
   });
 });
