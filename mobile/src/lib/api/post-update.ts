@@ -41,6 +41,8 @@ export type NewUpdate = {
   horseId?: string;
   feeling?: Feeling;
   description?: string;
+  /** One id for one send: our server saves a repeated send once. */
+  clientId?: string;
 };
 
 /** Makes the update. Our server checks each file in storage again, so a file that never arrived is refused. */

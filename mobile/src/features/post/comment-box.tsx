@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ import {
   useEditComment,
   useSendComment,
 } from '@/lib/api/comments';
+import { newClientId } from '@/lib/new-id';
 import { useMe } from '@/lib/person';
 
 import { EditingBar, ReplyingBar } from './box-bars';
@@ -38,12 +39,26 @@ type CommentBoxProps = {
   onAdded?: () => void;
 };
 
-/** What Send does: save the changed words, or add a comment, or a reply when one is being answered. */
+/**
+ * What Send does: save the changed words, or add a comment, or a reply when one is being answered.
+ * A new comment keeps one send id until it is kept or its words change, so a retry after a timeout
+ * cannot post it twice.
+ */
 function useSaveComment(postKey: string, editing?: Comment, replyingTo?: Comment) {
   const sendComment = useSendComment(postKey);
   const editComment = useEditComment(postKey);
-  return (text: string): Promise<SendResult> =>
-    editing ? editComment(editing.id, text) : sendComment(text, replyingTo?.id);
+  const attempt = useRef<{ id: string; text: string; parent?: string }>(undefined);
+  return async (text: string): Promise<SendResult> => {
+    if (editing) return editComment(editing.id, text);
+    const parent = replyingTo?.id;
+    const last = attempt.current;
+    const now =
+      last?.text === text && last.parent === parent ? last : { id: newClientId(), text, parent };
+    attempt.current = now;
+    const result = await sendComment(text, { parentId: parent, clientId: now.id });
+    if (result === 'sent') attempt.current = undefined;
+    return result;
+  };
 }
 
 export function CommentBox({ postKey, editing, replyingTo, onDone, onAdded }: CommentBoxProps) {
@@ -57,13 +72,18 @@ export function CommentBox({ postKey, editing, replyingTo, onDone, onAdded }: Co
   const [problem, setProblem] = useState<Exclude<SendResult, 'sent'>>();
   const me = useMe();
   const save = useSaveComment(postKey, editing, replyingTo);
+  // A second tap can come before the screen redraws, so the state alone does not stop it.
+  const busy = useRef(false);
   const ready = Boolean(cleanComment(text)) && !sending;
   const send = async () => {
-    if (!ready) return;
+    if (!ready || busy.current) return;
+    busy.current = true;
     Keyboard.dismiss();
     setSending(true);
     setProblem(undefined);
-    const result = await save(text);
+    const result = await save(text).finally(() => {
+      busy.current = false;
+    });
     setSending(false);
     if (result === 'sent') {
       setText('');

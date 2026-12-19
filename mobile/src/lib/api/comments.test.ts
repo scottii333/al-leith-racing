@@ -42,6 +42,12 @@ describe('cleanComment', () => {
     expect(cleanComment('   ')).toBeUndefined();
     expect(cleanComment('a'.repeat(COMMENT_MAX + 20))).toHaveLength(COMMENT_MAX);
   });
+
+  it('never cuts an emoji in half', () => {
+    const cut = cleanComment(`${'a'.repeat(COMMENT_MAX - 1)}\u{1F40E}`);
+    expect(cut).toBe('a'.repeat(COMMENT_MAX - 1));
+    expect(cleanComment(`${'a'.repeat(COMMENT_MAX - 2)}\u{1F40E}`)).toHaveLength(COMMENT_MAX);
+  });
 });
 
 describe('readComment', () => {
@@ -136,6 +142,18 @@ describe('sendComment', () => {
     expect(call).toHaveBeenLastCalledWith(`/updates/${UPDATE}/comments`, {
       post: { body: 'Lovely' },
     });
+  });
+
+  it('sends the same send id along, so a repeat is saved once', async () => {
+    const call = answer({ ok: true, data: row(FIRST, 'Lovely') });
+    const clientId = '01900000-0000-7000-8000-0000000000d1';
+    await sendComment(UPDATE, 'Lovely', call, { parentId: SECOND, clientId });
+    expect(call).toHaveBeenLastCalledWith(`/updates/${UPDATE}/comments`, {
+      post: { body: 'Lovely', parentId: SECOND, clientId },
+    });
+    await expect(sendComment(UPDATE, 'Lovely', call, { clientId: 'nope' })).resolves.toBe(
+      'refused',
+    );
   });
 
   it('sends nothing for empty words or an id our server would refuse', async () => {

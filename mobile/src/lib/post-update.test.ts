@@ -79,6 +79,14 @@ describe('postUpdate', () => {
     expect(p!.upload).toHaveBeenCalledTimes(2);
   });
 
+  it('sends the send id along so a repeated post is saved once', async () => {
+    const p = parts();
+    await postUpdate({ media: [photo], clientId: id }, p as never);
+    expect(p!.call).toHaveBeenLastCalledWith('/updates', {
+      post: { media: [{ key: 'updates/t/1.jpg' }], clientId: id },
+    });
+  });
+
   it('makes nothing when a file did not reach storage', async () => {
     const p = parts({ upload: false });
     expect(await postUpdate({ media: [photo] }, p as never)).toBe('upload-failed');
