@@ -51,6 +51,11 @@ describe('the owner feed filter', () => {
     expect(filterFeed(posts, EVERY_UPDATE, 'burke')).toEqual(burke);
   });
 
+  it('does not search the words of an update, as the bar says trainers or horses', () => {
+    const described = { ...post('u-4', KARL, 'Test Horse'), description: 'Lovely gallop' };
+    expect(filterFeed([described], EVERY_UPDATE, 'gallop')).toEqual([]);
+  });
+
   it('never matches a Team page key, only trainer accounts (decision 0063)', () => {
     expect(filterFeed(posts, { trainers: ['burke'] }, '')).toEqual([]);
   });

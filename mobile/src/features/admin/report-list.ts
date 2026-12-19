@@ -7,7 +7,7 @@ import type { SaveProblem } from '@/lib/api/save-problem';
 
 type Say = (key: MessageKey, values?: Record<string, string>) => string;
 
-export type ReportSection = 'open' | 'closed';
+type ReportSection = 'open' | 'closed';
 
 /** One line of the Reports list: a group's title, or a report with its place in its group's card. */
 export type ReportListItem =

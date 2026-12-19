@@ -10,7 +10,7 @@ export const CONTACT = {
   instagramHandle: '@alleithracing',
 } as const;
 
-export const WEBSITE = 'https://al-leithracing.com';
+const WEBSITE = 'https://al-leithracing.com';
 
 /** A website page in the app's language, for example https://al-leithracing.com/ar/privacy. */
 export function websitePage(language: 'en' | 'ar', page: 'privacy' | 'terms'): string {

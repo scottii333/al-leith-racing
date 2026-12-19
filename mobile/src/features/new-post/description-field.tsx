@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /** The longest description, as on Instagram. Our server checks the same limit. */
-export const DESCRIPTION_MAX = 2200;
+const DESCRIPTION_MAX = 2200;
 
 export function DescriptionField({
   value,

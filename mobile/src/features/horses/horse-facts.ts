@@ -1,7 +1,7 @@
 import type { BredIn, StableHorse } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
 
-export type HorseFactKey = 'age' | 'sex' | 'breed' | 'sire' | 'dam' | 'bredIn' | 'trainer';
+type HorseFactKey = 'age' | 'sex' | 'breed' | 'sire' | 'dam' | 'bredIn' | 'trainer';
 
 /** One line of the Overview. No value means it has not been entered yet. */
 export type HorseFact = { key: HorseFactKey; value?: string };

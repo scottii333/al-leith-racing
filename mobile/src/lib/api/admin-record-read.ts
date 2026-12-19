@@ -8,7 +8,7 @@ import { ACCOUNT_ROLES, type AccountRole } from '@/lib/api/members';
 import { moment, oneOf, record, text, wholeNumber } from '@/lib/api/read';
 
 /** What our server writes in the admin record (backend `audit_log`). */
-export const RECORD_ACTIONS = [
+const RECORD_ACTIONS = [
   'invite',
   'rename',
   'change_role',
@@ -17,10 +17,10 @@ export const RECORD_ACTIONS = [
   'restore',
   'close_report',
 ] as const;
-export type RecordAction = (typeof RECORD_ACTIONS)[number];
+type RecordAction = (typeof RECORD_ACTIONS)[number];
 
 /** What an entry can be about. A newer kind reads as "other" and still shows a plain line. */
-export const RECORD_TABLES = [
+const RECORD_TABLES = [
   'profiles',
   'updates',
   'update_comments',
@@ -29,17 +29,17 @@ export const RECORD_TABLES = [
   'race_days',
   'reports',
 ] as const;
-export type RecordTable = (typeof RECORD_TABLES)[number];
+type RecordTable = (typeof RECORD_TABLES)[number];
 
 /** The account an entry is about, as it is today (never copied into the record, decision 0066). */
-export type RecordAccount = ReportPerson & { email: string };
+type RecordAccount = ReportPerson & { email: string };
 
 /** What a closed report was about: an update, a comment or an account. */
 export const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
 export type ReportedKind = (typeof REPORTED_KINDS)[number];
 
 /** The few facts of an entry that are not about a person. */
-export type RecordDetails = {
+type RecordDetails = {
   role?: AccountRole;
   action?: ReportAction;
   kind?: ReportedKind;

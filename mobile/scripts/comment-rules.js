@@ -84,4 +84,4 @@ function longComments(source) {
     .filter((comment) => comment.sentences > MAX_SENTENCES);
 }
 
-module.exports = { MAX_SENTENCES, countSentences, findComments, longComments };
+module.exports = { countSentences, findComments, longComments };
