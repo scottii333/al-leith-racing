@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { PhotoFiles } from '../../photos/photo-files.js';
 import { stableFactsAnswer } from '../stable-facts/stable-facts.answer.js';
 import { BuiltAnswerCache } from './public-content.cache.js';
@@ -51,8 +51,14 @@ export class PublicContentService {
         this.content.winTrainers(),
         this.content.stableFacts(),
       ]);
-    // Without its numbers the answer would be wrong, and the app keeps its saved copy when ours fails.
-    if (!facts) throw new Error('The stable numbers are not set up');
+    // Without its numbers the answer would be wrong, so it says "not ready" (503) and the app keeps its saved copy.
+    if (!facts)
+      throw new ServiceUnavailableException({
+        statusCode: 503,
+        error: 'Service Unavailable',
+        message: 'The content is not set up yet',
+        errorCode: 'content_not_ready',
+      });
     const horseIdsOf = grouped(
       horseLinks,
       (link) => link.trainerId,

@@ -1,0 +1,46 @@
+# Deploying the API (backend side)
+
+**In plain words:** this page says how our server is packed up and started on AWS, and what it needs from the AWS setup around it. The AWS setup itself (`infra/`) is built separately and the owner presses every button in AWS ([decision 0035](../../mobile/docs/decisions/0035-aws-only.md)). Nothing here talks to AWS.
+
+**State (2026-12-20):** the container image is built and tested on this computer. It is not pushed anywhere yet.
+
+## The container image
+
+The `Dockerfile` in `backend/` makes one image that runs on ECS Fargate. The same image is used for the live server and for the one-off database task, with a different start command.
+
+| Choice | Why |
+|---|---|
+| Three stages: compile, install only the packages the server runs on, then the final image | The final image has no compiler, tests, docs or `.env`, so it is smaller and has less to attack (OWASP Docker Security, CIS Docker benchmark). About 560 MB, most of it Node itself |
+| Base image `node:26.15.1-slim`, pinned by its digest (checked on Docker Hub 2026-12-20, published 2026-12-19) | A rebuild never changes by itself; Dependabot or a monthly check raises the version on purpose. Debian "slim" instead of Alpine, so the database and AWS libraries run on the common C library |
+| Runs as the built-in `node` user, never root | A bug in the server cannot change the image's files |
+| Listens on `0.0.0.0`, port 3000 (`PORT` changes it) | API Gateway reaches the container from outside it |
+| `HEALTHCHECK` asks `/health` (never touches the database) | A database problem does not get a healthy server restarted. ECS uses the same address in the task definition. `/ready` is for the load check, not the restart check |
+| `NODE_ENV=production` is set in the image | A forgotten setting can only make the server stricter: production refuses to start without `TRUSTED_PROXIES` |
+| No secret in the image: `.dockerignore` keeps `.env` out | Every secret comes from SSM Parameter Store when the task starts (root `CLAUDE.md`, Security) |
+| `certs/` (the Amazon RDS certificates) and `drizzle/` are copied in | The server can check the database's certificate, and the migration task runs from the image |
+
+Try it on this computer (never push it):
+
+```sh
+docker build -t alr-api backend
+docker run --rm -p 127.0.0.1:3000:3000 \
+  -e NODE_ENV=production -e TRUSTED_PROXIES=1 \
+  -e DATABASE_URL=postgres://alr:alr_local_only@host.docker.internal:5433/alr \
+  -e COGNITO_USER_POOL_ID=<pool id> -e COGNITO_CLIENT_ID=<client id> alr-api
+curl localhost:3000/ready
+```
+
+## The database link: TLS
+
+The link between the server and RDS is encrypted and checked (OWASP ASVS 12.3, AWS RDS guide "Using SSL with a PostgreSQL DB instance"). Two settings do it, both read by the same code for the server and for every one-off task (`src/database/connection.ts`):
+
+| Setting | Value on AWS | Meaning |
+|---|---|---|
+| `DATABASE_URL` | `postgres://user:password@<rds endpoint>:5432/alr`, kept in SSM Parameter Store as a SecureString. The password is URL-encoded, and the host must be the real RDS endpoint name, because the certificate is checked against it | Never put `?sslmode=` in it: the pg library would let it beat our setting, so the server refuses it |
+| `DATABASE_SSL` | `true` | Required for any database that is not on this computer: without it the server does not start |
+
+What "checked" means: the server trusts only the Amazon RDS certificates kept in `backend/certs/rds-global-bundle.pem` (114 public certificates, no key, including `me-central-1` and `eu-north-1`), turns certificate checking on and never off, and needs TLS 1.2 or newer. `DATABASE_SSL_CA_FILE` can name another file, for a test database with its own certificate.
+
+**Refreshing the bundle** (when AWS announces a new RDS certificate authority, or once a year): download `https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem`, check it holds only `BEGIN CERTIFICATE` blocks (`grep -c PRIVATE` must print 0), replace the file in a pull request and note its SHA-256. The file added on 2026-12-20 has SHA-256 `90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b`. Also on the RDS side, the owner chooses a current certificate authority for the instance and `rds.force_ssl` (on by default for PostgreSQL 15 and newer) stays on; that is part of `infra/`.
+
+Checked on 2026-12-20 on this computer against a throw-away PostgreSQL with its own certificate: no `DATABASE_SSL` is refused, the Amazon bundle refuses a server it does not know (`/ready` answers 503), the right certificate file connects, and `?sslmode=disable` is refused.
