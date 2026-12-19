@@ -19,6 +19,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   const config = app.get<ConfigService<Env, true>>(ConfigService);
-  await app.listen(config.get('PORT', { infer: true }));
+  // 0.0.0.0 so the container accepts calls from API Gateway, not only from inside itself.
+  await app.listen(config.get('PORT', { infer: true }), '0.0.0.0');
 }
 await bootstrap();

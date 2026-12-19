@@ -1,0 +1,53 @@
+# In plain words: every push to main and every pull request that touches the AWS setup
+# (`infra/`) runs the same checks as `npm run check` on this computer, then builds the
+# CloudFormation files for all three places with made-up account numbers and the AWS
+# security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
+# A red X on GitHub means something is broken and must be fixed before merging.
+name: Infra check
+
+# A change to words in .md files only (docs, rules) skips this check, because it cannot
+# break the code and GitHub's free minutes are limited (decision 0018, update 2026-12-19).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "!infra/**/*.md"
+      - ".github/workflows/infra-check.yml"
+  pull_request:
+    paths:
+      - "infra/**"
+      - "!infra/**/*.md"
+      - ".github/workflows/infra-check.yml"
+
+# Only read access to the code: this job cannot change the repository, and there is
+# no `id-token` permission, so it cannot get AWS access either.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, now pointless, run.
+concurrency:
+  group: infra-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      # The made-up account number from AWS's own documentation: the real ones are never in the repository.
+      ALR_ACCOUNT_ID: "123456789012"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      # Builds development, preview and production, so a wrong setting or a broken security rule fails here.
+      - run: npm run synth:all

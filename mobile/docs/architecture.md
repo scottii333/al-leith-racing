@@ -46,7 +46,7 @@ The code checker (ESLint) **fails the build** when a rule above is broken, so th
 | `.maestro/` | Automatic checks that tap through the app |
 | `docs/` | This guide |
 
-**Outside this app, at the repository root:** `backend/` (our NestJS API, with the database change files) and, later, `infra/` (the AWS setup as code, not created yet). Both are shared by the phone app and the website ([decision 0035](./decisions/0035-aws-only.md)).
+**Outside this app, at the repository root:** `backend/` (our NestJS API, with the database change files) and `infra/` (the AWS setup as code: a scaffold with empty stacks and checks since 2026-12-20, no AWS resources yet). Both are shared by the phone app and the website ([decision 0035](./decisions/0035-aws-only.md)).
 
 **Moving rule:** code starts inside the feature that needs it. It moves to `components/` or `hooks/` when a **second** feature needs it, not before.
 

@@ -4,6 +4,7 @@ import { Client } from 'pg';
 import type { Database } from '../src/database/database.js';
 import {
   SEED_HORSES,
+  SEED_STABLE_FACTS,
   SEED_TRAINERS,
   SEED_WINS,
 } from '../src/database/content-seed/content-seed.data.js';
@@ -115,6 +116,19 @@ describe('The first public content (e2e)', () => {
       trainers: SEED_TRAINERS.length,
       wins: SEED_WINS.length,
     });
+  });
+
+  it('makes the one stable numbers row from the app’s figures, and a second run keeps the admin’s edit', async () => {
+    await seedContent(db);
+    const [row] = await db.select().from(stableFacts);
+    expect(row).toMatchObject({ ...SEED_STABLE_FACTS, version: 1 });
+    await db.update(stableFacts).set({ stables: 15 });
+    expect(await seedContent(db)).toMatchObject({ stableFacts: false });
+    const rows = await db.select().from(stableFacts);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ stables: 15, version: 2 });
+    await seedContent(db, { overwrite: true });
+    expect((await db.select().from(stableFacts))[0]!.stables).toBe(14);
   });
 
   it('puts the three wins with a second photo description in place, and the going where the record had more than the surface', async () => {
