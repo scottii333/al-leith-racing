@@ -18,6 +18,25 @@ describe('createHorseSchema (R9)', () => {
     }
   });
 
+  it('refuses the multiplication and division signs, which sit inside the accented range', () => {
+    for (const name of ['Star \u00d7 Moon', 'Star \u00f7 Moon']) {
+      expect(createHorseSchema.safeParse({ name }).success).toBe(false);
+    }
+    expect(createHorseSchema.safeParse({ name: '\u00d8ystein' }).success).toBe(
+      true,
+    );
+  });
+
+  it('refuses control and text-direction characters in colour, sire and dam', () => {
+    for (const bad of ['Bay\u0000', 'Ba\u202ey', 'Bay\nBrown']) {
+      for (const field of ['colour', 'sire', 'dam']) {
+        expect(
+          createHorseSchema.safeParse({ name: 'Star', [field]: bad }).success,
+        ).toBe(false);
+      }
+    }
+  });
+
   it('accepts a year foaled only within the last 25 years', () => {
     const year = uaeYear();
     expect(
