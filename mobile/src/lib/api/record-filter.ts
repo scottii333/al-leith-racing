@@ -1,4 +1,4 @@
-import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
+import { type ReportedKind } from '@/lib/api/admin-record-read';
 
 /** The lines of the Filter sheet's "Show" box, as our server knows them (`GET /audit-log?show=`). */
 export const SHOW_KINDS = [
@@ -46,5 +46,3 @@ export function filterQuery(filter: RecordFilter, timeZone: string): string {
 }
 
 export const phoneTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-export { REPORTED_KINDS };

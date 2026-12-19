@@ -6,7 +6,7 @@ export type MemberFilter = 'all' | 'trainer' | 'owner';
 export const MEMBER_FILTERS: readonly MemberFilter[] = ['all', 'trainer', 'owner'];
 
 /** The order of the list's sections: System admin, Owners, Trainers. */
-export const MEMBER_SECTIONS = ACCOUNT_ROLES;
+const MEMBER_SECTIONS = ACCOUNT_ROLES;
 
 /** The accounts that match the filter and the words typed (name or email), A to Z by name. */
 export function filterMembers(

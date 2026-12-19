@@ -6,6 +6,7 @@ import { size, spacing, withAlpha } from '@/constants/theme';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
+import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
 
@@ -13,7 +14,7 @@ import { RaceBack } from './race-back';
 import { horsePageHref, trainerProfileHref } from './race-links';
 import { PageRow, ROW_TEXT_START } from './race-page-row';
 import { raceDayDate } from './race-text';
-import { daysUntil, raceCountdown, uaeToday } from './race-when';
+import { daysUntil, raceCountdown } from './race-when';
 
 type RacePageProps = {
   race: UpcomingRace;
@@ -76,8 +77,10 @@ export function RacePage({ race, showTrainer, pull }: RacePageProps) {
 function RaceTicket({ race }: { race: UpcomingRace }) {
   const { t, language } = useTranslation();
   const theme = useTheme();
+  // Moves on at midnight, so a race page left open stops saying "Today".
+  const today = useToday();
   const date = raceDayDate(race, language, true);
-  const soon = raceCountdown(daysUntil(race.date, uaeToday()), t, language);
+  const soon = raceCountdown(daysUntil(race.date, today), t, language);
   const soft = withAlpha(theme['on-primary'], 0.8);
   const metres = race.metres
     ? t('races.distance', {

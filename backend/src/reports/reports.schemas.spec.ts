@@ -35,6 +35,27 @@ describe('createReportSchema', () => {
     ).toEqual({ kind: 'member', id, reason: 'false' });
   });
 
+  it('refuses a NUL, a hidden text-direction switch and a lone half character in the explanation', () => {
+    for (const details of ['a\u0000b', 'a\u202eb', 'a\ud83dz']) {
+      expect(
+        createReportSchema.safeParse({
+          kind: 'update',
+          id,
+          reason: 'spam',
+          details,
+        }).success,
+      ).toBe(false);
+    }
+    expect(
+      createReportSchema.safeParse({
+        kind: 'update',
+        id,
+        reason: 'spam',
+        details: 'Two lines\nof words',
+      }).success,
+    ).toBe(true);
+  });
+
   it('needs an explanation for "Something else"', () => {
     expect(
       createReportSchema.safeParse({ kind: 'update', id, reason: 'other' })

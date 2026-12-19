@@ -177,6 +177,29 @@ describe('Posting an update (e2e, R4, decision 0085)', () => {
     expect(res.body.description).toBeNull();
   });
 
+  it('saves a post sent twice with the same client id once, and keeps working without one', async () => {
+    const clientId = '0193b6a2-7c1e-7d3a-9f00-1a2b3c4d5e6f';
+    const photo = await upload();
+    const first = await post(s.token.one, {
+      clientId,
+      media: [{ key: photo }],
+    }).expect(201);
+    const again = await post(s.token.one, {
+      clientId,
+      media: [{ key: photo }],
+    }).expect(201);
+    expect(again.body.id).toBe(first.body.id);
+    const saved = await db
+      .select({ id: updates.id })
+      .from(updates)
+      .where(eq(updates.clientId, clientId));
+    expect(saved).toHaveLength(1);
+    await post(s.token.one, {
+      clientId: 'not-a-uuid',
+      media: [{ key: photo }],
+    }).expect(400);
+  });
+
   it('asks a trainer who has not agreed to the community rules to do so first', async () => {
     const other = await seedStable(db, 'postingrules', { rulesAgreed: false });
     await link(other.token.one, 'image/jpeg', 1000).expect(403);

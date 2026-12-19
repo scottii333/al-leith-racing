@@ -26,12 +26,13 @@ import {
   updateMedia,
   updateViews,
 } from '../database/schema/index.js';
-import type { Feed, LikersPage } from './updates.schemas.js';
+import type { Feed, LikersPage, ViewersPage } from './updates.schemas.js';
 
 export type NewUpdate = {
   description?: string | undefined;
   feeling?: string | undefined;
   horseId?: string | undefined;
+  clientId?: string | undefined;
   media: {
     key: string;
     kind: 'photo' | 'video';
@@ -203,7 +204,22 @@ export class UpdatesRepository {
     return Boolean(row);
   }
 
+  // The update the same trainer already saved with this client id, if any (issue V06).
+  async findByClientId(
+    profileId: string,
+    clientId: string,
+  ): Promise<{ id: string } | undefined> {
+    const [row] = await this.db
+      .select({ id: updates.id })
+      .from(updates)
+      .where(
+        and(eq(updates.postedBy, profileId), eq(updates.clientId, clientId)),
+      );
+    return row;
+  }
+
   // The update and its files are saved together, so an update never exists without them.
+  // A client id that is already saved (two sends at once) saves nothing and returns the first update.
   create(member: Member, input: NewUpdate): Promise<{ id: string }> {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
@@ -214,8 +230,11 @@ export class UpdatesRepository {
           horseId: input.horseId ?? null,
           description: input.description ?? null,
           feeling: input.feeling ?? null,
+          clientId: input.clientId ?? null,
         })
+        .onConflictDoNothing({ target: [updates.postedBy, updates.clientId] })
         .returning({ id: updates.id });
+      if (!row) return (await this.findByClientId(member.id, input.clientId!))!;
       await tx.insert(updateMedia).values(
         input.media.map((file, index) => ({
           updateId: row!.id,
@@ -314,18 +333,28 @@ export class UpdatesRepository {
       });
   }
 
-  // Bounded by the number of owners and admins, so it comes in one answer.
-  viewers(updateId: string) {
+  // Newest first, one row more than asked to tell if there is a next page; the time is cut to the
+  // millisecond so the cursor the phone sends back matches the order exactly.
+  viewers(updateId: string, page: ViewersPage) {
+    const seenAt = sql<Date>`date_trunc('milliseconds', ${updateViews.lastSeenAt})`;
     return this.db
       .select({
         id: profiles.id,
         fullName: profiles.fullName,
         photoKey: profiles.photoKey,
-        lastSeenAt: updateViews.lastSeenAt,
+        lastSeenAt: seenAt.mapWith(updateViews.lastSeenAt),
       })
       .from(updateViews)
       .innerJoin(profiles, eq(profiles.id, updateViews.profileId))
-      .where(eq(updateViews.updateId, updateId))
-      .orderBy(desc(updateViews.lastSeenAt));
+      .where(
+        and(
+          eq(updateViews.updateId, updateId),
+          page.after
+            ? sql`(${seenAt}, ${updateViews.profileId}) < (${page.after.at}::timestamptz, ${page.after.id}::uuid)`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(seenAt), desc(updateViews.profileId))
+      .limit(page.limit + 1);
   }
 }

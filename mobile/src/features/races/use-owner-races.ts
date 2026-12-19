@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 
 import { useToday } from '@/hooks/use-today';
+import { useTranslation } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
-import { appliedTrainers } from '@/lib/trainer-choice';
+import { appliedTrainers, stillListed } from '@/lib/trainer-choice';
 
 import { filterRaces, type RaceSort, sortRaces, trainersIn } from './race-filter';
 
@@ -13,17 +14,26 @@ export const DEFAULT_RACES: RacesChoice = { sort: 'soonest', trainers: [] };
 
 /** The owner's Races choices: the sort and trainers from the sheet, and the search. */
 export function useOwnerRaces(races: readonly UpcomingRace[]) {
-  const [choice, setChoice] = useState<RacesChoice>(DEFAULT_RACES);
+  const { language } = useTranslation();
+  const [saved, setChoice] = useState<RacesChoice>(DEFAULT_RACES);
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
   const today = useToday();
-  const trainers = useMemo(() => trainersIn(races), [races]);
+  const trainers = useMemo(() => trainersIn(races, language), [races, language]);
+  // A ticked trainer whose races are gone is dropped, so no hidden filter keeps the list empty.
+  const choice = useMemo(
+    () => ({ ...saved, trainers: stillListed(saved.trainers, trainers) }),
+    [saved, trainers],
+  );
 
   const found = useMemo(
     () => (chosen: readonly string[]) => filterRaces(races, { trainers: chosen, query }, today),
     [races, query, today],
   );
-  const shown = useMemo(() => sortRaces(found(choice.trainers), choice.sort), [found, choice]);
+  const shown = useMemo(
+    () => sortRaces(found(choice.trainers), choice.sort, language),
+    [found, choice, language],
+  );
   const keep = (chosen: readonly string[]) => appliedTrainers(chosen, trainers.length);
 
   const apply = (next: RacesChoice) => {

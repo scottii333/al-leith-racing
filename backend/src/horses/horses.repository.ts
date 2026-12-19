@@ -10,6 +10,11 @@ import {
   horseWins,
   profiles,
 } from '../database/schema/index.js';
+import {
+  HORSES_PER_DAY,
+  refuseAboveDailyLimit,
+  withinLastDay,
+} from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { horseSlug, type CreateHorse } from './horses.schemas.js';
 
@@ -141,18 +146,39 @@ export class HorsesRepository {
   ): Promise<HorseRow> {
     try {
       return await this.db.transaction(async (tx) => {
+        await refuseAboveDailyLimit(
+          tx,
+          horses,
+          member.id,
+          HORSES_PER_DAY,
+          'Too many horses added today',
+        );
+        const slug = horseSlug(input.name);
+        // Add, remove and add again must not tell the owners again (T-06).
+        const [told] = await tx
+          .select({ id: horses.id })
+          .from(horses)
+          .where(
+            and(
+              eq(horses.addedBy, member.id),
+              eq(horses.slug, slug),
+              withinLastDay(horses.createdAt),
+            ),
+          )
+          .limit(1);
         const [horse] = await tx
           .insert(horses)
-          .values({ ...input, slug: horseSlug(input.name), addedBy: member.id })
+          .values({ ...input, slug, addedBy: member.id })
           .returning(horseColumns);
         await tx
           .insert(horseTrainers)
           .values({ horseId: horse!.id, trainerId });
-        await notifyOwnersAndAdmin(tx, {
-          kind: 'horseAdded',
-          horseId: horse!.id,
-          actorId: member.id,
-        });
+        if (!told)
+          await notifyOwnersAndAdmin(tx, {
+            kind: 'horseAdded',
+            horseId: horse!.id,
+            actorId: member.id,
+          });
         return horse!;
       });
     } catch (error) {

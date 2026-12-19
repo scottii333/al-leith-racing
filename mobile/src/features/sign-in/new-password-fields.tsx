@@ -19,13 +19,15 @@ type Props = {
   problem: NewPasswordProblem | undefined;
   /** The keyboard's Next for each box, from the form's `useNextField`. */
   keys: [KeyboardMoves, KeyboardMoves];
+  /** False while the new password is being sent, so the boxes cannot change under the request. */
+  editable?: boolean;
   /** What the keyboard's Done does on the second box. */
   onDone: () => void;
 };
 
 /** The new password twice and the length rule, shared by Set your password and Forgot password. */
 export function NewPasswordFields(props: Props) {
-  const { next, repeat, onChangeNext, onChangeRepeat, problem, keys, onDone } = props;
+  const { next, repeat, onChangeNext, onChangeRepeat, problem, keys, onDone, editable } = props;
   const { t } = useTranslation();
   const min = String(PASSWORD_MIN);
   // The phone offers a strong password and saves it, because both boxes say "new password".
@@ -34,6 +36,8 @@ export function NewPasswordFields(props: Props) {
     textContentType: 'newPassword',
     autoCapitalize: 'none',
     autoCorrect: false,
+    editable,
+    keepFullStrength: true,
     // Cognito refuses a longer password, so the box stops there.
     maxLength: PASSWORD_MAX,
     passwordToggle: {

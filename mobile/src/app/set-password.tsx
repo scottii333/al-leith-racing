@@ -40,7 +40,7 @@ export default function SetPasswordRoute() {
     }
     if (result === 'saved') {
       return Alert.alert(t('forgotPassword.changed'), undefined, [
-        { text: t('forgotPassword.ok'), onPress: () => router.dismissTo('/sign-in') },
+        { text: t('forgotPassword.ok'), onPress: () => router.replace('/sign-in') },
       ]);
     }
     if (result) return setAnswer(result);
@@ -58,7 +58,7 @@ export default function SetPasswordRoute() {
       subtitle={t('setPassword.subtitle')}
     >
       {answer === 'time-up' ? (
-        <SetPasswordTimeUp onSignInAgain={() => router.dismissTo('/sign-in')} />
+        <SetPasswordTimeUp onSignInAgain={() => router.replace('/sign-in')} />
       ) : (
         <SetPasswordForm
           onSubmit={(password) => void onSubmit(password)}

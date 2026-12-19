@@ -1,15 +1,17 @@
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import { and, eq, or } from 'drizzle-orm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import { auditLog, devices } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
+import type { FakeMemberAccounts } from './support/fake-member-accounts.js';
 import { seedStable } from './support/seed.js';
 
 describe('Accounts and admin tools (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
+  let accounts: FakeMemberAccounts;
   let s: Awaited<ReturnType<typeof seedStable>>;
   const server = () => app.getHttpServer();
   const records = (targetId: string, action: string) =>
@@ -19,7 +21,7 @@ describe('Accounts and admin tools (e2e)', () => {
       .where(and(eq(auditLog.targetId, targetId), eq(auditLog.action, action)));
 
   beforeAll(async () => {
-    ({ app, db } = await createTestApp());
+    ({ app, db, accounts } = await createTestApp());
     s = await seedStable(db, 'accounts');
   });
   afterAll(() => app.close());
@@ -146,6 +148,9 @@ describe('Accounts and admin tools (e2e)', () => {
     const removed = await records(s.accounts.two.id, 'remove');
     expect(removed).toHaveLength(1);
     expect(removed[0]!.details).toEqual({});
+    // Cognito is told too, so the phone cannot renew its pass (T-01).
+    expect(accounts.disabled).toEqual([s.token.two]);
+    expect(accounts.signedOut).toEqual([s.token.two]);
     await request(server()).delete(url).set(as(s.token.admin)).expect(404);
     const after = await request(server())
       .get(url)
@@ -174,5 +179,26 @@ describe('Accounts and admin tools (e2e)', () => {
       s.accounts.two.email,
     ])
       expect(saved).not.toContain(text);
+  });
+
+  it('still removes access when Cognito cannot be reached, and says which account to end by hand', async () => {
+    const log = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    accounts.failEnding = true;
+    try {
+      await request(server())
+        .delete(`/members/${s.accounts.owner.id}`)
+        .set(as(s.token.admin))
+        .expect(204);
+    } finally {
+      accounts.failEnding = false;
+    }
+    await request(server()).get('/me').set(as(s.token.owner)).expect(401);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining(`removed account ${s.token.owner}`),
+    );
+    expect(accounts.disabled).not.toContain(s.token.owner);
+    log.mockRestore();
   });
 });

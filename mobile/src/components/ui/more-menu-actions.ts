@@ -4,7 +4,7 @@ import type { MaterialColors } from '@expo/ui/jetpack-compose';
 import type { Palette } from '@/constants/theme';
 
 /** An SF Symbol name, such as `pencil` or `trash`. */
-export type MenuIcon = Extract<MenuAction['image'], string>;
+type MenuIcon = Extract<MenuAction['image'], string>;
 
 /** One choice in a "…" menu; a destructive one shows in red. */
 export type MoreAction = {

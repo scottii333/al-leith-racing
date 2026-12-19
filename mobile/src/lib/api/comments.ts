@@ -156,8 +156,7 @@ export async function removeComment(
 }
 
 /** The label every saved comments list of one person starts with, so a send can renew them. */
-export const commentsListsKey = (person: string | undefined) =>
-  ['update-comments', person] as const;
+const commentsListsKey = (person: string | undefined) => ['update-comments', person] as const;
 
 /** The saved comments' label for one update, under the person who asks, and whether it may be asked at all. */
 export function commentsQuery(session: Session | undefined, updateId: string | undefined) {

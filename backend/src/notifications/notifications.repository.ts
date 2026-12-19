@@ -5,6 +5,7 @@ import {
   desc,
   eq,
   inArray,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -137,6 +138,26 @@ export async function notifyReplyRecipients(
     recipients.map((r) => r.id),
     { kind: 'newReply', updateId, actorId },
   );
+}
+
+// Read lines older than this are deleted by the clean-up command, so the table cannot grow without a bound (T-06).
+export const READ_NOTIFICATION_DAYS = 90;
+
+// Unread lines stay, so nobody loses news they have not seen.
+export async function pruneReadNotifications(db: Database): Promise<number> {
+  const rows = await db
+    .delete(notifications)
+    .where(
+      and(
+        isNotNull(notifications.readAt),
+        lt(
+          notifications.createdAt,
+          sql`now() - make_interval(days => ${READ_NOTIFICATION_DAYS})`,
+        ),
+      ),
+    )
+    .returning({ id: notifications.id });
+  return rows.length;
 }
 
 // Everyone in these roles who has not been removed, except the person who acted (R10).
