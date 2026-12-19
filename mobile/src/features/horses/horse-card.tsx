@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
-import { radius, size } from '@/constants/theme';
+import { radius } from '@/constants/theme';
 import { LABEL_BACKGROUND } from '@/features/home/photo-fade';
 import { pluralForm } from '@/features/races/race-text';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
@@ -15,6 +15,11 @@ import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
 
 import { trainerNames } from './horse-facts';
 import { HorsePhoto } from './horse-photo';
+
+// Shares of the card's height, taken from the canvas card (208.5 tall: circle 98.6, logo 52, top 7).
+const CIRCLE_SHARE = 0.473;
+const LOGO_SHARE = 0.2494;
+const TOP_SHARE = 0.0338;
 
 type HorseCardProps = { horse: StableHorse; height: number };
 
@@ -33,7 +38,11 @@ export function HorseCard({ horse, height }: HorseCardProps) {
           {/* The zoom wraps the card's insides, not the button, so screen readers still find it. */}
           <Link.AppleZoom>
             <View className="overflow-hidden rounded-hero bg-tint" style={{ height }}>
-              <HorsePhoto horse={horse} logoSize={height * 0.3} bottomSpace={size.thumbLarge} />
+              <HorsePhoto
+                horse={horse}
+                logoSize={height * LOGO_SHARE}
+                swirl={{ circle: height * CIRCLE_SHARE, top: height * TOP_SHARE }}
+              />
               <View className="absolute inset-x-0 bottom-0 p-sm">
                 <CardBar horse={horse} onPhoto={horsePhoto(horse) !== undefined} />
               </View>

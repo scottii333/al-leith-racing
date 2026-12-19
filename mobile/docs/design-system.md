@@ -110,6 +110,15 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
 - **Not yet in the app:** `InitialsAvatar` still draws initials until this is built; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
 
+## A horse with no photo
+
+**In plain words:** a horse card or page without a win photo shows the Al Leith swirl (the navy picture with red, green and cream ribbons) with the logo on a cream circle near the top. It matches the flow canvas, boards "Horses" and "Horse, no photo".
+
+- **The swirl:** `src/assets/profile/cover.jpg`, filling the card or cover, centred, with no dark layer over it. Navy (`hero-ink`) shows while it loads.
+- **The circle:** cream (`hero-logo-tile`), so the logo's black parts stay readable, also in dark mode. On a card it is 47% of the card's height with a logo 25% of the height, 3% below the top edge, centred. On a page it is 152 across with a 120 logo, 80 under the top of the Back button.
+- **The page fade:** the cover (photo or swirl) is darkened a little at the top for the Back button and fades into the page between 40% and 90% of its height, where the name sits.
+- **The card's name bar:** a solid cream pill (see "Horse cards" in [horses-and-profiles.md](./horses-and-profiles.md)).
+
 ## Known limit
 
 Light/dark variables are applied on the root view. A native screen drawn outside it (some modals) does not get them; wrap it in a `View` with the same variables if one is added.
