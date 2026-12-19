@@ -16,7 +16,11 @@ import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { Throttle } from '@nestjs/throttler';
-import { POSTING_LIMIT, UPLOAD_LINK_LIMIT } from '../common/rate-limit.js';
+import {
+  LIKE_LIMIT,
+  POSTING_LIMIT,
+  UPLOAD_LINK_LIMIT,
+} from '../common/rate-limit.js';
 import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 import { UpdatePolicy } from './updates.policy.js';
 import {
@@ -122,12 +126,14 @@ export class UpdatesController {
     return this.updates.restore(member, id);
   }
 
+  @Throttle(LIKE_LIMIT)
   @Put(':id/like')
   @HttpCode(204)
   like(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
     return this.updates.like(member, id);
   }
 
+  @Throttle(LIKE_LIMIT)
   @Delete(':id/like')
   @HttpCode(204)
   unlike(@CurrentUser() member: Member, @Param('id', updateId) id: string) {

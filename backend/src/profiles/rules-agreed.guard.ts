@@ -10,8 +10,8 @@ import type { SignedInMember } from '../auth/member.js';
 import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 
 // A fixed code the app can recognise, to show the Community rules screen again (decision 0076).
-export const RULES_NOT_AGREED = 'community_rules_not_agreed';
-export const RULES_NOT_AGREED_MESSAGE = 'Agree to the community rules first';
+const RULES_NOT_AGREED = 'community_rules_not_agreed';
+const RULES_NOT_AGREED_MESSAGE = 'Agree to the community rules first';
 
 @Injectable()
 export class RulesAgreedGuard implements CanActivate {

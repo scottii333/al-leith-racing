@@ -48,6 +48,8 @@ type RowProps = {
   selected?: boolean;
   /** One answer out of a few, in the compact 48 high row (the Report sheet's reasons). */
   choice?: boolean;
+  /** The taller 64 row of the Language and Contact pages. */
+  tall?: boolean;
   /** A red number before the arrow, and the same number in words for screen readers. */
   badge?: { figures: string; spoken: string };
   onPress: () => void;
@@ -63,6 +65,7 @@ export function SettingsRow({
   danger = false,
   selected,
   choice = false,
+  tall = false,
   badge,
   onPress,
 }: RowProps) {
@@ -76,7 +79,7 @@ export function SettingsRow({
       accessibilityLabel={[label, sub, value, badge?.spoken].filter(Boolean).join(', ')}
       accessibilityState={access.state}
       onPress={onPress}
-      className={`${choice ? 'min-h-control' : 'min-h-row'} flex-row items-center gap-compact px-md py-xs active:opacity-70`}
+      className={`${rowHeight(choice, tall)} flex-row items-center gap-compact px-md py-xs active:opacity-70`}
     >
       {icon ? <RowIcon icon={icon} color={color} /> : null}
       <View className="flex-1 gap-hair">
@@ -86,6 +89,12 @@ export function SettingsRow({
       <RowEnd value={value} kind={kind} selected={selected} badge={badge} />
     </Pressable>
   );
+}
+
+/** Whole class names, so the styling tool can find them. */
+function rowHeight(choice: boolean, tall: boolean): string {
+  if (choice) return 'min-h-control';
+  return tall ? 'min-h-row-tall' : 'min-h-row';
 }
 
 /** The end of a row: a red number or a value, then a tick (a choice) or an arrow (a page, or leaving the app). */

@@ -41,7 +41,7 @@ export function RacePage({ race, showTrainer, pull }: RacePageProps) {
           paddingRight,
         }}
       >
-        <View className="w-full gap-lg self-center tablet:max-w-form">
+        <View className="w-full gap-lg self-center">
           <PullDownNote pull={pull} />
           <RaceTicket race={race} />
           <View className="overflow-hidden rounded-bar border border-hairline bg-surface">
@@ -126,7 +126,7 @@ function RaceTicket({ race }: { race: UpcomingRace }) {
 // Each bite's middle sits on the ticket's side: the line is inset by `edge`, and a bite is `lg` wide.
 const BITE_START = -(spacing.edge + spacing.lg / 2);
 const DASH = 2;
-// Enough bars for the widest ticket, a tablet's form width.
+// Enough bars for the widest phone's ticket; the row is cut at the ticket's width.
 const DASHES = Array.from({ length: Math.ceil(size.form / (spacing.sm * 2)) }, (_, dash) => dash);
 
 /** A dashed line with a bite out of each side, as on a paper ticket. */
