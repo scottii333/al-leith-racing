@@ -11,7 +11,7 @@ export function SettingsTitle({ asTab }: { asTab: boolean }) {
   const { t } = useTranslation();
   if (asTab) {
     return (
-      <Text accessibilityRole="header" className="font-display text-section-lg text-foreground">
+      <Text accessibilityRole="header" className="font-display text-hero text-foreground">
         {t('members.tabs.account')}
       </Text>
     );
