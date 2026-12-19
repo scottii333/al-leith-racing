@@ -21,6 +21,8 @@ import { commentOptionsTitle } from './comment-options-title';
 import { PersonAvatar, usePersonName } from './person-avatar';
 
 const AVATAR = size.thumb / 2;
+/** A reply's photo is smaller than a comment's, so the answer reads as lower in rank. */
+const REPLY_AVATAR = AVATAR * 0.75;
 
 type CommentRowProps = {
   comment: Comment;
@@ -28,10 +30,14 @@ type CommentRowProps = {
   postKey: string;
   /** Called when the writer chooses Edit, so the box below takes the words. */
   onEdit: (comment: Comment) => void;
+  /** Called by the Reply link under a comment; a reply has none, because a reply cannot be answered. */
+  onReply?: (comment: Comment) => void;
+  /** True for a reply: a smaller photo and no Reply link. */
+  reply?: boolean;
 };
 
-/** One comment: who, how long ago, the words, and a "…" for the writer (Edit, Delete) or the admin (Delete). */
-export function CommentRow({ comment, now, postKey, onEdit }: CommentRowProps) {
+/** One comment or reply: who, how long ago, the words, a Reply link, and a "…" for the writer (Edit, Delete) or the admin (Delete). */
+export function CommentRow({ comment, now, postKey, onEdit, onReply, reply }: CommentRowProps) {
   const { t } = useTranslation();
   const nameOf = usePersonName();
   const ago = timeAgo(comment.at, now);
@@ -43,7 +49,7 @@ export function CommentRow({ comment, now, postKey, onEdit }: CommentRowProps) {
       entering={isNew ? FadeInDown.duration(280) : undefined}
       className="flex-row gap-compact"
     >
-      <PersonAvatar person={comment.author} size={AVATAR} />
+      <PersonAvatar person={comment.author} size={reply ? REPLY_AVATAR : AVATAR} />
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">
           <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>
@@ -52,9 +58,32 @@ export function CommentRow({ comment, now, postKey, onEdit }: CommentRowProps) {
         <Text selectable className="text-body text-foreground">
           {comment.text}
         </Text>
+        {onReply ? <ReplyLink comment={comment} onReply={onReply} /> : null}
       </View>
       <RowMenu comment={comment} postKey={postKey} onEdit={onEdit} />
     </Animated.View>
+  );
+}
+
+/** "Reply" under a comment; the words of the comment are in the label so a reader can tell the links apart. */
+function ReplyLink({
+  comment,
+  onReply,
+}: {
+  comment: Comment;
+  onReply: (comment: Comment) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('comments.reply')}: ${comment.text.slice(0, 40)}`}
+      onPress={() => onReply(comment)}
+      hitSlop={12}
+      className="self-start pt-xs active:opacity-70"
+    >
+      <Text className="text-caption font-semibold text-muted">{t('comments.reply')}</Text>
+    </Pressable>
   );
 }
 

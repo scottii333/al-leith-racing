@@ -1,0 +1,103 @@
+# One-level replies to comments (docs/posts-notifications-settings.md, rule R27): a trainer writes a comment on
+# an update, taps Reply, sends a reply, sees it under "View 1 reply", changes it (it then says "edited") and
+# deletes it, then deletes the comment. Each run uses new words and removes what it made, so it can run again.
+# WRITTEN, NOT YET RUN: it needs the server with POST /updates/<id>/comments { parentId } and the replies list,
+# which was not merged when this flow was written. Development data only.
+#
+# Run (Maestro installed, our API and `npx expo start` running, the app open in a simulator), typing
+# the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/comment-replies.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+# Words that are new each run, so the list (oldest first, every run adds to it) never shows an old one.
+- evalScript: ${output.run = Math.floor(Math.random() * 1000000);}
+- evalScript: ${output.comment = 'Maestro comment ' + output.run;}
+- evalScript: ${output.reply = 'Maestro reply ' + output.run;}
+- evalScript: ${output.changed = 'Maestro changed ' + output.run;}
+
+# A comment on the newest update of the feed, so there is one to answer.
+- extendedWaitUntil:
+    visible:
+      text: 'Add a comment…|View .*comments?'
+      index: 0
+    timeout: 15000
+- tapOn:
+    text: 'Add a comment…|View .*comments?'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Comments'
+    timeout: 5000
+- tapOn:
+    id: 'comment-input'
+- inputText: ${output.comment}
+- tapOn: 'Post comment'
+- extendedWaitUntil:
+    visible: ${output.comment}
+    timeout: 10000
+
+# Reply: the bar names who is answered, the keyboard is open, and Send adds the reply.
+- tapOn: 'Reply: ${output.comment}'
+- extendedWaitUntil:
+    visible: 'Replying to .*'
+    timeout: 5000
+- inputText: ${output.reply}
+- tapOn: 'Post comment'
+- assertNotVisible: 'Replying to .*'
+
+# A just-sent reply is shown under its comment, and "Hide replies" closes the thread.
+- extendedWaitUntil:
+    visible: ${output.reply}
+    timeout: 10000
+- assertVisible: 'Hide replies'
+- tapOn: 'Hide replies'
+- assertNotVisible: ${output.reply}
+- assertVisible: 'View 1 reply'
+- tapOn: 'View 1 reply'
+- extendedWaitUntil:
+    visible: ${output.reply}
+    timeout: 10000
+
+# One level only: a reply has its "…" but no Reply link of its own.
+- assertNotVisible: 'Reply: ${output.reply}'
+
+# Edit the reply like any own comment: the words go back in the box, Save keeps them, the row says "edited".
+- tapOn: 'Comment options: ${output.reply}'
+- tapOn: 'Edit'
+- extendedWaitUntil:
+    visible: 'Editing your comment'
+    timeout: 5000
+- eraseText: 60
+- inputText: ${output.changed}
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: ${output.changed}
+    timeout: 10000
+- assertNotVisible: ${output.reply}
+- assertVisible: '.*edited.*'
+
+# Delete the reply: it asks first, then it is gone and the comment has no replies to show.
+- tapOn: 'Comment options: ${output.changed}'
+- tapOn: 'Delete'
+- assertVisible: 'Delete this comment?'
+- tapOn: 'Delete'
+- extendedWaitUntil:
+    notVisible: ${output.changed}
+    timeout: 10000
+- assertNotVisible: 'View .*repl.*'
+- assertNotVisible: 'Hide replies'
+
+# Clean up: remove the comment too.
+- tapOn: 'Comment options: ${output.comment}'
+- tapOn: 'Delete'
+- tapOn: 'Delete'
+- extendedWaitUntil:
+    notVisible: ${output.comment}
+    timeout: 10000
