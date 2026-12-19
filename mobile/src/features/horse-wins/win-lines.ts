@@ -29,3 +29,8 @@ export function winLines(win: HorseWin, words: WinWords): WinLines {
     facts: facts.length > 0 ? facts.join(' · ') : undefined,
   };
 }
+
+/** What a screen reader says for the whole row: the race sentence, then the facts that were entered. */
+export function spokenWin(sentence: string, lines: WinLines): string {
+  return lines.facts ? `${sentence}. ${lines.facts}` : sentence;
+}
