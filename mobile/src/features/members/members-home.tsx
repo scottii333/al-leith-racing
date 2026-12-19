@@ -10,6 +10,7 @@ import { Logo } from '@/components/ui/logo';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
+import { showTrainersRow } from '@/features/community/trainers-row';
 import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -129,12 +130,15 @@ function FeedEmpty({ feed, width, edge }: { feed: Feed; width: number; edge: num
       </View>
     );
   }
-  if (feed.filtering) return <EmptyBlock icon="search" text={t('members.feed.empty')} />;
+  if (feed.filtering) return <EmptyBlock icon="search" muted text={t('members.feed.empty')} />;
   // Only a trainer posts, so only a trainer is offered the button.
   const action = feed.trainer
     ? { label: t('members.newPost'), onPress: newUpdate, testID: 'feed-new-update-empty' }
     : undefined;
-  return <EmptyBlock icon="play-circle" text={t('profile.noPosts')} action={action} />;
+  // The sign is navy beside a button, and muted where nothing can be done (owners and the admin).
+  return (
+    <EmptyBlock icon="play-circle" text={t('profile.noPosts')} action={action} muted={!action} />
+  );
 }
 
 type UpdatesHeaderProps = { feed: Feed; width: number; edge: number };
@@ -154,11 +158,11 @@ function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
           <Animated.View entering={rise(1)}>
             <UpdatesFilterBar feed={feed} edge={edge} />
           </Animated.View>
-          {feed.filtering ? null : (
+          {showTrainersRow(feed.state, feed.filtering) ? (
             <Animated.View entering={rise(2)}>
               <CommunityRow edge={edge} />
             </Animated.View>
-          )}
+          ) : null}
         </>
       )}
       {feed.state === 'ready' && feed.failed ? (
