@@ -106,10 +106,10 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 **In plain words:** when someone has no profile photo, the app shows its own logo, the Al Leith Racing crest, in their place, never their initials and never a generic person sign.
 
 - **The logo:** the crest in its own colours, flat and solid (the logo rules above stay), about 60% of the avatar, centred on a round cream disc with a thin hairline edge so it shows on white and on tinted rows. The same at every size: 24 for the small "Seen by" faces, 32 in comments, 56 in lists and notifications.
-- **When:** whenever a person's photo is missing, everywhere a person is drawn (comments, likes, who watched, notifications, trainer lists, profiles). A person who has a photo shows the photo.
+- **When:** whenever a person's photo is missing, everywhere a person is drawn (comments, likes, who watched, notifications, trainer lists, profiles). A person who has a photo shows the photo (rule R29), in the same circle, size and hairline edge, filling it; a photo that fails to load shows the logo or initials again.
 - **Why:** the logo is the app's own sign and is the same everywhere, it is never wrong for a name in Arabic, and it does not fight with the name written beside it as a letter in a circle does.
 - **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
-- **Not yet in the app:** comments, likes and notifications use `LogoAvatar` (since 2026-12-19); Seen by, the posts' header, the trainer lists and the profiles still draw initials with `InitialsAvatar`; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
+- **In the app:** comments, likes and notifications use `LogoAvatar` (since 2026-12-19); Seen by, the posts' header, the trainer lists and the profiles draw initials with `InitialsAvatar`. Both take an optional `photoUrl` and draw the photo through `AvatarPhoto` (`expo-image`, saved under the link without its signature so a replaced photo shows at once and an unchanged one is not downloaded again).
 
 ## A horse with no photo
 
@@ -118,6 +118,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **The swirl:** `src/assets/profile/cover.jpg`, filling the card or cover, centred, with no dark layer over it. Navy (`hero-ink`) shows while it loads.
 - **The circle:** cream (`hero-logo-tile`), so the logo's black parts stay readable, also in dark mode. On a card it is 47% of the card's height with a logo 25% of the height, 3% below the top edge, centred. On a page it is 152 across with a 120 logo, 80 under the top of the Back button.
 - **The page fade:** the cover (photo or swirl) is darkened a little at the top for the Back button and fades into the page between 40% and 90% of its height, where the name sits.
+- **A horse with a photo:** the trainer's photo fills the card and the cover before any win photo (rule R29); the page fade, the name bar and the buttons stay as they are. A photo that fails to load shows the swirl.
 - **The card's name bar:** a solid cream pill (`rounded-bar` 22, fill cream at 97%, a white 1-point edge, a soft navy shadow, navy writing), never glass. Details in [horses-and-profiles.md](./horses-and-profiles.md).
 
 ## Known limit

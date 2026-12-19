@@ -88,7 +88,7 @@ function RowBody({ list, edge }: { list: Trainers; edge: number }) {
   );
 }
 
-/** A trainer account's card: their initials until accounts have photos (issue #199). */
+/** A trainer account's card: their photo, or their initials when they have none. */
 function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
   const { t } = useTranslation();
   return (
@@ -101,6 +101,7 @@ function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
       >
         <InitialsAvatar
           name={trainer.name}
+          photoUrl={trainer.photoUrl}
           size={CARD_WIDTH}
           height={CARD_PHOTO}
           corner={radius.lg}

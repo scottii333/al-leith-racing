@@ -63,3 +63,17 @@ describe('accountProfileChoice', () => {
     expect(choice.show).toBe('profile');
   });
 });
+
+describe('accountProfileChoice photo', () => {
+  it("carries a trainer's own photo, and a listed trainer's, into the profile", () => {
+    const withPhoto = { ...karl, photoUrl: 'https://c.test/k.jpg?s=1' };
+    expect(accountProfileChoice({ ...loaded, key: KARL.id, session: withPhoto })).toEqual({
+      show: 'profile',
+      account: { ...KARL, name: 'Someone', photoUrl: withPhoto.photoUrl },
+    });
+    const listed = { ...KARL, photoUrl: 'https://c.test/k2.jpg' };
+    expect(
+      accountProfileChoice({ ...loaded, trainers: [listed], key: KARL.id, session: owner }),
+    ).toEqual({ show: 'profile', account: listed });
+  });
+});

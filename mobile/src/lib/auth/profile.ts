@@ -1,3 +1,4 @@
+import { photoLink } from '@/lib/photo-url';
 import type { Session } from '@/lib/session';
 
 /** What our API's `GET /me` says about a person, or why they cannot come in. */
@@ -35,6 +36,7 @@ export function sessionFromProfile(profile: unknown): ProfileResult {
       session: {
         role,
         fullName: text(values.fullName),
+        photoUrl: photoLink(values.photoUrl),
         userId,
         rulesToAccept: values.rulesToAccept === true,
       },

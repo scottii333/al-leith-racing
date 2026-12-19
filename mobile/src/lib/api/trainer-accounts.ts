@@ -4,10 +4,11 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { seesAllTrainers, type Session, useSession } from '@/lib/session';
 
 /** A trainer who signs in to the app: their account (decision 0063), never a Team page trainer. */
-export type TrainerAccount = { id: string; name: string };
+export type TrainerAccount = { id: string; name: string; photoUrl?: string };
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
@@ -16,7 +17,7 @@ export function readTrainerAccount(value: unknown): TrainerAccount | undefined {
   const row = record(value) ?? {};
   const id = accountIdOf(row.id);
   const name = text(row.fullName);
-  return id && name ? { id, name } : undefined;
+  return id && name ? { id, name, photoUrl: photoLink(row.photoUrl) } : undefined;
 }
 
 /** The trainers of an answer, or nothing when the answer is not a list. */

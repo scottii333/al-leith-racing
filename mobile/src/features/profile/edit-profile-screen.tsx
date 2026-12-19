@@ -1,15 +1,27 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ErrorText } from '@/components/ui/error-text';
 import { GlassPill } from '@/components/ui/glass-pill';
+import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size, spacing } from '@/constants/theme';
+import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
-import { type PickedPhoto, pickPhoto } from '@/lib/pick-photo';
+import type { SaveProblem } from '@/lib/api/save-problem';
+import { useChangeOwnPhoto } from '@/lib/change-photo';
+import {
+  canRemovePhoto,
+  choiceAfterRemove,
+  hasPhotoChange,
+  type PhotoChoice,
+  photoShown,
+} from '@/lib/photo-choice';
+import { useSession } from '@/lib/session';
 
 import { SignedInAvatar } from './signed-in-avatar';
 import { useSignedInName } from './use-signed-in-name';
@@ -18,7 +30,7 @@ const AVATAR = size.thumbLarge;
 
 /**
  * Edit profile changes only the photo: the name is set by Al Leith Racing, there is no bio
- * (decision 0027) and no cover (decision 0038). Saving needs our server, so Save says so.
+ * (decision 0027) and no cover (decision 0038). Save sends a chosen or removed photo (rule R29).
  */
 export function EditProfileScreen() {
   const { t } = useTranslation();
@@ -26,11 +38,22 @@ export function EditProfileScreen() {
   const insets = useSafeAreaInsets();
   const top = useSheetTop(spacing.sm);
   const name = useSignedInName();
-  const [photo, setPhoto] = useState<PickedPhoto>();
-  const save = () =>
-    Alert.alert(t('common.notSaved'), undefined, [
-      { text: t('profile.edit.ok'), onPress: () => router.back() },
-    ]);
+  const kept = useSession()?.photoUrl;
+  const [choice, setChoice] = useState<PhotoChoice>();
+  const [problem, setProblem] = useState<SaveProblem | 'upload-failed'>();
+  const change = useChangeOwnPhoto();
+  const save = async () => {
+    if (!hasPhotoChange(choice)) return router.back();
+    const result = await change(choice);
+    if (typeof result !== 'string' || result === 'removed') return router.back();
+    setProblem(result);
+  };
+  const pick = (next: PhotoChoice) => {
+    setChoice(next);
+    setProblem(undefined);
+  };
+  const pickPhoto = usePhotoPicker([1, 1], (photo) => pick({ kind: 'set', photo }));
+  const { busy, press: pressSave } = usePressOnce(save);
 
   return (
     <View className="flex-1 bg-background">
@@ -39,7 +62,13 @@ export function EditProfileScreen() {
         <Text accessibilityRole="header" className="text-label font-semibold text-foreground">
           {t('profile.edit.title')}
         </Text>
-        <TextButton label={t('profile.edit.save')} strong onPress={save} />
+        <TextButton
+          testID="edit-profile-save"
+          label={t('profile.edit.save')}
+          strong
+          disabled={busy}
+          onPress={pressSave}
+        />
       </View>
       <ScrollView
         contentContainerClassName="gap-lg"
@@ -47,15 +76,29 @@ export function EditProfileScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="mt-md items-center gap-sm">
-          {photo ? (
-            <Image
-              source={{ uri: photo.uri }}
-              style={{ width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 }}
+          <Avatar kept={kept} choice={choice} />
+          <GlassPill
+            testID="edit-profile-change-photo"
+            label={t('profile.edit.changePhoto')}
+            title={t('profile.edit.changePhoto')}
+            onPress={pickPhoto}
+          />
+          {canRemovePhoto(kept, choice) ? (
+            <TextButton
+              testID="edit-profile-remove-photo"
+              label={t('photo.remove')}
+              onPress={() => pick(choiceAfterRemove(kept))}
             />
-          ) : (
-            <SignedInAvatar size={AVATAR} />
-          )}
-          <PickButton label={t('profile.edit.changePhoto')} onPicked={setPhoto} />
+          ) : null}
+          <ErrorText
+            text={
+              problem === 'upload-failed'
+                ? t('photo.notSent')
+                : problem
+                  ? t(SAVE_PROBLEM_WORDS[problem])
+                  : undefined
+            }
+          />
         </View>
         <View className="gap-lg self-center px-md tablet:max-w-form" style={{ width: '100%' }}>
           <NameLine name={name} />
@@ -65,24 +108,19 @@ export function EditProfileScreen() {
   );
 }
 
-type PickButtonProps = { label: string; onPicked: (photo: PickedPhoto) => void };
-
-/** Opens the phone's photo picker and checks the photo; a problem is explained, never ignored. */
-function PickButton({ label, onPicked }: PickButtonProps) {
-  const { t } = useTranslation();
-  const choose = async () => {
-    try {
-      const result = await pickPhoto([1, 1]);
-      if (!result) return;
-      if (result.ok) onPicked(result.photo);
-      else Alert.alert(t(`profile.edit.${result.problem}`));
-    } catch {
-      Alert.alert(t('profile.edit.pickFailed'));
-    }
-  };
-  // The picker only opens once, even if the button is tapped twice.
-  const { press } = usePressOnce(choose);
-  return <GlassPill label={label} title={label} onPress={press} />;
+/** The big photo: the one just chosen, the one kept, or the letters when there is none. */
+function Avatar({ kept, choice }: { kept: string | undefined; choice: PhotoChoice }) {
+  const shown = photoShown(kept, choice);
+  if (shown.kind === 'picked') {
+    return (
+      <Image
+        source={{ uri: shown.uri }}
+        accessible={false}
+        style={{ width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 }}
+      />
+    );
+  }
+  return <SignedInAvatar size={AVATAR} withPhoto={shown.kind === 'kept'} />;
 }
 
 /** The name, which only Al Leith Racing can change, with a note that says so. */
@@ -97,20 +135,23 @@ function NameLine({ name }: { name: string }) {
   );
 }
 
-function TextButton({
-  label,
-  onPress,
-  strong = false,
-}: {
+type TextButtonProps = {
   label: string;
   onPress: () => void;
   strong?: boolean;
-}) {
+  disabled?: boolean;
+  testID?: string;
+};
+
+function TextButton({ label, onPress, strong = false, disabled = false, testID }: TextButtonProps) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      className="min-h-touch min-w-touch justify-center px-sm active:opacity-70"
+      className={`min-h-touch min-w-touch justify-center px-sm active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
     >
       <Text className={`text-label text-primary ${strong ? 'font-semibold' : ''}`}>{label}</Text>
     </Pressable>

@@ -4,11 +4,19 @@ import { mayView, type Session, useSession } from '@/lib/session';
  * Someone who likes, comments or watches: an account, known by its id, name and role, as everyone
  * who signs in is (decision 0063).
  */
-export type Person = { id: string; name?: string; role?: Session['role'] };
+export type Person = {
+  id: string;
+  name?: string;
+  role?: Session['role'];
+  /** A 1-hour link to their profile photo; nothing when they have none. */
+  photoUrl?: string;
+};
 
 /** The person who is signed in, or nothing when signed out. */
 export function personOf(session: Session | undefined): Person | undefined {
-  return session ? { id: session.userId, name: session.fullName, role: session.role } : undefined;
+  return session
+    ? { id: session.userId, name: session.fullName, role: session.role, photoUrl: session.photoUrl }
+    : undefined;
 }
 
 /** One text that tells people apart, for lists. */

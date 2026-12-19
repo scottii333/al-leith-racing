@@ -2,8 +2,8 @@ import { type FeedPost, postsBy } from '@/features/members/feed-post';
 import { UPDATES_PAGE_SIZE } from '@/lib/api/updates';
 import { type StableHorse, stableHorsesOf } from '@/lib/data/stable-horses';
 
-/** Whose profile it is: an account (decision 0063), with initials until accounts have photos (issue #199). */
-export type ProfileOwner = { id: string; name: string; role: string };
+/** Whose profile it is: an account (decision 0063), with their photo or else their initials. */
+export type ProfileOwner = { id: string; name: string; role: string; photoUrl?: string };
 
 /** What a profile shows: whose it is, their posts (newest first) and their horses. */
 export type Profile = {

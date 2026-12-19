@@ -4,7 +4,17 @@ import * as ImagePicker from 'expo-image-picker';
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
 
-export type PickedPhoto = { uri: string; width: number; height: number };
+// Our server names HEIC "image/heic"; the phone may say "image/heif".
+const typeOf = (mimeType?: string) => mimeType?.toLowerCase().replace('heif', 'heic');
+
+/** A chosen photo: where it is, its shape, and (when the phone says) its type and size, which sending needs. */
+export type PickedPhoto = {
+  uri: string;
+  width: number;
+  height: number;
+  mimeType?: string;
+  bytes?: number;
+};
 export type PhotoCheck =
   { ok: true; photo: PickedPhoto } | { ok: false; problem: 'tooLarge' | 'wrongType' };
 
@@ -24,7 +34,16 @@ export function checkPhoto(asset: PickerAsset): PhotoCheck {
   if (asset.fileSize !== undefined && asset.fileSize > MAX_PHOTO_BYTES) {
     return { ok: false, problem: 'tooLarge' };
   }
-  return { ok: true, photo: { uri: asset.uri, width: asset.width, height: asset.height } };
+  return {
+    ok: true,
+    photo: {
+      uri: asset.uri,
+      width: asset.width,
+      height: asset.height,
+      mimeType: typeOf(asset.mimeType),
+      bytes: asset.fileSize,
+    },
+  };
 }
 
 /**
@@ -59,9 +78,6 @@ export type MediaCheck = { ok: true; media: PickedMedia } | { ok: false; problem
 
 type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type' | 'duration'>;
 
-// Our server names HEIC "image/heic"; the phone may say "image/heif".
-const typeOf = (mimeType?: string) => mimeType?.toLowerCase().replace('heif', 'heic');
-
 /** Checks one chosen photo or video for an update (rule R4): type first, then size. */
 export function checkMedia(asset: MediaAsset): MediaCheck {
   const { uri, width, height } = asset;
@@ -89,11 +105,7 @@ export function checkMedia(asset: MediaAsset): MediaCheck {
   }
   const photo = checkPhoto(asset);
   if (photo.ok) {
-    const media = { ...photo.photo, kind: 'photo' as const };
-    return {
-      ok: true,
-      media: { ...media, mimeType: typeOf(asset.mimeType), bytes: asset.fileSize },
-    };
+    return { ok: true, media: { ...photo.photo, kind: 'photo' as const } };
   }
   return { ok: false, problem: photo.problem === 'tooLarge' ? 'photoTooLarge' : 'wrongType' };
 }

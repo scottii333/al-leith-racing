@@ -826,7 +826,8 @@
       "Quarter Horse": "Quarter Horse",
       "Other": "Other"
     },
-    "cantLoad": "Could not load horses"
+    "cantLoad": "Could not load horses",
+    "photoOf": "Photo of {horse}"
   },
   "profile": {
     "posts": "Updates",
@@ -859,11 +860,7 @@
       "bio": "Bio",
       "bioCount": "{used}/{max}",
       "name": "Name",
-      "nameLocked": "Your name is set by Al Leith Racing.",
-      "tooLarge": "Choose a photo under 10 MB.",
-      "wrongType": "Choose a JPEG, PNG or HEIC photo.",
-      "pickFailed": "Could not open the photo. Try again.",
-      "ok": "OK"
+      "nameLocked": "Your name is set by Al Leith Racing."
     },
     "cantLoad": "Could not load this profile"
   },
@@ -1505,5 +1502,15 @@
         "win": "{who} brought back a win"
       }
     }
+  },
+  "photo": {
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "tooLarge": "Choose a photo under 10 MB.",
+    "wrongType": "Choose a JPEG, PNG or HEIC photo.",
+    "pickFailed": "Could not open the photo. Try again.",
+    "notSent": "The photo did not arrive. Try again.",
+    "keptNotSent": "Saved, but the photo did not arrive."
   }
 }

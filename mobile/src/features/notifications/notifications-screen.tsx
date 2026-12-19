@@ -109,7 +109,7 @@ function MemberList({ notices, failed, reload }: MemberListProps) {
       text,
       href,
       unread: isNewRow(notice, shownNew, opened),
-      avatar: <ActorAvatar />,
+      avatar: <ActorAvatar photoUrl={notice.actorPhotoUrl} />,
     };
   });
   return (

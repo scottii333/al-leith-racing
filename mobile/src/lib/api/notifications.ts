@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import type { ReportKind } from '@/lib/api/reports';
 import { useSession } from '@/lib/session';
 
@@ -60,6 +61,8 @@ export type ServerNotice = {
   unread: boolean;
   /** Who did it; nothing when the news is from the club. */
   actorName?: string;
+  /** The person's profile photo, when our server sends one. */
+  actorPhotoUrl?: string;
   /** The horse an update is about, or the horse added. */
   horseName?: string;
   /** The horse added, so its notification opens that horse's page. */
@@ -163,6 +166,7 @@ export function readServerNotice(value: unknown): ServerNotice | undefined {
     kind: row.kind,
     unread: row.readAt === null || row.readAt === undefined,
     actorName: text(record(row.actor)?.fullName),
+    actorPhotoUrl: photoLink(record(row.actor)?.photoUrl),
     horseName: horseName(row),
     horseSlug: text(record(row.horse)?.slug),
     // An id of the wrong shape is dropped, so the notification still shows and opens Updates.

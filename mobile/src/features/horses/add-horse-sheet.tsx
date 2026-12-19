@@ -20,6 +20,7 @@ import {
 import { BreedField } from './breed-field';
 import { Choices } from './horse-choices';
 import type { HorseEditing } from './horse-editing';
+import { HorsePhotoRow } from './horse-photo-row';
 import { useHorseForm } from './use-horse-form';
 
 type AddHorseSheetProps = {
@@ -33,7 +34,7 @@ type AddHorseSheetProps = {
 
 /**
  * Add a horse (trainers only): the name is required; the sex, breed, colour, year foaled, country
- * bred, sire and dam are optional (decision 0033, rule R9). No photo until our server keeps photos (owner's choice, 2026-12-15).
+ * bred, sire and dam are optional (decision 0033, rule R9). The photo spot on top is optional too (rule R29).
  */
 export function AddHorseSheet({ visible, horses, onClose, editing }: AddHorseSheetProps) {
   const horseForm = useHorseForm(horses, onClose, editing);
@@ -92,7 +93,15 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
 }
 
 /** The boxes in the order of the design: name, sex, breed, colour, year, country, sire and dam. */
-function Boxes({ form, set, problems, saveProblem }: ReturnType<typeof useHorseForm>) {
+function Boxes({
+  form,
+  set,
+  problems,
+  saveProblem,
+  photo,
+  setPhoto,
+  photoUrl,
+}: ReturnType<typeof useHorseForm>) {
   const { t } = useTranslation();
   const field = useNextField(5);
   const nameProblem = problems.find(isNameProblem);
@@ -100,6 +109,7 @@ function Boxes({ form, set, problems, saveProblem }: ReturnType<typeof useHorseF
   return (
     <>
       <SaveProblemText problem={saveProblem} />
+      <HorsePhotoRow kept={photoUrl} choice={photo} onChoice={setPhoto} />
       <TextField
         label={t('addHorse.name')}
         value={form.name}

@@ -6,7 +6,7 @@ export function ClubAvatar() {
   return <LogoAvatar size={size.avatar} />;
 }
 
-/** The person who did it, or the club. Accounts have no photo yet (issue #199), so both show the logo. */
-export function ActorAvatar() {
-  return <ClubAvatar />;
+/** The person who did it: their photo, or the logo when they have none or the news is from the club. */
+export function ActorAvatar({ photoUrl }: { photoUrl?: string }) {
+  return <LogoAvatar size={size.avatar} photoUrl={photoUrl} />;
 }

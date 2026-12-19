@@ -4,6 +4,7 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { oneOf, record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { FEELINGS, type Feeling } from '@/lib/data/update-feelings';
 import { type Session, useSession } from '@/lib/session';
 
@@ -22,7 +23,7 @@ export type ServerUpdate = {
   id: string;
   /** When it was posted, as an ISO date and time. */
   createdAt: string;
-  trainer: { id: string; name: string };
+  trainer: { id: string; name: string; photoUrl?: string };
   /** The horse's name; an update may be about no horse (decision 0085). */
   horse?: string;
   /** The horse's id, which an edit sends back. */
@@ -98,7 +99,7 @@ function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
   const row = record(value) ?? {};
   const id = accountIdOf(row.id);
   const name = text(row.fullName);
-  return id && name ? { id, name } : undefined;
+  return id && name ? { id, name, photoUrl: photoLink(row.photoUrl) } : undefined;
 }
 
 const horseName = (value: unknown) => text(record(value)?.name);

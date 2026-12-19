@@ -49,7 +49,7 @@ export function OptionRow({ label, on, onPress }: OptionRowProps) {
 }
 
 type AccountTrainerSectionProps = {
-  trainers: readonly { id: string; name: string }[];
+  trainers: readonly { id: string; name: string; photoUrl?: string }[];
   chosen: readonly string[];
   onPick: (id: string) => void;
 };
@@ -63,7 +63,7 @@ export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrain
   if (trainers.length === 0) return null;
   return (
     <SheetSection title={t('trainerFilter.trainer')} one={false}>
-      {trainers.map(({ id, name }) => (
+      {trainers.map(({ id, name, photoUrl }) => (
         <Fragment key={id}>
           <Pressable
             testID={`pick-trainer-${id}`}
@@ -73,7 +73,12 @@ export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrain
             onPress={() => onPick(id)}
             className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
           >
-            <InitialsAvatar name={name} size={AVATAR} textClassName="text-caption font-semibold" />
+            <InitialsAvatar
+              name={name}
+              photoUrl={photoUrl}
+              size={AVATAR}
+              textClassName="text-caption font-semibold"
+            />
             <Text className="flex-1 text-label text-foreground" numberOfLines={1}>
               {name}
             </Text>

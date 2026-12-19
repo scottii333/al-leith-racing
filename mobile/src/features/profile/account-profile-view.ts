@@ -31,7 +31,7 @@ export function accountProfileChoice(ask: AccountAsk): AccountProfileChoice {
   const own = ownTrainerId(ask.session);
   if (own !== undefined) {
     return id === own
-      ? { show: 'profile', account: { id, name: ask.ownName } }
+      ? { show: 'profile', account: { id, name: ask.ownName, photoUrl: ask.session.photoUrl } }
       : { show: 'not-found' };
   }
   const account = ask.trainers?.find((trainer) => trainer.id === id);

@@ -96,7 +96,7 @@ function LikerRow({ person }: { person: Liker }) {
   const content = (
     <>
       <View>
-        <LogoAvatar size={AVATAR} />
+        <LogoAvatar size={AVATAR} photoUrl={person.photoUrl} />
         <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
           <Icon name="heart" size={9} color={theme['hero-text']} filled />
         </View>

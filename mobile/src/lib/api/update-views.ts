@@ -4,11 +4,12 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { feedQuery, type ServerUpdate } from '@/lib/api/updates';
 import { ownTrainerId, seesAllTrainers, type Session, useSession } from '@/lib/session';
 
 /** Someone who watched an update: an owner or the admin (rule R5), and when they last pressed Play. */
-export type Viewer = { id: string; name: string; at: number };
+export type Viewer = { id: string; name: string; at: number; photoUrl?: string };
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
@@ -76,7 +77,7 @@ export function readViewer(value: unknown): Viewer | undefined {
   const name = text(row.fullName);
   const at = Date.parse(text(row.lastSeenAt) ?? '');
   if (!id || !name || Number.isNaN(at)) return undefined;
-  return { id, name, at };
+  return { id, name, at, photoUrl: photoLink(row.photoUrl) };
 }
 
 /** The viewers of an answer, newest first as sent, or nothing when the answer is not a list. */

@@ -154,6 +154,23 @@ describe('createApiClient', () => {
     expect(send.mock.calls[0]).not.toHaveProperty([1, 'body']);
   });
 
+  it('sets a record with a body as PUT with JSON', async () => {
+    const send = answer(200, { id: 'h1' });
+    const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: send });
+    await expect(call('/horses/h1/photo', { put: { key: 'k1' } })).resolves.toEqual({
+      ok: true,
+      data: { id: 'h1' },
+    });
+    expect(send).toHaveBeenCalledWith(
+      `${BASE}/horses/h1/photo`,
+      expect.objectContaining({
+        method: 'PUT',
+        body: JSON.stringify({ key: 'k1' }),
+        headers: expect.objectContaining({ 'Content-Type': 'application/json' }) as unknown,
+      }),
+    );
+  });
+
   it('takes an answer with no body as a yes', async () => {
     const empty = () => Promise.resolve(new Response(null, { status: 204 }));
     const call = createApiClient({ baseUrl: BASE, getPass: withPass, fetch: empty });

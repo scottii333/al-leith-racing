@@ -22,6 +22,8 @@ type GlassPillProps = {
   scrim?: boolean;
   /** With `onPhoto`: an icon-only button is the canvas's white circle with a dark icon, never glass, so it shows on any cover. */
   chip?: boolean;
+  /** For screen tests. */
+  testID?: string;
 };
 
 function sizeClass(large: boolean, titled: boolean) {
@@ -86,9 +88,10 @@ export function GlassPillFace({
  * A pill-shaped button: real Liquid Glass on iOS 26 or newer. Elsewhere (Android, older iPhones, or
  * "Reduce Transparency" on) it is a solid pill.
  */
-export function GlassPill({ label, onPress, large = false, ...face }: GlassPillProps) {
+export function GlassPill({ label, onPress, large = false, testID, ...face }: GlassPillProps) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}

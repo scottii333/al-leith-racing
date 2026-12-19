@@ -5,12 +5,13 @@ import { ACCOUNT_ROLES, accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid } from '@/lib/api/read';
 import type { Person } from '@/lib/person';
+import { photoLink } from '@/lib/photo-url';
 import { type Session, useSession } from '@/lib/session';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
 /** Someone who likes an update, with a name and role, as our server lists them (rule R6). */
-export type Liker = Required<Person>;
+export type Liker = Required<Pick<Person, 'id' | 'name' | 'role'>> & Pick<Person, 'photoUrl'>;
 
 /** One page of likers, newest first, and where the next page starts, or null on the last page. */
 export type LikersPage = { likers: Liker[]; next: string | null };
@@ -27,7 +28,7 @@ export function readLiker(value: unknown): Liker | undefined {
   const name = text(row.fullName);
   const likerRole = role(row.role);
   if (!id || !name || !likerRole) return undefined;
-  return { id, name, role: likerRole };
+  return { id, name, role: likerRole, photoUrl: photoLink(row.photoUrl) };
 }
 
 /** A page of the answer, or nothing when it is not a list with its next cursor. */

@@ -1,6 +1,7 @@
 import type { ImageSource } from 'expo-image';
 
 import type { TeamKey } from '@/lib/data/team';
+import { photoCacheKey } from '@/lib/photo-url';
 import { TEAM_HORSES } from '@/lib/data/team-horses';
 import { getAllWins, gradeRank, type Win } from '@/lib/data/wins';
 
@@ -40,7 +41,9 @@ export type StableHorse = {
    * The trainers' accounts, on a horse from our server (decision 0063). A listed horse names Team
    * page trainers in `trainers` instead.
    */
-  accounts?: { id: string; name: string }[];
+  accounts?: { id: string; name: string; photoUrl?: string }[];
+  /** A 1-hour link to the photo a trainer set, on a horse from our server. It comes before any win photo. */
+  photoUrl?: string;
 };
 
 /** "Vercors (IRE)" becomes the name "Vercors" and the code "IRE". */
@@ -128,8 +131,12 @@ export function getHorse(key: string | string[] | undefined): StableHorse | unde
   return allHorses.find((horse) => horse.key === key);
 }
 
-/** The newest win's photo, or nothing: then the screen shows the logo. */
+/**
+ * The photo to show: the one the horse's trainer set, else the newest win's photo, else nothing and
+ * the screen shows the logo. The set photo is saved under its picture's name, not its signed link.
+ */
 export function horsePhoto(horse: StableHorse): ImageSource | undefined {
+  if (horse.photoUrl) return { uri: horse.photoUrl, cacheKey: photoCacheKey(horse.photoUrl) };
   return horse.wins[0]?.photo;
 }
 

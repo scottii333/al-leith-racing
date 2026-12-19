@@ -41,6 +41,7 @@ export function HorseActions({ horse, id, onCover }: HorseActionsProps) {
   const edit = (): HorseEditing => ({
     id,
     start: startOfHorse(horse),
+    photoUrl: horse.photoUrl,
     // A win in the Record keeps the name too, as our server checks (rule R28).
     hasWins: horse.wins.length > 0 || (record.wins?.length ?? 0) > 0,
     // A new name is a new link, so the page moves to it.

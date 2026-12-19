@@ -100,3 +100,11 @@ describe('authorsOf', () => {
     expect(authorsOf([])).toEqual([]);
   });
 });
+
+describe('authorsOf photo', () => {
+  it('keeps each trainer photo link for the Filter sheet', () => {
+    const link = 'https://c.test/k.jpg?s=1';
+    const author = { id: 'a1', name: 'Karl', photoUrl: link };
+    expect(authorsOf([post('p1', author)])).toEqual([author]);
+  });
+});

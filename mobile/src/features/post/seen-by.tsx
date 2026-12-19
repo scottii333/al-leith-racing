@@ -72,6 +72,7 @@ function SeenByLine({
             <InitialsAvatar
               key={viewer.id}
               name={viewer.name}
+              photoUrl={viewer.photoUrl}
               size={spacing.lg}
               className="border-2 border-background"
               style={{ marginStart: index === 0 ? 0 : -8 }}

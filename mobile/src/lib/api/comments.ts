@@ -4,6 +4,7 @@ import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 import { feedQuery } from '@/lib/api/updates';
 import type { Person } from '@/lib/person';
@@ -52,7 +53,7 @@ export function readComment(value: unknown): Comment | undefined {
   if (!id || !authorId || !name || !words || Number.isNaN(at)) return undefined;
   return {
     id,
-    author: { id: authorId, name },
+    author: { id: authorId, name, photoUrl: photoLink(author.photoUrl) },
     text: words,
     at,
     edited: text(row.editedAt) !== undefined,
