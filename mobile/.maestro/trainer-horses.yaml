@@ -45,12 +45,12 @@ env:
 # "Add horse" opens the form; Cancel closes it.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible: 'Bred in \(optional\)'
     timeout: 5000
 - tapOn: 'Cancel'
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible: 'Bred in \(optional\)'
     timeout: 5000
 # Add with nothing filled in: the name says what is missing, and nothing is sent.
 - tapOn:
@@ -98,7 +98,7 @@ env:
 - tapOn:
     id: 'horses-add-top'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible: 'Bred in \(optional\)'
     timeout: 5000
 - tapOn:
     text: 'Name'

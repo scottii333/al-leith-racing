@@ -13,7 +13,7 @@ type DateFieldProps = {
   /** The chosen value, or nothing yet. */
   value?: Date;
   onChange: (value: Date) => void;
-  /** Shown while nothing is chosen ("Choose the race day"). */
+  /** Shown while nothing is chosen ("Choose a day"). */
   placeholder: string;
   minimumDate?: Date;
   error?: string;

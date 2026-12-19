@@ -88,7 +88,7 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Date: Choose the race day'
+- tapOn: 'Date: Choose a day'
 # Android opens the phone's calendar with today chosen; OK keeps it. iPhone sets the day at once.
 - runFlow:
     when:
@@ -147,7 +147,7 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Date: Choose the race day'
+- tapOn: 'Date: Choose a day'
 - runFlow:
     when:
       platform: Android
