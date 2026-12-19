@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { AddPill } from '@/components/ui/add-pill';
-import { Button } from '@/components/ui/button';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { addPlace } from '@/features/members/add-place';
-import { PhotoNote } from '@/features/members/photo-note';
 import { pluralForm } from '@/features/races/race-text';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
@@ -61,14 +60,15 @@ export function TrainerHorsesScreen() {
         }
         empty={
           place === 'note' ? (
-            <PhotoNote text={t('horses.empty')}>
-              <Button
-                variant="onPhoto"
-                title={t('addHorse.short')}
-                onPress={() => setAdding(true)}
-                testID="horses-add-empty"
-              />
-            </PhotoNote>
+            <EmptyBlock
+              icon="horse"
+              text={t('horses.empty')}
+              action={{
+                label: t('addHorse.short'),
+                onPress: () => setAdding(true),
+                testID: 'horses-add-empty',
+              }}
+            />
           ) : (
             <NotLoaded state={state} onRetry={server.reload} />
           )

@@ -10,14 +10,20 @@ const vercors = getHorse('vercors');
 if (!vercors) throw new Error('Vercors is missing');
 
 describe('horseFacts', () => {
-  it('always shows age and sex, empty until they are entered, and no row for the other details', () => {
-    const facts = horseFacts(vercors, names);
-    expect(facts.slice(0, 2)).toEqual([
-      { key: 'age', value: undefined },
-      { key: 'sex', value: undefined },
+  it('always shows the eight rows in the canvas order, empty until they are entered', () => {
+    const facts = horseFacts({ ...vercors, bredIn: undefined }, names);
+    expect(facts.map((fact) => fact.key)).toEqual([
+      'age',
+      'sex',
+      'breed',
+      'colour',
+      'sire',
+      'dam',
+      'bredIn',
+      'trainer',
     ]);
-    const keys = facts.map((fact) => fact.key);
-    for (const key of ['breed', 'colour', 'sire', 'dam'] as const) expect(keys).not.toContain(key);
+    expect(facts.find((fact) => fact.key === 'bredIn')?.value).toBeUndefined();
+    expect(facts.find((fact) => fact.key === 'colour')?.value).toBeUndefined();
   });
 
   it("adds where the horse was bred and both trainers from the owner's list", () => {
@@ -26,7 +32,6 @@ describe('horseFacts', () => {
     expect(facts.find((fact) => fact.key === 'trainer')?.value).toBe(
       'Name of cintra, Name of olascoaga',
     );
-    expect(facts.some((fact) => fact.key === 'colour')).toBe(false);
   });
 
   it('shows each entered detail in the order breed, colour, sire, dam', () => {
@@ -49,6 +54,7 @@ describe('horseFacts', () => {
       ['colour', 'Bay'],
       ['sire', 'A'],
       ['dam', 'B'],
+      ['bredIn', undefined],
       ['trainer', 'Name of cintra, Name of olascoaga'],
     ]);
   });
@@ -68,7 +74,7 @@ describe('horseFacts', () => {
     ]);
   });
 
-  it('shows only the details that were entered, and says the breed in the language', () => {
+  it('says the breed in the language and leaves the details not entered empty', () => {
     const some: StableHorse = {
       ...vercors,
       bredIn: undefined,
@@ -79,7 +85,10 @@ describe('horseFacts', () => {
       ['age', undefined],
       ['sex', undefined],
       ['breed', 'Breed Arabian'],
+      ['colour', undefined],
+      ['sire', undefined],
       ['dam', 'B'],
+      ['bredIn', undefined],
       ['trainer', 'Name of cintra, Name of olascoaga'],
     ]);
   });

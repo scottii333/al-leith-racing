@@ -30,21 +30,27 @@ export function WinRow({ win, onEdit, onRemove }: WinRowProps) {
   ];
 
   return (
-    <View className="flex-row items-start gap-sm rounded-bar border border-hairline bg-surface py-compact pe-sm ps-md">
-      <View className="flex-1 gap-hair py-xs">
-        <Text className="text-body font-semibold text-foreground">{lines.title}</Text>
-        <Text className="text-caption text-muted">{lines.place}</Text>
-        {lines.facts ? <Text className="text-caption text-muted">{lines.facts}</Text> : null}
+    <View
+      className={`flex-row items-start gap-sm rounded-bar border border-hairline bg-surface ps-md ${onEdit && onRemove ? 'pe-xs' : 'pe-md'}`}
+    >
+      <View className="flex-1 py-compact">
+        <View className="gap-thin py-hair">
+          <Text className="text-body font-semibold text-foreground">{lines.title}</Text>
+          <Text className="text-row-note text-muted">{lines.place}</Text>
+          {lines.facts ? <Text className="text-row-note text-muted">{lines.facts}</Text> : null}
+        </View>
       </View>
       {onEdit && onRemove ? (
-        <MoreMenu
-          plain
-          label={t('horseWins.moreLabel', { race: win.raceName })}
-          title={win.raceName}
-          actions={actions}
-          onSelect={(id) => (id === 'edit' ? onEdit(win) : onRemove(win))}
-          testID="win-more"
-        />
+        <View className="mt-xs">
+          <MoreMenu
+            plain
+            label={t('horseWins.moreLabel', { race: win.raceName })}
+            title={win.raceName}
+            actions={actions}
+            onSelect={(id) => (id === 'edit' ? onEdit(win) : onRemove(win))}
+            testID="win-more"
+          />
+        </View>
       ) : null}
     </View>
   );

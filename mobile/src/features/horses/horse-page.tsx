@@ -113,7 +113,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
-          className="font-display text-display text-foreground"
+          className="font-display text-horse-name text-foreground"
         >
           {horse.name}
         </Text>

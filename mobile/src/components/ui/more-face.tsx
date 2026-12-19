@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { GlassPillFace } from '@/components/ui/glass-pill';
 import { Icon } from '@/components/ui/icon';
+import { size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type MoreFaceProps = {
@@ -23,7 +24,10 @@ export function MoreFace({ plain = false, onPhoto, chip, interactive }: MoreFace
     return <GlassPillFace icon="more" onPhoto={onPhoto} chip={chip} interactive={interactive} />;
   return (
     <View className="min-h-touch min-w-touch items-center justify-center">
-      <View className="h-xl w-xl items-center justify-center rounded-full bg-tint">
+      <View
+        className="items-center justify-center rounded-full bg-tint"
+        style={{ width: size.moreCircle, height: size.moreCircle }}
+      >
         <Icon name="more" size={20} color={theme.foreground} />
       </View>
     </View>
