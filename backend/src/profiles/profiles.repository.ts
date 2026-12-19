@@ -18,6 +18,7 @@ const accountColumns = {
   email: profiles.email,
   role: profiles.role,
   status: profiles.status,
+  photoKey: profiles.photoKey,
   createdAt: profiles.createdAt,
 };
 
@@ -69,7 +70,11 @@ export class ProfilesRepository {
   // Only the id and the name: the members' area must never learn a trainer's email or status.
   trainers() {
     return this.db
-      .select({ id: profiles.id, fullName: profiles.fullName })
+      .select({
+        id: profiles.id,
+        fullName: profiles.fullName,
+        photoKey: profiles.photoKey,
+      })
       .from(profiles)
       .where(and(eq(profiles.role, 'trainer'), ne(profiles.status, 'removed')))
       .orderBy(sql`lower(${profiles.fullName})`, asc(profiles.id));
@@ -78,6 +83,11 @@ export class ProfilesRepository {
   async find(id: string) {
     const [row] = await this.select().where(eq(profiles.id, id));
     return row;
+  }
+
+  // Only the member's own row, from their own sign-in, never an id from the request (decision 0089).
+  async setPhoto(id: string, photoKey: string | null): Promise<void> {
+    await this.db.update(profiles).set({ photoKey }).where(eq(profiles.id, id));
   }
 
   // The member's own account, with the rules version they agreed to, so the app knows whether to ask.

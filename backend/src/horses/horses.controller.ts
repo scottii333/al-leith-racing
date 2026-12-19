@@ -7,12 +7,19 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
+import {
+  attachPhotoSchema,
+  photoUploadSchema,
+  type AttachPhoto,
+  type PhotoUpload,
+} from '../photos/photos.schemas.js';
 import { HorsePolicy } from './horses.policy.js';
 import {
   createHorseSchema,
@@ -66,6 +73,43 @@ export class HorsesController {
     @Body({ schema: createHorseSchema }) body: CreateHorse,
   ) {
     return this.horses.update(member, id, body);
+  }
+
+  // The horse's one photo (decision 0089): ask for an upload link, send the file straight to storage, then keep it here.
+  // Who may do this to which horse is checked in the service, once the horse is found.
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Post(':id/photo/upload')
+  @Can.Anyone()
+  requestPhotoUpload(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+    @Body({ schema: photoUploadSchema }) body: PhotoUpload,
+  ) {
+    return this.horses.requestPhotoUpload(member, id, body);
+  }
+
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Put(':id/photo')
+  @Can.Anyone()
+  setPhoto(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+    @Body({ schema: attachPhotoSchema }) body: AttachPhoto,
+  ) {
+    return this.horses.setPhoto(member, id, body.key);
+  }
+
+  @Throttle(POSTING_LIMIT)
+  @Delete(':id/photo')
+  @Can.Anyone()
+  @HttpCode(204)
+  clearPhoto(
+    @CurrentUser() member: Member,
+    @Param('id', { schema: z.uuid() }) id: string,
+  ) {
+    return this.horses.clearPhoto(member, id);
   }
 
   // Who may remove which horse is checked in the service, once the horse is found.

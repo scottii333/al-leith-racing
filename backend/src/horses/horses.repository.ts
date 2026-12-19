@@ -25,6 +25,7 @@ const horseColumns = {
   colour: horses.colour,
   sire: horses.sire,
   dam: horses.dam,
+  photoKey: horses.photoKey,
   addedBy: horses.addedBy,
 };
 export type HorseRow = {
@@ -106,11 +107,26 @@ export class HorsesRepository {
         horseId: horseTrainers.horseId,
         id: profiles.id,
         fullName: profiles.fullName,
+        photoKey: profiles.photoKey,
       })
       .from(horseTrainers)
       .innerJoin(profiles, eq(profiles.id, horseTrainers.trainerId))
       .where(inArray(horseTrainers.horseId, horseIds))
       .orderBy(asc(profiles.fullName), asc(profiles.id));
+  }
+
+  // Only the trainer's own, shown horse: any other id changes nothing, so a photo can never land on someone else's horse (OWASP API1).
+  async setPhoto(
+    trainerId: string,
+    id: string,
+    photoKey: string | null,
+  ): Promise<boolean> {
+    const rows = await this.db
+      .update(horses)
+      .set({ photoKey })
+      .where(ownAndShown(trainerId, id))
+      .returning({ id: horses.id });
+    return rows.length > 0;
   }
 
   // Insert, then catch the unique error: checking first would let two requests both pass (R9).

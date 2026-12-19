@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import { PhotoFiles } from '../photos/photo-files.js';
+import type { PhotoUpload } from '../photos/photos.schemas.js';
 import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
@@ -20,14 +22,16 @@ export class ProfilesService {
     private readonly profiles: ProfilesRepository,
     private readonly authorization: AuthorizationService,
     private readonly accounts: MemberAccounts,
+    private readonly photos: PhotoFiles,
   ) {}
 
   async me(member: Member) {
     const own = await this.profiles.findOwn(member.id);
     if (!own) throw new NotFoundException('Account not found');
-    const { rulesVersion, ...account } = own;
+    const { rulesVersion, photoKey, ...account } = own;
     return {
       ...account,
+      photoUrl: await this.photos.url(photoKey),
       rulesToAccept: mustAcceptRules(rulesVersion, COMMUNITY_RULES_VERSION),
     };
   }
@@ -40,18 +44,44 @@ export class ProfilesService {
     return this.me(member);
   }
 
+  // Every member changes only their own photo, so no id comes from the request (decision 0089).
+  requestPhotoUpload(member: Member, input: PhotoUpload) {
+    return this.photos.uploadLink('profiles', member.id, input);
+  }
+
+  async setPhoto(member: Member, key: string) {
+    await this.photos.check('profiles', member.id, key);
+    await this.profiles.setPhoto(member.id, key);
+    return this.me(member);
+  }
+
+  // The old file stays in storage until the clean-up job (issue #376) removes unused files.
+  clearPhoto(member: Member) {
+    return this.profiles.setPhoto(member.id, null);
+  }
+
   async list() {
-    return { items: await this.profiles.list() };
+    const rows = await this.profiles.list();
+    return { items: await Promise.all(rows.map((row) => this.shown(row))) };
   }
 
   async trainers() {
-    return { items: await this.profiles.trainers() };
+    const rows = await this.profiles.trainers();
+    return { items: await Promise.all(rows.map((row) => this.shown(row))) };
   }
 
   async findOne(id: string) {
     const account = await this.profiles.find(id);
     if (!account) throw new NotFoundException('Account not found');
-    return account;
+    return this.shown(account);
+  }
+
+  // The stored file name never goes out, only a short-lived link.
+  private async shown<T extends { photoKey: string | null }>({
+    photoKey,
+    ...row
+  }: T) {
+    return { ...row, photoUrl: await this.photos.url(photoKey) };
   }
 
   // R14: Cognito makes the account quietly, our database saves it, and only then is the email sent.

@@ -96,6 +96,7 @@ export class UpdatesRepository {
         editedAt: updates.editedAt,
         trainerId: updates.trainerId,
         trainerName: profiles.fullName,
+        trainerPhotoKey: profiles.photoKey,
         description: updates.description,
         feeling: updates.feeling,
         horseId: horses.id,
@@ -287,6 +288,7 @@ export class UpdatesRepository {
       .select({
         id: profiles.id,
         fullName: profiles.fullName,
+        photoKey: profiles.photoKey,
         role: profiles.role,
         likedAt: likedAt.mapWith(updateLikes.createdAt),
       })
@@ -321,6 +323,7 @@ export class UpdatesRepository {
       .select({
         id: profiles.id,
         fullName: profiles.fullName,
+        photoKey: profiles.photoKey,
         lastSeenAt: updateViews.lastSeenAt,
       })
       .from(updateViews)

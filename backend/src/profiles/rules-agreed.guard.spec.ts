@@ -158,7 +158,7 @@ describe('Which addresses need the community rules (decision 0076)', () => {
     expect(unguarded).toEqual([]);
   });
 
-  it('guards adding and editing comments, races, horses, their wins and updates', () => {
+  it('guards adding and editing comments, races, horses, their photos and wins, member photos and updates', () => {
     const guarded = all.filter((r) => r.guarded).map((r) => r.name);
     expect(guarded.sort()).toEqual(
       [
@@ -167,6 +167,10 @@ describe('Which addresses need the community rules (decision 0076)', () => {
         'UpdatesController.requestUpload',
         'HorsesController.create',
         'HorsesController.update',
+        'HorsesController.requestPhotoUpload',
+        'HorsesController.setPhoto',
+        'ProfilesController.requestPhotoUpload',
+        'ProfilesController.setPhoto',
         'HorseWinsController.create',
         'HorseWinsController.update',
         'RaceEntriesController.create',

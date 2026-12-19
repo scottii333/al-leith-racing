@@ -50,7 +50,11 @@ describe('Horses (e2e)', () => {
       (h: { id: string }) => h.id === s.horseOne.id,
     );
     expect(one.trainers).toEqual([
-      { id: s.accounts.one.id, fullName: 'Horses Trainer One' },
+      {
+        id: s.accounts.one.id,
+        fullName: 'Horses Trainer One',
+        photoUrl: null,
+      },
     ]);
   });
 
@@ -165,7 +169,14 @@ describe('Horses (e2e)', () => {
       sire: null,
       dam: null,
       addedBy: s.accounts.one.id,
-      trainers: [{ id: s.accounts.one.id, fullName: 'Horses Trainer One' }],
+      photoUrl: null,
+      trainers: [
+        {
+          id: s.accounts.one.id,
+          fullName: 'Horses Trainer One',
+          photoUrl: null,
+        },
+      ],
     };
     expect(edited.body).toEqual(expected);
     const read = await request(server())

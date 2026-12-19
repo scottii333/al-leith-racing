@@ -9,15 +9,12 @@ import { toPage } from '../common/paging.js';
 import { UpdateCommentPolicy } from './updates.policy.js';
 import { UpdateCommentsRepository } from './update-comments.repository.js';
 import type { PageAfterId } from '../common/paging.js';
+import { PhotoFiles } from '../photos/photo-files.js';
 import { UpdatesService } from './updates.service.js';
 
 type CommentRow = NonNullable<
   Awaited<ReturnType<UpdateCommentsRepository['find']>>
 >;
-
-function toView({ profileId, authorName, ...comment }: CommentRow) {
-  return { ...comment, author: { id: profileId, fullName: authorName } };
-}
 
 // Every action first finds the update as the caller sees it, so comments on a hidden update are "not found".
 @Injectable()
@@ -26,13 +23,34 @@ export class UpdateCommentsService {
     private readonly comments: UpdateCommentsRepository,
     private readonly updates: UpdatesService,
     private readonly authorization: AuthorizationService,
+    private readonly photos: PhotoFiles,
   ) {}
+
+  // The author's stored file name never goes out, only a short-lived link to their photo.
+  private async toView({
+    profileId,
+    authorName,
+    authorPhotoKey,
+    ...comment
+  }: CommentRow) {
+    return {
+      ...comment,
+      author: {
+        id: profileId,
+        fullName: authorName,
+        photoUrl: await this.photos.url(authorPhotoKey),
+      },
+    };
+  }
 
   async list(member: Member, updateId: string, page: PageAfterId) {
     await this.updates.findVisible(member, updateId);
     const rows = await this.comments.list(updateId, page);
     const { items, next } = toPage(rows, page.limit, (last) => last.id);
-    return { items: items.map(toView), next };
+    return {
+      items: await Promise.all(items.map((row) => this.toView(row))),
+      next,
+    };
   }
 
   // Replies of one top-level comment; a reply has none, so asking for them is "not found".
@@ -48,7 +66,10 @@ export class UpdateCommentsService {
       throw new NotFoundException('Comment not found');
     const rows = await this.comments.listReplies(updateId, commentId, page);
     const { items, next } = toPage(rows, page.limit, (last) => last.id);
-    return { items: items.map(toView), next };
+    return {
+      items: await Promise.all(items.map((row) => this.toView(row))),
+      next,
+    };
   }
 
   async create(
@@ -66,7 +87,7 @@ export class UpdateCommentsService {
         throw new BadRequestException('A reply cannot be answered');
     }
     const id = await this.comments.create(updateId, member.id, body, parentId);
-    return toView((await this.comments.find(updateId, id))!);
+    return this.toView((await this.comments.find(updateId, id))!);
   }
 
   async edit(member: Member, updateId: string, id: string, body: string) {
@@ -81,7 +102,7 @@ export class UpdateCommentsService {
     );
     if (!(await this.comments.edit(member.id, id, body)))
       throw new NotFoundException('Comment not found');
-    return toView((await this.comments.find(updateId, id))!);
+    return this.toView((await this.comments.find(updateId, id))!);
   }
 
   async remove(member: Member, updateId: string, id: string) {

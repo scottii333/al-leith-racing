@@ -7,6 +7,7 @@ import {
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
+import { PhotoFiles } from '../photos/photo-files.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
@@ -30,6 +31,7 @@ export class UpdatesService {
     private readonly authorization: AuthorizationService,
     private readonly links: VideoLinks,
     private readonly storage: MediaStorage,
+    private readonly photos: PhotoFiles,
   ) {}
 
   async feed(member: Member, query: Feed) {
@@ -79,13 +81,17 @@ export class UpdatesService {
     await this.updates.unlike(id, member.id);
   }
 
-  // Everyone who may see the update may see who liked it (R6); only the name and role go out, never the email.
+  // Everyone who may see the update may see who liked it (R6); only the name, role and photo link go out, never the email.
   async likers(member: Member, id: string, page: LikersPage) {
     await this.findVisible(member, id);
     const rows = await this.updates.likers(id, page);
-    return toPage(rows, page.limit, (last) =>
+    const { items, next } = toPage(rows, page.limit, (last) =>
       writeLikesCursor(last.likedAt, last.id),
     );
+    return {
+      items: await Promise.all(items.map((row) => this.withPhotoUrl(row))),
+      next,
+    };
   }
 
   // R5: only owners and the admin count in "Seen by"; a trainer watching is not recorded.
@@ -102,7 +108,18 @@ export class UpdatesService {
       member,
       update,
     );
-    return { items: await this.updates.viewers(id) };
+    const rows = await this.updates.viewers(id);
+    return {
+      items: await Promise.all(rows.map((row) => this.withPhotoUrl(row))),
+    };
+  }
+
+  // The stored file name never goes out, only a short-lived link to the person's photo.
+  private async withPhotoUrl<T extends { photoKey: string | null }>({
+    photoKey,
+    ...person
+  }: T) {
+    return { ...person, photoUrl: await this.photos.url(photoKey) };
   }
 
   // Every file of the updates shown, as links.
@@ -131,27 +148,34 @@ export class UpdatesService {
         }),
       ),
     );
-    return rows.map(
-      ({
-        trainerId,
-        trainerName,
-        horseId,
-        horseSlug,
-        horseName,
-        ...update
-      }) => {
-        const media = linked
-          .filter((entry) => entry.updateId === update.id)
-          .map((entry) => entry.file);
-        return {
-          ...update,
-          trainer: { id: trainerId, fullName: trainerName },
-          horse: horseId
-            ? { id: horseId, slug: horseSlug, name: horseName }
-            : null,
-          media,
-        };
-      },
+    return Promise.all(
+      rows.map(
+        async ({
+          trainerId,
+          trainerName,
+          trainerPhotoKey,
+          horseId,
+          horseSlug,
+          horseName,
+          ...update
+        }) => {
+          const media = linked
+            .filter((entry) => entry.updateId === update.id)
+            .map((entry) => entry.file);
+          return {
+            ...update,
+            trainer: {
+              id: trainerId,
+              fullName: trainerName,
+              photoUrl: await this.photos.url(trainerPhotoKey),
+            },
+            horse: horseId
+              ? { id: horseId, slug: horseSlug, name: horseName }
+              : null,
+            media,
+          };
+        },
+      ),
     );
   }
 

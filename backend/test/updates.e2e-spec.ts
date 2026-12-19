@@ -390,7 +390,7 @@ describe('Updates (e2e)', () => {
     // Other tests count trainer one's updates in the feed.
     afterAll(() => db.delete(updates).where(eq(updates.id, liked)));
 
-    it('shows owners and the trainer who posted each person who liked, newest first, with name and role only', async () => {
+    it('shows owners and the trainer who posted each person who liked, newest first, with name, role and photo link only', async () => {
       for (const token of [s.token.owner, s.token.admin])
         await request(server())
           .put(`/updates/${liked}/like`)
@@ -412,12 +412,14 @@ describe('Updates (e2e)', () => {
             'fullName',
             'id',
             'likedAt',
+            'photoUrl',
             'role',
           ]);
         expect(res.body.items).toContainEqual({
           id: s.accounts.admin.id,
           fullName: s.accounts.admin.fullName,
           role: 'system_admin',
+          photoUrl: null,
           likedAt: expect.any(String),
         });
       }

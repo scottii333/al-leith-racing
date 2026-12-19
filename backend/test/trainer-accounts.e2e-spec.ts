@@ -46,7 +46,7 @@ describe('Trainer accounts (e2e)', () => {
     return items.filter((item) => ids.includes(item.id));
   };
 
-  it('lists the trainer accounts A to Z for owners and the admin, with only the id and full name', async () => {
+  it('lists the trainer accounts A to Z for owners and the admin, with only the id, full name and photo link', async () => {
     for (const token of [s.token.owner, s.token.admin]) {
       const res = await request(server())
         .get('/trainer-accounts')
@@ -54,12 +54,16 @@ describe('Trainer accounts (e2e)', () => {
         .expect(200);
       expect(Object.keys(res.body)).toEqual(['items']);
       expect(mine(res.body.items)).toEqual([
-        { id: s.accounts.one.id, fullName: 'Tacc Trainer One' },
-        { id: invited.id, fullName: 'tacc trainer three' },
-        { id: s.accounts.two.id, fullName: 'Tacc Trainer Two' },
+        { id: s.accounts.one.id, fullName: 'Tacc Trainer One', photoUrl: null },
+        { id: invited.id, fullName: 'tacc trainer three', photoUrl: null },
+        { id: s.accounts.two.id, fullName: 'Tacc Trainer Two', photoUrl: null },
       ]);
       for (const item of res.body.items)
-        expect(Object.keys(item).sort()).toEqual(['fullName', 'id']);
+        expect(Object.keys(item).sort()).toEqual([
+          'fullName',
+          'id',
+          'photoUrl',
+        ]);
       const ids = res.body.items.map((item: { id: string }) => item.id);
       expect(ids).not.toContain(s.accounts.owner.id);
       expect(ids).not.toContain(s.accounts.admin.id);

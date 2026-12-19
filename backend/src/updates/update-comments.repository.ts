@@ -24,6 +24,7 @@ const commentColumns = {
   editedAt: updateComments.editedAt,
   profileId: updateComments.profileId,
   authorName: profiles.fullName,
+  authorPhotoKey: profiles.photoKey,
 };
 
 // Hidden, not deleted, and written in the admin record in the same step (decision 2).
