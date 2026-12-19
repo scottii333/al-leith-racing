@@ -6,7 +6,8 @@ import { GlassPill } from '@/components/ui/glass-pill';
 import { useBack } from '@/hooks/use-back';
 
 type PageHeaderProps = {
-  title: string;
+  /** Left out where the canvas draws only Back, such as an account's page. */
+  title?: string;
   /** Spoken by a screen reader for the Back button, already translated. */
   backLabel: string;
 } & (
@@ -31,15 +32,17 @@ export function PageHeader({ title, backLabel, ...target }: PageHeaderProps) {
   return (
     <View className="flex-row items-center gap-compact">
       <GlassPill label={backLabel} icon={arrowBack()} onPress={back} />
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        className="flex-1 font-display text-section-lg text-foreground"
-      >
-        {title}
-      </Text>
+      {title ? (
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+          className="flex-1 font-display text-section-lg text-foreground"
+        >
+          {title}
+        </Text>
+      ) : null}
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import type { MessageKey } from '@/i18n';
 import type { AdminReport, ReportAction, ReportTarget } from '@/lib/api/admin-reports-read';
 import type { CloseResult } from '@/lib/api/admin-reports';
@@ -117,6 +118,11 @@ export function closeOutcome(result: CloseResult): CloseOutcome {
   if (result === 'already-closed') return { back: true, toast: false };
   if (result === 'gone') return { back: false, gone: true };
   return { back: false, problem: result };
+}
+
+/** The words an alert says when a close did not go through. */
+export function closeProblemKey(outcome: Exclude<CloseOutcome, { back: true }>): MessageKey {
+  return 'gone' in outcome ? 'reportSheet.notFound' : SAVE_PROBLEM_WORDS[outcome.problem];
 }
 
 /** Where one report stands: shown, still loading, not loaded, or not in the admin's list. */

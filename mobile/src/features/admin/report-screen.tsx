@@ -20,7 +20,7 @@ import { formatMoment } from '@/lib/format-date';
 import { MemberPlaceholders } from './member-placeholders';
 import { Decision } from './report-decision';
 import { othersAboutSame, outcomeKey, reportView } from './report-list';
-import { Outcome } from './report-row';
+import { ClosedDecision } from './report-closed';
 import { TargetCard } from './report-target-card';
 
 const LIST = '/members/(account)/admin-reports';
@@ -30,7 +30,7 @@ const LIST = '/members/(account)/admin-reports';
  * decision for an open one or what was done for a closed one.
  */
 export function ReportScreen({ reportId }: { reportId: unknown }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const server = useReports();
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.reports !== undefined, slow, failed: server.failed });
@@ -73,12 +73,9 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
       <TargetCard target={report.target} />
       <ReportFacts report={report} />
       {report.closed ? (
-        <Outcome
+        <ClosedDecision
           label={t(outcomeKey(report.target, report.closed.action))}
-          closer={t('adminReports.nameAndTime', {
-            name: report.closed.by.fullName,
-            time: formatMoment(report.closed.at, language),
-          })}
+          closer={t('adminReports.closedBy', { name: report.closed.by.fullName })}
         />
       ) : (
         <Decision

@@ -1,9 +1,11 @@
+import { translate } from '@/i18n';
 import type { AdminReport, ReportTarget } from '@/lib/api/admin-reports-read';
 
 import {
   accessPerson,
   allowedActions,
   closeOutcome,
+  closeProblemKey,
   doneKey,
   firstLine,
   othersAboutSame,
@@ -110,6 +112,27 @@ describe('the decision', () => {
     expect(closeOutcome('already-closed')).toEqual({ back: true, toast: false });
     expect(closeOutcome('gone')).toEqual({ back: false, gone: true });
     expect(closeOutcome('network')).toEqual({ back: false, problem: 'network' });
+  });
+});
+
+describe('a close that did not go through', () => {
+  it('says why in an alert, with words in both languages', () => {
+    const problems = ['signed-out', 'refused', 'network', 'unavailable'] as const;
+    const keys = [
+      closeProblemKey({ back: false, gone: true }),
+      ...problems.map((problem) => closeProblemKey({ back: false, problem })),
+    ];
+    expect(keys[0]).toBe('reportSheet.notFound');
+    for (const language of ['en', 'ar'] as const) {
+      expect(translate(language, 'adminReports.cantClose')).not.toBe('adminReports.cantClose');
+      for (const key of keys) expect(translate(language, key)).not.toBe(key);
+    }
+  });
+
+  it('says who closed a report and never when', () => {
+    expect(translate('en', 'adminReports.closedBy', { name: 'Angel Scott De Leon' })).toBe(
+      'Closed by Angel Scott De Leon',
+    );
   });
 });
 

@@ -4,13 +4,12 @@ import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
-import { size } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { ReportTarget } from '@/lib/api/admin-reports-read';
 
-import { ReportTile, TintTile } from './report-tile';
+import { TargetTile } from './report-target-tile';
 
 // At the largest text sizes a long name would break mid-word; twice the size still fits a phone.
 const TITLE_MAX_SCALE = 2;
@@ -40,10 +39,13 @@ export function TargetCard({ target }: { target: ReportTarget }) {
         link={t('adminReports.openUpdate')}
         href={target.hidden ? undefined : `/members/post/${target.updateId}`}
       >
-        <CommentTop author={target.author.fullName} />
-        <Text selectable className="text-body text-foreground">
-          {target.body}
-        </Text>
+        <Headed
+          kind="comment"
+          eyebrow={t('adminReports.kinds.comment')}
+          title={t('adminReports.quote', { text: target.body.trim() })}
+        >
+          {target.author.fullName}
+        </Headed>
         {target.hidden ? <Pill text={t('adminReports.hidden')} /> : null}
       </Card>
     );
@@ -66,7 +68,7 @@ export function TargetCard({ target }: { target: ReportTarget }) {
 function Card({ link, href, children }: { link: string; href?: Href; children: ReactNode }) {
   return (
     <View className="overflow-hidden rounded-card border border-hairline bg-surface">
-      <View className="gap-compact p-md">{children}</View>
+      <View className="gap-compact px-md py-inset">{children}</View>
       {href ? <OpenRow link={link} href={href} /> : null}
     </View>
   );
@@ -84,49 +86,35 @@ function OpenRow({ link, href }: { link: string; href: Href }) {
         onPress={() => openScreen(href)}
         className="min-h-control flex-row items-center gap-compact px-md py-compact active:opacity-70"
       >
-        <Text className="flex-1 text-body text-primary">{link}</Text>
-        <Icon name={arrowForward()} size={14} color={theme.muted} />
+        <Text className="flex-1 text-body text-foreground">{link}</Text>
+        <Icon name={arrowForward()} size={16} color={theme.muted} />
       </Pressable>
     </>
   );
 }
 
 type HeadedProps = {
-  kind: 'update' | 'member';
+  kind: ReportTarget['kind'];
   eyebrow: string;
   title: string;
   children?: string;
 };
 
-/** The tile, then a small kind word, the name in the display face, and one line under it. */
+/** The tile, then a small kind word, the name or quote in the display face, and one line under it. */
 function Headed({ kind, eyebrow, title, children }: HeadedProps) {
   return (
-    <View className="flex-row items-center gap-compact">
-      <ReportTile kind={kind} size={size.avatar} />
-      <View className="flex-1 gap-hair">
+    <View className="flex-row items-center gap-md">
+      <TargetTile kind={kind} />
+      <View className="flex-1 gap-thin">
         <Text className="text-eyebrow uppercase tracking-widest text-muted">{eyebrow}</Text>
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={TITLE_MAX_SCALE}
-          className="font-display text-heading text-foreground"
+          className="font-display text-section text-foreground"
         >
           {title}
         </Text>
-        {children ? <Text className="text-caption text-muted">{children}</Text> : null}
-      </View>
-    </View>
-  );
-}
-
-/** Who wrote the comment, with the person sign (accounts have no photo yet, issue #199). */
-function CommentTop({ author }: { author: string }) {
-  const { t } = useTranslation();
-  return (
-    <View className="flex-row items-center gap-compact">
-      <TintTile size={size.touch} icon="user" round />
-      <View className="flex-1">
-        <Text className="text-label text-foreground">{author}</Text>
-        <Text className="text-caption text-muted">{t('adminReports.kinds.comment')}</Text>
+        {children ? <Text className="text-row-note text-muted">{children}</Text> : null}
       </View>
     </View>
   );
