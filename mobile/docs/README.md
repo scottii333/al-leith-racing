@@ -53,6 +53,7 @@ Two kinds of diagrams, both kept current by rule:
 | The page for one win: photo, facts, a short note | `src/features/wins/` | [race-report.md](./race-report.md) |
 | The trainers by country, and a trainer's sheet with a short bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
+| The public wins, Team trainers, horses and stable numbers as one answer from our server (reader, loader, bundled snapshot) | `src/lib/content/`, `src/lib/api/client.ts` (`createPublicClient`), `scripts/content-snapshot.mjs` | [data-flow.md](./data-flow.md#9-reading-the-public-wins-team-and-horses-the-reading-part-built-2026-12-20-the-screens-still-use-the-old-static-files), [decision 0092](./decisions/0092-cms-for-public-content.md) |
 | The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: quick picks (horses, trainers, places) before typing; wins and trainers as photo cards, with All / Wins / Team chips | `src/app/search.tsx`, `src/features/search/` | [search-screen.md](./search-screen.md) |
