@@ -64,7 +64,7 @@ Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes
 
 Two faces ([decision 0020](./decisions/0020-fonts.md)):
 
-- **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-card-title` 22 with a tighter line for the horse card's name, `text-number` 32 and `text-number-lg` 56 for the big figures, and `text-horse-name` 43 for the name on a horse's page. The weight is in the font itself, so these sizes keep weight 400.
+- **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-card-title` 22 with a tighter line for the horse card's name, `text-number` 32 and `text-number-lg` 56 for the big figures, and `text-horse-name` 43 for the name on a horse's page. The weight is in the font itself, so these sizes keep weight 400. Every tab's own title (Updates, Races, Horses, Trainers, Account) uses `text-hero`, as the canvas draws them the same size.
 - **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-month` 12 for the month on a race card's date tile, and `text-eyebrow` 11 in capitals for small labels such as today's date. A person's row in Likes and Seen by uses `text-row-name` 16 and `text-row-note` 14, as the canvas does; the empty-state circle is `size.emptyCircle` 88.
 
 ## Rules (checked by lint)
