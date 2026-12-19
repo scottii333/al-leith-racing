@@ -12,7 +12,7 @@ import { summaryLine, trainersPart } from '@/features/trainer-filter/filter-summ
 import { useTranslation } from '@/i18n';
 import { toggleTrainer } from '@/lib/trainer-choice';
 
-import { choiceOf, type FeedChoice, filterCount } from './feed-filter';
+import { choiceOf, countToShow, type FeedChoice, filterCount } from './feed-filter';
 import type { useOwnerFeed } from './use-owner-feed';
 
 type Feed = ReturnType<typeof useOwnerFeed>;
@@ -22,14 +22,12 @@ const NOTHING_ON: FeedChoice = { trainers: [], unseen: false };
 /** The owner's search bar, Filter button and "26 updates" line on Updates (approved design C). */
 export function UpdatesFilterBar({ feed, edge }: { feed: Feed; edge: number }) {
   const { t, language } = useTranslation();
-  const count = feed.posts.length;
+  const count = countToShow(feed.state, feed.posts.length);
   const nameOf = (id: string) => feed.trainers.find((trainer) => trainer.id === id)?.name ?? '';
-  // Before the first answer the line never says "0 updates" by mistake.
-  const loaded = feed.state === 'ready';
   const summary = summaryLine([
-    loaded
-      ? t(`trainerFilter.updates.${pluralForm(count, language)}`, { count: String(count) })
-      : undefined,
+    count === undefined
+      ? undefined
+      : t(`trainerFilter.updates.${pluralForm(count, language)}`, { count: String(count) }),
     feed.filter.hidden ? t('trainerFilter.unseen') : undefined,
     trainersPart(feed.filter.trainers, nameOf, (n) =>
       t(`trainerFilter.trainers.${pluralForm(n, language)}`, { count: String(n) }),
