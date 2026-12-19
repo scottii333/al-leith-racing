@@ -20,19 +20,22 @@ There are three separate copies of the database: development (fake data), previe
 
 ## 2. The tables
 
-18 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the 5 public-content tables (`trainers`, `wins`, `win_trainers`, `race_days`, `race_day_races`) stay in `public` until they move into `content` with the admin's content screens (decision 0063; section 8 below).
+18 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the public-content tables (`trainers`, `horses`, `trainer_horses`, `wins`, `win_trainers`, `stable_facts`, `race_days`, `race_day_races`) live in the `content` schema since 2026-12-20 (decisions 0063 and 0092; section 8 below). In the table below a table named `horses` is the app's own unless it says public. The two horse tables are different tables: `app.horses` (a trainer's horse) and `content.horses` (a horse in a public win or on the Team page).
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
 | People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089) |
-| People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
+| Content | `trainers` | One trainer on the public Team page (never an account), with the Arabic spelling of the name, a short bio and photo description in both languages, one photo kept in its own folder, and hiding (`deleted_at`) | Place in the country from 1 without gaps (`position`, unique among shown trainers of a country); a name once among shown trainers, whatever the capitals; a link never twice, hidden rows included; a photo needs its description. `version` and `updated_at` move by themselves on every change (a trigger), so a save can say "only if still version N" |
+| Content | `horses` (public) | One horse shown in public, for the wins and the trainers' lists: name and country bred | R9 letters; a name once among shown horses; a link never twice. Not the app's horse: a trainer renaming or removing theirs never changes a public win (issue #221) |
+| Content | `trainer_horses` | One horse in a trainer's list on the Team page, in order | A horse once in a list, a place once |
+| Content | `stable_facts` | The stable's headline figures (one row only) and the date they are right to | None negative; a second row is refused |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with a win in its trainer's own Record keeps its name: only the system admin changes it. Public wins no longer count (they point at the public horse). A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
-| Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
-| Stable | `win_trainers` | One trainer credited with one win | — |
+| Content | `wins` | One win (public), pointing at a public horse | R15: facts only, every word in English and Arabic (R16: the optional pairs, such as margin, going, distance and jockey, are both or neither). A race report may be empty (the race record had none). Figures in range (field 2 to 40, prize 0 or more, photo focus 0 to 100). Two photos, each in its own folder and each with its description. A link never twice, hidden rows included |
+| Content | `win_trainers` | One trainer credited with one win | — |
 | Stable | `horse_wins` | One win in a trainer's own record of a horse (never public) | R28: race name, racecourse, country, a date from 1900 (not in the future, checked by our API) and optional level, jockey, distance (800 to 7,200 m), time, margin, odds, field (2 to 40), surface, prize and report, each checked by the database too. A horse wins a race once; at most 200 wins for a horse, counted by a trigger ([decision 0088](./decisions/0088-trainer-wins.md)) |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
-| Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
+| Content | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
 | Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085). `edited_at` is set by the server when the trainer changes the update, and can never be before `created_at` (check `updates_edited_after_posting`, migration `20261219093558_updates_edited_at`) |
 | Updates | `update_media` | One photo or video in an update, at most five | A photo has no length or still picture of its own (R4, decision 0085) |
 | Updates | `update_likes` | One person liking one update | R6: once per person |
@@ -53,7 +56,9 @@ An **entity relationship diagram** (ERD) is the standard picture of a database: 
 erDiagram
   profiles ||--o{ horse_trainers : "trains"
   horses ||--|{ horse_trainers : "is trained by"
-  horses ||--o{ wins : "won"
+  content_horses ||--o{ wins : "won"
+  trainers ||--o{ trainer_horses : "shows"
+  content_horses ||--o{ trainer_horses : "listed under"
   wins ||--|{ win_trainers : "credited to"
   trainers ||--o{ win_trainers : "won with"
   horses ||--o{ race_entries : "runs in"
@@ -61,14 +66,40 @@ erDiagram
   profiles ||--o{ horse_wins : "records"
   profiles ||--o{ race_entries : "enters"
   race_days ||--|{ race_day_races : "has"
+  content_horses {
+    uuid id PK
+    text slug UK "link, never given twice"
+    text name "unique among shown"
+    text bred_in "AE, FR, GB, IRE, USA, CHI"
+    int version "moves on every change"
+    timestamptz updated_at
+    timestamptz deleted_at "empty unless hidden"
+  }
+  trainer_horses {
+    uuid trainer_id PK, FK
+    uuid horse_id PK, FK
+    int position "order in the list"
+  }
+  stable_facts {
+    uuid id PK "one row only"
+    int horses_total
+    int wins_total
+    date as_of "the figures are right to this day"
+    int version
+  }
   trainers {
     uuid id PK
     text slug UK "burke, cintra"
     text full_name "Karl Burke"
+    text full_name_ar "the Arabic spelling"
     text country "uae, uk, france"
     text known_for "one horse they train"
-    text photo_key "file name in S3"
-    int team_order "order on the Team page"
+    text bio_en_ar "both languages or neither"
+    text photo_key "content/trainers/<its id>/<file>"
+    text photo_alt_en_ar "required with a photo"
+    int position "place in the country, from 1"
+    int version "moves on every change"
+    timestamptz deleted_at "empty unless hidden"
   }
   profiles {
     uuid id PK
@@ -119,9 +150,17 @@ erDiagram
     text category_en_ar
     text distance_en_ar "as racing wrote it"
     text jockey_en_ar
-    text report_en_ar
-    text photo_key
+    text going_en_ar "good-soft, standard"
+    text margin_en_ar
+    text other_trainer_en_ar "a trainer not on the team"
+    int field_size "2 to 40"
+    int prize_aed "the winner's share"
+    text report_en_ar "may be empty"
+    text photo_key "content/wins/<its id>/<file>"
     text photo_alt_en_ar
+    int photo_focus_x "0 to 100"
+    text news_photo_key "content/wins-news/<its id>/<file>"
+    int version "moves on every change"
     timestamptz deleted_at
   }
   win_trainers {
@@ -429,7 +468,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **A photo stays in its owner's folder, in the database too** (decision 0089): a horse's `photo_key` must start with `horses/<the horse's id>/`, and a member's with `profiles/<the member's id>/`; both end in `.jpg`, `.png` or `.heic` and are at most 200 characters (`horses_photo_key`, `profiles_photo_key`), with a test for each way to break them. A replaced or removed photo's file stays in S3 until the clean-up job (issue #376); nothing points to it.
 - **A trainer's wins are checked in the database too, and kept apart from the public wins** (decision 0088, R28): `horse_wins` is in the `app` schema and no public query reads it. Every length, list and format has its own check; a horse wins a race once (`horse_wins_same_race_key`, removed wins aside); and at most 200 wins for a horse, held by a small trigger (`horse_wins_at_most_200`) that locks the horse first so two wins added together are counted one after the other. A horse with a win here, removed or not, keeps its name, like a horse with a public win. Wins are hidden with their horse and come back with it.
 - **A removed horse is hidden the same way, and takes its races and its notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. Its updates are not hidden: they stay and name no horse (decision 0091). The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
-- **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
+- **Two schemas, one database:** the app's people in `app`, public content in `content`, so a later login for the public website can be allowed to read the content only (decisions 0063 and 0092). Every content table has `version` and `updated_at`, moved by a trigger (`content.touch_row`) on every change, and the public answer's unchanged-check reads the newest `updated_at`. The first content is loaded by `npm run db:seed:content` from the app's own lists; it adds only what is missing.
 - **Least privilege:** our API's database user may only read and write these tables, never change their structure, and needs use of both schemas. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
 - **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.
 - **Changes only through migration files**, run on development first, then preview, then production. Never by hand.
@@ -441,4 +480,4 @@ Standards: PostgreSQL documentation (data types, constraints, indexes); the Post
 1. **Public facts move into the database: yes.** Wins, the trainer list and the race calendar move from the app's code into the database, so the admin adds a win without a new app release and the website reads them from our API too.
 2. **Deleting: all allowed.** A trainer may delete their own update, their own race entry and their own horse (added 2026-12-16, decision 0077), any member their own comment, and the admin any comment and any update. Each is hidden first (`deleted_at`), can be brought back, and is written in `audit_log`.
 3. **Order of work.** Recommended: members' data first (people, horses, races, updates, likes, comments, views), then notifications and phones, then the public facts.
-4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. The app's 12 tables are in the `app` schema. The app's Invite asks only full name, email and role (PR #219), and the app's sign-in knows every role by their account (issue #200). Still to do: moving the public content into `content` with a public horses list for the wins (issue #198); until then the wins still point at the app's horses ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)).
+4. **Public content and the app's people are kept apart (2026-12-15).** One database with two schemas: `content` (Team page trainers, public horses, wins, race calendar) and `app` (accounts and everything they do in the app). An account is no longer linked to a trainer on the Team page. Built in our API: a trainer's horses, race entries and updates belong to their account, and the tables above show it. The app's 12 tables are in the `app` schema. The app's Invite asks only full name, email and role (PR #219), and the app's sign-in knows every role by their account (issue #200). Built 2026-12-20 (migration `20261219230338_content_schema`): the public content is in `content` with its own horses list, and the wins point at it, not at the app's horses (issue #198; [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)).

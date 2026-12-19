@@ -1,12 +1,5 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  integer,
-  pgTable,
-  smallint,
-  text,
-  timestamp,
-} from 'drizzle-orm/pg-core';
+import { check, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, id } from './columns.js';
 
@@ -21,30 +14,6 @@ export const accountStatus = app.enum('account_status', [
   'active',
   'removed',
 ]);
-
-// The trainers on the public Team page: published content, never sign-in accounts (decision 0063).
-export const trainers = pgTable(
-  'trainers',
-  {
-    id: id(),
-    slug: text('slug').notNull().unique(),
-    fullName: text('full_name').notNull(),
-    country: text('country').notNull(),
-    knownFor: text('known_for'),
-    photoKey: text('photo_key'),
-    teamOrder: integer('team_order').notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [
-    check('trainers_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
-    check(
-      'trainers_full_name_length',
-      sql`char_length(${t.fullName}) between 1 and 80`,
-    ),
-    check('trainers_country', sql`${t.country} in ('uae', 'uk', 'france')`),
-    check('trainers_team_order_positive', sql`${t.teamOrder} > 0`),
-  ],
-);
 
 export const profiles = app.table(
   'profiles',

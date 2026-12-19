@@ -4,6 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { Database } from '../src/database/database.js';
 import {
+  contentHorses,
   horses,
   notifications,
   updates,
@@ -120,7 +121,7 @@ describe('Removing a horse hides it and its races, and keeps its updates (e2e)',
     await db.delete(updates).where(eq(updates.id, updateId));
   });
 
-  it('keeps a removed horse’s public wins showing, since wins are public facts', async () => {
+  it('never changes a public win when a trainer removes or renames the horse of the same name (decision 0063)', async () => {
     const horse = (
       await request(server())
         .post('/horses')
@@ -128,9 +129,13 @@ describe('Removing a horse hides it and its races, and keeps its updates (e2e)',
         .send({ name: 'Famous Winner' })
         .expect(201)
     ).body as { id: string; slug: string };
+    const [publicHorse] = await db
+      .insert(contentHorses)
+      .values({ slug: 'famous-winner', name: 'Famous Winner' })
+      .returning();
     await db.insert(wins).values({
       slug: 'hrem-famous-winner-win',
-      horseId: horse.id,
+      horseId: publicHorse!.id,
       raceDate: daysFromToday(-10),
       country: 'uae',
       raceNameEn: 'Test Stakes',
@@ -144,6 +149,11 @@ describe('Removing a horse hides it and its races, and keeps its updates (e2e)',
     });
 
     await request(server())
+      .patch(`/horses/${horse.id}`)
+      .set(as(s.token.one))
+      .send({ name: 'Renamed Winner' })
+      .expect(200);
+    await request(server())
       .delete(`/horses/${horse.id}`)
       .set(as(s.token.one))
       .expect(204);
@@ -151,7 +161,10 @@ describe('Removing a horse hides it and its races, and keeps its updates (e2e)',
     const win = await request(server())
       .get('/wins/hrem-famous-winner-win')
       .expect(200);
-    expect(win.body.horse).toEqual({ slug: horse.slug, name: 'Famous Winner' });
+    expect(win.body.horse).toEqual({
+      slug: 'famous-winner',
+      name: 'Famous Winner',
+    });
     await request(server())
       .get(`/horses/${horse.slug}`)
       .set(as(s.token.owner))

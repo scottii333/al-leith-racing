@@ -3,7 +3,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { daysFromToday } from './support/dates.js';
 import type { Database } from '../src/database/database.js';
-import { wins } from '../src/database/schema/index.js';
+import { horseWins } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -135,19 +135,13 @@ describe('Horse details (e2e, decision 0087)', () => {
       name: 'Detailed Winner',
       breed: 'Thoroughbred',
     }).expect(201);
-    await db.insert(wins).values({
-      slug: 'horse-details-detailed-winner-win',
+    await db.insert(horseWins).values({
       horseId: horse.id,
+      addedBy: s.accounts.one.id,
+      raceName: 'Test Stakes',
+      racecourse: 'Meydan',
+      country: 'AE',
       raceDate: daysFromToday(-10),
-      country: 'uae',
-      raceNameEn: 'Test Stakes',
-      raceNameAr: 'سباق تجريبي',
-      racecourseEn: 'Meydan',
-      racecourseAr: 'ميدان',
-      categoryEn: 'Group 3 · UAE',
-      categoryAr: 'الفئة الثالثة · الإمارات',
-      reportEn: 'Won over 1,200m on dirt.',
-      reportAr: 'فاز على مسافة 1200 متر على المضمار الرملي.',
     });
 
     await edit(s.token.one, horse.id, {

@@ -1,5 +1,7 @@
 import type { Database } from '../../src/database/database.js';
+import { max } from 'drizzle-orm';
 import {
+  contentHorses,
   horses,
   horseTrainers,
   profiles,
@@ -15,23 +17,32 @@ export async function seedStable(
   { rulesAgreed = true }: { rulesAgreed?: boolean } = {},
 ) {
   const Tag = tag[0]!.toUpperCase() + tag.slice(1);
-  // The public Team page, kept apart from the accounts below (decision 0063).
+  // The public Team page, kept apart from the accounts below (decision 0063). Each file's trainers go last in their country, since a place is used once.
+  const [last] = await db.select({ n: max(trainers.position) }).from(trainers);
+  const place = (last?.n ?? 0) + 1;
   const [teamOne, teamTwo] = await db
     .insert(trainers)
     .values([
       {
         slug: `${tag}-trainer-one`,
         fullName: `${Tag} Trainer One`,
+        fullNameAr: `${Tag} مدرب أول`,
         country: 'uae',
-        teamOrder: 1,
+        position: place,
       },
       {
         slug: `${tag}-trainer-two`,
         fullName: `${Tag} Trainer Two`,
+        fullNameAr: `${Tag} مدرب ثان`,
         country: 'uk',
-        teamOrder: 2,
+        position: place,
       },
     ])
+    .returning();
+  // The horse of the public wins, apart from the trainers' own horses below (decision 0063).
+  const [publicHorse] = await db
+    .insert(contentHorses)
+    .values({ slug: `${tag}-public-star`, name: `${Tag} Public Star` })
     .returning();
   const person = (
     key: string,
@@ -79,6 +90,7 @@ export async function seedStable(
   return {
     teamOne: teamOne!,
     teamTwo: teamTwo!,
+    publicHorse: publicHorse!,
     horseOne: horseOne!,
     horseTwo: horseTwo!,
     accounts: { one: one!, two: two!, owner: owner!, admin: admin! },
