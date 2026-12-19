@@ -33,4 +33,22 @@ describe('createRaceDaySchema', () => {
       expect(createRaceDaySchema.safeParse(bad).success).toBe(false);
     }
   });
+
+  it('refuses hidden characters in the race name, a band written backwards, a repeated number and a huge prize', () => {
+    for (const bad of [
+      withRace({ name: 'Cup\u0000' }),
+      withRace({ name: 'Cup\u202eevil' }),
+      withRace({ raceClass: 'handicap', band: '90-70' }),
+      withRace({ prizeAed: 2_000_000_000 }),
+      {
+        ...day,
+        races: [
+          { ...day.races[0], number: 1 },
+          { ...day.races[0], number: 1 },
+        ],
+      },
+    ]) {
+      expect(createRaceDaySchema.safeParse(bad).success).toBe(false);
+    }
+  });
 });
