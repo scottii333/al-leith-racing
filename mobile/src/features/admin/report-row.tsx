@@ -9,6 +9,7 @@ import type { AdminReport } from '@/lib/api/admin-reports-read';
 import { timeAgo } from '@/lib/time-ago';
 
 import { outcomeKey, reportHeadline, reportOverline } from './report-list';
+import { RowOutcome } from './report-row-outcome';
 import { ReportTile } from './report-tile';
 
 type ReportRowProps = { report: AdminReport; now: number; onPress: () => void };
@@ -31,7 +32,8 @@ function useRowWords(report: AdminReport, now: number) {
 
 /**
  * One report in the list: what it is about, the reason, who reported it and when; a closed one adds
- * what was done and by whom. Android lists have no arrows, so only iPhone shows one.
+ * what was done and by whom, under the words, on its own lines. Android lists have no arrows, so
+ * only iPhone shows one.
  */
 export function ReportRow({ report, now, onPress }: ReportRowProps) {
   const theme = useTheme();
@@ -41,28 +43,30 @@ export function ReportRow({ report, now, onPress }: ReportRowProps) {
       accessibilityRole="button"
       accessibilityLabel={Object.values(words).filter(Boolean).join(', ')}
       onPress={onPress}
-      className="min-h-touch flex-row items-start gap-compact px-md py-compact active:opacity-70"
+      className={`min-h-touch px-md pt-compact active:opacity-70 ${words.outcome ? 'pb-xs' : 'pb-compact'}`}
     >
-      <ReportTile kind={report.target.kind} size={size.touch} />
-      <View className="flex-1 gap-hair">
-        <View className="flex-row items-baseline gap-sm">
-          <Text className="flex-1 text-caption text-muted" numberOfLines={1}>
-            {words.overline}
+      <View className="flex-row items-start gap-compact">
+        <ReportTile kind={report.target.kind} size={size.touch} />
+        <View className="flex-1">
+          <View className="flex-row items-baseline gap-sm">
+            <Text className="flex-1 text-caption text-muted" numberOfLines={1}>
+              {words.overline}
+            </Text>
+            <Text className="text-caption text-muted">{words.when}</Text>
+          </View>
+          <Text className="text-body font-bold text-foreground" numberOfLines={1}>
+            {words.headline}
           </Text>
-          <Text className="text-caption text-muted">{words.when}</Text>
+          <Text className="text-body text-foreground">{words.reason}</Text>
+          <Text className="text-caption text-muted">{words.reporter}</Text>
         </View>
-        <Text className="text-body font-semibold text-foreground" numberOfLines={1}>
-          {words.headline}
-        </Text>
-        <Text className="text-label font-normal text-foreground">{words.reason}</Text>
-        <Text className="text-caption text-muted">{words.reporter}</Text>
-        {words.outcome ? <Outcome label={words.outcome} closer={words.closer} /> : null}
+        {Platform.OS === 'ios' ? (
+          <View className="self-center">
+            <Icon name={arrowForward()} size={16} color={theme.muted} />
+          </View>
+        ) : null}
       </View>
-      {Platform.OS === 'ios' ? (
-        <View className="self-center">
-          <Icon name={arrowForward()} size={14} color={theme.muted} />
-        </View>
-      ) : null}
+      {words.outcome ? <RowOutcome label={words.outcome} closer={words.closer} /> : null}
     </Pressable>
   );
 }
