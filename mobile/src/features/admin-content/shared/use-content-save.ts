@@ -1,7 +1,7 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { useTranslation } from '@/i18n';
+import { type MessageKey, useTranslation } from '@/i18n';
 import type { ContentProblem, ContentWrite } from '@/lib/api/admin-content-write';
 import { showToast } from '@/lib/toast';
 
@@ -17,6 +17,8 @@ type UseContentSave = {
    * problem of its own, which the screen already shows under that box.
    */
   save: () => Promise<ContentWrite | undefined>;
+  /** What the toast says after a good save; "Horse saved" style by default, "Horse added" for an Add form. */
+  saved?: MessageKey;
 };
 
 /**
@@ -24,7 +26,7 @@ type UseContentSave = {
  * keeps the form and says why when the server did not keep it, and after a save goes back with a
  * short "saved" toast (decision 0071). The lists load again inside `useContentWrite`.
  */
-export function useContentSave({ kind, dirty, save }: UseContentSave) {
+export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
   const { t } = useTranslation();
   const router = useRouter();
   const [problem, setProblem] = useState<ContentProblem>();
@@ -36,21 +38,27 @@ export function useContentSave({ kind, dirty, save }: UseContentSave) {
     }),
   );
 
+  // Also for a hide or restore, which leaves the form without asking about unsaved changes.
+  const finish = (words: MessageKey) => {
+    setLeaving(true);
+    allowLeaving();
+    router.back();
+    showToast(t(words));
+  };
+
   // Returns the saving, so Save shows its spinner and ignores taps until it ends.
   const submit = async () => {
     setProblem(undefined);
     const result = await save();
     if (!result) return;
     if (!result.ok) return setProblem(result.problem);
-    setLeaving(true);
-    allowLeaving();
-    router.back();
-    showToast(t(`adminContent.saved.${kind}`));
+    finish(saved ?? `adminContent.saved.${kind}`);
   };
 
   return {
     problem,
     submit,
+    finish,
     cancel: () => router.back(),
     clearProblem: () => setProblem(undefined),
   };

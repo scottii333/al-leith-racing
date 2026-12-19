@@ -1,0 +1,145 @@
+# The system admin's Content > Horses (docs/admin.md, decision 0092; development build only, signed in
+# as the dev admin, the local API with /admin/content/horses running, `npx expo start` running): add a
+# horse with a new made-up name, see the checks and the discard question, change its name and country,
+# hide it, bring it back and hide it again, so a rerun finds the list as it was.
+#
+# Development data only. The horse is left hidden, and a hidden name can be used again.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/cms-horses.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+
+# A horse's name is letters only: "Test" and 8 random letters, and the same with " Edit" after the change.
+- evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters; output.newName = output.horseName + ' Edit';}
+
+# Account > Content > Horses. The row says "Horses, 53"; the tab bar's own "Horses" has no count.
+- tapOn: 'Account'
+- tapOn: 'Content.*'
+- extendedWaitUntil:
+    visible: 'Horses, \d+'
+    timeout: 15000
+- tapOn: 'Horses, \d+'
+- extendedWaitUntil:
+    visible: 'Horses: \d+.*|No horses yet\.'
+    timeout: 15000
+- assertVisible: 'Search horses'
+
+# Add horse: Save is off until something is typed; a name with digits is refused under its box.
+- tapOn: 'Add'
+- extendedWaitUntil:
+    visible: 'Add horse'
+    timeout: 5000
+- tapOn:
+    id: 'content-horse-name'
+- inputText: 'Horse 2'
+- tapOn: 'Save'
+- assertVisible: 'Write the horse.*English letters.*'
+
+# Leaving with typed words asks first; Keep editing stays, Discard leaves.
+- tapOn: 'Cancel'
+- assertVisible: 'Discard changes\?'
+- tapOn: 'Keep editing'
+- assertVisible: 'Add horse'
+- tapOn: 'Cancel'
+- tapOn: 'Discard'
+- extendedWaitUntil:
+    visible: 'Search horses'
+    timeout: 5000
+
+# Add it for real: the name, then Save; "Horse added" shows and the horse is in the list.
+- tapOn: 'Add'
+- tapOn:
+    id: 'content-horse-name'
+- inputText: ${output.horseName}
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Horse added'
+    timeout: 20000
+- tapOn: 'Search horses'
+- inputText: ${output.horseName}
+- extendedWaitUntil:
+    visible: 'Horses: 1.*'
+    timeout: 10000
+- assertVisible: 'Open ${output.horseName}.*'
+
+# Edit horse: the name and the country (Ireland), then Save; the old name no longer matches the search.
+- tapOn: 'Open ${output.horseName}.*'
+- extendedWaitUntil:
+    visible: 'Edit horse'
+    timeout: 5000
+- assertVisible: 'Trainers.*'
+- tapOn:
+    id: 'content-horse-name'
+- eraseText: 40
+- inputText: ${output.newName}
+- tapOn: 'Bred in.*'
+- tapOn: 'Ireland'
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Horse saved'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'No horse matches your search\.'
+    timeout: 10000
+# The search box now holds the old name, so tap it by that.
+- tapOn: ${output.horseName}
+- eraseText: 60
+- inputText: ${output.newName}
+- extendedWaitUntil:
+    visible: 'Open ${output.newName}.*Ireland.*'
+    timeout: 10000
+
+# Hide it: the question first, then "Horse hidden" and the Hidden pill on its row.
+- tapOn: 'Open ${output.newName}.*'
+- extendedWaitUntil:
+    visible: 'Hide horse'
+    timeout: 5000
+- tapOn: 'Hide horse'
+- assertVisible: 'Hide ${output.newName}\?'
+- tapOn:
+    text: 'Hide horse'
+    below:
+      text: 'Hide ${output.newName}\?'
+- extendedWaitUntil:
+    visible: 'Horse hidden'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Open ${output.newName}.*Hidden.*'
+    timeout: 10000
+
+# Bring it back, then hide it again so the list ends as it began.
+- tapOn: 'Open ${output.newName}.*'
+- extendedWaitUntil:
+    visible: 'Restore horse'
+    timeout: 5000
+- tapOn: 'Restore horse'
+- assertVisible: 'Restore ${output.newName}\?'
+- tapOn:
+    text: 'Restore horse'
+    below:
+      text: 'Restore ${output.newName}\?'
+- extendedWaitUntil:
+    visible: 'Horse restored'
+    timeout: 20000
+- assertNotVisible: 'Open ${output.newName}.*Hidden.*'
+- tapOn: 'Open ${output.newName}.*'
+- extendedWaitUntil:
+    visible: 'Hide horse'
+    timeout: 5000
+- tapOn: 'Hide horse'
+- tapOn:
+    text: 'Hide horse'
+    below:
+      text: 'Hide ${output.newName}\?'
+- extendedWaitUntil:
+    visible: 'Horse hidden'
+    timeout: 20000

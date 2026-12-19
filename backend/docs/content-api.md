@@ -2,7 +2,7 @@
 
 **In plain words:** this page is the exact agreement between our server and the app for the content system (the "CMS", [decision 0092](../../mobile/docs/decisions/0092-cms-for-public-content.md)). It says which addresses exist, who may call each, the shape of every answer, every limit on every field, every error and how the answer is cached. The server engineers and the app engineer build against this page at the same time, so a change here is a change to both and is made in the same pull request. Rules R32 to R35 in [spec.md](../../mobile/docs/spec.md) say what must be true; this page says how.
 
-**State (2026-12-20):** the contract is written. Built so far: the schema (B1), the shared rules (B2) and the admin addresses for trainers (B3, `src/content/trainers/`) and for wins (B5, `src/content/wins/`, `test/content-wins.e2e-spec.ts`). The rest is built slice by slice. The old admin addresses `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` are already gone. The old public addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers` and `GET /trainers/:slug` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
+**State (2026-12-20):** the contract is written. Built so far: the schema (B1), the shared rules (B2) and the admin addresses for trainers (B3, `src/content/trainers/`) and for wins (B5, `src/content/wins/`, `test/content-wins.e2e-spec.ts`), the public answer `GET /content` and the stable numbers' two admin addresses (B6: `src/content/public/`, `src/content/stable-facts/`). The rest is built slice by slice. The old admin addresses `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` are already gone. The old public addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers` and `GET /trainers/:slug` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
 
 **Built so far (slice B4):** the five addresses of the public horses, `GET`, `POST`, `PATCH`, `DELETE` and `POST .../restore` under `/admin/content/horses` (`src/content/horses/`, tests in `test/content-horses.e2e-spec.ts`). A horse's `bredIn` may be left out or `null` (the seed has horses without one). An edit that changes nothing saves nothing: the same version comes back and the record gets no line. Hiding or restoring one that is already so answers 204 and writes nothing.
 
@@ -146,8 +146,9 @@ How the app uses each part:
 - `If-None-Match` equal to the tag: **304**, no body, the same headers.
 - Every request first runs one cheap query (`max(updated_at)` and the count over the content tables), then compares. The server may keep the built body in memory **only while the tag is the same and for at most 30 minutes**, so the links in it still have at least 30 minutes left. A changed tag rebuilds at once, also on a second server.
 - **The app may send `If-None-Match` only when the copy it holds is under 45 minutes old.** An older copy has links that may be near expiry, so the app asks without the header and takes the full answer with fresh links.
+- Built as written in `src/content/public/`. The unchanged-check counts the link rows too (`trainer_horses`, `win_trainers`), so changing only a trainer's horse list or a win's trainers moves the tag even if a route forgot to touch the parent row. If the stable numbers row was never seeded the answer is **503** with `errorCode: "content_not_ready"` and `Cache-Control: no-store` (an incomplete answer would show wrong facts; the app reader sees any non-200 as "unavailable" and keeps its saved copy or the bundled snapshot). It is not a 500, so a missing seed is not counted as a server fault.
 - Throttle: `@Throttle({ default: { limit: 60, ttl: 60_000 } })` per address (the global 120 a minute still applies), 429 above. On AWS the WAF has a rate rule on `/content` (owner makes it in the console).
-- Errors: only 429 (too many requests) and 500. A photo that cannot get a link is sent as `null` and the rest answers (as `PhotoFiles.url` does today), so a storage problem never hides the content.
+- Errors: only 429 (too many requests), 503 `content_not_ready` (stable numbers not seeded) and 500. A photo that cannot get a link is sent as `null` and the rest answers (as `PhotoFiles.url` does today), so a storage problem never hides the content.
 
 ## 4. The admin shapes
 
@@ -167,7 +168,8 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 
 - Trainers: inside a country the shown ones come first in their place, then the hidden ones. A reorder saves each moved trainer in two steps, so its `version` grows by 2, not 1. A guard answer (401, 403) is sent before the handler and has no `Cache-Control: no-store`; it holds no data.
 - `GET /admin/content/trainers|horses|wins` answers `{ "items": [ ...admin items... ], "total": 14 }`: **the whole set, in the order of section 2, not paged**, at most 500 rows. This is the one exception to "every list comes in pages": content is a few dozen rows, and Reorder and the phone-side search need all of them. (If `total` ever passes 300, decision 0092 says to page them.)
-- `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`.
+- `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`. When the row was never seeded (`npm run db:seed:content`) it answers **404**, and so does `PUT`.
+- `PUT /admin/content/stable-facts` that changes no figure writes nothing: the version stays and no record line is made.
 
 ## 5. Writes
 
