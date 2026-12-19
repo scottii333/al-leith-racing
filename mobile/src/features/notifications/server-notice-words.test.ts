@@ -65,10 +65,10 @@ describe('serverNoticeWords', () => {
     };
     expect(serverNoticeWords(reply, 'en')).toEqual({
       who: 'Karl Burke',
-      text: 'replied to your comment.',
+      text: 'replied in the comments.',
       href: '/members/post/01900000-0000-7000-8000-0000000000a1',
     });
-    expect(serverNoticeWords(reply, 'ar').text).toBe('ردّ على تعليقك.');
+    expect(serverNoticeWords(reply, 'ar').text).toBe('ردّ في التعليقات.');
     expect(serverNoticeWords({ ...reply, updateId: undefined }, 'en').href).toBe('/members/home');
   });
 
