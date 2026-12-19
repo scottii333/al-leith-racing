@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import { appliedTrainers } from '@/lib/trainer-choice';
+import { appliedTrainers, stillListed } from '@/lib/trainer-choice';
 
 import { filterHorses, type HorseSort, sortHorses, trainersOfHorses } from './horse-filter';
 
@@ -14,10 +14,15 @@ export const DEFAULT_HORSES: HorsesChoice = { sort: 'az', trainers: [] };
 /** The owner's Horses choices: the sort and trainers from the sheet, and the search. */
 export function useOwnerHorses(horses: readonly StableHorse[]) {
   const { language } = useTranslation();
-  const [choice, setChoice] = useState<HorsesChoice>(DEFAULT_HORSES);
+  const [saved, setChoice] = useState<HorsesChoice>(DEFAULT_HORSES);
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
-  const trainers = useMemo(() => trainersOfHorses(horses), [horses]);
+  const trainers = useMemo(() => trainersOfHorses(horses, language), [horses, language]);
+  // A ticked trainer whose horses are gone is dropped, so no hidden filter keeps the list empty.
+  const choice = useMemo(
+    () => ({ ...saved, trainers: stillListed(saved.trainers, trainers) }),
+    [saved, trainers],
+  );
 
   const found = useMemo(
     () => (chosen: readonly string[]) => filterHorses(horses, chosen, query),

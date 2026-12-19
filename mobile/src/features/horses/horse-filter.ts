@@ -22,12 +22,15 @@ function newer(a: StableHorse, b: StableHorse): number {
  * The trainers of these horses, A to Z. Trainer accounts are not the public Team page (decision
  * 0063), so the sheet lists the trainers found on the horses.
  */
-export function trainersOfHorses(horses: readonly StableHorse[]): HorseTrainer[] {
+export function trainersOfHorses(
+  horses: readonly StableHorse[],
+  language?: string,
+): HorseTrainer[] {
   const found = new Map(
     horses.flatMap(accountsOf).map(({ id, name, photoUrl }) => [id, { id, name, photoUrl }]),
   );
   return [...found.values()].sort(
-    (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+    (a, b) => a.name.localeCompare(b.name, language) || a.id.localeCompare(b.id),
   );
 }
 
