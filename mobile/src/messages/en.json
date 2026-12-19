@@ -91,7 +91,6 @@
     "resendIn": "Resend in {time}",
     "waitSeconds": "Seconds to wait: {seconds}",
     "resendReady": "You can send a new code now.",
-    "resent": "A new code is on its way. Use the newest one.",
     "changed": "Your password was changed. Sign in with the new password.",
     "ok": "OK",
     "errors": {
