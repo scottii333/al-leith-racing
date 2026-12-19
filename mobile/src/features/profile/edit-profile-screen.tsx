@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ErrorText } from '@/components/ui/error-text';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size, spacing } from '@/constants/theme';
@@ -12,7 +11,6 @@ import { usePhotoPicker } from '@/hooks/use-photo-picker';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
-import type { SaveProblem } from '@/lib/api/save-problem';
 import { useChangeOwnPhoto } from '@/lib/change-photo';
 import {
   canRemovePhoto,
@@ -40,19 +38,15 @@ export function EditProfileScreen() {
   const name = useSignedInName();
   const kept = useSession()?.photoUrl;
   const [choice, setChoice] = useState<PhotoChoice>();
-  const [problem, setProblem] = useState<SaveProblem | 'upload-failed'>();
   const change = useChangeOwnPhoto();
   const save = async () => {
     if (!hasPhotoChange(choice)) return router.back();
     const result = await change(choice);
     if (typeof result !== 'string' || result === 'removed') return router.back();
-    setProblem(result);
+    // The canvas shows a failed photo as the phone's own alert, like a photo that is too big.
+    Alert.alert(result === 'upload-failed' ? t('photo.notSent') : t(SAVE_PROBLEM_WORDS[result]));
   };
-  const pick = (next: PhotoChoice) => {
-    setChoice(next);
-    setProblem(undefined);
-  };
-  const pickPhoto = usePhotoPicker([1, 1], (photo) => pick({ kind: 'set', photo }));
+  const pickPhoto = usePhotoPicker([1, 1], (photo) => setChoice({ kind: 'set', photo }));
   const { busy, press: pressSave } = usePressOnce(save);
 
   return (
@@ -87,18 +81,9 @@ export function EditProfileScreen() {
             <TextButton
               testID="edit-profile-remove-photo"
               label={t('photo.remove')}
-              onPress={() => pick(choiceAfterRemove(kept))}
+              onPress={() => setChoice(choiceAfterRemove(kept))}
             />
           ) : null}
-          <ErrorText
-            text={
-              problem === 'upload-failed'
-                ? t('photo.notSent')
-                : problem
-                  ? t(SAVE_PROBLEM_WORDS[problem])
-                  : undefined
-            }
-          />
         </View>
         <View className="gap-lg self-center px-md tablet:max-w-form" style={{ width: '100%' }}>
           <NameLine name={name} />
