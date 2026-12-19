@@ -36,7 +36,7 @@ Owners and the admin see the title **"Horses"**, alone, and every trainer's hors
 
 ## A horse's page
 
-**Pull down (since 2026-12-18, issue #290):** pulling a horse's page down asks our server for the horses again. If asking fails, the page stays as it was and shows "Could not update, pull down to try again." above the tabs. **Not working yet when a card opened the page on an iPhone (iOS 18 and later):** the card grows into the page ([decision 0025](./decisions/0025-in-app-motion.md)), and iOS's own swipe down at the top closes that page before the refresh can start. A page opened another way, for example from a race, does refresh.
+**Pull down (since 2026-12-18, issue #290):** pulling a horse's page down asks our server for the horses again, and for the horse's Record (its wins) when the Record is open (`src/lib/api/refresh-lists.ts`). If asking fails, the page stays as it was and shows "Could not update, pull down to try again." above the tabs. **Not working yet when a card opened the page on an iPhone (iOS 18 and later):** the card grows into the page ([decision 0025](./decisions/0025-in-app-motion.md)), and iOS's own swipe down at the top closes that page before the refresh can start. A page opened another way, for example from a race, does refresh.
 
 - A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button. Once the photo scrolls away, a bar fades in behind Back with the horse's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Two tabs:
@@ -54,6 +54,8 @@ Built from the approved preview (screen 8 for trainers, 5 for owners), 2026-11-1
 - Files: `src/app/members/(home,races,trainers,horses,account)/account.tsx`, `src/features/profile/own-profile-screen.tsx` (a trainer's, from the account), `src/features/profile/profile-view.tsx` (the page itself, shared with other people's profiles), `src/features/settings/settings-screen.tsx` (owners and the admin, the same screen as Settings without Back).
 
 ## Profiles (other people's, and yours from a post)
+
+- **Pull down (since 2026-12-19):** pulling a profile down, a trainer's own Account tab or anyone's profile opened from Trainers, an update or a like, asks our server again for their updates and horses (and, on someone else's profile, for the trainer's name and photo), so the counts under the photo are fresh too. If asking fails, the page keeps what it had and shows "Could not update, pull down to try again." under the role; a tab with nothing saved shows its own "Try again" as before. The Trainers tab already had it.
 
 - The **cover** runs from edge to edge, under the clock, with no rounded corners. It is **one Al Leith brand background, the same for everyone**, and nobody can change it ([decision 0038](./decisions/0038-account-is-settings.md)). Since 2026-12-05 it is the **Al Leith silk wave** (`src/assets/profile/cover.jpg`): a silk ribbon in the logo's crimson, black and emerald on brand navy, the same in light and dark. Navy shows behind it while it loads, and screen readers skip it because it is decoration. Until then it was plain navy.
 - The **profile photo** sits on top of the cover, never under it.
