@@ -1,6 +1,6 @@
 import type { HorseWin } from '@/lib/api/horse-wins';
 
-import { winLines, type WinWords } from './win-lines';
+import { spokenWin, winLines, type WinWords } from './win-lines';
 
 const words: WinWords = {
   distance: (metres) => `${metres.toLocaleString('en-GB')}m`,
@@ -44,5 +44,15 @@ describe('winLines', () => {
       place: 'Meydan · 4 Dec 2026',
       facts: '1,200m · Dirt',
     });
+  });
+});
+
+describe('what a screen reader says for a row', () => {
+  it('reads the race sentence, then the facts, and nothing extra when there are none', () => {
+    const sentence = 'Test race at Meydan, 18 Dec 2026';
+    expect(spokenWin(sentence, { title: 'T', place: 'P', facts: '1,600m · Turf' })).toBe(
+      `${sentence}. 1,600m · Turf`,
+    );
+    expect(spokenWin(sentence, { title: 'T', place: 'P', facts: undefined })).toBe(sentence);
   });
 });
