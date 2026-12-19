@@ -14,8 +14,18 @@ const photo = { uri: 'file:///photo.jpg', width: 1200, height: 1200 };
 describe('checkPhoto', () => {
   it('accepts a JPEG, PNG or HEIC photo within the size limit', () => {
     for (const mimeType of ['image/jpeg', 'image/png', 'image/heic', 'IMAGE/JPEG']) {
-      expect(checkPhoto({ ...photo, mimeType, fileSize: 2_000_000 })).toEqual({ ok: true, photo });
+      expect(checkPhoto({ ...photo, mimeType, fileSize: 2_000_000 })).toEqual({
+        ok: true,
+        photo: { ...photo, mimeType: mimeType.toLowerCase(), bytes: 2_000_000 },
+      });
     }
+  });
+
+  it('names an iPhone HEIF photo HEIC, as our server does, and keeps its size for sending', () => {
+    expect(checkPhoto({ ...photo, mimeType: 'image/heif', fileSize: 900 })).toEqual({
+      ok: true,
+      photo: { ...photo, mimeType: 'image/heic', bytes: 900 },
+    });
   });
 
   it('refuses a photo over 10 MB', () => {

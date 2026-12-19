@@ -11,6 +11,7 @@ import {
   seesAllTrainers,
   startSession,
   type Session,
+  updateSession,
 } from '@/lib/session';
 
 const trainer: Session = { role: 'trainer', userId: 'acct-karl', fullName: 'Karl Burke' };
@@ -166,5 +167,29 @@ describe('the session store', () => {
     startSession(trainer);
     startSession(trainer);
     expect(clean).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('updateSession', () => {
+  afterEach(() => endSession());
+
+  it('changes the photo of the person signed in, keeping everything else', () => {
+    startSession(trainer);
+    updateSession({ photoUrl: 'https://c.test/p.jpg?s=1' });
+    expect(getSession()).toEqual({ ...trainer, photoUrl: 'https://c.test/p.jpg?s=1' });
+    updateSession({ photoUrl: undefined });
+    expect(getSession()?.photoUrl).toBeUndefined();
+  });
+
+  it('does not clear what other people left on this phone, and does nothing when signed out', () => {
+    const cleaned = jest.fn();
+    clearOnSignOut(cleaned);
+    startSession(trainer);
+    updateSession({ photoUrl: 'https://c.test/p.jpg' });
+    expect(cleaned).not.toHaveBeenCalled();
+    endSession();
+    cleaned.mockClear();
+    updateSession({ photoUrl: 'https://c.test/q.jpg' });
+    expect(getSession()).toBeUndefined();
   });
 });

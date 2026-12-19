@@ -10,6 +10,8 @@ export type Session = {
   /** Our profile id, from `GET /me`: who this is, and whose things a trainer sees. */
   userId: string;
   fullName?: string;
+  /** The person's profile photo as a 1-hour link from `GET /me`; nothing when they have none. */
+  photoUrl?: string;
   /** True until the person agrees to the current community rules (`GET /me`, decision 0076). */
   rulesToAccept?: boolean;
 };
@@ -87,6 +89,13 @@ export function startSession(session: Session) {
   const someoneElse = current !== undefined && personOf(current) !== personOf(session);
   current = session;
   if (someoneElse) cleaners.forEach((clean) => clean());
+  emit();
+}
+
+/** Changes a few facts of the person signed in, such as their photo, without treating it as a new sign-in. */
+export function updateSession(change: Partial<Pick<Session, 'photoUrl'>>) {
+  if (!current) return;
+  current = { ...current, ...change };
   emit();
 }
 
