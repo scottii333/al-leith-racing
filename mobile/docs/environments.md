@@ -81,7 +81,7 @@ Docker runs small, sealed "boxes" on this computer. We use it **only** for the p
 5. Our API, from `backend/`: `cp .env.example .env`, `npm install`, `npm run db:up` (starts the database), `npm run db:migrate` (builds the tables), then `npm run start:dev`. Details: [backend/README.md](../../backend/README.md).
 6. The app, from `mobile/`: copy `.env.example` to `.env.development.local` and fill in the Cognito pool and app client IDs ([aws-setup.md](./aws-setup.md)), then `npm install` and `npm run ios`.
 
-The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` (once it exists) and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
+The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
 
 **Everyday commands** (from `backend/`): `npm run db:up` (start the database), `npm run start:dev` (start the API), `npm run db:down` (stop the database; its data stays).
 

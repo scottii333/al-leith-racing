@@ -1,0 +1,14 @@
+# Installed packages and build output
+node_modules/
+cdk.out/
+*.tsbuildinfo
+
+# Local settings: real account numbers never go in the repository
+.env
+.env.*
+!.env.example
+cdk.context.json
+
+# Logs and system files
+*.log
+.DS_Store
