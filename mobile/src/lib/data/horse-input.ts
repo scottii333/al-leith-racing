@@ -25,7 +25,7 @@ export type HorseInput = {
 /** A horse that passed the checks, as our server takes it (rule R9). */
 export type CheckedHorse = { name: string; bredIn?: BredIn; sex?: HorseSex; foaled?: number };
 
-export type HorseProblem = 'name' | 'duplicate' | 'foaled';
+export type HorseProblem = 'name' | 'duplicate' | 'foaled' | 'wins';
 
 /**
  * A horse's registered name: Latin letters (accents allowed), spaces, and the marks horse names
@@ -37,7 +37,10 @@ function nameProblem(
   name: string,
   key: string,
   existing: readonly { key: string }[],
+  keepName: string | undefined,
 ): HorseProblem | undefined {
+  // A horse with wins keeps the name its wins were published under (decision 0077).
+  if (keepName !== undefined && name !== keepName) return 'wins';
   if (name === '' || name.length > NAME_MAX || !NAME_LETTERS.test(name) || key === '')
     return 'name';
   return existing.some((horse) => horse.key === key) ? 'duplicate' : undefined;
@@ -52,20 +55,23 @@ function foaledProblem(foaled: number | undefined, thisYear: number): HorseProbl
 
 /**
  * Checks Add a horse before our server checks again: a name in Latin letters with the marks horse
- * names use, not already among the trainer's horses, and a real year foaled if one is given.
+ * names use, not already among the trainer's horses, and a real year foaled if one is given. A horse
+ * that must keep its name (one with wins) passes that name as `keepName`.
  */
 export function checkHorse(
   input: HorseInput,
   existing: readonly { key: string }[],
   thisYear: number,
+  keepName?: string,
 ): { ok: true; horse: CheckedHorse } | { ok: false; problems: HorseProblem[] } {
   const name = input.name.trim().replace(/\s+/g, ' ');
   const key = horseKey(name);
   const foaledText = input.foaled?.trim() ?? '';
   const foaled = foaledText === '' ? undefined : Number(foaledText);
-  const problems = [nameProblem(name, key, existing), foaledProblem(foaled, thisYear)].filter(
-    (problem): problem is HorseProblem => problem !== undefined,
-  );
+  const problems = [
+    nameProblem(name, key, existing, keepName),
+    foaledProblem(foaled, thisYear),
+  ].filter((problem): problem is HorseProblem => problem !== undefined);
   if (problems.length > 0) return { ok: false, problems };
   return { ok: true, horse: { name, bredIn: input.bredIn, sex: input.sex, foaled } };
 }

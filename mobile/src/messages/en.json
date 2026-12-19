@@ -1078,7 +1078,7 @@
       "race": "Race name",
       "racecourse": "Racecourse",
       "date": "Date",
-      "chooseDate": "Choose the race day",
+      "chooseDate": "Choose a day",
       "time": "Time",
       "chooseTime": "Choose a time",
       "distance": "Distance in metres",
@@ -1112,17 +1112,27 @@
     "cancel": "Cancel",
     "save": "Add",
     "name": "Name",
-    "bredIn": "Country bred",
+    "bredIn": "Bred in",
     "foaled": "Year foaled",
     "sex": "Sex",
     "optional": "(optional)",
     "errors": {
       "name": "Write the horse's registered name in English letters (up to 30).",
       "duplicate": "This horse is already in the stable.",
-      "foaled": "Write the year it was born, for example 2023."
+      "foaled": "Write the year it was born, for example 2023.",
+      "wins": "A horse with wins keeps its name."
     },
     "short": "Add horse",
     "added": "Horse added"
+  },
+  "horseActions": {
+    "edit": "Edit horse",
+    "remove": "Remove horse",
+    "removeTitle": "Remove this horse?",
+    "removeText": "Its races and updates go with it.",
+    "removed": "Horse removed",
+    "cantRemove": "Could not remove this horse",
+    "updated": "Horse updated"
   },
   "seenBy": {
     "title": "Seen by",

@@ -18,14 +18,22 @@ import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
 import { wordLines } from '@/lib/word-lines';
 
 import { trainerNames } from './horse-facts';
+import { HorseActions } from './horse-actions';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
 import { HorsePhoto } from './horse-photo';
 
 type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
 
+type HorsePageProps = {
+  horse: StableHorse;
+  pull?: PullDown;
+  /** True for the trainer who added the horse: only they get the "…" with Edit and Remove. */
+  own?: boolean;
+};
+
 /** One horse: a tall photo (or the logo) with its name, then Overview or Record. */
-export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown }) {
+export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({
@@ -60,6 +68,9 @@ export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown
         </View>
       </Animated.ScrollView>
       <BackButton passed={passed} title={horse.name} onPhoto={onPhoto} />
+      {own && horse.id ? (
+        <HorseActions horse={horse} id={horse.id} onPhoto={onPhoto && !passed} />
+      ) : null}
     </View>
   );
 }
