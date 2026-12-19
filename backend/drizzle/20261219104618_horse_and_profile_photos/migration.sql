@@ -1,0 +1,2 @@
+ALTER TABLE "app"."profiles" ADD CONSTRAINT "profiles_photo_key" CHECK (starts_with("photo_key", 'profiles/' || "id"::text || '/') and "photo_key" ~ '\.(jpg|png|heic)$' and char_length("photo_key") <= 200);--> statement-breakpoint
+ALTER TABLE "app"."horses" ADD CONSTRAINT "horses_photo_key" CHECK (starts_with("photo_key", 'horses/' || "id"::text || '/') and "photo_key" ~ '\.(jpg|png|heic)$' and char_length("photo_key") <= 200);

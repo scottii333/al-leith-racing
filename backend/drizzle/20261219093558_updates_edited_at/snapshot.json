@@ -1,0 +1,77 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2971f601-9a6a-488c-8902-164565daf94f",
+  "prevIds": [
+    "d4af4249-2b6e-4ff5-9bf1-97583da6256e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "updates",
+        "edited_at"
+      ],
+      "writes": [
+        "s|col|app.updates.edited_at",
+        "n|col|app.updates.edited_at",
+        "e|col|app.updates.edited_at"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "updates"
+      ],
+      "writes": [
+        "s|ck|app.updates.updates_edited_after_posting",
+        "n|ck|app.updates.updates_edited_after_posting",
+        "e|ck|app.updates.updates_edited_after_posting",
+        "n|con|app.updates.updates_edited_after_posting"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.updates.edited_at",
+        "n|col|app.updates.created_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "edited_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "updates_edited_after_posting",
+        "value": "\"edited_at\" is null or \"edited_at\" >= \"created_at\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

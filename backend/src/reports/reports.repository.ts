@@ -6,6 +6,7 @@ import {
   desc,
   eq,
   inArray,
+  isNotNull,
   isNull,
   lt,
   ne,
@@ -54,6 +55,7 @@ const updateTrainer = alias(profiles, 'update_trainer');
 const commentAuthor = alias(profiles, 'comment_author');
 const reportedAccount = alias(profiles, 'reported_account');
 const closer = alias(profiles, 'closer');
+const parentComment = alias(updateComments, 'parent_comment');
 const author = alias(profiles, 'author');
 
 // The person behind the reported thing: the update's trainer, the comment's writer, or the account itself.
@@ -63,7 +65,7 @@ export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
 >;
 
-// An update of a removed horse is hidden too, so it cannot be reported (decision 0077).
+// An update of a removed horse stays and can be reported, but names no horse (decision 0091).
 const shownHorse = and(
   eq(horses.id, updates.horseId),
   isNull(horses.deletedAt),
@@ -92,7 +94,7 @@ export class ReportsRepository {
       const [row] = await this.db
         .select({ trainerId: updates.trainerId, postedBy: updates.postedBy })
         .from(updates)
-        .innerJoin(horses, shownHorse)
+        .leftJoin(horses, shownHorse)
         .where(and(eq(updates.id, id), this.visibleUpdates(member)));
       return row && { kind, ...row };
     }
@@ -101,12 +103,15 @@ export class ReportsRepository {
         .select({ authorId: updateComments.profileId })
         .from(updateComments)
         .innerJoin(updates, eq(updates.id, updateComments.updateId))
-        .innerJoin(horses, shownHorse)
+        .leftJoin(horses, shownHorse)
         .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
+        .leftJoin(parentComment, eq(parentComment.id, updateComments.parentId))
         .where(
           and(
             eq(updateComments.id, id),
             isNull(updateComments.deletedAt),
+            // A reply under a removed comment is gone from every read (decision 0086).
+            isNull(parentComment.deletedAt),
             ne(profiles.role, 'system_admin'),
             this.visibleUpdates(member),
           ),

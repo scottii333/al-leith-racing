@@ -90,6 +90,7 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'UpdateCommentsController.restore',
   'RaceEntriesController.restore',
   'HorsesController.restore',
+  'HorseWinsController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
@@ -157,12 +158,21 @@ describe('Which addresses need the community rules (decision 0076)', () => {
     expect(unguarded).toEqual([]);
   });
 
-  it('guards adding and editing comments, races and horses', () => {
+  it('guards adding and editing comments, races, horses, their photos and wins, member photos and updates', () => {
     const guarded = all.filter((r) => r.guarded).map((r) => r.name);
     expect(guarded.sort()).toEqual(
       [
+        'UpdatesController.create',
+        'UpdatesController.edit',
+        'UpdatesController.requestUpload',
         'HorsesController.create',
         'HorsesController.update',
+        'HorsesController.requestPhotoUpload',
+        'HorsesController.setPhoto',
+        'ProfilesController.requestPhotoUpload',
+        'ProfilesController.setPhoto',
+        'HorseWinsController.create',
+        'HorseWinsController.update',
         'RaceEntriesController.create',
         'RaceEntriesController.update',
         'UpdateCommentsController.create',

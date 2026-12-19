@@ -43,6 +43,16 @@ export class UpdateCommentsController {
     return this.comments.list(member, updateId, page);
   }
 
+  @Get(':id/replies')
+  listReplies(
+    @CurrentUser() member: Member,
+    @Param('updateId', uuid) updateId: string,
+    @Param('id', uuid) id: string,
+    @Query({ schema: pageAfterIdSchema }) page: PageAfterId,
+  ) {
+    return this.comments.listReplies(member, updateId, id, page);
+  }
+
   @Throttle(POSTING_LIMIT)
   @RulesAgreed()
   @Post()
@@ -51,7 +61,7 @@ export class UpdateCommentsController {
     @Param('updateId', uuid) updateId: string,
     @Body({ schema: createCommentSchema }) body: CreateComment,
   ) {
-    return this.comments.create(member, updateId, body.body);
+    return this.comments.create(member, updateId, body.body, body.parentId);
   }
 
   @Throttle(POSTING_LIMIT)

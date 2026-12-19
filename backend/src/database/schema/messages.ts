@@ -166,6 +166,7 @@ export const notifications = app.table(
         when 'newPost' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
         when 'postLiked' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
         when 'newComment' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
+        when 'newReply' then ${t.updateId} is not null and num_nonnulls(${t.horseId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
         when 'horseAdded' then ${t.horseId} is not null and num_nonnulls(${t.updateId}, ${t.winId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
         when 'newWin' then ${t.winId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.raceDayId}, ${t.raceEntryId}, ${t.reportId}) = 0
         when 'raceDay' then ${t.raceDayId} is not null and num_nonnulls(${t.updateId}, ${t.horseId}, ${t.winId}, ${t.raceEntryId}, ${t.reportId}) = 0

@@ -2,6 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import type { HorseRemovalRepository } from './horse-removal.repository.js';
+import type { PhotoFiles } from '../photos/photo-files.js';
 import { HorsePolicy } from './horses.policy.js';
 import type { HorseRow, HorsesRepository } from './horses.repository.js';
 import { HorsesService } from './horses.service.js';
@@ -34,6 +35,7 @@ function setUp(visibleTo: Member[] = [trainer, owner, admin]) {
     horses as unknown as HorsesRepository,
     removal as unknown as HorseRemovalRepository,
     authorization as unknown as AuthorizationService,
+    {} as PhotoFiles,
   );
   return { service, removal, authorization };
 }

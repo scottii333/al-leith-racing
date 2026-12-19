@@ -9,7 +9,7 @@ import { seedStable } from './support/seed.js';
 import { horseWithRaceAndUpdate } from './support/stable-with-horse.js';
 import { as, createTestApp } from './support/test-app.js';
 
-// Decision 0077: every address that reaches a removed horse, its races or its updates answers "not found".
+// Decisions 0077 and 0091: every address that reaches a removed horse or its races answers "not found"; its updates stay.
 describe('Removing a horse closes every address to it (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
@@ -27,7 +27,7 @@ describe('Removing a horse closes every address to it (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  it('answers 404 on the horse, its races and every route on its updates, and writes the removal in the admin record', async () => {
+  it('answers 404 on the horse and its races, keeps its update, and writes the removal in the admin record', async () => {
     const { horse, race, updateId } = await horseWithRaceAndUpdate(
       app,
       db,
@@ -40,20 +40,12 @@ describe('Removing a horse closes every address to it (e2e)', () => {
       await call('get', token, `/horses/${horse.slug}`).expect(404);
     await call('get', s.token.owner, `/race-entries/${race.id}`).expect(404);
     await call('get', s.token.one, `/race-entries/${race.id}`).expect(404);
-    // Every route on an update finds it first, so each one answers "not found".
+    // The update stays, names no horse, and its comments and likes still open (decision 0091).
     const onUpdate = `/updates/${updateId}`;
-    await call('get', s.token.owner, onUpdate).expect(404);
-    await call('put', s.token.owner, `${onUpdate}/like`).expect(404);
-    await call('get', s.token.owner, `${onUpdate}/likes`).expect(404);
-    await call('post', s.token.owner, `${onUpdate}/views`).expect(404);
-    await call('get', s.token.owner, `${onUpdate}/views`).expect(404);
-    await call('get', s.token.owner, `${onUpdate}/comments`).expect(404);
-    await call('post', s.token.owner, `${onUpdate}/comments`)
-      .send({ body: 'Hello' })
-      .expect(404);
-    await call('post', s.token.owner, '/reports')
-      .send({ kind: 'update', id: updateId, reason: 'spam' })
-      .expect(404);
+    const kept = await call('get', s.token.owner, onUpdate).expect(200);
+    expect(kept.body.horse).toBeNull();
+    await call('get', s.token.owner, `${onUpdate}/likes`).expect(200);
+    await call('get', s.token.owner, `${onUpdate}/comments`).expect(200);
 
     const [record] = await db
       .select({ actorId: auditLog.actorId, targetTable: auditLog.targetTable })

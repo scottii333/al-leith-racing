@@ -7,7 +7,7 @@ import {
   updateComments,
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
   updateViews,
 } from '../database/schema/index.js';
 import { horseSlug } from '../horses/horses.schemas.js';
@@ -77,11 +77,11 @@ export async function seedDevTestUpdates(
     const existing = new Set(
       (
         await tx
-          .select({ key: updateVideos.videoKey })
-          .from(updateVideos)
+          .select({ key: updateMedia.mediaKey })
+          .from(updateMedia)
           .where(
             inArray(
-              updateVideos.videoKey,
+              updateMedia.mediaKey,
               SAMPLE_CLIPS.map(({ clip }) => sampleVideoKey(clip)),
             ),
           )
@@ -101,10 +101,10 @@ export async function seedDevTestUpdates(
           postedBy: trainerId,
         })
         .returning({ id: updates.id });
-      await tx.insert(updateVideos).values({
+      await tx.insert(updateMedia).values({
         updateId: update!.id,
         position: 1,
-        videoKey: sampleVideoKey(clip),
+        mediaKey: sampleVideoKey(clip),
         posterKey: samplePosterKey(clip),
         seconds,
         status: 'ready',

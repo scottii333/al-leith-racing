@@ -1,0 +1,261 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a15494de-4109-4ba7-8a12-671ef9de48fb",
+  "prevIds": [
+    "2971f601-9a6a-488c-8902-164565daf94f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_comments",
+        "parent_id"
+      ],
+      "writes": [
+        "s|col|app.update_comments.parent_id",
+        "n|col|app.update_comments.parent_id",
+        "e|col|app.update_comments.parent_id"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_comments",
+        "is_reply"
+      ],
+      "writes": [
+        "s|col|app.update_comments.is_reply",
+        "n|col|app.update_comments.is_reply",
+        "e|col|app.update_comments.is_reply"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_comments",
+        "parent_is_reply"
+      ],
+      "writes": [
+        "s|col|app.update_comments.parent_is_reply",
+        "n|col|app.update_comments.parent_is_reply",
+        "e|col|app.update_comments.parent_is_reply"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_comments"
+      ],
+      "writes": [
+        "s|uq|app.update_comments.update_comments_reply_target_key",
+        "n|uq|app.update_comments.update_comments_reply_target_key",
+        "e|uq|app.update_comments.update_comments_reply_target_key",
+        "n|con|app.update_comments.update_comments_reply_target_key",
+        "n|rel|app.update_comments_reply_target_key"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|col|app.update_comments.id",
+        "n|col|app.update_comments.update_id",
+        "n|col|app.update_comments.is_reply"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "update_comments",
+        "update_comments_parent_idx"
+      ],
+      "writes": [
+        "s|idx|app.update_comments_parent_idx",
+        "n|idx|app.update_comments_parent_idx",
+        "e|idx|app.update_comments_parent_idx",
+        "n|rel|app.update_comments_parent_idx"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|col|app.update_comments.parent_id",
+        "n|col|app.update_comments.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_comments"
+      ],
+      "writes": [
+        "s|fk|app.update_comments.update_comments_parent_fkey",
+        "n|fk|app.update_comments.update_comments_parent_fkey",
+        "e|fk|app.update_comments.update_comments_parent_fkey",
+        "n|con|app.update_comments.update_comments_parent_fkey"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|col|app.update_comments.parent_id",
+        "n|col|app.update_comments.update_id",
+        "n|col|app.update_comments.parent_is_reply",
+        "n|col|app.update_comments.id",
+        "n|col|app.update_comments.update_id",
+        "n|col|app.update_comments.is_reply",
+        "e|uniqueness|app.update_comments.id.is_reply.update_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "parent_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "is_reply",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "parent_id is not null",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "parent_is_reply",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "case when parent_id is null then null else false end",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "update_comments_parent_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "parent_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"parent_id\" is not null and \"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "update_comments_parent_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "parent_id",
+          "update_id",
+          "parent_is_reply"
+        ],
+        "schemaTo": "app",
+        "tableTo": "update_comments",
+        "columnsTo": [
+          "id",
+          "update_id",
+          "is_reply"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "update_comments_reply_target_key",
+        "nameExplicit": true,
+        "columns": [
+          "id",
+          "update_id",
+          "is_reply"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

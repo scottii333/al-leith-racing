@@ -72,6 +72,9 @@ export class RaceEntriesService {
       member,
       entry,
     );
+    // A race that has passed is history, so it cannot be moved to a new day or changed (R7).
+    if (entry.raceDate < uaeToday())
+      throw new ConflictException('This race has passed');
     // No notification: owners and the admin were told when the race was added, and an edit would only be noise.
     const saved = await this.entries.update(member.id, id, input);
     if (saved === 'not-found') throw new NotFoundException('Race not found');

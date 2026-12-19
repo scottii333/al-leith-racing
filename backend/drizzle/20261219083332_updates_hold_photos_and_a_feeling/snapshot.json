@@ -1,0 +1,532 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d4af4249-2b6e-4ff5-9bf1-97583da6256e",
+  "prevIds": [
+    "0b2177d4-df46-40d7-ac87-b00b1f1bcd17"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_videos"
+      ],
+      "writes": [
+        "s|tbl|app.update_videos",
+        "n|tbl|app.update_videos",
+        "n|rel|app.update_videos",
+        "n|type|app.update_videos",
+        "s|tbl|app.update_media",
+        "n|tbl|app.update_media",
+        "n|rel|app.update_media",
+        "n|type|app.update_media"
+      ],
+      "reads": [
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_media",
+        "video_key"
+      ],
+      "writes": [
+        "s|col|app.update_media.video_key",
+        "n|col|app.update_media.video_key",
+        "s|col|app.update_media.media_key",
+        "n|col|app.update_media.media_key"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "drop_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|uq|app.update_media.update_videos_update_position_key",
+        "n|uq|app.update_media.update_videos_update_position_key",
+        "e|uq|app.update_media.update_videos_update_position_key",
+        "n|con|app.update_media.update_videos_update_position_key",
+        "n|rel|app.update_videos_update_position_key"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "e|col|app.update_media.update_id",
+        "e|col|app.update_media.position"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|app.update_media.position.update_id"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_videos_position_positive",
+        "n|ck|app.update_media.update_videos_position_positive",
+        "e|ck|app.update_media.update_videos_position_positive",
+        "n|con|app.update_media.update_videos_position_positive"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "e|col|app.update_media.position"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_videos_seconds_positive",
+        "n|ck|app.update_media.update_videos_seconds_positive",
+        "e|ck|app.update_media.update_videos_seconds_positive",
+        "n|con|app.update_media.update_videos_seconds_positive"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "e|col|app.update_media.seconds"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_videos_status",
+        "n|ck|app.update_media.update_videos_status",
+        "e|ck|app.update_media.update_videos_status",
+        "n|con|app.update_media.update_videos_status"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "e|col|app.update_media.status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_media",
+        "kind"
+      ],
+      "writes": [
+        "s|col|app.update_media.kind",
+        "n|col|app.update_media.kind",
+        "e|col|app.update_media.kind"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "updates",
+        "description"
+      ],
+      "writes": [
+        "s|col|app.updates.description",
+        "n|col|app.updates.description",
+        "e|col|app.updates.description"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "updates",
+        "feeling"
+      ],
+      "writes": [
+        "s|col|app.updates.feeling",
+        "n|col|app.updates.feeling",
+        "e|col|app.updates.feeling"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "updates",
+        "horse_id"
+      ],
+      "writes": [
+        "s|colprop|app.updates.horse_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.updates.horse_id"
+      ],
+      "sqlHash": "378493a293e1696f"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|uq|app.update_media.update_media_update_position_key",
+        "n|uq|app.update_media.update_media_update_position_key",
+        "e|uq|app.update_media.update_media_update_position_key",
+        "n|con|app.update_media.update_media_update_position_key",
+        "n|rel|app.update_media_update_position_key"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.update_id",
+        "n|col|app.update_media.position"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_media_position",
+        "n|ck|app.update_media.update_media_position",
+        "e|ck|app.update_media.update_media_position",
+        "n|con|app.update_media.update_media_position"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.position"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_media_kind",
+        "n|ck|app.update_media.update_media_kind",
+        "e|ck|app.update_media.update_media_kind",
+        "n|con|app.update_media.update_media_kind"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.kind"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_media_video_only_fields",
+        "n|ck|app.update_media.update_media_video_only_fields",
+        "e|ck|app.update_media.update_media_video_only_fields",
+        "n|con|app.update_media.update_media_video_only_fields"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.kind",
+        "n|col|app.update_media.seconds",
+        "n|col|app.update_media.poster_key"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_media_seconds_positive",
+        "n|ck|app.update_media.update_media_seconds_positive",
+        "e|ck|app.update_media.update_media_seconds_positive",
+        "n|con|app.update_media.update_media_seconds_positive"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.seconds"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_media"
+      ],
+      "writes": [
+        "s|ck|app.update_media.update_media_status",
+        "n|ck|app.update_media.update_media_status",
+        "e|ck|app.update_media.update_media_status",
+        "n|con|app.update_media.update_media_status"
+      ],
+      "reads": [
+        "n|tbl|app.update_media",
+        "n|sch|app",
+        "n|col|app.update_media.status"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "updates"
+      ],
+      "writes": [
+        "s|ck|app.updates.updates_description",
+        "n|ck|app.updates.updates_description",
+        "e|ck|app.updates.updates_description",
+        "n|con|app.updates.updates_description"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.updates.description"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "updates"
+      ],
+      "writes": [
+        "s|ck|app.updates.updates_feeling",
+        "n|ck|app.updates.updates_feeling",
+        "e|ck|app.updates.updates_feeling",
+        "n|con|app.updates.updates_feeling"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.updates.feeling"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"app\",\"update_videos\"]",
+      "set": {
+        "name": "update_media"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"app\",\"update_media\",\"video_key\"]",
+      "set": {
+        "name": "media_key"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'video'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "feeling",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_update_position_key",
+        "nameExplicit": true,
+        "columns": [
+          "update_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_position",
+        "value": "\"position\" between 1 and 5",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_kind",
+        "value": "\"kind\" in ('photo', 'video')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_video_only_fields",
+        "value": "\"kind\" = 'video' or (\"seconds\" is null and \"poster_key\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_seconds_positive",
+        "value": "\"seconds\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_media",
+        "name": "update_media_status",
+        "value": "\"status\" in ('uploading', 'ready', 'failed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "updates_description",
+        "value": "\"description\" is null or (\"description\" = btrim(\"description\") and char_length(\"description\") between 1 and 2200)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "updates_feeling",
+        "value": "\"feeling\" is null or \"feeling\" in ('happy', 'excited', 'proud', 'thankful', 'hopeful', 'calm', 'worried', 'sad')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "uniques\u0000[\"app\",\"update_media\",\"update_videos_update_position_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"app\",\"update_media\",\"update_videos_position_positive\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"app\",\"update_media\",\"update_videos_seconds_positive\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"app\",\"update_media\",\"update_videos_status\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"app\",\"updates\",\"horse_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

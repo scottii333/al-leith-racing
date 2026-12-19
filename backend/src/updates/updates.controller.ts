@@ -4,22 +4,34 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Put,
   Query,
+  Body,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT, UPLOAD_LINK_LIMIT } from '../common/rate-limit.js';
+import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 import { UpdatePolicy } from './updates.policy.js';
 import {
+  createUpdateSchema,
+  editUpdateSchema,
   feedSchema,
   likersPageSchema,
+  uploadRequestSchema,
+  type CreateUpdate,
+  type EditUpdate,
   type Feed,
   type LikersPage,
+  type UploadRequest,
 } from './updates.schemas.js';
+import { UpdateEditsService } from './update-edits.service.js';
 import { UpdatesService } from './updates.service.js';
 
 const updateId = { schema: z.uuid() };
@@ -29,7 +41,10 @@ const updateId = { schema: z.uuid() };
 @Controller('updates')
 @Can.Anyone()
 export class UpdatesController {
-  constructor(private readonly updates: UpdatesService) {}
+  constructor(
+    private readonly updates: UpdatesService,
+    private readonly edits: UpdateEditsService,
+  ) {}
 
   @Get()
   feed(
@@ -37,6 +52,29 @@ export class UpdatesController {
     @Query({ schema: feedSchema }) query: Feed,
   ) {
     return this.updates.feed(member, query);
+  }
+
+  // Only trainers post (R4). Declared before ":id" so these fixed addresses are never read as an update id.
+  @Throttle(UPLOAD_LINK_LIMIT)
+  @RulesAgreed()
+  @Can(UpdatePolicy, 'post')
+  @Post('uploads')
+  requestUpload(
+    @CurrentUser() member: Member,
+    @Body({ schema: uploadRequestSchema }) body: UploadRequest,
+  ) {
+    return this.updates.requestUpload(member, body);
+  }
+
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Can(UpdatePolicy, 'post')
+  @Post()
+  create(
+    @CurrentUser() member: Member,
+    @Body({ schema: createUpdateSchema }) body: CreateUpdate,
+  ) {
+    return this.updates.create(member, body);
   }
 
   // Declared before ":id" so these fixed addresses are never read as an update id.
@@ -56,6 +94,18 @@ export class UpdatesController {
   @Get(':id')
   findOne(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
     return this.updates.findOne(member, id);
+  }
+
+  // Only the trainer who posted it may change it; the service answers 404 to anyone who cannot see it.
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Patch(':id')
+  edit(
+    @CurrentUser() member: Member,
+    @Param('id', updateId) id: string,
+    @Body({ schema: editUpdateSchema }) body: EditUpdate,
+  ) {
+    return this.edits.edit(member, id, body);
   }
 
   @Delete(':id')

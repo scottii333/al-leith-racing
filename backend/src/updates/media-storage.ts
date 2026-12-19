@@ -1,0 +1,97 @@
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { ServiceUnavailableException } from '@nestjs/common';
+
+export type StoredFile = { bytes: number; contentType: string | undefined };
+
+// The file storage (S3) is behind this door, so tests can swap in their own copy and never reach AWS.
+export abstract class MediaStorage {
+  // A one-file, short-lived link the phone uploads to; it is only valid for this exact type and size.
+  abstract uploadLink(
+    key: string,
+    contentType: string,
+    bytes: number,
+  ): Promise<string>;
+  // What S3 really holds under this key, or nothing when the upload never arrived.
+  abstract inspect(key: string): Promise<StoredFile | undefined>;
+  abstract downloadLink(key: string): Promise<string>;
+}
+
+// Short on purpose: a link only has to last as long as one upload or one viewing.
+export const UPLOAD_LINK_SECONDS = 15 * 60;
+export const DOWNLOAD_LINK_SECONDS = 60 * 60;
+
+// AWS access comes from a role, never a stored key: AWS_PROFILE on the developer computer, the task role on AWS.
+export class S3MediaStorage extends MediaStorage {
+  constructor(
+    private readonly bucket: string,
+    // The checksum is added only when S3 asks for it, so a signed upload link stays valid for the real file.
+    private readonly client = new S3Client({
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+    }),
+  ) {
+    super();
+  }
+
+  uploadLink(key: string, contentType: string, bytes: number) {
+    return getSignedUrl(
+      this.client,
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ContentType: contentType,
+        ContentLength: bytes,
+      }),
+      {
+        expiresIn: UPLOAD_LINK_SECONDS,
+        // Signed headers cannot be changed on the way: S3 refuses any other type or size than the ones we checked.
+        signableHeaders: new Set(['content-type', 'content-length']),
+      },
+    );
+  }
+
+  async inspect(key: string) {
+    try {
+      const head = await this.client.send(
+        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      return { bytes: head.ContentLength ?? 0, contentType: head.ContentType };
+    } catch (error) {
+      if ((error as { name?: string }).name === 'NotFound') return undefined;
+      throw error;
+    }
+  }
+
+  downloadLink(key: string) {
+    return getSignedUrl(
+      this.client,
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      { expiresIn: DOWNLOAD_LINK_SECONDS },
+    );
+  }
+}
+
+// Used when no bucket is set (a computer without the development storage): posting says so, the rest works.
+export class NoMediaStorage extends MediaStorage {
+  uploadLink(): Promise<string> {
+    return this.unavailable();
+  }
+  inspect(): Promise<StoredFile | undefined> {
+    return this.unavailable();
+  }
+  downloadLink(): Promise<string> {
+    return this.unavailable();
+  }
+  private unavailable(): Promise<never> {
+    return Promise.reject(
+      new ServiceUnavailableException(
+        'Photos and videos are not available yet',
+      ),
+    );
+  }
+}

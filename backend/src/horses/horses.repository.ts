@@ -7,6 +7,7 @@ import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import {
   horses,
   horseTrainers,
+  horseWins,
   profiles,
   wins,
 } from '../database/schema/index.js';
@@ -19,10 +20,12 @@ const horseColumns = {
   name: horses.name,
   bredIn: horses.bredIn,
   sex: horses.sex,
+  breed: horses.breed,
   foaledYear: horses.foaledYear,
   colour: horses.colour,
   sire: horses.sire,
   dam: horses.dam,
+  photoKey: horses.photoKey,
   addedBy: horses.addedBy,
 };
 export type HorseRow = {
@@ -104,11 +107,26 @@ export class HorsesRepository {
         horseId: horseTrainers.horseId,
         id: profiles.id,
         fullName: profiles.fullName,
+        photoKey: profiles.photoKey,
       })
       .from(horseTrainers)
       .innerJoin(profiles, eq(profiles.id, horseTrainers.trainerId))
       .where(inArray(horseTrainers.horseId, horseIds))
       .orderBy(asc(profiles.fullName), asc(profiles.id));
+  }
+
+  // Only the trainer's own, shown horse: any other id changes nothing, so a photo can never land on someone else's horse (OWASP API1).
+  async setPhoto(
+    trainerId: string,
+    id: string,
+    photoKey: string | null,
+  ): Promise<boolean> {
+    const rows = await this.db
+      .update(horses)
+      .set({ photoKey })
+      .where(ownAndShown(trainerId, id))
+      .returning({ id: horses.id });
+    return rows.length > 0;
   }
 
   // Insert, then catch the unique error: checking first would let two requests both pass (R9).
@@ -158,14 +176,21 @@ export class HorsesRepository {
           .for('update');
         if (!current) return 'not-found';
         // Decision 0077: wins are public facts, so their horse keeps the name the stable published, capitals included.
-        // Hidden wins count too, since the admin can bring them back.
+        // Hidden wins count too, since the admin can bring them back; so do a trainer's own wins in the Record (decision 0088).
         if (input.name !== current.name) {
           const [win] = await tx
             .select({ id: wins.id })
             .from(wins)
             .where(eq(wins.horseId, id))
             .limit(1);
-          if (win) return 'has-wins';
+          const [recordWin] = win
+            ? []
+            : await tx
+                .select({ id: horseWins.id })
+                .from(horseWins)
+                .where(eq(horseWins.horseId, id))
+                .limit(1);
+          if (win || recordWin) return 'has-wins';
         }
         const [row] = await tx
           .update(horses)
@@ -175,6 +200,10 @@ export class HorsesRepository {
             bredIn: input.bredIn ?? null,
             sex: input.sex ?? null,
             foaledYear: input.foaledYear ?? null,
+            breed: input.breed ?? null,
+            colour: input.colour ?? null,
+            sire: input.sire ?? null,
+            dam: input.dam ?? null,
           })
           .where(ownAndShown(trainerId, id))
           .returning(horseColumns);

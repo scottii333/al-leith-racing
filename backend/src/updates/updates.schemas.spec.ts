@@ -1,4 +1,7 @@
 import {
+  createCommentSchema,
+  editCommentSchema,
+  editUpdateSchema,
   feedSchema,
   likersPageSchema,
   writeLikesCursor,
@@ -45,5 +48,74 @@ describe('likersPageSchema', () => {
     ])
       expect(likersPageSchema.safeParse({ after }).success).toBe(false);
     expect(likersPageSchema.safeParse({ limit: '51' }).success).toBe(false);
+  });
+});
+
+describe('editUpdateSchema', () => {
+  const photo = `updates/${trainerId}/${trainerId}.jpg`;
+  const whole = { horseId: null, feeling: null, description: null };
+  const parse = (change: object) =>
+    editUpdateSchema.safeParse({
+      ...whole,
+      media: [{ id: trainerId }],
+      ...change,
+    });
+
+  it('takes the whole record: kept files by id, new files by key', () => {
+    const res = parse({
+      description: '  Gallop  ',
+      media: [{ id: trainerId }, { key: photo, seconds: 9 }],
+    });
+    expect(res.success && res.data.description).toBe('Gallop');
+    expect(res.success && res.data.media).toHaveLength(2);
+  });
+
+  it('turns blank words into none and needs every field present', () => {
+    const blank = parse({ description: '   ' });
+    expect(blank.success && blank.data.description).toBeNull();
+    const { feeling: _, ...missing } = whole;
+    expect(
+      editUpdateSchema.safeParse({ ...missing, media: [{ id: trainerId }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it('refuses no files, more than five, a file named both ways and unknown words', () => {
+    expect(parse({ media: [] }).success).toBe(false);
+    expect(parse({ media: Array(6).fill({ id: trainerId }) }).success).toBe(
+      false,
+    );
+    expect(parse({ media: [{ id: trainerId, key: photo }] }).success).toBe(
+      false,
+    );
+    expect(parse({ media: [{ key: 'updates/x/y.jpg' }] }).success).toBe(false);
+    expect(parse({ feeling: 'angry' }).success).toBe(false);
+    expect(parse({ description: 'x'.repeat(2201) }).success).toBe(false);
+    expect(parse({ horseId: 'star' }).success).toBe(false);
+  });
+});
+
+describe('comment schemas (decision 0086)', () => {
+  it('takes an optional parent id beside the trimmed words', () => {
+    expect(createCommentSchema.parse({ body: ' Hi ' })).toEqual({ body: 'Hi' });
+    expect(
+      createCommentSchema.parse({ body: 'Hi', parentId: trainerId }),
+    ).toEqual({ body: 'Hi', parentId: trainerId });
+  });
+
+  it('refuses a parent id that is not a uuid, and the same words as comments', () => {
+    expect(
+      createCommentSchema.safeParse({ body: 'Hi', parentId: 'abc' }).success,
+    ).toBe(false);
+    expect(createCommentSchema.safeParse({ body: '   ' }).success).toBe(false);
+    expect(
+      createCommentSchema.safeParse({ body: 'x'.repeat(501) }).success,
+    ).toBe(false);
+  });
+
+  it('never lets an edit carry a parent id', () => {
+    expect(
+      editCommentSchema.parse({ body: 'Hi', parentId: trainerId }),
+    ).toEqual({ body: 'Hi' });
   });
 });

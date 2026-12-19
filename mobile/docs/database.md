@@ -20,27 +20,28 @@ There are three separate copies of the database: development (fake data), previe
 
 ## 2. The tables
 
-17 tables in four groups. "One row is" says what a single line in the table means. The 12 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the 5 public-content tables (`trainers`, `wins`, `win_trainers`, `race_days`, `race_day_races`) stay in `public` until they move into `content` with the admin's content screens (decision 0063; section 8 below).
+18 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the 5 public-content tables (`trainers`, `wins`, `win_trainers`, `race_days`, `race_day_races`) stay in `public` until they move into `content` with the admin's content screens (decision 0063; section 8 below).
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
+| Stable | `horse_wins` | One win in a trainer's own record of a horse (never public) | R28: race name, racecourse, country, a date from 1900 (not in the future, checked by our API) and optional level, jockey, distance (800 to 7,200 m), time, margin, odds, field (2 to 40), surface, prize and report, each checked by the database too. A horse wins a race once; at most 200 wins for a horse, counted by a trigger ([decision 0088](./decisions/0088-trainer-wins.md)) |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
 | Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
-| Updates | `updates` | One video update by a trainer | R4: only trainers post |
-| Updates | `update_videos` | One video in an update | Video only (R4) |
+| Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085). `edited_at` is set by the server when the trainer changes the update, and can never be before `created_at` (check `updates_edited_after_posting`, migration `20261219093558_updates_edited_at`) |
+| Updates | `update_media` | One photo or video in an update, at most five | A photo has no length or still picture of its own (R4, decision 0085) |
 | Updates | `update_likes` | One person liking one update | R6: once per person |
-| Updates | `update_comments` | One comment | R6: 1 to 500 characters |
+| Updates | `update_comments` | One comment, or one reply to a comment | R6: 1 to 500 characters; a reply is one level only ([decision 0086](./decisions/0086-comment-replies.md), R27) |
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment or race entry, closing a report) | R14: a record that cannot be changed (the database refuses any change or delete). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
+| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report) | R14: a record that cannot be changed (the database refuses any change or delete). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
 
 ## 3. Table diagrams (ERD)
 
@@ -56,6 +57,8 @@ erDiagram
   wins ||--|{ win_trainers : "credited to"
   trainers ||--o{ win_trainers : "won with"
   horses ||--o{ race_entries : "runs in"
+  horses ||--o{ horse_wins : "has in its record"
+  profiles ||--o{ horse_wins : "records"
   profiles ||--o{ race_entries : "enters"
   race_days ||--|{ race_day_races : "has"
   trainers {
@@ -74,7 +77,7 @@ erDiagram
     text full_name "set by Al Leith Racing"
     role role "user, trainer, owner, system_admin"
     account_status status "invited, active, removed"
-    text photo_key "profile photo in S3"
+    text photo_key "profiles/<its id>/<file>, checked (0089)"
     timestamptz created_at
     timestamptz updates_seen_at "last opened Updates"
     timestamptz rules_accepted_at "agreed to the community rules"
@@ -87,10 +90,11 @@ erDiagram
     text bred_in "GB, IRE, FR"
     text sex "colt, filly, gelding, mare, horse"
     int foaled_year
-    text colour
-    text sire
-    text dam
-    text photo_key
+    text breed "Thoroughbred, Arabian, Quarter Horse, Other (0087)"
+    text colour "1 to 40, trimmed (0087)"
+    text sire "1 to 80, trimmed (0087)"
+    text dam "1 to 80, trimmed (0087)"
+    text photo_key "horses/<its id>/<file>, checked (0089)"
     uuid added_by FK
     timestamptz created_at
     timestamptz deleted_at "empty unless removed"
@@ -138,6 +142,27 @@ erDiagram
     timestamptz created_at
     timestamptz deleted_at "empty unless removed"
   }
+  horse_wins {
+    uuid id PK
+    uuid horse_id FK "wins go with their horse"
+    uuid added_by FK
+    text race_name "120 max, once per horse and day"
+    text racecourse "80 max"
+    text country "AE, FR, GB, IRE, USA, CHI"
+    date race_date "1900 to today"
+    text level "G1, G2, G3, listed, maiden, conditions, handicap"
+    text jockey "80 max, optional"
+    int metres "800 to 7200, optional"
+    text winning_time "1:36.20, optional"
+    text margin "40 max, optional"
+    text odds "5/1, optional"
+    int field_size "2 to 40, optional"
+    text surface "turf, dirt, all_weather"
+    text prize "40 max, optional"
+    text report "2000 max, optional"
+    timestamptz created_at
+    timestamptz deleted_at "empty unless removed"
+  }
   race_days {
     uuid id PK
     date race_date
@@ -166,28 +191,33 @@ erDiagram
 erDiagram
   profiles ||--o{ updates : "posts"
   horses ||--o{ updates : "is about"
-  updates ||--|{ update_videos : "holds"
+  updates ||--|{ update_media : "holds 1 to 5"
   updates ||--o{ update_likes : "gets"
   updates ||--o{ update_comments : "gets"
   updates ||--o{ update_views : "seen in"
   profiles ||--o{ update_likes : "gives"
   profiles ||--o{ update_comments : "writes"
+  update_comments ||--o{ update_comments : "has replies"
   profiles ||--o{ update_views : "watches"
   updates {
     uuid id PK
     uuid trainer_id FK
     uuid horse_id FK
+    text description "optional, at most 2,200"
+    text feeling "optional, one of eight"
     uuid posted_by FK
     timestamptz created_at
+    timestamptz edited_at "empty unless its trainer changed it"
     timestamptz deleted_at "empty unless removed"
   }
-  update_videos {
+  update_media {
     uuid id PK
     uuid update_id FK
-    int position
-    text video_key "file name in S3"
-    text poster_key
-    int seconds
+    int position "1 to 5"
+    text kind "photo or video"
+    text media_key "file name in S3"
+    text poster_key "video only"
+    int seconds "video only"
     text status "uploading, ready, failed"
   }
   update_likes {
@@ -200,6 +230,9 @@ erDiagram
     uuid update_id FK
     uuid profile_id FK
     text body "1 to 500 characters"
+    uuid parent_id FK "empty for a comment, the comment answered for a reply (one level)"
+    bool is_reply "worked out by the database"
+    bool parent_is_reply "worked out by the database, so a reply to a reply is refused"
     timestamptz created_at
     timestamptz edited_at "empty unless the writer changed the words"
     timestamptz deleted_at
@@ -232,7 +265,7 @@ erDiagram
   notifications {
     uuid id PK
     uuid profile_id FK "who gets it"
-    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay, raceAdded, newReport"
+    text kind "newPost, postLiked, newComment, newReply, newWin, horseAdded, raceDay, raceAdded, newReport"
     uuid actor_id FK "who did it"
     uuid update_id FK
     uuid horse_id FK
@@ -290,10 +323,11 @@ erDiagram
 | `horses`, `horse_trainers` | — | C, R own; U D the horses they added, D being a hide the admin can undo ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all; brings a removed horse back (in `audit_log`) | — |
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
+| `horse_wins` | — | C R U D (a hide the admin can undo) on the horses they added; R on the horses they train | R all | R all; brings a removed win back (in `audit_log`) | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
-| `updates`, `update_videos` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
+| `updates`, `update_media` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |
-| `update_comments` | — | C, R on updates they see; D own ? | Same | Same; D any ? | — |
+| `update_comments` | — | C (also a reply, to a comment of the same update), R on updates they see; U, D own | Same | Same; D any | — |
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
 | `notifications` | — | R own, U own (mark read) | Same | Same | C |
 | `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
@@ -390,7 +424,11 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **The same race only once:** among races that are not removed, a horse has one entry per day and race name, whatever the capitals (a unique index, `race_entries_same_race_key`). A double tap or a retry after a lost answer cannot save it twice; the second one answers "This race is already added". A removed race does not count, so it can be added again; while the new one stays, the admin cannot bring back the removed one.
 - **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
-- **A removed horse is hidden the same way, and takes its races, updates and notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
+- **Replies are one level, in the database too** (decision 0086): a reply names its parent by three values at once (the parent's id, the same update, and "the parent is not a reply"), so a reply to a reply or to a comment of another update is refused. A comment removed hides its replies in every read, because each read asks that the comment above is not removed; the replies themselves are not touched, so restoring the comment brings them back.
+- **Horse details are checked in the database too** (decision 0087): the breed must be one of four words, and the colour (40), sire and dam (80) must be at least 1 character, within their limit and trimmed. Each has its own check, and a test gives every breed to the database and refuses the others.
+- **A photo stays in its owner's folder, in the database too** (decision 0089): a horse's `photo_key` must start with `horses/<the horse's id>/`, and a member's with `profiles/<the member's id>/`; both end in `.jpg`, `.png` or `.heic` and are at most 200 characters (`horses_photo_key`, `profiles_photo_key`), with a test for each way to break them. A replaced or removed photo's file stays in S3 until the clean-up job (issue #376); nothing points to it.
+- **A trainer's wins are checked in the database too, and kept apart from the public wins** (decision 0088, R28): `horse_wins` is in the `app` schema and no public query reads it. Every length, list and format has its own check; a horse wins a race once (`horse_wins_same_race_key`, removed wins aside); and at most 200 wins for a horse, held by a small trigger (`horse_wins_at_most_200`) that locks the horse first so two wins added together are counted one after the other. A horse with a win here, removed or not, keeps its name, like a horse with a public win. Wins are hidden with their horse and come back with it.
+- **A removed horse is hidden the same way, and takes its races and its notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. Its updates are not hidden: they stay and name no horse (decision 0091). The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
 - **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
 - **Least privilege:** our API's database user may only read and write these tables, never change their structure, and needs use of both schemas. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
 - **No row-level security in the database:** decision 0035 moves who-may-see-what into our API, tested against section 4.
