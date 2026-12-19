@@ -16,8 +16,11 @@ import { useTranslation } from '@/i18n';
 import { useAdminRecord } from '@/lib/api/admin-record';
 import { loadState, type LoadState } from '@/lib/api/load-state';
 import { formatDay } from '@/lib/format-date';
+import { isFiltered, NO_FILTER, type RecordFilter } from '@/lib/api/record-filter';
 
 import { dayName, type RecordListItem, recordListItems } from './record-list';
+import { RecordFilterButton } from './record-filter-button';
+import { RecordFilterSheet } from './record-filter-sheet';
 import { RecordPlaceholders } from './record-placeholders';
 import { RecordRow } from './record-row';
 import { LockNote } from './sheet-frame';
@@ -33,37 +36,60 @@ export function RecordScreen() {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  const server = useAdminRecord();
+  const [filter, setFilter] = useState<RecordFilter>(NO_FILTER);
+  const [picking, setPicking] = useState(false);
+  const server = useAdminRecord(filter);
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.entries !== undefined, slow, failed: server.failed });
   const pull = usePullRefresh(server.reload, false);
   const [now] = useState(() => Date.now());
 
   return (
-    <FlatList
-      className="bg-background"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center tablet:max-w-form"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      data={state === 'ready' ? recordListItems(server.entries ?? []) : []}
-      keyExtractor={itemKey}
-      renderItem={({ item }) => <ListItem item={item} now={now} />}
-      ListHeaderComponent={<ListTop note={state === 'ready' && server.failed} />}
-      ListEmptyComponent={<NotShown state={state} onRetry={server.reload} />}
-      ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
-      onEndReached={server.loadMore}
-      onEndReachedThreshold={0.5}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    />
+    <>
+      <FlatList
+        className="bg-background"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="self-center tablet:max-w-form"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        data={state === 'ready' ? recordListItems(server.entries ?? []) : []}
+        keyExtractor={itemKey}
+        renderItem={({ item }) => <ListItem item={item} now={now} />}
+        ListHeaderComponent={
+          <ListTop
+            note={state === 'ready' && server.failed}
+            filter={filter}
+            onFilter={() => setPicking(true)}
+          />
+        }
+        ListEmptyComponent={
+          <NotShown state={state} filtered={isFiltered(filter)} onRetry={server.reload} />
+        }
+        ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
+        onEndReached={server.loadMore}
+        onEndReachedThreshold={0.5}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      />
+      <RecordFilterSheet
+        visible={picking}
+        applied={filter}
+        onApply={(next) => {
+          setFilter(next);
+          setPicking(false);
+        }}
+        onClose={() => setPicking(false)}
+      />
+    </>
   );
 }
 
-/** Back and the title, the rule that nobody can change the record, and the note when a refresh failed. */
-function ListTop({ note }: { note: boolean }) {
+type ListTopProps = { note: boolean; filter: RecordFilter; onFilter: () => void };
+
+/** Back, the title and Filter, the rule that nobody can change the record, and the note when a refresh failed. */
+function ListTop({ note, filter, onFilter }: ListTopProps) {
   const { t } = useTranslation();
   return (
     <View className="gap-lg pb-sm">
@@ -71,6 +97,7 @@ function ListTop({ note }: { note: boolean }) {
         title={t('admin.record')}
         backLabel={t('admin.back')}
         fallback="/members/(account)/account"
+        trailing={<RecordFilterButton filter={filter} onPress={onFilter} />}
       />
       <LockNote text={t('admin.recordRule')} />
       {note ? (
@@ -114,16 +141,24 @@ function MoreLoading() {
 }
 
 /** In place of the list: nothing for 0.3 seconds, then shapes, the problem, or "No entries". */
-function NotShown({ state, onRetry }: { state: LoadState; onRetry: () => unknown }) {
+function NotShown({
+  state,
+  filtered,
+  onRetry,
+}: {
+  state: LoadState;
+  filtered: boolean;
+  onRetry: () => unknown;
+}) {
   const { t } = useTranslation();
   if (state === 'shimmer') return <RecordPlaceholders />;
   if (state === 'problem')
     return <LoadProblem title={t('adminRecord.cantLoad')} onRetry={onRetry} />;
   if (state !== 'ready') return null;
-  return <NoEntries />;
+  return <NoEntries filtered={filtered} />;
 }
 
-function NoEntries() {
+function NoEntries({ filtered }: { filtered: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
   return (
@@ -134,7 +169,9 @@ function NoEntries() {
       >
         <Icon name="file-text" size={28} color={theme.muted} />
       </View>
-      <Text className="text-body font-semibold text-foreground">{t('adminRecord.empty')}</Text>
+      <Text className="text-body font-semibold text-foreground">
+        {t(filtered ? 'adminRecord.filter.noMatch' : 'adminRecord.empty')}
+      </Text>
     </View>
   );
 }

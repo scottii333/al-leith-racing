@@ -1554,7 +1554,7 @@
         "member": "An account"
       },
       "showEntries": {
-        "zero": "No entries to show",
+        "zero": "No entries",
         "one": "Show 1 entry",
         "two": "Show {count} entries",
         "few": "Show {count} entries",

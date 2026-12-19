@@ -4,6 +4,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import { Button } from '@/components/ui/button';
 import { GlassPill } from '@/components/ui/glass-pill';
+import { PopupHost } from '@/components/ui/popup-host';
 import { spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
@@ -16,7 +17,9 @@ type FilterSheetProps<Choice> = {
   /** What "Clear all" goes back to. */
   cleared: Choice;
   /** The words on the bottom button for the current choice, for example "Show 2 updates". */
-  showLabel: (choice: Choice) => string;
+  showLabel?: (choice: Choice) => string;
+  /** Instead of `showLabel`, when the words need a hook (a count asked from our server as the choice changes). */
+  useShowLabel?: (choice: Choice) => string;
   onApply: (choice: Choice) => void;
   onClose: () => void;
   /** The sheet's sections, drawn from the choice being made. */
@@ -47,11 +50,13 @@ export function FilterSheet<Choice>(props: FilterSheetProps<Choice>) {
 }
 
 function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
-  const { title, applied, cleared, showLabel, onApply, onClose, children } = props;
+  const { title, applied, cleared, onApply, onClose, children } = props;
+  const useLabel = props.useShowLabel ?? ((value: Choice) => props.showLabel?.(value) ?? '');
   const insets = useSafeAreaInsets();
   const [choice, setChoice] = useState(applied);
+  const label = useLabel(choice);
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <SheetTop title={title} onClear={() => setChoice(cleared)} onClose={onClose} />
       <ScrollView
         className="flex-1"
@@ -64,9 +69,9 @@ function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
         className="self-center px-edge pt-sm tablet:max-w-form"
         style={{ width: '100%', paddingBottom: insets.bottom + spacing.md }}
       >
-        <Button title={showLabel(choice)} onPress={() => onApply(choice)} />
+        <Button title={label} onPress={() => onApply(choice)} />
       </View>
-    </View>
+    </PopupHost>
   );
 }
 

@@ -218,6 +218,7 @@ flowchart TD
   nfeatures_admin["features/admin"] --> nfeatures_notifications["features/notifications"]
   nfeatures_admin["features/admin"] --> nfeatures_races["features/races"]
   nfeatures_admin["features/admin"] --> nfeatures_settings["features/settings"]
+  nfeatures_admin["features/admin"] --> nfeatures_trainer_filter["features/trainer-filter"]
   nfeatures_admin["features/admin"] --> nhooks["hooks"]
   nfeatures_admin["features/admin"] --> ni18n["i18n"]
   nfeatures_admin["features/admin"] --> nlib["lib"]

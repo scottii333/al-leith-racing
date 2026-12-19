@@ -1,0 +1,49 @@
+import { yearChoices } from '@/components/ui/year-choices';
+import type { Language } from '@/i18n';
+import { type RecordFilter, SHOW_KINDS, type ShowKind, tidyFilter } from '@/lib/api/record-filter';
+import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
+
+/** The record starts in 2026, so no earlier year can hold an entry. */
+export const FIRST_RECORD_YEAR = 2026;
+
+/** The year choices, oldest first, up to this year. */
+export const recordYears = (currentYear: number): number[] =>
+  yearChoices(FIRST_RECORD_YEAR, currentYear);
+
+/** January to December in the phone's language, for the month box. */
+export function monthNames(language: Language): string[] {
+  const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  return Array.from({ length: 12 }, (_, month) =>
+    format.format(new Date(Date.UTC(2026, month, 15))),
+  );
+}
+
+/** The "All" row first, then the six kinds, as the Show box lists them. */
+export const SHOW_CHOICES: readonly ('all' | ShowKind)[] = ['all', ...SHOW_KINDS];
+
+/** "Anything" first, then what a closed report can be about. */
+export const REPORTED_CHOICES: readonly ('any' | ReportedKind)[] = ['any', ...REPORTED_KINDS];
+
+/** The Reported box can only be used while Show is "Reports closed". */
+export const reportedOn = (draft: RecordFilter): boolean => draft.show === 'reports_closed';
+
+/** A new Show choice; "All" clears it, and "Reported" goes with any other kind. */
+export function withShow(draft: RecordFilter, id: string | undefined): RecordFilter {
+  const show = SHOW_KINDS.find((kind) => kind === id);
+  return tidyFilter({ ...draft, show });
+}
+
+/** A new Reported choice; "Anything" clears it. */
+export function withReported(draft: RecordFilter, id: string | undefined): RecordFilter {
+  const reported = REPORTED_KINDS.find((kind) => kind === id);
+  return tidyFilter({ ...draft, reported });
+}
+
+/** The date boxes' choice goes into the draft as it is, so "Any" stays empty. */
+export const withDate = (
+  draft: RecordFilter,
+  next: { month?: number; year?: number },
+): RecordFilter => ({ ...draft, month: next.month, year: next.year });
