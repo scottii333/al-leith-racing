@@ -211,7 +211,7 @@ sequenceDiagram
   F->>N: PUT /me/photo or /horses/<id>/photo (the key)
   N-->>F: The account or the horse, with its 1-hour photo link
   F->>L: Ask the lists that draw people or horses again
-  F-->>P: Back; or "The photo did not arrive. Try again." with the choice kept
+  F-->>P: Back; or an alert "The photo did not arrive. Try again." with the choice kept
   P->>F: Remove photo, Save
   F->>N: DELETE /me/photo or /horses/<id>/photo
 ```

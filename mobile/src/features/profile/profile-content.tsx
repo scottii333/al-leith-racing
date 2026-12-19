@@ -38,7 +38,7 @@ export function ProfileTabs({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={t('profile.tabsLabel')}
-      className="flex-row border-b border-hairline"
+      className="flex-row border-y border-hairline"
     >
       {tabs.map(({ tab, icon }) => {
         const on = tab === value;
@@ -51,7 +51,7 @@ export function ProfileTabs({
             accessibilityLabel={t(`profile.${tab}`)}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(tab)}
-            className={`min-h-touch flex-1 flex-row items-center justify-center gap-xs border-b-2 active:opacity-70 ${on ? 'border-foreground' : 'border-transparent'}`}
+            className={`min-h-touch flex-1 flex-row items-center justify-center gap-xs border-b-2 active:opacity-70 ${on ? 'border-primary' : 'border-transparent'}`}
           >
             <Icon name={icon} size={16} color={on ? theme.foreground : theme.muted} />
             <Text className={`text-label ${on ? 'text-foreground' : 'text-muted'}`}>
