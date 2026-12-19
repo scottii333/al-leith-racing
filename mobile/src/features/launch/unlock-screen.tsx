@@ -95,10 +95,7 @@ function UnlockOverPhoto({ win }: { win: Win }) {
             <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
               {caption}
             </Text>
-            <Text
-              accessibilityRole="header"
-              className="font-display text-hero text-hero-text tablet:text-hero-lg"
-            >
+            <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
               {t('signIn.welcome')}
             </Text>
             {name ? <Text className="text-button text-hero-text">{name}</Text> : null}

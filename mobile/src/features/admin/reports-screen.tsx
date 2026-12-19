@@ -10,7 +10,6 @@ import { size, spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -30,8 +29,7 @@ const itemKey = (item: ReportListItem) =>
  */
 export function ReportsScreen() {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const server = useReports();
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.reports !== undefined, slow, failed: server.failed });
@@ -42,7 +40,7 @@ export function ReportsScreen() {
     <FlatList
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center tablet:max-w-form"
+      contentContainerClassName="self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

@@ -102,10 +102,7 @@ function PhotoHeading({
       <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
         {caption}
       </Text>
-      <Text
-        accessibilityRole="header"
-        className="font-display text-hero text-hero-text tablet:text-hero-lg"
-      >
+      <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
         {title}
       </Text>
       <Text className="opacity-90 text-body text-hero-text">{subtitle}</Text>

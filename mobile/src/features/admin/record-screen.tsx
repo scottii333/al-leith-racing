@@ -9,7 +9,6 @@ import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -34,8 +33,7 @@ const itemKey = (item: RecordListItem) =>
  */
 export function RecordScreen() {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const [filter, setFilter] = useState<RecordFilter>(NO_FILTER);
   const [picking, setPicking] = useState(false);
   const server = useAdminRecord(filter);
@@ -49,7 +47,7 @@ export function RecordScreen() {
       <FlatList
         className="bg-background"
         contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="self-center tablet:max-w-form"
+        contentContainerClassName="self-center"
         contentContainerStyle={{
           ...edges,
           width: '100%',

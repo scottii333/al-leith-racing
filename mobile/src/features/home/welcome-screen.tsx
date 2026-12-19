@@ -68,7 +68,7 @@ export function WelcomeScreen() {
             </Text>
           </View>
 
-          <View className="w-full gap-lg tablet:max-w-form">
+          <View className="w-full gap-lg">
             <HeroWords slide={slide} />
 
             {/* Position dots. Decorative: the photos already have descriptions. */}
@@ -89,7 +89,7 @@ export function WelcomeScreen() {
           </View>
         </ScrollView>
 
-        <View className="w-full pt-lg tablet:max-w-form">
+        <View className="w-full pt-lg">
           {/* Replace, not push, so Back from the app does not return to this screen. */}
           <SlideToStart title={t('welcome.explore')} onComplete={() => router.replace('/home')} />
         </View>

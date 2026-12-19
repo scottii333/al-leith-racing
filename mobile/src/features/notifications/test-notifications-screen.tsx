@@ -7,7 +7,6 @@ import { size, spacing } from '@/constants/theme';
 import { useFeedPosts } from '@/features/members/feed-post';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
 import { getStableHorses } from '@/lib/data/stable-horses';
@@ -72,8 +71,7 @@ function useSend() {
 export function TestNotificationsScreen() {
   const { t, language } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const notices = useTestNotices();
   const send = useSend();
 
@@ -81,7 +79,7 @@ export function TestNotificationsScreen() {
     <ScrollView
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-lg self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

@@ -22,10 +22,7 @@ function TeamHeader() {
   return (
     <View className="flex-row items-end gap-md">
       <View className="flex-1 gap-xs">
-        <Text
-          accessibilityRole="header"
-          className="font-display text-hero text-foreground tablet:text-hero-lg"
-        >
+        <Text accessibilityRole="header" className="font-display text-hero text-foreground">
           {t('team.title')}
         </Text>
         <Text className="text-caption text-muted">{t('team.subtitle')}</Text>
