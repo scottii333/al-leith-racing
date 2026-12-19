@@ -62,7 +62,7 @@ function ReorderForm({ trainers, reload }: FormProps) {
     kind: 'trainer',
     dirty,
     save,
-    toast: 'adminContent.trainers.orderSaved',
+    saved: 'adminContent.trainers.orderSaved',
   });
   const byId = new Map(trainers.map((trainer) => [trainer.id, trainer]));
   const items = orders[country].flatMap((id) => {

@@ -1410,7 +1410,8 @@
       "emailMissing": "Please type the email address.",
       "emailWrong": "Please check the email address."
     },
-    "recordRule": "Every invite, name correction, removal and report decision: who, when and what. Nobody can edit or delete it."
+    "recordRule": "Every invite, name, role, removal and content change: who, when and what. Nobody can edit or delete it.",
+    "recordRuleContent": "Content changes: who, when and what. Nobody can edit or delete it."
   },
   "adminReports": {
     "report": "Report",
@@ -1497,6 +1498,12 @@
     "actions": {
       "removeContent": "Remove content"
     },
+    "areas": {
+      "wins": "Wins",
+      "horses": "Horses",
+      "team": "Team",
+      "stableNumbers": "Stable numbers"
+    },
     "lines": {
       "invited": "{who} invited {name}",
       "asRole": "{name} as {role}",
@@ -1506,24 +1513,41 @@
       "closedReportPlain": "{who} closed a report",
       "raceDayRemoved": "{who} removed a race day: {venue}",
       "raceDayRemovedPlain": "{who} removed a race day",
+      "stableNumbers": "{who} changed the stable numbers",
+      "reorderedTeam": "{who} reordered the team",
+      "added": {
+        "win": "{who} added the win",
+        "horse": "{who} added the horse",
+        "trainer": "{who} added the trainer"
+      },
+      "edited": {
+        "win": "{who} edited the win",
+        "horse": "{who} edited the horse",
+        "trainer": "{who} edited the trainer"
+      },
       "other": "{who} made a change",
       "hid": {
         "update": "{who} hid an update",
         "comment": "{who} hid a comment",
         "race": "{who} hid a race",
-        "win": "{who} hid a win"
+        "win": "{who} hid the win",
+        "horse": "{who} hid the horse",
+        "trainer": "{who} hid the trainer"
       },
       "restored": {
         "update": "{who} brought back an update",
         "comment": "{who} brought back a comment",
         "race": "{who} brought back a race",
-        "win": "{who} brought back a win"
+        "win": "{who} brought back the win",
+        "horse": "{who} brought back the horse",
+        "trainer": "{who} brought back the trainer"
       }
     },
     "filter": {
       "title": "Filter",
       "open": "Filter",
       "show": "Show",
+      "content": "Content",
       "reported": "Reported",
       "date": "Date",
       "month": "Month",
@@ -1539,7 +1563,15 @@
         "access_removed": "Access removed",
         "reports_closed": "Reports closed",
         "hidden_or_restored": "Hidden or brought back",
-        "race_days_removed": "Race days removed"
+        "race_days_removed": "Race days removed",
+        "content_changes": "Content changes"
+      },
+      "contents": {
+        "any": "Anything",
+        "wins": "Wins",
+        "team": "Team",
+        "horses": "Horses",
+        "stable_numbers": "Stable numbers"
       },
       "reporteds": {
         "any": "Anything",
@@ -1617,9 +1649,7 @@
       },
       "horses": {
         "done": "Done",
-        "search": "Search horses",
-        "selected": "Selected: {count}",
-        "noMatch": "No horse matches your search."
+        "selected": "Selected: {count}"
       },
       "hiddenToast": "Trainer hidden",
       "restoredToast": "Trainer restored",
@@ -1721,6 +1751,42 @@
         "confirm": "Bring back",
         "failed": "Could not bring back the win"
       }
+    },
+    "horses": {
+      "title": "Horses",
+      "search": "Search horses",
+      "show": "Show",
+      "shown": "Shown",
+      "count": "Horses: {count} · A to Z",
+      "countNone": "Horses: {count}",
+      "add": "Add",
+      "noMatch": "No horse matches your search.",
+      "trainerCount": {
+        "zero": "No trainers",
+        "one": "1 trainer",
+        "two": "{count} trainers",
+        "few": "{count} trainers",
+        "many": "{count} trainers",
+        "other": "{count} trainers"
+      },
+      "countries": {
+        "AE": "UAE",
+        "CHI": "Chile",
+        "FR": "France",
+        "GB": "Great Britain",
+        "IRE": "Ireland",
+        "USA": "USA"
+      },
+      "edit": "Edit horse",
+      "trainers": "Trainers",
+      "none": "None",
+      "noTrainers": "No trainer has this horse yet.",
+      "notSet": "Not set",
+      "hiddenToast": "Horse hidden",
+      "restoredToast": "Horse restored",
+      "conflictText": "Load the new version, then edit again.",
+      "loadNew": "Load new version",
+      "notFound": "This horse was not found."
     }
   }
 }

@@ -78,7 +78,7 @@ describe('recordSentence', () => {
     expect(on('hide', 'updates')).toBe('Angel Scott hid an update');
     expect(on('hide', 'update_comments')).toBe('Angel Scott hid a comment');
     expect(on('restore', 'race_entries')).toBe('Angel Scott brought back a race');
-    expect(on('restore', 'wins')).toBe('Angel Scott brought back a win');
+    expect(on('restore', 'wins')).toBe('Angel Scott brought back the win');
     const day = entry({ action: 'remove', table: 'race_days', details: { venue: 'Meydan' } });
     expect(english(day)).toBe('Angel Scott removed a race day: Meydan');
     expect(english(entry({ action: 'remove', table: 'race_days' }))).toBe(
@@ -105,6 +105,9 @@ describe('recordSentence', () => {
       'hide',
       'restore',
       'close_report',
+      'create',
+      'update',
+      'reorder',
       'other',
     ];
     const tables: RecordEntry['table'][] = [
@@ -115,6 +118,9 @@ describe('recordSentence', () => {
       'wins',
       'race_days',
       'reports',
+      'trainers',
+      'horses',
+      'stable_facts',
       'other',
     ];
     for (const action of actions)

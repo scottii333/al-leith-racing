@@ -9,6 +9,9 @@ describe('photo folders', () => {
       `content/trainers/${ID}/`,
     );
     expect(photoKeyPrefix('content-wins', ID)).toBe(`content/wins/${ID}/`);
+    expect(photoKeyPrefix('content-wins-news', ID)).toBe(
+      `content/wins-news/${ID}/`,
+    );
     expect(photoKeyPrefix('horses', ID)).toBe(`horses/${ID}/`);
   });
 
@@ -18,6 +21,7 @@ describe('photo folders', () => {
       'profiles',
       'content/trainers',
       'content/wins',
+      'content/wins-news',
     ]) {
       expect(PHOTO_KEY.test(`${folder}/${ID}/${FILE}.heic`)).toBe(true);
     }

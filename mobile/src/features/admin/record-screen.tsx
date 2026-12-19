@@ -97,7 +97,9 @@ function ListTop({ note, filter, onFilter }: ListTopProps) {
         fallback="/members/(account)/account"
         trailing={<RecordFilterButton filter={filter} onPress={onFilter} />}
       />
-      <LockNote text={t('admin.recordRule')} />
+      <LockNote
+        text={t(filter.show === 'content_changes' ? 'admin.recordRuleContent' : 'admin.recordRule')}
+      />
       {note ? (
         <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
       ) : null}

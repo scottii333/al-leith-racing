@@ -62,7 +62,7 @@ export function TrainerHorsesPicker({ chosen, onDone, onCancel }: PickerProps) {
         ) : (
           <>
             <SearchBar
-              placeholder={t('adminContent.trainers.horses.search')}
+              placeholder={t('adminContent.horses.search')}
               value={query}
               onChangeText={setQuery}
             />
@@ -93,9 +93,7 @@ type RowsProps = {
 function HorseRows({ horses, picked, onToggle }: RowsProps) {
   const { t } = useTranslation();
   if (horses.length === 0) {
-    return (
-      <Text className="text-body text-muted">{t('adminContent.trainers.horses.noMatch')}</Text>
-    );
+    return <Text className="text-body text-muted">{t('adminContent.horses.noMatch')}</Text>;
   }
   const full = picked.length >= MAX_TRAINER_HORSES;
   return (

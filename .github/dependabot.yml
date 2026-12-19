@@ -49,6 +49,19 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
+  # Our AWS setup (CDK). aws-cdk-lib, the aws-cdk tool and cdk-nag move together, so they come in one pull request.
+  # Major versions are done by hand after reading the CDK release notes.
+  - package-ecosystem: npm
+    directory: /infra
+    schedule:
+      interval: weekly
+    groups:
+      infra:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   # Keeps the GitHub Actions used by .github/workflows up to date.
   - package-ecosystem: github-actions
     directory: /

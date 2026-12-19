@@ -1,5 +1,6 @@
 import { ArrowLeftIcon } from 'phosphor-react-native/src/icons/ArrowLeft';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
+import { ArrowsDownUpIcon } from 'phosphor-react-native/src/icons/ArrowsDownUp';
 import { ArrowsOutIcon } from 'phosphor-react-native/src/icons/ArrowsOut';
 import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowUpRightIcon } from 'phosphor-react-native/src/icons/ArrowUpRight';
@@ -42,6 +43,7 @@ import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { PlayCircleIcon } from 'phosphor-react-native/src/icons/PlayCircle';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
+import { PlusCircleIcon } from 'phosphor-react-native/src/icons/PlusCircle';
 import { ScanSmileyIcon } from 'phosphor-react-native/src/icons/ScanSmiley';
 import { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
 import { SignOutIcon } from 'phosphor-react-native/src/icons/SignOut';
@@ -103,6 +105,7 @@ const icons = {
   drag: DotsSixVerticalIcon,
   envelope: EnvelopeIcon,
   expand: ArrowsOutIcon,
+  reorder: ArrowsDownUpIcon,
   eye: EyeIcon,
   'eye-slash': EyeSlashIcon,
   'face-scan': ScanSmileyIcon,
@@ -125,6 +128,7 @@ const icons = {
   play: PlayIcon,
   'play-circle': PlayCircleIcon,
   plus: PlusIcon,
+  'plus-circle': PlusCircleIcon,
   search: MagnifyingGlassIcon,
   share: ExportIcon,
   shield: ShieldCheckIcon,

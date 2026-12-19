@@ -43,7 +43,7 @@ export function TrainerEditor({ trainer }: { trainer: ContentTrainer | undefined
       form={editor.content}
       onReload={editor.reloadForm}
     >
-      {base?.hidden ? <HiddenBar onRestore={() => editor.visibility.ask('restore')} /> : null}
+      {base?.hidden ? <HiddenBar onRestore={() => editor.visibility('restore')} /> : null}
       <TrainerFields form={form} problems={editor.problems} onChange={editor.change} />
       {base ? <PhotoPart trainer={base} editor={editor} reload={reload} /> : null}
       <SettingsGroup>
@@ -55,7 +55,7 @@ export function TrainerEditor({ trainer }: { trainer: ContentTrainer | undefined
         />
       </SettingsGroup>
       {base && !base.hidden ? (
-        <HideRow kind="trainer" hidden={false} onPress={() => editor.visibility.ask('hide')} />
+        <HideRow kind="trainer" hidden={false} onPress={() => editor.visibility('hide')} />
       ) : null}
     </ContentForm>
   );

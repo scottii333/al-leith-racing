@@ -9,6 +9,15 @@ describe('tidyFilter', () => {
     });
     expect(tidyFilter({ reported: 'comment' })).toEqual({});
   });
+
+  it('keeps "Content" only for content changes', () => {
+    expect(tidyFilter({ show: 'content_changes', content: 'wins' })).toEqual({
+      show: 'content_changes',
+      content: 'wins',
+    });
+    expect(tidyFilter({ show: 'invites', content: 'wins' })).toEqual({ show: 'invites' });
+    expect(tidyFilter({ content: 'team' })).toEqual({});
+  });
 });
 
 describe('isFiltered', () => {
@@ -29,6 +38,14 @@ describe('filterQuery', () => {
   it('sends the time zone, safely written, only with a month or a year', () => {
     expect(filterQuery({ year: 2026 }, 'Asia/Dubai')).toBe('&year=2026&timeZone=Asia%2FDubai');
     expect(filterQuery({ month: 3 }, 'UTC')).toBe('&month=3&timeZone=UTC');
+  });
+
+  it('sends Show "Content changes" with the part of the content when one is chosen', () => {
+    expect(filterQuery({ show: 'content_changes' }, 'UTC')).toBe('&show=content_changes');
+    expect(filterQuery({ show: 'content_changes', content: 'stable_numbers' }, 'UTC')).toBe(
+      '&show=content_changes&content=stable_numbers',
+    );
+    expect(filterQuery({ show: 'invites', content: 'wins' }, 'UTC')).toBe('&show=invites');
   });
 
   it('never sends Reported with another Show', () => {

@@ -53,6 +53,6 @@
 | VitePress and Mermaid | The documentation website | No. Separate small package in `docs/`, never in the app. |
 | Dependabot | Weekly update proposals, for packages and for the GitHub Actions | No (repository robot) |
 | GitHub Actions | Runs `npm run check` on every push to `main` and every pull request, except changes to `.md` files only ([0018](./decisions/0018-automatic-checks-on-github.md)) | No (repository robot) |
-| Docker, Maestro | Our API's practice database and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. The AWS CLI and CDK join this list when `infra/` is created. |
+| Docker, Maestro | Our API's practice database and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. The AWS CLI joins this list when it is installed. The CDK is an npm tool inside `infra/` (Dependabot, weekly). |
 
 See the full why behind each tool in [decisions/](./decisions/README.md). Exact versions are always in `package.json`.

@@ -41,7 +41,6 @@ function useTrainerForm(initial: ContentTrainer | undefined) {
 export function useTrainerEditor(initial: ContentTrainer | undefined, reload: Reload) {
   const writes = useTrainerWrites();
   const { base, setBase, form, problems, setProblems, change, adopt } = useTrainerForm(initial);
-  const visibility = useTrainerVisibility(base);
   const saved = base ? formOf(base) : BLANK_FORM;
   const [hasPhoto, dirty] = [base?.photoUrl !== undefined, isDirty(form, saved)];
 
@@ -53,7 +52,8 @@ export function useTrainerEditor(initial: ContentTrainer | undefined, reload: Re
   };
   const save = async () =>
     validate(hasPhoto) ? saveTrainer(writes, form, base, setBase) : undefined;
-  const content = useContentSave({ kind: 'trainer', dirty: dirty && !visibility.left, save });
+  const content = useContentSave({ kind: 'trainer', dirty, save });
+  const visibility = useTrainerVisibility(base, content.finish);
 
   /** Keeps the typed boxes first, because a photo is kept only with its description. False when it could not; the form says why. */
   const keepText = async (): Promise<boolean> => {

@@ -28,6 +28,23 @@ export async function recordAudit(
   await tx.insert(auditLog).values(entry);
 }
 
+// A trainer's own horse is also called `horses` in the record, so a public horse is told apart by its id.
+function contentFilter(content: NonNullable<AuditPage['content']>): SQL {
+  switch (content) {
+    case 'wins':
+      return eq(auditLog.targetTable, 'wins');
+    case 'team':
+      return eq(auditLog.targetTable, 'trainers');
+    case 'horses':
+      return and(
+        eq(auditLog.targetTable, 'horses'),
+        inArray(auditLog.targetId, sql`(select id from content.horses)`),
+      ) as SQL;
+    case 'stable_numbers':
+      return eq(auditLog.targetTable, 'stable_facts');
+  }
+}
+
 // What the Filter sheet's "Show" line means in terms of how entries are saved.
 function showFilter(show: NonNullable<AuditPage['show']>): SQL | undefined {
   switch (show) {
@@ -49,7 +66,6 @@ function showFilter(show: NonNullable<AuditPage['show']>): SQL | undefined {
         eq(auditLog.action, 'remove'),
         eq(auditLog.targetTable, 'race_days'),
       );
-    // A trainer's own horse is also called `horses` in the record, so a public horse is told apart by its id.
     case 'content_changes':
       return and(
         inArray(auditLog.action, [
@@ -60,11 +76,10 @@ function showFilter(show: NonNullable<AuditPage['show']>): SQL | undefined {
           'restore',
         ]),
         or(
-          inArray(auditLog.targetTable, ['trainers', 'wins', 'stable_facts']),
-          and(
-            eq(auditLog.targetTable, 'horses'),
-            inArray(auditLog.targetId, sql`(select id from content.horses)`),
-          ),
+          contentFilter('wins'),
+          contentFilter('team'),
+          contentFilter('horses'),
+          contentFilter('stable_numbers'),
         ),
       );
   }
@@ -78,6 +93,7 @@ function filters(page: AuditPage): SQL[] {
     page.reported
       ? sql`${auditLog.details}->>'kind' = ${page.reported}`
       : undefined,
+    page.content ? contentFilter(page.content) : undefined,
     page.year === undefined
       ? undefined
       : sql`extract(year from ${day}) = ${page.year}`,

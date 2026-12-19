@@ -1,7 +1,10 @@
 import {
+  CONTENT_CHOICES,
+  contentOn,
   monthNames,
   recordYears,
   reportedOn,
+  withContent,
   withDate,
   withReported,
   withShow,
@@ -51,6 +54,28 @@ describe('withReported', () => {
 
   it('is ignored while Show is not Reports closed', () => {
     expect(withReported({ show: 'invites' }, 'update')).toEqual({ show: 'invites' });
+  });
+});
+
+describe('Content', () => {
+  it('lists Anything first, then the four parts', () => {
+    expect(CONTENT_CHOICES).toEqual(['any', 'wins', 'team', 'horses', 'stable_numbers']);
+  });
+
+  it('is on only for Content changes, and is kept only there', () => {
+    expect(contentOn({ show: 'content_changes' })).toBe(true);
+    expect(contentOn({ show: 'invites' })).toBe(false);
+    expect(withContent({ show: 'content_changes' }, 'horses')).toEqual({
+      show: 'content_changes',
+      content: 'horses',
+    });
+    expect(withContent({ show: 'content_changes', content: 'horses' }, 'any')).toEqual({
+      show: 'content_changes',
+    });
+    expect(withContent({ show: 'invites' }, 'wins')).toEqual({ show: 'invites' });
+    expect(withShow({ show: 'content_changes', content: 'wins' }, 'invites')).toEqual({
+      show: 'invites',
+    });
   });
 });
 
