@@ -39,6 +39,8 @@ export const envSchema = z
       .min(100)
       .max(60_000)
       .default(3000),
+    // A secret that API Gateway adds to every call (header x-origin-secret); a call without it never reaches a feature. Kept in SSM, read when the task starts. Empty means no check, which only a computer with no gateway may do.
+    ORIGIN_SECRET: z.string().min(32).max(256).optional(),
     // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
     COGNITO_USER_POOL_ID: z
       .string()
@@ -67,6 +69,11 @@ export const envSchema = z
       path: ['TRUSTED_PROXIES'],
       message: 'production must set TRUSTED_PROXIES to 1 or more',
     },
-  );
+  )
+  // Deployed servers are reachable on the internet through the gateway, so a missing secret would leave the back door open (OWASP API8).
+  .refine((env) => env.NODE_ENV !== 'production' || !!env.ORIGIN_SECRET, {
+    path: ['ORIGIN_SECRET'],
+    message: 'production must set ORIGIN_SECRET (32 characters or more)',
+  });
 
 export type Env = z.infer<typeof envSchema>;

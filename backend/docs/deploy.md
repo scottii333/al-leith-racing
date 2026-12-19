@@ -44,3 +44,17 @@ What "checked" means: the server trusts only the Amazon RDS certificates kept in
 **Refreshing the bundle** (when AWS announces a new RDS certificate authority, or once a year): download `https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem`, check it holds only `BEGIN CERTIFICATE` blocks (`grep -c PRIVATE` must print 0), replace the file in a pull request and note its SHA-256. The file added on 2026-12-20 has SHA-256 `90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b`. Also on the RDS side, the owner chooses a current certificate authority for the instance and `rds.force_ssl` (on by default for PostgreSQL 15 and newer) stays on; that is part of `infra/`.
 
 Checked on 2026-12-20 on this computer against a throw-away PostgreSQL with its own certificate: no `DATABASE_SSL` is refused, the Amazon bundle refuses a server it does not know (`/ready` answers 503), the right certificate file connects, and `?sslmode=disable` is refused.
+
+## Only the gateway may reach the server (the origin secret)
+
+The server's task sits in the AWS network where only API Gateway's security group may reach it, but one wrong setting there would open it to the internet. So the server also checks a shared secret, a second lock (OWASP API8 and API9).
+
+| Part | What happens |
+|---|---|
+| Setting | `ORIGIN_SECRET`, 32 characters or more, from SSM Parameter Store (a SecureString). **Production refuses to start without it.** On this computer it stays unset, so nothing changes for daily work |
+| The gateway side (`infra/`) | API Gateway (or CloudFront in front of it, in production) adds the header `x-origin-secret` with the same value to every call. The value is never written in code or in git |
+| The server side | `src/common/origin-secret.ts`, the first thing after the security headers: a call without the right header gets `403 {"statusCode":403,"message":"Forbidden"}`, with nothing to tell a wrong guess from a missing one. Compared as digests with a constant-time check, so the time taken tells nothing |
+| The one exception | `/health` asked from inside the container itself (the Docker and ECS health check, which never pass the gateway). From outside, `/health` needs the secret like every other address |
+| Changing it | One secret at a time: change the SSM value, restart the service and update the gateway in the same release. A few calls may get 403 in between |
+
+The secret is no replacement for sign-in: every address still checks the member's Cognito pass.
