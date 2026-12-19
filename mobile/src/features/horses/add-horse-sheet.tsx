@@ -40,6 +40,14 @@ export function AddHorseSheet({ visible, horses, onClose }: AddHorseSheetProps) 
   );
 }
 
+/**
+ * The form without a sheet around it, so Add race can show it in its own sheet (a second sheet on
+ * top does not open reliably).
+ */
+export function AddHorseForm({ horses, onClose }: Pick<AddHorseSheetProps, 'horses' | 'onClose'>) {
+  return <SheetBody {...useHorseForm(horses, onClose)} />;
+}
+
 /** The form: Cancel and Add on top, then the boxes. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
   const { form, set, problems, saveProblem, save, cancel } = props;

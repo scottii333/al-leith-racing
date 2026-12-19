@@ -14,6 +14,7 @@ import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { HorsePhoto } from './horse-photo';
+import { HorsePickerEmpty } from './horse-picker-empty';
 
 type HorsePickerProps = {
   horses: readonly StableHorse[];
@@ -23,6 +24,8 @@ type HorsePickerProps = {
   value?: string;
   onPick: (key: string) => void;
   onClose: () => void;
+  /** Opens the Add horse form; the empty picker offers it, so a trainer with no horse is not stuck. */
+  onAdd: () => void;
 };
 
 /**
@@ -30,7 +33,7 @@ type HorsePickerProps = {
  * (approved in the 2026-11-09 preview). It opens inside the form's sheet, because a second sheet on
  * top does not open reliably.
  */
-export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePickerProps) {
+export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: HorsePickerProps) {
   const { t, language } = useTranslation();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
@@ -40,6 +43,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
     return words ? horses.filter((horse) => horse.name.toLowerCase().includes(words)) : horses;
   }, [horses, query]);
   const chosen = horses.find((horse) => horse.key === picked);
+  const none = load.state === 'ready' && horses.length === 0;
 
   return (
     <View className="flex-1 gap-md bg-background px-md pt-md">
@@ -65,19 +69,29 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
           <Text className="text-label text-primary">{t('horsePicker.back')}</Text>
         </Pressable>
       </View>
-      <SearchBox value={query} onChange={setQuery} />
-      <FlatList
-        data={load.state === 'ready' ? shown : []}
-        numColumns={2}
-        keyExtractor={(horse) => horse.key}
-        keyboardShouldPersistTaps="handled"
-        columnWrapperClassName="gap-sm"
-        contentContainerClassName="gap-sm pb-md"
-        renderItem={({ item }) => (
-          <HorseTile horse={item} on={item.key === picked} onPress={() => setPicked(item.key)} />
-        )}
-        ListEmptyComponent={<NoTiles load={load} searching={horses.length > 0} />}
-      />
+      {none ? (
+        <HorsePickerEmpty onAdd={onAdd} />
+      ) : (
+        <>
+          <SearchBox value={query} onChange={setQuery} />
+          <FlatList
+            data={load.state === 'ready' ? shown : []}
+            numColumns={2}
+            keyExtractor={(horse) => horse.key}
+            keyboardShouldPersistTaps="handled"
+            columnWrapperClassName="gap-sm"
+            contentContainerClassName="gap-sm pb-md"
+            renderItem={({ item }) => (
+              <HorseTile
+                horse={item}
+                on={item.key === picked}
+                onPress={() => setPicked(item.key)}
+              />
+            )}
+            ListEmptyComponent={<NoTiles load={load} />}
+          />
+        </>
+      )}
       <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
         <Button
           title={chosen ? t('horsePicker.use', { horse: chosen.name }) : t('horsePicker.title')}
@@ -114,15 +128,11 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
   );
 }
 
-/** What takes the tiles' place: the two empty notes, two tile shapes while loading, or the problem with Try again. */
-function NoTiles({ load, searching }: { load: Loadable; searching: boolean }) {
+/** What takes the tiles' place: the note for a search with no match, two tile shapes while loading, or the problem with Try again. */
+function NoTiles({ load }: { load: Loadable }) {
   const { t } = useTranslation();
   if (load.state === 'ready') {
-    return (
-      <Text className="text-body text-muted">
-        {t(searching ? 'horsePicker.none' : 'horses.empty')}
-      </Text>
-    );
+    return <Text className="text-body text-muted">{t('horsePicker.none')}</Text>;
   }
   if (load.state === 'problem') {
     return <LoadProblem title={t('horses.cantLoad')} onRetry={load.retry} />;
