@@ -58,7 +58,7 @@ Where `photoUrl` now appears: a horse and its trainers (`GET /horses`, `GET /hor
 - **A separate `photos` table with many photos per horse:** not asked for (one photo each). The existing `photo_key` column is enough and easy to widen later.
 - **Resize on upload with a function (issue #375):** better for phones, but a new piece of AWS to build and run. Postponed until the app shows these photos.
 - **Delete the old file at once when a photo is replaced:** it needs another permission and a second AWS call inside the request; if it failed, the answer would be confusing. Removal waits for the clean-up job, which does it safely and for every kind of file.
-- **Let the system admin set any horse's photo:** not asked for; owners and the admin only read (R9, R26 follow the same line).
+- **Let the system admin set any horse's photo:** not asked for; owners and the admin only read (R9, R28 follow the same line).
 
 ## Reconsider when
 
