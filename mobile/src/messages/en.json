@@ -963,6 +963,20 @@
     "postFailed": "Could not post. Try again.",
     "posted": "Update posted."
   },
+  "editUpdate": {
+    "menuEdit": "Edit update",
+    "menuRemove": "Remove update",
+    "title": "Edit update",
+    "save": "Save",
+    "saveFailed": "Could not save. Try again.",
+    "saved": "Updated",
+    "removeTitle": "Remove this update?",
+    "removeText": "It will no longer show to anyone.",
+    "remove": "Remove",
+    "removed": "Update removed",
+    "cantRemove": "Could not remove this update",
+    "edited": "edited"
+  },
   "unlock": {
     "button": "Unlock with Face ID",
     "buttonAndroid": "Unlock with fingerprint or face",

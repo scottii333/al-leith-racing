@@ -1,6 +1,7 @@
 import { type Href, Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { OwnUpdateMenu } from '@/features/edit-update/own-update-menu';
 import { CommentsLink, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
@@ -11,10 +12,11 @@ import { mayReportUpdate } from '@/features/report/report-target';
 import { guardLinkPress, useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import { formatMoment } from '@/lib/format-date';
-import { useSession } from '@/lib/session';
+import { ownsAsTrainer, useSession } from '@/lib/session';
 
 import type { FeedPost } from './feed-post';
 import { PostCaption } from './post-caption';
+import { postMeta } from './post-meta';
 
 const AVATAR = 36;
 
@@ -35,8 +37,16 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
   const openScreen = useOpenScreen();
   const { author } = post;
   // Only an owner reports an update; our server checks again (rule R22).
-  const canReport = mayReportUpdate(useSession());
-  const meta = `${t('members.roles.trainer')} · ${formatMoment(post.createdAt, language)}`;
+  const session = useSession();
+  const canReport = mayReportUpdate(session);
+  // A trainer changes their own update from the feed; its own page has no menu (rule R4).
+  const ownInFeed = openHref !== undefined && ownsAsTrainer(session, author.id);
+  const hasMenu = canReport || ownInFeed;
+  const meta = postMeta({
+    role: t('members.roles.trainer'),
+    moment: formatMoment(post.createdAt, language),
+    edited: post.editedAt ? t('editUpdate.edited') : undefined,
+  });
 
   return (
     <View className="gap-sm">
@@ -47,7 +57,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
             accessibilityRole="button"
             accessibilityLabel={t('community.open', { name: author.name })}
             className="min-h-touch flex-1 flex-row items-center gap-compact active:opacity-70"
-            style={{ paddingStart: edge, paddingEnd: canReport ? spacing.sm : edge }}
+            style={{ paddingStart: edge, paddingEnd: hasMenu ? spacing.sm : edge }}
           >
             <InitialsAvatar
               name={author.name}
@@ -76,6 +86,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
             />
           </View>
         ) : null}
+        {ownInFeed ? <OwnUpdateMenu id={post.key} edge={edge} /> : null}
       </View>
 
       {/* In the feed a tap opens the post; on the post's own page a double-tap likes it. */}
