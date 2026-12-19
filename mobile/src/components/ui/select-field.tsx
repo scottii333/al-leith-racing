@@ -1,4 +1,5 @@
 import { MenuView } from '@expo/ui/community/menu';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import {
@@ -47,6 +48,8 @@ const NONE = '__none__';
 export function SelectField(props: SelectFieldProps) {
   const { label, tone = 'plain', note, options, value, onChange, noneLabel, clearLabel } = props;
   const look = fieldLabelLook(tone);
+  // Only Android's menu says when it is open; the iPhone's gives no signal, so no ring there.
+  const [open, setOpen] = useState(false);
   const chosen = options.find((option) => option.id === value);
   const actions = [
     ...(noneLabel ? [{ id: NONE, title: noneLabel }] : []),
@@ -67,11 +70,18 @@ export function SelectField(props: SelectFieldProps) {
       <View>
         <MenuView
           actions={actions}
+          onOpenMenu={() => setOpen(true)}
+          onCloseMenu={() => setOpen(false)}
           onPressAction={({ nativeEvent }) =>
             onChange(nativeEvent.event === NONE ? undefined : nativeEvent.event)
           }
         >
-          <SelectBox {...props} chosen={chosen?.label} showCaret={!(chosen && clearLabel)} />
+          <SelectBox
+            {...props}
+            chosen={chosen?.label}
+            showCaret={!(chosen && clearLabel)}
+            open={open}
+          />
         </MenuView>
         {chosen && clearLabel ? (
           <Pressable
@@ -88,19 +98,25 @@ export function SelectField(props: SelectFieldProps) {
   );
 }
 
-type SelectBoxProps = SelectFieldProps & { chosen: string | undefined; showCaret: boolean };
+type SelectBoxProps = SelectFieldProps & {
+  chosen: string | undefined;
+  showCaret: boolean;
+  open: boolean;
+};
 
 /** The box itself: the chosen word with its drawing, or the placeholder, and the arrows. */
-function SelectBox({ label, placeholder, icon, chosen, showCaret, testID }: SelectBoxProps) {
+function SelectBox(props: SelectBoxProps) {
+  const { label, placeholder, icon, chosen, showCaret, open, testID } = props;
   const theme = useTheme();
+  const box = { focused: open };
   return (
     <View
       accessible
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${chosen ?? placeholder}`}
       testID={testID}
-      className={`flex-row items-center gap-sm ${fieldBoxClass({})}`}
-      style={fieldBoxStyle({}, theme)}
+      className={`flex-row items-center gap-sm ${fieldBoxClass(box)}`}
+      style={fieldBoxStyle(box, theme)}
     >
       {chosen && icon ? <Icon name={icon} size={20} color={theme.foreground} /> : null}
       <Text

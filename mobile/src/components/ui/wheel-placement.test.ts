@@ -1,0 +1,49 @@
+import { wheelPlacement, type WheelAnchor } from './wheel-placement';
+
+const SCREEN = { width: 402, height: 874 };
+const BOX: WheelAnchor = { x: 16, y: 330, width: 177, height: 48 };
+const BASE = {
+  anchor: BOX,
+  screen: SCREEN,
+  topInset: 0,
+  bottomInset: 0,
+  cardHeight: 204,
+  gap: 8,
+  rightToLeft: false,
+};
+
+describe('wheelPlacement', () => {
+  it('puts the card right under the box, as on the canvas', () => {
+    expect(wheelPlacement(BASE)).toEqual({ start: 16, top: 386, height: 204, above: false });
+  });
+
+  it('opens above the box when there is no room below', () => {
+    const low = { ...BASE, anchor: { ...BOX, y: 700 } };
+    const placed = wheelPlacement(low);
+    expect(placed.above).toBe(true);
+    expect(placed.top + placed.height).toBe(692);
+  });
+
+  it('keeps clear of the keyboard or the home bar', () => {
+    const typing = wheelPlacement({ ...BASE, anchor: { ...BOX, y: 500 }, bottomInset: 336 });
+    expect(typing.above).toBe(true);
+    expect(typing.top + typing.height).toBeLessThanOrEqual(492);
+  });
+
+  it('shortens the card instead of covering the box when neither side has room', () => {
+    const anchor = { ...BOX, y: 100 };
+    const tight = wheelPlacement({ ...BASE, anchor, screen: { width: 402, height: 300 } });
+    expect(tight.height).toBe(144);
+    expect(tight.top).toBe(anchor.y + anchor.height + 8);
+  });
+
+  it('counts from the right edge in Arabic, so the card stays under its own box', () => {
+    const placed = wheelPlacement({ ...BASE, rightToLeft: true });
+    expect(placed.start).toBe(402 - 16 - 177);
+  });
+
+  it('keeps the card inside the screen sideways', () => {
+    const edge = wheelPlacement({ ...BASE, anchor: { ...BOX, x: 300 } });
+    expect(edge.start).toBe(402 - 177);
+  });
+});
