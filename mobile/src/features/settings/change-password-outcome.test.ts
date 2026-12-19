@@ -1,0 +1,28 @@
+import { changeOutcome } from './change-password-outcome';
+
+describe('changeOutcome', () => {
+  it('goes back to Settings when the password was changed', () => {
+    expect(changeOutcome('changed')).toEqual({ kind: 'changed' });
+  });
+
+  it('puts a wrong current password under the current box', () => {
+    expect(changeOutcome('wrong-current')).toEqual({ kind: 'field', problem: 'wrongCurrent' });
+  });
+
+  it('reuses the minimum-length words when Cognito does not accept the new password', () => {
+    expect(changeOutcome('weak')).toEqual({ kind: 'field', problem: 'tooShort' });
+  });
+
+  it('says so in an alert when there were too many tries, no connection or no service', () => {
+    expect(changeOutcome('too-many')).toEqual({ kind: 'alert', text: 'signIn.errors.tooMany' });
+    expect(changeOutcome('network')).toEqual({ kind: 'alert', text: 'loadProblem.note' });
+    expect(changeOutcome('unavailable')).toEqual({
+      kind: 'alert',
+      text: 'saveProblem.unavailable',
+    });
+  });
+
+  it('signs out when the pass has ended', () => {
+    expect(changeOutcome('signed-out')).toEqual({ kind: 'signed-out' });
+  });
+});

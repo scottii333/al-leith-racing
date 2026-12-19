@@ -108,8 +108,7 @@
     "signIn": "Sign in"
   },
   "common": {
-    "loading": "Loading",
-    "notSaved": "Not available yet. Nothing was saved."
+    "loading": "Loading"
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",
@@ -1080,6 +1079,9 @@
     "mismatch": "The two new passwords are not the same.",
     "same": "Use a different password from your current one.",
     "missing": "Enter your current password.",
+    "wrongCurrent": "The current password is not right.",
+    "changed": "Password changed",
+    "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",
     "hide": "Hide",

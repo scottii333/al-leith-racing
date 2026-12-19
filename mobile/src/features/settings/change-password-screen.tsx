@@ -1,6 +1,4 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -14,33 +12,23 @@ import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { useSession } from '@/lib/session';
 
-import { checkPasswordChange, PASSWORD_MIN, type PasswordProblem } from './password-check';
+import type { ChangeProblem } from './change-password-outcome';
+import { PASSWORD_MIN } from './password-check';
 import { settingsHref } from './settings-href';
+import { useChangePassword } from './use-change-password';
 
 /**
- * Settings › Change password: the current password, then the new one twice. The checks run on the
- * phone for a quick answer; changing it needs our server, so for now Save says so.
+ * Settings › Change password: the current password, then the new one twice. The phone checks the
+ * rules first, then Cognito checks the current password and saves the new one (decision 0090).
  */
 export function ChangePasswordScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const settings = settingsHref(useSession());
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
-  const [current, setCurrent] = useState('');
-  const [next, setNext] = useState('');
-  const [repeat, setRepeat] = useState('');
-  const [problem, setProblem] = useState<PasswordProblem>();
+  const form = useChangePassword(settings);
   const min = String(PASSWORD_MIN);
-  const save = () => {
-    const found = checkPasswordChange({ current, next, repeat });
-    setProblem(found);
-    if (!found)
-      Alert.alert(t('common.notSaved'), undefined, [
-        { text: t('newPost.ok'), onPress: () => router.dismissTo(settings) },
-      ]);
-  };
 
   return (
     <View className="flex-1 bg-background">
@@ -55,12 +43,13 @@ export function ChangePasswordScreen() {
       >
         <PageHeader title={t('password.title')} backLabel={t('password.back')} backTo={settings} />
         <PasswordFields
-          values={{ current, next, repeat }}
-          setters={{ current: setCurrent, next: setNext, repeat: setRepeat }}
-          problem={problem}
+          values={form.values}
+          setters={form.setters}
+          problem={form.problem}
+          locked={form.saving}
         />
         <Text className="text-caption text-muted">{t('password.rule', { min })}</Text>
-        <Button title={t('password.save')} onPress={save} />
+        <Button title={t('password.save')} onPress={form.save} loading={form.saving} />
       </FormScroll>
     </View>
   );
@@ -70,11 +59,18 @@ type Fields = { current: string; next: string; repeat: string };
 type FieldsProps = {
   values: Fields;
   setters: Record<keyof Fields, (text: string) => void>;
-  problem: PasswordProblem | undefined;
+  problem: ChangeProblem | undefined;
+  /** Set while Cognito answers, so nothing can be typed or sent twice. */
+  locked: boolean;
 };
 
 /** The three password boxes, each with Show/Hide and its own message when something is wrong. */
-function PasswordFields({ values: { current, next, repeat }, setters, problem }: FieldsProps) {
+function PasswordFields({
+  values: { current, next, repeat },
+  setters,
+  problem,
+  locked,
+}: FieldsProps) {
   const { t } = useTranslation();
   const field = useNextField(3);
   const min = String(PASSWORD_MIN);
@@ -95,8 +91,11 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         passwordToggle={toggle}
         autoCapitalize="none"
         autoCorrect={false}
+        editable={!locked}
         {...field(0)}
-        error={problem === 'missing' ? t('password.missing') : undefined}
+        error={
+          problem === 'missing' || problem === 'wrongCurrent' ? t(`password.${problem}`) : undefined
+        }
       />
       <TextField
         label={t('password.new')}
@@ -107,6 +106,7 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         passwordToggle={toggle}
         autoCapitalize="none"
         autoCorrect={false}
+        editable={!locked}
         {...field(1)}
         error={
           problem === 'tooShort' || problem === 'same'
@@ -123,6 +123,7 @@ function PasswordFields({ values: { current, next, repeat }, setters, problem }:
         passwordToggle={toggle}
         autoCapitalize="none"
         autoCorrect={false}
+        editable={!locked}
         {...field(2)}
         error={problem === 'mismatch' ? t('password.mismatch') : undefined}
       />

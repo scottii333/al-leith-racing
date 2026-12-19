@@ -135,6 +135,17 @@ env:
 - tapOn: 'Change password'
 - tapOn: 'Save new password'
 - assertVisible: 'Enter your current password.'
+# Only a WRONG current password is ever sent: a right one would change the shared dev password.
+- tapOn: 'Current password'
+- inputText: 'Not-the-right-one-1'
+- tapOn: 'New password'
+- inputText: 'Another-new-pass-1234'
+- tapOn: 'Type the new password again'
+- inputText: 'Another-new-pass-1234'
+- tapOn: 'Save new password'
+- extendedWaitUntil:
+    visible: 'The current password is not right.'
+    timeout: 10000
 - tapOn: 'Back'
 - tapOn: 'Contact us'
 - assertVisible: '.*\+971 55 734 7459.*'
