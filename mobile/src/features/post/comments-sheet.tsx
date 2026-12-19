@@ -8,13 +8,15 @@ import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { type Comment, useComments } from '@/lib/api/comments';
+import { useComments } from '@/lib/api/comments';
 import { loadState } from '@/lib/api/load-state';
 
 import { CommentBox } from './comment-box';
-import { CommentRow } from './comment-row';
+import { CommentThread } from './comment-thread';
 import { NoComments } from './no-comments';
 import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { boxKey, showsReplies } from './reply-view';
+import { useCommentBox } from './use-comment-box';
 
 /** An update's comments in a sheet, from our server: the list, and a box at the bottom to write one. */
 export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
@@ -26,8 +28,9 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   const server = useComments(sheet.post?.key);
   // "How long ago" is measured from when the sheet opened; a comment added since reads "now".
   const [openedAt] = useState(() => Date.now());
-  // The comment the writer is changing, whose words are in the box.
-  const [editing, setEditing] = useState<Comment>();
+  // What the box is doing: a new comment, a reply to one, or the words of one being changed.
+  const box = useCommentBox();
+  const boxShown = key !== '' && !server.deadEnd;
 
   return (
     // The sheet starts below the top of the screen, so the lift is measured from the real place on screen.
@@ -44,8 +47,17 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         stickyHeaderIndices={[0]}
         data={server.listed}
         keyExtractor={(comment) => comment.id}
+        extraData={box.opened}
         renderItem={({ item }) => (
-          <CommentRow comment={item} now={openedAt} postKey={key} onEdit={setEditing} />
+          <CommentThread
+            comment={item}
+            now={openedAt}
+            postKey={key}
+            open={showsReplies(box.opened, item.id, item.replyCount)}
+            onToggle={box.toggle}
+            onEdit={box.edit}
+            onReply={boxShown ? box.reply : undefined}
+          />
         )}
         contentContainerClassName="grow gap-lg px-md pb-md"
         onEndReached={server.loadMore}
@@ -56,12 +68,13 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         }
         keyboardShouldPersistTaps="handled"
       />
-      {key && !server.deadEnd ? (
+      {boxShown ? (
         <CommentBox
-          key={editing?.id ?? 'new'}
+          key={boxKey(box.editing, box.replyingTo)}
           postKey={key}
-          editing={editing}
-          onDone={() => setEditing(undefined)}
+          editing={box.editing}
+          replyingTo={box.replyingTo}
+          onDone={box.done}
         />
       ) : null}
     </KeyboardAvoidingView>

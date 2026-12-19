@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Keyboard, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
@@ -20,6 +20,7 @@ import {
 } from '@/lib/api/comments';
 import { useMe } from '@/lib/person';
 
+import { EditingBar, ReplyingBar } from './box-bars';
 import { PersonAvatar } from './person-avatar';
 
 const AVATAR = size.thumb / 2;
@@ -29,12 +30,22 @@ type CommentBoxProps = {
   postKey: string;
   /** The comment being changed: its words fill the box and Send saves them instead of adding one. */
   editing?: Comment;
-  onDone: () => void;
+  /** The comment being answered: Send adds a reply to it, and the box says so. */
+  replyingTo?: Comment;
+  /** Called when the box closes; a kept reply passes the id of the comment it answered. */
+  onDone: (repliedTo?: string) => void;
 };
 
-export function CommentBox({ postKey, editing, onDone }: CommentBoxProps) {
+/** What Send does: save the changed words, or add a comment, or a reply when one is being answered. */
+function useSaveComment(postKey: string, editing?: Comment, replyingTo?: Comment) {
+  const sendComment = useSendComment(postKey);
+  const editComment = useEditComment(postKey);
+  return (text: string): Promise<SendResult> =>
+    editing ? editComment(editing.id, text) : sendComment(text, replyingTo?.id);
+}
+
+export function CommentBox({ postKey, editing, replyingTo, onDone }: CommentBoxProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   // On Android the tab bar stays over the sheet, so the box sits above it.
   const tabBar = useTabBarSpace();
@@ -43,19 +54,18 @@ export function CommentBox({ postKey, editing, onDone }: CommentBoxProps) {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Exclude<SendResult, 'sent'>>();
   const me = useMe();
-  const sendComment = useSendComment(postKey);
-  const editComment = useEditComment(postKey);
+  const save = useSaveComment(postKey, editing, replyingTo);
   const ready = Boolean(cleanComment(text)) && !sending;
   const send = async () => {
     if (!ready) return;
     Keyboard.dismiss();
     setSending(true);
     setProblem(undefined);
-    const result = editing ? await editComment(editing.id, text) : await sendComment(text);
+    const result = await save(text);
     setSending(false);
     if (result === 'sent') {
       setText('');
-      onDone();
+      onDone(replyingTo?.id);
     } else setProblem(result);
   };
 
@@ -65,58 +75,45 @@ export function CommentBox({ postKey, editing, onDone }: CommentBoxProps) {
       style={{ paddingBottom: Math.max(insets.bottom, spacing.compact) + tabBar }}
     >
       <ErrorText text={problemWords(problem, t)} className="pb-compact" />
-      {editing ? (
-        <EditingBar
-          onCancel={() => {
-            setText('');
-            onDone();
-          }}
-        />
-      ) : null}
+      {editing ? <EditingBar onCancel={() => onDone()} /> : null}
+      {replyingTo ? <ReplyingBar to={replyingTo} onCancel={() => onDone()} /> : null}
       <View className="flex-row items-center gap-compact">
         {me ? <PersonAvatar person={me} size={AVATAR} /> : null}
         <CommentField
-          autoFocus={editing !== undefined}
+          autoFocus={editing !== undefined || replyingTo !== undefined}
           value={text}
           onChange={(next) => {
             setText(next);
             setProblem(undefined);
           }}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={editing ? t('comments.save') : t('comments.send')}
-          accessibilityState={{ disabled: !ready, busy: sending }}
-          disabled={!ready}
-          onPress={send}
-          className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${ready ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
-        >
-          {sending ? (
-            <ActivityIndicator color={theme['on-primary']} />
-          ) : (
-            <Icon name="arrow-up" size={18} color={theme['on-primary']} />
-          )}
-        </Pressable>
+        <SendButton saving={editing !== undefined} ready={ready} sending={sending} onPress={send} />
       </View>
     </View>
   );
 }
 
-/** "Editing your comment" with a Cancel, above the box while the words of a comment are being changed. */
-function EditingBar({ onCancel }: { onCancel: () => void }) {
+type SendButtonProps = { saving: boolean; ready: boolean; sending: boolean; onPress: () => void };
+
+/** The round arrow: it says Save while the words of a comment are changed, and spins while sending. */
+function SendButton({ saving, ready, sending, onPress }: SendButtonProps) {
   const { t } = useTranslation();
+  const theme = useTheme();
   return (
-    <View className="flex-row items-center justify-between pb-compact">
-      <Text className="text-caption text-muted">{t('comments.editing')}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('comments.cancel')}
-        onPress={onCancel}
-        className="min-h-touch justify-center active:opacity-70"
-      >
-        <Text className="text-label text-primary">{t('comments.cancel')}</Text>
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={saving ? t('comments.save') : t('comments.send')}
+      accessibilityState={{ disabled: !ready, busy: sending }}
+      disabled={!ready}
+      onPress={onPress}
+      className={`min-h-touch min-w-touch items-center justify-center rounded-full bg-primary ${ready ? 'opacity-100 active:opacity-70' : 'opacity-40'}`}
+    >
+      {sending ? (
+        <ActivityIndicator color={theme['on-primary']} />
+      ) : (
+        <Icon name="arrow-up" size={18} color={theme['on-primary']} />
+      )}
+    </Pressable>
   );
 }
 
