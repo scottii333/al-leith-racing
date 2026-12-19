@@ -9,8 +9,12 @@ describe('changeOutcome', () => {
     expect(changeOutcome('wrong-current')).toEqual({ kind: 'field', problem: 'wrongCurrent' });
   });
 
-  it('reuses the minimum-length words when Cognito does not accept the new password', () => {
+  it('says "too short" only when Cognito found the new password too weak', () => {
     expect(changeOutcome('weak')).toEqual({ kind: 'field', problem: 'tooShort' });
+  });
+
+  it('says the password was not accepted, without a reason, when Cognito gave none', () => {
+    expect(changeOutcome('refused')).toEqual({ kind: 'field', problem: 'notAccepted' });
   });
 
   it('says so in an alert when there were too many tries, no connection or no service', () => {

@@ -7,14 +7,22 @@ import { cognitoErrorName, getAuth, isOffline } from '@/lib/auth/cognito';
 
 /** What happened after the current and the new password were sent. */
 export type ChangePasswordAnswer =
-  'changed' | 'wrong-current' | 'weak' | 'too-many' | 'network' | 'unavailable' | 'signed-out';
+  | 'changed'
+  | 'wrong-current'
+  | 'weak'
+  | 'refused'
+  | 'too-many'
+  | 'network'
+  | 'unavailable'
+  | 'signed-out';
 
 // Cognito's answers, by error name, that need no look at the message.
 const BY_NAME = new Map<string, ChangePasswordAnswer>(
   Object.entries({
     InvalidPasswordException: 'weak',
-    PasswordHistoryPolicyViolationException: 'weak',
-    InvalidParameterException: 'weak',
+    // These do not say why, so the answer must not claim the password is too short.
+    PasswordHistoryPolicyViolationException: 'refused',
+    InvalidParameterException: 'refused',
     LimitExceededException: 'too-many',
     TooManyRequestsException: 'too-many',
     TooManyFailedAttemptsException: 'too-many',

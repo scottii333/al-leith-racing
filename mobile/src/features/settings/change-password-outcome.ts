@@ -4,7 +4,7 @@ import type { ChangePasswordAnswer } from '@/lib/auth';
 import type { PasswordProblem } from './password-check';
 
 /** A problem shown under one of the three boxes: the phone's own checks, or Cognito's "not right". */
-export type ChangeProblem = PasswordProblem | 'wrongCurrent';
+export type ChangeProblem = PasswordProblem | 'wrongCurrent' | 'notAccepted';
 
 /** What the screen does after Cognito answers. */
 export type ChangeOutcome =
@@ -14,7 +14,7 @@ export type ChangeOutcome =
   | { kind: 'signed-out' };
 
 /**
- * A wrong current password and a refused new one are the person's to fix, so they show under the
+ * A wrong current password and a new one that was refused or too short are the person's to fix, so they show under the
  * box. A busy, lost or unavailable service is not, so it shows in an alert with words used elsewhere.
  */
 export function changeOutcome(answer: ChangePasswordAnswer): ChangeOutcome {
@@ -25,6 +25,8 @@ export function changeOutcome(answer: ChangePasswordAnswer): ChangeOutcome {
       return { kind: 'field', problem: 'wrongCurrent' };
     case 'weak':
       return { kind: 'field', problem: 'tooShort' };
+    case 'refused':
+      return { kind: 'field', problem: 'notAccepted' };
     case 'too-many':
       return { kind: 'alert', text: 'signIn.errors.tooMany' };
     case 'network':

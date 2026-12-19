@@ -109,7 +109,7 @@ function PasswordFields({
         editable={!locked}
         {...field(1)}
         error={
-          problem === 'tooShort' || problem === 'same'
+          problem === 'tooShort' || problem === 'same' || problem === 'notAccepted'
             ? t(`password.${problem}`, { min })
             : undefined
         }

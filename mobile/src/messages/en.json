@@ -1076,6 +1076,7 @@
     "repeat": "Type the new password again",
     "save": "Save new password",
     "tooShort": "The new password needs at least {min} characters.",
+    "notAccepted": "This password was not accepted.",
     "mismatch": "The two new passwords are not the same.",
     "same": "Use a different password from your current one.",
     "missing": "Enter your current password.",
