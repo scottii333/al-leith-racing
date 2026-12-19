@@ -40,7 +40,7 @@ export type NewUpdate = {
 };
 
 // The app shows "99+" past this, so counting further would be wasted work.
-export const UNSEEN_COUNT_CAP = 100;
+const UNSEEN_COUNT_CAP = 100;
 
 // Hidden, not deleted, and written in the admin record in the same step (decision 2).
 // Takes the caller's transaction, so closing a report can hide the update in its own step (decision 0075).
