@@ -405,6 +405,28 @@ describe('Race entries (e2e)', () => {
     expect(unchanged.body.raceName).toBe('Locked Stakes');
   });
 
+  it('refuses an edit of a race that has passed, so it cannot be moved to a new day (R7)', async () => {
+    const { body: entry } = await add(s.token.one, {
+      raceName: 'Passed Stakes',
+      raceDate: daysFromToday(30),
+    }).expect(201);
+    await db
+      .update(raceEntries)
+      .set({ raceDate: daysFromToday(-1) })
+      .where(eq(raceEntries.id, entry.id));
+
+    const res = await edit(
+      s.token.one,
+      entry.id,
+      race({ raceName: 'Passed Stakes', raceDate: daysFromToday(10) }),
+    ).expect(409);
+    expect(res.body.message).toBe('This race has passed');
+    await request(server())
+      .delete(`/race-entries/${entry.id}`)
+      .set(as(s.token.one))
+      .expect(204);
+  });
+
   it('answers "not found" when editing a removed race (decision 2)', async () => {
     const own = {
       horseId: s.horseTwo.id,
