@@ -10,7 +10,7 @@ import { useTranslation } from '@/i18n';
 import type { Win, WinKey } from '@/lib/data/wins';
 import { formatDate } from '@/lib/format-date';
 
-type RowProps = { win: Win; first: boolean; selected: boolean; onPress: () => void };
+type RowProps = { win: Win; first: boolean; onPress: () => void };
 
 function GradeBadge({ grade }: { grade: NonNullable<Win['grade']> }) {
   const { t } = useTranslation();
@@ -24,7 +24,7 @@ function GradeBadge({ grade }: { grade: NonNullable<Win['grade']> }) {
   );
 }
 
-function SeasonRow({ win, first, selected, onPress }: RowProps) {
+function SeasonRow({ win, first, onPress }: RowProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();
   const race = t(`wins.${win.key}.race`);
@@ -34,9 +34,8 @@ function SeasonRow({ win, first, selected, onPress }: RowProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${win.horse}. ${race}. ${place}`}
-      accessibilityState={{ selected }}
       onPress={onPress}
-      className={`flex-row items-center gap-compact px-md active:opacity-70 ${selected ? 'bg-tint' : ''}`}
+      className="flex-row items-center gap-compact px-md active:opacity-70"
     >
       <View className="py-compact">
         <Image
@@ -72,12 +71,11 @@ function SeasonRow({ win, first, selected, onPress }: RowProps) {
 type SeasonListProps = {
   year: string;
   wins: readonly Win[];
-  selected?: WinKey;
   onOpen: (key: WinKey) => void;
 };
 
 /** One season: a small heading with the number of wins, then the wins as a tidy list. */
-export function SeasonList({ year, wins, selected, onOpen }: SeasonListProps) {
+export function SeasonList({ year, wins, onOpen }: SeasonListProps) {
   const { t, language } = useTranslation();
   return (
     <View className="gap-sm">
@@ -94,13 +92,7 @@ export function SeasonList({ year, wins, selected, onOpen }: SeasonListProps) {
       </View>
       <View className="overflow-hidden rounded-xl border border-hairline bg-surface">
         {wins.map((win, index) => (
-          <SeasonRow
-            key={win.key}
-            win={win}
-            first={index === 0}
-            selected={win.key === selected}
-            onPress={() => onOpen(win.key)}
-          />
+          <SeasonRow key={win.key} win={win} first={index === 0} onPress={() => onOpen(win.key)} />
         ))}
       </View>
     </View>

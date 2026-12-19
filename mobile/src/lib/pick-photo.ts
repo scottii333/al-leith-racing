@@ -54,6 +54,8 @@ export async function pickPhoto(): Promise<PhotoCheck | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     quality: 0.8,
+    // The picture's location data is never read or kept by the app.
+    exif: false,
   });
   const asset = result.canceled ? undefined : result.assets[0];
   return asset ? checkPhoto(asset) : undefined;
@@ -112,6 +114,7 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images', 'videos'],
     allowsMultipleSelection: true,
+    exif: false,
     selectionLimit: limit,
     // Smaller files, same look: photos at 80 % quality, videos at most Full HD (iPhone only; Android keeps its own).
     quality: 0.8,

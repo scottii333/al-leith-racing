@@ -1375,4 +1375,129 @@ describe('Database rules (e2e)', () => {
       ),
     ).toBe(CHECK);
   });
+
+  // Spaces around words, hidden control characters and signs that are not letters get past a bug in our API, so the database refuses them too.
+  describe('clean words, whoever writes them', () => {
+    const horseName = (name: string, slug: string) =>
+      db.insert(horses).values({ slug, name, addedBy: s.trainer.id });
+    const publicHorseName = (name: string, slug: string) =>
+      db.insert(contentHorses).values({ slug, name });
+    const person = (fullName: string) =>
+      db.insert(profiles).values({
+        cognitoId: `c-${Math.random().toString(36).slice(2, 10)}`,
+        email: `p${Math.random().toString(36).slice(2, 10)}@example.com`,
+        fullName,
+        role: 'owner',
+      });
+
+    it('refuses a member name with spaces around it or a control character', async () => {
+      expect(await refusal(() => person('Khadija Al Maktoum'))).toBeUndefined();
+      expect(await refusal(() => person(' Khadija'))).toBe(CHECK);
+      expect(await refusal(() => person('Khadija '))).toBe(CHECK);
+      expect(await refusal(() => person('Khadija\nAl Maktoum'))).toBe(CHECK);
+      expect(await refusal(() => person('Khadija\u0007'))).toBe(CHECK);
+      expect(await refusal(() => person('Khadija\u0085Al'))).toBe(CHECK);
+    });
+
+    it('refuses the times and divide signs in a horse name, and spaces around it', async () => {
+      expect(
+        await refusal(() => horseName('Étoile Ñandú', 'e-n')),
+      ).toBeUndefined();
+      expect(await refusal(() => horseName('Star \u00D7 Moon', 'star-x'))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => horseName('Star \u00F7 Moon', 'star-d'))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => horseName(' Star', 'star-lead'))).toBe(CHECK);
+      expect(await refusal(() => horseName('Star ', 'star-trail'))).toBe(CHECK);
+      expect(
+        await refusal(() => publicHorseName('Étoile Ñandú', 'pub-e-n')),
+      ).toBeUndefined();
+      expect(
+        await refusal(() => publicHorseName('Star \u00D7 Moon', 'pub-star-x')),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() => publicHorseName('Star ', 'pub-star-trail')),
+      ).toBe(CHECK);
+    });
+
+    it('refuses a trainer name, biography or photo description with spaces around it', async () => {
+      const add = (change: Partial<typeof trainers.$inferInsert>) =>
+        db.insert(trainers).values({
+          slug: `t-${Math.random().toString(36).slice(2, 8)}`,
+          fullName: `Name ${Math.random().toString(36).slice(2, 8)}`,
+          fullNameAr: 'اسم',
+          country: 'france',
+          position: 2_000_000 + Math.floor(Math.random() * 1_000_000),
+          ...change,
+        });
+      expect(await refusal(() => add({ fullName: ' Karl Burke' }))).toBe(CHECK);
+      expect(await refusal(() => add({ fullNameAr: 'اسم ' }))).toBe(CHECK);
+      expect(
+        await refusal(() => add({ bioEn: 'Trains horses ', bioAr: 'يدرب' })),
+      ).toBe(CHECK);
+      expect(
+        await refusal(() => add({ bioEn: 'Trains horses', bioAr: ' يدرب' })),
+      ).toBe(CHECK);
+      const photo = () => {
+        const id = randomUUID();
+        return { id, photoKey: `content/trainers/${id}/a.jpg` };
+      };
+      expect(
+        await refusal(() =>
+          add({ ...photo(), photoAltEn: 'A trainer', photoAltAr: 'مدرب' }),
+        ),
+      ).toBeUndefined();
+      expect(
+        await refusal(() =>
+          add({ ...photo(), photoAltEn: ' A trainer', photoAltAr: 'مدرب' }),
+        ),
+      ).toBe(CHECK);
+    });
+
+    it('keeps the rating band low to high, and a race name trimmed', async () => {
+      const [day] = await db
+        .insert(raceDays)
+        .values({ raceDate: '2026-12-05', venue: 'meydan' })
+        .returning();
+      const race = (
+        position: number,
+        change: Partial<typeof raceDayRaces.$inferInsert>,
+      ) =>
+        db.insert(raceDayRaces).values({
+          raceDayId: day!.id,
+          position,
+          breed: 'thoroughbred',
+          metres: 1200,
+          surface: 'dirt',
+          ...change,
+        });
+      expect(await refusal(() => race(1, { band: '70-90' }))).toBeUndefined();
+      expect(await refusal(() => race(2, { band: '80-80' }))).toBeUndefined();
+      expect(await refusal(() => race(3, { band: '90-70' }))).toBe(CHECK);
+      expect(await refusal(() => race(4, { name: ' Dubai Cup' }))).toBe(CHECK);
+      expect(
+        await refusal(() => race(5, { name: 'Dubai Cup' })),
+      ).toBeUndefined();
+    });
+
+    it('refuses a win before the year 1900', async () => {
+      const win = (raceDate: string) =>
+        db.insert(wins).values({
+          slug: `old-${Math.random().toString(36).slice(2, 8)}`,
+          horseId: s.publicHorse.id,
+          raceDate,
+          country: 'uae',
+          raceNameEn: 'Test Stakes',
+          raceNameAr: 'سباق',
+          racecourseEn: 'Meydan',
+          racecourseAr: 'ميدان',
+          categoryEn: 'Maiden race',
+          categoryAr: 'سباق مبتدئين',
+        });
+      expect(await refusal(() => win('1899-12-31'))).toBe(CHECK);
+      expect(await refusal(() => win('1900-01-01'))).toBeUndefined();
+    });
+  });
 });

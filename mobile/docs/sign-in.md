@@ -76,11 +76,6 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use another account" (then called "Use password instead") signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
 
-## Tablets
-
-- **Upright tablet:** the same as a phone. The card stops growing at 480 points wide and sits in the middle.
-- **Tablet held sideways (1024 points wide and more):** the photo fills the left half, with the logo and the win line on it. The form sits on the plain page on the right, with Close in its top corner. In Arabic the two halves swap sides.
-
 ## Flow (what a tap does)
 
 ```mermaid
@@ -184,7 +179,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 | Part | File | Job |
 |---|---|---|
 | The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up) is set in `src/app/_layout.tsx`. |
-| The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the sideways-tablet layout; the white clock while Sign in shows |
+| The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the white clock while Sign in shows |
 | The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
 | Set your password | `src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx` | The new password twice, the length rule, Save and sign in, and the "time ran out" card |
 | Community rules | `src/features/community-rules/community-rules-screen.tsx`, `community-rules.ts`; shown by `src/app/members/_layout.tsx` | The 6 rules, I agree and Sign out, before the members' area; the rules' version sent to our server |
@@ -207,7 +202,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 
 - **Checked (2026-11-07):** `npm run check` passes. On the iPhone 18 Pro simulator, in English and light mode: the screen opens full screen with a white clock, the photo fills it, typing works, Show/Hide works, and Close returns to Home. The Maestro flow `.maestro/sign-in.yaml` passes.
 - **Checked (2026-12-15, iPhone 17 Pro Max simulator, English, light):** `npm run check` passes. Forgot password? opens Reset your password and Back to sign in returns; a wrong email or password shows "The email or password is not right" from Cognito (Maestro `.maestro/sign-in.yaml`, up to the real sign-in, which needs a real account's email and password).
-- **Not checked yet:** dark mode, Arabic, larger text, the keyboard on the smallest phone, Android, and tablets (upright and sideways) on a simulator. These are part of the full device check before a release.
+- **Not checked yet:** dark mode, Arabic, larger text, the keyboard on the smallest phone, Android. These are part of the full device check before a release.
 
 ## Not built yet (on purpose)
 

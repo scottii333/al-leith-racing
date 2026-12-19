@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { RateLimitModule } from './common/rate-limit.js';
 import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { envSchema } from './config/env.js';
+import { ContentHorsesModule } from './content/horses/content-horses.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { ContentTrainersModule } from './content/trainers/trainers-admin.module.js';
@@ -44,6 +45,7 @@ import { WinsModule } from './wins/wins.module.js';
     ReportsModule,
     DevicesModule,
     TrainersModule,
+    ContentHorsesModule,
     ProfilesModule,
     AuditModule,
     ContentTrainersModule,

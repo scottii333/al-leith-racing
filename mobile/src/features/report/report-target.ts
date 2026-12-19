@@ -4,6 +4,13 @@ import type { Session } from '@/lib/session';
 /** What a member reports: an update, a comment or an account. */
 export type ReportedThing = { kind: 'update' | 'comment' | 'member'; id: string };
 
+/** The name a report link shows in the sheet's title: no control characters, at most 80 whole characters. */
+export function shownName(name: string | undefined): string | undefined {
+  // eslint-disable-next-line no-control-regex
+  const clean = name?.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+  return clean ? Array.from(clean).slice(0, 80).join('') : undefined;
+}
+
 /** Only an owner reports an update: a trainer sees just their own, and the system admin acts on reports instead (R22). */
 export function mayReportUpdate(session: Session | undefined): boolean {
   return session?.role === 'owner';

@@ -20,7 +20,7 @@ import { useSession } from '@/lib/session';
 import { showToast } from '@/lib/toast';
 
 import { reportOutcome } from './report-outcome';
-import { type ReportedThing, reportedThing } from './report-target';
+import { type ReportedThing, reportedThing, shownName } from './report-target';
 
 type ReportSheetProps = { kind: unknown; id: unknown; name?: string };
 
@@ -40,7 +40,7 @@ export function ReportSheet({ kind, id, name }: ReportSheetProps) {
       />
     );
   }
-  return <ReportForm thing={thing} name={name} />;
+  return <ReportForm thing={thing} name={shownName(name)} />;
 }
 
 /** The sheet's title: "Report update", or "Report" and the account's name when the link carried it. */

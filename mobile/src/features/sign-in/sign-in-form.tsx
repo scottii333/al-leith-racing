@@ -4,7 +4,12 @@ import { Keyboard, Pressable, Text, View, type TextInputInstance } from 'react-n
 import { ErrorText } from '@/components/ui/error-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { checkSignInDetails, cleanEmail, PASSWORD_MAX } from '@/features/sign-in/sign-in-check';
+import {
+  checkSignInDetails,
+  cleanEmail,
+  EMAIL_MAX,
+  PASSWORD_MAX,
+} from '@/features/sign-in/sign-in-check';
 import { useTranslation } from '@/i18n';
 
 type Props = {
@@ -54,6 +59,7 @@ export function SignInForm({ onSubmit, busy = false, error, onForgot, onEdit }: 
         placeholder={t('signIn.email.placeholder')}
         value={email}
         onChangeText={edit('email', setEmail)}
+        maxLength={EMAIL_MAX}
         editable={!busy}
         keepFullStrength
         error={problem === 'email' ? t('signIn.errors.email') : undefined}

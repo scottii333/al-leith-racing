@@ -37,10 +37,10 @@ export const horses = app.table(
   },
   (t) => [
     check('horses_slug_format', sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
-    // R9: the same letters the app allows (Latin, accents, ' . -), at most 30.
+    // R9: the same letters the app allows (Latin, accents but not the times and divide signs, ' . -), at most 30.
     check(
       'horses_name_format',
-      sql`char_length(${t.name}) between 1 and 30 and ${t.name} ~ '^[A-Za-z\\u00C0-\\u00FF'' .-]+$'`,
+      sql`char_length(${t.name}) between 1 and 30 and ${t.name} = btrim(${t.name}) and ${t.name} ~ '^[A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF'' .-]+$'`,
     ),
     check(
       'horses_bred_in',
