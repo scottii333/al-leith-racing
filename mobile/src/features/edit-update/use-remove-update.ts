@@ -29,7 +29,7 @@ export function useConfirmRemoveUpdate(id: string) {
   };
 
   return () =>
-    Alert.alert(t('editUpdate.removeTitle'), t('editUpdate.removeText'), [
+    Alert.alert(t('editUpdate.removeTitle'), t('comments.deleteText'), [
       { text: t('newPost.cancel'), style: 'cancel' },
       { text: t('editUpdate.remove'), style: 'destructive', onPress: () => void remove() },
     ]);

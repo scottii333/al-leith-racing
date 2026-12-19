@@ -971,7 +971,6 @@
     "saveFailed": "Could not save. Try again.",
     "saved": "Updated",
     "removeTitle": "Remove this update?",
-    "removeText": "It will no longer show to anyone.",
     "remove": "Remove",
     "removed": "Update removed",
     "cantRemove": "Could not remove this update",
