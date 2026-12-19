@@ -49,6 +49,7 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
       <ScreenPlaceholder
         title={t('members.tabs.account')}
         message={t('profile.notFound')}
+        icon="user"
         back={{ label: t('profile.back'), fallback: '/members/home' }}
       />
     );

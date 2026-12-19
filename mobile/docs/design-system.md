@@ -104,6 +104,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Not for these:** loading (a shimmer in the shape of the content, [decision 0064](./decisions/0064-skeleton-loading.md)) and a failed load ("Could not load…" with Try again) keep their own looks.
 - **One shared piece:** `EmptyBlock` (`src/components/ui/empty-block.tsx`) draws all of this; screens only give the icon, the sentence and the action.
 - **Checked on:** light and dark, English and Arabic (the icon stays in the middle, so nothing mirrors), larger text, and the smallest phone.
+- **Read-only roles (since 2026-12-19):** an owner or the admin has no button to tap, so their icon is the muted blue, never navy (`muted`); navy is only for a trainer's screen with an action button. The circle is the same cream everywhere, also on the Trainers tab, where the canvas once drew a darker one. The same look is used for "not found": an update (play circle), a horse, a trainer's profile (person) and a race (checkered flag); the owner's Races use a calendar, and "nothing matches" always uses the magnifier.
 - **Seen in the flow canvas:** the empty boards for Notifications (bell), Races (flag), Horses (horse), Updates and an Account's Updates tab (play circle, with New update for a trainer), the horse picker (horse with Add horse, or a muted magnifier for no match).
 
 ## A person with no profile photo

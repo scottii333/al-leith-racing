@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
@@ -68,7 +69,7 @@ function RaceNote({ kind, onRetry }: RaceNoteProps) {
       ) : null}
       {kind === 'problem' ? <LoadProblem title={t('race.cantLoad')} onRetry={onRetry} /> : null}
       {kind === 'not-found' ? (
-        <Text className="text-body text-muted">{t('report.notFound')}</Text>
+        <EmptyBlock icon="flag-checkered" text={t('report.notFound')} muted />
       ) : null}
       <RaceBack />
     </View>

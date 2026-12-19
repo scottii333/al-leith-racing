@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size } from '@/constants/theme';
@@ -25,13 +26,16 @@ export function useSheetPost(postKey: string | undefined) {
 
 type SheetPost = ReturnType<typeof useSheetPost>;
 
+/** What a sheet's list shows when its update is gone: the empty-screen look, as on the update's own page. */
+export function SheetNotFound() {
+  const { t } = useTranslation();
+  return <EmptyBlock icon="play-circle" text={t('members.post.notFound')} muted />;
+}
+
 /** In place of a sheet's list until its update is known: person-row shapes, the problem, or "not found". */
 export function SheetNotLoaded({ sheet }: { sheet: SheetPost }) {
   const { t } = useTranslation();
-  if (sheet.post === null)
-    return (
-      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
-    );
+  if (sheet.post === null) return <SheetNotFound />;
   if (sheet.state === 'problem')
     return (
       <View className="pt-lg">

@@ -17,7 +17,7 @@ import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
 import { usePersonName } from './person-avatar';
-import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { PersonRowsShape, SheetNotFound, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 const NONE: readonly Liker[] = [];
@@ -67,10 +67,7 @@ function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
     return (
       <Text className="pt-lg text-center text-body text-muted">{t('saveProblem.refused')}</Text>
     );
-  if (liked.deadEnd === 'gone')
-    return (
-      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
-    );
+  if (liked.deadEnd === 'gone') return <SheetNotFound />;
   if (state === 'shimmer') return <PersonRowsShape />;
   if (state === 'problem')
     return (

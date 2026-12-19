@@ -29,7 +29,7 @@
 | The search, filter and sort rules (with tests) | `src/features/races/race-filter.ts` |
 | The owner's bar and the Filter and sort sheet | `src/features/races/races-filter.tsx` |
 | The bar, the sheet and its trainer rows (shared with Updates and Horses) | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts` with tests) |
-| The note over a photo (used by the owner's empty lists; a trainer's empty Races and Horses use the shared empty block since 2026-12-19) | `src/features/members/photo-note.tsx` |
+| The empty and no-match notes (the shared empty block, muted, since 2026-12-19: a calendar for "No upcoming races yet.", a magnifier for "No race matches your choice."; the photo note is gone) | `src/features/races/owner-races-screen.tsx`, `src/components/ui/empty-block.tsx` |
 | Words | `src/messages/en.json`, `ar.json` (`ownerRaces.*`, `races.cantLoad`, `trainerFilter.*`, `loadProblem.*`, `common.loading`) |
 
 ```mermaid

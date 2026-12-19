@@ -3,10 +3,10 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
-import { PhotoNote } from '@/features/members/photo-note';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -31,6 +31,18 @@ function NotLoaded({ server, slow }: { server: Server; slow: boolean }) {
   if (slow) return <RaceCardPlaceholders />;
   if (server.failed) return <LoadProblem title={t('races.cantLoad')} onRetry={server.reload} />;
   return null;
+}
+
+/** Nothing to list: "No upcoming races yet." with the calendar, or "No race matches" with the magnifier. */
+function NoRaces({ filtered }: { filtered: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <EmptyBlock
+      icon={filtered ? 'search' : 'calendar'}
+      text={t(filtered ? 'ownerRaces.noMatch' : 'ownerRaces.empty')}
+      muted
+    />
+  );
 }
 
 /**
@@ -70,6 +82,8 @@ export function OwnerRacesScreen() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{
           width: '100%',
+          // Lets an empty block fill the free space and sit in its middle.
+          flexGrow: 1,
           paddingTop: insets.top + spacing.sm,
           // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
           paddingBottom: insets.bottom + size.tabBar + spacing.xl,
@@ -92,11 +106,7 @@ export function OwnerRacesScreen() {
           </View>
         }
         ListEmptyComponent={
-          loaded ? (
-            <PhotoNote text={t(races.filtered ? 'ownerRaces.noMatch' : 'ownerRaces.empty')} />
-          ) : (
-            <NotLoaded server={server} slow={slow} />
-          )
+          loaded ? <NoRaces filtered={races.filtered} /> : <NotLoaded server={server} slow={slow} />
         }
       />
       <RacesFilterSheet races={races} />

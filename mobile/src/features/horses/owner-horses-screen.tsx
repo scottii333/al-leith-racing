@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
-import { PhotoNote } from '@/features/members/photo-note';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
@@ -57,7 +57,11 @@ export function OwnerHorsesScreen() {
         }
         empty={
           loaded ? (
-            <PhotoNote text={t(owner.filtered ? 'ownerHorses.empty' : 'horses.empty')} />
+            <EmptyBlock
+              icon={owner.filtered ? 'search' : 'horse'}
+              text={t(owner.filtered ? 'ownerHorses.empty' : 'horses.empty')}
+              muted
+            />
           ) : (
             <NotLoaded state={state} onRetry={server.reload} />
           )

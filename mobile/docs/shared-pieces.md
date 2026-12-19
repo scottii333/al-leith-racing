@@ -216,7 +216,7 @@ A box for a year, as on the canvas Add a horse. Empty, it shows "Choose a year" 
 
 ## Empty block — `src/components/ui/empty-block.tsx`
 
-What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It grows to fill the free space and centres itself there (the list around it needs `flexGrow: 1`), and with `muted` the sign is the muted blue, used for "nothing matches your search". Used by trainer Races and Horses, the Updates feed, Notifications, an Account's Updates and Horses tabs and the horse picker. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
+What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It grows to fill the free space and centres itself there (the list around it needs `flexGrow: 1`), and with `muted` the sign is the muted blue, used for "nothing matches your search". Used by trainer Races and Horses, the owner's Races, Horses and Trainers tabs (muted, since 2026-12-19: no photo card), the Updates feed, Notifications, an Account's Updates and Horses tabs, the horse picker and every "not found" page and sheet of a race, horse, trainer profile or update. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 
@@ -248,7 +248,7 @@ When a screen could not load: a tinted card with a short title (each screen give
 
 ## Nothing to show — `src/components/ui/screen-placeholder.tsx`
 
-**In plain words:** the page or sheet a person sees when what they opened is not there, such as "This horse could not be found." It always has the same Back (a page) or Close (a sheet) as the real page, so nobody is left on a dead end. `back` is required, so a new "not found" page cannot forget it (issue #262). A page shows the Back header with its title and the message in the middle; a sheet shows a Close button, its title and the message. Back follows the rules in [navigation.md](./navigation.md#where-back-goes): it returns to the page under it, and to `fallback` only when a link opened the page.
+**In plain words:** the page or sheet a person sees when what they opened is not there, such as "This horse could not be found." It always has the same Back (a page) or Close (a sheet) as the real page, so nobody is left on a dead end. `back` is required, so a new "not found" page cannot forget it (issue #262). A page shows the Back header with its title and the message in the middle; with an `icon` (the update, horse and profile pages, since 2026-12-19) the message is the shared empty block in the muted colour, as the canvas draws "not found" (a play circle, a horse, a person); a sheet shows a Close button, its title and the message. Back follows the rules in [navigation.md](./navigation.md#where-back-goes): it returns to the page under it, and to `fallback` only when a link opened the page.
 
 ## Helpers — `src/hooks/`
 
