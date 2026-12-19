@@ -58,7 +58,7 @@ describe('Updates (e2e)', () => {
   });
   afterAll(() => app.close());
 
-  it("hides another trainer's update, and shows owners every update with its ready videos (R3)", async () => {
+  it("hides another trainer's update, and shows owners every update with its ready files (R3)", async () => {
     const other = await request(server())
       .get('/updates')
       .set(as(s.token.two))
@@ -82,9 +82,10 @@ describe('Updates (e2e)', () => {
       likedByMe: false,
       seenByMe: false,
     });
-    expect(res.body.videos).toEqual([
+    expect(res.body.media).toEqual([
       {
         id: expect.any(String),
+        kind: 'video',
         position: 1,
         seconds: 12,
         url: null,
@@ -116,9 +117,10 @@ describe('Updates (e2e)', () => {
         .get(`/updates/${update!.id}`)
         .set(as(s.token.owner))
         .expect(200);
-      expect(one.body.videos).toEqual([
+      expect(one.body.media).toEqual([
         {
           id: expect.any(String),
+          kind: 'video',
           position: 1,
           seconds: clip.seconds,
           url: clip.url,
@@ -133,7 +135,7 @@ describe('Updates (e2e)', () => {
       const inFeed = feed.body.items.find(
         (item: { id: string }) => item.id === update!.id,
       );
-      expect(inFeed.videos[0]).toMatchObject({
+      expect(inFeed.media[0]).toMatchObject({
         url: clip.url,
         posterUrl: clip.posterUrl,
       });

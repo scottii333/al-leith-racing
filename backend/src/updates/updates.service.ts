@@ -9,6 +9,7 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
+import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import { VideoLinks } from './video-links.js';
 import {
   contentTypeOfKey,
@@ -108,7 +109,7 @@ export class UpdatesService {
     return { items: await this.updates.viewers(id) };
   }
 
-  // Every file of the updates shown, as links. `videos` is kept for the app until it reads `media` (decision 0085).
+  // Every file of the updates shown, as links.
   private async withMedia(rows: UpdateRow[]) {
     const files = await this.updates.readyMedia(rows.map((row) => row.id));
     const linked = await Promise.all(
@@ -153,15 +154,6 @@ export class UpdatesService {
             ? { id: horseId, slug: horseSlug, name: horseName }
             : null,
           media,
-          videos: media
-            .filter((file) => file.kind === 'video')
-            .map(({ id, position, seconds, url, posterUrl }) => ({
-              id,
-              position,
-              seconds,
-              url,
-              posterUrl,
-            })),
         };
       },
     );
@@ -186,7 +178,14 @@ export class UpdatesService {
       !(await this.updates.ownsHorse(member.id, input.horseId))
     )
       throw new BadRequestException('Choose one of your horses');
-    const { id } = await this.updates.create(member, { ...input, media });
+    const { id } = await this.updates
+      .create(member, { ...input, media })
+      .catch((error: unknown) => {
+        // A file used by another update already: the same answer as any other file that is not theirs to use.
+        if (pgErrorCode(error) === UNIQUE_VIOLATION)
+          throw new BadRequestException('A file is not yours or is used twice');
+        throw error;
+      });
     return this.findOne(member, id);
   }
 

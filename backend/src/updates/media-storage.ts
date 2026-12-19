@@ -30,7 +30,10 @@ export const DOWNLOAD_LINK_SECONDS = 60 * 60;
 export class S3MediaStorage extends MediaStorage {
   constructor(
     private readonly bucket: string,
-    private readonly client = new S3Client({}),
+    // The checksum is added only when S3 asks for it, so a signed upload link stays valid for the real file.
+    private readonly client = new S3Client({
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+    }),
   ) {
     super();
   }

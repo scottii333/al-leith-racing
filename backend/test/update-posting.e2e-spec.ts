@@ -86,7 +86,7 @@ describe('Posting an update (e2e, R4, decision 0085)', () => {
       'video',
     ]);
     expect(res.body.media[0].url).toContain(photo);
-    expect(res.body.videos).toHaveLength(1);
+    expect(res.body).not.toHaveProperty('videos');
     const saved = await db
       .select()
       .from(updateMedia)
@@ -145,6 +145,12 @@ describe('Posting an update (e2e, R4, decision 0085)', () => {
     const swapped = await upload('image/jpeg', 1000);
     storage.files.set(swapped, { bytes: 1000, contentType: 'video/mp4' });
     await post(s.token.one, { media: [{ key: swapped }] }).expect(400);
+  });
+
+  it('refuses a file that another update already uses', async () => {
+    const photo = await upload();
+    await post(s.token.one, { media: [{ key: photo }] }).expect(201);
+    await post(s.token.one, { media: [{ key: photo }] }).expect(400);
   });
 
   it('refuses a horse that is not theirs, a long text and an unknown feeling', async () => {
