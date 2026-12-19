@@ -399,6 +399,97 @@ describe('Database rules (e2e)', () => {
     expect(await refusal(() => comment('x'.repeat(501)))).toBe(CHECK);
   });
 
+  it('keeps replies to one level, in the same update, and with the same words rules (decision 0086)', async () => {
+    const comment = (fields: Partial<typeof updateComments.$inferInsert>) =>
+      db
+        .insert(updateComments)
+        .values({
+          updateId: s.update.id,
+          profileId: s.owner.id,
+          body: 'A comment',
+          ...fields,
+        })
+        .returning();
+    const [parent] = await comment({});
+    const [other] = await db
+      .insert(updates)
+      .values({
+        trainerId: s.trainer.id,
+        horseId: s.horse.id,
+        postedBy: s.trainer.id,
+      })
+      .returning();
+    const [elsewhere] = await comment({ updateId: other!.id });
+
+    const [reply] = await comment({ parentId: parent!.id });
+    expect(reply).toMatchObject({ isReply: true, parentIsReply: false });
+    expect(parent).toMatchObject({ isReply: false, parentIsReply: null });
+    // A reply to a reply, a parent that does not exist, and a parent of another update are all refused.
+    expect(await refusal(() => comment({ parentId: reply!.id }))).toBe(
+      FOREIGN_KEY,
+    );
+    expect(
+      await refusal(() =>
+        comment({ parentId: '0197c8a0-0000-7000-8000-000000000000' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+    expect(await refusal(() => comment({ parentId: elsewhere!.id }))).toBe(
+      FOREIGN_KEY,
+    );
+    // The 500-character rule covers replies too.
+    expect(
+      await refusal(() =>
+        comment({ parentId: parent!.id, body: 'x'.repeat(501) }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() => comment({ parentId: parent!.id, body: ' padded ' })),
+    ).toBe(CHECK);
+    // A comment cannot be turned into a reply of a reply afterwards either.
+    expect(
+      await refusal(() =>
+        db
+          .update(updateComments)
+          .set({ parentId: reply!.id })
+          .where(eq(updateComments.id, elsewhere!.id)),
+      ),
+    ).toBe(FOREIGN_KEY);
+    // Deleting a comment for good takes its replies with it (account deletion, R21).
+    await db.delete(updateComments).where(eq(updateComments.id, parent!.id));
+    expect(
+      await db
+        .select()
+        .from(updateComments)
+        .where(eq(updateComments.id, reply!.id)),
+    ).toEqual([]);
+  });
+
+  it('points a reply notification at its update, like a comment one (decision 0086)', async () => {
+    const note = { profileId: s.owner.id, actorId: s.trainer.id };
+    expect(
+      await refusal(() =>
+        db
+          .insert(notifications)
+          .values({ ...note, kind: 'newReply', updateId: s.update.id }),
+      ),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({ ...note, kind: 'newReply' }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(notifications).values({
+          profileId: s.owner.id,
+          actorId: s.owner.id,
+          kind: 'newReply',
+          updateId: s.update.id,
+        }),
+      ),
+    ).toBe(CHECK);
+  });
+
   it('never lets anyone change or delete the admin record', async () => {
     const [row] = await db
       .insert(auditLog)
