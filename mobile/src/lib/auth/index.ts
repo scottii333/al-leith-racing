@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
+import type { ApiAnswer, ApiProblem } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { setAccountReader } from '@/lib/api/rules-refusal';
 import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
@@ -85,17 +86,27 @@ function takeIfNewest(ask: number, session: Session) {
   startSession(session);
 }
 
+/** Asks `GET /me`; a first 401 is asked once more, since a clock slip or a deploy can cause one alone. */
+async function askWhoThisIs(): Promise<ApiAnswer> {
+  const first = await callApi('/me');
+  return !first.ok && first.problem === 'signed-out' ? callApi('/me') : first;
+}
+
+/** Why `GET /me` gave no account: only a missing account or a pass refused twice means no access. */
+function sessionProblemFor(problem: ApiProblem): SessionProblem {
+  if (problem === 'not-found' || problem === 'signed-out') return 'no-access';
+  // No internet, or a pass that could not be renewed offline: try again later.
+  if (problem === 'network' || problem === 'no-pass') return 'network';
+  // A busy server, a gateway refusal or a bad request says nothing about this person's access.
+  return 'unavailable';
+}
+
 /** Asks our API who this is and fills the session; `stale` when a sign-out or sign-in came first. */
 async function loadSession(started = round): Promise<SessionProblem | 'stale' | undefined> {
   const ask = ++asked;
-  const answer = await callApi('/me');
+  const answer = await askWhoThisIs();
   if (started !== round) return 'stale';
-  if (!answer.ok) {
-    if (answer.problem === 'unavailable') return 'unavailable';
-    // No internet, or a pass that could not be renewed offline: try again later.
-    if (answer.problem === 'network' || answer.problem === 'no-pass') return 'network';
-    return 'no-access';
-  }
+  if (!answer.ok) return sessionProblemFor(answer.problem);
   const result = sessionFromProfile(answer.data);
   if (result.kind === 'no-access') return 'no-access';
   // Before the session starts, so a lock already on screen can never open it with another face.
