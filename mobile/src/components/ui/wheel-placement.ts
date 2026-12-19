@@ -8,6 +8,8 @@ type PlacementInput = {
   topInset: number;
   bottomInset: number;
   cardHeight: number;
+  /** How wide the card is; the box's own width when left out. */
+  cardWidth?: number;
   gap: number;
   rightToLeft: boolean;
 };
@@ -27,15 +29,18 @@ export type WheelPlacement = {
  */
 export function wheelPlacement(input: PlacementInput): WheelPlacement {
   const { anchor, screen, topInset, bottomInset, cardHeight, gap, rightToLeft } = input;
+  const width = input.cardWidth ?? anchor.width;
   const below = anchor.y + anchor.height + gap;
   const roomBelow = screen.height - bottomInset - below;
   const roomAbove = anchor.y - gap - topInset;
   const above = roomBelow < cardHeight && roomAbove > roomBelow;
   const height = Math.max(0, Math.min(cardHeight, above ? roomAbove : roomBelow));
-  const left = Math.min(Math.max(anchor.x, 0), Math.max(0, screen.width - anchor.width));
+  // A card wider than its box lines up with the box's reading-start edge: its right edge in Arabic.
+  const wanted = rightToLeft ? anchor.x + anchor.width - width : anchor.x;
+  const left = Math.min(Math.max(wanted, 0), Math.max(0, screen.width - width));
   return {
     // The window reports the box from the physical left; in Arabic `start` counts from the right.
-    start: rightToLeft ? screen.width - left - anchor.width : left,
+    start: rightToLeft ? screen.width - left - width : left,
     top: above ? anchor.y - gap - height : below,
     height,
     above,

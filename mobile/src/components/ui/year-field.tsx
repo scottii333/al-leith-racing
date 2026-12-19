@@ -1,12 +1,10 @@
-import { MenuView } from '@expo/ui/community/menu';
-import { useRef, useState } from 'react';
-import { Platform, Pressable, Text, View, type ViewInstance } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
+import { usePopupAnchor } from '@/components/ui/use-popup-anchor';
 import { startYear, yearChoices } from '@/components/ui/year-choices';
-import { type WheelAnchor } from '@/components/ui/wheel-placement';
 import { YearWheel } from '@/components/ui/year-wheel';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,19 +27,16 @@ type YearFieldProps = {
 };
 
 /**
- * A year from a short list, chosen on the phone's own wheel (iPhone) or menu (Android), through
- * `@expo/ui`. Until one is chosen the box shows words and arrows; after, a grey pill with the year
- * and a Remove link, as on the canvas.
+ * A year from a short list, chosen on our own wheel in a card right under the box (rule R30), the
+ * same on iPhone and Android. Until one is chosen the box shows words and arrows; after, a grey
+ * pill with the year and a Remove link, as on the canvas.
  */
 export function YearField(props: YearFieldProps) {
   const { label, note, value, onChange, minYear, maxYear, removeLabel, error, testID } = props;
-  const boxRef = useRef<ViewInstance>(null);
-  const [anchor, setAnchor] = useState<WheelAnchor>();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const years = yearChoices(minYear, maxYear);
+  const { boxRef, anchor, open, close } = usePopupAnchor();
 
-  const open = () => {
-    boxRef.current?.measureInWindow((x, y, width, height) => setAnchor({ x, y, width, height }));
+  const openWheel = () => {
+    open();
     if (value === undefined) onChange(startYear(minYear, maxYear));
   };
 
@@ -52,31 +47,21 @@ export function YearField(props: YearFieldProps) {
         {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
       </Text>
       <View ref={boxRef} collapsable={false}>
-        {Platform.OS === 'ios' ? (
-          <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={describe(props)}>
-            <YearBox {...props} open={anchor !== undefined} />
-          </Pressable>
-        ) : (
-          <MenuView
-            actions={[...years].reverse().map((year) => ({
-              id: String(year),
-              title: String(year),
-              state: year === value ? ('on' as const) : ('off' as const),
-            }))}
-            onPressAction={({ nativeEvent }) => onChange(Number(nativeEvent.event))}
-            onOpenMenu={() => setMenuOpen(true)}
-            onCloseMenu={() => setMenuOpen(false)}
-          >
-            <YearBox {...props} open={menuOpen} />
-          </MenuView>
-        )}
+        <Pressable
+          onPress={openWheel}
+          accessibilityRole="button"
+          accessibilityLabel={describe(props)}
+          accessibilityState={{ expanded: anchor !== undefined }}
+        >
+          <YearBox {...props} open={anchor !== undefined} />
+        </Pressable>
         {value !== undefined ? (
           <Pressable
             testID={testID ? `${testID}-remove` : undefined}
             accessibilityRole="button"
             accessibilityLabel={removeLabel}
             onPress={() => {
-              setAnchor(undefined);
+              close();
               onChange(undefined);
             }}
             className="absolute end-0 top-0 h-full justify-center px-md active:opacity-70"
@@ -88,10 +73,11 @@ export function YearField(props: YearFieldProps) {
       {anchor && value !== undefined ? (
         <YearWheel
           anchor={anchor}
-          years={years}
+          label={label}
+          years={yearChoices(minYear, maxYear)}
           value={value}
           onChange={onChange}
-          onClose={() => setAnchor(undefined)}
+          onClose={close}
         />
       ) : null}
       <ErrorText text={error} />
