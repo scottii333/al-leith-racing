@@ -32,13 +32,9 @@ A bio is in both language files or in neither; `src/i18n/index.test.ts` checks i
 
 No stories and no separate profile page (owner's choice). Horse names are not links yet: horse pages come later.
 
-## Phones and tablets
+## Layout
 
-| Screen | Layout |
-|---|---|
-| Phone | One column. The sheet is the phone's own (Liquid Glass on iPhone, Material on Android). |
-| Tablet upright | The feature card, then the UAE on the left and France and the UK on the right. |
-| Tablet sideways | The list on the left and the chosen trainer in a panel on the right, no sheet. |
+Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column. The sheet is the phone's own (Liquid Glass on iPhone, Material on Android).
 
 ## Where things are
 
@@ -48,7 +44,7 @@ No stories and no separate profile page (owner's choice). Horse names are not li
 | Feature card | `team-feature.tsx` |
 | Country lists and rows | `team-section.tsx` |
 | Portrait or initials | `trainer-photo.tsx` (initials tile, `src/components/ui/initials-tile.tsx`, letters from `src/lib/initials.ts`) |
-| Details (sheet and side panel) | `trainer-details.tsx` |
+| Details (sheet) | `trainer-details.tsx` |
 | The sheet and its address | `trainer-sheet.tsx`, `src/app/trainer/[key].tsx` (for example `/trainer/burke`) |
 | The team, countries and "Trains ..." | `src/lib/data/team.ts` |
 | The horses per trainer | `src/lib/data/team-horses.ts` (`horsesOf` marks Group 1 winners) |
@@ -81,4 +77,4 @@ flowchart LR
 
 ## Checked on 2026-11-06
 
-iPhone 18 Pro (list, sheet, Close), Pixel 8 emulator (list, sheet), iPad mini upright and sideways. Maestro: `.maestro/team.yaml`. Not checked yet: Arabic on screen and larger text.
+iPhone 18 Pro (list, sheet, Close), Pixel 8 emulator (list, sheet). Maestro: `.maestro/team.yaml`. Not checked yet: Arabic on screen and larger text.
