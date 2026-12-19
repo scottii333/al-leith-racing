@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateCursorSchema } from '../common/date-cursor.js';
+import { safeText } from '../common/safe-text.js';
 import { limitSchema } from '../common/paging.js';
 import { uaeToday } from '../common/uae-date.js';
 
@@ -20,13 +21,12 @@ const WIN_LEVELS = [
 ] as const;
 const WIN_SURFACES = ['turf', 'dirt', 'all_weather'] as const;
 
-const required = (max: number) => z.string().trim().min(1).max(max);
 // An optional detail may be left out or cleared with null; blank text is refused, not saved.
-const optional = (max: number) => required(max).nullish();
+const optional = (max: number) => safeText(max).nullish();
 
 export const horseWinSchema = z.object({
-  raceName: required(120),
-  racecourse: required(80),
+  raceName: safeText(120),
+  racecourse: safeText(80),
   country: z.enum(WIN_COUNTRIES),
   raceDate: z.iso
     .date()
@@ -49,7 +49,7 @@ export const horseWinSchema = z.object({
   fieldSize: z.number().int().min(2).max(40).nullish(),
   surface: z.enum(WIN_SURFACES).nullish(),
   prize: optional(40),
-  report: optional(2000),
+  report: safeText(2000, { multiline: true }).nullish(),
 });
 export type HorseWinInput = z.infer<typeof horseWinSchema>;
 
