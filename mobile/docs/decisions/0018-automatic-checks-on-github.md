@@ -1,6 +1,6 @@
 # 0018 — Automatic checks on GitHub (GitHub Actions)
 
-**State:** Accepted (approved by the project owner, 2026-11-06), updated 2026-12-19 (see the end)   **Date:** 2026-11-06
+**State:** Accepted (approved by the project owner, 2026-11-06), updated twice on 2026-12-19 (see the end)   **Date:** 2026-11-06
 
 **In plain words:** every time code is pushed to `main` or a pull request is opened, GitHub runs the same fast checks we run on this computer (`npm run check`). If something is broken, GitHub shows a red X, so a mistake cannot slip in just because someone forgot to run the checks. This is called "continuous integration" (CI) and is standard practice for software teams.
 
@@ -42,3 +42,15 @@ The app has its own development build (see [0011](./0011-expo-go-until-needed.md
 - **Cons:** the format check (Prettier) on `.md` files and the generated screen map (`docs/generated/app-map.md`) are not re-checked on GitHub for a words-only change. They are checked on this computer with `npm run check` before such a change is merged. A code change still re-checks the screen map, because it runs the full check.
 - **Turned down:** making the repository public (free minutes without limit, but the business's code would be open to everyone); paying for more minutes (owner's choice); a runner on the owner's Mac (the Mac must stay on, and GitHub plans a fee for it).
 - **Until 1 January 2027,** when the free minutes come back, a pull request is merged after the full `npm run check` passes on this computer, with the result written on the pull request (owner's choice, 2026-12-19).
+
+## Update 2026-12-19 (second): no second run after a merge
+
+**What changed:** the checks no longer run again on `main` after a pull request is merged. Instead they run on `main` every Monday at 06:00 Dubai time (02:00 UTC), and anyone can start them by hand with GitHub's "Run workflow" button, for example before a release. Pull requests still run the full check (owner's choice, 2026-12-19, issue #365).
+
+**Why:** in December the run after a merge was 37% of all runs, and it repeated the pull request's own check whenever the pull request was up to date with `main`.
+
+- **The risk:** two pull requests that each pass alone can break when both are on `main` (one removes something the other now uses). The run after a merge used to catch that at once.
+- **What covers it now:** before merging, a pull request is brought up to date with `main` when `main` has changed since its last check, so its check covers both changes (root `CLAUDE.md`, branch and pull request flow, step 4). GitHub Free cannot force this for a private repository, so it is a rule we follow. The Monday run catches anything that slips through within a week, and GitHub emails a failed weekly run to whoever last changed its schedule.
+- **Pros:** about a third fewer runs; the Monday run costs about 16 minutes a month.
+- **Cons:** `main` no longer shows a tick on every merge; a mix-up between two pull requests may be found up to a week later. Before a release, start the checks by hand on `main`.
+- **Turned down:** keeping the run after a merge (uses the minutes); a nightly run (about four times the minutes of a weekly one for little gain while one person merges).

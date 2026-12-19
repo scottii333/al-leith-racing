@@ -82,7 +82,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 
 ## Release checklist
 
-1. Everything in "Definition of done" in [testing.md](./testing.md) passes.
+1. Everything in "Definition of done" in [testing.md](./testing.md) passes. The Mobile check and the Backend check pass on `main` itself: start them with GitHub's "Run workflow" button ([0018](./decisions/0018-automatic-checks-on-github.md)).
 2. "Before any release" in [security.md](./security.md) is done, and [maintenance.md](./maintenance.md) update check is current.
 3. The production build uses production settings only. Check it in a preview build first.
 4. Every part of the "Store approval checklist" below is done, read again against Apple's and Google's own pages (they change their rules).

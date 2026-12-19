@@ -1,5 +1,5 @@
-# In plain words: every push to main and every pull request that touches the
-# phone app runs the same fast checks as `npm run check` on this computer
+# In plain words: every pull request that touches the phone app, plus main every
+# Monday and by hand, runs the same fast checks as `npm run check` on this computer
 # (types, code rules, formatting, logic tests, generated docs).
 # A red X on GitHub means something is broken and must be fixed before merging.
 # Screen tests (Maestro) are not run here: they need a Mac with a simulator.
@@ -9,17 +9,17 @@ name: Mobile check
 # A change to words in .md files only (docs, rules) skips this check, because it cannot
 # break the code and GitHub's free minutes are limited (decision 0018, update 2026-12-19).
 on:
-  push:
-    branches: [main]
-    paths:
-      - "mobile/**"
-      - "!mobile/**/*.md"
-      - ".github/workflows/mobile-check.yml"
   pull_request:
     paths:
       - "mobile/**"
       - "!mobile/**/*.md"
       - ".github/workflows/mobile-check.yml"
+  # No run after a merge to main: it repeated the pull request's own check (decision 0018).
+  # A weekly run on main still catches two pull requests that break only together.
+  schedule:
+    - cron: "0 2 * * 1"
+  # The "Run workflow" button on GitHub, for example before a release.
+  workflow_dispatch:
 
 # Only read access to the code: this job cannot change the repository.
 permissions:
