@@ -24,6 +24,8 @@ type ScrollHeaderProps = {
   onPhoto?: boolean;
   /** True over a navy cover (a profile): the buttons are see-through navy circles when not glass. */
   scrim?: boolean;
+  /** True over a cover of any colour (a horse): the buttons are white circles over it, never glass. */
+  chip?: boolean;
 };
 
 /** How tall the bar is, clock area included, so a screen knows when its cover has gone under it. */
@@ -37,7 +39,7 @@ export function useScrollHeaderHeight() {
  * page-coloured bar elsewhere), covering the clock and showing the title (decision 0042).
  */
 export function ScrollHeader(props: ScrollHeaderProps) {
-  const { passed, title, start, end, onPhoto = true, scrim = false } = props;
+  const { passed, title, start, end, onPhoto = true, scrim = false, chip = false } = props;
   const scheme = useScheme();
   const padding = useSafePadding({ top: spacing.sm, side: spacing.md });
   const light = onPhoto && !passed;
@@ -50,7 +52,7 @@ export function ScrollHeader(props: ScrollHeaderProps) {
     >
       <FocusedStatusBar style={light || scheme === 'dark' ? 'light' : 'dark'} />
       <BarBackground passed={passed} />
-      <Slot button={start} light={light} scrim={scrim} />
+      <Slot button={start} light={light} scrim={scrim} chip={chip} />
       <View
         className="flex-1"
         accessibilityElementsHidden
@@ -67,16 +69,21 @@ export function ScrollHeader(props: ScrollHeaderProps) {
           </Animated.Text>
         ) : null}
       </View>
-      <Slot button={end} light={light} scrim={scrim} />
+      <Slot button={end} light={light} scrim={scrim} chip={chip} />
     </View>
   );
 }
 
 /** One button, or an empty space of the same size so the title stays centred. */
-function Slot(props: { button: HeaderButton | undefined; light: boolean; scrim: boolean }) {
-  const { button, light, scrim } = props;
+function Slot(props: {
+  button: HeaderButton | undefined;
+  light: boolean;
+  scrim: boolean;
+  chip: boolean;
+}) {
+  const { button, light, scrim, chip } = props;
   if (!button) return <View className="min-w-touch" />;
-  return <GlassPill {...button} onPhoto={light} scrim={scrim} />;
+  return <GlassPill {...button} onPhoto={light} scrim={scrim} chip={chip} />;
 }
 
 /**

@@ -17,6 +17,7 @@ export function MoreMenu({
   onSelect,
   title,
   onPhoto,
+  chip,
   plain,
   testID,
 }: MoreMenuProps) {
@@ -28,7 +29,7 @@ export function MoreMenu({
     >
       {/* VoiceOver's double tap reaches the menu as a tap, so the button needs no action of its own. */}
       <View accessible accessibilityRole="button" accessibilityLabel={label} testID={testID}>
-        <MoreFace plain={plain} onPhoto={onPhoto} interactive={false} />
+        <MoreFace plain={plain} onPhoto={onPhoto} chip={chip} interactive={false} />
       </View>
     </MenuView>
   );

@@ -14,7 +14,7 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 import { wordLines } from '@/lib/word-lines';
 
 import { HorseWinsRecord } from '@/features/horse-wins/horse-wins-record';
@@ -48,7 +48,6 @@ export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
   const [panel, setPanel] = useState<Panel>('overview');
   const heroHeight = isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
-  const onPhoto = horsePhoto(horse) !== undefined;
 
   return (
     <View className="flex-1 bg-background">
@@ -73,10 +72,8 @@ export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
           )}
         </View>
       </Animated.ScrollView>
-      <BackButton passed={passed} title={horse.name} onPhoto={onPhoto} />
-      {own && horse.id ? (
-        <HorseActions horse={horse} id={horse.id} onPhoto={onPhoto && !passed} />
-      ) : null}
+      <BackButton passed={passed} title={horse.name} />
+      {own && horse.id ? <HorseActions horse={horse} id={horse.id} onCover={!passed} /> : null}
     </View>
   );
 }
@@ -160,10 +157,8 @@ function PanelSwitch({ value, onChange }: { value: Panel; onChange: (panel: Pane
   );
 }
 
-type BackButtonProps = { passed: boolean; title: string; onPhoto: boolean };
-
 /** Back, over the photo and then in the bar that appears once the photo has scrolled away. */
-function BackButton({ passed, title, onPhoto }: BackButtonProps) {
+function BackButton({ passed, title }: { passed: boolean; title: string }) {
   const { t } = useTranslation();
   // The group is named: a plain /members/horses would open the Horses list inside the Updates tab.
   const back = useBack('/members/(horses)/horses');
@@ -171,7 +166,7 @@ function BackButton({ passed, title, onPhoto }: BackButtonProps) {
     <ScrollHeader
       passed={passed}
       title={title}
-      onPhoto={onPhoto}
+      chip
       start={{ label: t('horses.back'), icon: arrowBack(), onPress: back }}
     />
   );

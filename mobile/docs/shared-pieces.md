@@ -40,6 +40,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `icon` | The name of one of the app's icons (see Icon below). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
 | `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
 | `scrim` | With `onPhoto` on a navy cover (a profile, via `ScrollHeader`): the solid icon-only version is a see-through navy circle with a pale edge, as on the flow canvas, not a white one. |
+| `chip` | With `onPhoto` over a horse's cover (photo or the dark swirl, via `ScrollHeader`): an icon-only button is always the canvas's white circle with a dark icon and a soft shadow, never glass, so it shows on any photo and in dark mode. The look lives in `glass-pill-look.ts`. |
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
@@ -154,6 +155,7 @@ The glass "…" button with the phone's own menu opening from it (since 2026-12-
 | `onSelect` | Gets the `id` of the tapped choice. |
 | `title` | Shown above the choices on iPhone, such as the race's name. Android's menu has no title. |
 | `onPhoto` | True when the button sits on a photo, as on GlassPill. |
+| `chip` | With `onPhoto`: a white circle with a dark icon, as on GlassPill. |
 | `testID` | For screen tests; it sits on the button. |
 
 - **iPhone (`more-menu.tsx`):** SwiftUI's pull-down menu through `@expo/ui`'s `MenuView`. Each choice has its symbol; a red choice has a red symbol too.

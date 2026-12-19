@@ -19,12 +19,12 @@ type HorseActionsProps = {
   horse: StableHorse;
   /** Our server's id of the horse. */
   id: string;
-  /** True when the "…" sits over the horse's photo, so it is drawn light. */
-  onPhoto: boolean;
+  /** True while the "…" sits over the horse's cover (photo or swirl), so it is a white circle. */
+  onCover: boolean;
 };
 
 /** The "…" on a horse's page for the trainer who added it: Edit horse, then Remove horse in red. */
-export function HorseActions({ horse, id, onPhoto }: HorseActionsProps) {
+export function HorseActions({ horse, id, onCover }: HorseActionsProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -63,7 +63,8 @@ export function HorseActions({ horse, id, onPhoto }: HorseActionsProps) {
         title={horse.name}
         actions={actions}
         onSelect={choose}
-        onPhoto={onPhoto}
+        onPhoto={onCover}
+        chip
         testID="horse-more"
       />
       {editing ? (

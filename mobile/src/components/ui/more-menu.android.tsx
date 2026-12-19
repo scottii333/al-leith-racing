@@ -26,7 +26,15 @@ const POPUP = { clippingEnabled: false };
  * error colours instead of the wallpaper's (decision 0074). Built like `@expo/ui`'s MenuView,
  * which cannot take colours.
  */
-export function MoreMenu({ label, actions, onSelect, onPhoto, plain, testID }: MoreMenuProps) {
+export function MoreMenu({
+  label,
+  actions,
+  onSelect,
+  onPhoto,
+  chip,
+  plain,
+  testID,
+}: MoreMenuProps) {
   const theme = useTheme();
   const scheme = useScheme();
   const [open, setOpen] = useState(false);
@@ -46,7 +54,7 @@ export function MoreMenu({ label, actions, onSelect, onPhoto, plain, testID }: M
             onPress={() => setOpen(true)}
             className="active:opacity-70"
           >
-            <MoreFace plain={plain} onPhoto={onPhoto} />
+            <MoreFace plain={plain} onPhoto={onPhoto} chip={chip} />
           </Pressable>
         </RNHostView>
         <DropdownMenuPopup
