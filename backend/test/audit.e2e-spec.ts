@@ -233,4 +233,145 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
       action: 'remove_content',
     });
   });
+
+  describe('filters and the count', () => {
+    // A year nothing else in these tests uses, so every count below is exact.
+    const at = (when: string) => new Date(when);
+    const ask = (query: Record<string, string>) =>
+      request(server())
+        .get('/audit-log')
+        .query({ limit: '50', year: '2031', ...query })
+        .set(as(s.token.admin));
+
+    beforeAll(async () => {
+      const base = {
+        actorId: s.accounts.admin.id,
+        targetId: s.accounts.two.id,
+      };
+      await db.insert(auditLog).values([
+        {
+          ...base,
+          action: 'invite',
+          targetTable: 'profiles',
+          createdAt: at('2031-03-15T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'rename',
+          targetTable: 'profiles',
+          createdAt: at('2031-03-31T22:30:00Z'),
+        },
+        {
+          ...base,
+          action: 'remove',
+          targetTable: 'profiles',
+          createdAt: at('2031-04-02T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'close_report',
+          targetTable: 'reports',
+          details: { kind: 'update' },
+          createdAt: at('2031-04-03T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'close_report',
+          targetTable: 'reports',
+          details: { kind: 'member' },
+          createdAt: at('2031-04-04T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'hide',
+          targetTable: 'updates',
+          createdAt: at('2031-05-01T10:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'restore',
+          targetTable: 'updates',
+          createdAt: at('2031-05-01T11:00:00Z'),
+        },
+        {
+          ...base,
+          action: 'remove',
+          targetTable: 'race_days',
+          details: { venue: 'Meydan' },
+          createdAt: at('2031-05-02T10:00:00Z'),
+        },
+      ]);
+    });
+
+    it('counts every entry of the filter, not only the page', async () => {
+      const all = await ask({ limit: '3' }).expect(200);
+      expect(all.body.items).toHaveLength(3);
+      expect(all.body.count).toBe(8);
+      expect(all.body.next).not.toBeNull();
+    });
+
+    it.each([
+      ['invites', 1],
+      ['name_corrections', 1],
+      ['access_removed', 1],
+      ['reports_closed', 2],
+      ['hidden_or_restored', 2],
+      ['race_days_removed', 1],
+    ])('shows only %s', async (show, expected) => {
+      const res = await ask({ show }).expect(200);
+      expect(res.body.count).toBe(expected);
+      expect(res.body.items).toHaveLength(expected);
+    });
+
+    it('narrows closed reports by what they were about', async () => {
+      const res = await ask({
+        show: 'reports_closed',
+        reported: 'member',
+      }).expect(200);
+      expect(res.body.count).toBe(1);
+      expect(res.body.items[0].details.kind).toBe('member');
+    });
+
+    it('reads the month in the time zone it is given', async () => {
+      const utc = await ask({ month: '3' }).expect(200);
+      expect(utc.body.count).toBe(2);
+      const dubai = await ask({ month: '3', timeZone: 'Asia/Dubai' }).expect(
+        200,
+      );
+      expect(dubai.body.count).toBe(1);
+    });
+
+    it('combines the lines and pages through them', async () => {
+      const first = await ask({
+        show: 'hidden_or_restored',
+        month: '5',
+        limit: '1',
+      }).expect(200);
+      expect(first.body.count).toBe(2);
+      const next = await ask({
+        show: 'hidden_or_restored',
+        month: '5',
+        limit: '1',
+        after: first.body.next,
+      }).expect(200);
+      expect(next.body.items).toHaveLength(1);
+      expect(next.body.count).toBe(2);
+    });
+
+    it('refuses what makes no sense', async () => {
+      for (const query of [
+        { show: 'everything' },
+        { reported: 'update' },
+        { show: 'invites', reported: 'update' },
+        { month: '13' },
+        { year: '1999' },
+        { timeZone: 'Mars/Olympus' },
+      ])
+        await request(server())
+          .get('/audit-log')
+          .query(query)
+          .set(as(s.token.admin))
+          .expect(400);
+    });
+  });
 });

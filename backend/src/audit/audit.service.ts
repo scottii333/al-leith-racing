@@ -9,7 +9,10 @@ export class AuditService {
   constructor(private readonly audit: AuditRepository) {}
 
   async list(page: AuditPage) {
-    const rows = await this.audit.list(page);
+    const [rows, count] = await Promise.all([
+      this.audit.list(page),
+      this.audit.total(page),
+    ]);
     const { items, next } = toPage(rows, page.limit, (last) => String(last.id));
     return {
       items: items.map(
@@ -35,6 +38,7 @@ export class AuditService {
         }),
       ),
       next,
+      count,
     };
   }
 }

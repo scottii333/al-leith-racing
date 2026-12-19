@@ -1,8 +1,44 @@
 import { z } from 'zod';
 import { limitSchema } from '../common/paging.js';
 
-export const auditPageSchema = z.object({
-  limit: limitSchema,
-  after: z.coerce.number().int().positive().optional(),
-});
+// The kinds of entry the admin can ask to see; each is one line of the app's Filter sheet.
+export const SHOW_KINDS = [
+  'invites',
+  'name_corrections',
+  'access_removed',
+  'reports_closed',
+  'hidden_or_restored',
+  'race_days_removed',
+] as const;
+
+// What a closed report was about, as the record keeps it in `details.kind`.
+export const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
+
+// A time zone the server knows, so the day an entry falls on is the day the phone shows.
+const timeZoneSchema = z.string().refine((zone) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}, 'Not a time zone');
+
+export const auditPageSchema = z
+  .object({
+    limit: limitSchema,
+    after: z.coerce.number().int().positive().optional(),
+    show: z.enum(SHOW_KINDS).optional(),
+    reported: z.enum(REPORTED_KINDS).optional(),
+    year: z.coerce.number().int().min(2000).max(2100).optional(),
+    month: z.coerce.number().int().min(1).max(12).optional(),
+    timeZone: timeZoneSchema.default('UTC'),
+  })
+  .refine(
+    (page) => page.reported === undefined || page.show === 'reports_closed',
+    {
+      path: ['reported'],
+      message: 'Only closed reports have something they were reported for',
+    },
+  );
 export type AuditPage = z.infer<typeof auditPageSchema>;
