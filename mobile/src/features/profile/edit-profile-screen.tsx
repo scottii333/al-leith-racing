@@ -93,7 +93,7 @@ export function EditProfileScreen() {
   );
 }
 
-/** The big photo: the one just chosen, the one kept, or the letters when there is none. */
+/** The big photo: the one just chosen, the one kept, or the logo when there is none. */
 function Avatar({ kept, choice }: { kept: string | undefined; choice: PhotoChoice }) {
   const shown = photoShown(kept, choice);
   if (shown.kind === 'picked') {

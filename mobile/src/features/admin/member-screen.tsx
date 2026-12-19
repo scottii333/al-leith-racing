@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
@@ -15,7 +16,6 @@ import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { useSession } from '@/lib/session';
 
-import { MemberAvatar } from './member-avatar';
 import { isSelf, mayChange } from './member-list';
 import { RemoveGroup } from './remove-group';
 import { StatusPill } from './status-pill';
@@ -105,7 +105,7 @@ function MemberHead({ member }: { member: Account }) {
         fallback="/members/(account)/admin-members"
       />
       <View className="items-center gap-sm">
-        <MemberAvatar member={member} size={size.thumbLarge} />
+        <LogoAvatar photoUrl={member.photoUrl} size={size.thumbLarge} />
         <Text className="text-label text-muted">{t(`members.roles.${member.role}`)}</Text>
         {member.email ? (
           <Text selectable className="text-caption text-muted">

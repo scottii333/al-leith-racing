@@ -5,7 +5,7 @@ import { OwnUpdateMenu } from '@/features/edit-update/own-update-menu';
 import { CommentsLink, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { MoreMenu } from '@/components/ui/more-menu';
 import { spacing } from '@/constants/theme';
 import { mayReportUpdate } from '@/features/report/report-target';
@@ -65,12 +65,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
             className="min-h-touch flex-1 flex-row items-center gap-compact active:opacity-70"
             style={{ paddingStart: edge, paddingEnd: hasMenu ? spacing.sm : edge }}
           >
-            <InitialsAvatar
-              name={author.name}
-              photoUrl={author.photoUrl}
-              size={AVATAR}
-              textClassName="text-caption font-semibold"
-            />
+            <LogoAvatar photoUrl={author.photoUrl} size={AVATAR} />
             <View className="flex-1">
               <PostAuthorLine name={author.name} feeling={post.feeling} />
               <Text className="text-caption text-muted" numberOfLines={1}>

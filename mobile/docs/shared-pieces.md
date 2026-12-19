@@ -228,11 +228,11 @@ Sets the colour of the clock and battery while its screen is showing, and gives 
 
 ## Logo avatar — `src/components/ui/logo-avatar.tsx`
 
-The Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56), in place of a missing photo in comments, the comment box, likes and notifications. Give it the size.
+A person's photo, or, when they have none or it fails to load, the Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56). It is the only way the app draws a person (owner's rule, 2026-12-19): comments, likes, notifications, Seen by, the post header, filter rows, Trainers cards and rows, profiles, Account, Settings, Edit profile and the admin's member rows. Give it the size and the person's `photoUrl`; a card shape also takes a height and a corner. The sizes come from `src/lib/avatar-box.ts` (tested).
 
-## Initials avatar — `src/components/ui/initials-avatar.tsx`
+## Initials tile — `src/components/ui/initials-tile.tsx`
 
-A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). A name with no capital letters (an Arabic name) shows a person sign instead of an empty circle. Give it the name, the size and the letters' text classes.
+The initials of a public Team page trainer in place of a portrait the stable has not supplied: white letters on navy in light mode, navy letters on cream in dark mode. Only the Team page cards and rows use it (decision 0063: those trainers are not app accounts); no app account ever shows letters, see the logo avatar above. Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). Give it the name, the size and the letters' text classes.
 
 ## Logo — `src/components/ui/logo.tsx`
 

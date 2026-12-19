@@ -47,7 +47,7 @@ No stories and no separate profile page (owner's choice). Horse names are not li
 | The tab | `src/app/(tabs)/team.tsx`, `src/features/team/team-screen.tsx` |
 | Feature card | `team-feature.tsx` |
 | Country lists and rows | `team-section.tsx` |
-| Portrait or initials | `trainer-photo.tsx` (initials from `src/lib/initials.ts`) |
+| Portrait or initials | `trainer-photo.tsx` (initials tile, `src/components/ui/initials-tile.tsx`, letters from `src/lib/initials.ts`) |
 | Details (sheet and side panel) | `trainer-details.tsx` |
 | The sheet and its address | `trainer-sheet.tsx`, `src/app/trainer/[key].tsx` (for example `/trainer/burke`) |
 | The team, countries and "Trains ..." | `src/lib/data/team.ts` |

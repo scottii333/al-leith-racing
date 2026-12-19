@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
@@ -69,15 +69,13 @@ function SeenByLine({
       {viewers.length > 0 ? (
         <View className="flex-row" accessible={false}>
           {viewers.slice(0, SHOWN_FACES).map((viewer, index) => (
-            <InitialsAvatar
+            <LogoAvatar
               key={viewer.id}
-              name={viewer.name}
               photoUrl={viewer.photoUrl}
               size={spacing.lg}
+              edge={false}
               className="border-2 border-background"
               style={{ marginStart: index === 0 ? 0 : -8 }}
-              textClassName="text-caption font-semibold"
-              textStyle={{ fontSize: 9 }}
             />
           ))}
         </View>

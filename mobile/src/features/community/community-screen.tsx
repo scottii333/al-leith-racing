@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
@@ -135,12 +135,7 @@ function TrainerRow({ trainer, horses }: RowProps) {
         accessibilityLabel={t('community.open', { name: trainer.name })}
         className="min-h-touch flex-row items-center gap-compact py-compact active:opacity-70"
       >
-        <InitialsAvatar
-          name={trainer.name}
-          photoUrl={trainer.photoUrl}
-          size={AVATAR}
-          textClassName="font-display text-heading"
-        />
+        <LogoAvatar photoUrl={trainer.photoUrl} size={AVATAR} />
         <View className="flex-1">
           <Text
             className="text-button text-foreground"

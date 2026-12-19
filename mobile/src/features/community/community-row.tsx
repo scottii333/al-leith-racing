@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { radius, size, spacing } from '@/constants/theme';
@@ -99,13 +99,11 @@ function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
         className="gap-xs active:opacity-70"
         style={{ width: CARD_WIDTH }}
       >
-        <InitialsAvatar
-          name={trainer.name}
+        <LogoAvatar
           photoUrl={trainer.photoUrl}
           size={CARD_WIDTH}
           height={CARD_PHOTO}
           corner={radius.lg}
-          textClassName="font-display text-number"
         />
         <Text
           className="text-label text-foreground"

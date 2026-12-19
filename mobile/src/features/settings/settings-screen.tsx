@@ -123,7 +123,7 @@ function signedInLabels(session: Session | undefined, t: ReturnType<typeof useTr
   return { name: session.fullName ?? role, role };
 }
 
-/** Your photo (or initials), name and role; the whole card opens Edit profile. */
+/** Your photo (or the logo), name and role; the whole card opens Edit profile. */
 function ProfileCard({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();

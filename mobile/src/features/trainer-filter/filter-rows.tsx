@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChoiceMark } from '@/components/ui/choice-mark';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
@@ -73,12 +73,7 @@ export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrain
             onPress={() => onPick(id)}
             className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
           >
-            <InitialsAvatar
-              name={name}
-              photoUrl={photoUrl}
-              size={AVATAR}
-              textClassName="text-caption font-semibold"
-            />
+            <LogoAvatar photoUrl={photoUrl} size={AVATAR} />
             <Text className="flex-1 text-label text-foreground" numberOfLines={1}>
               {name}
             </Text>

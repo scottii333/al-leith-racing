@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -66,12 +66,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}
         <View className="flex-row items-end gap-md" style={{ marginTop: -AVATAR / 2 }}>
           <View className="rounded-full bg-background p-xs">
-            <InitialsAvatar
-              name={name}
-              photoUrl={profile.owner.photoUrl}
-              size={AVATAR}
-              textClassName="font-display text-number"
-            />
+            <LogoAvatar photoUrl={profile.owner.photoUrl} size={AVATAR} />
           </View>
           <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
         </View>

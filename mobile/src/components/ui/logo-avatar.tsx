@@ -1,35 +1,39 @@
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
 import { AvatarPhoto } from '@/components/ui/avatar-photo';
 import { Logo } from '@/components/ui/logo';
 import { useWorkingPhoto } from '@/hooks/use-working-photo';
+import { type AvatarSize, avatarBox } from '@/lib/avatar-box';
 
-// The canvas draws the logo about 60% of the circle: 19 in 32, 34 in 56.
-const LOGO_SHARE = 0.6;
-
-type LogoAvatarProps = {
-  size: number;
+type LogoAvatarProps = AvatarSize & {
+  /** How round the corners are. A circle by default (a card that fills its width needs it). */
+  corner?: number;
+  /** The thin edge around the circle. Off for the Seen by faces, which draw their own ring. */
+  edge?: boolean;
   /** The person's photo link; without one (or when it fails to load) the logo shows. */
   photoUrl?: string;
+  className?: string;
+  style?: ViewStyle;
 };
 
 /**
- * A person's photo as a circle; with no photo, the Al Leith crest on a cream circle with a thin
- * edge. The cream keeps the logo's black parts readable in dark mode too.
+ * A person's photo, or the Al Leith crest on cream when there is none (owner's rule: never initials).
+ * The name is always written beside it, so the avatar is not read aloud.
  */
-export function LogoAvatar({ size, photoUrl }: LogoAvatarProps) {
+export function LogoAvatar(props: LogoAvatarProps) {
+  const { size, edge = true, photoUrl, className, style } = props;
   const photo = useWorkingPhoto(photoUrl);
+  const { height, corner: radius, logo } = avatarBox(props);
+  const box = [{ width: size, height, borderRadius: radius }, style];
+  const classes = `overflow-hidden ${edge ? 'border border-hairline' : ''} ${className ?? ''}`;
   if (photo.url) {
     return (
-      <View
-        className="overflow-hidden rounded-full border border-hairline"
-        style={{ width: size, height: size }}
-      >
+      <View className={classes} style={box}>
         <AvatarPhoto
           url={photo.url}
           width={size}
-          height={size}
-          corner={size / 2}
+          height={height}
+          corner={radius}
           onError={photo.onError}
         />
       </View>
@@ -37,10 +41,12 @@ export function LogoAvatar({ size, photoUrl }: LogoAvatarProps) {
   }
   return (
     <View
-      className="items-center justify-center rounded-full border border-hairline bg-hero-logo-tile"
-      style={{ width: size, height: size }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      className={`items-center justify-center bg-hero-logo-tile ${classes}`}
+      style={box}
     >
-      <Logo size={Math.round(size * LOGO_SHARE)} alt="" />
+      <Logo size={logo} alt="" />
     </View>
   );
 }

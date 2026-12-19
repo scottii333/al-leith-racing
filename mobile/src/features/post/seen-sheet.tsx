@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
@@ -92,12 +92,7 @@ function ViewerRow({ viewer, now }: { viewer: Viewer; now: number }) {
       accessibilityLabel={`${viewer.name}, ${when}`}
       className="min-h-touch flex-row items-center gap-compact py-sm"
     >
-      <InitialsAvatar
-        name={viewer.name}
-        photoUrl={viewer.photoUrl}
-        size={AVATAR}
-        textClassName="text-label font-semibold"
-      />
+      <LogoAvatar photoUrl={viewer.photoUrl} size={AVATAR} />
       <Text className="flex-1 text-row-name font-semibold text-foreground">{viewer.name}</Text>
       <Text className="text-row-note text-muted">{when}</Text>
     </View>
