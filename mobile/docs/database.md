@@ -35,7 +35,7 @@ There are three separate copies of the database: development (fake data), previe
 | Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085). `edited_at` is set by the server when the trainer changes the update, and can never be before `created_at` (check `updates_edited_after_posting`, migration `20261219093558_updates_edited_at`) |
 | Updates | `update_media` | One photo or video in an update, at most five | A photo has no length or still picture of its own (R4, decision 0085) |
 | Updates | `update_likes` | One person liking one update | R6: once per person |
-| Updates | `update_comments` | One comment | R6: 1 to 500 characters |
+| Updates | `update_comments` | One comment, or one reply to a comment | R6: 1 to 500 characters; a reply is one level only ([decision 0086](./decisions/0086-comment-replies.md), R25) |
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
@@ -172,6 +172,7 @@ erDiagram
   updates ||--o{ update_views : "seen in"
   profiles ||--o{ update_likes : "gives"
   profiles ||--o{ update_comments : "writes"
+  update_comments ||--o{ update_comments : "has replies"
   profiles ||--o{ update_views : "watches"
   updates {
     uuid id PK
@@ -204,6 +205,9 @@ erDiagram
     uuid update_id FK
     uuid profile_id FK
     text body "1 to 500 characters"
+    uuid parent_id FK "empty for a comment, the comment answered for a reply (one level)"
+    bool is_reply "worked out by the database"
+    bool parent_is_reply "worked out by the database, so a reply to a reply is refused"
     timestamptz created_at
     timestamptz edited_at "empty unless the writer changed the words"
     timestamptz deleted_at
@@ -236,7 +240,7 @@ erDiagram
   notifications {
     uuid id PK
     uuid profile_id FK "who gets it"
-    text kind "newPost, postLiked, newComment, newWin, horseAdded, raceDay, raceAdded, newReport"
+    text kind "newPost, postLiked, newComment, newReply, newWin, horseAdded, raceDay, raceAdded, newReport"
     uuid actor_id FK "who did it"
     uuid update_id FK
     uuid horse_id FK
@@ -297,7 +301,7 @@ erDiagram
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
 | `updates`, `update_media` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |
-| `update_comments` | — | C, R on updates they see; D own ? | Same | Same; D any ? | — |
+| `update_comments` | — | C (also a reply, to a comment of the same update), R on updates they see; U, D own | Same | Same; D any | — |
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |
 | `notifications` | — | R own, U own (mark read) | Same | Same | C |
 | `devices` | C own (new wins only) | C U D own | Same | Same | R (to send) |
@@ -394,6 +398,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **The same race only once:** among races that are not removed, a horse has one entry per day and race name, whatever the capitals (a unique index, `race_entries_same_race_key`). A double tap or a retry after a lost answer cannot save it twice; the second one answers "This race is already added". A removed race does not count, so it can be added again; while the new one stays, the admin cannot bring back the removed one.
 - **"Not in the past" stays in our API:** a database check on today's date would refuse old rows when a backup is restored.
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
+- **Replies are one level, in the database too** (decision 0086): a reply names its parent by three values at once (the parent's id, the same update, and "the parent is not a reply"), so a reply to a reply or to a comment of another update is refused. A comment removed hides its replies in every read, because each read asks that the comment above is not removed; the replies themselves are not touched, so restoring the comment brings them back.
 - **A removed horse is hidden the same way, and takes its races, updates and notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
 - **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
 - **Least privilege:** our API's database user may only read and write these tables, never change their structure, and needs use of both schemas. Migrations run with a separate user ([root CLAUDE.md](../../CLAUDE.md), Security).
