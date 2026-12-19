@@ -22,7 +22,8 @@ type PlaceholderBack = {
 };
 
 type ScreenPlaceholderProps = {
-  title: string;
+  /** Left out on a page where the canvas draws only Back; a sheet always has one. */
+  title?: string;
   /** Already-translated line under the title, for example "This horse could not be found." */
   message: string;
   /** Required, so a page with nothing to show can never be a dead end. */
@@ -88,9 +89,11 @@ function SheetPlaceholder({ title, message, back, children }: ScreenPlaceholderP
         <GlassPill label={back.label} icon="close" onPress={close} />
       </View>
       <View className="flex-1 items-center justify-center gap-sm">
-        <Text accessibilityRole="header" className="text-label text-foreground">
-          {title}
-        </Text>
+        {title ? (
+          <Text accessibilityRole="header" className="text-label text-foreground">
+            {title}
+          </Text>
+        ) : null}
         <Message message={message}>{children}</Message>
       </View>
     </ScrollView>
