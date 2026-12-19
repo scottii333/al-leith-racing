@@ -1,10 +1,16 @@
+import { record } from '@/lib/api/read';
 import { isRulesRefusal } from '@/lib/api/rules-refusal';
 
 /** Why a call to our API gave nothing back, in words a screen turns into a message. */
 export type ApiProblem =
   'no-pass' | 'signed-out' | 'refused' | 'not-found' | 'conflict' | 'network' | 'unavailable';
 
-export type ApiAnswer = { ok: true; data: unknown } | { ok: false; problem: ApiProblem };
+/**
+ * A refusal may carry our server's `errorCode` (a 400 or 409 only), such as `version_conflict`, so a
+ * form can tell "someone changed this" from "this name is taken". It is never the server's message.
+ */
+export type ApiAnswer =
+  { ok: true; data: unknown } | { ok: false; problem: ApiProblem; code?: string };
 
 /** What a list's loader throws when our API gave nothing, so the shared rules can tell a passing problem from a refusal. */
 export class ApiFailure extends Error {
@@ -52,6 +58,20 @@ async function problemOf(
   // Asking who this is never waits on itself, whatever its answer says.
   if (path !== '/me' && (await isRulesRefusal(response))) await parts.onRulesNotAgreed?.();
   return problemFor(response.status);
+}
+
+const ERROR_CODE = /^[a-z][a-z_]{0,39}$/;
+
+/** The code on our server's 400 or 409, when it has one of the shape it makes; nothing otherwise. */
+async function errorCodeOf(response: Response): Promise<string | undefined> {
+  if (response.status !== 400 && response.status !== 409) return undefined;
+  try {
+    const code = record(await response.json())?.errorCode;
+    return typeof code === 'string' && ERROR_CODE.test(code) ? code : undefined;
+  } catch {
+    // A refusal whose body is empty or not JSON simply has no code.
+    return undefined;
+  }
 }
 
 /**
@@ -129,7 +149,11 @@ export function createApiClient(parts: ApiClientParts) {
       `${parts.baseUrl}${path}`,
       httpParts(pass, request),
       async (response) => {
-        if (!response.ok) return { ok: false, problem: await problemOf(response, path, parts) };
+        if (!response.ok) {
+          const problem = await problemOf(response, path, parts);
+          const code = await errorCodeOf(response);
+          return code ? { ok: false, problem, code } : { ok: false, problem };
+        }
         // A removal answers 204 with no body, which is not JSON but is still a yes.
         return { ok: true, data: response.status === 204 ? null : await response.json() };
       },

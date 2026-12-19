@@ -107,7 +107,10 @@ describe('createApiClient and the community rules', () => {
       onRulesNotAgreed,
     });
     const expected = status === 403 || status === 400 ? 'refused' : 'unavailable';
-    await expect(call('/horses', { post: {} })).resolves.toEqual({ ok: false, problem: expected });
+    await expect(call('/horses', { post: {} })).resolves.toMatchObject({
+      ok: false,
+      problem: expected,
+    });
     expect(onRulesNotAgreed).not.toHaveBeenCalled();
   });
 

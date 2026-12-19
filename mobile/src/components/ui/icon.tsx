@@ -16,10 +16,12 @@ import { ChatCircleIcon } from 'phosphor-react-native/src/icons/ChatCircle';
 import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckIcon } from 'phosphor-react-native/src/icons/Check';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
+import { ChartBarIcon } from 'phosphor-react-native/src/icons/ChartBar';
 import { CopyIcon } from 'phosphor-react-native/src/icons/Copy';
 import { DotsThreeIcon } from 'phosphor-react-native/src/icons/DotsThree';
 import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
 import { ExportIcon } from 'phosphor-react-native/src/icons/Export';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
 import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint';
@@ -34,6 +36,7 @@ import { InstagramLogoIcon } from 'phosphor-react-native/src/icons/InstagramLogo
 import { LockIcon } from 'phosphor-react-native/src/icons/Lock';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
+import { NewspaperIcon } from 'phosphor-react-native/src/icons/Newspaper';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
 import { PlayCircleIcon } from 'phosphor-react-native/src/icons/PlayCircle';
@@ -93,10 +96,12 @@ const icons = {
   chat: ChatCircleIcon,
   chats: ChatsCircleIcon,
   check: CheckIcon,
+  'chart-bar': ChartBarIcon,
   'check-circle': CheckCircleIcon,
   close: XIcon,
   envelope: EnvelopeIcon,
   expand: ArrowsOutIcon,
+  eye: EyeIcon,
   'eye-slash': EyeSlashIcon,
   'face-scan': ScanSmileyIcon,
   'file-text': FileTextIcon,
@@ -112,6 +117,7 @@ const icons = {
   lock: LockIcon,
   'map-pin': MapPinIcon,
   more: DotsThreeIcon,
+  newspaper: NewspaperIcon,
   pencil: PencilSimpleIcon,
   photos: CopyIcon,
   play: PlayIcon,

@@ -1566,5 +1566,102 @@
     "pickFailed": "Could not open the photo. Try again.",
     "notSent": "The photo did not arrive. Try again.",
     "keptNotSent": "Saved, but the photo did not arrive."
+  },
+  "adminContent": {
+    "title": "Content",
+    "cantLoad": "Could not load content",
+    "rows": {
+      "trainers": "Trainers",
+      "horses": "Horses",
+      "wins": "Wins",
+      "stable": "Stable numbers"
+    },
+    "hidden": "Hidden",
+    "hiddenText": "Hidden. Not shown in the app.",
+    "restoreButton": "Restore",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "fieldLabel": "{label} · {language}",
+    "counter": "{count} / {max}",
+    "saved": {
+      "trainer": "Trainer saved",
+      "horse": "Horse saved",
+      "win": "Win saved",
+      "stable": "Numbers saved"
+    },
+    "conflict": {
+      "title": "Someone changed this",
+      "note": "Reload to see the latest.",
+      "reload": "Reload"
+    },
+    "problems": {
+      "notFound": "This was not found. It may be gone.",
+      "nameTaken": {
+        "trainer": "A shown trainer already has this name.",
+        "horse": "A shown horse already has this name."
+      },
+      "winExists": "A shown win already has this horse, day and race.",
+      "horseInUse": "A shown win uses this horse. Hide that win first.",
+      "horseHidden": "This win's horse is hidden. Restore the horse first.",
+      "orderMismatch": "The team changed. Reload, then reorder.",
+      "altRequired": "Describe the photo in both languages first.",
+      "limitReached": "The limit is reached. Remove one first.",
+      "referenceNotFound": "A horse or trainer is no longer shown. Reload."
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "text": "Your changes are not saved.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    },
+    "hide": {
+      "trainer": {
+        "row": "Hide trainer",
+        "title": "Hide {name}?",
+        "text": "People can no longer see this trainer. You can restore it later.",
+        "confirm": "Hide",
+        "failed": "Could not hide the trainer"
+      },
+      "horse": {
+        "row": "Hide horse",
+        "title": "Hide {name}?",
+        "text": "It is no longer shown to anyone. You can restore it.",
+        "confirm": "Hide horse",
+        "failed": "Could not hide the horse",
+        "refused": "Cannot hide {name}"
+      },
+      "win": {
+        "row": "Hide win",
+        "title": "Hide this win?",
+        "text": "It leaves the app for everyone. You can bring it back.",
+        "confirm": "Hide win",
+        "failed": "Could not hide the win"
+      }
+    },
+    "restore": {
+      "trainer": {
+        "row": "Restore",
+        "title": "Restore {name}?",
+        "text": "People can see this trainer again.",
+        "confirm": "Restore",
+        "failed": "Could not restore the trainer"
+      },
+      "horse": {
+        "row": "Restore horse",
+        "title": "Restore {name}?",
+        "text": "It is shown to everyone again.",
+        "confirm": "Restore horse",
+        "failed": "Could not restore the horse"
+      },
+      "win": {
+        "row": "Bring back win",
+        "title": "Bring back this win?",
+        "text": "It shows in the app again.",
+        "confirm": "Bring back",
+        "failed": "Could not bring back the win"
+      }
+    }
   }
 }
