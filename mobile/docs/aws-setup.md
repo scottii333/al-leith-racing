@@ -130,6 +130,25 @@ region = eu-north-1
 
 Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 
+## S3: the private bucket for update photos and videos (built 2026-12-19, decision 0085)
+
+**In plain words:** a locked box in the development account where trainers' photos and videos go. Nobody can open it from the internet. Our server hands out short-lived links, one to upload and one to watch.
+
+Made by the owner in the AWS console, one click at a time, and checked read-only by Claude.
+
+### Step 1: the bucket
+- **Name:** `alr-dev-media-627368817173` (the account number makes the name ours alone; bucket names are unique worldwide). Region Europe (Stockholm) `eu-north-1`, general purpose, global namespace.
+- **Block all public access:** on, all four settings. **Objects owned by this account only** (ACLs off). **Versioning:** off. **Encryption:** SSE-S3 with Bucket Key. No tags. Cost: pennies per GB each month; nothing at the start.
+- Checked 2026-12-19 (`get-bucket-location`, `get-public-access-block`, `get-bucket-encryption`, `get-bucket-ownership-controls`): all as above.
+
+### Step 2: clean up unfinished uploads
+- A lifecycle rule `abort-incomplete-uploads` for the whole bucket: half-sent uploads (lost signal, app closed) are deleted after 1 day, so no one pays for pieces nobody can see. Checked with `get-bucket-lifecycle-configuration`.
+
+### Step 3: the server's permission for the bucket
+- Policy `alr-dev-api-media`: `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `arn:aws:s3:::alr-dev-media-627368817173/updates/*` only (the `updates/` folder, no listing, nothing else). Attached to the role `alr-dev-api-local`, next to `alr-dev-api-cognito-members`.
+- Checked 2026-12-19: the role has both policies, and the policy text is exactly the above.
+- **Not yet proven:** the simulator said "denied by the organization" even for an action that works (`AdminGetUser`), so it cannot be trusted in this account (organization `o-bx6q2x8arg` has its own rules, which we cannot read). The real proof is the first upload from our server, done in step 3d of New update with the owner's go.
+
 ## How to check it (read-only)
 
 ```
