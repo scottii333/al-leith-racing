@@ -28,7 +28,7 @@ test("shows the story, and both horse photos", async ({ page }) => {
   await expect(about.getByText(/Libyan-owned racing stable/)).toBeVisible();
   // The story's horse and stable counts match the totals the About page counts from the saved lists.
   await expect(about).toContainText("at least 103 horses at 14 stables");
-  await expect(about.getByText(/Dr Ahmed Saleh Ali Al Ansari/)).toBeVisible();
+  await expect(about.getByText(/Dr Ahmed Al Herram/)).toBeVisible();
   await expect(about.getByText(/\[Placeholder\]/)).toHaveCount(0);
 });
 
