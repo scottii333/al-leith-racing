@@ -89,6 +89,8 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'RaceEntriesController.restore',
   'HorsesController.restore',
   'HorseWinsController.restore',
+  // Figures, not words one member writes for others.
+  'StableFactsController.save',
   // The public wins (decision 0092): add, edit, bring back and their two photos, by the system admin only.
   'ContentWinsController.create',
   'ContentWinsController.update',
