@@ -52,22 +52,50 @@ export async function notifyUpdateTrainer(
   );
 }
 
-// A reply tells the writer of the comment it answers, never the person replying (R10, decision 0086).
-export async function notifyCommentWriter(
+// A reply tells the writer of the comment it answers and the trainer who posted, once each (one notice if they are the same person), never the person replying (R10, decision 0086).
+export async function notifyReplyRecipients(
   tx: Transaction,
   updateId: string,
   parentId: string,
   actorId: string,
 ): Promise<void> {
   const recipients = await tx
-    .select({ id: profiles.id })
+    .selectDistinct({ id: profiles.id })
     .from(profiles)
-    .innerJoin(updateComments, eq(updateComments.profileId, profiles.id))
     .where(
       and(
-        eq(updateComments.id, parentId),
         notRemoved,
         ne(profiles.id, actorId),
+        or(
+          // The writer counts only while the comment they wrote is not removed.
+          inArray(
+            profiles.id,
+            tx
+              .select({ id: updateComments.profileId })
+              .from(updateComments)
+              .where(
+                and(
+                  eq(updateComments.id, parentId),
+                  isNull(updateComments.deletedAt),
+                ),
+              ),
+          ),
+          inArray(
+            profiles.id,
+            tx
+              .select({ id: updates.trainerId })
+              .from(updates)
+              .innerJoin(
+                updateComments,
+                and(
+                  eq(updateComments.updateId, updates.id),
+                  eq(updateComments.id, parentId),
+                  isNull(updateComments.deletedAt),
+                ),
+              )
+              .where(eq(updates.id, updateId)),
+          ),
+        ),
       ),
     );
   await notify(

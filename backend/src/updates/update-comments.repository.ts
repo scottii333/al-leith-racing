@@ -4,7 +4,7 @@ import { and, asc, eq, gt, isNotNull, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { recordAudit } from '../audit/audit.repository.js';
 import {
-  notifyCommentWriter,
+  notifyReplyRecipients,
   notifyUpdateTrainer,
 } from '../notifications/notifications.repository.js';
 import type { Member } from '../auth/member.js';
@@ -105,7 +105,7 @@ export class UpdateCommentsRepository {
   }
 
   // The comment and its notification are saved together (R10: never about your own action).
-  // A reply tells the writer of the comment it answers; a comment tells the trainer who posted.
+  // A reply tells the writer of the comment it answers and the trainer who posted; a comment tells the trainer who posted.
   create(
     updateId: string,
     profileId: string,
@@ -118,7 +118,7 @@ export class UpdateCommentsRepository {
         .values({ updateId, profileId, body, parentId })
         .returning({ id: updateComments.id });
       if (parentId)
-        await notifyCommentWriter(tx, updateId, parentId, profileId);
+        await notifyReplyRecipients(tx, updateId, parentId, profileId);
       else await notifyUpdateTrainer(tx, 'newComment', updateId, profileId);
       return row!.id;
     });
