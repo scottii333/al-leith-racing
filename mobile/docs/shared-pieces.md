@@ -226,7 +226,9 @@ What every empty list and sheet shows ([design-system.md](./design-system.md#emp
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 
-The top of a form sheet, like the phone's own: Cancel, the title, and the main action (Add a race, Edit race). `actionOff` dims the action and turns it off while there is nothing to send, such as an edit with nothing changed.
+The top of a form sheet, like the phone's own: Cancel, the title, and the main action (Add a race, Edit race). `actionOff` dims the action and turns it off while there is nothing to send, such as an edit with nothing changed. The title stays on one line and cuts off with "..." when a name is long. Cancel and the action get the same width (the wider one's), so the title sits in the middle of the screen as on the canvas.
+
+The Report sheet's lock note (`LockNote`, `src/features/admin/sheet-frame.tsx`) is 40 high with one line and 60 with two, as drawn. A list of choices such as the Report reasons uses `SettingsRow` with `choice`: a 48 high row that screen readers hear as a radio button, checked or not. Rows that open a page stay 56 high.
 
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 

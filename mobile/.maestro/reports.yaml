@@ -52,7 +52,7 @@ env:
 - inputText: 'Maestro test report'
 - tapOn: 'Send'
 - extendedWaitUntil:
-    visible: 'Report sent|Already reported'
+    visible: 'Report sent'
     timeout: 10000
 
 # The admin sees it in Account > Reports and closes it.

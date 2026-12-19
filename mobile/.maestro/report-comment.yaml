@@ -75,7 +75,7 @@ env:
 - tapOn: 'Send'
 # On the comments sheet the answer is an alert, as a toast would hide behind the sheet.
 - extendedWaitUntil:
-    visible: 'Report sent|Already reported'
+    visible: 'Report sent'
     timeout: 10000
 - tapOn: 'OK'
 
