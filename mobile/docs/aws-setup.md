@@ -145,9 +145,10 @@ Made by the owner in the AWS console, one click at a time, and checked read-only
 - A lifecycle rule `abort-incomplete-uploads` for the whole bucket: half-sent uploads (lost signal, app closed) are deleted after 1 day, so no one pays for pieces nobody can see. Checked with `get-bucket-lifecycle-configuration`.
 
 ### Step 3: the server's permission for the bucket
-- Policy `alr-dev-api-media`: `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `arn:aws:s3:::alr-dev-media-627368817173/updates/*` only (the `updates/` folder, no listing, nothing else). Attached to the role `alr-dev-api-local`, next to `alr-dev-api-cognito-members`.
+- Policy `alr-dev-api-media` (version v2, 2026-12-19): two statements. `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `arn:aws:s3:::alr-dev-media-627368817173/updates/*` only, and `s3:ListBucket` on the bucket itself, only for the prefix `updates/*`. Attached to the role `alr-dev-api-local` next to `alr-dev-api-cognito-members`.
 - Checked 2026-12-19: the role has both policies, and the policy text is exactly the above.
-- **Not yet proven:** the simulator said "denied by the organization" even for an action that works (`AdminGetUser`), so it cannot be trusted in this account (organization `o-bx6q2x8arg` has its own rules, which we cannot read). The real proof is the first upload from our server, done in step 3d of New update with the owner's go.
+- **Why ListBucket:** without it S3 answers 403 (not 404) for a file that is not there, so our server could not tell "did not arrive" from "not allowed" and the app got a server error. With it, a missing file is a clean 404 and our server says "A file did not arrive. Try again.". Made by the owner in the console on 2026-12-19 (IAM, Policies, `alr-dev-api-media`, Edit, JSON).
+- **Proven 2026-12-19:** a real upload from the simulator wrote 3 files (a video and 2 photos) under `updates/<trainer id>/`, and the organization's rules did not block it (the policy simulator had said they might). Checked read-only with the role `alr-dev-api`: `head-object` of a missing file gives 404, of a real file gives its type, and listing another prefix (`other/`) is refused.
 
 ## How to check it (read-only)
 
