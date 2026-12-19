@@ -1,4 +1,6 @@
 import {
+  createCommentSchema,
+  editCommentSchema,
   editUpdateSchema,
   feedSchema,
   likersPageSchema,
@@ -90,5 +92,30 @@ describe('editUpdateSchema', () => {
     expect(parse({ feeling: 'angry' }).success).toBe(false);
     expect(parse({ description: 'x'.repeat(2201) }).success).toBe(false);
     expect(parse({ horseId: 'star' }).success).toBe(false);
+  });
+});
+
+describe('comment schemas (decision 0086)', () => {
+  it('takes an optional parent id beside the trimmed words', () => {
+    expect(createCommentSchema.parse({ body: ' Hi ' })).toEqual({ body: 'Hi' });
+    expect(
+      createCommentSchema.parse({ body: 'Hi', parentId: trainerId }),
+    ).toEqual({ body: 'Hi', parentId: trainerId });
+  });
+
+  it('refuses a parent id that is not a uuid, and the same words as comments', () => {
+    expect(
+      createCommentSchema.safeParse({ body: 'Hi', parentId: 'abc' }).success,
+    ).toBe(false);
+    expect(createCommentSchema.safeParse({ body: '   ' }).success).toBe(false);
+    expect(
+      createCommentSchema.safeParse({ body: 'x'.repeat(501) }).success,
+    ).toBe(false);
+  });
+
+  it('never lets an edit carry a parent id', () => {
+    expect(
+      editCommentSchema.parse({ body: 'Hi', parentId: trainerId }),
+    ).toEqual({ body: 'Hi' });
   });
 });

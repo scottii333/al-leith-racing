@@ -125,6 +125,23 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
     }
   });
 
+  it('refuses a reply for every role that has not agreed, and saves nothing (decision 0086)', async () => {
+    const parent = await savedComment(s.accounts.owner.id, 'Parent');
+    for (const [, token] of roles()) {
+      const res = await request(server())
+        .post(comments())
+        .set(as(token))
+        .send({ body: 'Reply', parentId: parent.id })
+        .expect(403);
+      expect(res.body).toEqual(NOT_AGREED);
+    }
+    const replies = await db
+      .select({ id: updateComments.id })
+      .from(updateComments)
+      .where(eq(updateComments.parentId, parent.id));
+    expect(replies).toEqual([]);
+  });
+
   it('refuses before reading the body, so a broken body gets the same answer', async () => {
     const res = await request(server())
       .post(comments())

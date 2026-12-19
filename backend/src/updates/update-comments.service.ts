@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
@@ -31,9 +35,37 @@ export class UpdateCommentsService {
     return { items: items.map(toView), next };
   }
 
-  async create(member: Member, updateId: string, body: string) {
+  // Replies of one top-level comment; a reply has none, so asking for them is "not found".
+  async listReplies(
+    member: Member,
+    updateId: string,
+    commentId: string,
+    page: PageAfterId,
+  ) {
     await this.updates.findVisible(member, updateId);
-    const id = await this.comments.create(updateId, member.id, body);
+    const parent = await this.comments.find(updateId, commentId);
+    if (!parent || parent.parentId)
+      throw new NotFoundException('Comment not found');
+    const rows = await this.comments.listReplies(updateId, commentId, page);
+    const { items, next } = toPage(rows, page.limit, (last) => last.id);
+    return { items: items.map(toView), next };
+  }
+
+  async create(
+    member: Member,
+    updateId: string,
+    body: string,
+    parentId?: string,
+  ) {
+    await this.updates.findVisible(member, updateId);
+    if (parentId) {
+      const parent = await this.comments.find(updateId, parentId);
+      if (!parent) throw new NotFoundException('Comment not found');
+      // One level only: the database refuses it too (decision 0086).
+      if (parent.parentId)
+        throw new BadRequestException('A reply cannot be answered');
+    }
+    const id = await this.comments.create(updateId, member.id, body, parentId);
     return toView((await this.comments.find(updateId, id))!);
   }
 

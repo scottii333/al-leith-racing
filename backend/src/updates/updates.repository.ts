@@ -102,7 +102,8 @@ export class UpdatesRepository {
         horseSlug: horses.slug,
         horseName: horses.name,
         likeCount: sql<number>`(select count(*)::int from ${updateLikes} where ${updateLikes.updateId} = ${updates.id})`,
-        commentCount: sql<number>`(select count(*)::int from ${updateComments} where ${updateComments.updateId} = ${updates.id} and ${updateComments.deletedAt} is null)`,
+        // Replies count too, but not under a removed comment (decision 0086).
+        commentCount: sql<number>`(select count(*)::int from ${updateComments} as counted left join ${updateComments} as counted_parent on counted_parent.id = counted.parent_id where counted.update_id = ${updates.id} and counted.deleted_at is null and counted_parent.deleted_at is null)`,
         likedByMe: sql<boolean>`exists (select 1 from ${updateLikes} where ${updateLikes.updateId} = ${updates.id} and ${updateLikes.profileId} = ${member.id})`,
         // A trainer's watch is never stored (R5), so for a trainer this is always false.
         seenByMe: sql<boolean>`exists (select 1 from ${updateViews} where ${updateViews.updateId} = ${updates.id} and ${updateViews.profileId} = ${member.id})`,

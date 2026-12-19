@@ -55,6 +55,7 @@ const updateTrainer = alias(profiles, 'update_trainer');
 const commentAuthor = alias(profiles, 'comment_author');
 const reportedAccount = alias(profiles, 'reported_account');
 const closer = alias(profiles, 'closer');
+const parentComment = alias(updateComments, 'parent_comment');
 const author = alias(profiles, 'author');
 
 // The person behind the reported thing: the update's trainer, the comment's writer, or the account itself.
@@ -106,10 +107,13 @@ export class ReportsRepository {
         .innerJoin(updates, eq(updates.id, updateComments.updateId))
         .leftJoin(horses, shownHorse)
         .innerJoin(profiles, eq(profiles.id, updateComments.profileId))
+        .leftJoin(parentComment, eq(parentComment.id, updateComments.parentId))
         .where(
           and(
             eq(updateComments.id, id),
             isNull(updateComments.deletedAt),
+            // A reply under a removed comment is gone from every read (decision 0086).
+            isNull(parentComment.deletedAt),
             ne(profiles.role, 'system_admin'),
             this.visibleUpdates(member),
           ),

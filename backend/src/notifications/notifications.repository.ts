@@ -12,6 +12,7 @@ import {
   raceDays,
   raceEntries,
   reports,
+  updateComments,
   updates,
   wins,
 } from '../database/schema/index.js';
@@ -48,6 +49,31 @@ export async function notifyUpdateTrainer(
     tx,
     recipients.map((r) => r.id),
     { kind, updateId, actorId },
+  );
+}
+
+// A reply tells the writer of the comment it answers, never the person replying (R10, decision 0086).
+export async function notifyCommentWriter(
+  tx: Transaction,
+  updateId: string,
+  parentId: string,
+  actorId: string,
+): Promise<void> {
+  const recipients = await tx
+    .select({ id: profiles.id })
+    .from(profiles)
+    .innerJoin(updateComments, eq(updateComments.profileId, profiles.id))
+    .where(
+      and(
+        eq(updateComments.id, parentId),
+        notRemoved,
+        ne(profiles.id, actorId),
+      ),
+    );
+  await notify(
+    tx,
+    recipients.map((r) => r.id),
+    { kind: 'newReply', updateId, actorId },
   );
 }
 
