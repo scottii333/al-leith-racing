@@ -29,7 +29,7 @@ type ProfileScreenProps = {
 
 /**
  * A trainer account's profile, opened as /members/member/<account id>, like Instagram: the Al Leith
- * background, initials, name and role (no bio, decision 0027), then Updates and Horses.
+ * background, photo or logo, name and role (no bio, decision 0027), then Updates and Horses.
  */
 export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps) {
   const { t } = useTranslation();

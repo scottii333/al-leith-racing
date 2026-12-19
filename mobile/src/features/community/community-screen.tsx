@@ -112,7 +112,7 @@ function NoTrainers({ list }: { list: Trainers }) {
 
 type RowProps = { trainer: TrainerAccount; horses: readonly ServerHorse[] | undefined };
 
-/** Initials, full name, role and, once the horses are in, how many; opens the trainer's profile. */
+/** Photo or logo, full name, role and, once the horses are in, how many; opens the trainer's profile. */
 function TrainerRow({ trainer, horses }: RowProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();

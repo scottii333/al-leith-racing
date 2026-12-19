@@ -21,7 +21,7 @@ type SeenByProps = {
 };
 
 /**
- * "Seen by 2 members" under an update, with their initials, from our server. Only the trainer who
+ * "Seen by 2 members" under an update, with their faces, from our server. Only the trainer who
  * posted it sees this; tapping opens who watched and when (decision 0034).
  */
 export function SeenBy({ postKey, author, edge, onScreen = true }: SeenByProps) {
@@ -58,7 +58,7 @@ function SeenByLine({
   return (
     <Pressable
       accessibilityRole="button"
-      // The initials are only decoration; the screen reader says the count alone.
+      // The faces are only decoration; the screen reader says the count alone.
       accessibilityLabel={label}
       accessibilityState={{ disabled: viewers.length === 0 }}
       disabled={viewers.length === 0}

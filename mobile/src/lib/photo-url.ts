@@ -16,7 +16,7 @@ export function photoCacheKey(link: string): string {
 
 /**
  * The link to draw, or nothing when there is none or that picture already failed to load, so the
- * logo (or initials) stays in its place. A replaced photo is a different picture and is tried again.
+ * logo stays in its place. A replaced photo is a different picture and is tried again.
  */
 export function photoToShow(
   link: string | undefined,

@@ -84,7 +84,7 @@ function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }
   );
 }
 
-/** The initials' and role's shapes while the account loads (decision 0064). */
+/** The photo's and role's shapes while the account loads (decision 0064). */
 function HeadPlaceholder() {
   return (
     <Skeleton>
@@ -98,7 +98,7 @@ function HeadPlaceholder() {
   );
 }
 
-/** Back with the name as the title, then the initials, role, email and "Removed" when it is. */
+/** Back with the name as the title, then the photo or logo, role, email and "Removed" when it is. */
 function MemberHead({ member }: { member: Account }) {
   const { t } = useTranslation();
   return (

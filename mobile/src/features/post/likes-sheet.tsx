@@ -83,7 +83,7 @@ function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
 }
 
 /**
- * A liker's initials with a heart, their name and role. A trainer's row opens their profile, for
+ * A liker's photo, or the logo when they have none, with a heart, their name and role. A trainer's row opens their profile, for
  * owners and the admin, or for the trainer themself (rule R3).
  */
 function LikerRow({ person }: { person: Liker }) {

@@ -12,7 +12,7 @@ import { StatusPill } from './status-pill';
 
 type MemberRowProps = { member: Account; onPress: () => void };
 
-/** One account in Members: initials, name, role, "Removed" when it is, and an arrow to its page. */
+/** One account in Members: photo or logo, name, role, "Removed" when it is, and an arrow to its page. */
 export function MemberRow({ member, onPress }: MemberRowProps) {
   const { t } = useTranslation();
   const theme = useTheme();

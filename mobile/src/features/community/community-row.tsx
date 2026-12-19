@@ -88,7 +88,7 @@ function RowBody({ list, edge }: { list: Trainers; edge: number }) {
   );
 }
 
-/** A trainer account's card: their photo, or their initials when they have none. */
+/** A trainer account's card: their photo, or the logo when they have none. */
 function TrainerCard({ trainer }: { trainer: TrainerAccount }) {
   const { t } = useTranslation();
   return (

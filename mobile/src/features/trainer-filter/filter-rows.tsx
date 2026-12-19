@@ -56,7 +56,7 @@ type AccountTrainerSectionProps = {
 
 /**
  * Trainer accounts to tick, for lists from our server. An account has no Team page photo
- * (decision 0063), so it shows initials; with no trainers the section is left out.
+ * (decision 0063), so it shows their own photo or the logo; with no trainers the section is left out.
  */
 export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrainerSectionProps) {
   const { t } = useTranslation();
