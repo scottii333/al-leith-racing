@@ -12,7 +12,6 @@ import { useCoverPassed } from '@/hooks/use-cover-passed';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import { wordLines } from '@/lib/word-lines';
@@ -40,12 +39,9 @@ type HorsePageProps = {
 /** One horse: a tall photo (or the logo) with its name, then Overview or Record. */
 export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const { paddingLeft, paddingRight } = useSafePadding({
-    side: isTablet ? spacing.xl : spacing.md,
-  });
+  const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
   const [panel, setPanel] = useState<Panel>('overview');
-  const heroHeight = isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl;
+  const heroHeight = size.heroCard + spacing.xl;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
 
   return (
@@ -59,7 +55,7 @@ export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
       >
         <HorseHero horse={horse} height={heroHeight} />
         <View
-          className="gap-md self-center pt-md tablet:max-w-form"
+          className="gap-md self-center pt-md"
           style={{ paddingLeft, paddingRight, width: '100%' }}
         >
           <PullDownNote pull={pull} />
@@ -100,7 +96,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: fade }]}
       />
       <View
-        className="flex-1 justify-end gap-xs self-center tablet:max-w-form"
+        className="flex-1 justify-end gap-xs self-center"
         style={{ paddingLeft, paddingRight, width: '100%' }}
       >
         <Text className="text-eyebrow uppercase tracking-widest text-muted">

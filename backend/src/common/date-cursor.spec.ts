@@ -13,6 +13,7 @@ describe('date cursor', () => {
       id,
     });
     expect(readDateCursor(undefined)).toBeUndefined();
+    expect(readDateCursor(`2027-13-01_${id}`)).toBeUndefined();
   });
 
   it('refuses anything else, so no stray text reaches a query', () => {
@@ -21,6 +22,8 @@ describe('date cursor', () => {
       '2027-01-15',
       `2027-1-15_${id}`,
       `2027-01-15_${id}x`,
+      `2027-99-99_${id}`,
+      `2027-02-30_${id}`,
     ]) {
       expect(dateCursorSchema.safeParse(bad).success).toBe(false);
     }
