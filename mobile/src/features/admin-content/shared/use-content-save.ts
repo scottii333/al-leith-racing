@@ -1,7 +1,7 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 
-import { useTranslation } from '@/i18n';
+import { type MessageKey, useTranslation } from '@/i18n';
 import type { ContentProblem, ContentWrite } from '@/lib/api/admin-content-write';
 import { showToast } from '@/lib/toast';
 
@@ -17,6 +17,8 @@ type UseContentSave = {
    * problem of its own, which the screen already shows under that box.
    */
   save: () => Promise<ContentWrite | undefined>;
+  /** The toast after a save, when "Trainer saved" is not what happened (such as "Order saved"). */
+  toast?: MessageKey;
 };
 
 /**
@@ -24,7 +26,7 @@ type UseContentSave = {
  * keeps the form and says why when the server did not keep it, and after a save goes back with a
  * short "saved" toast (decision 0071). The lists load again inside `useContentWrite`.
  */
-export function useContentSave({ kind, dirty, save }: UseContentSave) {
+export function useContentSave({ kind, dirty, save, toast }: UseContentSave) {
   const { t } = useTranslation();
   const router = useRouter();
   const [problem, setProblem] = useState<ContentProblem>();
@@ -45,12 +47,14 @@ export function useContentSave({ kind, dirty, save }: UseContentSave) {
     setLeaving(true);
     allowLeaving();
     router.back();
-    showToast(t(`adminContent.saved.${kind}`));
+    showToast(t(toast ?? `adminContent.saved.${kind}`));
   };
 
   return {
     problem,
     submit,
+    /** For a change made before Save (such as a photo's description) that our server refused. */
+    showProblem: setProblem,
     cancel: () => router.back(),
     clearProblem: () => setProblem(undefined),
   };

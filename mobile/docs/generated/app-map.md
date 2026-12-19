@@ -38,6 +38,13 @@ flowchart LR
   n_members_account --> n_members_report__key_
   n_members_account --> n_members_settings
   n_members_account --> n_members_test_notifications
+  n_members_admin_content_trainer_new["/members/admin-content-trainer-new"]
+  n_members_admin_content_trainer__key_["/members/admin-content-trainer/[key]"]
+  n_members_admin_content_trainers_order["/members/admin-content-trainers-order"]
+  n_members_admin_content_trainers["/members/admin-content-trainers"]
+  n_members_admin_content_trainers --> n_members_admin_content_trainer_new
+  n_members_admin_content_trainers --> n_members_admin_content_trainer__key_
+  n_members_admin_content_trainers --> n_members_admin_content_trainers_order
   n_members_admin_content["/members/admin-content"]
   n_members_admin_invite["/members/admin-invite"]
   n_members_admin_member__key_["/members/admin-member/[key]"]
@@ -135,6 +142,10 @@ flowchart LR
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
 | `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/admin-content-trainer-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainer-new.tsx` | — |
+| `/members/admin-content-trainer/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainer/[key].tsx` | — |
+| `/members/admin-content-trainers-order` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainers-order.tsx` | — |
+| `/members/admin-content-trainers` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainers.tsx` | `/members/admin-content-trainer-new`, `/members/admin-content-trainer/[key]`, `/members/admin-content-trainers-order` |
 | `/members/admin-content` | `src/app/members/(home,races,trainers,horses,account)/admin-content.tsx` | — |
 | `/members/admin-invite` | `src/app/members/(home,races,trainers,horses,account)/admin-invite.tsx` | — |
 | `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]` |

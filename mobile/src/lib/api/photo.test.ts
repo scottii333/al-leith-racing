@@ -48,6 +48,14 @@ describe('requestPhotoLink', () => {
     ).resolves.toBe('unavailable');
   });
 
+  it("asks the admin address for a Team trainer's photo", async () => {
+    const call = jest.fn(() => Promise.resolve(ok(link)));
+    await requestPhotoLink({ kind: 'content-trainer', id: 't/1' }, 'image/png', 7, call);
+    expect(call).toHaveBeenCalledWith('/admin/content/trainers/t%2F1/photo/upload', {
+      post: { contentType: 'image/png', bytes: 7 },
+    });
+  });
+
   it('encodes the horse id into the address', async () => {
     const call = jest.fn(() => Promise.resolve(ok(link)));
     await requestPhotoLink({ kind: 'horse', id: 'a/b' }, 'image/jpeg', 1, call);
@@ -77,6 +85,18 @@ describe('attachPhoto', () => {
     await expect(attachPhoto(me, 'k', () => Promise.resolve(fail('signed-out')))).resolves.toBe(
       'signed-out',
     );
+  });
+});
+
+describe("a Team trainer's photo", () => {
+  const trainer = { kind: 'content-trainer', id: 't1' } as const;
+
+  it('puts the key and deletes on the admin address', async () => {
+    const call = jest.fn(() => Promise.resolve(ok({ id: 't1' })));
+    await attachPhoto(trainer, 'k', call);
+    expect(call).toHaveBeenCalledWith('/admin/content/trainers/t1/photo', { put: { key: 'k' } });
+    await deletePhoto(trainer, call);
+    expect(call).toHaveBeenLastCalledWith('/admin/content/trainers/t1/photo', { remove: true });
   });
 });
 

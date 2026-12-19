@@ -1,0 +1,94 @@
+# The admin's Trainers in Content (docs/admin.md): search, an edit with its checks, Reorder, and
+# hiding then bringing back Karl Burke. It ends with the data as it began, so it can run again.
+# Written with the screens, not run on a phone yet: a person checks it on a simulator first.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/cms-trainers.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+
+# Account is Settings, with the Admin group on top: Content opens its four rows.
+- tapOn: 'Account'
+- tapOn: 'Content.*'
+- extendedWaitUntil:
+    visible: 'Trainers.*'
+    timeout: 15000
+- tapOn: 'Trainers.*'
+
+# The list comes from our server, in groups by country; search narrows it.
+- extendedWaitUntil:
+    visible: 'Trainers: .*'
+    timeout: 15000
+- assertVisible: 'UNITED ARAB EMIRATES'
+- tapOn: 'Search trainers'
+- inputText: 'Burke'
+- assertVisible: 'Trainers: 1.*'
+- waitForAnimationToEnd:
+    timeout: 2000
+- tapOn: 'Open Karl Burke.*'
+
+# The editor: Save is off until something changes; a wrong box says so and nothing is sent.
+- extendedWaitUntil:
+    visible: 'Edit trainer'
+    timeout: 5000
+- assertVisible: 'Hide trainer'
+- tapOn:
+    text: 'Name · Arabic'
+    index: 1
+- eraseText: 40
+- inputText: 'Karl Burke'
+- tapOn: 'Save'
+- assertVisible: 'Write the name in Arabic letters.'
+
+# Cancel with a change asks first; Discard leaves with nothing saved.
+- tapOn: 'Cancel'
+- assertVisible: 'Discard changes?'
+- tapOn: 'Discard'
+- extendedWaitUntil:
+    visible: 'Trainers: .*'
+    timeout: 5000
+
+# Reorder is its own sheet with the three countries; Cancel with no change leaves at once.
+- tapOn: 'Reorder'
+- extendedWaitUntil:
+    visible: 'UAE'
+    timeout: 5000
+- tapOn: 'France'
+- tapOn: 'Cancel'
+- extendedWaitUntil:
+    visible: 'Trainers: .*'
+    timeout: 5000
+
+# Hide asks first, then the list shows "Hidden"; bring back asks first too. Nothing is left changed.
+- tapOn: 'Open Karl Burke.*'
+- extendedWaitUntil:
+    visible: 'Hide trainer'
+    timeout: 5000
+- tapOn: 'Hide trainer'
+- assertVisible: 'Hide Karl Burke?'
+- tapOn: 'Hide'
+- extendedWaitUntil:
+    visible: 'Trainer hidden'
+    timeout: 10000
+- assertVisible: 'Hidden'
+- tapOn: 'Open Karl Burke.*'
+- extendedWaitUntil:
+    visible: 'Restore'
+    timeout: 5000
+- tapOn: 'Restore'
+- assertVisible: 'Restore Karl Burke?'
+- tapOn:
+    text: 'Restore'
+    below:
+      text: 'Restore Karl Burke\?'
+- extendedWaitUntil:
+    visible: 'Trainer restored'
+    timeout: 10000
