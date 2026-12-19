@@ -6,6 +6,7 @@ import {
   devices,
   horses,
   horseTrainers,
+  horseWins,
   notifications,
   profiles,
   raceDayRaces,
@@ -557,6 +558,143 @@ describe('Database rules (e2e)', () => {
     expect(await refusal(() => entry('delete_everything'))).toBe(CHECK);
   });
 
+  it("keeps a trainer's win inside its limits and lists, a race once per horse, removed wins aside (decision 0088)", async () => {
+    const win = {
+      horseId: s.horse.id,
+      addedBy: s.trainer.id,
+      raceName: 'Test race',
+      racecourse: 'Meydan',
+      country: 'AE',
+      raceDate: '2026-12-18',
+    };
+    const add = (change: Partial<typeof horseWins.$inferInsert> = {}) =>
+      db
+        .insert(horseWins)
+        .values({ ...win, ...change })
+        .returning();
+    const [first] = await add({
+      level: 'G2',
+      jockey: 'Test jockey',
+      metres: 1600,
+      winningTime: '1:36.20',
+      margin: '2 lengths',
+      odds: '5/1',
+      fieldSize: 12,
+      surface: 'turf',
+      prize: 'AED 100,000',
+      report: 'Led all the way.',
+    });
+    for (const change of [
+      { raceName: '' },
+      { raceName: 'x'.repeat(121) },
+      { raceName: ' Test race ' },
+      { racecourse: 'x'.repeat(81) },
+      { country: 'uae' },
+      { raceDate: '1899-12-31' },
+      { level: 'Group 2' },
+      { jockey: '' },
+      { jockey: 'x'.repeat(81) },
+      { metres: 799 },
+      { metres: 7201 },
+      { winningTime: '1:72.00' },
+      { margin: 'x'.repeat(41) },
+      { odds: '5-1' },
+      { fieldSize: 1 },
+      { fieldSize: 41 },
+      { surface: 'sand' },
+      { prize: 'x'.repeat(41) },
+      { report: '' },
+      { report: 'x'.repeat(2001) },
+      { report: ' Won. ' },
+    ]) {
+      expect(
+        await refusal(() => add({ raceDate: '2026-12-01', ...change })),
+        JSON.stringify(change),
+      ).toBe(CHECK);
+    }
+    expect(await refusal(() => add())).toBe(UNIQUE);
+    expect(await refusal(() => add({ raceName: 'TEST RACE' }))).toBe(UNIQUE);
+    expect(
+      await refusal(() => add({ raceDate: '2026-12-19' })),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        add({ horseId: crypto.randomUUID(), raceDate: '2026-12-20' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+    expect(
+      await refusal(() =>
+        add({ addedBy: crypto.randomUUID(), raceDate: '2026-12-21' }),
+      ),
+    ).toBe(FOREIGN_KEY);
+
+    await db
+      .update(horseWins)
+      .set({ deletedAt: new Date() })
+      .where(eq(horseWins.id, first!.id));
+    expect(await refusal(() => add())).toBeUndefined();
+    // While the new one stays, the removed one cannot come back.
+    expect(
+      await refusal(() =>
+        db
+          .update(horseWins)
+          .set({ deletedAt: null })
+          .where(eq(horseWins.id, first!.id)),
+      ),
+    ).toBe(UNIQUE);
+  });
+
+  it('holds at most 200 wins for a horse, not counting removed ones, and refuses to bring one back past the limit (decision 0088)', async () => {
+    const wonOn = (n: number) =>
+      new Date(Date.UTC(2000, 0, 1 + n)).toISOString().slice(0, 10);
+    const row = (n: number) => ({
+      horseId: s.horse.id,
+      addedBy: s.trainer.id,
+      raceName: `Race ${n}`,
+      racecourse: 'Meydan',
+      country: 'AE',
+      raceDate: wonOn(n),
+    });
+    const added = await db
+      .insert(horseWins)
+      .values(Array.from({ length: 200 }, (_, n) => row(n)))
+      .returning({ id: horseWins.id });
+    expect(await refusal(() => db.insert(horseWins).values(row(200)))).toBe(
+      CHECK,
+    );
+
+    // A removed win frees a place; bringing it back while the horse is full is refused.
+    await db
+      .update(horseWins)
+      .set({ deletedAt: new Date() })
+      .where(eq(horseWins.id, added[0]!.id));
+    expect(
+      await refusal(() => db.insert(horseWins).values(row(200))),
+    ).toBeUndefined();
+    expect(
+      await refusal(() =>
+        db
+          .update(horseWins)
+          .set({ deletedAt: null })
+          .where(eq(horseWins.id, added[0]!.id)),
+      ),
+    ).toBe(CHECK);
+    // Another horse has its own 200.
+    const [other] = await db
+      .insert(horses)
+      .values({
+        slug: 'other-horse',
+        name: 'Other Horse',
+        addedBy: s.trainer.id,
+      })
+      .returning();
+    expect(
+      await refusal(() =>
+        db.insert(horseWins).values({ ...row(0), horseId: other!.id }),
+      ),
+    ).toBeUndefined();
+  });
+
   it('keeps every word of a win in English and Arabic, and its facts in racing format (R15, R16)', async () => {
     const win = {
       slug: 'test-win',
@@ -791,6 +929,7 @@ describe('Database rules (e2e)', () => {
       'audit_log',
       'devices',
       'horse_trainers',
+      'horse_wins',
       'horses',
       'notifications',
       'profiles',
@@ -810,7 +949,10 @@ describe('Database rules (e2e)', () => {
       'wins',
     ]);
     expect(namesOf('list', 'app')).toEqual(['account_status', 'role']);
-    expect(namesOf('function', 'app')).toEqual(['audit_log_refuse_change']);
+    expect(namesOf('function', 'app')).toEqual([
+      'audit_log_refuse_change',
+      'horse_wins_at_most_200',
+    ]);
     expect(namesOf('list', 'public')).toEqual([]);
     expect(namesOf('function', 'public')).toEqual([]);
   });
