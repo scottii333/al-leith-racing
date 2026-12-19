@@ -65,7 +65,9 @@ export function dayName(
 const START = '\u2068';
 const END = '\u2069';
 
-const isolate = (name: string) => `${START}${name.replace(/[\u2068\u2069]/g, '')}${END}`;
+const MARKS = /[\u2068\u2069]/g;
+
+const isolate = (name: string) => `${START}${name.replace(MARKS, '')}${END}`;
 
 /** A sentence with its names cut out: `strong` parts are names. */
 export function sentenceParts(sentence: string): { text: string; strong: boolean }[] {
@@ -76,7 +78,7 @@ export function sentenceParts(sentence: string): { text: string; strong: boolean
 }
 
 /** The sentence as a screen reader says it, without the marks. */
-export const plainSentence = (sentence: string) => sentence.replace(/[\u2068\u2069]/g, '');
+export const plainSentence = (sentence: string) => sentence.replace(MARKS, '');
 
 const CONTENT: Partial<Record<RecordEntry['table'], 'update' | 'comment' | 'race' | 'win'>> = {
   updates: 'update',
@@ -92,8 +94,7 @@ const REPORT_ACTION_WORDS = {
 } as const satisfies Record<string, MessageKey>;
 
 function accountLine(entry: RecordEntry): MessageKey | undefined {
-  if (entry.action === 'invite')
-    return entry.details.role ? 'adminRecord.lines.invited' : 'adminRecord.lines.invitedNoRole';
+  if (entry.action === 'invite') return 'adminRecord.lines.invited';
   if (entry.action === 'rename') return 'adminRecord.lines.renamed';
   return entry.action === 'remove' ? 'adminRecord.lines.removed' : undefined;
 }
@@ -123,13 +124,23 @@ function lineKey(entry: RecordEntry): MessageKey {
   return known ?? otherLine(entry) ?? 'adminRecord.lines.other';
 }
 
+/** The account's name; under an invite it carries the role too ("Karl Burke as Trainer"), all in bold. */
+function accountName(entry: RecordEntry, say: Say): string {
+  const name = (entry.account?.fullName ?? say('adminRecord.deleted')).replace(MARKS, '');
+  const { role } = entry.details;
+  const named =
+    entry.action === 'invite' && role
+      ? say('adminRecord.lines.asRole', { name, role: say(`members.roles.${role}`) })
+      : name;
+  return `${START}${named}${END}`;
+}
+
 /** What happened, as one sentence with the names between the marks, in the phone's language. */
 export function recordSentence(entry: RecordEntry, say: Say): string {
-  const { account, details } = entry;
+  const { details } = entry;
   return say(lineKey(entry), {
     who: isolate(entry.actor.fullName),
-    name: isolate(account?.fullName ?? say('adminRecord.deleted')),
-    role: details.role ? say(`members.roles.${details.role}`) : '',
+    name: accountName(entry, say),
     action: details.action ? say(REPORT_ACTION_WORDS[details.action]) : '',
     venue: details.venue ? isolate(details.venue) : '',
   });
@@ -139,6 +150,12 @@ export function recordSentence(entry: RecordEntry, say: Say): string {
 export function recordEmail(entry: RecordEntry): string | undefined {
   const about = entry.action === 'invite' || entry.action === 'rename' || entry.action === 'remove';
   return entry.table === 'profiles' && about ? entry.account?.email : undefined;
+}
+
+/** The grey line under a closed report: what it was about; nothing for other entries or an unknown kind. */
+export function recordReported(entry: RecordEntry, say: Say): string | undefined {
+  const { kind } = entry.details;
+  return entry.action === 'close_report' && kind ? say(`adminRecord.reported.${kind}`) : undefined;
 }
 
 const ICONS: Record<RecordEntry['action'], IconName> = {

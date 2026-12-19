@@ -90,7 +90,7 @@ env:
 # The Admin record opens with its note; its lines are checked in admin-record.yaml.
 - tapOn: 'Back'
 - tapOn: 'Admin record.*'
-- assertVisible: 'Every invite, name, role and removal.*'
+- assertVisible: 'Every invite, name correction, removal and report decision.*'
 
 # An account that does not exist says so with a Back (issue #262). Opened from a link, the Account
 # page is under it, so Back shows Account.
