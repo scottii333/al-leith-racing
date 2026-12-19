@@ -85,6 +85,13 @@ The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `i
 
 **Everyday commands** (from `backend/`): `npm run db:up` (start the database), `npm run start:dev` (start the API), `npm run db:down` (stop the database; its data stays).
 
+## Working in a second folder (git worktree)
+
+A worktree is a second copy of the repository on its own branch, so two pieces of work do not mix. Before checking or running the app in a new one, from its `mobile/` folder:
+
+1. `npm ci`: its own packages. A link to another folder's `node_modules` breaks sign-in with Cognito.
+2. Copy `expo-env.d.ts` from the main folder's `mobile/`. Expo writes it during `npx expo start` and it is not committed, so without it `npm run check` fails on types.
+
 ## Rules
 
 - A development build never holds production keys, and production never holds development keys.
