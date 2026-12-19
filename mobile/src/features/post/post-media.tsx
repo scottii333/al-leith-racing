@@ -113,6 +113,7 @@ function MediaItem({ item, postKey, liked, horse, active, width, height, onOpen 
         postKey={postKey}
         liked={liked}
         horse={horse}
+        active={active}
         width={width}
         height={height}
         onOpen={onOpen}
