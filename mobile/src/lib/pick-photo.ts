@@ -47,11 +47,20 @@ export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | 
 export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 
-export type PickedMedia = PickedPhoto & { kind: 'photo' | 'video' };
+/** A chosen file with what posting needs: its type, its size when the phone knows it, and a video's length. */
+export type PickedMedia = PickedPhoto & {
+  kind: 'photo' | 'video';
+  mimeType?: string;
+  bytes?: number;
+  seconds?: number;
+};
 export type MediaProblem = 'photoTooLarge' | 'tooLarge' | 'wrongType';
 export type MediaCheck = { ok: true; media: PickedMedia } | { ok: false; problem: MediaProblem };
 
-type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type'>;
+type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type' | 'duration'>;
+
+// Our server names HEIC "image/heic"; the phone may say "image/heif".
+const typeOf = (mimeType?: string) => mimeType?.toLowerCase().replace('heif', 'heic');
 
 /** Checks one chosen photo or video for an update (rule R4): type first, then size. */
 export function checkMedia(asset: MediaAsset): MediaCheck {
@@ -63,10 +72,29 @@ export function checkMedia(asset: MediaAsset): MediaCheck {
     if (asset.fileSize !== undefined && asset.fileSize > MAX_VIDEO_BYTES) {
       return { ok: false, problem: 'tooLarge' };
     }
-    return { ok: true, media: { uri, width, height, kind: 'video' } };
+    const seconds = asset.duration ? Math.max(1, Math.round(asset.duration / 1000)) : undefined;
+    const bytes = asset.fileSize;
+    return {
+      ok: true,
+      media: {
+        uri,
+        width,
+        height,
+        kind: 'video',
+        mimeType: typeOf(asset.mimeType),
+        bytes,
+        seconds,
+      },
+    };
   }
   const photo = checkPhoto(asset);
-  if (photo.ok) return { ok: true, media: { ...photo.photo, kind: 'photo' } };
+  if (photo.ok) {
+    const media = { ...photo.photo, kind: 'photo' as const };
+    return {
+      ok: true,
+      media: { ...media, mimeType: typeOf(asset.mimeType), bytes: asset.fileSize },
+    };
+  }
   return { ok: false, problem: photo.problem === 'tooLarge' ? 'photoTooLarge' : 'wrongType' };
 }
 
@@ -76,7 +104,9 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
     mediaTypes: ['images', 'videos'],
     allowsMultipleSelection: true,
     selectionLimit: limit,
+    // Smaller files, same look: photos at 80 % quality, videos at most Full HD (iPhone only; Android keeps its own).
     quality: 0.8,
+    videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
   });
   return result.canceled ? undefined : result.assets.map(checkMedia);
 }

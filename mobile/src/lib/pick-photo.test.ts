@@ -42,10 +42,16 @@ describe('checkPhoto', () => {
 describe('checkMedia', () => {
   it('accepts a video, marked as one', () => {
     expect(
-      checkMedia({ ...photo, type: 'video', mimeType: 'video/mp4', fileSize: 5_000_000 }),
+      checkMedia({
+        ...photo,
+        type: 'video',
+        mimeType: 'video/mp4',
+        fileSize: 5_000_000,
+        duration: 12_400,
+      }),
     ).toEqual({
       ok: true,
-      media: { ...photo, kind: 'video' },
+      media: { ...photo, kind: 'video', mimeType: 'video/mp4', bytes: 5_000_000, seconds: 12 },
     });
   });
 
@@ -54,8 +60,13 @@ describe('checkMedia', () => {
       checkMedia({ ...photo, type: 'image', mimeType: 'image/jpeg', fileSize: 2_000_000 }),
     ).toEqual({
       ok: true,
-      media: { ...photo, kind: 'photo' },
+      media: { ...photo, kind: 'photo', mimeType: 'image/jpeg', bytes: 2_000_000 },
     });
+  });
+
+  it('writes a HEIF photo as HEIC, the name our server uses', () => {
+    const checked = checkMedia({ ...photo, type: 'image', mimeType: 'image/heif' });
+    expect(checked.ok && checked.media.mimeType).toBe('image/heic');
   });
 
   it('refuses a photo that is too large or of an unknown type', () => {
