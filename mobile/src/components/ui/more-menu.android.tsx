@@ -11,7 +11,7 @@ import { verticalScroll } from '@expo/ui/jetpack-compose/modifiers';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
-import { GlassPillFace } from '@/components/ui/glass-pill';
+import { MoreFace } from '@/components/ui/more-face';
 import { useScheme, useTheme } from '@/hooks/use-theme';
 
 import { menuColors, type MoreAction, type MoreMenuProps } from './more-menu-actions';
@@ -26,7 +26,7 @@ const POPUP = { clippingEnabled: false };
  * error colours instead of the wallpaper's (decision 0074). Built like `@expo/ui`'s MenuView,
  * which cannot take colours.
  */
-export function MoreMenu({ label, actions, onSelect, onPhoto, testID }: MoreMenuProps) {
+export function MoreMenu({ label, actions, onSelect, onPhoto, plain, testID }: MoreMenuProps) {
   const theme = useTheme();
   const scheme = useScheme();
   const [open, setOpen] = useState(false);
@@ -46,7 +46,7 @@ export function MoreMenu({ label, actions, onSelect, onPhoto, testID }: MoreMenu
             onPress={() => setOpen(true)}
             className="active:opacity-70"
           >
-            <GlassPillFace icon="more" onPhoto={onPhoto} />
+            <MoreFace plain={plain} onPhoto={onPhoto} />
           </Pressable>
         </RNHostView>
         <DropdownMenuPopup
