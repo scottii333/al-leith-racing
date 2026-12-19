@@ -46,7 +46,10 @@ describe('readRecordEntry', () => {
       details: { kind: 'update', action: 'remove_content' },
       target: null,
     });
-    expect(report).toMatchObject({ action: 'close_report', details: { action: 'remove_content' } });
+    expect(report).toMatchObject({
+      action: 'close_report',
+      details: { action: 'remove_content', kind: 'update' },
+    });
     const day = readRecordEntry({
       ...invite,
       action: 'remove',
@@ -64,6 +67,7 @@ describe('readRecordEntry', () => {
         role: 'pirate',
         email: 'old@example.com',
         action: 'delete_everything',
+        kind: 'horse',
         from: 'Old',
       },
     });

@@ -134,8 +134,15 @@ describe('sentenceParts', () => {
     expect(sentenceParts(marked)).toEqual([
       { text: 'Angel Scott', strong: true },
       { text: ' invited ', strong: false },
+      { text: 'Karl Burke as Trainer', strong: true },
+    ]);
+  });
+
+  it('keeps the role out of the bold when the invite has none', () => {
+    expect(sentenceParts(recordSentence(entry({ account: KARL }), say('en')))).toEqual([
+      { text: 'Angel Scott', strong: true },
+      { text: ' invited ', strong: false },
       { text: 'Karl Burke', strong: true },
-      { text: ' as Trainer', strong: false },
     ]);
   });
 

@@ -1416,7 +1416,7 @@
       "emailMissing": "Please type the email address.",
       "emailWrong": "Please check the email address."
     },
-    "recordRule": "Every invite, name, role and removal: who, when and what. Nobody can edit or delete it."
+    "recordRule": "Every invite, name correction, removal and report decision: who, when and what. Nobody can edit or delete it."
   },
   "adminReports": {
     "report": "Report",
@@ -1494,12 +1494,17 @@
     "cantLoad": "Could not load the admin record",
     "empty": "No entries",
     "deleted": "Deleted account",
+    "reported": {
+      "update": "Reported: an update",
+      "comment": "Reported: a comment",
+      "member": "Reported: an account"
+    },
     "actions": {
       "removeContent": "Remove content"
     },
     "lines": {
-      "invited": "{who} invited {name} as {role}",
-      "invitedNoRole": "{who} invited {name}",
+      "invited": "{who} invited {name}",
+      "asRole": "{name} as {role}",
       "renamed": "{who} corrected the name of {name}",
       "removed": "{who} removed access of {name}",
       "closedReport": "{who} closed a report: {action}",

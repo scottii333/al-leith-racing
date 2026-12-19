@@ -1416,7 +1416,7 @@
       "emailMissing": "يرجى كتابة البريد الإلكتروني.",
       "emailWrong": "يرجى التحقق من البريد الإلكتروني."
     },
-    "recordRule": "كل دعوة واسم ودور وإزالة: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه."
+    "recordRule": "كل دعوة وتصحيح اسم وإزالة وقرار بشأن بلاغ: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه."
   },
   "adminReports": {
     "report": "البلاغ",
@@ -1494,12 +1494,17 @@
     "cantLoad": "تعذّر تحميل سجل الإدارة",
     "empty": "لا توجد سجلات",
     "deleted": "حساب محذوف",
+    "reported": {
+      "update": "المُبلَّغ عنه: تحديث",
+      "comment": "المُبلَّغ عنه: تعليق",
+      "member": "المُبلَّغ عنه: حساب"
+    },
     "actions": {
       "removeContent": "إزالة المحتوى"
     },
     "lines": {
-      "invited": "دعا {who} {name} بصفة {role}",
-      "invitedNoRole": "دعا {who} {name}",
+      "invited": "دعا {who} {name}",
+      "asRole": "{name} بصفة {role}",
       "renamed": "صحّح {who} اسم {name}",
       "removed": "أزال {who} وصول {name}",
       "closedReport": "أغلق {who} بلاغًا: {action}",

@@ -34,10 +34,15 @@ export type RecordTable = (typeof RECORD_TABLES)[number];
 /** The account an entry is about, as it is today (never copied into the record, decision 0066). */
 export type RecordAccount = ReportPerson & { email: string };
 
+/** What a closed report was about: an update, a comment or an account. */
+export const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
+export type ReportedKind = (typeof REPORTED_KINDS)[number];
+
 /** The few facts of an entry that are not about a person. */
 export type RecordDetails = {
   role?: AccountRole;
   action?: ReportAction;
+  kind?: ReportedKind;
   venue?: string;
 };
 
@@ -70,8 +75,14 @@ function readDetails(value: unknown): RecordDetails {
   const row = record(value);
   const role = oneOf(ACCOUNT_ROLES, row?.role);
   const action = oneOf(REPORT_ACTIONS, row?.action);
+  const kind = oneOf(REPORTED_KINDS, row?.kind);
   const venue = text(row?.venue);
-  return { ...(role && { role }), ...(action && { action }), ...(venue && { venue }) };
+  return {
+    ...(role && { role }),
+    ...(action && { action }),
+    ...(kind && { kind }),
+    ...(venue && { venue }),
+  };
 }
 
 /** The three parts every entry has, or nothing when one is missing or of the wrong shape. */
