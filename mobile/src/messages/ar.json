@@ -1410,7 +1410,8 @@
       "emailMissing": "يرجى كتابة البريد الإلكتروني.",
       "emailWrong": "يرجى التحقق من البريد الإلكتروني."
     },
-    "recordRule": "كل دعوة وتصحيح اسم وإزالة وقرار بشأن بلاغ: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه."
+    "recordRule": "كل دعوة واسم ودور وإزالة وتغيير في المحتوى: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه.",
+    "recordRuleContent": "تغييرات المحتوى: من ومتى وماذا. لا أحد يستطيع تعديله أو حذفه."
   },
   "adminReports": {
     "report": "البلاغ",
@@ -1497,6 +1498,12 @@
     "actions": {
       "removeContent": "إزالة المحتوى"
     },
+    "areas": {
+      "wins": "الانتصارات",
+      "horses": "الخيول",
+      "team": "الفريق",
+      "stableNumbers": "أرقام الإسطبل"
+    },
     "lines": {
       "invited": "دعا {who} {name}",
       "asRole": "{name} بصفة {role}",
@@ -1506,24 +1513,41 @@
       "closedReportPlain": "أغلق {who} بلاغًا",
       "raceDayRemoved": "أزال {who} يوم سباق: {venue}",
       "raceDayRemovedPlain": "أزال {who} يوم سباق",
+      "stableNumbers": "غيّر {who} أرقام الإسطبل",
+      "reorderedTeam": "أعاد {who} ترتيب الفريق",
+      "added": {
+        "win": "أضاف {who} الانتصار",
+        "horse": "أضاف {who} الحصان",
+        "trainer": "أضاف {who} المدرّب"
+      },
+      "edited": {
+        "win": "عدّل {who} الانتصار",
+        "horse": "عدّل {who} الحصان",
+        "trainer": "عدّل {who} المدرّب"
+      },
       "other": "أجرى {who} تغييرًا",
       "hid": {
         "update": "أخفى {who} تحديثًا",
         "comment": "أخفى {who} تعليقًا",
         "race": "أخفى {who} سباقًا",
-        "win": "أخفى {who} انتصارًا"
+        "win": "أخفى {who} الانتصار",
+        "horse": "أخفى {who} الحصان",
+        "trainer": "أخفى {who} المدرّب"
       },
       "restored": {
         "update": "أعاد {who} تحديثًا",
         "comment": "أعاد {who} تعليقًا",
         "race": "أعاد {who} سباقًا",
-        "win": "أعاد {who} انتصارًا"
+        "win": "أعاد {who} الانتصار",
+        "horse": "أعاد {who} الحصان",
+        "trainer": "أعاد {who} المدرّب"
       }
     },
     "filter": {
       "title": "تصفية",
       "open": "تصفية",
       "show": "عرض",
+      "content": "المحتوى",
       "reported": "المُبلَّغ عنه",
       "date": "التاريخ",
       "month": "الشهر",
@@ -1539,7 +1563,15 @@
         "access_removed": "سحب الوصول",
         "reports_closed": "البلاغات المغلقة",
         "hidden_or_restored": "المخفي أو المُعاد",
-        "race_days_removed": "أيام السباق المحذوفة"
+        "race_days_removed": "أيام السباق المحذوفة",
+        "content_changes": "تغييرات المحتوى"
+      },
+      "contents": {
+        "any": "أي شيء",
+        "wins": "الانتصارات",
+        "team": "الفريق",
+        "horses": "الخيول",
+        "stable_numbers": "أرقام الإسطبل"
       },
       "reporteds": {
         "any": "أي شيء",

@@ -12,6 +12,9 @@ const SHOW_KINDS = [
   'content_changes',
 ] as const;
 
+// The parts of the public content, as the Filter sheet's "Content" line names them.
+const CONTENT_KINDS = ['wins', 'team', 'horses', 'stable_numbers'] as const;
+
 // What a closed report was about, as the record keeps it in `details.kind`.
 const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
 
@@ -34,6 +37,7 @@ export const auditPageSchema = z
     after: z.coerce.number().int().positive().optional(),
     show: z.enum(SHOW_KINDS).optional(),
     reported: z.enum(REPORTED_KINDS).optional(),
+    content: z.enum(CONTENT_KINDS).optional(),
     year: z.coerce.number().int().min(2000).max(2100).optional(),
     month: z.coerce.number().int().min(1).max(12).optional(),
     timeZone: timeZoneSchema.default('UTC'),
@@ -43,6 +47,13 @@ export const auditPageSchema = z
     {
       path: ['reported'],
       message: 'Only closed reports have something they were reported for',
+    },
+  )
+  .refine(
+    (page) => page.content === undefined || page.show === 'content_changes',
+    {
+      path: ['content'],
+      message: 'Only content changes have a part of the content',
     },
   );
 export type AuditPage = z.infer<typeof auditPageSchema>;

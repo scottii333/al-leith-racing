@@ -16,6 +16,9 @@ const RECORD_ACTIONS = [
   'hide',
   'restore',
   'close_report',
+  'create',
+  'update',
+  'reorder',
 ] as const;
 type RecordAction = (typeof RECORD_ACTIONS)[number];
 
@@ -28,6 +31,9 @@ const RECORD_TABLES = [
   'wins',
   'race_days',
   'reports',
+  'trainers',
+  'horses',
+  'stable_facts',
 ] as const;
 type RecordTable = (typeof RECORD_TABLES)[number];
 

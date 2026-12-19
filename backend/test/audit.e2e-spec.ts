@@ -373,6 +373,17 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
       expect(res.body.items[0].details.kind).toBe('member');
     });
 
+    it.each([
+      ['wins', 1],
+      ['team', 2],
+      ['horses', 1],
+      ['stable_numbers', 0],
+    ])('narrows content changes to %s', async (content, expected) => {
+      const res = await ask({ show: 'content_changes', content }).expect(200);
+      expect(res.body.count).toBe(expected);
+      expect(res.body.items).toHaveLength(expected);
+    });
+
     it('reads the month in the time zone it is given', async () => {
       const utc = await ask({ month: '3' }).expect(200);
       expect(utc.body.count).toBe(2);
@@ -411,6 +422,9 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
         { show: 'everything' },
         { reported: 'update' },
         { show: 'invites', reported: 'update' },
+        { content: 'wins' },
+        { show: 'invites', content: 'wins' },
+        { show: 'content_changes', content: 'everything' },
         { month: '13' },
         { year: '1999' },
         { timeZone: 'Mars/Olympus' },

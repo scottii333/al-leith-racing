@@ -80,12 +80,25 @@ export function sentenceParts(sentence: string): { text: string; strong: boolean
 /** The sentence as a screen reader says it, without the marks. */
 export const plainSentence = (sentence: string) => sentence.replace(MARKS, '');
 
-const CONTENT: Partial<Record<RecordEntry['table'], 'update' | 'comment' | 'race' | 'win'>> = {
+const CONTENT: Partial<Record<RecordEntry['table'], 'update' | 'comment' | 'race'>> = {
   updates: 'update',
   update_comments: 'comment',
   race_entries: 'race',
-  wins: 'win',
 };
+
+// What the admin edits in the public content; the wins here are the public ones.
+const PUBLIC_CONTENT: Partial<Record<RecordEntry['table'], 'win' | 'horse' | 'trainer'>> = {
+  wins: 'win',
+  horses: 'horse',
+  trainers: 'trainer',
+};
+
+const AREA_WORDS = {
+  wins: 'adminRecord.areas.wins',
+  horses: 'adminRecord.areas.horses',
+  trainers: 'adminRecord.areas.team',
+  stable_facts: 'adminRecord.areas.stableNumbers',
+} as const satisfies Partial<Record<RecordEntry['table'], MessageKey>>;
 
 const REPORT_ACTION_WORDS = {
   remove_content: 'adminRecord.actions.removeContent',
@@ -99,7 +112,22 @@ function accountLine(entry: RecordEntry): MessageKey | undefined {
   return entry.action === 'remove' ? 'adminRecord.lines.removed' : undefined;
 }
 
+function publicLine(entry: RecordEntry): MessageKey | undefined {
+  const { action, table } = entry;
+  if (table === 'stable_facts')
+    return action === 'update' ? 'adminRecord.lines.stableNumbers' : undefined;
+  if (table === 'trainers' && action === 'reorder') return 'adminRecord.lines.reorderedTeam';
+  const what = PUBLIC_CONTENT[table];
+  if (!what) return undefined;
+  if (action === 'create') return `adminRecord.lines.added.${what}`;
+  if (action === 'update') return `adminRecord.lines.edited.${what}`;
+  if (action === 'hide') return `adminRecord.lines.hid.${what}`;
+  return action === 'restore' ? `adminRecord.lines.restored.${what}` : undefined;
+}
+
 function contentLine(entry: RecordEntry): MessageKey | undefined {
+  const known = publicLine(entry);
+  if (known) return known;
   const what = CONTENT[entry.table];
   if (!what) return undefined;
   if (entry.action === 'hide') return `adminRecord.lines.hid.${what}`;
@@ -158,6 +186,12 @@ export function recordReported(entry: RecordEntry, say: Say): string | undefined
   return entry.action === 'close_report' && kind ? say(`adminRecord.reported.${kind}`) : undefined;
 }
 
+/** The grey line under a change of the public content: which part it was about. */
+export function recordArea(entry: RecordEntry, say: Say): string | undefined {
+  const words = AREA_WORDS[entry.table as keyof typeof AREA_WORDS];
+  return words ? say(words) : undefined;
+}
+
 const ICONS: Record<RecordEntry['action'], IconName> = {
   invite: 'user-plus',
   rename: 'pencil',
@@ -166,10 +200,14 @@ const ICONS: Record<RecordEntry['action'], IconName> = {
   hide: 'eye-slash',
   restore: 'check-circle',
   close_report: 'flag',
+  create: 'plus-circle',
+  update: 'pencil',
+  reorder: 'reorder',
   other: 'gear',
 };
 
 /** The picture on an entry's tile: what kind of thing was done. */
 export function recordIcon(entry: RecordEntry): IconName {
+  if (entry.table === 'stable_facts') return 'chart-bar';
   return entry.action === 'remove' && entry.table !== 'profiles' ? 'trash' : ICONS[entry.action];
 }
