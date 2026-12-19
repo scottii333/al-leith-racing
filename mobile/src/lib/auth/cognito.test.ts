@@ -104,10 +104,29 @@ describe('keptSignIn', () => {
     mockCognito.fetchAuthSession.mockResolvedValue({ tokens: undefined });
     await expect(keptSignIn()).resolves.toEqual({ kind: 'signed-out' });
     mockCognito.fetchAuthSession.mockRejectedValue(
-      new CognitoAuthError('gone', 'TokenRevokedException'),
+      new CognitoAuthError('gone', 'NotAuthorizedException'),
     );
     await expect(keptSignIn()).resolves.toEqual({ kind: 'signed-out' });
   });
+
+  it('keeps the pass when Cognito is only busy or failing, so it is tried again later', async () => {
+    for (const name of [
+      'TooManyRequestsException',
+      'InternalErrorException',
+      'LimitExceededException',
+    ]) {
+      mockCognito.fetchAuthSession.mockRejectedValue(new CognitoAuthError('busy', name));
+      await expect(keptSignIn()).resolves.toEqual({ kind: 'offline' });
+    }
+  });
+
+  it.each(['UserNotFoundException', 'UserUnAuthenticatedException', 'RefreshTokenReuseException'])(
+    'is signed out when Cognito says %s',
+    async (name) => {
+      mockCognito.fetchAuthSession.mockRejectedValue(new CognitoAuthError('no', name));
+      await expect(keptSignIn()).resolves.toEqual({ kind: 'signed-out' });
+    },
+  );
 
   it('keeps the pass when offline, so it can be tried again later', async () => {
     mockCognito.fetchAuthSession.mockRejectedValue(new CognitoAuthError('offline', 'NetworkError'));
