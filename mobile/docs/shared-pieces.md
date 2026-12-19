@@ -122,7 +122,7 @@ The search box to type in, in the shared field box with its hint inside (since 2
 
 ## Add pill — `src/components/ui/add-pill.tsx`
 
-A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
+A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). `wide` makes it fill the row, 48 high with a 16 plus, as Add win on a horse's Record. It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
 
 ## Choice mark — `src/components/ui/choice-mark.tsx`
 

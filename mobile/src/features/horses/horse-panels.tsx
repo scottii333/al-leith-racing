@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
@@ -13,7 +14,7 @@ import type { Win } from '@/lib/data/wins';
 
 import { horseFacts } from './horse-facts';
 
-/** The Overview: one line per detail. Age and sex read "Not added yet" when missing; the other details only show once entered. */
+/** The Overview: every detail has its line, and a missing one reads "Not added yet" (rule R9). */
 export function HorseOverview({ horse }: { horse: StableHorse }) {
   const { t } = useTranslation();
   const facts = horseFacts(horse, {
@@ -30,8 +31,12 @@ export function HorseOverview({ horse }: { horse: StableHorse }) {
         <Fragment key={fact.key}>
           {index > 0 ? <View className="h-hair bg-hairline" /> : null}
           <View className="min-h-touch flex-row items-center gap-md px-md py-compact">
-            <Text className="flex-1 text-label text-muted">{t(`horses.facts.${fact.key}`)}</Text>
-            <Text className={`shrink text-label ${fact.value ? 'text-foreground' : 'text-muted'}`}>
+            <Text className="flex-1 text-label font-normal text-muted">
+              {t(`horses.facts.${fact.key}`)}
+            </Text>
+            <Text
+              className={`shrink text-label ${fact.value ? 'font-medium text-foreground' : 'font-normal text-muted'}`}
+            >
               {fact.value ?? t('horses.notAdded')}
             </Text>
           </View>
@@ -45,7 +50,12 @@ export function HorseOverview({ horse }: { horse: StableHorse }) {
 export function HorseRecordPanel({ horse }: { horse: StableHorse }) {
   const { t } = useTranslation();
   const record = horseRecord(horse);
-  if (record.wins === 0) return <Text className="text-body text-muted">{t('horses.noWins')}</Text>;
+  if (record.wins === 0)
+    return (
+      <View className="pt-edge">
+        <EmptyBlock icon="trophy" text={t('horses.noWins')} />
+      </View>
+    );
 
   return (
     <View className="gap-md">

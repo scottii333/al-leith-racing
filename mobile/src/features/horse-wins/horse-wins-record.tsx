@@ -3,11 +3,9 @@ import { Text, View } from 'react-native';
 
 import { AddPill } from '@/components/ui/add-pill';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
-import { size } from '@/constants/theme';
 import { useSlowWait } from '@/hooks/use-slow-wait';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useHorseWins } from '@/lib/api/horse-wins';
 
@@ -40,7 +38,7 @@ export function HorseWinsRecord({ horseId, horseKey, own }: HorseWinsRecordProps
   const [editing, setEditing] = useState<WinEditing>();
 
   return (
-    <View className="gap-sm">
+    <View className="gap-compact pt-xs">
       {view.state === 'shimmer' ? <WinRowPlaceholders /> : null}
       {view.state === 'problem' ? (
         <LoadProblem title={t('horseWins.cantLoad')} onRetry={server.reload} />
@@ -81,7 +79,11 @@ function Rows({ view, server, onAdd, onEdit }: RowsProps) {
   const confirmRemove = useConfirmRemoveWin();
   return (
     <>
-      {onAdd ? <AddPill wide title={t('horseWins.add')} onPress={onAdd} testID="win-add" /> : null}
+      {onAdd ? (
+        <View className="pb-xs">
+          <AddPill wide title={t('horseWins.add')} onPress={onAdd} testID="win-add" />
+        </View>
+      ) : null}
       {view.stale ? (
         <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
       ) : null}
@@ -105,24 +107,18 @@ function Rows({ view, server, onAdd, onEdit }: RowsProps) {
   );
 }
 
-/** One icon and one short sentence in the middle, with Add win under them for the trainer who added the horse. */
+/** The canvas's empty Record: the trophy, one line and, for the trainer who added the horse, Add win. */
 function EmptyRecord({ onAdd }: { onAdd: (() => void) | undefined }) {
   const { t } = useTranslation();
-  const theme = useTheme();
   return (
-    <View className="items-center gap-md py-xl">
-      <View
-        className="items-center justify-center rounded-full bg-tint"
-        style={{ width: size.thumbLarge, height: size.thumbLarge }}
-      >
-        <Icon name="trophy" size={40} color={theme.primary} />
-      </View>
-      <Text className="text-center text-body text-muted">{t('horses.noWins')}</Text>
-      {onAdd ? (
-        <View className="self-stretch px-lg">
-          <Button title={t('horseWins.add')} onPress={onAdd} testID="win-add-empty" />
-        </View>
-      ) : null}
+    <View className="pt-md">
+      <EmptyBlock
+        icon="trophy"
+        text={t('horses.noWins')}
+        action={
+          onAdd ? { label: t('horseWins.add'), onPress: onAdd, testID: 'win-add-empty' } : undefined
+        }
+      />
     </View>
   );
 }
