@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, lt } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, lt, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database, Transaction } from '../database/database.js';
 import { auditLog, profiles } from '../database/schema/index.js';
@@ -16,6 +16,47 @@ export async function recordAudit(
   entry: AuditEntry,
 ): Promise<void> {
   await tx.insert(auditLog).values(entry);
+}
+
+// What the Filter sheet's "Show" line means in terms of how entries are saved.
+function showFilter(show: NonNullable<AuditPage['show']>): SQL | undefined {
+  switch (show) {
+    case 'invites':
+      return eq(auditLog.action, 'invite');
+    case 'name_corrections':
+      return eq(auditLog.action, 'rename');
+    case 'access_removed':
+      return and(
+        eq(auditLog.action, 'remove'),
+        eq(auditLog.targetTable, 'profiles'),
+      );
+    case 'reports_closed':
+      return eq(auditLog.action, 'close_report');
+    case 'hidden_or_restored':
+      return inArray(auditLog.action, ['hide', 'restore']);
+    case 'race_days_removed':
+      return and(
+        eq(auditLog.action, 'remove'),
+        eq(auditLog.targetTable, 'race_days'),
+      );
+  }
+}
+
+// The month and year are read in the phone's time zone, so an entry at 1 am on the 1st is not counted in the month before.
+function filters(page: AuditPage): SQL[] {
+  const day = sql`${auditLog.createdAt} at time zone ${page.timeZone}`;
+  return [
+    page.show ? showFilter(page.show) : undefined,
+    page.reported
+      ? sql`${auditLog.details}->>'kind' = ${page.reported}`
+      : undefined,
+    page.year === undefined
+      ? undefined
+      : sql`extract(year from ${day}) = ${page.year}`,
+    page.month === undefined
+      ? undefined
+      : sql`extract(month from ${day}) = ${page.month}`,
+  ].filter((condition) => condition !== undefined);
 }
 
 @Injectable()
@@ -46,8 +87,22 @@ export class AuditRepository {
           eq(target.id, auditLog.targetId),
         ),
       )
-      .where(page.after === undefined ? undefined : lt(auditLog.id, page.after))
+      .where(
+        and(
+          ...filters(page),
+          page.after === undefined ? undefined : lt(auditLog.id, page.after),
+        ),
+      )
       .orderBy(desc(auditLog.id))
       .limit(page.limit + 1);
+  }
+
+  // How many entries the filter matches in all, not just on this page; the sheet's "Show N entries".
+  async total(page: AuditPage): Promise<number> {
+    const [row] = await this.db
+      .select({ total: count() })
+      .from(auditLog)
+      .where(and(...filters(page)));
+    return row?.total ?? 0;
   }
 }
