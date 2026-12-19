@@ -1,3 +1,4 @@
+import { toAsciiDigits } from '@/lib/ascii-digits';
 import { BRED_IN_CHOICES } from '@/lib/data/horse-input';
 import type { BredIn } from '@/lib/data/stable-horses';
 
@@ -102,7 +103,7 @@ function isRealDay(iso: string): boolean {
 
 /** A box of whole digits, or nothing when it is blank; `NaN` for anything else, so it fails its range. */
 function whole(value: string): number | undefined {
-  const text = trimmed(value);
+  const text = toAsciiDigits(trimmed(value));
   return text === '' ? undefined : /^\d+$/.test(text) ? Number(text) : Number.NaN;
 }
 

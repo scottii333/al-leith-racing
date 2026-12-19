@@ -75,7 +75,7 @@ function tooLong(value: string | undefined, max: number, problem: HorseProblem) 
  * A horse's registered name: Latin letters (accents allowed), spaces, and the marks horse names
  * use (' . -). Racing registers names in Latin letters, and the link to the horse is made from them.
  */
-const NAME_LETTERS = /^[A-Za-z\u00C0-\u00FF' .-]+$/;
+const NAME_LETTERS = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' .-]+$/;
 
 function nameProblem(
   name: string,
