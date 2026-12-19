@@ -33,7 +33,7 @@ env:
     timeout: 5000
 - assertVisible: 'Your name is set by Al Leith Racing.'
 
-# The phone's own picker: the sample photo of 9 Aug 2012 (named by its date, so it does not move), then the crop step's button.
+# The phone's own picker: the sample photo of 9 Aug 2012 (named by its date, so it does not move). It answers on the tap, with no crop step.
 - tapOn:
     id: 'edit-profile-change-photo'
 - waitForAnimationToEnd:
