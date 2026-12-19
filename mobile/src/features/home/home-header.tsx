@@ -24,7 +24,7 @@ export function HomeHeader() {
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
-          className="font-display text-hero text-foreground tablet:text-hero-lg"
+          className="font-display text-hero text-foreground"
         >
           {t('home.title')}
         </Text>

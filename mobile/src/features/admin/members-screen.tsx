@@ -12,7 +12,6 @@ import { SettingsGroup } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { loadState, type LoadState } from '@/lib/api/load-state';
@@ -33,8 +32,7 @@ export function MembersScreen() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const server = useMembers();
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.members !== undefined, slow, failed: server.failed });
@@ -48,7 +46,7 @@ export function MembersScreen() {
       className="bg-background"
       keyboardShouldPersistTaps="handled"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-lg self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

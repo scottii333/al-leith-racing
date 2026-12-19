@@ -11,7 +11,6 @@ import { AdminGroup } from '@/features/admin/admin-group';
 import { SignedInAvatar } from '@/features/profile/signed-in-avatar';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { websitePage } from '@/lib/data/contact';
@@ -38,8 +37,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
   const insets = useSafeAreaInsets();
   // Only the Account tab shrinks the menu; Settings opened from a trainer's profile keeps it full size.
   const { ref: scrollRef, onScroll } = useTabPageScroll(asTab);
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const faceId = useFaceIdSwitch();
   const openPage = (page: 'privacy' | 'terms') =>
     void WebBrowser.openBrowserAsync(websitePage(language, page));
@@ -51,7 +49,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       scrollEventThrottle={16}
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-edge self-center tablet:max-w-form"
+      contentContainerClassName="gap-edge self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

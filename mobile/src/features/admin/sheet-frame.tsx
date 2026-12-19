@@ -24,7 +24,7 @@ export function SheetFrame({ children, ...header }: SheetFrameProps) {
     <View className="flex-1 bg-background">
       <SheetHeader {...header} />
       <FormScroll
-        contentContainerClassName="gap-lg self-center px-md pt-sm tablet:max-w-form"
+        contentContainerClassName="gap-lg self-center px-md pt-sm"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
         {children}

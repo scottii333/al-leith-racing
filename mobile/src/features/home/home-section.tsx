@@ -25,7 +25,7 @@ export function HomeSection({ title, action, edgeToEdge = false, children }: Hom
       >
         <Text
           accessibilityRole="header"
-          className="flex-1 font-display text-section text-foreground tablet:text-section-lg"
+          className="flex-1 font-display text-section text-foreground"
         >
           {title}
         </Text>

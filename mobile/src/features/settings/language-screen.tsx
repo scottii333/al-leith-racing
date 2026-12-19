@@ -6,7 +6,6 @@ import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { needsReload, switchLanguage } from '@/hooks/use-language-direction';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { resolveLanguage, useTranslation } from '@/i18n';
 import { type LanguageChoice, useLanguageChoice } from '@/lib/language-choice';
 import { useSession } from '@/lib/session';
@@ -23,8 +22,7 @@ const CHOICES: readonly LanguageChoice[] = ['phone', 'en', 'ar'];
 export function LanguageScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const phoneLanguage = useLocales()[0]?.languageCode;
   const current = useLanguageChoice();
   const session = useSession();
@@ -48,7 +46,7 @@ export function LanguageScreen() {
     <ScrollView
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-lg self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

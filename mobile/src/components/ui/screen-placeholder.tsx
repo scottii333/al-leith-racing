@@ -10,7 +10,6 @@ import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 
 type PlaceholderBack = {
   /** What a screen reader says for Back (a page) or Close (a sheet), already translated. */
@@ -50,13 +49,12 @@ function Message({ message, children }: Pick<ScreenPlaceholderProps, 'message' |
 
 function PagePlaceholder({ title, message, back, icon, children }: ScreenPlaceholderProps) {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   return (
     <ScrollView
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="flex-grow self-center tablet:max-w-form"
+      contentContainerClassName="flex-grow self-center"
       contentContainerStyle={{
         ...edges,
         width: '100%',

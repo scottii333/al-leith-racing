@@ -8,7 +8,6 @@ import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { useSession } from '@/lib/session';
 
@@ -25,8 +24,7 @@ export function ChangePasswordScreen() {
   const { t } = useTranslation();
   const settings = settingsHref(useSession());
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ top: spacing.sm, side: spacing.md });
   const form = useChangePassword(settings);
   const min = String(PASSWORD_MIN);
 
@@ -34,7 +32,7 @@ export function ChangePasswordScreen() {
     <View className="flex-1 bg-background">
       <FormScroll
         contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="gap-lg self-center tablet:max-w-form"
+        contentContainerClassName="gap-lg self-center"
         contentContainerStyle={{
           ...edges,
           width: '100%',

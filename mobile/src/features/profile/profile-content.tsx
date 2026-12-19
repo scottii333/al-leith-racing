@@ -1,16 +1,15 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
-import { size, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { tileCircle } from '@/features/horses/horse-circles';
 import { HorsePhoto } from '@/features/horses/horse-photo';
 import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { postsUpdates, useSession } from '@/lib/session';
@@ -68,10 +67,10 @@ export function ProfileTabs({
   );
 }
 
-/** The side of one post square: three fill the width edge to edge (the form's width on a tablet). */
+/** The side of one post square: three fill the width edge to edge. */
 export function usePostTileSize(): number {
-  const { width, isTablet } = useScreenSize();
-  return Math.floor(((isTablet ? Math.min(width, size.form) : width) - GAP * 2) / 3);
+  const { width } = useWindowDimensions();
+  return Math.floor((width - GAP * 2) / 3);
 }
 
 /** "No updates yet.", with New update under it on a trainer's own page. */
@@ -157,14 +156,10 @@ export function HorsesGrid({
   onAddHorse?: () => void;
 }) {
   const { t } = useTranslation();
-  const { width, isTablet } = useScreenSize();
-  const { paddingLeft, paddingRight } = useSafePadding({
-    side: isTablet ? spacing.xl : spacing.md,
-  });
-  const columns = isTablet ? 3 : 2;
-  const area =
-    (isTablet ? Math.min(width, size.form) : width - paddingLeft - paddingRight) -
-    spacing.compact * (columns - 1);
+  const { width } = useWindowDimensions();
+  const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
+  const columns = 2;
+  const area = width - paddingLeft - paddingRight - spacing.compact * (columns - 1);
   const tile = Math.floor(area / columns);
   if (profile.horses.length === 0) return <NoHorses onAdd={onAddHorse} />;
 

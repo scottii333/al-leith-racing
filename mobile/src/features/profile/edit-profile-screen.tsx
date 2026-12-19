@@ -95,7 +95,7 @@ export function EditProfileScreen() {
             />
           ) : null}
         </View>
-        <View className="gap-lg self-center px-md tablet:max-w-form" style={{ width: '100%' }}>
+        <View className="gap-lg self-center px-md" style={{ width: '100%' }}>
           <NameLine name={name} />
         </View>
       </ScrollView>
