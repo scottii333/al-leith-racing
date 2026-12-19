@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { loadState } from '@/lib/api/load-state';
+import { useRefreshUnread } from '@/lib/api/notifications-unread';
 import { useRefreshViewers } from '@/lib/api/update-views';
 import { ownTrainerId, useSession } from '@/lib/session';
 
@@ -22,6 +23,7 @@ const NONE: readonly FeedPost[] = [];
 function useFeedLoad() {
   const server = useFeedPosts();
   const refreshViewers = useRefreshViewers();
+  const refreshBell = useRefreshUnread().now;
   const slow = useSlowWait(server.waiting);
   return {
     all: server.posts ?? NONE,
@@ -30,8 +32,8 @@ function useFeedLoad() {
     failed: server.failed,
     /** The updates this person already watched, from our server's `seenByMe`, for Unseen. */
     watched: () => watchedIds(server.updates ?? []),
-    // Pulling the feed down asks again for who watched too, so a new view shows.
-    reload: () => Promise.all([server.reload(), refreshViewers()]),
+    // Pulling the feed down asks again for who watched and for the bell's number too.
+    reload: () => Promise.all([server.reload(), refreshViewers(), refreshBell()]),
   };
 }
 

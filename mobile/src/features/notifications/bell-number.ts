@@ -10,3 +10,17 @@ export function bellNumber(count: number | undefined, language: Language): strin
   if (count > BELL_MAX) return `${formatNumber(BELL_MAX, language)}+`;
   return formatNumber(count, language);
 }
+
+/** What a screen reader says for the count: its own words above 99, so it never reads "99 plus". */
+export function bellSpoken(
+  count: number | undefined,
+  language: Language,
+): { key: 'notifications.unreadCount' | 'notifications.unreadMany'; count: string } | undefined {
+  const figures = bellNumber(count, language);
+  if (figures === undefined || count === undefined) return undefined;
+  const many = count > BELL_MAX;
+  return {
+    key: many ? 'notifications.unreadMany' : 'notifications.unreadCount',
+    count: many ? formatNumber(BELL_MAX, language) : figures,
+  };
+}

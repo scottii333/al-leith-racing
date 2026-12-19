@@ -4,7 +4,13 @@ import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getTeam } from '@/lib/data/team';
 import { getLatestWins } from '@/lib/data/wins';
 
-import { buildVisitorNotices, isNewRow, noticeWords, withNewlyUnread } from './notifications';
+import {
+  buildVisitorNotices,
+  firstShown,
+  isNewRow,
+  noticeWords,
+  withArrivals,
+} from './notifications';
 
 const post: FeedPost = {
   key: '01900000-0000-7000-8000-0000000000a1',
@@ -92,22 +98,53 @@ describe('isNewRow', () => {
   });
 });
 
-describe('withNewlyUnread', () => {
-  it('keeps a row that arrived new under New, even after our server marks it read', () => {
-    const kept = withNewlyUnread(new Set(['a']), [
-      { id: 'a', unread: false },
-      { id: 'b', unread: true },
-    ]);
-    expect([...kept]).toEqual(['a', 'b']);
+const row = (id: string, unread = false) => ({ id, unread });
+
+describe('firstShown', () => {
+  it('puts the unread rows under New and remembers every row', () => {
+    const shown = firstShown([row('a', true), row('b')]);
+    expect([...shown.fresh]).toEqual(['a']);
+    expect([...shown.known]).toEqual(['a', 'b']);
+  });
+});
+
+describe('withArrivals', () => {
+  it('keeps a row that was new under New, even after our server marks it read', () => {
+    const shown = firstShown([row('a', true)]);
+    const next = withArrivals(shown, [row('a')]);
+    expect(next).toBe(shown);
+    expect([...next.fresh]).toEqual(['a']);
   });
 
-  it('gives back the same set when no new row arrived', () => {
-    const shown = new Set(['a']);
-    expect(withNewlyUnread(shown, [{ id: 'a', unread: true }])).toBe(shown);
-    expect(withNewlyUnread(shown, [{ id: 'c', unread: false }])).toBe(shown);
+  it('adds a row that arrived unread, for example after a pull down', () => {
+    const next = withArrivals(firstShown([row('a')]), [row('b', true), row('a')]);
+    expect([...next.fresh]).toEqual(['b']);
+    expect([...next.known]).toEqual(['a', 'b']);
   });
 
-  it('starts from nothing for the first list', () => {
-    expect([...withNewlyUnread(new Set(), [{ id: 'a', unread: true }])]).toEqual(['a']);
+  it('adds a row that arrived already marked read, since the person never saw it', () => {
+    const next = withArrivals(firstShown([row('a')]), [row('c'), row('b'), row('a')]);
+    expect([...next.fresh]).toEqual(['c', 'b']);
+  });
+
+  it('does not make an older row new when it slides into the list', () => {
+    const next = withArrivals(firstShown([row('a'), row('b')]), [row('a'), row('b'), row('z')]);
+    expect([...next.fresh]).toEqual([]);
+    expect([...next.known]).toEqual(['a', 'b', 'z']);
+  });
+
+  it('shows every row of a list that was empty before as new', () => {
+    const next = withArrivals(firstShown([]), [row('a'), row('b')]);
+    expect([...next.fresh]).toEqual(['a', 'b']);
+  });
+
+  it('adds only the unread ones when no earlier row is left in the answer', () => {
+    const next = withArrivals(firstShown([row('a')]), [row('x', true), row('y')]);
+    expect([...next.fresh]).toEqual(['x']);
+  });
+
+  it('gives back the same object when nothing changed', () => {
+    const shown = firstShown([row('a', true), row('b')]);
+    expect(withArrivals(shown, [row('a', true), row('b')])).toBe(shown);
   });
 });

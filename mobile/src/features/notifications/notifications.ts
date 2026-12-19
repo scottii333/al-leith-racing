@@ -124,15 +124,41 @@ export function isNewRow(
   return (shownNew.has(notice.id) || notice.unread) && !opened.has(notice.id);
 }
 
+/** The rows the list has shown: those under New, and every row it has shown at all. */
+export type ShownRows = { fresh: ReadonlySet<string>; known: ReadonlySet<string> };
+
+type RowState = Pick<ServerNotice, 'id' | 'unread'>;
+
+/** The rows of the first answer: the unread ones are New. */
+export function firstShown(notices: readonly RowState[]): ShownRows {
+  return {
+    fresh: new Set(notices.filter((notice) => notice.unread).map((notice) => notice.id)),
+    known: new Set(notices.map((notice) => notice.id)),
+  };
+}
+
+/** How many rows at the top are ones the list has not shown before (the list is newest first). */
+function arrivedAtTop(known: ReadonlySet<string>, notices: readonly RowState[]): number {
+  const firstKnown = notices.findIndex((notice) => known.has(notice.id));
+  if (firstKnown !== -1) return firstKnown;
+  // With nothing shown before, every row is an arrival; with none left in common, none is.
+  return known.size === 0 ? notices.length : 0;
+}
+
 /**
- * Adds the rows that arrived new, for example after a pull down, to the ones kept under New. The
- * same set comes back when nothing was added, so the screen does not draw again.
+ * Adds the rows that arrived (after a pull down, or on coming back to the app) to the ones under
+ * New, also a row that arrived already marked read, since the person never saw it. The same object
+ * comes back when nothing changed, so the screen does not draw again.
  */
-export function withNewlyUnread(
-  shownNew: ReadonlySet<string>,
-  notices: readonly Pick<ServerNotice, 'id' | 'unread'>[],
-): ReadonlySet<string> {
-  const arrived = notices.filter((notice) => notice.unread && !shownNew.has(notice.id));
-  if (arrived.length === 0) return shownNew;
-  return new Set([...shownNew, ...arrived.map((notice) => notice.id)]);
+export function withArrivals(shown: ShownRows, notices: readonly RowState[]): ShownRows {
+  const top = arrivedAtTop(shown.known, notices);
+  const arrived = notices.filter(
+    (notice, index) => index < top || (notice.unread && !shown.fresh.has(notice.id)),
+  );
+  const unseenIds = notices.filter((notice) => !shown.known.has(notice.id));
+  if (arrived.length === 0 && unseenIds.length === 0) return shown;
+  return {
+    fresh: new Set([...shown.fresh, ...arrived.map((notice) => notice.id)]),
+    known: new Set([...shown.known, ...unseenIds.map((notice) => notice.id)]),
+  };
 }

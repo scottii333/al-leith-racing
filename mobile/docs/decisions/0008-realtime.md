@@ -26,3 +26,6 @@ Use **realtime** (a live connection to the backend) for events that change while
 
 ## Reconsider when
 Connection limits or cost become a problem, or a feature needs two-way live features (chat, live presence) that need a different design.
+
+## Update 2026-12-19: notifications before AppSync Events
+AppSync Events is not built yet, so the bell's number and the Notifications list use no live connection and no timer. They are asked again when the app returns to the front, when the bell's screen comes into view and on a pull down. What changes when realtime arrives is listed in [posts-notifications-settings](../posts-notifications-settings.md), "The bell's number and live updates".
