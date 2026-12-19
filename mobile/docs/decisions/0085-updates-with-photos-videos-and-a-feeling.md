@@ -1,30 +1,37 @@
 # 0085 — An update holds photos or videos (up to 5) and an optional feeling
 
-**State:** Accepted (owner's choice, 2026-12-19: the canvas is the plan)   **Date:** 2026-12-19
+**State:** Accepted (owner's choice, 2026-12-19: the canvas is the plan). Built 2026-12-19, steps 1 to 4 (the Maestro result is told in [testing.md](../testing.md))   **Date:** 2026-12-19
 
-**In plain words:** until now an update was a video and nothing else. The approved canvas shows New update with up to 5 photos or videos, a horse chosen from a menu, and a new "Feeling" (Happy, Excited, Proud, Thankful, Hopeful, Calm, Worried, Sad). This decision makes the app follow the canvas. It replaces the "video only" part of rule R4 and of [0029](./0029-sample-video-updates.md).
+**In plain words:** until now an update was a video and nothing else. The approved canvas shows New update with up to 5 photos or videos, a horse chosen from a menu, and a new "Feeling" (Happy, Excited, Proud, Thankful, Hopeful, Calm, Worried, Sad). This decision makes the app follow the canvas, and it is built: a trainer can post photos and videos, and everyone sees them. It replaces the "video only" part of rule R4 and of [0029](./0029-sample-video-updates.md).
 
 ## What we decided
 
-- **Media:** 1 to 5 items, photos and videos mixed. A photo is JPEG, PNG or HEIC under 10 MB; a video is MP4 or MOV under 100 MB. The phone says so straight away; our server will check again.
+- **Media:** 1 to 5 items, photos and videos mixed. A photo is JPEG, PNG or HEIC under 10 MB; a video is MP4 or MOV under 100 MB. The phone says so straight away; our server checks again.
 - **Horse:** one of the trainer's own horses, optional, in the phone's own menu with "No horse" first.
-- **Feeling:** optional, one of eight, in the phone's own menu with a small symbol per row and an x to take it back. The server will keep it as a short code (`happy`, `excited`, `proud`, `thankful`, `hopeful`, `calm`, `worried`, `sad`).
-- **Order of work (small steps):** 1) the screen (done in this change), 2) database and server (create, upload link, edit), 3) a private S3 bucket made by the owner, 4) connect them, test and security review. Until step 4 Post sends nothing and the feed still shows videos only.
+- **Feeling:** optional, one of eight, in the phone's own menu with a small symbol per row and an x to take it back. The server keeps it as a short code (`happy`, `excited`, `proud`, `thankful`, `hopeful`, `calm`, `worried`, `sad`).
+- **How a post travels:** for each file the app asks our server (`POST /updates/uploads`) for a short-lived link, then sends the file straight to a private S3 bucket with it, then asks for the update itself (`POST /updates`). Our server checks each file in S3 again: its own folder, used once, right type and size. The update is made only when every file arrived. A failure says "Could not post. Try again." and keeps the choices.
+- **Order of work (all done, 2026-12-19):** 1) the screen, 2) database and server, 3) a private S3 bucket made by the owner, 4) connection, tests and the feed showing photos, the feeling and the words. An update with no horse says "posted an update." in notifications, without a horse's name.
+- **Smaller files before sending:** the phone's picker saves photos at 80 % quality and, on iPhone, exports videos at most Full HD; Android keeps its own video size.
 - **One small change from the canvas:** the button says "Add media", because our rule allows at most 3 words in a button.
 
 ## Pros
 
 - One screen for every kind of update, as the canvas shows.
 - The phone's own menus: nothing to build for scrolling, search or accessibility, and the look matches the system.
+- Files go straight to storage and stream from the phone's disk, so a long video never sits in memory and our server carries no file.
+- Smaller files upload faster, cost less to keep and load faster in the feed, with no visible loss.
 
 ## Cons and risks
 
 - The canvas drew the feelings as a two-column card; the phone's menu is one column. It is the same eight choices.
-- Photos in the feed and on the update's page come with step 4; until then a trainer cannot post.
+- The 80 % quality and Full HD limit are set by the picker, not by us: Android may send a larger video, and the 100 MB limit still applies.
+- A post sends one file after another, so a long video on a weak signal takes a while. The spinner shows until it ends.
 
 ## Other options we turned down, and why
 
 - **Our own two-column feelings card:** more work, no system accessibility for free, and it would not match the phone's other menus ([0083](./0083-hybrid-ui-architecture.md)).
+- **Sending files through our server:** it would carry every video and cost more for no gain.
+- **Sending files at full size:** slower and dearer, for no visible gain.
 - **Keeping chips for the horse:** works for 3 horses, not for a stable of 12 or more.
 
 ## Reconsider when

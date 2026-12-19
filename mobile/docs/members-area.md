@@ -10,7 +10,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 | Role | Sees | Status |
 |---|---|---|
-| **Trainer** | Only their own updates (videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
+| **Trainer** | Only their own updates (photos and videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, Filter sheet with Unseen), Races and Horses (search, Filter sheet, sort) built |
 | **System admin** | The same as an owner, plus the admin tools in Account: Members, invites, name corrections, roles, removals and the admin record ([admin.md](./admin.md)). Never adds horses or races | As the owner; admin screens built 2026-12-05, saving needs our server |
 
@@ -18,7 +18,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 ## Updates (was Home)
 
-**A trainer (built 2026-11-09):** only their own updates (videos only), newest first. They post with the **+** in the middle of the bottom menu (it replaced the header's New update button on 2026-11-14); it opens New update over the tab they are on, or over Updates when they are on Races. No Trainers row: a trainer sees only their own things. With no updates yet, the feed says "No updates yet." over the latest win's photo (shortened 2026-12-15; it used to tell everyone to tap a + that only trainers have). Owners and the admin do not get the +; only trainers post.
+**A trainer (built 2026-11-09):** only their own updates (photos and videos), newest first. They post with the **+** in the middle of the bottom menu (it replaced the header's New update button on 2026-11-14); it opens New update over the tab they are on, or over Updates when they are on Races. No Trainers row: a trainer sees only their own things. With no updates yet, the feed says "No updates yet." over the latest win's photo (shortened 2026-12-15; it used to tell everyone to tap a + that only trainers have). Owners and the admin do not get the +; only trainers post.
 
 **An owner or the admin (approved owner view, 2026-11-09, preview https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay, owner screen 1):** every trainer's updates and the **Trainers** row. "Community" is now "Trainers" and the "Next race" card is gone (built 2026-11-12). **Search and the Filter sheet (built 2026-11-12, redesigned 2026-11-14 as design C, [decision 0039](./decisions/0039-one-filter-sheet.md)):** a search bar ("Search trainers or horses") with one round **Filter** button beside it (a small number shows how many choices are on), and one line under it saying what is shown ("26 updates", "2 updates · Unseen · Karl Burke"). Filter opens one sheet: **Show** (All or Unseen) and **Trainer** (tick several: the trainer accounts that posted the updates, A to Z, with their initials, since 2026-12-16). **Clear all** turns everything off; **"Show 2 updates"** applies and closes; nothing changes before that. Swiping the sheet down (or Back on Android) closes it unchanged. Unseen hides the updates already watched when it was turned on, so a video never disappears while it plays. Since 2026-12-16 "watched" comes from our server (`seenByMe` on each update, issue #156), so it holds across days and phones; a Play our server kept counts at once. While a filter or search is on, the Trainers row hides, and "No updates match your choice." shows when nothing matches. The same sheet serves Races and Horses (both "Filter and sort": a sort and trainers). The rest of the design below still applies.
 
@@ -29,10 +29,10 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 2. **Trainers (owners and the admin):** every trainer account from our server (`GET /trainer-accounts`, since 2026-12-16) as cards with their initials and full name, that swipe sideways, and "See all N", which switches to the Trainers tab (2026-11-14). Hidden when there is no trainer account. See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026, 6:42 pm" (the day and time it was posted, 12-hour, in the phone's own time zone and language, so a member in the UK sees their own local time); tapping it opens their profile,
-   - the video from edge to edge, or several videos that swipe sideways with "1/2" and dots; while our server cannot play a video yet, a plain block with the horse sign,
+   - the photo or video from edge to edge, or several that swipe sideways with "1/2" and dots (built 2026-12-19, [decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)); while our server has no link for a file yet, a plain block with the horse sign,
    - **Like** and **Comment**, the number of likes beside the heart, and "View all comments". There is no Share and no link out: updates stay inside the club,
-   - tapping the video opens the update on its own page,
-   - the horse's name in bold.
+   - tapping the photo or video opens the update on its own page,
+   - the horse's name in bold, when the update has one, the trainer's feeling with its small drawing, and their words, shortened to 3 lines in the feed.
 
 **From our server (2026-12-16, issue #156):** the feed is the newest 50 updates our server sends (`GET /updates`); a trainer gets only their own. There are no sample updates any more ([decision 0029](./decisions/0029-sample-video-updates.md) is replaced). The first load with nothing saved shows update-card shapes with a shimmer after 0.3 seconds ([decision 0064](./decisions/0064-skeleton-loading.md)); a failed load shows "Could not load updates" with "Try again"; pulling the feed down asks again, and a failed refresh keeps the saved copy with a short note. Likes are kept on our server since 2026-12-16 ([posts-notifications-settings.md](./posts-notifications-settings.md)); Seen by too, since 2026-12-16; comments too, since 2026-12-17. Older updates past the first 50 come with paging (planned).
 
@@ -54,6 +54,7 @@ flowchart LR
   rules -->|"no: Community rules, I agree (built 2026-12-16)"| home
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
+  newpost -->|"Post: upload link, files to S3, then the update (built 2026-12-19)"| server
   bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer account, search"]
   accounts["Our server: GET /trainer-accounts (built 2026-12-16)"] --> trainers
   home -->|"See all (owners)"| trainers
@@ -90,9 +91,9 @@ flowchart LR
 | Owner feed: choices, search, Unseen from `seenByMe` (with tests) | `src/features/members/use-owner-feed.ts`, `feed-filter.ts`, `updates-filter.tsx` (the bar and the sheet) | |
 | The search bar with Filter beside it, the one Filter sheet, its rows, and the line saying what is on (with tests); shared with Races and Horses | `src/features/trainer-filter/` (`filter-bar.tsx`, `filter-sheet.tsx`, `filter-rows.tsx`, `filter-summary.ts`) | |
 | Ticking trainers; every trainer or none means "every trainer" (with tests) | `src/lib/trainer-choice.ts` | |
-| Reading updates from our server (with tests) | `src/lib/api/updates.ts` | `GET /updates` and `GET /updates/<id>`; checks every field, drops bad rows and videos with no play link |
+| Reading updates from our server (with tests) | `src/lib/api/updates.ts` | `GET /updates` and `GET /updates/<id>`; checks every field, drops bad rows and files with no link |
 | A post, its author and the feed as posts (with tests) | `src/features/members/feed-post.ts` | Turns a server update into the card's shape; the trainer accounts for the Filter sheet |
-| One post | `src/features/members/post-card.tsx` | Author (initials, name, "Trainer · date"), videos, Like, Comment, horse |
+| One post | `src/features/members/post-card.tsx` | Author (initials, name, "Trainer · date"), photos and videos, Like, Comment, horse, feeling and words (`post-caption.tsx`) |
 | The feed's loading shapes | `src/features/members/post-card-placeholder.tsx` | Shimmer while the feed or one update loads |
 | Menu colours | `src/components/navigation/floating-tab-bar.tsx` (both menus) | Navy chosen icon on both phones (navy for every icon on Android) |
 | Menu icons, shared with the public tabs | `src/constants/tab-icons.ts`, `src/assets/icons/tabs/` (drawn by `scripts/make-tab-icons.mjs`) | Phosphor on both phones ([0048](./decisions/0048-phosphor-icons.md)); filled icon for the chosen tab; the always-navy + |
@@ -110,4 +111,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Real sign-in, real posts (mostly videos, or several photos), reactions and comments that appear live, Report (App Store rule 1.2; it goes to the system admin, members do not block each other, issue #206; the button exists but needs the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
+Reactions and comments that appear live, Report (App Store rule 1.2; it goes to the system admin, members do not block each other, issue #206; the button exists but needs the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
