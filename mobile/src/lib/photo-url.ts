@@ -14,11 +14,6 @@ export function photoCacheKey(link: string): string {
   return link.split(/[?#]/)[0] ?? link;
 }
 
-/** True when the same picture is behind both links, whatever their signatures. */
-export function samePhoto(a: string | undefined, b: string | undefined): boolean {
-  return a !== undefined && b !== undefined && photoCacheKey(a) === photoCacheKey(b);
-}
-
 /**
  * The link to draw, or nothing when there is none or that picture already failed to load, so the
  * logo (or initials) stays in its place. A replaced photo is a different picture and is tried again.

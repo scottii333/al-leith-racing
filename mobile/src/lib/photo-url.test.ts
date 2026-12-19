@@ -1,4 +1,4 @@
-import { photoCacheKey, photoLink, photoToShow, samePhoto } from '@/lib/photo-url';
+import { photoCacheKey, photoLink, photoToShow } from '@/lib/photo-url';
 
 describe('photoLink', () => {
   it('keeps a secure link and drops anything else', () => {
@@ -25,14 +25,6 @@ describe('photoCacheKey', () => {
     expect(photoCacheKey('https://cdn.example.com/horses/h1/photo-2.jpg?s=1')).not.toBe(
       photoCacheKey('https://cdn.example.com/horses/h1/photo-1.jpg?s=1'),
     );
-  });
-});
-
-describe('samePhoto', () => {
-  it('compares pictures, and says no when one is missing', () => {
-    expect(samePhoto('https://a.test/p.jpg?s=1', 'https://a.test/p.jpg?s=2')).toBe(true);
-    expect(samePhoto('https://a.test/p.jpg', 'https://a.test/q.jpg')).toBe(false);
-    expect(samePhoto(undefined, undefined)).toBe(false);
   });
 });
 

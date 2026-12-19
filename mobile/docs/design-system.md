@@ -36,7 +36,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `hairline` | light sand | navy line | Thin 1-point lines between boxes |
 | `field` | warm sand | deep navy | The soft fill inside boxes you type in or choose from ([decision 0070](./decisions/0070-filled-input-fields.md)) |
 | `field-edge` | grey-blue | slate blue | The thin edge of those boxes at rest. It stands out at least 3 to 1 from the fill and the page (light 3.35 and 3.78, dark 3.32 and 4.10), as accessibility rules ask for edges (WCAG 1.4.11); checked by `tokens.test.ts` |
-| `locked` / `locked-edge` | warm grey fill and a paler edge | the card colour and its line | A box that shows a value nobody can change (`LockedField`, the horse's name once added). The edge is paler on purpose: a box that cannot be used is exempt from the 3 to 1 edge rule (WCAG 1.4.11); its words are checked at 4.5 to 1 by `tokens.test.ts` |
+| `locked` / `locked-edge` | warm grey fill and a paler edge | the card colour and its line | A box that shows a value nobody can change (no box uses it since 2026-12-19, when the unused `LockedField` was removed; the colours stay for the next one). The edge is paler on purpose: a box that cannot be used is exempt from the 3 to 1 edge rule (WCAG 1.4.11); its words are checked at 4.5 to 1 by `tokens.test.ts` |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
 | `hero-ink` | deep navy (same in dark) | the same | Navy that does not flip: the base under a cover picture and the writing on cream pills and circles |
 | `badge` / `on-badge` | red, white figures | brighter red, white figures | The number of unread notifications on the bell (owner's choice, option A, 2026-12-16, issue #263) |
