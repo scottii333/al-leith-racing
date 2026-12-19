@@ -1,7 +1,12 @@
 import { MenuView } from '@expo/ui/community/menu';
 import { Pressable, Text, View } from 'react-native';
 
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import {
+  fieldBoxClass,
+  fieldBoxStyle,
+  fieldLabelLook,
+  type FieldTone,
+} from '@/components/ui/field-box';
 import { Icon, type IconName } from '@/components/ui/icon';
 import type { MenuIcon } from '@/components/ui/more-menu-actions';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,6 +20,8 @@ export type SelectOption = {
 
 type SelectFieldProps = {
   label: string;
+  /** `form` (a dark label, as on every form) or `plain` (the muted label of New update). Default `plain`. */
+  tone?: FieldTone;
   /** Said after the label in a lighter colour, such as "(optional)". */
   note?: string;
   placeholder: string;
@@ -38,7 +45,8 @@ const NONE = '__none__';
  * inside our field box (decision 0070). Use chips instead when there are only a few choices.
  */
 export function SelectField(props: SelectFieldProps) {
-  const { label, note, options, value, onChange, noneLabel, clearLabel } = props;
+  const { label, tone = 'plain', note, options, value, onChange, noneLabel, clearLabel } = props;
+  const look = fieldLabelLook(tone);
   const chosen = options.find((option) => option.id === value);
   const actions = [
     ...(noneLabel ? [{ id: NONE, title: noneLabel }] : []),
@@ -51,10 +59,10 @@ export function SelectField(props: SelectFieldProps) {
   ];
 
   return (
-    <View className="gap-sm">
-      <Text className="text-label text-muted">
+    <View className={look.gap}>
+      <Text className={`text-label ${look.text}`}>
         {label}
-        {note ? <Text className="font-normal"> {note}</Text> : null}
+        {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
       </Text>
       <View>
         <MenuView
@@ -101,7 +109,7 @@ function SelectBox({ label, placeholder, icon, chosen, showCaret, testID }: Sele
       >
         {chosen ?? placeholder}
       </Text>
-      {showCaret ? <Icon name="caret-up-down" size={16} color={theme.muted} /> : null}
+      {showCaret ? <Icon name="caret-up-down" size={16} color={theme.foreground} /> : null}
     </View>
   );
 }

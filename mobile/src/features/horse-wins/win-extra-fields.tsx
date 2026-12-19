@@ -1,10 +1,11 @@
+import { Pair } from '@/components/ui/pair';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useNextField } from '@/hooks/use-next-field';
 import { type MessageKey, useTranslation } from '@/i18n';
 import { WIN_LIMITS, WIN_SURFACES } from '@/lib/data/horse-win-input';
 
-import { Pair, useWinChoices, type WinFieldsProps } from './win-field-parts';
+import { useWinChoices, type WinFieldsProps } from './win-field-parts';
 import { WIN_PROBLEM_WORDS } from './win-problem-words';
 
 type TextKey = 'jockey' | 'metres' | 'time' | 'margin' | 'odds' | 'field' | 'prize';

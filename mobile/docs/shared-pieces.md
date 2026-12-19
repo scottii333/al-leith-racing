@@ -182,6 +182,8 @@ The box looks like every other form box: the shared field box below, with a red 
 
 A field box that opens the phone's own menu (SwiftUI on iPhone, through `@expo/ui`) to choose one item from a longer list ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)). It shows the label (with a note such as "(optional)"), the chosen word and arrows, or the placeholder. `noneLabel` adds a first row that clears the choice ("No horse"); `clearLabel` shows an x instead of the arrows. The iPhone menu can carry a small symbol per row; Android's own menu look is still to do. Used for the horse and the feeling in New update.
 
+`tone` picks the label look. `plain` (the default) is New update's: a muted label with 8 points under it. `form` is every form's (Add a horse, Add a win, Add a race): a dark label, 15 semibold, with 4 points under it, like the text boxes. The note is always the lighter, thinner word. The arrows are the dark colour in both tones, as on the canvas.
+
 ## Field box — `src/components/ui/field-box.ts`
 
 The one look for every box you type in or choose from, so forms never drift apart ([decision 0070](./decisions/0070-filled-input-fields.md), 2026-12-15). `fieldBoxClass` gives the classes and `fieldBoxStyle` the outer line; each takes whether the box is in use (`focused`), wrong (`error`) or locked (`disabled`).
@@ -192,8 +194,29 @@ The one look for every box you type in or choose from, so forms never drift apar
 | Typing | Edge and a second thin outer line in `primary`, about 2 points in all; nothing moves |
 | Wrong | The same in `error`, with the message under the box |
 | Locked | Faded to 40% |
+| Corner | `radius`: `lg` 16 (default), `card` 20 (the update's text), `full` (the comment line, a pill 50 tall) |
 
 The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race, the search in the horse picker, the shared search bar, the comment box and New update's description (the last three since 2026-12-16, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
+
+## Text field note — `src/components/ui/text-field.tsx`
+
+`note` is the lighter word after a label, such as "(optional)": the label stays dark, 15 semibold, and the note is thinner and muted, as on the canvas forms. `radius` takes the same corners as the field box. A screen reader hears the label and the note together.
+
+## Pair — `src/components/ui/pair.tsx`
+
+Two boxes side by side with the same width and 16 between them: Year and Sex, Sire and Dam, Date and Level. It used to live inside the wins form; it is shared now. On the smallest phone each box is about 136 wide, so keep the words in a pair short.
+
+## Year field — `src/components/ui/year-field.tsx`
+
+A box for a year, as on the canvas Add a horse. Empty, it shows "Choose a year" and the arrows. A tap opens a small card under the box with the phone's own wheel of years (SwiftUI, through `@expo/ui`'s Picker); the first tap lands on three years before the newest year, and a tap anywhere else closes the card. Chosen, the box shows a grey pill with the year and a **Remove** link. On Android a tap opens a menu of the years instead, newest first. The screen gives `minYear`, `maxYear`, `placeholder` and `removeLabel`; the pieces are `year-wheel.tsx` (the floating card) and `year-choices.ts` (the list of years, tested in `year-choices.test.ts`).
+
+## Locked field — `src/components/ui/locked-field.tsx`
+
+A box that shows a value nobody can change here, such as a horse's name after it is added: greyer fill (`locked`), a paler edge (`locked-edge`), muted words and a small lock at the end. A screen reader says "Name (locked)", so the screen gives the word `lockedWord`.
+
+## Empty block — `src/components/ui/empty-block.tsx`
+
+What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It fills the free space and centres itself. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 

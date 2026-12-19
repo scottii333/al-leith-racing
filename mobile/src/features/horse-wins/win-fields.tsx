@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { DateField } from '@/components/ui/date-field';
 import { ErrorText } from '@/components/ui/error-text';
+import { Pair } from '@/components/ui/pair';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useNextField } from '@/hooks/use-next-field';
@@ -9,7 +10,7 @@ import { useTranslation } from '@/i18n';
 import { WIN_COUNTRIES, WIN_LEVELS, WIN_LIMITS, type WinProblem } from '@/lib/data/horse-win-input';
 
 import { WinExtraFields } from './win-extra-fields';
-import { Pair, useWinChoices, type WinFieldsProps } from './win-field-parts';
+import { useWinChoices, type WinFieldsProps } from './win-field-parts';
 import { WIN_PROBLEM_WORDS } from './win-problem-words';
 
 /** The first boxes of the form: race name, racecourse, country, date and level. */
