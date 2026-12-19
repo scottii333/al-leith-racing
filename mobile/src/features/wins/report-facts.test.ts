@@ -1,7 +1,14 @@
 import { translateIfPresent } from '@/i18n';
-import { getAllWins, getWin } from '@/lib/data/wins';
+import { buildPublicViews } from '@/features/public-content/public-views';
+import { findWin } from '@/features/public-content/select-public';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 
 import { reportFacts } from './report-facts';
+
+const english = buildPublicViews(SNAPSHOT, 'en').wins;
+const arabic = buildPublicViews(SNAPSHOT, 'ar').wins;
+const getWin = (key: string) => findWin(english, key);
+const getAllWins = () => english;
 
 const valueOf = (key: string, label: string) => {
   const win = getWin(key);
@@ -26,7 +33,7 @@ describe('reportFacts', () => {
     ]);
     expect(facts.find((fact) => fact.trainerKey)).toMatchObject({
       value: 'Karl Burke',
-      trainerKey: 'burke',
+      trainerKey: 'karl-burke',
     });
   });
 
@@ -49,21 +56,21 @@ describe('reportFacts', () => {
     expect(labels).not.toContain('Trainer');
   });
 
-  it('names a trainer in the facts only when the trainer is not on the team', () => {
+  it('names a trainer outside the team only when the win has no team trainer', () => {
     for (const win of getAllWins().filter((one) => one.trainers.length > 0)) {
-      for (const language of ['en', 'ar'] as const) {
-        const name = translateIfPresent(language, `wins.${win.key}.facts.trainer`);
-        expect([win.key, language, name]).toEqual([win.key, language, undefined]);
-      }
+      expect([win.key, win.otherTrainer]).toEqual([win.key, undefined]);
     }
   });
 
   it('gives every win a trainer and a jockey, in both languages', () => {
-    for (const language of ['en', 'ar'] as const) {
+    for (const [language, wins] of [
+      ['en', english],
+      ['ar', arabic],
+    ] as const) {
       const wanted = ['trainer', 'jockey'].map((key) =>
         translateIfPresent(language, `report.labels.${key}`),
       );
-      for (const win of getAllWins()) {
+      for (const win of wins) {
         const labels = reportFacts(win, language).map((fact) => fact.label);
         // The win's key in the result names the one that misses a fact.
         expect([win.key, wanted.every((label) => label && labels.includes(label))]).toEqual([
@@ -77,7 +84,7 @@ describe('reportFacts', () => {
   it('holds the facts that used to be only in the short note', () => {
     expect(valueOf('ezz', 'Surface')).toBe('All-weather (standard)');
     expect(valueOf('karama', 'Surface')).toBe('All-weather (standard)');
-    expect(valueOf('spareo', 'Surface')).toBe('Good-soft turf');
+    expect(valueOf('spareo', 'Surface')).toBe('Turf (good-soft)');
     expect(valueOf('yechance', 'Odds')).toBe('8/1');
     expect(valueOf('buraak', 'Trainer')).toBe('Ali Mohamed');
     expect(valueOf('buraak', 'Surface')).toBe('Sand');
@@ -87,7 +94,7 @@ describe('reportFacts', () => {
   });
 
   it('writes the facts in Arabic for Arabic', () => {
-    const win = getWin('spareo');
+    const win = findWin(arabic, 'spareo');
     expect(win && reportFacts(win, 'ar')[2]?.value).toBe('فرنسا');
   });
 });
@@ -95,8 +102,8 @@ describe('reportFacts', () => {
 describe('short notes', () => {
   it('are left out where the facts already say everything', () => {
     for (const key of ['alLaithAlAin', 'alLaith', 'rakaan']) {
-      expect(translateIfPresent('en', `wins.${key}.detail`)).toBeUndefined();
-      expect(translateIfPresent('ar', `wins.${key}.detail`)).toBeUndefined();
+      expect(findWin(english, key)?.detail).toBeUndefined();
+      expect(findWin(arabic, key)?.detail).toBeUndefined();
     }
   });
 });

@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** a scaffold. There are six empty stacks for each of the three places (network, data, auth, media, api, pipeline), the checks around them, and nothing that costs money. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-20):** the network stack is built (see below); the other five stacks (data, auth, media, api, pipeline) are still empty. Nothing is deployed yet, and the network itself costs nothing. The real resources arrive one stack at a time, each in its own pull request.
 
 ## The three places
 
@@ -36,6 +36,10 @@ Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digit
 - **Deletion protection:** all `production` stacks cannot be deleted by accident.
 - **Tests:** the loader refuses a wrong place, account or region; the app builds six stacks per place in the right account and region; the security rules really fail the build and an exception without a reason is refused.
 
+## The network stack (`alr-<place>-network`)
+
+A private network with two zones. Each zone has a public room (for the server, later) and an isolated room (for the database) with no route to the internet. There is no NAT Gateway (about 33 US dollars a month each); the free S3 shortcut is the only endpoint. Two doors (security groups): the server's door may only go out to HTTPS and to the database; the database's door lets in only the server, on port 5432, and lets nothing out. Refused traffic is logged. Cost: about 0, under 1 a month for the log. Why and the options we turned down: `mobile/docs/decisions/0094-network-and-database-as-code.md`.
+
 ## Choices, with pros and cons
 
 | Choice | Good | Cost |
@@ -44,6 +48,7 @@ Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digit
 | cdk-nag 3 with the AWS Solutions pack | AWS's own security rules run on every build, for free | It can be strict; every exception has to be explained |
 | Vitest, not Jest | Same as `backend/`; runs TypeScript directly | CDK's own examples use Jest, so a few online snippets need a small change |
 | `tsx` runs the app, no build step | No compiled files to keep in sync | A fresh synth starts a second slower than compiled code (not noticeable) |
+| No NAT Gateway, no interface endpoints (decision 0094) | Saves about 33 US dollars a month per place and about 7 per endpoint per zone | The server sits in a public room and is protected by its security group and a secret header, so those must be tested |
 | Empty stacks first | The checks, the names and the pipeline are proven before anything costs money | Empty stacks cannot be deployed yet; they say so in the code |
 
 ## Versions (checked 2026-12-20 on the npm registry)
@@ -52,4 +57,4 @@ Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digit
 
 ## Next
 
-The pull requests that fill the stacks: network and data, auth and media, the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The pull requests that fill the stacks: data (the database), auth and media, the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

@@ -7,7 +7,8 @@ import { size, spacing } from '@/constants/theme';
 import { LatestResultCard } from '@/features/home/latest-result-card';
 import { usePageProgress } from '@/hooks/use-page-progress';
 import { useTranslation } from '@/i18n';
-import { getLatestUaeWins } from '@/lib/data/wins';
+import { latestUaeWins } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 
 /** How many results the big card swipes through. */
 export const RESULT_COUNT = 3;
@@ -22,7 +23,7 @@ export function LatestResults({ width }: LatestResultsProps) {
   const { t } = useTranslation();
   const cardWidth = width - spacing.md * 2;
   const height = size.heroCard;
-  const results = getLatestUaeWins(RESULT_COUNT);
+  const results = latestUaeWins(usePublicContent().wins, RESULT_COUNT);
   const step = cardWidth + spacing.compact;
   const { progress, index, onScroll } = usePageProgress(step, results.length);
 

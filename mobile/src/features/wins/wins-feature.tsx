@@ -4,16 +4,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassChip } from '@/components/ui/glass-chip';
 import { palette, radius, size, withAlpha } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
-import type { Win } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
 
 const scrim = palette.dark['hero-scrim'];
 const FADE = `linear-gradient(to bottom, ${withAlpha(scrim, 0)} 35%, ${withAlpha(scrim, 0.85)} 100%)`;
 
 /** The big card at the top of Wins: the stable's latest win in the UAE. */
-export function WinsFeature({ win, onPress }: { win: Win; onPress: () => void }) {
+export function WinsFeature({ win, onPress }: { win: PublicWin; onPress: () => void }) {
   const { t, language } = useTranslation();
-  const line = `${t(`wins.${win.key}.race`)} · ${formatDate(win.isoDate, language)}`;
+  const line = `${win.race} · ${formatDate(win.isoDate, language)}`;
 
   return (
     <Pressable
@@ -25,7 +25,7 @@ export function WinsFeature({ win, onPress }: { win: Win; onPress: () => void })
     >
       <Image
         source={win.photo}
-        alt={t(`wins.${win.key}.alt`)}
+        alt={win.alt}
         contentFit="cover"
         contentPosition={win.focus ?? 'center'}
         style={StyleSheet.absoluteFill}

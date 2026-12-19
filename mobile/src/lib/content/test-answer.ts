@@ -27,6 +27,7 @@ export const win = {
   goingEn: null,
   goingAr: null,
   winningTime: '55.08',
+  odds: '9/1',
   horseId: ID(2),
   trainerIds: [ID(1), ID(98)],
   otherTrainerEn: null,

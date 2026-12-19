@@ -71,7 +71,15 @@ function TrainerCard({ member, width }: { member: TeamMember; width: number }) {
   return (
     <>
       <View>
-        <TrainerPhoto member={member} size={width} corner={radius.card} />
+        <TrainerPhoto
+          member={{
+            name: t(`team.members.${member.key}.name`),
+            photo: member.photo,
+            thumb: member.thumb,
+          }}
+          size={width}
+          corner={radius.card}
+        />
         <View className="absolute p-sm">
           <GlassChip label={t('tabs.team')} />
         </View>

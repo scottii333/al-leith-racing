@@ -3,16 +3,13 @@ import { Pressable, Text, View } from 'react-native';
 
 import { InitialsTile } from '@/components/ui/initials-tile';
 import { radius, size } from '@/constants/theme';
-import { useTranslation } from '@/i18n';
-import type { TeamMember } from '@/lib/data/team';
+import type { PublicTrainer } from '@/features/public-content/public-views';
 
-type TeamCardProps = { member: TeamMember; onPress: () => void; width: number };
+type TeamCardProps = { member: PublicTrainer; onPress: () => void; width: number };
 
 /** A portrait card: the photo (or initials), the name and the role. */
 export function TeamCard({ member, onPress, width }: TeamCardProps) {
-  const { t } = useTranslation();
-  const name = t(`team.members.${member.key}.name`);
-  const role = t(`team.members.${member.key}.role`);
+  const { name, role } = member;
   const photo = { width: '100%' as const, height: size.teamPhoto, borderRadius: radius.card };
 
   return (

@@ -48,6 +48,7 @@ flowchart TD
 | An input check | The feature's `*.schemas.ts` (Zod) | `src/horses/horses.schemas.ts` |
 | A test of one piece | Beside it, ending in `.spec.ts` | `horses.service.spec.ts` |
 | A test of the whole server or of the database's own rules | `test/`, ending in `.e2e-spec.ts` | `test/database.e2e-spec.ts` |
+| The database change task for AWS | `src/database/migrate.command.ts` (the start) and `migrate.ts` (the work), explained in [deploy.md](./deploy.md) | `node dist/database/migrate.command.js` |
 | How the server is packed for AWS | `Dockerfile` and `.dockerignore` in `backend/`, explained in [deploy.md](./deploy.md) | `docker build -t alr-api backend` |
 
 **The table groups:**

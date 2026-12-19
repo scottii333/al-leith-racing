@@ -567,7 +567,8 @@
         "bio": "Based at Maisons-Laffitte.",
         "alt": "Gianluca Bietolini in a navy fedora, dark suit and blue patterned tie, smiling"
       }
-    }
+    },
+    "role": "Trainer · {country}"
   },
   "countries": {
     "uae": "UAE",
@@ -600,7 +601,24 @@
       "G1": "Group 1",
       "G2": "Group 2",
       "G3": "Group 3"
-    }
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "all_weather": "All-weather"
+    },
+    "field": {
+      "zero": "No runners",
+      "one": "1 runner",
+      "two": "{count} runners",
+      "few": "{count} runners",
+      "many": "{count} runners",
+      "other": "{count} runners"
+    },
+    "prize": "AED {amount} to the winner",
+    "thousand": "{count},000",
+    "favourite": "{odds} favourite",
+    "seconds": "{time} seconds"
   },
   "reportSheet": {
     "title": "Report",
@@ -1607,6 +1625,63 @@
       "horses": "Horses",
       "wins": "Wins",
       "stable": "Stable numbers"
+    },
+    "trainers": {
+      "cantLoadOne": "Could not load this trainer",
+      "search": "Search trainers",
+      "count": "Trainers: {count}",
+      "add": "Add",
+      "reorder": "Reorder",
+      "empty": "No trainers yet.",
+      "orderSaved": "Order saved",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "country": "Country",
+      "short": {
+        "uae": "UAE",
+        "france": "France",
+        "uk": "UK"
+      },
+      "editTitle": "Edit trainer",
+      "newTitle": "New trainer",
+      "name": "Name",
+      "choose": "Choose",
+      "knownFor": "Known for",
+      "bio": "Bio",
+      "placeholders": {
+        "name": "Full name",
+        "nameAr": "الاسم بالعربية",
+        "knownFor": "Horse name",
+        "bioEn": "Optional",
+        "bioAr": "النبذة بالعربية (اختياري)"
+      },
+      "photo": {
+        "label": "Photo",
+        "description": "Photo description",
+        "change": "Change",
+        "add": "Add",
+        "remove": "Remove",
+        "sending": "Uploading",
+        "failed": "Could not upload",
+        "nothingChanged": "Nothing was changed."
+      },
+      "horses": {
+        "done": "Done",
+        "selected": "Selected: {count}"
+      },
+      "hiddenToast": "Trainer hidden",
+      "restoredToast": "Trainer restored",
+      "errors": {
+        "nameEnglish": "Write the name in English letters.",
+        "nameArabic": "Write the name in Arabic letters.",
+        "country": "Please choose a country.",
+        "knownLetters": "Use letters only.",
+        "letters": "Use the letters of this language.",
+        "tooLong": "This is too long.",
+        "both": "Write both languages, or neither.",
+        "photoText": "A photo needs its description in both languages.",
+        "characters": "Remove < > and hidden marks."
+      }
     },
     "hidden": "Hidden",
     "hiddenText": "Hidden. Not shown in the app.",

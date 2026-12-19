@@ -5,13 +5,13 @@ import { HomeSection } from '@/features/home/home-section';
 import { TeamCard } from '@/features/home/team-card';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
-import { getTeam } from '@/lib/data/team';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 
 /** "The team": portrait cards in a sideways row. Any card opens the Team tab. */
 export function TeamRow() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
-  const team = getTeam();
+  const { team } = usePublicContent();
   const openTeam = () => openScreen('/team', { navigate: true });
 
   return (
