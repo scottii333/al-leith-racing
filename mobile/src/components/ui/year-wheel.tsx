@@ -1,9 +1,9 @@
 import { Picker } from '@expo/ui/community/picker';
-import { Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { I18nManager, Keyboard, Modal, Pressable, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { type WheelAnchor, wheelPlacement } from '@/components/ui/wheel-placement';
 import { size, spacing } from '@/constants/theme';
-
-export type WheelAnchor = { x: number; y: number; width: number; height: number };
 
 type YearWheelProps = {
   /** Where the year box is on the screen, so the wheel opens right under it. */
@@ -15,14 +15,21 @@ type YearWheelProps = {
 };
 
 /**
- * The iPhone year wheel in a small floating card under the year box, as on the canvas. A tap
- * elsewhere closes it, and it opens above the box when there is no room below.
+ * The iPhone year wheel in a small floating card under the year box, as on the canvas. Nothing is
+ * dimmed over the box and the card never covers it (`wheelPlacement`); a tap elsewhere closes it.
  */
 export function YearWheel({ anchor, years, value, onChange, onClose }: YearWheelProps) {
-  const { height } = useWindowDimensions();
-  const below = anchor.y + anchor.height + spacing.xs;
-  const fits = below + size.yearWheel <= height;
-  const top = fits ? below : anchor.y - spacing.xs - size.yearWheel;
+  const screen = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const place = wheelPlacement({
+    anchor,
+    screen,
+    topInset: insets.top,
+    bottomInset: Math.max(insets.bottom, Keyboard.metrics()?.height ?? 0),
+    cardHeight: size.yearWheel,
+    gap: spacing.sm,
+    rightToLeft: I18nManager.isRTL,
+  });
 
   return (
     <Modal transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
@@ -30,10 +37,10 @@ export function YearWheel({ anchor, years, value, onChange, onClose }: YearWheel
       <View
         className="absolute justify-center overflow-hidden rounded-xl bg-surface"
         style={{
-          left: anchor.x,
-          top,
+          start: place.start,
+          top: place.top,
           width: anchor.width,
-          height: size.yearWheel,
+          height: place.height,
           borderCurve: 'continuous',
           boxShadow: '0 10px 40px rgba(0, 0, 0, 0.18)',
         }}

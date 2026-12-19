@@ -72,6 +72,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - No hex colours and no arbitrary values (`bg-[#fff]`, `w-[37px]`). Add a token instead.
 - No left/right classes. Use `ms-`, `me-`, `ps-`, `pe-`, `text-start`, so Arabic mirrors.
 - Spell out whole class names. `bg-${name}` is invisible to Tailwind.
+- **A popup never hides its trigger** (owner's rule, 2026-12-19). Whatever opens a menu, wheel, calendar or small card (a choice box, a date or year box, a filter button, a "…") stays in view while it is open, as the canvas draws it: the card sits right under the box, or above it when there is no room, never over it, and nothing dims or covers the box. Our own floating cards use `wheelPlacement` (`src/components/ui/wheel-placement.ts`), which also keeps them clear of the keyboard and mirrors them in Arabic. The phone's own menus, pickers and dialogs follow the system's rule and are not changed. Full pages that open on purpose (the Filter sheet, Add horse, the horse list of Add race) are separate screens, not popups.
 
 ## Design review: modern, not generic
 

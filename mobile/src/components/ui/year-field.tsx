@@ -6,7 +6,8 @@ import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { startYear, yearChoices } from '@/components/ui/year-choices';
-import { YearWheel, type WheelAnchor } from '@/components/ui/year-wheel';
+import { type WheelAnchor } from '@/components/ui/wheel-placement';
+import { YearWheel } from '@/components/ui/year-wheel';
 import { useTheme } from '@/hooks/use-theme';
 
 type YearFieldProps = {
@@ -36,6 +37,7 @@ export function YearField(props: YearFieldProps) {
   const { label, note, value, onChange, minYear, maxYear, removeLabel, error, testID } = props;
   const boxRef = useRef<ViewInstance>(null);
   const [anchor, setAnchor] = useState<WheelAnchor>();
+  const [menuOpen, setMenuOpen] = useState(false);
   const years = yearChoices(minYear, maxYear);
 
   const open = () => {
@@ -62,8 +64,10 @@ export function YearField(props: YearFieldProps) {
               state: year === value ? ('on' as const) : ('off' as const),
             }))}
             onPressAction={({ nativeEvent }) => onChange(Number(nativeEvent.event))}
+            onOpenMenu={() => setMenuOpen(true)}
+            onCloseMenu={() => setMenuOpen(false)}
           >
-            <YearBox {...props} open={false} />
+            <YearBox {...props} open={menuOpen} />
           </MenuView>
         )}
         {value !== undefined ? (
