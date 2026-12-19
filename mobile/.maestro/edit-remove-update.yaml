@@ -48,14 +48,14 @@ env:
 - tapOn:
     id: 'edit-update-submit'
 
-# Our server keeps the change: the toast, then the first card with the new words and "edited" after the time.
+# Our server keeps the change: the toast, then the first card with the new words.
 - extendedWaitUntil:
     visible: 'Updated'
     timeout: 60000
 - extendedWaitUntil:
     visible: ${output.words}
     timeout: 20000
-- assertVisible: 'Trainer · .* · edited'
+# The " · edited" after the time sits inside the name button, whose own label hides it from Maestro; post-meta.test.ts covers it.
 
 # Remove update: the question first, then the update is gone from the feed.
 - tapOn:

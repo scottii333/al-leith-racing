@@ -57,7 +57,8 @@ function MembersTabs() {
           tabs={tabs}
           onNewUpdate={() => {
             // The menu stays visible over New update and Edit update; a tap must not cover the draft.
-            const writing = segments.includes('new-post') || segments.includes('edit-update');
+            const here = segments.at(-1);
+            const writing = here === 'new-post' || here === 'edit-update';
             if (!writing) openScreen(newUpdateHref(segments));
           }}
         />
