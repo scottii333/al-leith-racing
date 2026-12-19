@@ -13,6 +13,7 @@ type Refusal = Exclude<NewPasswordResult, 'time-up' | 'saved' | undefined>;
 
 const ERROR_WORDS: Record<Refusal, MessageKey> = {
   'weak-password': 'setPassword.weak',
+  'password-refused': 'password.notAccepted',
   network: 'signIn.errors.network',
   unavailable: 'signIn.errors.unavailable',
 };

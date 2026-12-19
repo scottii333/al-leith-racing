@@ -123,6 +123,8 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
  */
 export async function finishSignIn(): Promise<SessionProblem | undefined> {
   round += 1;
+  // Set before the session starts, so the members' area can never open first and miss the question.
+  faceIdQuestionDue = true;
   const problem = await loadSession().catch(() => 'network' as const);
   // A sign-out while waiting already ended everything.
   if (problem === 'stale') return 'network';
@@ -131,7 +133,6 @@ export async function finishSignIn(): Promise<SessionProblem | undefined> {
     await signOutOfCognito();
     return problem;
   }
-  faceIdQuestionDue = true;
   return undefined;
 }
 

@@ -4,6 +4,9 @@
  */
 export const PASSWORD_MIN = 12;
 
+/** The longest password Cognito accepts. */
+export const PASSWORD_MAX = 256;
+
 export type NewPasswordProblem = 'tooShort' | 'mismatch';
 export type PasswordProblem = NewPasswordProblem | 'missing' | 'same';
 

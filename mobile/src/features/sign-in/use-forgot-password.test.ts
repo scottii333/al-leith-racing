@@ -28,6 +28,7 @@ describe('resetOutcome', () => {
     expect(resetOutcome('wrong-code')).toBe('forgotPassword.errors.wrongCode');
     expect(resetOutcome('expired-code')).toBe('forgotPassword.errors.expiredCode');
     expect(resetOutcome('weak-password')).toBe('setPassword.weak');
+    expect(resetOutcome('password-refused')).toBe('password.notAccepted');
     expect(resetOutcome('too-many')).toBe('signIn.errors.tooMany');
   });
 });
