@@ -3,8 +3,11 @@ import { useSyncExternalStore } from 'react';
 /** How long a toast stays: long enough to read two or three words, short enough not to linger (decision 0071). */
 export const TOAST_MS = 2500;
 
-/** The toast on screen: its words, and a number that changes with each new toast so it shows again. */
-export type Toast = { text: string; id: number };
+/** A toast says a change was kept (a tick) or could not be kept (a warning sign). */
+export type ToastTone = 'done' | 'problem';
+
+/** The toast on screen: its words, its tone, and a number that changes with each new toast so it shows again. */
+export type Toast = { text: string; id: number; tone: ToastTone };
 
 let current: Toast | undefined;
 let nextId = 1;
@@ -23,10 +26,10 @@ export function hideToast(): void {
   set(undefined);
 }
 
-/** Shows a short "saved" message at the top; a new one replaces the last and starts its own time. */
-export function showToast(text: string, lastsMs = TOAST_MS): void {
+/** Shows a short message at the top, "saved" by default; a new one replaces the last and starts its own time. */
+export function showToast(text: string, tone: ToastTone = 'done', lastsMs = TOAST_MS): void {
   clearTimeout(timer);
-  set({ text, id: nextId++ });
+  set({ text, id: nextId++, tone });
   timer = setTimeout(hideToast, lastsMs);
 }
 

@@ -17,6 +17,13 @@ describe('showToast', () => {
     expect(getToast()).toBeUndefined();
   });
 
+  it('is a done toast unless it says it is a problem', () => {
+    showToast('Name saved');
+    expect(getToast()?.tone).toBe('done');
+    showToast('Like not saved. Try again.', 'problem');
+    expect(getToast()?.tone).toBe('problem');
+  });
+
   it('lets a new toast replace the last one, with its own full time', () => {
     showToast('Horse added');
     const first = getToast()?.id;
