@@ -67,7 +67,7 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         actionOff={editing && !changed}
       />
       <FormScroll
-        contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
+        contentContainerClassName="gap-md self-center px-md pt-sm"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
         <HorseBoxes {...props} />

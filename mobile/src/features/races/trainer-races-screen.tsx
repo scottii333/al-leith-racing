@@ -12,7 +12,6 @@ import { size, spacing } from '@/constants/theme';
 import { addPlace } from '@/features/members/add-place';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
@@ -45,8 +44,7 @@ export function TrainerRacesScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<UpcomingRace>>();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ side: spacing.md });
   const today = useToday();
   const server = useOwnRaces();
   const slow = useSlowWait(server.waiting);
@@ -76,7 +74,7 @@ export function TrainerRacesScreen() {
           </Animated.View>
         )}
         refreshControl={pullDownControl(loaded ? pull : undefined)}
-        contentContainerClassName="gap-sm self-center tablet:max-w-form"
+        contentContainerClassName="gap-sm self-center"
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
           width: '100%',

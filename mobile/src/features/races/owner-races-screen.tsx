@@ -9,7 +9,6 @@ import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { type UpcomingRace, useUpcomingRaces } from '@/lib/api/races';
@@ -52,8 +51,7 @@ function NoRaces({ filtered }: { filtered: boolean }) {
 export function OwnerRacesScreen() {
   const insets = useSafeAreaInsets();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<UpcomingRace>>();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
+  const edges = useSafePadding({ side: spacing.md });
   const server = useUpcomingRaces();
   const races = useOwnerRaces(server.races ?? NONE);
   const slow = useSlowWait(server.waiting);
@@ -76,7 +74,7 @@ export function OwnerRacesScreen() {
           </Animated.View>
         )}
         refreshControl={pullDownControl(loaded ? pull : undefined)}
-        contentContainerClassName="gap-sm self-center tablet:max-w-form"
+        contentContainerClassName="gap-sm self-center"
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
