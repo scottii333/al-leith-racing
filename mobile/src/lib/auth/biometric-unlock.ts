@@ -19,6 +19,8 @@ const SWITCH_KEY = 'biometric-unlock.on';
 /** Readable only after Face ID or a fingerprint. */
 const LOCKED_KEY = 'biometric-unlock.key';
 const LOCKED_VALUE = 'unlock';
+/** Profile ids already asked "Use Face ID next time?" (decision 0084); signing out keeps them. */
+const ASKED_KEY = 'biometric-unlock.asked';
 
 export type TurnOnResult = 'on' | 'not-set-up' | 'cancelled';
 export type UnlockResult = 'unlocked' | 'cancelled' | 'changed';
@@ -88,4 +90,31 @@ export async function unlockWithBiometrics(
   // Signing out removes the pass before the switch, so closing the app midway never opens it unlocked.
   await signOut();
   return 'changed';
+}
+
+async function askedIds(store: BiometricStoreApi): Promise<string[] | undefined> {
+  try {
+    return ((await store.getItemAsync(ASKED_KEY)) ?? '').split(',').filter(Boolean);
+  } catch {
+    return undefined;
+  }
+}
+
+/** True when this person was asked before. An unreadable note counts as asked, so nobody is nagged. */
+export async function wasAskedAboutBiometrics(
+  store: BiometricStoreApi,
+  profileId: string,
+): Promise<boolean> {
+  const ids = await askedIds(store);
+  return ids === undefined || ids.includes(profileId);
+}
+
+/** Written when the question shows, so closing the app midway also counts as an answer. */
+export async function markAskedAboutBiometrics(
+  store: BiometricStoreApi,
+  profileId: string,
+): Promise<void> {
+  const ids = await askedIds(store);
+  if (ids === undefined || ids.includes(profileId)) return;
+  await store.setItemAsync(ASKED_KEY, [...ids, profileId].join(',')).catch(() => undefined);
 }

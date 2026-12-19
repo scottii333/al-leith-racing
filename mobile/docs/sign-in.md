@@ -22,6 +22,29 @@
 - iPhone starts the fade as the keyboard starts to slide. Android only reports the keyboard after it has opened, so there the fade starts a moment later. On Android the page also shrinks above the keyboard by itself (see [responsive.md](./responsive.md), "Forms move above the keyboard").
 - Tapping outside a box while the keyboard is up closes it, and a tap on a button still works the first time.
 
+## The Face ID question after sign-in
+
+Built 2026-12-19 ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md), rule R31). After a password sign-in (Sign in, Set your password, or Forgot password), once the members' area is open, a small dialog shows: **Use Face ID next time?** On Android it says **Use fingerprint or face next time?** The buttons are **Not now** and **Turn on**. If the person must first agree to the community rules, the question comes after **I agree**.
+
+- **Once only:** each person is asked once on each phone, written down when the question shows. Not now, closing the app or signing out never brings it back; Settings still has the switch.
+- **Not asked** when the unlock is already on, when the phone has no Face ID or fingerprint set up, or when the app only brings the saved pass back (opening the app, coming back from the background).
+- **Turn on** does what the Settings switch does: one successful scan, then the unlock is on.
+- Code: `takeFaceIdQuestion` in `src/lib/auth/index.ts`, the note in `src/lib/auth/biometric-unlock.ts`, the question in `src/features/members/face-id-question.tsx` (drawn with `src/components/ui/confirm-dialog.tsx`), started from `src/app/members/_layout.tsx`.
+- **Checked:** by tests (`src/lib/auth/face-id-question.test.ts`). The question itself and the scan need a phone with a face or fingerprint set up, so it is part of the check on the owner's own phone.
+
+```mermaid
+flowchart LR
+  signin["Password sign-in"] --> rules{"Rules to accept?"}
+  rules -->|"yes"| agree["Community rules, I agree"]
+  rules -->|"no"| members["Members' area"]
+  agree --> members
+  members --> ask{"Unlock off, phone ready, never asked?"}
+  ask -->|"yes: written down as asked"| q["Use Face ID next time?"]
+  ask -->|"no"| stay["Nothing shows"]
+  q -->|"Turn on: one scan"| on["Unlock on"]
+  q -->|"Not now"| stay
+```
+
 ## Staying signed in
 
 When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the Cognito pass kept in the phone's secure storage and asks our API for their profile again, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome.

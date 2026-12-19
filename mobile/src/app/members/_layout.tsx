@@ -6,6 +6,7 @@ import { CommunityRulesScreen } from '@/features/community-rules/community-rules
 import { useAppLocked } from '@/features/launch/app-lock';
 import { linkInTab } from '@/features/launch/link-tab';
 import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
+import { FaceIdQuestion } from '@/features/members/face-id-question';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
@@ -53,15 +54,19 @@ function MembersTabs() {
       {mustAgreeToRules(session) ? (
         <CommunityRulesScreen />
       ) : (
-        <MembersNavigator
-          tabs={tabs}
-          onNewUpdate={() => {
-            // The menu stays visible over New update and Edit update; a tap must not cover the draft.
-            const here = segments.at(-1);
-            const writing = here === 'new-post' || here === 'edit-update';
-            if (!writing) openScreen(newUpdateHref(segments));
-          }}
-        />
+        <>
+          {/* Mounted only once the rules are agreed, so the question never shows over them. */}
+          <FaceIdQuestion />
+          <MembersNavigator
+            tabs={tabs}
+            onNewUpdate={() => {
+              // The menu stays visible over New update and Edit update; a tap must not cover the draft.
+              const here = segments.at(-1);
+              const writing = here === 'new-post' || here === 'edit-update';
+              if (!writing) openScreen(newUpdateHref(segments));
+            }}
+          />
+        </>
       )}
     </>
   );
