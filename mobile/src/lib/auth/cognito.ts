@@ -91,13 +91,16 @@ export async function signInWithCognito(email: string, password: string): Promis
 
 /** What happened after an invited person chose their own password. */
 export type NewPasswordAnswer =
-  'signed-in' | 'weak-password' | 'time-up' | 'network' | 'unavailable';
+  'signed-in' | 'weak-password' | 'password-refused' | 'time-up' | 'network' | 'unavailable';
 
 /** What Cognito's refusal of a new password means for the person. */
 export function newPasswordRefusal(error: unknown): NewPasswordAnswer {
   if (isOffline(error)) return 'network';
   const name = cognitoErrorName(error);
   if (name === 'InvalidPasswordException') return 'weak-password';
+  // A space at the start or end, or a very long text: retrying never works, and length is not the cause.
+  if (name === 'InvalidParameterException' || name === 'PasswordHistoryPolicyViolationException')
+    return 'password-refused';
   // The waiting step lives only in this run of the app, and Cognito keeps it about 3 minutes.
   if (
     name === 'SignInException' ||
