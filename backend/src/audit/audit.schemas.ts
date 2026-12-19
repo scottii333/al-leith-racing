@@ -14,8 +14,11 @@ export const SHOW_KINDS = [
 // What a closed report was about, as the record keeps it in `details.kind`.
 export const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
 
-// A time zone the server knows, so the day an entry falls on is the day the phone shows.
+// Only named zones: Postgres reads an offset such as +05:00 with the opposite sign, or fails on it.
+const NAMED_ZONE = /^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/;
+
 const timeZoneSchema = z.string().refine((zone) => {
+  if (!NAMED_ZONE.test(zone)) return false;
   try {
     new Intl.DateTimeFormat('en', { timeZone: zone });
     return true;

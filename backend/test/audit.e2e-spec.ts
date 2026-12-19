@@ -341,6 +341,13 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
       expect(dubai.body.count).toBe(1);
     });
 
+    it('accepts a named zone with a sign, which Postgres reads as written', async () => {
+      const gmtPlus4 = await ask({ month: '3', timeZone: 'Etc/GMT-4' }).expect(
+        200,
+      );
+      expect(gmtPlus4.body.count).toBe(1);
+    });
+
     it('combines the lines and pages through them', async () => {
       const first = await ask({
         show: 'hidden_or_restored',
@@ -366,6 +373,10 @@ describe('Admin record and bringing back hidden items (e2e)', () => {
         { month: '13' },
         { year: '1999' },
         { timeZone: 'Mars/Olympus' },
+        { timeZone: '+0530' },
+        { timeZone: '+05:00' },
+        { timeZone: '-03:30' },
+        { timeZone: '05:00' },
       ])
         await request(server())
           .get('/audit-log')
