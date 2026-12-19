@@ -7,9 +7,11 @@ import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import {
   biometricUnlockOwner,
   isBiometricUnlockOn,
+  markAskedAboutBiometrics,
   turnOffBiometricUnlock,
   turnOnBiometricUnlock,
   unlockWithBiometrics,
+  wasAskedAboutBiometrics,
   type TurnOnResult,
   type UnlockResult,
 } from '@/lib/auth/biometric-unlock';
@@ -52,9 +54,13 @@ export type NewPasswordResult = Exclude<NewPasswordAnswer, 'signed-in'> | 'saved
 /** Our profile id for the person signed in now, from `GET /me`; Face ID is tied to it. */
 let signedInAs: string | undefined;
 
+/** True from a password sign-in until the Face ID question was looked at once (decision 0084). */
+let faceIdQuestionDue = false;
+
 /** Ends the session on this phone and forgets who it belonged to. */
 function forgetSession() {
   signedInAs = undefined;
+  faceIdQuestionDue = false;
   endSession();
 }
 
@@ -113,6 +119,7 @@ export async function finishSignIn(): Promise<SessionProblem | undefined> {
     await signOutOfCognito();
     return problem;
   }
+  faceIdQuestionDue = true;
   return undefined;
 }
 
@@ -228,5 +235,16 @@ export type { TurnOnResult, UnlockResult };
 export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);
 export const turnOnBiometricUnlockHere = async (prompt: string): Promise<TurnOnResult> =>
   signedInAs ? turnOnBiometricUnlock(SecureStore, prompt, signedInAs) : 'cancelled';
+/** True once after a password sign-in if "Use Face ID next time?" should show, and notes the person as asked (decision 0084). */
+export async function takeFaceIdQuestion(): Promise<boolean> {
+  const profileId = signedInAs;
+  if (!faceIdQuestionDue || !profileId) return false;
+  faceIdQuestionDue = false;
+  if (!SecureStore.canUseBiometricAuthentication()) return false;
+  if (await isBiometricUnlockOn(SecureStore)) return false;
+  if (await wasAskedAboutBiometrics(SecureStore, profileId)) return false;
+  await markAskedAboutBiometrics(SecureStore, profileId);
+  return true;
+}
 export const turnOffBiometricUnlockHere = () => turnOffBiometricUnlock(SecureStore);
 export const unlockHere = (prompt: string) => unlockWithBiometrics(SecureStore, prompt, signOut);

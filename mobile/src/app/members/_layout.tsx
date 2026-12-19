@@ -7,6 +7,7 @@ import { useAppLocked } from '@/features/launch/app-lock';
 import { linkInTab } from '@/features/launch/link-tab';
 import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
+import { useFaceIdQuestion } from '@/features/members/use-face-id-question';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -35,6 +36,7 @@ function MembersTabs() {
   usePreventRemove(atStart, () => {
     if (Platform.OS === 'android') BackHandler.exitApp();
   });
+  useFaceIdQuestion(session !== undefined && !mustAgreeToRules(session));
 
   if (!session && isRestoringSignIn()) {
     // On a slow network the kept pass may still be read: the page waits on Welcome and opens after.

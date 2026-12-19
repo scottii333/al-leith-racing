@@ -2,8 +2,10 @@ import {
   biometricUnlockOwner,
   isBiometricUnlockOn,
   turnOffBiometricUnlock,
+  markAskedAboutBiometrics,
   turnOnBiometricUnlock,
   unlockWithBiometrics,
+  wasAskedAboutBiometrics,
   type BiometricStoreApi,
 } from '@/lib/auth/biometric-unlock';
 
@@ -105,5 +107,33 @@ describe('biometric unlock', () => {
     await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
     await turnOffBiometricUnlock(store.api);
     expect(store.values.size).toBe(0);
+  });
+});
+
+describe('the Face ID question (decision 0084)', () => {
+  it('starts as not asked, and remembers each person on their own', async () => {
+    const store = fakeStore();
+    expect(await wasAskedAboutBiometrics(store.api, 'p1')).toBe(false);
+    await markAskedAboutBiometrics(store.api, 'p1');
+    expect(await wasAskedAboutBiometrics(store.api, 'p1')).toBe(true);
+    expect(await wasAskedAboutBiometrics(store.api, 'p2')).toBe(false);
+    await markAskedAboutBiometrics(store.api, 'p2');
+    await markAskedAboutBiometrics(store.api, 'p2');
+    expect(store.values.get('biometric-unlock.asked')).toBe('p1,p2');
+  });
+
+  it('is not forgotten when the unlock is turned off, for example at sign out', async () => {
+    const store = fakeStore();
+    await markAskedAboutBiometrics(store.api, 'p1');
+    await turnOffBiometricUnlock(store.api);
+    expect(await wasAskedAboutBiometrics(store.api, 'p1')).toBe(true);
+  });
+
+  it('counts an unreadable note as asked, so nobody is asked twice by mistake', async () => {
+    const store = fakeStore();
+    store.api.getItemAsync = async () => {
+      throw new Error('unreadable');
+    };
+    expect(await wasAskedAboutBiometrics(store.api, 'p1')).toBe(true);
   });
 });
