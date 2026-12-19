@@ -67,7 +67,7 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
         </View>
         <View className="flex-1 gap-hair">
           {trainer ? (
-            <Text className="text-caption font-semibold text-primary" numberOfLines={1}>
+            <Text className="text-label text-primary" numberOfLines={1}>
               {trainer}
             </Text>
           ) : null}
