@@ -194,7 +194,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 
 | Setting | What it is |
 |---|---|
-| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake |
+| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake. `development` is also refused when `DATABASE_URL` is not on this computer (localhost), so a real server cannot show `/docs` by choosing it |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password |
 | `MEDIA_BUCKET` | The private S3 bucket for update photos and videos. Optional: without it posting answers 503 "Photos and videos are not available yet" and the rest works. Public value (a name, not a key); access comes from the role |

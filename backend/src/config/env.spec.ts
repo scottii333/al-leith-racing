@@ -103,4 +103,17 @@ describe('envSchema', () => {
         .success,
     ).toBe(false);
   });
+
+  it('refuses "development" with a database that is not on this computer, so /docs never opens on a real server', () => {
+    const base = { ...cognito, NODE_ENV: 'development' };
+    expect(
+      envSchema.safeParse({
+        ...base,
+        DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
+      }).success,
+    ).toBe(false);
+    expect(envSchema.safeParse({ ...base, DATABASE_URL: url }).success).toBe(
+      true,
+    );
+  });
 });

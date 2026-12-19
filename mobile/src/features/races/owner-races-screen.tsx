@@ -97,7 +97,7 @@ export function OwnerRacesScreen() {
             >
               {t('ownerRaces.title')}
             </Text>
-            <RacesFilterBar races={races} loaded={loaded} />
+            <RacesFilterBar races={races} loaded={loaded} failed={server.failed} />
             {loaded && server.failed ? (
               <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
             ) : null}

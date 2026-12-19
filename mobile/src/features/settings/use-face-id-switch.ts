@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useTranslation } from '@/i18n';
@@ -16,13 +17,16 @@ export function useFaceIdSwitch() {
   const { t } = useTranslation();
   const [on, setOn] = useState(false);
 
-  useEffect(() => {
-    let current = true;
-    void biometricUnlockIsOn().then((value) => current && setOn(value));
-    return () => {
-      current = false;
-    };
-  }, []);
+  // Read again each time the page is shown, since the question can turn it on elsewhere.
+  useFocusEffect(
+    useCallback(() => {
+      let current = true;
+      void biometricUnlockIsOn().then((value) => current && setOn(value));
+      return () => {
+        current = false;
+      };
+    }, []),
+  );
 
   const change = useCallback(
     async (next: boolean) => {

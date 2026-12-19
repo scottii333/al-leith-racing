@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { limitSchema } from '../common/paging.js';
+import { safeText } from '../common/safe-text.js';
 
 // Spam or advertising; rude, abusive or hateful; false or misleading; something else (decision 0075).
 const REPORT_REASONS = ['spam', 'abuse', 'false', 'other'] as const;
@@ -10,10 +11,7 @@ export const createReportSchema = z
     kind: z.enum(['update', 'comment', 'member']),
     id: z.uuid(),
     reason: z.enum(REPORT_REASONS),
-    details: z
-      .string()
-      .trim()
-      .max(500)
+    details: safeText(500, { multiline: true, min: 0 })
       .optional()
       .transform((value) => value || undefined),
   })
