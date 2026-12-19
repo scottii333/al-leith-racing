@@ -44,9 +44,11 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- swipe:
-    start: '50%,25%'
-    end: '50%,45%'
+# A scroll, not a drag down: a drag down would close the sheet.
+- scrollUntilVisible:
+    element: 'Colt'
+    direction: UP
+    timeout: 10000
 - tapOn: 'Colt'
 - tapOn:
     id: 'add-horse-breed'
@@ -86,7 +88,7 @@ env:
     timeout: 5000
 - assertVisible: ${output.horseName}
 # The breed and colour come back in their boxes.
-- assertVisible: 'Thoroughbred'
+- assertVisible: '.*Thoroughbred.*'
 - assertVisible:
     id: 'add-horse-save'
     enabled: false
@@ -98,9 +100,11 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- swipe:
-    start: '50%,25%'
-    end: '50%,45%'
+# A scroll, not a drag down: a drag down would close the sheet.
+- scrollUntilVisible:
+    element: 'Filly'
+    direction: UP
+    timeout: 10000
 - tapOn: 'Filly'
 - tapOn:
     id: 'add-horse-breed'

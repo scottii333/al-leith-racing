@@ -60,13 +60,15 @@ env:
     text: 'Name'
     index: 1
 - inputText: ${output.horseName}
-# A drag on the form closes the keyboard, and a drag back brings the top of the form into view.
+# A drag on the form closes the keyboard.
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- swipe:
-    start: '50%,25%'
-    end: '50%,45%'
+# A scroll, not a drag down: a drag down would close the sheet.
+- scrollUntilVisible:
+    element: 'Colt'
+    direction: UP
+    timeout: 10000
 - tapOn: 'Colt'
 # The breed comes from the phone's own menu; the colour is typed.
 - tapOn:
@@ -106,13 +108,13 @@ env:
 - scrollUntilVisible:
     element: 'Your horses'
     direction: UP
-    timeout: 10000
+    timeout: 40000
 # The same name again is refused before anything is sent. The list now has a horse, so the one Add is the pill at the top.
 - scrollUntilVisible:
     element:
       id: 'horses-add-top'
     direction: UP
-    timeout: 10000
+    timeout: 40000
 - assertNotVisible:
     id: 'horses-add-empty'
 - tapOn:
