@@ -7,6 +7,7 @@ import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import {
   horses,
   horseTrainers,
+  horseWins,
   profiles,
   wins,
 } from '../database/schema/index.js';
@@ -159,14 +160,21 @@ export class HorsesRepository {
           .for('update');
         if (!current) return 'not-found';
         // Decision 0077: wins are public facts, so their horse keeps the name the stable published, capitals included.
-        // Hidden wins count too, since the admin can bring them back.
+        // Hidden wins count too, since the admin can bring them back; so do a trainer's own wins in the Record (decision 0088).
         if (input.name !== current.name) {
           const [win] = await tx
             .select({ id: wins.id })
             .from(wins)
             .where(eq(wins.horseId, id))
             .limit(1);
-          if (win) return 'has-wins';
+          const [recordWin] = win
+            ? []
+            : await tx
+                .select({ id: horseWins.id })
+                .from(horseWins)
+                .where(eq(horseWins.horseId, id))
+                .limit(1);
+          if (win || recordWin) return 'has-wins';
         }
         const [row] = await tx
           .update(horses)
