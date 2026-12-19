@@ -1424,6 +1424,7 @@
     "closed": "Closed",
     "empty": "No reports",
     "cantLoad": "Could not load reports",
+    "cantClose": "Could not close this report",
     "openCount": "{count} open",
     "accountRole": "Account · {role}",
     "quote": "“{text}”",
