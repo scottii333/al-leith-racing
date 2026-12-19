@@ -11,6 +11,7 @@ type ChoiceMarkProps = {
 
 const MARK = 22;
 const DOT = 10;
+const TICK = 14;
 
 /**
  * The tick box or round button drawn at the end of a choice row. Only a picture: the row around it
@@ -35,10 +36,10 @@ export function ChoiceMark({ state, shape }: ChoiceMarkProps) {
   return (
     <View
       accessible={false}
-      className={`items-center justify-center rounded-sm border-2 ${on ? 'border-primary bg-primary' : 'border-border'}`}
+      className={`items-center justify-center rounded-check border-2 ${on ? 'border-primary bg-primary' : 'border-border'}`}
       style={{ width: MARK, height: MARK }}
     >
-      {on ? <Icon name="check" size={13} color={theme['on-primary']} /> : null}
+      {on ? <Icon name="check" size={TICK} color={theme['on-primary']} /> : null}
     </View>
   );
 }

@@ -34,6 +34,7 @@ module.exports = {
     fontFamily: mapValues(tokens.fonts, (name) => [name]),
     minHeight: {
       control: px(tokens.size.control),
+      search: px(tokens.size.search),
       touch: px(tokens.size.touch),
       row: px(tokens.size.row),
       profile: px(tokens.size.profileCard),

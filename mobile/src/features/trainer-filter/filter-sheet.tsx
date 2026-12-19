@@ -85,7 +85,7 @@ function SheetTop({ title, onClear, onClose }: SheetTopProps) {
       onPress={onClear}
       className="min-h-touch justify-center active:opacity-70"
     >
-      <Text className="text-body text-primary">{t('trainerFilter.clearAll')}</Text>
+      <Text className="text-label font-normal text-foreground">{t('trainerFilter.clearAll')}</Text>
     </Pressable>
   );
   const heading = (

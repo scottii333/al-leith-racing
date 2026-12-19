@@ -29,6 +29,15 @@ describe('fieldBoxClass', () => {
     expect(fieldBoxClass({ radius: 'full' })).toContain('rounded-full');
   });
 
+  it('is 46 high with 14 inside for the search bar, and 48 with 16 for the rest', () => {
+    const slim = fieldBoxClass({ slim: true }).split(' ');
+    expect(slim).toEqual(expect.arrayContaining(['min-h-search', 'px-inset']));
+    expect(slim).not.toContain('min-h-control');
+    expect(fieldBoxClass({}).split(' ')).toEqual(
+      expect.arrayContaining(['min-h-control', 'px-md']),
+    );
+  });
+
   it('fades a box that cannot be changed', () => {
     expect(fieldBoxClass({ disabled: true })).toContain('opacity-40');
     expect(fieldBoxClass({})).toContain('opacity-100');

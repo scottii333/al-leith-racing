@@ -3,10 +3,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChoiceMark } from '@/components/ui/choice-mark';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
-import { size } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
-const AVATAR = Math.round(size.avatar * 0.7);
+const AVATAR = spacing.xl + spacing.sm;
 
 type SectionProps = { title: string; one: boolean; children: ReactNode };
 
@@ -32,19 +32,17 @@ type OptionRowProps = { label: string; on: boolean; onPress: () => void };
 /** A "pick one" row with a round button at the end, such as All or Unseen, or a sort. */
 export function OptionRow({ label, on, onPress }: OptionRowProps) {
   return (
-    <>
-      <Pressable
-        accessibilityRole="radio"
-        accessibilityLabel={label}
-        accessibilityState={{ checked: on }}
-        onPress={onPress}
-        className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
-      >
-        <Text className="flex-1 text-body text-foreground">{label}</Text>
-        <ChoiceMark state={on ? 'on' : 'off'} shape="round" />
-      </Pressable>
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: on }}
+      onPress={onPress}
+      className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
+    >
+      <Text className="flex-1 text-body text-foreground">{label}</Text>
+      <ChoiceMark state={on ? 'on' : 'off'} shape="round" />
       <Divider />
-    </>
+    </Pressable>
   );
 }
 
@@ -74,19 +72,22 @@ export function AccountTrainerSection({ trainers, chosen, onPick }: AccountTrain
             className="min-h-control flex-row items-center gap-compact py-sm active:opacity-70"
           >
             <LogoAvatar photoUrl={photoUrl} size={AVATAR} />
-            <Text className="flex-1 text-label text-foreground" numberOfLines={1}>
+            <Text className="flex-1 text-body font-semibold text-foreground" numberOfLines={1}>
               {name}
             </Text>
             <ChoiceMark state={chosen.includes(id) ? 'on' : 'off'} shape="box" />
+            <Divider />
           </Pressable>
-          <Divider />
         </Fragment>
       ))}
     </SheetSection>
   );
 }
 
-/** A thin line under a row. Its own view, because a bottom border drew side lines too on iPhone. */
+/**
+ * A thin line along the row's foot, inside its 48 so rows are 48 apart as drawn. Its own view,
+ * because a bottom border drew side lines too on iPhone.
+ */
 function Divider() {
-  return <View className="h-hair bg-hairline" />;
+  return <View className="absolute bottom-0 end-0 start-0 h-hair bg-hairline" />;
 }

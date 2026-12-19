@@ -120,13 +120,15 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 The search box to type in, in the shared field box with its hint inside (since 2026-12-16): give it `value` and `onChangeText`. Every search in the app uses it, Community's included. (The mode where the whole bar opened something was removed on 2026-11-14, when Races got a typed search, [decision 0043](./decisions/0043-owner-races-all-trainers.md).) `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
 
+**Look, checked against the iPhone canvas on 2026-12-19 (owner Updates and Horses boards):** the box is 46 high (`min-h-search`) with 14 inside (`px-inset`) and a 20 search icon in the muted blue, 10 between icon and hint (`gap-snug`); the Filter button is a 44 circle with a 22 icon, 10 from the box. At rest it is cream with a dark icon; with a choice on it turns the main (navy) colour with a light icon, and the number sits in a red badge (18 across, 11 bold) hanging 6 above and 4 past the button's end corner. The look of the button is `filterButtonLook` (`src/components/ui/filter-button-look.ts`, with tests).
+
 ## Add pill — `src/components/ui/add-pill.tsx`
 
 A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). `wide` makes it fill the row, 48 high with a 16 plus, as Add win on a horse's Record. It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
 
 ## Choice mark — `src/components/ui/choice-mark.tsx`
 
-The tick box (`box`) or round button (`round`) at the end of a choice row: ticked or empty. Only a picture; the row tells screen readers whether it is ticked.
+The tick box (`box`) or round button (`round`) at the end of a choice row: ticked or empty. Only a picture; the row tells screen readers whether it is ticked. The box has corners 5 round (`rounded-check`) and a 14 tick, as the canvas draws the Trainer rows of the Filter sheet.
 
 ## Page dots — `src/components/ui/page-dots.tsx`
 

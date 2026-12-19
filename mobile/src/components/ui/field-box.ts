@@ -5,7 +5,14 @@ import type { Palette } from '@/constants/theme';
 /** The corner: 16 for every box, 20 for the update's text, a full pill for the comment line. */
 export type FieldRadius = 'lg' | 'card' | 'full';
 
-type FieldState = { error?: boolean; focused?: boolean; disabled?: boolean; radius?: FieldRadius };
+type FieldState = {
+  error?: boolean;
+  focused?: boolean;
+  disabled?: boolean;
+  radius?: FieldRadius;
+  /** The search bar's slimmer box (46 high, 14 inside), as the canvas draws it. */
+  slim?: boolean;
+};
 
 // Whole class names, so the styling tool can find them.
 const RADIUS: Record<FieldRadius, string> = {
@@ -18,9 +25,16 @@ const RADIUS: Record<FieldRadius, string> = {
  * One look for every box you type in or choose from, so forms never drift apart (decision 0070).
  * The soft fill alone is too faint to find, so the thin edge is what passes the 3 to 1 rule (WCAG 1.4.11).
  */
-export function fieldBoxClass({ error, focused, disabled, radius = 'lg' }: FieldState): string {
+export function fieldBoxClass({
+  error,
+  focused,
+  disabled,
+  radius = 'lg',
+  slim,
+}: FieldState): string {
   const edge = error ? 'border-error' : focused ? 'border-primary' : 'border-field-edge';
-  return `min-h-control ${RADIUS[radius]} border bg-field px-md ${edge} ${disabled ? 'opacity-40' : 'opacity-100'}`;
+  const size = slim ? 'min-h-search px-inset' : 'min-h-control px-md';
+  return `${size} ${RADIUS[radius]} border bg-field ${edge} ${disabled ? 'opacity-40' : 'opacity-100'}`;
 }
 
 /** A shadow draws the second line, so the box looks thicker while typing or wrong without moving anything. */
