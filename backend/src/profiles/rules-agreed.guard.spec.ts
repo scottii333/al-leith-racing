@@ -93,6 +93,14 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'HorseWinsController.restore',
   // Figures, not words one member writes for others.
   'StableFactsController.save',
+  // The public team (decision 0092): only the system admin writes it, and members read none of it as theirs.
+  'ContentTrainersController.create',
+  'ContentTrainersController.edit',
+  'ContentTrainersController.reorder',
+  'ContentTrainersController.restore',
+  'ContentTrainersController.setHorses',
+  'ContentTrainersController.requestPhotoUpload',
+  'ContentTrainersController.setPhoto',
   // The public horses are the admin's own facts, not words members write to each other.
   'ContentHorsesController.create',
   'ContentHorsesController.update',

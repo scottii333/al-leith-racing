@@ -12,6 +12,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { PublicContentModule } from './content/public/public-content.module.js';
 import { StableFactsModule } from './content/stable-facts/stable-facts.module.js';
+import { ContentTrainersModule } from './content/trainers/trainers-admin.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { TrainersModule } from './trainers/trainers.module.js';
@@ -51,6 +52,7 @@ import { WinsModule } from './wins/wins.module.js';
     ContentHorsesModule,
     ProfilesModule,
     AuditModule,
+    ContentTrainersModule,
   ],
   // Every @Body, @Query and @Param schema is checked here, in the app and in the tests alike.
   // Every unexpected error is logged here too, so a failed save never writes its values to the log.

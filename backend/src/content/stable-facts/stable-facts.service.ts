@@ -1,9 +1,6 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Member } from '../../auth/member.js';
+import { contentConflict } from '../content-errors.js';
 import { stableFactsAnswer } from './stable-facts.answer.js';
 import {
   StableFactsRepository,
@@ -33,12 +30,7 @@ export class StableFactsService {
     if (result.done === 'missing')
       throw new NotFoundException('The stable numbers are not set up');
     if (result.done === 'conflict')
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        message: 'Someone changed this',
-        errorCode: 'version_conflict',
-      });
+      throw contentConflict('version_conflict', 'Someone changed this');
     return adminAnswer(result.row);
   }
 }
