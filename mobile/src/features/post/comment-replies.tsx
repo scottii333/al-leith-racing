@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import { useReplies } from '@/lib/api/comment-replies';
@@ -46,7 +47,7 @@ export function CommentReplies({
               onEdit={onEdit}
             />
           ))}
-          {server.waiting || server.loadingMore ? <ActivityIndicator /> : null}
+          {server.waiting || server.loadingMore ? <ReplyShape /> : null}
           {server.failed ? <RepliesProblem onRetry={server.reload} /> : null}
           {server.hasMore && !server.loadingMore ? (
             <TextLink words={t('comments.moreReplies')} onPress={server.loadMore} />
@@ -55,6 +56,18 @@ export function CommentReplies({
       ) : null}
       <TextLink dash words={t(words.key, words.values)} onPress={() => onToggle(comment.id)} />
     </View>
+  );
+}
+
+/** The shape of one reply while replies load, the same shimmer as the rest of the app (decision 0064). */
+function ReplyShape() {
+  return (
+    <Skeleton>
+      <View className="gap-xs">
+        <SkeletonBlock className="h-md w-1/2 rounded-sm" />
+        <SkeletonBlock className="h-compact w-1/3 rounded-sm" />
+      </View>
+    </Skeleton>
   );
 }
 
