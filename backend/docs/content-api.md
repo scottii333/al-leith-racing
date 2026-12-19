@@ -4,6 +4,8 @@
 
 **State (2026-12-20):** the contract is written. Built so far: the schema (slice B1), the shared rules (B2), the public answer `GET /content` and the stable numbers' two admin addresses (B6: `src/content/public/`, `src/content/stable-facts/`). The trainer, horse and win admin addresses are not built yet. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
 
+**Built so far (slice B4):** the five addresses of the public horses, `GET`, `POST`, `PATCH`, `DELETE` and `POST .../restore` under `/admin/content/horses` (`src/content/horses/`, tests in `test/content-horses.e2e-spec.ts`). A horse's `bredIn` may be left out or `null` (the seed has horses without one). An edit that changes nothing saves nothing: the same version comes back and the record gets no line. Hiding or restoring one that is already so answers 204 and writes nothing.
+
 ## 1. The addresses and who may call them
 
 | Address | Who | Answers |

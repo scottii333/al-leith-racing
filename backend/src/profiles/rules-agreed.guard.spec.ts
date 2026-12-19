@@ -93,6 +93,10 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'HorseWinsController.restore',
   // Figures, not words one member writes for others.
   'StableFactsController.save',
+  // The public horses are the admin's own facts, not words members write to each other.
+  'ContentHorsesController.create',
+  'ContentHorsesController.update',
+  'ContentHorsesController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
