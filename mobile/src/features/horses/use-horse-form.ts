@@ -11,12 +11,15 @@ import { showToast } from '@/lib/toast';
 import { checkHorseForm, type HorseEditing, horseChanged } from './horse-editing';
 import { outcomeOfAdd } from './horse-form-outcome';
 
-const EMPTY: HorseInput = { name: '', foaled: '' };
+const EMPTY: HorseInput = { name: '', foaled: '', colour: '', sire: '', dam: '' };
 
 /** Which problems belong to which box. */
 const PROBLEMS_OF: Partial<Record<keyof HorseInput, readonly HorseProblem[]>> = {
   name: ['name', 'duplicate', 'wins'],
   foaled: ['foaled'],
+  colour: ['colour'],
+  sire: ['sire'],
+  dam: ['dam'],
 };
 
 /** The boxes, their problems and Cancel; a late answer never writes on a sheet closed and opened again. */

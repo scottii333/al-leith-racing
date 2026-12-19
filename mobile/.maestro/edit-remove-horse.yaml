@@ -1,7 +1,7 @@
 # A trainer's own horse, edited and then removed (development build only, signed in as Karl Burke, the
 # local API with PATCH and DELETE /horses/<id> running, `npx expo start` running): add a horse with a new
-# made-up name, open its page, "..." then Edit horse (new name, Filly, Save), see the new name and Filly,
-# then "..." and Remove horse, answer the question with Remove and see the horse leave the Horses list
+# made-up name, a breed and a colour, open its page, "..." then Edit horse (new name, Filly, a new breed and
+# colour, Save), see them on the page, then "..." and Remove horse, answer the question with Remove and see the horse leave the Horses list
 # (issue #285, rule R9, decision 0077).
 #
 # The flow adds its own horse and removes it again, so it leaves nothing behind in the list, and it
@@ -31,7 +31,7 @@ env:
     visible: '1 horse|\d+ horses|No horses yet\.'
     timeout: 10000
 
-# Add a horse with a country and a sex, as trainer-horses.yaml does.
+# Add a horse with a sex, a breed, a colour and a country, as trainer-horses.yaml does.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
     visible: 'Bred in \(optional\)'
@@ -40,12 +40,29 @@ env:
     text: 'Name'
     index: 1
 - inputText: ${output.horseName}
-# A drag on the form closes the keyboard.
+# A drag on the form closes the keyboard, and a drag back brings the top of the form into view.
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Great Britain'
+- swipe:
+    start: '50%,25%'
+    end: '50%,45%'
 - tapOn: 'Colt'
+- tapOn:
+    id: 'add-horse-breed'
+- tapOn: 'Thoroughbred'
+- tapOn:
+    text: 'Colour \(optional\)'
+    index: 1
+- inputText: 'Bay'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- scrollUntilVisible:
+    element: 'Great Britain'
+    direction: DOWN
+    timeout: 10000
+- tapOn: 'Great Britain'
 - tapOn:
     id: 'add-horse-save'
 - scrollUntilVisible:
@@ -57,6 +74,8 @@ env:
 - extendedWaitUntil:
     visible: 'Colt'
     timeout: 5000
+- assertVisible: 'Thoroughbred'
+- assertVisible: 'Bay'
 
 # Edit horse: the Add horse form, filled in, and Save stays off until a box changes.
 - tapOn:
@@ -66,6 +85,8 @@ env:
     visible: 'Bred in \(optional\)'
     timeout: 5000
 - assertVisible: ${output.horseName}
+# The breed and colour come back in their boxes.
+- assertVisible: 'Thoroughbred'
 - assertVisible:
     id: 'add-horse-save'
     enabled: false
@@ -77,7 +98,21 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
+- swipe:
+    start: '50%,25%'
+    end: '50%,45%'
 - tapOn: 'Filly'
+- tapOn:
+    id: 'add-horse-breed'
+- tapOn: 'Quarter Horse'
+- tapOn:
+    text: 'Colour \(optional\)'
+    index: 1
+- eraseText: 40
+- inputText: 'Grey'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
 - assertVisible:
     id: 'add-horse-save'
     enabled: true
@@ -93,6 +128,10 @@ env:
     timeout: 10000
 - assertVisible: 'Filly'
 - assertNotVisible: 'Colt'
+- assertVisible: 'Quarter Horse'
+- assertVisible: 'Grey'
+- assertNotVisible: 'Thoroughbred'
+- assertNotVisible: 'Bay'
 
 # Remove horse: the question first, then the horse leaves the Horses list.
 - tapOn:

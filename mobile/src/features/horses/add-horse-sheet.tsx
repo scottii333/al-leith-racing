@@ -1,4 +1,4 @@
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
@@ -8,8 +8,17 @@ import { TextField } from '@/components/ui/text-field';
 import { spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
-import { BRED_IN_CHOICES, type HorseProblem, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
+import {
+  BRED_IN_CHOICES,
+  COLOUR_MAX,
+  type HorseProblem,
+  NAME_MAX,
+  PARENT_MAX,
+  SEX_CHOICES,
+} from '@/lib/data/horse-input';
 
+import { BreedField } from './breed-field';
+import { Choices } from './horse-choices';
 import type { HorseEditing } from './horse-editing';
 import { useHorseForm } from './use-horse-form';
 
@@ -23,8 +32,8 @@ type AddHorseSheetProps = {
 };
 
 /**
- * Add a horse (trainers only): the name is required; the country bred, the year foaled and the
- * sex are optional (decision 0033). No photo until our server keeps photos (owner's choice, 2026-12-15).
+ * Add a horse (trainers only): the name is required; the sex, breed, colour, year foaled, country
+ * bred, sire and dam are optional (decision 0033, rule R9). No photo until our server keeps photos (owner's choice, 2026-12-15).
  */
 export function AddHorseSheet({ visible, horses, onClose, editing }: AddHorseSheetProps) {
   const horseForm = useHorseForm(horses, onClose, editing);
@@ -51,15 +60,15 @@ export function AddHorseForm({ horses, onClose }: Pick<AddHorseSheetProps, 'hors
   return <SheetBody {...useHorseForm(horses, onClose)} />;
 }
 
-const NAME_PROBLEMS: readonly HorseProblem[] = ['name', 'duplicate', 'wins'];
+const NAME_PROBLEMS = ['name', 'duplicate', 'wins'] as const;
+const isNameProblem = (problem: HorseProblem): problem is (typeof NAME_PROBLEMS)[number] =>
+  (NAME_PROBLEMS as readonly string[]).includes(problem);
 
-/** The form: Cancel and Add on top, then the boxes. */
+/** The form: Cancel and Add on top, then the boxes in the order of the design. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
-  const { form, set, problems, saveProblem, save, cancel, changed, editing } = props;
+  const { save, cancel, changed, editing } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const field = useNextField(2);
-  const nameProblem = problems.find((problem) => NAME_PROBLEMS.includes(problem));
 
   return (
     <View className="flex-1 bg-background">
@@ -76,79 +85,107 @@ function SheetBody(props: ReturnType<typeof useHorseForm>) {
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
-        <SaveProblemText problem={saveProblem} />
-        <TextField
-          label={t('addHorse.name')}
-          value={form.name}
-          onChangeText={(text) => set('name', text)}
-          maxLength={NAME_MAX}
-          autoCapitalize="words"
-          autoCorrect={false}
-          {...field(0)}
-          error={nameProblem ? t(`addHorse.errors.${nameProblem}`) : undefined}
-        />
-        <Choices
-          label={t('addHorse.bredIn')}
-          choices={BRED_IN_CHOICES}
-          value={form.bredIn}
-          wordOf={(code) => t(`horses.countries.${code}`)}
-          onChange={(code) => set('bredIn', code)}
-        />
-        <TextField
-          label={`${t('addHorse.foaled')} ${t('addHorse.optional')}`}
-          value={form.foaled}
-          onChangeText={(text) => set('foaled', text.replace(/[^0-9]/g, ''))}
-          keyboardType="number-pad"
-          maxLength={4}
-          {...field(1)}
-          error={problems.includes('foaled') ? t('addHorse.errors.foaled') : undefined}
-        />
-        <Choices
-          label={t('addHorse.sex')}
-          choices={SEX_CHOICES}
-          value={form.sex}
-          wordOf={(sex) => t(`horses.sexes.${sex}`)}
-          onChange={(sex) => set('sex', sex)}
-        />
+        <Boxes {...props} />
       </FormScroll>
     </View>
   );
 }
 
-type ChoicesProps<T extends string> = {
-  label: string;
-  choices: readonly T[];
-  value?: T;
-  wordOf: (choice: T) => string;
-  onChange: (choice: T | undefined) => void;
-};
+/** The boxes in the order of the design: name, sex, breed, colour, year, country, sire and dam. */
+function Boxes({ form, set, problems, saveProblem }: ReturnType<typeof useHorseForm>) {
+  const { t } = useTranslation();
+  const field = useNextField(5);
+  const nameProblem = problems.find(isNameProblem);
 
-/** One choice from a few, as round chips. Optional: tapping the chosen one again clears it. */
-function Choices<T extends string>({ label, choices, value, wordOf, onChange }: ChoicesProps<T>) {
+  return (
+    <>
+      <SaveProblemText problem={saveProblem} />
+      <TextField
+        label={t('addHorse.name')}
+        value={form.name}
+        onChangeText={(text) => set('name', text)}
+        maxLength={NAME_MAX}
+        autoCapitalize="words"
+        autoCorrect={false}
+        {...field(0)}
+        error={nameProblem ? t(`addHorse.errors.${nameProblem}`) : undefined}
+      />
+      <Choices
+        label={t('addHorse.sex')}
+        choices={SEX_CHOICES}
+        value={form.sex}
+        wordOf={(sex) => t(`horses.sexes.${sex}`)}
+        onChange={(sex) => set('sex', sex)}
+      />
+      <BreedField value={form.breed} onChange={(breed) => set('breed', breed)} />
+      <OptionalText
+        name="colour"
+        value={form.colour}
+        max={COLOUR_MAX}
+        set={set}
+        tooLong={problems.includes('colour')}
+        capitals="sentences"
+        {...field(1)}
+      />
+      <TextField
+        label={`${t('addHorse.foaled')} ${t('addHorse.optional')}`}
+        value={form.foaled}
+        onChangeText={(text) => set('foaled', text.replace(/[^0-9]/g, ''))}
+        keyboardType="number-pad"
+        maxLength={4}
+        {...field(2)}
+        error={problems.includes('foaled') ? t('addHorse.errors.foaled') : undefined}
+      />
+      <Choices
+        label={t('addHorse.bredIn')}
+        choices={BRED_IN_CHOICES}
+        value={form.bredIn}
+        wordOf={(code) => t(`horses.countries.${code}`)}
+        onChange={(code) => set('bredIn', code)}
+      />
+      <OptionalText
+        name="sire"
+        value={form.sire}
+        max={PARENT_MAX}
+        set={set}
+        tooLong={problems.includes('sire')}
+        capitals="words"
+        {...field(3)}
+      />
+      <OptionalText
+        name="dam"
+        value={form.dam}
+        max={PARENT_MAX}
+        set={set}
+        tooLong={problems.includes('dam')}
+        capitals="words"
+        {...field(4)}
+      />
+    </>
+  );
+}
+
+type OptionalTextProps = {
+  name: 'colour' | 'sire' | 'dam';
+  value: string | undefined;
+  max: number;
+  set: (name: 'colour' | 'sire' | 'dam', value: string) => void;
+  tooLong: boolean;
+  capitals: 'sentences' | 'words';
+} & ReturnType<ReturnType<typeof useNextField>>;
+
+/** A free-text box that may stay empty: colour, sire or dam. */
+function OptionalText({ name, value, max, set, tooLong, capitals, ...next }: OptionalTextProps) {
   const { t } = useTranslation();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} className="gap-sm">
-      <Text className="text-label text-foreground">
-        {label} <Text className="text-muted">{t('addHorse.optional')}</Text>
-      </Text>
-      <View className="flex-row flex-wrap gap-sm">
-        {choices.map((choice) => {
-          const on = choice === value;
-          return (
-            <Pressable
-              key={choice}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              onPress={() => onChange(on ? undefined : choice)}
-              className={`min-h-touch justify-center rounded-full px-md active:opacity-70 ${on ? 'bg-foreground' : 'border border-hairline bg-surface'}`}
-            >
-              <Text className={`text-label ${on ? 'text-background' : 'text-foreground'}`}>
-                {wordOf(choice)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
+    <TextField
+      label={`${t(`addHorse.${name}`)} ${t('addHorse.optional')}`}
+      value={value ?? ''}
+      onChangeText={(text) => set(name, text)}
+      maxLength={max}
+      autoCapitalize={capitals}
+      {...next}
+      error={tooLong ? t('addHorse.errors.tooLong', { max: String(max) }) : undefined}
+    />
   );
 }

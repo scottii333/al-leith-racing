@@ -235,7 +235,7 @@ sequenceDiagram
   participant N as Our NestJS API (AWS, ECS Fargate)
   participant B as PostgreSQL (RDS when deployed)
   P->>Sh: Fills the boxes, taps Add
-  Sh->>C: checkHorse (name, year, not already in my list)
+  Sh->>C: checkHorse (name, year, colour, sire, dam, not already in my list)
   alt A problem
     C-->>Sh: Which box, and why
     Sh-->>P: Red box and what to fix (nothing is sent)
@@ -262,7 +262,7 @@ sequenceDiagram
 
 The phone's checks are only for quick answers. The server checks everything again and decides, because the app is never trusted ([security.md](./security.md)). The trainer is never sent in the request: the server takes it from the sign-in pass, so nobody can add a horse to another trainer's account.
 
-Edit horse and Remove horse (built 2026-12-19, issue #285) use the same path: the same sheet filled in, then `PATCH /horses/<id>` with the whole horse (a 409 for a taken name, or for a new name on a horse with wins), or `DELETE /horses/<id>` (204; a 404 counts as removed). Both are for the trainer who added the horse only: the phone shows the "…" when the horse's `addedBy` is the signed-in account, and our server checks again. Afterwards the horses, races and updates are marked as old, so they load again with the new name or without the horse.
+The horse body holds the name, country, sex, year foaled and, since 2026-12-19, the breed (one of Thoroughbred, Arabian, Quarter Horse, Other), colour, sire and dam; a blank box is left out, and `GET /horses` gives the four back (null when not set). Edit horse and Remove horse (built 2026-12-19, issue #285) use the same path: the same sheet filled in, then `PATCH /horses/<id>` with the whole horse (a 409 for a taken name, or for a new name on a horse with wins), or `DELETE /horses/<id>` (204; a 404 counts as removed). Both are for the trainer who added the horse only: the phone shows the "…" when the horse's `addedBy` is the signed-in account, and our server checks again. Afterwards the horses, races and updates are marked as old, so they load again with the new name or without the horse.
 
 ### Liking an update (built 2026-12-16)
 
