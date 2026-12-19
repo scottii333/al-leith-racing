@@ -1,10 +1,22 @@
+import { GlassView } from 'expo-glass-effect';
 import { type ReactNode, useRef, useState } from 'react';
-import { I18nManager, Keyboard, Modal, Pressable, View, type ViewInstance } from 'react-native';
+import {
+  I18nManager,
+  Keyboard,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { popupCardLook } from '@/components/ui/popup-card-look';
 import { type WheelAnchor, wheelPlacement } from '@/components/ui/wheel-placement';
-import { spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
+import { useLiquidGlass } from '@/hooks/use-liquid-glass';
+import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 type PopupCardProps = {
@@ -18,13 +30,15 @@ type PopupCardProps = {
 };
 
 /**
- * The one floating card for every choice, year, time and date popup. It sits under the box that
- * opened it, or above when there is no room, and nothing is dimmed (rule R30).
+ * The one floating card for every choice, year, time and date popup, under its box or above when
+ * there is no room (rule R30). Liquid Glass on iOS 26 or newer, a solid card elsewhere.
  */
 export function PopupCard({ anchor, width, height, onClose, children }: PopupCardProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
+  const glass = useLiquidGlass();
+  const look = popupCardLook(glass, useTheme().foreground);
   const rootRef = useRef<ViewInstance>(null);
   // The window's own size and corner, so a sheet that sits lower than the screen cannot shift the card.
   const [frame, setFrame] = useState<WheelAnchor>();
@@ -67,7 +81,7 @@ export function PopupCard({ anchor, width, height, onClose, children }: PopupCar
         />
         {place ? (
           <View
-            className="absolute overflow-hidden rounded-popup bg-surface"
+            className={`absolute overflow-hidden rounded-popup ${look.cardClass}`}
             style={{
               start: place.start,
               top: place.top,
@@ -77,6 +91,14 @@ export function PopupCard({ anchor, width, height, onClose, children }: PopupCar
               boxShadow: '0 10px 40px rgba(0, 0, 0, 0.18)',
             }}
           >
+            {glass ? (
+              <GlassView
+                glassEffectStyle="regular"
+                colorScheme="auto"
+                pointerEvents="none"
+                style={[StyleSheet.absoluteFill, { borderRadius: radius.popup }]}
+              />
+            ) : null}
             {children}
           </View>
         ) : null}

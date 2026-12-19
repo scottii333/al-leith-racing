@@ -4,8 +4,10 @@ import { Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'reac
 import { dropdownHeight, firstOffset } from '@/components/ui/dropdown-layout';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { PopupCard } from '@/components/ui/popup-card';
+import { popupCardLook } from '@/components/ui/popup-card-look';
 import type { WheelAnchor } from '@/components/ui/wheel-placement';
 import { size } from '@/constants/theme';
+import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useTheme } from '@/hooks/use-theme';
 
 export type DropdownRow = {
@@ -88,6 +90,7 @@ function RowList({ rows, selected, label, onPick }: DropdownCardProps) {
 
 function TileList({ rows, selected, label, onPick }: DropdownCardProps) {
   const theme = useTheme();
+  const look = popupCardLook(useLiquidGlass(), theme.foreground);
   return (
     <View role="list" accessibilityLabel={label} className="flex-row flex-wrap p-sm">
       {rows.map((row, index) => (
@@ -98,8 +101,12 @@ function TileList({ rows, selected, label, onPick }: DropdownCardProps) {
           accessibilityLabel={row.label}
           testID={`option-${row.id}`}
           onPress={() => onPick(index)}
-          className={`w-1/2 flex-row items-center gap-compact rounded-lg px-compact active:opacity-70 ${index === selected ? 'bg-field' : ''}`}
-          style={{ height: TILE_HEIGHT, borderCurve: 'continuous' }}
+          className={`w-1/2 flex-row items-center gap-compact rounded-lg px-compact active:opacity-70 ${look.tileClass(index === selected)}`}
+          style={{
+            height: TILE_HEIGHT,
+            borderCurve: 'continuous',
+            ...look.tileStyle(index === selected),
+          }}
         >
           {row.icon ? <Icon name={row.icon} size={24} color={theme.primary} /> : null}
           <Text numberOfLines={1} className="flex-1 text-body text-foreground">
