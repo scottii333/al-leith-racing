@@ -8,7 +8,7 @@ import {
   type ReportsPage,
 } from '@/lib/api/admin-reports-read';
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
-import { readUnreadCount } from '@/lib/api/notifications';
+import { readUnreadCount } from '@/lib/api/notifications-unread';
 import { callApi } from '@/lib/api/our-api';
 import { type SaveProblem, saveProblemFor } from '@/lib/api/save-problem';
 import { isSystemAdmin, type Session, useSession } from '@/lib/session';

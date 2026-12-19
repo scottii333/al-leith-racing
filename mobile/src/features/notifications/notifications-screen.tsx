@@ -1,19 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { LoadProblem } from '@/components/ui/load-problem';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
-import { type ServerNotice, useMarkAllRead, useNotices } from '@/lib/api/notifications';
+import { type ServerNotice, useNotices } from '@/lib/api/notifications';
 import { getLatestWins } from '@/lib/data/wins';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
 import { NoticeList } from './notice-list';
 import { NoticePlaceholders } from './notice-placeholder';
 import type { Line } from './notice-row';
-import { buildVisitorNotices, isNewRow, noticeWords, withNewlyUnread } from './notifications';
+import {
+  buildVisitorNotices,
+  firstShown,
+  isNewRow,
+  noticeWords,
+  withArrivals,
+} from './notifications';
 import { serverNoticeWords } from './server-notice-words';
+import { useMarkRead } from './use-mark-read';
 
 // A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
 const UNREAD_AT_START = 3;
@@ -59,8 +66,10 @@ function MemberNotifications() {
   const { t } = useTranslation();
   const server = useNotices();
   const slow = useSlowWait(server.waiting);
+  // Taken here, before any answer, so this visit's own answer is never counted as an old one.
+  const [openedAt] = useState(() => Date.now());
   if (server.notices) {
-    return <MemberList notices={server.notices} failed={server.failed} reload={server.reload} />;
+    return <MemberList notices={server.notices} server={server} openedAt={openedAt} />;
   }
   return (
     <NoticeList lines={[]} fallback="/members/home">
@@ -76,30 +85,24 @@ function MemberNotifications() {
 }
 
 /**
- * Opening the list marks everything read, so the bell's number goes at once. The rows that were new
- * when it opened stay under New until the person opens them, or leaves and comes back.
+ * Once this visit's answer is on screen, everything is marked read, so the bell's number goes at
+ * once. The rows that were new stay under New until the person opens them or leaves; rows that
+ * arrive later (pull down, back to the app) join New first.
  */
-function MemberList({ notices, failed, reload }: MemberListProps) {
+function MemberList({ notices, server, openedAt }: MemberListProps) {
   const { language } = useTranslation();
-  const markAllRead = useMarkAllRead();
-  const pull = usePullRefresh(reload, failed);
-  const [shownNew, setShownNew] = useState<ReadonlySet<string>>(() =>
-    withNewlyUnread(new Set(), notices),
-  );
-  // After a pull down, rows that arrive new join New before our server marks them read.
-  const grown = withNewlyUnread(shownNew, notices);
-  if (grown !== shownNew) setShownNew(grown);
+  const pull = usePullRefresh(server.reload, server.failed);
+  const [shown, setShown] = useState(() => firstShown(notices));
+  const grown = withArrivals(shown, notices);
+  if (grown !== shown) setShown(grown);
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
-  const anyUnread = notices.some((notice) => notice.unread);
-  const marking = useRef(false);
-
-  useEffect(() => {
-    if (!anyUnread || marking.current) return;
-    marking.current = true;
-    void markAllRead().finally(() => {
-      marking.current = false;
-    });
-  }, [anyUnread, markAllRead]);
+  useMarkRead({
+    anyUnread: notices.some((notice) => notice.unread),
+    fetching: server.fetching,
+    failed: server.failed,
+    answeredAt: server.answeredAt,
+    openedAt,
+  });
 
   const lines = notices.map((notice): Line => {
     const { who, text, href } = serverNoticeWords(notice, language);
@@ -108,7 +111,7 @@ function MemberList({ notices, failed, reload }: MemberListProps) {
       who,
       text,
       href,
-      unread: isNewRow(notice, shownNew, opened),
+      unread: isNewRow(notice, shown.fresh, opened),
       avatar: <ActorAvatar photoUrl={notice.actorPhotoUrl} />,
     };
   });
@@ -124,6 +127,6 @@ function MemberList({ notices, failed, reload }: MemberListProps) {
 
 type MemberListProps = {
   notices: ServerNotice[];
-  failed: boolean;
-  reload: () => Promise<unknown>;
+  server: ReturnType<typeof useNotices>;
+  openedAt: number;
 };

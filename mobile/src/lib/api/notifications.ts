@@ -1,44 +1,13 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { ApiFailure, type createApiClient } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { record, text, uuid } from '@/lib/api/read';
 import { photoLink } from '@/lib/photo-url';
 import type { ReportKind } from '@/lib/api/reports';
 import { useSession } from '@/lib/session';
 
 type ApiCall = ReturnType<typeof createApiClient>;
-
-/** How many notifications are unread, or nothing when the answer is not a count. */
-export function readUnreadCount(data: unknown): number | undefined {
-  const count = wholeNumber(record(data)?.count);
-  return count !== undefined && count >= 0 ? count : undefined;
-}
-
-/** Asks our server how many of the signed-in person's notifications are unread. */
-export async function loadUnreadCount(call: ApiCall): Promise<number> {
-  const answer = await call('/notifications/unread-count');
-  if (!answer.ok) throw new ApiFailure(answer.problem);
-  const count = readUnreadCount(answer.data);
-  // An answer of the wrong shape is our server misbehaving, which may pass like a busy server.
-  if (count === undefined) throw new ApiFailure('unavailable');
-  return count;
-}
-
-/**
- * The number on the bell. It is asked again when the app comes back to the front; until live
- * updates are built, a new notification shows then (decision 0008).
- */
-export function useUnreadCount(): number | undefined {
-  const session = useSession();
-  const person = session?.userId;
-  const query = useQuery({
-    queryKey: ['notifications', 'unread', person],
-    queryFn: () => loadUnreadCount(callApi),
-    enabled: person !== undefined,
-  });
-  return query.data;
-}
 
 /** What a notification is about. A row of a kind this app does not know yet is left out. */
 export const NOTICE_KINDS = [
@@ -83,6 +52,12 @@ export type ServerNotice = {
   /** A member's report, for the system admin: its id and what was reported. */
   report?: { id: string; kind: ReportKind };
 };
+
+/** The saved lists' labels: the bell's number and the list belong to one signed-in person. */
+export const unreadKey = (person: string | undefined) =>
+  ['notifications', 'unread', person] as const;
+export const noticesKey = (person: string | undefined) =>
+  ['notifications', 'list', person] as const;
 
 /** The most our server sends in one page; older ones are not shown. */
 export const NOTICES_PAGE = 50;
@@ -195,41 +170,28 @@ export async function loadNotices(call: ApiCall): Promise<ServerNotice[]> {
   return notices;
 }
 
-/** The signed-in person's Notifications list from our server. */
+/**
+ * The signed-in person's Notifications list from our server. It is never treated as fresh: each
+ * time the list opens (or the app comes back to the front while it is open) it asks again, so
+ * Notifications are marked read only after this visit's answer was shown.
+ */
 export function useNotices() {
   const session = useSession();
   const person = session?.userId;
   const query = useQuery({
-    queryKey: ['notifications', 'list', person],
+    queryKey: noticesKey(person),
     queryFn: () => loadNotices(callApi),
     enabled: person !== undefined,
+    staleTime: 0,
   });
   return {
     notices: query.data,
     waiting: query.data === undefined && query.fetchStatus === 'fetching',
     failed: query.isError,
+    /** Asking again at this moment, so the screen does not mark what it has not shown yet. */
+    fetching: query.isFetching,
+    /** When the last good answer arrived, in milliseconds. */
+    answeredAt: query.dataUpdatedAt,
     reload: () => query.refetch(),
-  };
-}
-
-/** Tells our server every notification has been seen. */
-export async function markAllRead(call: ApiCall): Promise<boolean> {
-  const answer = await call('/notifications/read-all', { post: {} });
-  return answer.ok;
-}
-
-/**
- * Marks everything read once the list has been shown, so the bell's number goes away at once. The
- * list keeps its New rows until the next visit; a failure is tried again on the next visit.
- */
-export function useMarkAllRead() {
-  const client = useQueryClient();
-  const person = useSession()?.userId;
-  return async () => {
-    if (!(await markAllRead(callApi))) return;
-    client.setQueryData(['notifications', 'unread', person], 0);
-    client.setQueryData<ServerNotice[]>(['notifications', 'list', person], (notices) =>
-      notices?.map((notice) => ({ ...notice, unread: false })),
-    );
   };
 }

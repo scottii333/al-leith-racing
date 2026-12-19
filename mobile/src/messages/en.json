@@ -931,6 +931,7 @@
     "empty": "Nothing new yet.",
     "unread": "Unread",
     "unreadCount": "{count} unread",
+    "unreadMany": "More than {count} unread",
     "postLiked": "liked your update about {horse}.",
     "newComment": "commented on your update about {horse}.",
     "newReply": "replied in the comments.",
