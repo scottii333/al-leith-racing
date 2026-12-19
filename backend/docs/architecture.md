@@ -103,6 +103,8 @@ flowchart TD
 
 ## The addresses
 
+**Planned (decision 0092, 2026-12-20):** the content system for the public wins, team and horses. Its addresses (`GET /content`, `/admin/content/...`) are written, exactly and completely, in [content-api.md](./content-api.md); they replace `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and the win restore below once they are built. Until then the rows below are current.
+
 All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and the team (public facts, for the website and the app's public screens) and registering a phone (a visitor may get new-win messages, R10). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
 
 | Address | Who | What it does |
