@@ -6,7 +6,6 @@ import { PageDots } from '@/components/ui/page-dots';
 import { size, spacing } from '@/constants/theme';
 import { LatestResultCard } from '@/features/home/latest-result-card';
 import { usePageProgress } from '@/hooks/use-page-progress';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestUaeWins } from '@/lib/data/wins';
 
@@ -14,22 +13,20 @@ import { getLatestUaeWins } from '@/lib/data/wins';
 export const RESULT_COUNT = 3;
 
 type LatestResultsProps = {
-  /** The width the cards may use, so a sideways tablet can put the list beside them. */
+  /** The width the cards may use. */
   width: number;
 };
 
 /** The latest results as big cards that swipe sideways, with lines that follow the finger. */
 export function LatestResults({ width }: LatestResultsProps) {
   const { t } = useTranslation();
-  const { isTablet } = useScreenSize();
   const cardWidth = width - spacing.md * 2;
-  const height = isTablet ? size.heroCardTablet : size.heroCard;
+  const height = size.heroCard;
   const results = getLatestUaeWins(RESULT_COUNT);
   const step = cardWidth + spacing.compact;
   const { progress, index, onScroll } = usePageProgress(step, results.length);
 
   return (
-    // Fixed to its width, so on a sideways tablet the next card does not cover the list beside it.
     <View className="gap-compact overflow-hidden" style={{ width }}>
       <Animated.FlatList
         horizontal

@@ -13,7 +13,6 @@ import { reportFacts } from '@/features/wins/report-facts';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useShareWin } from '@/hooks/use-share-win';
 import { useTranslation } from '@/i18n';
 import { getWin, type Win } from '@/lib/data/wins';
@@ -90,9 +89,8 @@ function ReportHero({ win, height }: { win: Win; height: number }) {
 export function WinReport({ winKey }: { winKey: string | undefined }) {
   const { t, language, tIfPresent } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
-  const heroHeight = isTablet ? size.heroCardTablet + spacing.xxl : size.heroCard;
+  const heroHeight = size.heroCard;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
   const win = getWin(winKey);
   const signedIn = useSession() !== undefined;

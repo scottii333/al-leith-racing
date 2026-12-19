@@ -21,13 +21,9 @@ Each UAE win's race report also shows the prize **to the winner** (the 1st share
 
 The owner counts 29 wins since July 2025: 23 in the October 2026 figures, plus Majd Al Leith at Meydan (20 November 2026), Mossoul at Abu Dhabi (26 November), Ezz Al Leith at Southwell (27 November), Al Leith Warrior at Jebel Ali (28 November), Al Leith Shadow at Meydan (4 December) and Al Laith at Abu Dhabi (12 December, his second UAE Breeders' Cup in a row). Public race records confirm 22 of them with full facts, and only those have a card and a report. The website shows the same two numbers (owner's decision, option A, 2026-11-06). When the owner gives the facts of the others, they are added to the list and the second number grows.
 
-## Phones and tablets
+## Layout
 
-| Screen | Layout |
-|---|---|
-| Phone | One column; the prize money has its own row. |
-| Tablet upright | The three figures in one row; 2026 and 2025 side by side. |
-| Tablet sideways | The list on the left, the chosen win's report in a panel on the right. |
+Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column; the prize money has its own row.
 
 ## Where things are
 
@@ -38,9 +34,8 @@ The owner counts 29 wins since July 2025: 23 in the October 2026 figures, plus M
 | Results at a glance | `results-glance.tsx`, figures in `src/lib/data/stable-stats.ts` (`OWNER_RESULTS`) |
 | Filters | `win-filters.tsx`, logic in `src/lib/data/wins-filter.ts` (tested) |
 | Season lists | `season-list.tsx`, grouping in `wins-filter.ts` (`groupBySeason`) |
-| Report panel (sideways tablets) | `report-panel.tsx` |
 | The race report (phones) | `win-report.tsx`, `facts-grid.tsx`, `report-facts.ts` (all in `src/features/wins/`) |
-| Shared with Home | `src/components/wins/win-row.tsx`, `open-win.ts` |
+| Shared with Home | `src/components/wins/open-win.ts` |
 | Words | `winsPage.*`, `wins.*`, `report.*` in `src/messages` |
 
 ## Flow
@@ -64,4 +59,4 @@ flowchart LR
 
 ## Checked on 2026-11-06
 
-iPhone 18 Pro (filters, seasons, report), Pixel 8 emulator, iPad mini upright and sideways (list and report panel). Maestro: `.maestro/wins.yaml`. Not checked yet: Arabic on screen and larger text.
+iPhone 18 Pro (filters, seasons, report), Pixel 8 emulator. Maestro: `.maestro/wins.yaml`. Not checked yet: Arabic on screen and larger text.

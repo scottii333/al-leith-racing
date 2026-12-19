@@ -1,6 +1,5 @@
 import { Text, View } from 'react-native';
 
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { OWNER_RESULTS } from '@/lib/data/stable-stats';
 import { formatNumber } from '@/lib/format-number';
@@ -34,7 +33,6 @@ function Tile({ title, value, text, navy = false }: TileProps) {
 /** The owner's figures, as on the website's Achievements page: wins, runs, placings and prize money. */
 export function ResultsGlance() {
   const { t, language } = useTranslation();
-  const { isTablet } = useScreenSize();
   const { uae, europe } = OWNER_RESULTS;
   const n = (value: number) => formatNumber(value, language);
   const prize = (
@@ -66,9 +64,8 @@ export function ResultsGlance() {
             placings: n(europe.placings),
           })}
         />
-        {isTablet ? prize : null}
       </View>
-      {isTablet ? null : <View className="flex-row">{prize}</View>}
+      <View className="flex-row">{prize}</View>
     </View>
   );
 }

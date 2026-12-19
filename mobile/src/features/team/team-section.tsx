@@ -8,9 +8,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { getTeamIn, type TeamCountry, type TeamKey, type TeamMember } from '@/lib/data/team';
 
-type RowProps = { member: TeamMember; first: boolean; selected: boolean; onPress: () => void };
+type RowProps = { member: TeamMember; first: boolean; onPress: () => void };
 
-function TeamListRow({ member, first, selected, onPress }: RowProps) {
+function TeamListRow({ member, first, onPress }: RowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const name = t(`team.members.${member.key}.name`);
@@ -20,9 +20,8 @@ function TeamListRow({ member, first, selected, onPress }: RowProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${name}. ${trains}`}
-      accessibilityState={{ selected }}
       onPress={onPress}
-      className={`flex-row items-center gap-compact px-md active:opacity-70 ${selected ? 'bg-tint' : ''}`}
+      className="flex-row items-center gap-compact px-md active:opacity-70"
     >
       <View className="py-compact">
         <TrainerPhoto member={member} size={size.avatar} />
@@ -47,12 +46,11 @@ function TeamListRow({ member, first, selected, onPress }: RowProps) {
 
 type TeamSectionProps = {
   country: TeamCountry;
-  selected?: TeamKey;
   onOpen: (key: TeamKey) => void;
 };
 
 /** One country: a small heading with the count, then its trainers as a tidy list. */
-export function TeamSection({ country, selected, onOpen }: TeamSectionProps) {
+export function TeamSection({ country, onOpen }: TeamSectionProps) {
   const { t } = useTranslation();
   const members = getTeamIn(country);
 
@@ -73,7 +71,6 @@ export function TeamSection({ country, selected, onOpen }: TeamSectionProps) {
             key={member.key}
             member={member}
             first={index === 0}
-            selected={member.key === selected}
             onPress={() => onOpen(member.key)}
           />
         ))}

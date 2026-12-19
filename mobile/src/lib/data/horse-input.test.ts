@@ -27,7 +27,15 @@ describe('checkHorse', () => {
   });
 
   it('needs a name of letters only, within the limit', () => {
-    for (const name of ['', '   ', 'Star<script>', 'x'.repeat(NAME_MAX + 1), '123']) {
+    for (const name of [
+      '',
+      '   ',
+      'Star<script>',
+      'x'.repeat(NAME_MAX + 1),
+      '123',
+      'Star \u00D7 Moon',
+      'Star \u00F7 Moon',
+    ]) {
       expect(checkHorse({ name }, existing, 2026)).toEqual({
         ok: false,
         problems: ['name'],
