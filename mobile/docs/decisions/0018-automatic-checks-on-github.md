@@ -41,4 +41,4 @@ The app has its own development build (see [0011](./0011-expo-go-until-needed.md
 - **Pros:** about a third fewer runs, so the free minutes last the month; docs pull requests are not held up.
 - **Cons:** the format check (Prettier) on `.md` files and the generated screen map (`docs/generated/app-map.md`) are not re-checked on GitHub for a words-only change. They are checked on this computer with `npm run check` before such a change is merged. A code change still re-checks the screen map, because it runs the full check.
 - **Turned down:** making the repository public (free minutes without limit, but the business's code would be open to everyone); paying for more minutes (owner's choice); a runner on the owner's Mac (the Mac must stay on, and GitHub plans a fee for it).
-- **Until 1 January 2027,** when the free minutes come back, a pull request is merged after the full `npm run check` passes on this computer, with the result written on the pull request (owner's choice, 2026-12-19).
+- **Until the free minutes come back on 1 January 2027,** a pull request that needs the Mobile or Backend check waits unmerged (owner's choice, 2026-12-19).
