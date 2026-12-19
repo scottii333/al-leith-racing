@@ -118,7 +118,7 @@ Built 2026-12-16 from design A, the race ticket, chosen by the owner on the desi
 
 1. **Back**, floating at the top. It returns to the page the race was opened from (the list, or Notifications). Opened from a link or a phone notification, with nothing under it, it lands on the Races list.
 2. **The race ticket**, in our navy: the racecourse, the race name, the long date ("Wednesday 23 December 2026"), and a small "Today", "Tomorrow" or "In 7 days" while the race is still ahead, counted on the UAE calendar. Under a dashed, torn edge: **Time**, **Distance** and **Class**, each "Not added yet" when the trainer left it out. A screen reader reads the race, racecourse, date and how soon in one line.
-3. **Horse**: the horse's name with an arrow; it opens the horse's page (`/members/horse/<slug>`).
+3. **Horse**: a 76-tall white card (22 corners, hairline edge) with a 44 round icon, the caption "Horse", the horse's name and a 16-point arrow, as on the flow canvas; the Trainer row below shares the card; it opens the horse's page (`/members/horse/<slug>`).
 4. **Trainer** (owners and the system admin only): the trainer's full name with an arrow, like the Horse row. Since 2026-12-16 it opens that trainer's profile (`/members/member/<account id>`, the trainer's account from our server) inside Races, so the menu stays and Back returns to the race. Only the row reacts to a tap, and it dims while pressed. If a race ever comes without the trainer's account id, the row only names the trainer, with no arrow. A trainer does not get this row: the race is their own.
 
 **Who sees what:** our server answers `GET /race-entries/<id>` only for a race this person may see. Owners and the admin may open any trainer's race; a trainer only their own (rule R3).

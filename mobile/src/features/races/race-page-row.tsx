@@ -17,7 +17,7 @@ type PageRowProps = {
 };
 
 // The words of a row start after its padding, its round icon and the gap; the line between rows starts there too.
-export const ROW_TEXT_START = spacing.md + size.control + spacing.compact;
+export const ROW_TEXT_START = spacing.md + size.touch + spacing.compact;
 
 /** A row under the ticket: a round icon, what it is, the name, and an arrow when it opens a page. */
 export function PageRow({ icon, caption, value, label, href }: PageRowProps) {
@@ -26,7 +26,7 @@ export function PageRow({ icon, caption, value, label, href }: PageRowProps) {
     <>
       <View
         className="items-center justify-center rounded-full bg-tint"
-        style={{ width: size.control, height: size.control }}
+        style={{ width: size.touch, height: size.touch }}
       >
         <Icon name={icon} size={22} color={theme.primary} />
       </View>
@@ -39,7 +39,8 @@ export function PageRow({ icon, caption, value, label, href }: PageRowProps) {
     </>
   );
   const row = 'flex-row items-center gap-compact px-md py-compact';
-  const tall = { minHeight: size.control + spacing.compact * 2 };
+  // 74 inside the card's 1-point edge, so a row is 76 tall as on the canvas.
+  const tall = { minHeight: size.touch + spacing.md * 2 - spacing.hair * 2 };
 
   if (!href) {
     return (
