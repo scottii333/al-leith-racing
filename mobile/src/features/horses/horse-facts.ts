@@ -13,13 +13,15 @@ export type FactNames = {
   bredIn: (code: BredIn) => string;
   /** "colt" becomes "Colt" (or the Arabic word); other words show as they are. */
   sex?: (value: string) => string;
+  /** "Quarter Horse" becomes its word in the language; other words show as they are. */
+  breed?: (value: string) => string;
   /** For the age of a horse whose trainer gave the year foaled. */
   year?: number;
 };
 
 /**
- * The Overview lines: age, sex, breed, sire and dam always show ("Not added yet" when missing),
- * colour only once entered. Bred in and trainer come with the horse: from the owner's list, or from our server for a trainer's own.
+ * The Overview lines: age and sex always show ("Not added yet" when missing); breed, colour, sire
+ * and dam only once entered (rule R9). Bred in and trainer come with the horse: from the owner's list, or from our server for a trainer's own.
  */
 export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   const { sex, breed, sire, dam, colour } = horse.details;
@@ -27,11 +29,14 @@ export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
   const facts: HorseFact[] = [
     { key: 'age', value: age === undefined ? undefined : String(age) },
     { key: 'sex', value: sex && names.sex ? names.sex(sex) : sex },
-    { key: 'breed', value: breed },
+  ];
+  const optional: HorseFact[] = [
+    { key: 'breed', value: breed && names.breed ? names.breed(breed) : breed },
+    { key: 'colour', value: colour },
     { key: 'sire', value: sire },
     { key: 'dam', value: dam },
   ];
-  if (colour) facts.push({ key: 'colour', value: colour });
+  facts.push(...optional.filter((fact) => fact.value));
   if (horse.bredIn) facts.push({ key: 'bredIn', value: names.bredIn(horse.bredIn) });
   facts.push({ key: 'trainer', value: trainerNames(horse, names.trainer) });
   return facts;

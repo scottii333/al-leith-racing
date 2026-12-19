@@ -10,15 +10,14 @@ const vercors = getHorse('vercors');
 if (!vercors) throw new Error('Vercors is missing');
 
 describe('horseFacts', () => {
-  it('always shows age, sex, breed, sire and dam, empty until the admin enters them', () => {
+  it('always shows age and sex, empty until they are entered, and no row for the other details', () => {
     const facts = horseFacts(vercors, names);
-    expect(facts.slice(0, 5)).toEqual([
+    expect(facts.slice(0, 2)).toEqual([
       { key: 'age', value: undefined },
       { key: 'sex', value: undefined },
-      { key: 'breed', value: undefined },
-      { key: 'sire', value: undefined },
-      { key: 'dam', value: undefined },
     ]);
+    const keys = facts.map((fact) => fact.key);
+    for (const key of ['breed', 'colour', 'sire', 'dam'] as const) expect(keys).not.toContain(key);
   });
 
   it("adds where the horse was bred and both trainers from the owner's list", () => {
@@ -30,7 +29,7 @@ describe('horseFacts', () => {
     expect(facts.some((fact) => fact.key === 'colour')).toBe(false);
   });
 
-  it('shows entered details, and colour only once it is entered', () => {
+  it('shows each entered detail in the order breed, colour, sire, dam', () => {
     const entered: StableHorse = {
       ...vercors,
       bredIn: undefined,
@@ -47,9 +46,9 @@ describe('horseFacts', () => {
       ['age', '5'],
       ['sex', 'Gelding'],
       ['breed', 'Thoroughbred'],
+      ['colour', 'Bay'],
       ['sire', 'A'],
       ['dam', 'B'],
-      ['colour', 'Bay'],
       ['trainer', 'Name of cintra, Name of olascoaga'],
     ]);
   });
@@ -66,6 +65,22 @@ describe('horseFacts', () => {
     expect(facts.slice(0, 2).map((fact) => [fact.key, fact.value])).toEqual([
       ['age', '3'],
       ['sex', 'Sex colt'],
+    ]);
+  });
+
+  it('shows only the details that were entered, and says the breed in the language', () => {
+    const some: StableHorse = {
+      ...vercors,
+      bredIn: undefined,
+      details: { breed: 'Arabian', dam: 'B' },
+    };
+    const facts = horseFacts(some, { ...names, breed: (value) => `Breed ${value}` });
+    expect(facts.map((fact) => [fact.key, fact.value])).toEqual([
+      ['age', undefined],
+      ['sex', undefined],
+      ['breed', 'Breed Arabian'],
+      ['dam', 'B'],
+      ['trainer', 'Name of cintra, Name of olascoaga'],
     ]);
   });
 
