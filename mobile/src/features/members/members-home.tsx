@@ -7,10 +7,12 @@ import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Logo } from '@/components/ui/logo';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
 import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { NotificationBell } from '@/features/notifications/notification-bell';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -66,7 +68,7 @@ export function MembersHome() {
   const { trainer } = feed;
   useMarkUpdatesSeen();
   const { onScreen, viewabilityConfigCallbackPairs } = useOnScreenPosts();
-  const pull = usePullToRefresh(feed.reload);
+  const pull = usePullRefresh(feed.reload, false);
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
@@ -99,8 +101,7 @@ export function MembersHome() {
         )}
         ItemSeparatorComponent={PostGap}
         ListEmptyComponent={<FeedEmpty feed={feed} width={feedWidth} edge={paddingLeft} />}
-        refreshing={pull.refreshing}
-        onRefresh={feed.state === 'ready' ? pull.refresh : undefined}
+        refreshControl={pullDownControl(feed.state === 'ready' ? pull : undefined)}
         ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
         contentInsetAdjustmentBehavior="never"
         // `flexGrow` lets the empty block fill the free space and sit in its middle.
@@ -111,16 +112,6 @@ export function MembersHome() {
       {trainer ? null : <UpdatesFilterSheet feed={feed} />}
     </>
   );
-}
-
-/** Pulling the feed down asks our server again; the system's spinner shows until the answer comes. */
-function usePullToRefresh(reload: () => Promise<unknown>) {
-  const [refreshing, setRefreshing] = useState(false);
-  const refresh = () => {
-    setRefreshing(true);
-    void reload().finally(() => setRefreshing(false));
-  };
-  return { refreshing, refresh };
 }
 
 type Feed = ReturnType<typeof useOwnerFeed>;

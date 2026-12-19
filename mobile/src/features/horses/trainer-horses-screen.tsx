@@ -6,6 +6,7 @@ import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { addPlace } from '@/features/members/add-place';
 import { pluralForm } from '@/features/races/race-text';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useOwnHorses } from '@/lib/api/horses';
@@ -39,12 +40,7 @@ export function TrainerHorsesScreen() {
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const place = addPlace(state, horses.length === 0);
   const [adding, setAdding] = useState(false);
-  const [pulled, setPulled] = useState(false);
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(server.reload, false);
 
   return (
     <>
@@ -73,8 +69,7 @@ export function TrainerHorsesScreen() {
             <NotLoaded state={state} onRetry={server.reload} />
           )
         }
-        refreshing={pulled}
-        onRefresh={loaded ? refresh : undefined}
+        pull={loaded ? pull : undefined}
       />
       <AddHorseSheet visible={adding} horses={horses} onClose={() => setAdding(false)} />
     </>

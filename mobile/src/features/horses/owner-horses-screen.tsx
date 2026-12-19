@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PhotoNote } from '@/features/members/photo-note';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useHorses } from '@/lib/api/horses';
@@ -36,12 +37,7 @@ export function OwnerHorsesScreen() {
   const loaded = state === 'ready';
   const all = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const owner = useOwnerHorses(all);
-  const [pulled, setPulled] = useState(false);
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(server.reload, false);
 
   return (
     <>
@@ -66,8 +62,7 @@ export function OwnerHorsesScreen() {
             <NotLoaded state={state} onRetry={server.reload} />
           )
         }
-        refreshing={pulled}
-        onRefresh={loaded ? refresh : undefined}
+        pull={loaded ? pull : undefined}
       />
       <HorsesFilterSheet horses={owner} />
     </>

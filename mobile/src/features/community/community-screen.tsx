@@ -9,11 +9,13 @@ import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -41,14 +43,10 @@ export function CommunityScreen() {
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
-  const [pulled, setPulled] = useState(false);
   const list = useTrainerList();
   const { horses } = useHorses();
   const shown = list.state === 'ready' ? filterTrainers(list.trainers ?? [], query) : [];
-  const refresh = () => {
-    setPulled(true);
-    void list.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(list.reload, false);
 
   return (
     <Animated.FlatList
@@ -62,8 +60,7 @@ export function CommunityScreen() {
       ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
       ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
       ListEmptyComponent={<NoTrainers list={list} />}
-      refreshing={pulled}
-      onRefresh={list.state === 'ready' ? refresh : undefined}
+      refreshControl={pullDownControl(list.state === 'ready' ? pull : undefined)}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"

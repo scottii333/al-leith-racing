@@ -4,7 +4,9 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -31,13 +33,13 @@ type HorsesListProps = {
   empty: ReactElement | null;
   /** True for a list loaded from our server, so its cards fade in. */
   fadeIn?: boolean;
-  refreshing?: boolean;
-  onRefresh?: () => void;
+  /** The pull-down; nothing while the list is not loaded. */
+  pull?: PullDown;
 };
 
 /** The Horses tab's big photo cards, under the header each role gets. */
 export function HorsesList(props: HorsesListProps) {
-  const { horses, header, empty, fadeIn, refreshing, onRefresh } = props;
+  const { horses, header, empty, fadeIn, pull } = props;
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
@@ -68,8 +70,7 @@ export function HorsesList(props: HorsesListProps) {
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={empty ?? undefined}
-      refreshing={refreshing ?? false}
-      onRefresh={onRefresh}
+      refreshControl={pullDownControl(pull)}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"

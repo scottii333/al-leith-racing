@@ -1,12 +1,13 @@
-import { useState } from 'react';
 import { type FlatList, Text, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { PhotoNote } from '@/features/members/photo-note';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -45,13 +46,8 @@ export function OwnerRacesScreen() {
   const races = useOwnerRaces(server.races ?? NONE);
   const slow = useSlowWait(server.waiting);
   const loaded = server.races !== undefined && !slow;
-  const [pulled, setPulled] = useState(false);
+  const pull = usePullRefresh(server.reload, false);
   const { t } = useTranslation();
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
 
   return (
     <>
@@ -67,8 +63,7 @@ export function OwnerRacesScreen() {
             <TrainerRaceCard race={item} trainer={item.trainerName} />
           </Animated.View>
         )}
-        refreshing={pulled}
-        onRefresh={loaded ? refresh : undefined}
+        refreshControl={pullDownControl(loaded ? pull : undefined)}
         contentContainerClassName="gap-sm self-center tablet:max-w-form"
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"

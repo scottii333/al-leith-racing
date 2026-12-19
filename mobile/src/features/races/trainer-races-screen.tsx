@@ -7,8 +7,10 @@ import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { AddPill } from '@/components/ui/add-pill';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { addPlace } from '@/features/members/add-place';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -57,12 +59,7 @@ export function TrainerRacesScreen() {
   const place = addPlace(view.state, view.empty);
   const pick = useHorsesToPick();
   const [adding, setAdding] = useState(false);
-  const [pulled, setPulled] = useState(false);
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(server.reload, false);
 
   return (
     <>
@@ -78,8 +75,7 @@ export function TrainerRacesScreen() {
             <TrainerRaceCard race={item} />
           </Animated.View>
         )}
-        refreshing={pulled}
-        onRefresh={loaded ? refresh : undefined}
+        refreshControl={pullDownControl(loaded ? pull : undefined)}
         contentContainerClassName="gap-sm self-center tablet:max-w-form"
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{

@@ -18,7 +18,19 @@ describe('runPull', () => {
     const calls: boolean[] = [];
     const reload = () => Promise.reject(new Error('offline'));
 
-    await expect(runPull(reload, (pulled) => calls.push(pulled), 0)).rejects.toThrow('offline');
+    await expect(runPull(reload, (pulled) => calls.push(pulled), 0)).resolves.toBeUndefined();
+    expect(calls).toEqual([true, false]);
+  });
+});
+
+describe('runPull when the reload throws at once', () => {
+  it('still lets the spinner go and throws nothing', async () => {
+    const calls: boolean[] = [];
+    const reload = () => {
+      throw new Error('broken');
+    };
+
+    await expect(runPull(reload, (pulled) => calls.push(pulled), 0)).resolves.toBeUndefined();
     expect(calls).toEqual([true, false]);
   });
 });
