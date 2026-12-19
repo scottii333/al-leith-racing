@@ -86,6 +86,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Native parts first:** system tabs, headers, sheets, search bar, menus and haptics. Custom only when the system has nothing.
 - **Every state is designed:** loading, empty, error, offline and the normal screen. No blank screens, no spinners without words. A screen that waits for our server shows a shimmer in the shape of its content ([decision 0064](./decisions/0064-skeleton-loading.md)).
 - **Motion with a job:** it shows where something came from or went. Short, smooth, and still when Reduce Motion is on.
+- **A popup card grows out of its box** (owner's request, 2026-12-19), like the iPhone 26 menu: it opens from 92% size and clear to full size and fully shown with a soft spring (damping 20, stiffness 260, mass 0.8, about 250 ms), from the corner next to its box (top when it is under the box, bottom when above; the right edge in Arabic). Only `transform` and `opacity` move, never the size. With Reduce Motion on it is shown at once. It closes at once, with no exit animation, so the host and the window need no waiting. `popup-motion.ts`, drawn by `PopupSurface`.
 - **Readable buttons at every scroll position:** buttons that float over a top photo use `ScrollHeader`, so a bar appears behind them once the photo has gone ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - **Touch:** targets at least 44×44, main actions within thumb reach, feedback on every press.
 - **Both themes and both languages designed,** not just inverted or translated.

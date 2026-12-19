@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { I18nManager, Keyboard, Modal, View, type ViewInstance } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePopupHost } from '@/components/ui/popup-host';
@@ -76,7 +75,6 @@ function HostedCard(props: PopupCardProps) {
 function WindowCard(props: PopupCardProps) {
   const { width, onClose, children } = props;
   const insets = useSafeAreaInsets();
-  const reduceMotion = useReducedMotion();
   const rootRef = useRef<ViewInstance>(null);
   // The window's own size and corner, so a window that sits lower than the screen cannot shift the card.
   const [frame, setFrame] = useState<WheelAnchor>();
@@ -90,12 +88,7 @@ function WindowCard(props: PopupCardProps) {
     });
 
   return (
-    <Modal
-      transparent
-      animationType={reduceMotion ? 'none' : 'fade'}
-      statusBarTranslucent
-      onRequestClose={onClose}
-    >
+    <Modal transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View
         ref={rootRef}
         collapsable={false}
