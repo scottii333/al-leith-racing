@@ -65,6 +65,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - The phone asks for the face or fingerprint straight away. A cancel leaves the screen there, and the button asks again.
 - **Use another account** (until 2026-12-19 "Use password instead") signs out on this phone and opens this Sign in screen.
 - If a new face or fingerprint was added to the phone since, the app signs out at once, turns the unlock off, says so and asks for the password. Closing the app at that message does not get anyone in.
+- The same happens on a phone where every face or fingerprint was removed (on Android the phone then refuses the question with an error, which used to leave the person on the unlock screen with no way but "Use another account"). A cancelled question on a phone that still has a face or fingerprint only keeps the lock (2026-12-20).
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
 - Signing in with the password (after an expired pass, for example) opens the app without asking for Face ID straight after.
