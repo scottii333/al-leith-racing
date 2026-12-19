@@ -695,7 +695,8 @@
       "cantLoad": "Could not load this update",
       "videoNotReady": "Video not ready",
       "photo": "Photo",
-      "photoAbout": "Photo about {horse}"
+      "photoAbout": "Photo about {horse}",
+      "isFeeling": "is feeling"
     },
     "roles": {
       "trainer": "Trainer",
@@ -947,7 +948,7 @@
     "title": "New update",
     "cancel": "Cancel",
     "post": "Post",
-    "addMedia": "Add media",
+    "addMedia": "Add photos or videos",
     "addMore": "Add more",
     "remove": "Remove",
     "video": "Video",
@@ -959,7 +960,7 @@
     "ok": "OK",
     "tooLarge": "A video must be under 100 MB.",
     "wrongType": "Choose a photo, or an MP4 or MOV video.",
-    "pickFailed": "Could not open the file. Try again.",
+    "pickFailed": "Could not open the video. Try again.",
     "chooseHorse": "Choose a horse",
     "noHorse": "No horse",
     "feeling": "Feeling",
@@ -979,7 +980,7 @@
     "count": "{count} of {max}",
     "photo": "Photo",
     "postFailed": "Could not post. Try again.",
-    "posted": "Update posted."
+    "posted": "Update posted"
   },
   "editUpdate": {
     "menuEdit": "Edit update",

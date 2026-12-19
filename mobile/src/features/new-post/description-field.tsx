@@ -3,7 +3,7 @@ import { Text, TextInput, View } from 'react-native';
 
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
-import { multilineInputText, size, spacing } from '@/constants/theme';
+import { multilineInputText, radius, size, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -39,7 +39,8 @@ export function DescriptionField({
         style={[
           multilineInputText,
           fieldBoxStyle(box, theme),
-          { minHeight: size.thumbLarge + spacing.lg },
+          // The canvas draws this tall box rounder than the one-line boxes.
+          { minHeight: size.thumbLarge + spacing.lg, borderRadius: radius.card },
         ]}
       />
       <View className="flex-row items-center gap-xs">

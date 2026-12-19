@@ -15,6 +15,7 @@ import { formatMoment } from '@/lib/format-date';
 import { ownsAsTrainer, useSession } from '@/lib/session';
 
 import type { FeedPost } from './feed-post';
+import { PostAuthorLine } from './post-author-line';
 import { PostCaption } from './post-caption';
 import { postMeta } from './post-meta';
 
@@ -48,6 +49,11 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
     edited: post.editedAt ? t('editUpdate.edited') : undefined,
   });
 
+  // The feeling is part of the header line, so the button's name reads it too.
+  const openLabel = post.feeling
+    ? `${t('community.open', { name: author.name })}, ${t('members.post.isFeeling')} ${t(`newPost.feelings.${post.feeling}`)}`
+    : t('community.open', { name: author.name });
+
   return (
     <View className="gap-sm">
       <View className="flex-row items-center">
@@ -55,7 +61,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         <Link href={`/members/member/${author.id}`} onPress={guardLinkPress} asChild>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('community.open', { name: author.name })}
+            accessibilityLabel={openLabel}
             className="min-h-touch flex-1 flex-row items-center gap-compact active:opacity-70"
             style={{ paddingStart: edge, paddingEnd: hasMenu ? spacing.sm : edge }}
           >
@@ -66,9 +72,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
               textClassName="text-caption font-semibold"
             />
             <View className="flex-1">
-              <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
-                {author.name}
-              </Text>
+              <PostAuthorLine name={author.name} feeling={post.feeling} />
               <Text className="text-caption text-muted" numberOfLines={1}>
                 {meta}
               </Text>

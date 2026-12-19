@@ -10,6 +10,7 @@
   "members.post.viewComments.other": ["button: 4 words (at most 3)"],
   "members.post.viewComments.two": ["button: 4 words (at most 3)"],
   "members.post.viewComments.zero": ["button: 4 words (at most 3)"],
+  "newPost.addMedia": ["button: 4 words (at most 3)"],
   "setPassword.save": ["button: 4 words (at most 3)", "same words as forgotPassword.save"],
   "setPassword.timeUpHint": ["note: 16 words (at most 12)"],
   "settings.faceIdPrompt": ["label: 7 words (at most 6)"],

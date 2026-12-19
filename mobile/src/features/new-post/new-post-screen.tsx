@@ -18,7 +18,6 @@ import { FeelingField } from './feeling-field';
 import { HorseField } from './horse-field';
 import { NewPostHeader } from './new-post-header';
 import { MediaPicker } from './media-picker';
-import { PostProblemText } from './post-problem-text';
 import { usePostUpdate } from './use-post-update';
 
 /**
@@ -66,7 +65,6 @@ export function NewPostScreen() {
         pointerEvents={post.busy ? 'none' : 'auto'}
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
-        <PostProblemText problem={posting.problem} />
         <MediaPicker
           media={media}
           onChange={setMedia}
