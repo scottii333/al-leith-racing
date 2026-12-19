@@ -20,7 +20,7 @@ import { type Account, useMembers } from '@/lib/api/members';
 
 import { ChoiceChips } from './choice-chips';
 import { filterMembers, MEMBER_FILTERS, type MemberFilter, sectionMembers } from './member-list';
-import { MemberPlaceholders } from './member-placeholders';
+import { MemberListShapes } from './member-list-shapes';
 import { MemberRow } from './member-row';
 
 const NONE: readonly Account[] = [];
@@ -61,41 +61,54 @@ export function MembersScreen() {
         backLabel={t('admin.back')}
         fallback="/members/(account)/account"
       />
-      <SearchBar placeholder={t('admin.search')} value={query} onChangeText={setQuery} />
-      <ChoiceChips
-        label={t('admin.filters.label')}
-        choices={MEMBER_FILTERS}
-        value={filter}
-        wordOf={(choice) => t(`admin.filters.${choice}`)}
-        onChange={setFilter}
-      />
-      <View className="flex-row items-center gap-sm">
-        <Text className="flex-1 px-xs text-caption text-muted">
-          {state === 'ready' ? t('admin.count', { count: String(shown.length) }) : null}
-        </Text>
-        <AddPill title={t('admin.invite')} onPress={() => openScreen('/members/admin-invite')} />
-      </View>
-      {state === 'ready' && server.failed ? (
-        <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
-      ) : null}
-      {state === 'ready' ? (
-        <MemberSections
-          members={shown}
-          onOpen={(member) => openScreen(`/members/admin-member/${member.id}`)}
-        />
+      {state === 'problem' ? (
+        <LoadProblem title={t('admin.cantLoad')} onRetry={server.reload} />
       ) : (
-        <NotLoaded state={state} onRetry={server.reload} />
+        <>
+          <SearchBar placeholder={t('admin.search')} value={query} onChangeText={setQuery} />
+          <ChoiceChips
+            label={t('admin.filters.label')}
+            choices={MEMBER_FILTERS}
+            value={filter}
+            wordOf={(choice) => t(`admin.filters.${choice}`)}
+            onChange={setFilter}
+          />
+          <CountRow count={state === 'ready' ? shown.length : undefined} />
+          {state === 'ready' && server.failed ? (
+            <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+          ) : null}
+          {state === 'ready' ? (
+            <MemberSections
+              members={shown}
+              onOpen={(member) => openScreen(`/members/admin-member/${member.id}`)}
+            />
+          ) : (
+            <NotLoaded state={state} />
+          )}
+        </>
       )}
     </ScrollView>
   );
 }
 
-/** What stands in for the list before it loads: nothing for 0.3 seconds, then shapes, or the problem. */
-function NotLoaded({ state, onRetry }: { state: LoadState; onRetry: () => unknown }) {
+/** What stands in for the list before it loads: nothing for 0.3 seconds, then the shapes. */
+function NotLoaded({ state }: { state: LoadState }) {
+  return state === 'shimmer' ? <MemberListShapes /> : null;
+}
+
+/** The count and Invite; while loading the row keeps its height but shows neither, as the canvas does. */
+function CountRow({ count }: { count: number | undefined }) {
   const { t } = useTranslation();
-  if (state === 'shimmer') return <MemberPlaceholders />;
-  if (state === 'problem') return <LoadProblem title={t('admin.cantLoad')} onRetry={onRetry} />;
-  return null;
+  const openScreen = useOpenScreen();
+  if (count === undefined) return <View className="min-h-touch" />;
+  return (
+    <View className="flex-row items-center gap-sm">
+      <Text className="flex-1 px-xs text-caption text-muted">
+        {t('admin.count', { count: String(count) })}
+      </Text>
+      <AddPill title={t('admin.invite')} onPress={() => openScreen('/members/admin-invite')} />
+    </View>
+  );
 }
 
 type SectionsProps = { members: readonly Account[]; onOpen: (member: Account) => void };

@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
-import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
-import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -18,9 +16,9 @@ import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { useSession } from '@/lib/session';
 
+import { HeadPlaceholder, MemberHead } from './member-head';
 import { isSelf, mayChange } from './member-list';
 import { RemoveGroup } from './remove-group';
-import { StatusPill } from './status-pill';
 import { useMemberView } from './use-member-view';
 
 /**
@@ -33,34 +31,41 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
   if (view.show === 'not-found')
     return (
       <ScreenPlaceholder
-        title={t('admin.members')}
         message={t('admin.notFound')}
+        icon="user-circle"
         back={{ label: t('admin.back'), fallback: '/members/(account)/admin-members' }}
       />
     );
   if (view.show !== 'page') {
     return (
       <MemberPage>
-        <PageHeader
-          title={t('admin.members')}
-          backLabel={t('admin.back')}
-          fallback="/members/(account)/admin-members"
-        />
-        {view.show === 'shimmer' ? <HeadPlaceholder /> : null}
-        {view.show === 'problem' ? (
-          <LoadProblem title={t('admin.cantLoadOne')} onRetry={retry} />
-        ) : null}
+        <View className="gap-md">
+          <BackRow />
+          {view.show === 'shimmer' ? <HeadPlaceholder /> : null}
+          {view.show === 'problem' ? (
+            <LoadProblem title={t('admin.cantLoadOne')} onRetry={retry} />
+          ) : null}
+        </View>
       </MemberPage>
     );
   }
   return (
     <MemberPage pull={pull}>
-      <MemberHead member={view.member} />
+      <View className="gap-compact">
+        <BackRow />
+        <MemberHead member={view.member} />
+      </View>
       <PullDownNote pull={pull} />
       <AccountGroup member={view.member} />
       <RemoveGroup member={view.member} />
     </MemberPage>
   );
+}
+
+/** Only Back: the canvas draws no title on an account's page. */
+function BackRow() {
+  const { t } = useTranslation();
+  return <PageHeader backLabel={t('admin.back')} fallback="/members/(account)/admin-members" />;
 }
 
 function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
@@ -81,44 +86,6 @@ function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }
     >
       {children}
     </ScrollView>
-  );
-}
-
-/** The photo's and role's shapes while the account loads (decision 0064). */
-function HeadPlaceholder() {
-  return (
-    <Skeleton>
-      <View className="items-center gap-sm">
-        <View style={{ width: size.thumbLarge, height: size.thumbLarge }}>
-          <SkeletonBlock className="h-full w-full rounded-full" />
-        </View>
-        <SkeletonBlock className="h-compact w-1/3 rounded-sm" />
-      </View>
-    </Skeleton>
-  );
-}
-
-/** Back with the name as the title, then the photo or logo, role, email and "Removed" when it is. */
-function MemberHead({ member }: { member: Account }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <PageHeader
-        title={member.fullName}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/admin-members"
-      />
-      <View className="items-center gap-sm">
-        <LogoAvatar photoUrl={member.photoUrl} size={size.thumbLarge} />
-        <Text className="text-label text-muted">{t(`members.roles.${member.role}`)}</Text>
-        {member.email ? (
-          <Text selectable className="text-caption text-muted">
-            {member.email}
-          </Text>
-        ) : null}
-        <StatusPill member={member} />
-      </View>
-    </>
   );
 }
 
