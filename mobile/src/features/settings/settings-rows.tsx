@@ -6,6 +6,8 @@ import { CountBadge } from '@/components/ui/count-badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { useTheme } from '@/hooks/use-theme';
 
+import { rowAccess } from './row-access';
+
 type GroupProps = { title?: string; footnote?: string; children: ReactNode };
 
 /** A rounded group of rows with a small title above and a note below, like the phone's Settings. */
@@ -44,6 +46,8 @@ type RowProps = {
   danger?: boolean;
   /** Shows a tick, for a choice in a list such as Language. */
   selected?: boolean;
+  /** One answer out of a few, in the compact 48 high row (the Report sheet's reasons). */
+  choice?: boolean;
   /** A red number before the arrow, and the same number in words for screen readers. */
   badge?: { figures: string; spoken: string };
   onPress: () => void;
@@ -58,19 +62,21 @@ export function SettingsRow({
   kind = 'link',
   danger = false,
   selected,
+  choice = false,
   badge,
   onPress,
 }: RowProps) {
   const theme = useTheme();
   const color = danger ? theme.error : theme.foreground;
+  const access = rowAccess({ kind, choice, selected });
   return (
     <Pressable
-      accessibilityRole={kind === 'external' ? 'link' : 'button'}
+      accessibilityRole={access.role}
       // Read the words only, not the icons' names.
       accessibilityLabel={[label, sub, value, badge?.spoken].filter(Boolean).join(', ')}
-      accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityState={access.state}
       onPress={onPress}
-      className="min-h-row flex-row items-center gap-compact px-md py-xs active:opacity-70"
+      className={`${choice ? 'min-h-control' : 'min-h-row'} flex-row items-center gap-compact px-md py-xs active:opacity-70`}
     >
       {icon ? <RowIcon icon={icon} color={color} /> : null}
       <View className="flex-1 gap-hair">

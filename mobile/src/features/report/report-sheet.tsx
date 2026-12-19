@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -7,6 +6,7 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
 import { LockNote, SheetFrame } from '@/features/admin/sheet-frame';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
+import { useBack } from '@/hooks/use-back';
 import { type MessageKey, useTranslation } from '@/i18n';
 import {
   isReportReady,
@@ -34,7 +34,7 @@ export function ReportSheet({ kind, id, name }: ReportSheetProps) {
   if (!thing) {
     return (
       <ScreenPlaceholder
-        title={t('reportSheet.update')}
+        title={t('reportSheet.title')}
         message={t('reportSheet.refused')}
         back={{ label: t('admin.cancel'), fallback: '/members/home', sheet: true }}
       />
@@ -51,7 +51,7 @@ function titleKey(thing: ReportedThing): MessageKey {
 
 function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
+  const back = useBack('/members/home');
   const send = useReport();
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState('');
@@ -65,7 +65,7 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
     }
     const outcome = reportOutcome(await send.mutateAsync(draft));
     if ('problem' in outcome) return setProblem(outcome.problem);
-    router.back();
+    back();
     // A comment is reported from the comments sheet, which covers a toast, so it says so in an alert.
     if (thing.kind === 'comment')
       Alert.alert(t(outcome.toast), undefined, [{ text: t('reportSheet.ok') }]);
@@ -80,7 +80,7 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
     <SheetFrame
       title={t(titleKey(thing), { name: name ?? t('adminReports.kinds.member') })}
       cancel={t('admin.cancel')}
-      onCancel={() => router.back()}
+      onCancel={back}
       action={t('reportSheet.send')}
       onAction={submit}
     >
@@ -91,6 +91,7 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
             key={choice}
             label={t(`reportSheet.reasons.${choice}`)}
             kind="action"
+            choice
             selected={choice === reason}
             onPress={() => choose(choice)}
           />

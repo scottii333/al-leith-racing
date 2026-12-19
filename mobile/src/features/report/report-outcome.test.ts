@@ -1,9 +1,9 @@
 import { reportOutcome } from './report-outcome';
 
 describe('reportOutcome', () => {
-  it('closes with "Report sent", and with "Already reported" when the admin has it', () => {
+  it('closes with "Report sent", also when the admin already has an open report', () => {
     expect(reportOutcome('sent')).toEqual({ toast: 'reportSheet.sent' });
-    expect(reportOutcome('already-reported')).toEqual({ toast: 'reportSheet.already' });
+    expect(reportOutcome('already-reported')).toEqual(reportOutcome('sent'));
   });
 
   it('stays open and says why it was not sent', () => {
