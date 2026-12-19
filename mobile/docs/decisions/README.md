@@ -13,7 +13,7 @@
 | [0007](./0007-dependency-maintenance.md) | Keep tools updated with locked versions, audits and Dependabot | Accepted |
 | [0008](./0008-realtime.md) | Live things use realtime; static facts use normal requests | Accepted (provider replaced by 0035) |
 | [0009](./0009-liquid-glass.md) | Liquid Glass: use the system's, with a solid fallback | Accepted, updated by 0042; rule 1 partly updated by 0061 |
-| [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Replaced by 0082 |
+| [0010](./0010-tablet-rotation.md) | Phones stay upright, tablets may rotate | Accepted |
 | [0011](./0011-expo-go-until-needed.md) | Use Expo Go until a development build is needed | Accepted |
 | [0012](./0012-nestjs-api-on-aws.md) | Our own NestJS API on AWS, with Supabase behind it | Partly replaced by 0035 |
 | [0013](./0013-sign-in-and-biometrics.md) | Email and password first, then optional Face ID or fingerprint | Accepted |
@@ -21,7 +21,7 @@
 | [0015](./0015-welcome-screen.md) | A welcome screen with the website's three photos before the tabs | Accepted |
 | [0016](./0016-sign-in-sheet-and-rounded-fields.md) | Sign in as a bottom sheet, with rounded fields | Accepted |
 | [0017](./0017-profiles-roles-and-dev-admin.md) | Profiles with two roles, and a practice admin account that exists only on this computer | Accepted (moves to AWS with 0035) |
-| [0018](./0018-automatic-checks-on-github.md) | Automatic checks on GitHub (GitHub Actions) on every push and pull request; skipped when only `.md` files change (update 2026-12-19) | Accepted |
+| [0018](./0018-automatic-checks-on-github.md) | Automatic checks on GitHub (GitHub Actions) on every push and pull request | Accepted |
 | [0019](./0019-ai-tools.md) | AI tools: official Expo and Supabase skills, Supabase docs and Maestro MCP, shared with the team | Accepted (`supabase` skill and Supabase docs MCP removed 2026-12-16) |
 | [0020](./0020-fonts.md) | Fraunces for titles, the phone's own font for text | Accepted |
 | [0021](./0021-members-area-before-backend.md) | Members' area built before real sign-in, open only in the development build | Accepted |
@@ -81,11 +81,9 @@
 | [0076](./0076-community-rules.md) | Every member (owners, trainers, the system admin) agrees to the community rules once, after Set your password and before the members' area; our server keeps when and which version (`COMMUNITY_RULES_VERSION`, today 1), and raising the version asks everyone again. The words live in the app. `GET /me` answers `rulesToAccept`; `POST /me/community-rules` takes only the current version (otherwise 409) and keeps the first time. Our server refuses comments, races and horses before agreeing (403 `community_rules_not_agreed`), and the app then asks `GET /me` again and shows the rules (#318) | Accepted; our server and the app's screen built 2026-12-16 (#206), the app's answer to the 403 built 2026-12-18 |
 | [0077](./0077-trainer-edits-and-removes-a-horse.md) | Only the trainer who added a horse edits or removes it (owners and the admin 403, another trainer 404); an edit replaces the whole horse and a new name gives a new link, but a horse with wins keeps its name (only the system admin corrects it); a horse with races can be removed, its races and updates hidden with it; the same name can be added again after a removal; no notification | Accepted; step 1 (our server's edit and `addedBy`) built 2026-12-16 and step 2 (our server's remove and the admin's restore, with the database change) built 2026-12-18 (#285) |
 | [0081](./0081-each-trainers-horses-are-their-own.md) | Every trainer's horses are their own: the same name may exist for two trainers, each with their own record and races; the link includes the trainer; races, R3 and R7 stay as they are. Owners and the admin see one card for each trainer's record | Accepted (2026-12-18), not built (#235) |
-| [0082](./0082-phones-only.md) | Phones only: no tablet is designed, built, tested or listed for; the app is always upright | Accepted |
 | [0080](./0080-welcome-starts-by-sliding-only.md) | The Welcome screen starts the app by sliding only, no tap. A known gap against WCAG 2.2 criterion 2.5.7, accepted by the owner; screen readers keep their own "activate" | Accepted (2026-12-18) |
 | [0079](./0079-role-is-fixed-at-the-invite.md) | A role is fixed at the invite: no one changes it. A wrong role is fixed by deleting the account and inviting the person again with the same email (Delete is issue #205) | Accepted |
 | [0078](./0078-open-a-page-once.md) | A page opens once, however fast the taps: one app-wide lock (`useOpenScreen`, `guardLinkPress`) ignores every other open for 0.6 seconds after a page opens. Chosen over Expo Router's `dangerouslySingular` (changes Back history) and a wait per button (two different pages could still stack up) | Accepted; built 2026-12-16 (members' updates) and 2026-12-18 (every other page, issue #317) |
-| [0083](./0083-hybrid-ui-architecture.md) | How screens are built: our own components with NativeWind and one file of design values, Reanimated for motion, and the phone's own controls (menus, pickers, sheets, switches) through Expo UI: SwiftUI on iPhone, Material 3 on Android. Says where the bottom menu and Liquid Glass come from | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision

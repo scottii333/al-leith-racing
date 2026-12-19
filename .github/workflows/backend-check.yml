@@ -4,20 +4,12 @@
 # A red X on GitHub means something is broken and must be fixed before merging.
 name: Backend check
 
-# A change to words in .md files only (docs, rules) skips this check, because it cannot
-# break the code and GitHub's free minutes are limited (decision 0018, update 2026-12-19).
 on:
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - "!backend/**/*.md"
-      - ".github/workflows/backend-check.yml"
+    paths: ["backend/**", ".github/workflows/backend-check.yml"]
   pull_request:
-    paths:
-      - "backend/**"
-      - "!backend/**/*.md"
-      - ".github/workflows/backend-check.yml"
+    paths: ["backend/**", ".github/workflows/backend-check.yml"]
 
 # Only read access to the code: this job cannot change the repository.
 permissions:

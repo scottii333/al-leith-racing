@@ -88,6 +88,6 @@ Small things use React's built-in state. Data from the server is added together 
 2. Add the screen file in `src/app/`.
 3. Add the words to `en.json` and `ar.json` together.
 4. Add tests: logic tests (Jest) and a Maestro flow. See [testing.md](./testing.md).
-5. Check it at the smallest and the largest phone, light, dark and Arabic. See [responsive.md](./responsive.md).
+5. Check it at small phone, tablet, light, dark and Arabic. See [responsive.md](./responsive.md).
 6. Add `docs/<name>.md` with a **Flow** diagram, and a row in `docs/README.md`.
 7. Run `npm run check`.

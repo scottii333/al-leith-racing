@@ -57,7 +57,7 @@ No abbreviations a new reader would have to guess (`btn`, `cfg`). No initials fo
 - Write whole class names. `bg-${name}` cannot be seen by Tailwind. Write `isPrimary ? 'bg-primary' : 'bg-transparent'`.
 - Use `style` only for a value that changes while the app runs. Code that cannot use a class reads colours from `useTheme()`.
 - Components do not accept a `className` from outside. Layout belongs to the parent's wrapper.
-- Layout rules for phones (no tablets): [responsive.md](./responsive.md).
+- Layout rules for phones and tablets: [responsive.md](./responsive.md).
 - Class order is fixed by Prettier (`npm run format`).
 
 ## 7. Imports

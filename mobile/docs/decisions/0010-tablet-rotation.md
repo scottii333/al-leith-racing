@@ -1,6 +1,6 @@
 # 0010 — Phones stay upright, tablets may rotate
 
-**State:** Replaced by [0082](./0082-phones-only.md) (2026-12-18). Was: Accepted (approved by the project owner, 2026-11-05)   **Date:** 2026-11-05
+**State:** Accepted (approved by the project owner, 2026-11-05)   **Date:** 2026-11-05
 
 **In plain words:** on a phone the app always stays upright (portrait). On a tablet, the app may turn to any direction, because people use tablets sideways too.
 

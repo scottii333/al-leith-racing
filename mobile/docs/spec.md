@@ -143,5 +143,5 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Speed | Opens in under 2 seconds, 60 frames a second, tap feedback within 100 ms | [performance.md](./performance.md) |
 | Security | OWASP MASVS 2.0 (app), API Security Top 10 (API); no secrets in the app | [security.md](./security.md) |
 | Accessibility | WCAG 2.2 AA: contrast, 44 px touch targets, screen reader labels, larger text | [standards.md](./standards.md), [responsive.md](./responsive.md) |
-| Devices | Phones only, from 320 to about 440 wide, always upright (portrait), iPhone and Android. No tablets ([decision 0082](./decisions/0082-phones-only.md)) | [responsive.md](./responsive.md) |
+| Devices | Phones from 320 wide to tablets, portrait phones, rotating tablets, iPhone and Android | [responsive.md](./responsive.md) |
 | Languages and themes | English and Arabic (right to left), light and dark | [translations.md](./translations.md), [design-system.md](./design-system.md) |

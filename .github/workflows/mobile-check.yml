@@ -6,20 +6,12 @@
 # See mobile/docs/testing.md, "When each check runs".
 name: Mobile check
 
-# A change to words in .md files only (docs, rules) skips this check, because it cannot
-# break the code and GitHub's free minutes are limited (decision 0018, update 2026-12-19).
 on:
   push:
     branches: [main]
-    paths:
-      - "mobile/**"
-      - "!mobile/**/*.md"
-      - ".github/workflows/mobile-check.yml"
+    paths: ["mobile/**", ".github/workflows/mobile-check.yml"]
   pull_request:
-    paths:
-      - "mobile/**"
-      - "!mobile/**/*.md"
-      - ".github/workflows/mobile-check.yml"
+    paths: ["mobile/**", ".github/workflows/mobile-check.yml"]
 
 # Only read access to the code: this job cannot change the repository.
 permissions:
