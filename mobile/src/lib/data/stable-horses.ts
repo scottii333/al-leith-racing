@@ -102,12 +102,6 @@ function addHorse(
 // The stable's listed horses, for owners and the admin. A trainer's own come from our server (`src/lib/api/horses.ts`).
 const allHorses: readonly StableHorse[] = buildStableHorses(TEAM_HORSES, getAllWins());
 
-/** A horse's wins from the wins list, matched by name whatever the capitals or spacing. */
-export function winsOfHorse(name: string, wins: readonly Win[] = getAllWins()): Win[] {
-  const key = horseKey(name);
-  return wins.filter((win) => horseKey(win.horse) === key);
-}
-
 /** Every horse of the stable. */
 export function getStableHorses(): readonly StableHorse[] {
   return allHorses;

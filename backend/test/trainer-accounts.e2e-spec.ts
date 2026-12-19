@@ -52,7 +52,7 @@ describe('Trainer accounts (e2e)', () => {
         .get('/trainer-accounts')
         .set(as(token))
         .expect(200);
-      expect(Object.keys(res.body)).toEqual(['items']);
+      expect(Object.keys(res.body)).toEqual(['items', 'next']);
       expect(mine(res.body.items)).toEqual([
         { id: s.accounts.one.id, fullName: 'Tacc Trainer One', photoUrl: null },
         { id: invited.id, fullName: 'tacc trainer three', photoUrl: null },
@@ -69,6 +69,36 @@ describe('Trainer accounts (e2e)', () => {
       expect(ids).not.toContain(s.accounts.admin.id);
       expect(JSON.stringify(res.body)).not.toMatch(/@|email|status|role/);
     }
+  });
+
+  it('pages the list by the last account seen, in the same order', async () => {
+    const first = await request(server())
+      .get('/trainer-accounts?limit=1')
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(first.body.items).toHaveLength(1);
+    expect(first.body.next).toBe(first.body.items[0].id);
+    const second = await request(server())
+      .get(`/trainer-accounts?limit=1&after=${first.body.next}`)
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(second.body.items[0].id).not.toBe(first.body.items[0].id);
+    const all = await request(server())
+      .get('/trainer-accounts')
+      .set(as(s.token.owner))
+      .expect(200);
+    expect(all.body.next).toBeNull();
+    expect(all.body.items.slice(0, 2).map((i: { id: string }) => i.id)).toEqual(
+      [first.body.items[0].id, second.body.items[0].id],
+    );
+    await request(server())
+      .get('/trainer-accounts?limit=101')
+      .set(as(s.token.owner))
+      .expect(400);
+    await request(server())
+      .get('/trainer-accounts?after=nope')
+      .set(as(s.token.owner))
+      .expect(400);
   });
 
   it('refuses trainers, who see only their own things (R3), and visitors', async () => {
