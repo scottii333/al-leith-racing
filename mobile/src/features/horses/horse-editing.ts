@@ -13,6 +13,8 @@ export type HorseEditing = {
   id: string;
   /** The boxes as they stood when the form opened. */
   start: HorseInput;
+  /** The photo link the horse has now, when it has one. */
+  photoUrl?: string;
   /** True when the horse has wins, which keep its name (decision 0077). */
   hasWins: boolean;
   /** Called with the saved name, so the page can open the horse's new link. */

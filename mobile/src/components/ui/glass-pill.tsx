@@ -19,6 +19,8 @@ type GlassPillProps = {
   large?: boolean;
   /** With `onPhoto` on a navy cover: an icon-only button is a see-through navy circle, not a white one, when not glass. */
   scrim?: boolean;
+  /** For screen tests. */
+  testID?: string;
 };
 
 // An icon-only button off a photo is a white circle with a soft shadow, as on the canvas. Android
@@ -127,9 +129,10 @@ export function GlassPillFace({
  * A pill-shaped button: real Liquid Glass on iOS 26 or newer. Elsewhere (Android, older iPhones, or
  * "Reduce Transparency" on) it is a solid pill.
  */
-export function GlassPill({ label, onPress, large = false, ...face }: GlassPillProps) {
+export function GlassPill({ label, onPress, large = false, testID, ...face }: GlassPillProps) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}

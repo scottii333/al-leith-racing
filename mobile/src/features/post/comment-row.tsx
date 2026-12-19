@@ -50,7 +50,7 @@ export function CommentRow({ comment, now, postKey, onEdit, onReply, reply }: Co
       entering={isNew ? FadeInDown.duration(280) : undefined}
       className="flex-row gap-compact"
     >
-      <LogoAvatar size={reply ? REPLY_AVATAR : AVATAR} />
+      <LogoAvatar size={reply ? REPLY_AVATAR : AVATAR} photoUrl={comment.author.photoUrl} />
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">
           <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>

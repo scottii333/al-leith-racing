@@ -12,7 +12,7 @@ export type PostMediaItem =
 export type PostLikes = { count: number; mine: boolean };
 
 /** The trainer who posted: their account (decision 0063), never a Team page trainer. */
-export type PostAuthor = { id: string; name: string };
+export type PostAuthor = { id: string; name: string; photoUrl?: string };
 
 /**
  * One update in the members' feed: the trainer who posted it, the horse it is about when there is
@@ -72,9 +72,9 @@ export function postsBy(posts: readonly FeedPost[], authorId: string): FeedPost[
 
 /** The trainer accounts that posted these updates, A to Z, for the Filter sheet. */
 export function authorsOf(posts: readonly FeedPost[]): PostAuthor[] {
-  const names = new Map(posts.map((post) => [post.author.id, post.author.name]));
-  return [...names]
-    .map(([id, name]) => ({ id, name }))
+  const authors = new Map(posts.map((post) => [post.author.id, post.author]));
+  return [...authors.values()]
+    .map(({ id, name, photoUrl }) => ({ id, name, photoUrl }))
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 

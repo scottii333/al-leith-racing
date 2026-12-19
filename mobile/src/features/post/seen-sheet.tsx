@@ -92,7 +92,12 @@ function ViewerRow({ viewer, now }: { viewer: Viewer; now: number }) {
       accessibilityLabel={`${viewer.name}, ${when}`}
       className="min-h-touch flex-row items-center gap-compact py-sm"
     >
-      <InitialsAvatar name={viewer.name} size={AVATAR} textClassName="text-label font-semibold" />
+      <InitialsAvatar
+        name={viewer.name}
+        photoUrl={viewer.photoUrl}
+        size={AVATAR}
+        textClassName="text-label font-semibold"
+      />
       <Text className="flex-1 text-label font-semibold text-foreground">{viewer.name}</Text>
       <Text className="text-caption text-muted">{when}</Text>
     </View>

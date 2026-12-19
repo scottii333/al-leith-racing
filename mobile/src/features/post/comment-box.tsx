@@ -78,7 +78,7 @@ export function CommentBox({ postKey, editing, replyingTo, onDone }: CommentBoxP
       {editing ? <EditingBar onCancel={() => onDone()} /> : null}
       {replyingTo ? <ReplyingBar to={replyingTo} onCancel={() => onDone()} /> : null}
       <View className="flex-row items-center gap-compact">
-        {me ? <LogoAvatar size={AVATAR} /> : null}
+        {me ? <LogoAvatar size={AVATAR} photoUrl={me.photoUrl} /> : null}
         <CommentField
           autoFocus={editing !== undefined || replyingTo !== undefined}
           value={text}

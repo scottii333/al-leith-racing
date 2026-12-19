@@ -61,6 +61,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
           >
             <InitialsAvatar
               name={author.name}
+              photoUrl={author.photoUrl}
               size={AVATAR}
               textClassName="text-caption font-semibold"
             />

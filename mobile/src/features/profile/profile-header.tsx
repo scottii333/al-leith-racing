@@ -66,7 +66,12 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}
         <View className="flex-row items-end gap-md" style={{ marginTop: -AVATAR / 2 }}>
           <View className="rounded-full bg-background p-xs">
-            <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
+            <InitialsAvatar
+              name={name}
+              photoUrl={profile.owner.photoUrl}
+              size={AVATAR}
+              textClassName="font-display text-number"
+            />
           </View>
           <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
         </View>

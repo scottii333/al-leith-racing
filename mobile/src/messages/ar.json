@@ -826,7 +826,8 @@
       "Quarter Horse": "كوارتر هورس",
       "Other": "أخرى"
     },
-    "cantLoad": "تعذّر تحميل الخيول"
+    "cantLoad": "تعذّر تحميل الخيول",
+    "photoOf": "صورة {horse}"
   },
   "profile": {
     "posts": "التحديثات",
@@ -859,11 +860,7 @@
       "bio": "نبذة",
       "bioCount": "{used}/{max}",
       "name": "الاسم",
-      "nameLocked": "تحدد Al Leith Racing اسمك.",
-      "tooLarge": "اختر صورة أصغر من 10 ميغابايت.",
-      "wrongType": "اختر صورة بصيغة JPEG أو PNG أو HEIC.",
-      "pickFailed": "تعذر فتح الصورة. حاول مرة أخرى.",
-      "ok": "حسنًا"
+      "nameLocked": "تحدد Al Leith Racing اسمك."
     },
     "cantLoad": "تعذّر تحميل هذا الملف الشخصي"
   },
@@ -1441,5 +1438,15 @@
         "win": "أعاد {who} انتصارًا"
       }
     }
+  },
+  "photo": {
+    "add": "إضافة صورة",
+    "change": "تغيير الصورة",
+    "remove": "إزالة الصورة",
+    "tooLarge": "اختر صورة أصغر من 10 ميغابايت.",
+    "wrongType": "اختر صورة بصيغة JPEG أو PNG أو HEIC.",
+    "pickFailed": "تعذر فتح الصورة. حاول مرة أخرى.",
+    "notSent": "لم تصل الصورة. حاول مرة أخرى.",
+    "keptNotSent": "تم الحفظ، لكن الصورة لم تصل."
   }
 }

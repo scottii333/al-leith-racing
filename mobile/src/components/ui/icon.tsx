@@ -5,6 +5,7 @@ import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowUpRightIcon } from 'phosphor-react-native/src/icons/ArrowUpRight';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
+import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretDoubleLeftIcon } from 'phosphor-react-native/src/icons/CaretDoubleLeft';
 import { CaretDoubleRightIcon } from 'phosphor-react-native/src/icons/CaretDoubleRight';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -68,6 +69,7 @@ const icons = {
   badge: IdentificationBadgeIcon,
   bell: BellIcon,
   'bell-ringing': BellRingingIcon,
+  camera: CameraIcon,
   'caret-double-left': CaretDoubleLeftIcon,
   'caret-double-right': CaretDoubleRightIcon,
   'caret-left': CaretLeftIcon,

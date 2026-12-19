@@ -6,6 +6,8 @@ import { useAddHorse } from '@/lib/api/horses';
 import type { SaveProblem } from '@/lib/api/save-problem';
 import type { CheckedHorse, HorseInput, HorseProblem } from '@/lib/data/horse-input';
 import { todayIso } from '@/lib/data/race-days';
+import { sendChosenPhoto, useChangeHorsePhoto } from '@/lib/change-photo';
+import { hasPhotoChange, type PhotoChoice } from '@/lib/photo-choice';
 import { showToast } from '@/lib/toast';
 
 import { checkHorseForm, type HorseEditing, horseChanged } from './horse-editing';
@@ -27,6 +29,7 @@ function useHorseFields(start: HorseInput, onDone: () => void) {
   const [form, setForm] = useState<HorseInput>(start);
   const [problems, setProblems] = useState<readonly HorseProblem[]>([]);
   const [saveProblem, setSaveProblem] = useState<SaveProblem>();
+  const [photo, setPhotoChoice] = useState<PhotoChoice>();
   // Counts the times the sheet was closed.
   const closes = useRef(0);
 
@@ -38,22 +41,97 @@ function useHorseFields(start: HorseInput, onDone: () => void) {
     setSaveProblem(undefined);
   };
 
+  const setPhoto = (choice: PhotoChoice) => {
+    setPhotoChoice(choice);
+    setSaveProblem(undefined);
+  };
+
   const cancel = () => {
     closes.current += 1;
     setForm(start);
+    setPhotoChoice(undefined);
     setProblems([]);
     setSaveProblem(undefined);
     onDone();
   };
 
-  return { form, problems, setProblems, saveProblem, setSaveProblem, closes, set, cancel };
+  return {
+    form,
+    problems,
+    setProblems,
+    saveProblem,
+    setSaveProblem,
+    closes,
+    set,
+    cancel,
+    photo,
+    setPhoto,
+  };
 }
 
-/** Sends the checked horse: a new one to Add, or the edited one to Edit. */
+type Sent = { result: Parameters<typeof outcomeOfAdd>[0]; id?: string };
+
+/**
+ * Sends the checked horse: a new one to Add, or the edited one to Edit. An Edit that changed only
+ * the photo sends no horse at all, so a name check never stops a photo.
+ */
 function useSendHorse(editing: HorseEditing | undefined) {
   const add = useAddHorse();
   const edit = useEditHorse();
-  return (horse: CheckedHorse) => (editing ? edit(editing.id, horse) : add(horse));
+  return async (horse: CheckedHorse, boxesChanged: boolean): Promise<Sent> => {
+    if (!editing) return add(horse);
+    if (!boxesChanged) return { result: 'saved', id: editing.id };
+    return { result: await edit(editing.id, horse), id: editing.id };
+  };
+}
+
+/** Sends the chosen photo for a saved horse; false when it did not arrive, so the form can say so. */
+function useSendPhoto(choice: PhotoChoice) {
+  const change = useChangeHorsePhoto();
+  return (id: string | undefined) => sendChosenPhoto(choice, id, change);
+}
+
+type Fields = ReturnType<typeof useHorseFields>;
+
+/**
+ * The Add or Save tap: the phone checks the boxes, our server keeps the horse, then the chosen
+ * photo follows. A photo that does not arrive is said in the toast, never lost silently.
+ */
+function useSaveHorse(
+  fields: Fields,
+  existing: readonly { key: string }[],
+  editing: HorseEditing | undefined,
+) {
+  const { t } = useTranslation();
+  const send = useSendHorse(editing);
+  const sendPhoto = useSendPhoto(fields.photo);
+  const start = editing?.start ?? EMPTY;
+  const { form, setProblems, setSaveProblem, closes, cancel } = fields;
+
+  return async () => {
+    // The UAE's year, the one our server checks the year foaled against.
+    const result = checkHorseForm(form, existing, Number(todayIso().slice(0, 4)), editing);
+    if (!result.ok) {
+      setProblems(result.problems);
+      return;
+    }
+    setSaveProblem(undefined);
+    const opened = closes.current;
+    const sent = await send(result.horse, !editing || horseChanged(form, start));
+    const outcome = outcomeOfAdd(sent.result);
+    if (opened !== closes.current) return;
+    if (!outcome.done) {
+      setProblems(outcome.problems);
+      setSaveProblem(outcome.saveProblem);
+      return;
+    }
+    const photoSent = await sendPhoto(sent.id);
+    cancel();
+    showToast(
+      t(photoSent ? (editing ? 'horseActions.updated' : 'addHorse.added') : 'photo.keptNotSent'),
+    );
+    editing?.onSaved(result.horse.name);
+  };
 }
 
 /**
@@ -66,32 +144,10 @@ export function useHorseForm(
   onDone: () => void,
   editing?: HorseEditing,
 ) {
-  const { t } = useTranslation();
-  const send = useSendHorse(editing);
   const start = editing?.start ?? EMPTY;
   const fields = useHorseFields(start, onDone);
-  const { form, setProblems, setSaveProblem, closes, cancel } = fields;
-
-  const save = async () => {
-    // The UAE's year, the one our server checks the year foaled against.
-    const result = checkHorseForm(form, existing, Number(todayIso().slice(0, 4)), editing);
-    if (!result.ok) {
-      setProblems(result.problems);
-      return;
-    }
-    setSaveProblem(undefined);
-    const opened = closes.current;
-    const outcome = outcomeOfAdd(await send(result.horse));
-    if (opened !== closes.current) return;
-    if (outcome.done) {
-      cancel();
-      showToast(t(editing ? 'horseActions.updated' : 'addHorse.added'));
-      editing?.onSaved(result.horse.name);
-      return;
-    }
-    setProblems(outcome.problems);
-    setSaveProblem(outcome.saveProblem);
-  };
+  const save = useSaveHorse(fields, existing, editing);
+  const { form } = fields;
 
   return {
     form,
@@ -99,8 +155,11 @@ export function useHorseForm(
     problems: fields.problems,
     saveProblem: fields.saveProblem,
     save,
-    cancel,
-    changed: editing ? horseChanged(form, start) : true,
+    cancel: fields.cancel,
+    changed: editing ? horseChanged(form, start) || hasPhotoChange(fields.photo) : true,
+    photo: fields.photo,
+    setPhoto: fields.setPhoto,
+    photoUrl: editing?.photoUrl,
     editing: editing !== undefined,
   };
 }

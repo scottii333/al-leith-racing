@@ -137,6 +137,7 @@ function TrainerRow({ trainer, horses }: RowProps) {
       >
         <InitialsAvatar
           name={trainer.name}
+          photoUrl={trainer.photoUrl}
           size={AVATAR}
           textClassName="font-display text-heading"
         />

@@ -39,6 +39,7 @@ export function HorseActions({ horse, id, onPhoto }: HorseActionsProps) {
   const edit = (): HorseEditing => ({
     id,
     start: startOfHorse(horse),
+    photoUrl: horse.photoUrl,
     hasWins: horse.wins.length > 0,
     // A new name is a new link, so the page moves to it.
     onSaved: (name) => {

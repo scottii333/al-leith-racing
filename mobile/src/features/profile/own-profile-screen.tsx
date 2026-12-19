@@ -32,7 +32,12 @@ export function OwnProfileScreen() {
     failed: feed.failed,
   });
   if (!session) return null;
-  const owner = { id: session.userId, name, role: t(`members.roles.${session.role}`) };
+  const owner = {
+    id: session.userId,
+    name,
+    role: t(`members.roles.${session.role}`),
+    photoUrl: session.photoUrl,
+  };
   return (
     <ProfileView
       owner={owner}
