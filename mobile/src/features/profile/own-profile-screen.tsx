@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
+import { AddHorseSheet } from '@/features/horses/add-horse-sheet';
 import { useFeedPosts } from '@/features/members/feed-post';
 
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -20,6 +21,7 @@ export function OwnProfileScreen() {
   const session = useSession();
   const name = useSignedInName();
   const server = useOwnHorses();
+  const [adding, setAdding] = useState(false);
   const slow = useSlowWait(server.waiting);
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const state = loadState({ loaded: server.horses !== undefined, slow, failed: server.failed });
@@ -39,14 +41,19 @@ export function OwnProfileScreen() {
     photoUrl: session.photoUrl,
   };
   return (
-    <ProfileView
-      owner={owner}
-      own
-      opened={false}
-      horses={horses}
-      horseLoad={{ state, retry: server.reload }}
-      posts={feed.posts}
-      postLoad={{ state: postState, retry: feed.reload }}
-    />
+    <>
+      <ProfileView
+        owner={owner}
+        own
+        opened={false}
+        horses={horses}
+        horseLoad={{ state, retry: server.reload }}
+        posts={feed.posts}
+        postLoad={{ state: postState, retry: feed.reload }}
+        onAddHorse={() => setAdding(true)}
+      />
+      {/* The same sheet as the Horses tab's, so a trainer with no horse adds one without leaving Account. */}
+      <AddHorseSheet visible={adding} horses={horses} onClose={() => setAdding(false)} />
+    </>
   );
 }

@@ -17,6 +17,7 @@ import { postsUpdates, useSession } from '@/lib/session';
 
 import type { FeedPost } from '@/features/members/feed-post';
 
+import { NoHorses } from './no-horses';
 import type { Profile } from './profile-data';
 
 export type ProfileTab = 'posts' | 'horses';
@@ -147,7 +148,14 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
 }
 
 /** The person's horses, two to a row (three on a tablet). Each opens the horse's page. */
-export function HorsesGrid({ profile }: { profile: Profile }) {
+export function HorsesGrid({
+  profile,
+  onAddHorse,
+}: {
+  profile: Profile;
+  /** Given only on a trainer's own page: the empty block then offers Add horse. */
+  onAddHorse?: () => void;
+}) {
   const { t } = useTranslation();
   const { width, isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({
@@ -158,7 +166,7 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
     (isTablet ? Math.min(width, size.form) : width - paddingLeft - paddingRight) -
     spacing.compact * (columns - 1);
   const tile = Math.floor(area / columns);
-  if (profile.horses.length === 0) return <EmptyBlock icon="horse" text={t('horses.empty')} />;
+  if (profile.horses.length === 0) return <NoHorses onAdd={onAddHorse} />;
 
   return (
     <View
