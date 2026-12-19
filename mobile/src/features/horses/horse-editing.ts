@@ -1,4 +1,10 @@
-import { checkHorse, type HorseInput, isHorseSex } from '@/lib/data/horse-input';
+import {
+  checkHorse,
+  type HorseInput,
+  isHorseBreed,
+  isHorseSex,
+  tidyText,
+} from '@/lib/data/horse-input';
 import { horseKey, type StableHorse } from '@/lib/data/stable-horses';
 
 /** The horse the form edits, as Edit horse is opened with it. */
@@ -20,6 +26,11 @@ export function startOfHorse(horse: StableHorse): HorseInput {
     bredIn: horse.bredIn,
     sex: horse.details.sex && isHorseSex(horse.details.sex) ? horse.details.sex : undefined,
     foaled: horse.details.foaled === undefined ? '' : String(horse.details.foaled),
+    breed:
+      horse.details.breed && isHorseBreed(horse.details.breed) ? horse.details.breed : undefined,
+    colour: horse.details.colour ?? '',
+    sire: horse.details.sire ?? '',
+    dam: horse.details.dam ?? '',
   };
 }
 
@@ -28,6 +39,10 @@ const tidy = (input: HorseInput) => ({
   bredIn: input.bredIn,
   sex: input.sex,
   foaled: input.foaled?.trim() ?? '',
+  breed: input.breed,
+  colour: tidyText(input.colour) ?? '',
+  sire: tidyText(input.sire) ?? '',
+  dam: tidyText(input.dam) ?? '',
 });
 
 /** True when a box differs from the start, so Save stays off until something changes. */

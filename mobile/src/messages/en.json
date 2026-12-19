@@ -820,6 +820,12 @@
       "mare": "Mare",
       "horse": "Horse"
     },
+    "breeds": {
+      "Thoroughbred": "Thoroughbred",
+      "Arabian": "Arabian",
+      "Quarter Horse": "Quarter Horse",
+      "Other": "Other"
+    },
     "cantLoad": "Could not load horses"
   },
   "profile": {
@@ -1115,12 +1121,20 @@
     "bredIn": "Bred in",
     "foaled": "Year foaled",
     "sex": "Sex",
+    "breed": "Breed",
+    "colour": "Colour",
+    "sire": "Sire",
+    "dam": "Dam",
+    "chooseBreed": "Choose a breed",
+    "noBreed": "No breed",
+    "clearBreed": "Remove breed",
     "optional": "(optional)",
     "errors": {
       "name": "Write the horse's registered name in English letters (up to 30).",
       "duplicate": "This horse is already in the stable.",
       "foaled": "Write the year it was born, for example 2023.",
-      "wins": "A horse with wins keeps its name."
+      "wins": "A horse with wins keeps its name.",
+      "tooLong": "Up to {max} letters."
     },
     "short": "Add horse",
     "added": "Horse added"
