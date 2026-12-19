@@ -915,6 +915,7 @@
     "unreadCount": "{count} unread",
     "postLiked": "liked your update about {horse}.",
     "newComment": "commented on your update about {horse}.",
+    "newReply": "replied to your comment.",
     "cantLoad": "Could not load notifications",
     "newReport": {
       "update": "reported an update.",

@@ -56,6 +56,22 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(comment, 'ar').text).toBe('علّق على تحديثك عن X.');
   });
 
+  it('says who replied to a comment, in both languages, and opens the update', () => {
+    const reply: ServerNotice = {
+      ...base,
+      kind: 'newReply',
+      actorName: 'Karl Burke',
+      updateId: '01900000-0000-7000-8000-0000000000a1',
+    };
+    expect(serverNoticeWords(reply, 'en')).toEqual({
+      who: 'Karl Burke',
+      text: 'replied to your comment.',
+      href: '/members/post/01900000-0000-7000-8000-0000000000a1',
+    });
+    expect(serverNoticeWords(reply, 'ar').text).toBe('ردّ على تعليقك.');
+    expect(serverNoticeWords({ ...reply, updateId: undefined }, 'en').href).toBe('/members/home');
+  });
+
   it('names the trainer who added a horse, and opens that horse', () => {
     const notice: ServerNotice = {
       ...base,

@@ -44,6 +44,7 @@ export const NOTICE_KINDS = [
   'newPost',
   'postLiked',
   'newComment',
+  'newReply',
   'horseAdded',
   'newWin',
   'raceDay',
@@ -63,7 +64,7 @@ export type ServerNotice = {
   horseName?: string;
   /** The horse added, so its notification opens that horse's page. */
   horseSlug?: string;
-  /** The update a post, like or comment is about, so its notification opens that update. */
+  /** The update a post, like, comment or reply is about, so its notification opens that update. */
   updateId?: string;
   win?: {
     raceEn: string;
@@ -138,6 +139,8 @@ const COMPLETE: Record<ServerNoticeKind, (notice: ServerNotice) => boolean> = {
   newPost: withUpdate,
   postLiked: withUpdate,
   newComment: withUpdate,
+  // The update may have no horse now, so a reply needs only who wrote it.
+  newReply: (notice) => notice.actorName !== undefined,
   horseAdded: (notice) => notice.horseName !== undefined,
   newWin: (notice) => notice.win !== undefined,
   raceDay: (notice) => notice.raceDay !== undefined,

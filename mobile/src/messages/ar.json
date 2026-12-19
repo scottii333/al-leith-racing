@@ -915,6 +915,7 @@
     "unreadCount": "{count} غير مقروءة",
     "postLiked": "أبدى إعجابه بتحديثك عن {horse}.",
     "newComment": "علّق على تحديثك عن {horse}.",
+    "newReply": "ردّ على تعليقك.",
     "cantLoad": "تعذّر تحميل الإشعارات",
     "newReport": {
       "update": "أبلغ عن تحديث.",

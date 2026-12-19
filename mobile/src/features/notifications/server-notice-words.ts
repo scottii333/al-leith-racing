@@ -9,12 +9,22 @@ type Say = (key: MessageKey, values?: Record<string, string>) => string;
 type Words = (notice: ServerNotice, say: Say, language: Language) => NoticeWords;
 
 // The update's own page; without its id, Updates. Notifications sits in the Updates tab, so a push keeps Back.
+const updateHref = ({ updateId }: ServerNotice): NoticeWords['href'] =>
+  updateId ? `/members/post/${encodeURIComponent(updateId)}` : '/members/home';
+
 const updateWords: Words = (notice, say) => ({
   who: notice.actorName ?? say('notifications.club'),
   text: notice.horseName
     ? say(`notifications.${notice.kind as 'newPost'}`, { horse: notice.horseName })
     : say(`notifications.${notice.kind as 'newPost'}Plain`),
-  href: notice.updateId ? `/members/post/${encodeURIComponent(notice.updateId)}` : '/members/home',
+  href: updateHref(notice),
+});
+
+// A reply opens the update, where the comment and its replies are. It names no horse: the update may have none.
+const replyWords: Words = (notice, say) => ({
+  who: notice.actorName ?? say('notifications.club'),
+  text: say('notifications.newReply'),
+  href: updateHref(notice),
 });
 
 // The horse's own page; without its link, Horses, where owners and the admin see every horse.
@@ -89,6 +99,7 @@ const WORDS: Record<ServerNoticeKind, Words> = {
   newPost: updateWords,
   postLiked: updateWords,
   newComment: updateWords,
+  newReply: replyWords,
   horseAdded: horseWords,
   newWin: winWords,
   raceDay: raceDayWords,
