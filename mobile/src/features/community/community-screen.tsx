@@ -5,7 +5,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
-import { arrowForward } from '@/components/ui/arrow-icons';
+import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -25,7 +25,7 @@ import { wordLines } from '@/lib/word-lines';
 import { filterTrainers, horseCountOf } from './community-people';
 import { useTrainerList } from '@/hooks/use-trainer-list';
 
-const AVATAR = size.avatar;
+const AVATAR = size.touch;
 /** About one phone screen of row shapes while the trainers load. */
 const PLACEHOLDER_ROWS = 6;
 
@@ -138,11 +138,11 @@ function TrainerRow({ trainer, horses }: RowProps) {
         <InitialsAvatar
           name={trainer.name}
           size={AVATAR}
-          textClassName="font-display text-section"
+          textClassName="font-display text-heading"
         />
         <View className="flex-1">
           <Text
-            className="text-label text-foreground"
+            className="text-button text-foreground"
             numberOfLines={wordLines(trainer.name)}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -153,7 +153,7 @@ function TrainerRow({ trainer, horses }: RowProps) {
             {caption}
           </Text>
         </View>
-        <Icon name={arrowForward()} size={14} color={theme.muted} />
+        <Icon name={caretForward()} size={18} color={theme.muted} />
       </Pressable>
     </Link>
   );
