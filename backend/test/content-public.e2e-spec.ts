@@ -484,12 +484,14 @@ describe('The public content and the stable numbers (e2e)', () => {
       expect((await current()).version).toBe(version);
     });
 
-    it('answers 404 when the numbers were never set up, and the public answer fails alone', async () => {
+    it('answers 404 when the numbers were never set up, and the public answer says 503 content_not_ready', async () => {
       const [row] = await db.select().from(stableFacts);
       await db.delete(stableFacts);
       await admin('get').expect(404);
       await admin('put', change(1)).expect(404);
-      await read().expect(500);
+      const notReady = await read().expect(503);
+      expect(notReady.body).toMatchObject({ errorCode: 'content_not_ready' });
+      expect(notReady.headers['cache-control']).toBe('no-store');
       await db.insert(stableFacts).values(row!);
       await read().expect(200);
     });

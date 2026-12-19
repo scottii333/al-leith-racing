@@ -146,9 +146,9 @@ How the app uses each part:
 - `If-None-Match` equal to the tag: **304**, no body, the same headers.
 - Every request first runs one cheap query (`max(updated_at)` and the count over the content tables), then compares. The server may keep the built body in memory **only while the tag is the same and for at most 30 minutes**, so the links in it still have at least 30 minutes left. A changed tag rebuilds at once, also on a second server.
 - **The app may send `If-None-Match` only when the copy it holds is under 45 minutes old.** An older copy has links that may be near expiry, so the app asks without the header and takes the full answer with fresh links.
-- Built as written in `src/content/public/`. The unchanged-check counts the link rows too (`trainer_horses`, `win_trainers`), so changing only a trainer's horse list or a win's trainers moves the tag even if a route forgot to touch the parent row. If the stable numbers row was never seeded the answer is **500** (an incomplete answer would show wrong facts, and the app keeps its saved copy).
+- Built as written in `src/content/public/`. The unchanged-check counts the link rows too (`trainer_horses`, `win_trainers`), so changing only a trainer's horse list or a win's trainers moves the tag even if a route forgot to touch the parent row. If the stable numbers row was never seeded the answer is **503** with `errorCode: "content_not_ready"` and `Cache-Control: no-store` (an incomplete answer would show wrong facts; the app reader sees any non-200 as "unavailable" and keeps its saved copy or the bundled snapshot). It is not a 500, so a missing seed is not counted as a server fault.
 - Throttle: `@Throttle({ default: { limit: 60, ttl: 60_000 } })` per address (the global 120 a minute still applies), 429 above. On AWS the WAF has a rate rule on `/content` (owner makes it in the console).
-- Errors: only 429 (too many requests) and 500. A photo that cannot get a link is sent as `null` and the rest answers (as `PhotoFiles.url` does today), so a storage problem never hides the content.
+- Errors: only 429 (too many requests), 503 `content_not_ready` (stable numbers not seeded) and 500. A photo that cannot get a link is sent as `null` and the rest answers (as `PhotoFiles.url` does today), so a storage problem never hides the content.
 
 ## 4. The admin shapes
 

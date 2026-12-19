@@ -1,0 +1,55 @@
+# Al Leith Racing infra
+
+**In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
+
+**State (2026-12-20):** a scaffold. There are six empty stacks for each of the three places (network, data, auth, media, api, pipeline), the checks around them, and nothing that costs money. The real resources arrive one stack at a time, each in its own pull request.
+
+## The three places
+
+| Place | AWS account | Region | What it is for |
+|---|---|---|---|
+| `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) until the move | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only for the later move to the UAE and is not deployed. |
+| `preview` | its own new account | UAE (`me-central-1`) | Testers on TestFlight and Google Play testing. Fake and demo data only. |
+| `production` | its own new account | UAE (`me-central-1`) | The live app. CloudFront, a web firewall, a second database copy and deletion protection. |
+
+Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
+
+## Commands
+
+Needs Node.js 26. Run these inside `infra/`.
+
+| Command | What it does |
+|---|---|
+| `npm ci` | Installs the exact tools in `package-lock.json` (once, and after each pull). |
+| `npm run check` | Types, code rules, formatting and the tests. Run before every commit. |
+| `ALR_ACCOUNT_ID=123456789012 npm run synth:all` | Builds the CloudFormation files for all three places with a made-up account number and runs the AWS security rules. Needs no AWS login and creates nothing. |
+| `ALR_ACCOUNT_ID=<number> npx cdk synth -c env=preview` | The same for one place; the files land in `cdk.out/` (ignored by git). |
+
+Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digits>` or `ALR_ACCOUNT_ID`; `-c region=<region>` or `ALR_REGION` (each place has a default region). A missing or wrong value stops the build with a plain message.
+
+`cdk deploy`, `cdk bootstrap` and `cdk destroy` are run by the owner only, from their own terminal, after reading `cdk diff`.
+
+## What each part checks
+
+- **Tags:** every resource gets `Project`, `Environment` and `ManagedBy`, so the bill shows which place it belongs to.
+- **Security rules (cdk-nag, AWS Solutions pack):** every build fails when a resource breaks a rule, for example a bucket without TLS. An exception needs a reason of at least 30 characters, next to the resource, listed in the pull request (see `CLAUDE.md`).
+- **Deletion protection:** all `production` stacks cannot be deleted by accident.
+- **Tests:** the loader refuses a wrong place, account or region; the app builds six stacks per place in the right account and region; the security rules really fail the build and an exception without a reason is refused.
+
+## Choices, with pros and cons
+
+| Choice | Good | Cost |
+|---|---|---|
+| CDK in TypeScript (decision 0035) | Same language as the server and the app; the compiler and tests catch mistakes before AWS does | One more tool to learn; CDK releases often, so Dependabot proposes updates weekly |
+| cdk-nag 3 with the AWS Solutions pack | AWS's own security rules run on every build, for free | It can be strict; every exception has to be explained |
+| Vitest, not Jest | Same as `backend/`; runs TypeScript directly | CDK's own examples use Jest, so a few online snippets need a small change |
+| `tsx` runs the app, no build step | No compiled files to keep in sync | A fresh synth starts a second slower than compiled code (not noticeable) |
+| Empty stacks first | The checks, the names and the pipeline are proven before anything costs money | Empty stacks cannot be deployed yet; they say so in the code |
+
+## Versions (checked 2026-12-20 on the npm registry)
+
+`aws-cdk-lib` 2.279.0 (2026-12-11), `aws-cdk` 2.1151.0 (2026-12-16), `constructs` 10.8.1, `cdk-nag` 3.1.0 (2026-11-20), `vitest` 5.1.2 (2026-12-16), `typescript` 6.0.3, `oxlint` 1.98.0, `prettier` 3.10.3, `tsx` 4.23.16. TypeScript stays on 6 like `backend/`; TypeScript 7 (2026-12-17) is left for a later joint move.
+
+## Next
+
+The pull requests that fill the stacks: network and data, auth and media, the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

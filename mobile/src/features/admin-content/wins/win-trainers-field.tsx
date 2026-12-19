@@ -28,7 +28,7 @@ export function WinTrainersField({ trainers, chosen, onChange }: WinTrainersFiel
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">{t('adminContent.wins.trainers')}</Text>
-      <View className="flex-row flex-wrap items-center gap-sm">
+      <View ref={boxRef} collapsable={false} className="flex-row flex-wrap items-center gap-sm">
         {chosen.map((id) => {
           const name = trainers.find((trainer) => trainer.id === id)?.name ?? '';
           return (
@@ -48,11 +48,7 @@ export function WinTrainersField({ trainers, chosen, onChange }: WinTrainersFiel
             </View>
           );
         })}
-        {mayAdd ? (
-          <View ref={boxRef} collapsable={false}>
-            <AddPill title={t('adminContent.wins.trainer')} onPress={open} />
-          </View>
-        ) : null}
+        {mayAdd ? <AddPill title={t('adminContent.wins.trainer')} onPress={open} /> : null}
       </View>
       {anchor ? (
         <DropdownCard

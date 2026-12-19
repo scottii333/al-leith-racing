@@ -14,6 +14,8 @@ type ContentFormProps = {
   dirty: boolean;
   /** The words on the action button: "Save" by default, "Add" on a form that adds. */
   action?: string;
+  /** True while a box has a problem, so Save stays off even though something changed. */
+  saveOff?: boolean;
   form: ReturnType<typeof useContentSave>;
   /** Loads the item again after "someone changed this". */
   onReload: () => unknown;
@@ -29,6 +31,7 @@ export function ContentForm({
   kind,
   dirty,
   action,
+  saveOff = false,
   form,
   onReload,
   children,
@@ -41,7 +44,7 @@ export function ContentForm({
       onCancel={form.cancel}
       action={action ?? t('admin.save')}
       onAction={form.submit}
-      actionOff={!dirty}
+      actionOff={!dirty || saveOff}
     >
       <ContentProblemNote problem={form.problem} kind={kind} onReload={onReload} />
       {children}

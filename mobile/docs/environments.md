@@ -2,17 +2,43 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State (2026-12-16):** development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. Preview and production are planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State (2026-12-20):** the app can be built as development, preview or production, each with its own name, ID and settings (below), and a production build refuses to start with development settings. The servers for preview and production are not created yet. Development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. Preview and production are planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`) |
-| **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile |
-| **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile |
+| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`, EAS `development` profile) |
+| **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
+| **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
 
 What is set up in the development account, setting by setting: [aws-setup.md](./aws-setup.md). Each AWS account has its own keys and data and a monthly budget alarm. Development never holds production keys. Cognito has no official local copy, which is why development uses its own AWS account.
+
+## The three builds of the app
+
+**In plain words:** the same code is built three ways. Each way has its own settings, so a test build can never talk to the live server, and a tester's account and data never touch the live ones. `app.json` holds what is the same everywhere; `app.config.ts` adds what differs, from one setting, `APP_VARIANT`. [Decision 0093](./decisions/0093-app-builds-per-environment.md) has the reasons.
+
+| | Development | Preview | Production |
+|---|---|---|---|
+| Who uses it | Us, daily | Testers (TestFlight, Google Play internal testing) | Everyone, from the stores |
+| `APP_VARIANT` (set by the EAS profile) | `development` (also when nothing is set on this computer) | `preview` | `production` |
+| Name on the phone | Al Leith Racing | Al Leith Preview | Al Leith Racing |
+| iPhone ID and Android package | `com.alleithracing.app` | `com.alleithracing.app.preview` | `com.alleithracing.app` |
+| Link start (Maestro, sign-in links) | `alleithracing://` | `alleithracing-preview://` | `alleithracing://` |
+| EAS profile, environment, update channel | `development` | `preview` | `production` |
+| Server and sign-in pool | Computer's API and the development pool | Preview AWS account (UAE) | Production AWS account (UAE) |
+| Android permissions removed | none (the developer menu needs the overlay one) | overlay and storage ones | overlay and storage ones |
+
+- **Preview sits beside the store app on one phone** because its ID is different. It also gives Apple and Google a separate app record for testers, so a preview build can never be released as the store app.
+- **Development keeps today's ID** (decision 0093): it is never sent to a store, and a new ID would change all 19 Maestro flows and the folder names Expo generates. The cost: the development build and the store app cannot be installed on the same phone.
+- **The guard** (`app.config.ts`, tested in `config/app-config.test.ts`) runs whenever Expo reads the app's settings, including every EAS build and update. A **production** build stops, listing every problem, when its API address is missing, not https, a computer or private address, or names `dev`, `preview`, `staging` or `test`; when its sign-in pool is not in the UAE region or is the development pool; or when either belongs to another environment. A **preview** build stops when its address has no `preview` in its name or belongs to production. A **development** build stops if it is given a preview or production address or pool. A cloud build with no `APP_VARIANT` stops too.
+- **Known addresses:** the list `KNOWN` in `app.config.ts` holds the public pool IDs and server addresses of each environment (development's pool is already there). Add the preview and production ones the day each stack exists: from then on that build accepts only its own.
+
+### Owner steps in Expo (once per environment)
+
+1. On [expo.dev](https://expo.dev), project `al-leith-racing`, Environment variables: create the environments `development`, `preview` and `production` if they are missing. In each, add four variables with visibility "Plain text" (public values, never a secret): `APP_VARIANT` (the environment's own name), `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`. Development leaves the API address empty.
+2. Say yes to each build one by one (the rules in [releasing.md](./releasing.md)). Claude never starts a build or a submit.
+3. Quick fixes: `APP_VARIANT=preview npx eas-cli update --channel preview --environment preview` (and the same with `production`). The variable in front makes the update match its builds' runtime version.
 
 ## Development: what runs where
 
@@ -81,7 +107,7 @@ Docker runs small, sealed "boxes" on this computer. We use it **only** for the p
 5. Our API, from `backend/`: `cp .env.example .env`, `npm install`, `npm run db:up` (starts the database), `npm run db:migrate` (builds the tables), then `npm run start:dev`. Details: [backend/README.md](../../backend/README.md).
 6. The app, from `mobile/`: copy `.env.example` to `.env.development.local` and fill in the Cognito pool and app client IDs ([aws-setup.md](./aws-setup.md)), then `npm install` and `npm run ios`.
 
-The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` (once it exists) and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
+The **AWS CDK** and the **NestJS** command-line tool run through `npx` inside `infra/` and `backend/`, so everyone uses the same version and nothing is installed for the whole computer.
 
 **Everyday commands** (from `backend/`): `npm run db:up` (start the database), `npm run start:dev` (start the API), `npm run db:down` (stop the database; its data stays).
 
@@ -97,7 +123,7 @@ A worktree is a second copy of the repository on its own branch, so two pieces o
 - A development build never holds production keys, and production never holds development keys.
 - The API address and the Cognito IDs come from settings per build type. Nothing is typed in code. `src/lib/config.ts` reads them once at start; if one is missing, Sign in says it is not available instead of crashing.
 - After changing `.env.development.local`, restart the dev server (`npx expo start`) so it reads the new values.
-- Settings that start with `EXPO_PUBLIC_` are public. Only the API address and the Cognito pool and app client IDs go there. See [security.md](./security.md).
+- Settings that start with `EXPO_PUBLIC_` are public. Only the API address and the Cognito pool and app client IDs go there. Preview and production values live in the matching EAS environment, never in a file in the repository. See [security.md](./security.md).
 - Every database change is a numbered instruction file (a "migration"): Drizzle files in `backend/drizzle/`. It runs on the practice database on this computer first, then preview, then production. Nobody edits live tables by hand.
 - Development has sample data, so the app is fully usable with no real person involved.
 - On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in the app.
@@ -117,7 +143,8 @@ On the emulator too, `localhost` means the emulator itself. Run `adb -s emulator
 |---|---|---|
 | `.env.example` | Names of the settings, no values | Yes |
 | `.env.development.local` | Development values: the Cognito pool and app client IDs of the development account (public values); the API address stays empty | No |
-| `eas.json` | The three build types and their settings | Yes (no secrets) |
+| `eas.json` | The three build types, their channel, environment and `APP_VARIANT` | Yes (no secrets) |
+| `app.config.ts` | What differs per build (name, ID, link start, removed Android permissions) and the guard that stops a build with the wrong settings | Yes |
 | `backend/.env` | Our API's settings on this computer (copied from `backend/.env.example`; practice values only, no AWS key) | No |
 | `backend/drizzle/` | Database changes in order | Yes |
 

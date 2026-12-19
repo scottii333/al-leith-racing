@@ -1,0 +1,17 @@
+# Keeps secrets, tests and local files out of the image and the build upload.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+*.tsbuildinfo
+test
+coverage
+docs
+*.md
+compose.yaml
+Dockerfile
+.dockerignore
+.git
+.DS_Store
+npm-debug.log*
