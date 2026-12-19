@@ -64,6 +64,7 @@ export function LanguageScreen() {
         {CHOICES.map((choice) => (
           <SettingsRow
             key={choice}
+            tall
             label={label(choice)}
             sub={
               choice === 'phone'
