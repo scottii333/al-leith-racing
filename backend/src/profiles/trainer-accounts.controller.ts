@@ -1,6 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { Can } from '@nestjs/authorization';
 import { ProfilePolicy } from './profiles.policy.js';
+import { accountsPageSchema, type AccountsPage } from './profiles.schemas.js';
 import { ProfilesService } from './profiles.service.js';
 
 // The trainers who sign in, for the members' area; the public Team page stays apart (decision 0063).
@@ -10,7 +11,7 @@ export class TrainerAccountsController {
 
   @Get()
   @Can(ProfilePolicy, 'listTrainers')
-  list() {
-    return this.profiles.trainers();
+  list(@Query({ schema: accountsPageSchema }) page: AccountsPage) {
+    return this.profiles.trainers(page);
   }
 }
