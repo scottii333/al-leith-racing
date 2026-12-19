@@ -61,7 +61,13 @@ export class UpdateCommentsController {
     @Param('updateId', uuid) updateId: string,
     @Body({ schema: createCommentSchema }) body: CreateComment,
   ) {
-    return this.comments.create(member, updateId, body.body, body.parentId);
+    return this.comments.create(
+      member,
+      updateId,
+      body.body,
+      body.parentId,
+      body.clientId,
+    );
   }
 
   @Throttle(POSTING_LIMIT)
