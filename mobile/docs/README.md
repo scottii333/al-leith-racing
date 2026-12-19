@@ -18,7 +18,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
 | [database.md](./database.md) | To see the planned database: every table, who may change it, and where data crosses a trust boundary |
 | [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |
-| [responsive.md](./responsive.md) | Before designing any screen: small phone and tablet rules |
+| [responsive.md](./responsive.md) | Before designing any screen: the phone rules (phones only, no tablets) |
 | [design-system.md](./design-system.md) | Before styling a screen: tokens and the "modern, not generic" design review |
 | [performance.md](./performance.md) | Before adding a list, image, animation or package: the speed limits |
 | [standards.md](./standards.md) | To see which public standards we follow (security, accessibility, documentation…) |

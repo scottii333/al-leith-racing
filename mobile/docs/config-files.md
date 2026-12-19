@@ -4,7 +4,7 @@
 
 | File | What it controls |
 |---|---|
-| **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, screen rotation (phones portrait, tablets free, see [decision 0010](./decisions/0010-tablet-rotation.md)), automatic light/dark, the store answers (see [releasing.md](./releasing.md)), the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
+| **app.json** | The app's identity as the phone sees it: name, version, icon, launch picture and colour, screen rotation (always upright, see [decision 0082](./decisions/0082-phones-only.md)), automatic light/dark, the store answers (see [releasing.md](./releasing.md)), the router, language support (English and Arabic, right-to-left allowed), and two switches (below). |
 | **eas.json** | The three build types for Expo's cloud builds (development, preview, production) and where each gets its settings. No secrets. See [releasing.md](./releasing.md). |
 | **package.json** | The tools the app is built with, their versions, and the commands (`start`, `check`, `format`, `typecheck`, `lint`, `comments:check`, `words:check`). |
 | **package-lock.json** | The exact version of every tool. Never edit by hand. |
