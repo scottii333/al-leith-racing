@@ -21,6 +21,19 @@ jest.mock('expo-secure-store', () => ({
 }));
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
+// Lets a test run code the moment the session starts, as the members' area does when it appears.
+const mockWhenSessionStarts = { run: undefined as (() => void) | undefined };
+jest.mock('@/lib/session', () => {
+  const actual = jest.requireActual<typeof import('@/lib/session')>('@/lib/session');
+  return {
+    ...actual,
+    startSession: (session: Parameters<typeof actual.startSession>[0]) => {
+      actual.startSession(session);
+      mockWhenSessionStarts.run?.();
+    },
+  };
+});
+
 const { restoreSignIn, setNewPassword, signIn, signOut, takeFaceIdQuestion } =
   jest.requireActual<typeof import('./index')>('./index');
 
@@ -53,6 +66,23 @@ describe('the Face ID question after a password sign-in (decision 0084)', () => 
     await signIn('appdev@example.com', 'secret');
     await expect(takeFaceIdQuestion()).resolves.toBe(true);
     expect(kept.get('biometric-unlock.asked')).toBe('p1');
+    await expect(takeFaceIdQuestion()).resolves.toBe(false);
+  });
+
+  it('asks even when the members area looks right after the session starts', async () => {
+    const answers: boolean[] = [];
+    mockWhenSessionStarts.run = () => {
+      void Promise.resolve().then(() => takeFaceIdQuestion().then((due) => answers.push(due)));
+    };
+    await signIn('appdev@example.com', 'secret');
+    mockWhenSessionStarts.run = undefined;
+    for (let step = 0; step < 20; step += 1) await Promise.resolve();
+    expect(answers).toEqual([true]);
+  });
+
+  it('does not ask after a sign-in that gave no session', async () => {
+    mockGet.mockResolvedValue({ ok: false, problem: 'unavailable' });
+    await signIn('appdev@example.com', 'secret');
     await expect(takeFaceIdQuestion()).resolves.toBe(false);
   });
 
