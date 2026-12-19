@@ -6,6 +6,7 @@ import { CalendarCard } from '@/components/ui/calendar-card';
 import { dateText } from '@/components/ui/date-text';
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { Icon } from '@/components/ui/icon';
 import { TimeWheel } from '@/components/ui/time-wheel';
 import { usePopupAnchor } from '@/components/ui/use-popup-anchor';
 import { useTheme } from '@/hooks/use-theme';
@@ -23,7 +24,7 @@ type DateFieldProps = {
   /** The last day that may be chosen, such as today for a win that has happened. */
   maximumDate?: Date;
   error?: string;
-  /** A small "Remove" button for optional fields. */
+  /** A small red x for optional fields; the words are only read aloud. */
   onClear?: { label: string; onPress: () => void };
 };
 
@@ -57,13 +58,14 @@ export function DateField(props: DateFieldProps) {
         {onClear && value ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={onClear.label}
             onPress={() => {
               close();
               onClear.onPress();
             }}
-            className="min-h-touch justify-center ps-sm active:opacity-70"
+            className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
           >
-            <Text className="text-label text-primary">{onClear.label}</Text>
+            <Icon name="close" size={18} color={theme.error} />
           </Pressable>
         ) : null}
       </View>
