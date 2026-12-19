@@ -1,48 +1,61 @@
 import { z } from 'zod';
 
 // A missing or wrong setting stops the server at start, not at the first request that needs it.
-export const envSchema = z.object({
-  // No default: a deployed server that forgets it must not start as "development" and show /docs.
-  NODE_ENV: z.enum(['development', 'test', 'production']),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  // Websites allowed to call from a browser, comma-separated (https only); empty means none.
-  CORS_ORIGINS: z
-    .string()
-    .default('')
-    .transform((list) =>
-      list
-        .split(',')
-        .map((origin) => origin.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(z.url({ protocol: /^https$/ }))),
-  // How many servers (API Gateway, a load balancer) sit in front of this one. 0 means none, so a visitor's address cannot be forged (OWASP API4).
-  TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
-  // Database limits (OWASP API4): a slow query is cut off and a full pool fails fast, instead of every request hanging.
-  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
-  DATABASE_STATEMENT_TIMEOUT_MS: z.coerce
-    .number()
-    .int()
-    .min(100)
-    .max(60_000)
-    .default(5000),
-  DATABASE_CONNECT_TIMEOUT_MS: z.coerce
-    .number()
-    .int()
-    .min(100)
-    .max(60_000)
-    .default(3000),
-  // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
-  COGNITO_USER_POOL_ID: z
-    .string()
-    .regex(/^[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+$/),
-  COGNITO_CLIENT_ID: z.string().regex(/^[a-z0-9]+$/),
-  // The private bucket for update photos and videos (decision 0085). A public name, not a secret; none means posting says "not available".
-  MEDIA_BUCKET: z
-    .string()
-    .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
-    .optional(),
-});
+export const envSchema = z
+  .object({
+    // No default: a deployed server that forgets it must not start as "development" and show /docs.
+    NODE_ENV: z.enum(['development', 'test', 'production']),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    // Websites allowed to call from a browser, comma-separated (https only); empty means none.
+    CORS_ORIGINS: z
+      .string()
+      .default('')
+      .transform((list) =>
+        list
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(z.url({ protocol: /^https$/ }))),
+    // How many servers (API Gateway, a load balancer) sit in front of this one. 0 means none, so a visitor's address cannot be forged (OWASP API4).
+    TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
+    // Database limits (OWASP API4): a slow query is cut off and a full pool fails fast, instead of every request hanging.
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+    DATABASE_STATEMENT_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(100)
+      .max(60_000)
+      .default(5000),
+    DATABASE_CONNECT_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(100)
+      .max(60_000)
+      .default(3000),
+    // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
+    COGNITO_USER_POOL_ID: z
+      .string()
+      .regex(/^[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+$/),
+    COGNITO_CLIENT_ID: z.string().regex(/^[a-z0-9]+$/),
+    // The private bucket for update photos and videos (decision 0085). A public name, not a secret; none means posting says "not available".
+    MEDIA_BUCKET: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
+      .optional(),
+  })
+  // /docs lists every address outside production, so a server on a real database must never say "development" (OWASP API9).
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'development' ||
+      ['localhost', '127.0.0.1', '[::1]'].includes(
+        new URL(env.DATABASE_URL).hostname,
+      ),
+    {
+      path: ['NODE_ENV'],
+      message: 'development is only for a database on this computer',
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
