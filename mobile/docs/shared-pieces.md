@@ -39,10 +39,11 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `title` | The words on the pill. Leave out for an icon-only pill such as Back. |
 | `icon` | The name of one of the app's icons (see Icon below). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
 | `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
+| `scrim` | With `onPhoto` on a navy cover (a profile, via `ScrollHeader`): the solid icon-only version is a see-through navy circle with a pale edge, as on the flow canvas, not a white one. |
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
-An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
+An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill (an icon-only circle off a photo is white with a soft shadow, 44 across, as on the flow canvas; one with words keeps its navy edge). Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## Count badge — `src/components/ui/count-badge.tsx`
 
@@ -199,6 +200,10 @@ The top of a form sheet, like the phone's own: Cancel, the title, and the main a
 ## Focused status bar — `src/components/ui/focused-status-bar.tsx`
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
+
+## Logo avatar — `src/components/ui/logo-avatar.tsx`
+
+The Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56), in place of a missing photo in comments, the comment box, likes and notifications. Give it the size.
 
 ## Initials avatar — `src/components/ui/initials-avatar.tsx`
 

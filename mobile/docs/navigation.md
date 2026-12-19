@@ -17,7 +17,7 @@ Horses, Calendar and News are not tabs. They will be pages opened from Home (for
 
 The header (`src/features/home/home-header.tsx`) has today's date, the name, a **bell** (Notifications) and a **Search** button beside it (since 2026-12-15). Search opens its own page over Home (`src/app/search.tsx`), with the keyboard ready; Back returns to Home. Team and Wins have no buttons at the top any more, because Sign in is in the menu.
 
-The round buttons are glass on iPhone with iOS 26 or newer, and plain outlined circles elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
+The round buttons are glass on iPhone with iOS 26 or newer, and plain white circles with a soft shadow elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
 ## How it behaves
 

@@ -26,6 +26,10 @@ import { HorsePhoto } from './horse-photo';
 
 type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
+// The no-photo hero as the canvas draws it: a 152 circle with a 120 logo, 80 under the Back button.
+const CIRCLE = 152;
+const LOGO = 120;
+const CIRCLE_TOP = 88;
 
 type HorsePageProps = {
   horse: StableHorse;
@@ -87,13 +91,18 @@ function Record({ horse, own }: { horse: StableHorse; own: boolean }) {
 function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
-  const fade = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 22%, ${withAlpha(theme.background, 0)} 55%, ${theme.background} 100%)`;
+  const fade = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 22%, ${withAlpha(theme.background, 0)} 40%, ${theme.background} 90%)`;
   const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
 
   return (
     <View style={{ height }} className="bg-tint">
-      <HorsePhoto horse={horse} logoSize={size.thumbLarge + spacing.lg} />
+      <HorsePhoto
+        horse={horse}
+        logoSize={LOGO}
+        swirl={{ circle: CIRCLE, top: insets.top + CIRCLE_TOP }}
+      />
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: fade }]}

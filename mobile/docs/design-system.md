@@ -37,6 +37,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `field` | warm sand | deep navy | The soft fill inside boxes you type in or choose from ([decision 0070](./decisions/0070-filled-input-fields.md)) |
 | `field-edge` | grey-blue | slate blue | The thin edge of those boxes at rest. It stands out at least 3 to 1 from the fill and the page (light 3.35 and 3.78, dark 3.32 and 4.10), as accessibility rules ask for edges (WCAG 1.4.11); checked by `tokens.test.ts` |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
+| `hero-ink` | deep navy (same in dark) | the same | Navy that does not flip: the base under a cover picture and the writing on cream pills and circles |
 | `badge` / `on-badge` | red, white figures | brighter red, white figures | The number of unread notifications on the bell (owner's choice, option A, 2026-12-16, issue #263) |
 | `venue-meydan`, `venue-abudhabi`, `venue-alain`, `venue-jebelali`, `venue-sharjah` | navy, deep red, light blue, olive, light red | the same | Each racecourse's colour on the Races tab, copied from the website's calendar so both match |
 
@@ -48,7 +49,7 @@ A fixed ladder: `hair` 1, `xs` 4, `sm` 8, `compact` 12, `md` 16, `edge` 20 (the 
 
 ## Corners
 
-Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
+Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, the horse card's name pill `bar` 22, the race card's date tile `tile` 14, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
@@ -62,8 +63,8 @@ Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes
 
 Two faces ([decision 0020](./decisions/0020-fonts.md)):
 
-- **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-number` 32 and `text-number-lg` 56 for the big figures. The weight is in the font itself, so these sizes keep weight 400.
-- **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-eyebrow` 11 in capitals for small labels such as today's date.
+- **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-card-title` 22 with a tighter line for the horse card's name, `text-number` 32 and `text-number-lg` 56 for the big figures. The weight is in the font itself, so these sizes keep weight 400.
+- **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-month` 12 for the month on a race card's date tile, and `text-eyebrow` 11 in capitals for small labels such as today's date.
 
 ## Rules (checked by lint)
 
@@ -108,7 +109,16 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **When:** whenever a person's photo is missing, everywhere a person is drawn (comments, likes, who watched, notifications, trainer lists, profiles). A person who has a photo shows the photo.
 - **Why:** the logo is the app's own sign and is the same everywhere, it is never wrong for a name in Arabic, and it does not fight with the name written beside it as a letter in a circle does.
 - **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
-- **Not yet in the app:** `InitialsAvatar` still draws initials until this is built; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
+- **Not yet in the app:** comments, likes and notifications use `LogoAvatar` (since 2026-12-19); Seen by, the posts' header, the trainer lists and the profiles still draw initials with `InitialsAvatar`; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
+
+## A horse with no photo
+
+**In plain words:** a horse card or page without a win photo shows the Al Leith swirl (the navy picture with red, green and cream ribbons) with the logo on a cream circle near the top. It matches the flow canvas, boards "Horses" and "Horse, no photo".
+
+- **The swirl:** `src/assets/profile/cover.jpg`, filling the card or cover, centred, with no dark layer over it. Navy (`hero-ink`) shows while it loads.
+- **The circle:** cream (`hero-logo-tile`), so the logo's black parts stay readable, also in dark mode. On a card it is 47% of the card's height with a logo 25% of the height, 3% below the top edge, centred. On a page it is 152 across with a 120 logo, 80 under the top of the Back button.
+- **The page fade:** the cover (photo or swirl) is darkened a little at the top for the Back button and fades into the page between 40% and 90% of its height, where the name sits.
+- **The card's name bar:** a solid cream pill (`rounded-bar` 22, fill cream at 97%, a white 1-point edge, a soft navy shadow, navy writing), never glass. Details in [horses-and-profiles.md](./horses-and-profiles.md).
 
 ## Known limit
 

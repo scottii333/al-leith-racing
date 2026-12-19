@@ -153,6 +153,7 @@ function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
       title={name}
       start={opened ? { label: t('profile.back'), icon: arrowBack(), onPress: back } : undefined}
       end={end}
+      scrim
     />
   );
 }

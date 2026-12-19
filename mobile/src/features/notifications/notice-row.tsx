@@ -62,7 +62,7 @@ export function NoticeRow({ line, onOpen }: { line: Line; onOpen: () => void }) 
         <Text className="flex-1 text-label font-normal text-foreground">
           <Text className="font-semibold">{line.who}</Text> {line.text}
         </Text>
-        {line.unread ? <View className="h-sm w-sm rounded-full bg-error" /> : null}
+        {line.unread ? <View className="h-sm w-sm rounded-full bg-badge" /> : null}
       </View>
       {/* A drawn line, not a border, so only the bottom edge shows across the full width. */}
       <View className="h-hair bg-hairline" />

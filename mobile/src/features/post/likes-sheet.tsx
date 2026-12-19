@@ -2,6 +2,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -15,7 +16,7 @@ import { opensProfile, personKey } from '@/lib/person';
 import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
-import { PersonAvatar, usePersonName } from './person-avatar';
+import { usePersonName } from './person-avatar';
 import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
@@ -95,7 +96,7 @@ function LikerRow({ person }: { person: Liker }) {
   const content = (
     <>
       <View>
-        <PersonAvatar person={person} size={AVATAR} />
+        <LogoAvatar size={AVATAR} />
         <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
           <Icon name="heart" size={9} color={theme['hero-text']} filled />
         </View>
