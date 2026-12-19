@@ -1,0 +1,153 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cb73681e-0013-47b0-9f2a-1c90de80149f",
+  "prevIds": [
+    "983705f7-667e-4f69-a79a-e1ff84812294"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "update_comments",
+        "client_id"
+      ],
+      "writes": [
+        "s|col|app.update_comments.client_id",
+        "n|col|app.update_comments.client_id",
+        "e|col|app.update_comments.client_id"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "updates",
+        "client_id"
+      ],
+      "writes": [
+        "s|col|app.updates.client_id",
+        "n|col|app.updates.client_id",
+        "e|col|app.updates.client_id"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "update_comments"
+      ],
+      "writes": [
+        "s|uq|app.update_comments.update_comments_profile_id_client_id_key",
+        "n|uq|app.update_comments.update_comments_profile_id_client_id_key",
+        "e|uq|app.update_comments.update_comments_profile_id_client_id_key",
+        "n|con|app.update_comments.update_comments_profile_id_client_id_key",
+        "n|rel|app.update_comments_profile_id_client_id_key"
+      ],
+      "reads": [
+        "n|tbl|app.update_comments",
+        "n|sch|app",
+        "n|col|app.update_comments.profile_id",
+        "n|col|app.update_comments.client_id"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "app",
+        "updates"
+      ],
+      "writes": [
+        "s|uq|app.updates.updates_posted_by_client_id_key",
+        "n|uq|app.updates.updates_posted_by_client_id_key",
+        "e|uq|app.updates.updates_posted_by_client_id_key",
+        "n|con|app.updates.updates_posted_by_client_id_key",
+        "n|rel|app.updates_posted_by_client_id_key"
+      ],
+      "reads": [
+        "n|tbl|app.updates",
+        "n|sch|app",
+        "n|col|app.updates.posted_by",
+        "n|col|app.updates.client_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "client_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "client_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "update_comments",
+        "name": "update_comments_profile_id_client_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "profile_id",
+          "client_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "updates",
+        "name": "updates_posted_by_client_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "posted_by",
+          "client_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

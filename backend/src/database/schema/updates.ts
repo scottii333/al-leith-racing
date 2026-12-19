@@ -29,12 +29,15 @@ export const updates = app.table(
     postedBy: uuid('posted_by')
       .notNull()
       .references(() => profiles.id),
+    // Sent by the phone with a post so the same post sent twice is saved once; empty from older phones.
+    clientId: uuid('client_id'),
     createdAt: createdAt(),
     // Set by the server when the trainer edits the update; empty if it was never changed after posting.
     editedAt: timestamp('edited_at', { withTimezone: true }),
     deletedAt: deletedAt(),
   },
   (t) => [
+    unique('updates_posted_by_client_id_key').on(t.postedBy, t.clientId),
     check(
       'updates_edited_after_posting',
       sql`${t.editedAt} is null or ${t.editedAt} >= ${t.createdAt}`,
@@ -126,6 +129,8 @@ export const updateComments = app.table(
       .notNull()
       .references(() => profiles.id),
     body: text('body').notNull(),
+    // Sent by the phone with a post so the same post sent twice is saved once; empty from older phones.
+    clientId: uuid('client_id'),
     // Decision 0086: a reply points at a top-level comment of the same update; empty for a top-level comment.
     parentId: uuid('parent_id'),
     // Both are worked out by the database, so a reply to a reply has no parent key to match and is refused.
@@ -139,6 +144,10 @@ export const updateComments = app.table(
     deletedAt: deletedAt(),
   },
   (t) => [
+    unique('update_comments_profile_id_client_id_key').on(
+      t.profileId,
+      t.clientId,
+    ),
     // R6: trimmed, not empty, at most 500 characters.
     check(
       'update_comments_body',
