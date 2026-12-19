@@ -44,6 +44,7 @@ const winColumns = {
   goingEn: wins.goingEn,
   goingAr: wins.goingAr,
   winningTime: wins.winningTime,
+  odds: wins.odds,
   horseId: wins.horseId,
   otherTrainerEn: wins.otherTrainerEn,
   otherTrainerAr: wins.otherTrainerAr,

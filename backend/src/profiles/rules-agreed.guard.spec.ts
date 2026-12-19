@@ -80,12 +80,10 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'ProfilesController.acceptRules',
   'ReportsController.create',
   // The system admin's tools: club facts, accounts, closing reports, bringing items back.
-  'WinsController.create',
   'RaceDaysController.create',
   'ProfilesController.invite',
   'ProfilesController.rename',
   'ReportsController.close',
-  'WinsController.restore',
   'UpdatesController.restore',
   'UpdateCommentsController.restore',
   'RaceEntriesController.restore',
@@ -93,6 +91,14 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'HorseWinsController.restore',
   // Figures, not words one member writes for others.
   'StableFactsController.save',
+  // The public wins (decision 0092): add, edit, bring back and their two photos, by the system admin only.
+  'ContentWinsController.create',
+  'ContentWinsController.update',
+  'ContentWinsController.restore',
+  'ContentWinsController.requestPhotoUpload',
+  'ContentWinsController.setPhoto',
+  'ContentWinsController.requestNewsPhotoUpload',
+  'ContentWinsController.setNewsPhoto',
   // The public team (decision 0092): only the system admin writes it, and members read none of it as theirs.
   'ContentTrainersController.create',
   'ContentTrainersController.edit',

@@ -167,7 +167,7 @@ describe('The public content and the stable numbers (e2e)', () => {
     const keys = (value: unknown) => Object.keys(value as Json).sort();
     const allKeys = (list: Json[]) =>
       [...new Set(list.flatMap((item) => keys(item)))].sort();
-    // `odds` is a win's optional text and may come before the app reads it.
+    // `odds` is a win's optional text that the app's reader takes in slice A2, so the bundled copy has none yet.
     const withoutOdds = (list: string[]) => list.filter((k) => k !== 'odds');
     const res = await body();
     expect(keys(res)).toEqual(keys(bundled));
@@ -180,6 +180,7 @@ describe('The public content and the stable numbers (e2e)', () => {
     expect(withoutOdds(keys(find(res.wins, 'pubcontent-win')))).toEqual(
       allKeys(bundled.wins as Json[]),
     );
+    expect(keys(find(res.wins, 'pubcontent-win'))).toContain('odds');
     expect(keys(res.stableFacts)).toEqual(keys(bundled.stableFacts));
     expect(keys((res.stableFacts as Json).uae)).toEqual(
       keys((bundled.stableFacts as Json).uae),
@@ -189,6 +190,7 @@ describe('The public content and the stable numbers (e2e)', () => {
     );
     expect(find(res.wins, 'pubcontent-win')).toMatchObject({
       grade: null,
+      odds: null,
       goingEn: null,
       photoUrl: null,
       newsPhotoUrl: null,
@@ -199,6 +201,21 @@ describe('The public content and the stable numbers (e2e)', () => {
       knownFor: null,
       bioEn: null,
       photoUrl: null,
+    });
+  });
+
+  it('sends the odds of a win as written, and null when there are none', async () => {
+    await db
+      .update(wins)
+      .set({ odds: '11/10 favourite' })
+      .where(eq(wins.id, win.id));
+    const res = await body();
+    expect(find(res.wins, 'pubcontent-win')).toMatchObject({
+      odds: '11/10 favourite',
+    });
+    await db.update(wins).set({ odds: null }).where(eq(wins.id, win.id));
+    expect(find((await body()).wins, 'pubcontent-win')).toMatchObject({
+      odds: null,
     });
   });
 

@@ -12,6 +12,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { PublicContentModule } from './content/public/public-content.module.js';
 import { StableFactsModule } from './content/stable-facts/stable-facts.module.js';
+import { ContentWinsModule } from './content/wins/content-wins.module.js';
 import { ContentTrainersModule } from './content/trainers/trainers-admin.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
@@ -42,6 +43,7 @@ import { WinsModule } from './wins/wins.module.js';
     RaceEntriesModule,
     UpdatesModule,
     WinsModule,
+    ContentWinsModule,
     RaceDaysModule,
     NotificationsModule,
     ReportsModule,

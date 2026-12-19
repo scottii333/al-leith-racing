@@ -31,7 +31,7 @@ There are three separate copies of the database: development (fake data), previe
 | Content | `stable_facts` | The stable's headline figures (one row only) and the date they are right to | None negative; a second row is refused |
 | Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with a win in its trainer's own Record keeps its name: only the system admin changes it. Public wins no longer count (they point at the public horse). A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
-| Content | `wins` | One win (public), pointing at a public horse | R15: facts only, every word in English and Arabic (R16: the optional pairs, such as margin, going, distance and jockey, are both or neither). A race report may be empty (the race record had none). Figures in range (field 2 to 40, prize 0 or more, photo focus 0 to 100). Two photos, each in its own folder and each with its description. A link never twice, hidden rows included |
+| Content | `wins` | One win (public), pointing at a public horse | R15: facts only, every word in English and Arabic (R16: the optional pairs, such as margin, going, distance and jockey, are both or neither). A race report may be empty (the race record had none). Optional odds as written (`12/1`). Figures in range (field 2 to 40, prize 0 to 2,000,000,000, photo focus 0 to 100), a date from 2000, no word starting or ending with a space, and the same horse, day and race name only once among shown wins. Two photos, each in its own folder and each with its description. A link never twice, hidden rows included |
 | Content | `win_trainers` | One trainer credited with one win | — |
 | Stable | `horse_wins` | One win in a trainer's own record of a horse (never public) | R28: race name, racecourse, country, a date from 1900 (not in the future, checked by our API) and optional level, jockey, distance (800 to 7,200 m), time, margin, odds, field (2 to 40), surface, prize and report, each checked by the database too. A horse wins a race once; at most 200 wins for a horse, counted by a trigger ([decision 0088](./decisions/0088-trainer-wins.md)) |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
@@ -145,6 +145,7 @@ erDiagram
     text grade "G1, G2, G3 or empty"
     text surface "turf, dirt, all_weather"
     text winning_time "1:12.90"
+    text odds "12/1, up to 20 letters, may be empty"
     text race_name_en_ar "both languages"
     text racecourse_en_ar
     text category_en_ar
