@@ -14,8 +14,8 @@ module.exports = {
   darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {
-    // One breakpoint on purpose: design for phones first, then add `tablet:` classes.
-    screens: { tablet: px(tokens.screens.tablet) },
+    // No breakpoints: the app is for phones only (decision 0082).
+    screens: {},
     // Colours point to variables that switch between light and dark, so no `dark:`
     // classes are needed. The variables are set once in src/app/_layout.tsx.
     colors: {

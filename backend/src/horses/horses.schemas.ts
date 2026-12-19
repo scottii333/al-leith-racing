@@ -4,7 +4,8 @@ import { uaeYear } from '../common/uae-date.js';
 
 // R9: the same rule as the app (mobile/src/lib/data/horse-input.ts), checked again because the app is never trusted.
 // Accented letters only: the range skips the multiplication and division signs (U+00D7, U+00F7).
-const NAME_LETTERS = /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' .-]+$/;
+export const NAME_LETTERS =
+  /^[A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF' .-]+$/;
 const OLDEST_YEAR_BACK = 25;
 
 // The horse's link is made from its name the same way the app makes it.

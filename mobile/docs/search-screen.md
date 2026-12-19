@@ -12,7 +12,7 @@
    Tapping a chip puts its words in the search bar, puts the keyboard away and shows the results, as if they had been typed. Clearing the search (or Cancel) brings the picks back.
 2. **While typing:** the cards update with every letter. Capital letters do not matter, and every word typed must match (so "Miss Yechance" finds her, "Miss Nobody" finds nothing).
 3. **The chips:** "All 6 · Wins 5 · Team 1" (for "Yechance"). A chip with nothing in it is not shown. A new search always starts on All, so a chip chosen earlier never hides new results.
-4. **The cards,** two per row on phones and three on tablets:
+4. **The cards,** two per row:
    - **A win:** the win's photo (with a "Group 1" gold label or a "Group 2/3" label when it was a Group race), the horse, the race, and the place and date.
    - **A trainer:** their portrait with a "Team" label, their name, the horse they are known for ("Trains Miss Yechance") and their role and country.
 5. **Tapping a card:** a win opens its race report; a trainer opens their sheet, the same one as on the Team tab.
