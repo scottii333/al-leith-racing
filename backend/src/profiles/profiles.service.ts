@@ -109,8 +109,10 @@ export class ProfilesService {
 
   async remove(member: Member, id: string) {
     await this.check(member, id);
-    if (!(await this.profiles.remove(member, id)))
-      throw new NotFoundException('Account not found');
+    const cognitoId = await this.profiles.remove(member, id);
+    if (!cognitoId) throw new NotFoundException('Account not found');
+    // After the commit and never failing it: our database refuses the person even if Cognito is down.
+    await this.accounts.endAccess(cognitoId);
   }
 
   // A left-over Cognito account would block inviting this email again, so a failed undo is logged by its id.

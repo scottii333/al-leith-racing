@@ -1,6 +1,7 @@
 import { ForbiddenException } from '@nestjs/common';
 import type { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
+import type { MemberAccounts } from '../profiles/member-accounts.js';
 import { ProfilePolicy } from '../profiles/profiles.policy.js';
 import type { ReportsRepository, ReportToClose } from './reports.repository.js';
 import { ReportsService } from './reports.service.js';
@@ -20,8 +21,9 @@ const report: ReportToClose = {
 function setUp(found: ReportToClose | undefined) {
   const repository = {
     findToClose: vi.fn().mockResolvedValue(found),
-    close: vi.fn().mockResolvedValue(['r1']),
+    close: vi.fn().mockResolvedValue({ ids: ['r1'], removedCognitoId: null }),
   };
+  const accounts = { endAccess: vi.fn().mockResolvedValue(undefined) };
   // The real rule, so the test shows the admin's account is never removed through a report.
   const policy = new ProfilePolicy();
   const authorization = {
@@ -33,8 +35,9 @@ function setUp(found: ReportToClose | undefined) {
   const service = new ReportsService(
     repository as unknown as ReportsRepository,
     authorization as unknown as AuthorizationService,
+    accounts as unknown as MemberAccounts,
   );
-  return { service, repository };
+  return { service, repository, accounts };
 }
 
 describe('ReportsService.close', () => {
@@ -44,6 +47,18 @@ describe('ReportsService.close', () => {
       closed: ['r1'],
     });
     expect(repository.close).toHaveBeenCalledWith('a1', report, 'no_action');
+  });
+
+  it('ends the account in Cognito only when this close removed it', async () => {
+    const { service, repository, accounts } = setUp(report);
+    await service.close(admin, 'r1', 'remove_access');
+    expect(accounts.endAccess).not.toHaveBeenCalled();
+    repository.close.mockResolvedValue({
+      ids: ['r1'],
+      removedCognitoId: 'sub-1',
+    });
+    await service.close(admin, 'r1', 'remove_access');
+    expect(accounts.endAccess).toHaveBeenCalledWith('sub-1');
   });
 
   it('answers 404 for a report that does not exist and 409 for one already closed', async () => {

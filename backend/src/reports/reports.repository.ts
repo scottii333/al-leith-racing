@@ -61,6 +61,9 @@ const author = alias(profiles, 'author');
 // The person behind the reported thing: the update's trainer, the comment's writer, or the account itself.
 const authorId = sql<string>`coalesce(${updates.trainerId}, ${updateComments.profileId}, ${reports.profileId})`;
 
+// The Cognito id is set only when this close removed the account, so the caller ends it there after the commit.
+export type CloseResult = { ids: string[]; removedCognitoId: string | null };
+
 export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
 >;
@@ -270,7 +273,7 @@ export class ReportsRepository {
     adminId: string,
     report: ReportToClose,
     action: ReportAction,
-  ): Promise<string[] | 'not-open'> {
+  ): Promise<CloseResult | 'not-open'> {
     return this.db.transaction(async (tx) => {
       const sameThing =
         report.kind === 'update'
@@ -297,8 +300,10 @@ export class ReportsRepository {
         await hideUpdate(tx, adminId, report.updateId!);
       if (action === 'remove_content' && report.kind === 'comment')
         await hideComment(tx, adminId, report.commentId!);
-      if (action === 'remove_access')
-        await removeAccess(tx, adminId, report.authorId);
+      const removedCognitoId =
+        action === 'remove_access'
+          ? await removeAccess(tx, adminId, report.authorId)
+          : null;
 
       const closed = await tx
         .update(reports)
@@ -323,7 +328,7 @@ export class ReportsRepository {
           targetId: row.id,
           details: { kind: report.kind, action },
         });
-      return closed.map((row) => row.id).sort();
+      return { ids: closed.map((row) => row.id).sort(), removedCognitoId };
     });
   }
 }

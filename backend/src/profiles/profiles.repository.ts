@@ -32,17 +32,18 @@ const changeable = (id: string) =>
 
 // The account stays for the admin record; its phones are forgotten so they stop getting members' news.
 // Takes the caller's transaction, so closing a report can remove access in its own step (decision 0075).
+// Answers the Cognito id, so the caller can end the account there once the transaction has committed.
 export async function removeAccess(
   tx: Transaction,
   actorId: string,
   id: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const [row] = await tx
     .update(profiles)
     .set({ status: 'removed' })
     .where(changeable(id))
-    .returning({ id: profiles.id });
-  if (!row) return false;
+    .returning({ cognitoId: profiles.cognitoId });
+  if (!row) return null;
   await tx.delete(devices).where(eq(devices.profileId, id));
   await recordAudit(tx, {
     actorId,
@@ -51,7 +52,7 @@ export async function removeAccess(
     targetId: id,
     details: {},
   });
-  return true;
+  return row.cognitoId;
 }
 
 @Injectable()
@@ -166,7 +167,7 @@ export class ProfilesRepository {
     });
   }
 
-  remove(member: Member, id: string): Promise<boolean> {
+  remove(member: Member, id: string): Promise<string | null> {
     return this.db.transaction((tx) => removeAccess(tx, member.id, id));
   }
 }
