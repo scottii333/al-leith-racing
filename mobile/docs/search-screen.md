@@ -54,7 +54,7 @@ flowchart LR
 | Quick picks (with tests) | `src/features/search/quick-picks.ts` | Which horses, trainers and places show before typing, in what order, at most 6 each. Tested in `quick-picks.test.ts` |
 | The quick picks on screen | `src/features/search/quick-picks-view.tsx`, `quick-pick-chip.tsx` | The three sections, and one chip: a filled pill with a round photo or a pin |
 | One card | `src/features/search/result-card.tsx` | The photo card for a win or a trainer |
-| Matching words | `src/lib/search-match.ts` | "Every word typed appears somewhere", ignoring capitals |
+| Matching words | `src/lib/search-match.ts` | "Every word typed appears somewhere", ignoring capitals and accents (also used by the Trainers, Horses and Races searches) |
 | Every word | `src/messages/en.json`, `ar.json` (`search.*`) | See [translations.md](./translations.md) |
 
 ## Looks right for everyone
