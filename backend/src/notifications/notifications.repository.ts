@@ -1,6 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  notExists,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { MEMBER_ROLES, type MemberRole } from '../auth/member.js';
 import type { PageAfterId } from '../common/paging.js';
@@ -33,7 +44,8 @@ async function notify(
 
 const notRemoved = ne(profiles.status, 'removed');
 
-// A like or comment tells the trainer who posted, never the person who did it (R10).
+// A like or comment tells the trainer who posted, never the person who did it (R10). A person who likes, unlikes and
+// likes again tells the trainer once, so a toggling loop cannot fill their list.
 export async function notifyUpdateTrainer(
   tx: Transaction,
   kind: 'postLiked' | 'newComment',
@@ -44,7 +56,28 @@ export async function notifyUpdateTrainer(
     .select({ id: profiles.id })
     .from(profiles)
     .innerJoin(updates, eq(updates.trainerId, profiles.id))
-    .where(and(eq(updates.id, updateId), notRemoved, ne(profiles.id, actorId)));
+    .where(
+      and(
+        eq(updates.id, updateId),
+        notRemoved,
+        ne(profiles.id, actorId),
+        kind === 'postLiked'
+          ? notExists(
+              tx
+                .select({ one: sql`1` })
+                .from(notifications)
+                .where(
+                  and(
+                    eq(notifications.profileId, profiles.id),
+                    eq(notifications.kind, 'postLiked'),
+                    eq(notifications.updateId, updateId),
+                    eq(notifications.actorId, actorId),
+                  ),
+                ),
+            )
+          : undefined,
+      ),
+    );
   await notify(
     tx,
     recipients.map((r) => r.id),
