@@ -1,6 +1,6 @@
 # A trainer's Horses (development build only, signed in as Karl Burke, the local API and database running):
-# "+ Add horse", Add with nothing filled in, then a new horse with country and sex, which our server keeps
-# (issue #156): its card, its page, and the same name refused the second time.
+# "+ Add horse", Add with nothing filled in, then a new horse with sex, breed, colour and country, which our
+# server keeps (issue #156, rule R9): its card, its page, and the same name refused the second time.
 #
 # Our server keeps every horse, so each run adds one with a new made-up name ("Test" and 8 letters).
 #
@@ -60,12 +60,30 @@ env:
     text: 'Name'
     index: 1
 - inputText: ${output.horseName}
-# A drag on the form closes the keyboard.
+# A drag on the form closes the keyboard, and a drag back brings the top of the form into view.
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Great Britain'
+- swipe:
+    start: '50%,25%'
+    end: '50%,45%'
 - tapOn: 'Colt'
+# The breed comes from the phone's own menu; the colour is typed.
+- tapOn:
+    id: 'add-horse-breed'
+- tapOn: 'Arabian'
+- tapOn:
+    text: 'Colour \(optional\)'
+    index: 1
+- inputText: 'Dark bay'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- scrollUntilVisible:
+    element: 'Great Britain'
+    direction: DOWN
+    timeout: 10000
+- tapOn: 'Great Britain'
 - tapOn:
     id: 'add-horse-save'
 # Our server keeps the horse: the sheet closes and the list shows its card.
@@ -81,6 +99,8 @@ env:
     visible: 'Great Britain'
     timeout: 5000
 - assertVisible: 'Colt'
+- assertVisible: 'Arabian'
+- assertVisible: 'Dark bay'
 - tapOn: 'Back'
 # The list comes back where it was scrolled to, so go up to its title.
 - scrollUntilVisible:
