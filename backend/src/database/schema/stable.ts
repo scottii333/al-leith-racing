@@ -26,6 +26,7 @@ export const horses = app.table(
     name: text('name').notNull(),
     bredIn: text('bred_in'),
     sex: text('sex'),
+    breed: text('breed'),
     foaledYear: integer('foaled_year'),
     colour: text('colour'),
     sire: text('sire'),
@@ -51,6 +52,23 @@ export const horses = app.table(
     check(
       'horses_sex',
       sql`${t.sex} in ('colt', 'filly', 'gelding', 'mare', 'horse')`,
+    ),
+    // Decision 0087: a fixed breed list, and short free text for the other details (trimmed by our API).
+    check(
+      'horses_breed',
+      sql`${t.breed} in ('Thoroughbred', 'Arabian', 'Quarter Horse', 'Other')`,
+    ),
+    check(
+      'horses_colour',
+      sql`char_length(${t.colour}) between 1 and 40 and ${t.colour} = btrim(${t.colour})`,
+    ),
+    check(
+      'horses_sire',
+      sql`char_length(${t.sire}) between 1 and 80 and ${t.sire} = btrim(${t.sire})`,
+    ),
+    check(
+      'horses_dam',
+      sql`char_length(${t.dam}) between 1 and 80 and ${t.dam} = btrim(${t.dam})`,
     ),
     // The upper limit moves with the calendar, so our API checks it; the database refuses only nonsense.
     check('horses_foaled_year', sql`${t.foaledYear} >= 1900`),

@@ -20,6 +20,7 @@ import {
   updateViews,
   wins,
 } from '../src/database/schema/index.js';
+import { HORSE_BREEDS } from '../src/horses/horses.schemas.js';
 
 // Checks that the database itself refuses bad data, even if a bug gets past our API.
 // Each test runs inside a transaction that is rolled back, so the practice data stays clean.
@@ -201,6 +202,34 @@ describe('Database rules (e2e)', () => {
     expect(await refusal(() => horse('TEST HORSE', 'test-horse-again'))).toBe(
       UNIQUE,
     );
+  });
+
+  it('keeps a horse breed to the fixed list, and colour, sire and dam trimmed within their limits (decision 0087)', async () => {
+    const set = (values: Partial<typeof horses.$inferInsert>) =>
+      db.update(horses).set(values).where(eq(horses.id, s.horse.id));
+    for (const breed of HORSE_BREEDS) {
+      expect(await refusal(() => set({ breed }))).toBeUndefined();
+    }
+    expect(await refusal(() => set({ breed: 'Pony' }))).toBe(CHECK);
+    expect(await refusal(() => set({ breed: 'arabian' }))).toBe(CHECK);
+    expect(await refusal(() => set({ breed: '' }))).toBe(CHECK);
+
+    for (const [column, max] of [
+      ['colour', 40],
+      ['sire', 80],
+      ['dam', 80],
+    ] as const) {
+      expect(await refusal(() => set({ [column]: 'x'.repeat(max) }))).toBe(
+        undefined,
+      );
+      expect(await refusal(() => set({ [column]: 'x'.repeat(max + 1) }))).toBe(
+        CHECK,
+      );
+      expect(await refusal(() => set({ [column]: '' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: '   ' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: ' Bay' }))).toBe(CHECK);
+      expect(await refusal(() => set({ [column]: null }))).toBeUndefined();
+    }
   });
 
   it('counts only horses that are not removed for a name and a link, so a removed horse can be added again (decision 0077)', async () => {

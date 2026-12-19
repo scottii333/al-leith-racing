@@ -160,6 +160,7 @@ describe('Horses (e2e)', () => {
       bredIn: 'GB',
       sex: 'gelding',
       foaledYear: uaeYear() - 5,
+      breed: null,
       colour: null,
       sire: null,
       dam: null,
@@ -270,7 +271,7 @@ describe('Horses (e2e)', () => {
       id: '00000000-0000-4000-8000-000000000000',
       slug: 'something-else',
       addedBy: s.accounts.two.id,
-      colour: 'Bay',
+      deletedAt: '2020-01-01T00:00:00Z',
       photoKey: 'someone/else.jpg',
       trainers: [{ id: s.accounts.two.id }],
     }).expect(200);
@@ -278,14 +279,21 @@ describe('Horses (e2e)', () => {
       id: horse.id,
       slug: 'extra-fields-edited',
       addedBy: s.accounts.one.id,
-      colour: null,
       trainers: [{ id: s.accounts.one.id }],
     });
     const [row] = await db
-      .select({ addedBy: horses.addedBy, photoKey: horses.photoKey })
+      .select({
+        addedBy: horses.addedBy,
+        photoKey: horses.photoKey,
+        deletedAt: horses.deletedAt,
+      })
       .from(horses)
       .where(eq(horses.id, horse.id));
-    expect(row).toEqual({ addedBy: s.accounts.one.id, photoKey: null });
+    expect(row).toEqual({
+      addedBy: s.accounts.one.id,
+      photoKey: null,
+      deletedAt: null,
+    });
   });
 
   it('keeps a trainer made an owner from editing the horses they added (decision 0063)', async () => {

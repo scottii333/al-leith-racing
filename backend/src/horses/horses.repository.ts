@@ -19,6 +19,7 @@ const horseColumns = {
   name: horses.name,
   bredIn: horses.bredIn,
   sex: horses.sex,
+  breed: horses.breed,
   foaledYear: horses.foaledYear,
   colour: horses.colour,
   sire: horses.sire,
@@ -175,6 +176,10 @@ export class HorsesRepository {
             bredIn: input.bredIn ?? null,
             sex: input.sex ?? null,
             foaledYear: input.foaledYear ?? null,
+            breed: input.breed ?? null,
+            colour: input.colour ?? null,
+            sire: input.sire ?? null,
+            dam: input.dam ?? null,
           })
           .where(ownAndShown(trainerId, id))
           .returning(horseColumns);
