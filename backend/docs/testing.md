@@ -36,6 +36,7 @@
 - Inviting in tests: a stand-in for Cognito's account list (`test/support/fake-member-accounts.ts`) replaces the real one in every whole-server test, and can be told to fail sending the email. The real Cognito calls are checked in `src/profiles/member-accounts.spec.ts` with a stand-in client, so no test makes an AWS account or sends an email.
 - Each test file makes its own fake people and horses with `seedStable(db, '<tag>')` (`test/support/seed.ts`). The test database is shared by the files, so a test of something sent to every system admin (a new report) compares against every admin in it, not only its own file's.
 - Database rule tests run each case inside a transaction that is undone at the end, so they never leave data behind. A new limit in `src/database/schema/` gets its test there in the same change. `test/support/seed.ts` also makes one public horse (`publicHorse`) for tests of wins, and gives each file's team trainers the next free place in their country.
+- The public horses' admin addresses (`test/content-horses.e2e-spec.ts`, `src/content/horses/content-horses.schemas.spec.ts`): every address per role (admin 2xx, owner and trainer 403, signed out 401), every limit and refused character, the version conflict, name and cap conflicts, hide refused while a win uses the horse, the admin record's lines without any words, and the 20-a-minute limit. A write is limited per account, so the file rotates across several seeded admin accounts.
 - Tests never use deployed data or deployed keys.
 
 ## Test updates for development
