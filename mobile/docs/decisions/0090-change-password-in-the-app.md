@@ -2,7 +2,7 @@
 
 **State:** Accepted (owner's go, 2026-12-19: add the call step by step; this is step 1, the call only, no screen change)   **Date:** 2026-12-19
 
-**In plain words:** Settings has a Change password screen, but Save only says "Not saved". To make it work, the app sends the current password and the new one to Amazon Cognito, the service that keeps every member's password. Cognito checks the current password and saves the new one. Our own server never sees either password. This adds one thing to the short list of what the app may ask Cognito directly: until now it was only sign in, sign out, choose or reset a password with an emailed code, and renew the pass. Now it is also "change my password while signed in".
+**In plain words:** Settings has a Change password screen, and Save used to say only "Not saved". To make it work (step 1 the call, step 2 the screen), the app sends the current password and the new one to Amazon Cognito, the service that keeps every member's password. Cognito checks the current password and saves the new one. Our own server never sees either password. This adds one thing to the short list of what the app may ask Cognito directly: until now it was only sign in, sign out, choose or reset a password with an emailed code, and renew the pass. Now it is also "change my password while signed in".
 
 ## What we decided
 

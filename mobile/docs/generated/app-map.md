@@ -50,6 +50,7 @@ flowchart LR
   n_members_admin_reports["/members/admin-reports"]
   n_members_admin_reports --> n_members_admin_report__key_
   n_members_change_password["/members/change-password"]
+  n_members_change_password --> n_home
   n_members_comments__key_["/members/comments/[key]"]
   n_members_comments__key_ --> n_members_report__key_
   n_members_community["/members/community"]
@@ -138,7 +139,7 @@ flowchart LR
 | `/members/admin-record` | `src/app/members/(home,races,trainers,horses,account)/admin-record.tsx` | — |
 | `/members/admin-report/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-report/[key].tsx` | `/members/admin-member/[key]` |
 | `/members/admin-reports` | `src/app/members/(home,races,trainers,horses,account)/admin-reports.tsx` | `/members/admin-report/[key]` |
-| `/members/change-password` | `src/app/members/(home,races,trainers,horses,account)/change-password.tsx` | — |
+| `/members/change-password` | `src/app/members/(home,races,trainers,horses,account)/change-password.tsx` | `/home` |
 | `/members/comments/[key]` | `src/app/members/(home,races,trainers,horses,account)/comments/[key].tsx` | `/members/report/[key]` |
 | `/members/community` | `src/app/members/(home,races,trainers,horses,account)/community.tsx` | — |
 | `/members/contact` | `src/app/members/(home,races,trainers,horses,account)/contact.tsx` | — |
