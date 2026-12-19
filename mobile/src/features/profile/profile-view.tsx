@@ -20,6 +20,7 @@ import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import { useSession } from '@/lib/session';
 
+import { mayAddHorseHere } from './add-horse-button';
 import {
   HorsesGrid,
   NoPosts,
@@ -46,11 +47,15 @@ type ProfileViewProps = {
   postLoad: Loadable;
   /** The pull-down that asks our server again for the updates and horses. */
   pull?: PullDown;
+  /** Opens Add horse; only a trainer's own page passes it, and it shows in the empty Horses tab. */
+  onAddHorse?: () => void;
 };
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
 export function ProfileView(props: ProfileViewProps) {
   const { owner, own, opened, horseLoad, postLoad, pull } = props;
+  const session = useSession();
+  const onAddHorse = mayAddHorseHere(own, session) ? props.onAddHorse : undefined;
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { passed, onScroll: onCoverScroll } = useCoverPassed(
@@ -92,7 +97,9 @@ export function ProfileView(props: ProfileViewProps) {
         }
         ListEmptyComponent={tab === 'posts' ? <PostsEmpty load={postLoad} own={own} /> : undefined}
         ListFooterComponent={
-          tab === 'horses' ? <HorsesTab profile={profile} load={horseLoad} /> : undefined
+          tab === 'horses' ? (
+            <HorsesTab profile={profile} load={horseLoad} onAddHorse={onAddHorse} />
+          ) : undefined
         }
         onScroll={onScroll}
         scrollEventThrottle={16}
@@ -110,14 +117,22 @@ export function ProfileView(props: ProfileViewProps) {
 const isReady = (load: Loadable) => load.state === 'ready';
 
 /** The person's horses, or their shapes or problem while they load. */
-function HorsesTab({ profile, load }: { profile: Profile; load: Loadable }) {
+function HorsesTab({
+  profile,
+  load,
+  onAddHorse,
+}: {
+  profile: Profile;
+  load: Loadable;
+  onAddHorse: (() => void) | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
       {!isReady(load) ? (
         <TabNotLoaded load={load} title={t('horses.cantLoad')} />
       ) : (
-        <HorsesGrid profile={profile} />
+        <HorsesGrid profile={profile} onAddHorse={onAddHorse} />
       )}
     </View>
   );

@@ -97,6 +97,7 @@ flowchart LR
   server -->|"name already used, or could not save"| add
   profile -->|"Horses tab, a horse"| horse
   account["Account (trainer: your profile)"] -->|"Horses tab, a horse"| horse
+  account -->|"Horses tab with no horse: Add horse (own page only)"| add
   account -->|"Edit profile"| edit["Edit profile (photo only)"]
   account -->|"Settings, Sign out"| public["Public Home"]
   ownerAccount["Account (owner, admin: the settings)"] -->|"profile card"| edit
