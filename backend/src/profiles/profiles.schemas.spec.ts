@@ -1,5 +1,6 @@
 import {
   acceptRulesSchema,
+  accountsPageSchema,
   fullNameSchema,
   inviteSchema,
 } from './profiles.schemas.js';
@@ -61,5 +62,20 @@ describe('acceptRulesSchema (decision 0076)', () => {
     });
     for (const version of [0, -1, 1.5, '1', null, 40_000, undefined])
       expect(acceptRulesSchema.safeParse({ version }).success).toBe(false);
+  });
+});
+
+describe('accountsPageSchema', () => {
+  it('holds up to 100 accounts a page, 100 when no limit is asked', () => {
+    expect(accountsPageSchema.parse({}).limit).toBe(100);
+    expect(accountsPageSchema.parse({ limit: '25' }).limit).toBe(25);
+    expect(accountsPageSchema.safeParse({ limit: 101 }).success).toBe(false);
+    expect(accountsPageSchema.safeParse({ limit: 0 }).success).toBe(false);
+  });
+
+  it('takes only an account id after the last one seen', () => {
+    const id = '0190e5a0-0000-7000-8000-000000000001';
+    expect(accountsPageSchema.parse({ after: id }).after).toBe(id);
+    expect(accountsPageSchema.safeParse({ after: 'x' }).success).toBe(false);
   });
 });

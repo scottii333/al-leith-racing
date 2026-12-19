@@ -43,7 +43,6 @@
     "welcome": "Welcome back",
     "subtitle": "Sign in to Al Leith Racing",
     "forgot": "Forgot password?",
-    "ok": "OK",
     "errors": {
       "email": "Enter your email address, for example name@example.com.",
       "password": "Enter your password.",
@@ -858,7 +857,6 @@
       "cancel": "Cancel",
       "changePhoto": "Change profile photo",
       "bio": "Bio",
-      "bioCount": "{used}/{max}",
       "name": "Name",
       "nameLocked": "Your name is set by Al Leith Racing."
     },
@@ -1187,7 +1185,6 @@
     "cantLoad": "Could not load wins",
     "showMore": "Show more",
     "moreLabel": "More, {race}",
-    "rowLabel": "{race}, {racecourse}, {date}",
     "form": {
       "title": "Add a win",
       "cancel": "Cancel",

@@ -93,7 +93,7 @@ export function likeMutation(
     },
     onError: (error, liked) => {
       likeEverywhere(client, key, { id, liked: !liked });
-      if (!isGone(error)) showToast(problemWords);
+      if (!isGone(error)) showToast(problemWords, 'problem');
     },
     onSettled: () => {
       // Only after the last tap's answer, so an earlier answer never undoes a later tap on screen.

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/ui/icon';
 import { palette, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { hideToast, useToast } from '@/lib/toast';
+import { hideToast, type ToastTone, useToast } from '@/lib/toast';
 
 const ICON = 22;
 
@@ -42,13 +42,13 @@ export function ToastHost() {
       className="absolute end-0 start-0 items-center px-md"
       style={{ top: insets.top + spacing.sm }}
     >
-      <ToastPill text={toast.text} />
+      <ToastPill text={toast.text} tone={toast.tone} />
     </Animated.View>
   );
 }
 
 /** The pill itself: a tap hides it early. */
-function ToastPill({ text }: { text: string }) {
+function ToastPill({ text, tone }: { text: string; tone: ToastTone }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -58,7 +58,11 @@ function ToastPill({ text }: { text: string }) {
       className="min-h-touch max-w-form flex-row items-center gap-sm rounded-full bg-primary pe-md ps-compact"
       style={lifted}
     >
-      <Icon name="check-circle" size={ICON} color={theme['on-primary']} />
+      <Icon
+        name={tone === 'problem' ? 'warning' : 'check-circle'}
+        size={ICON}
+        color={theme['on-primary']}
+      />
       <Text className="shrink text-label font-semibold text-on-primary" numberOfLines={2}>
         {text}
       </Text>

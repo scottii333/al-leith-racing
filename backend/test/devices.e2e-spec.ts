@@ -14,7 +14,7 @@ describe('Devices (e2e)', () => {
   const server = () => app.getHttpServer();
   const phone = {
     platform: 'ios',
-    pushToken: 'test-push-token',
+    pushToken: 'ab'.repeat(32),
     language: 'ar',
   };
   const row = async () =>
@@ -60,6 +60,21 @@ describe('Devices (e2e)', () => {
     await request(server())
       .post('/devices')
       .send({ ...phone, platform: 'windows' })
+      .expect(400);
+  });
+
+  it('refuses a push address that is not one of Apple or Google', async () => {
+    await request(server())
+      .post('/devices')
+      .send({ ...phone, pushToken: 'not a token' })
+      .expect(400);
+    await request(server())
+      .post('/devices')
+      .send({ ...phone, platform: 'android', pushToken: 'ab'.repeat(32) + '!' })
+      .expect(400);
+    await request(server())
+      .post('/devices/unregister')
+      .send({ pushToken: 'x'.repeat(5000) })
       .expect(400);
   });
 

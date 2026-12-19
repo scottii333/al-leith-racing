@@ -62,6 +62,7 @@ import { SmileyNervousIcon } from 'phosphor-react-native/src/icons/SmileyNervous
 import { SmileySadIcon } from 'phosphor-react-native/src/icons/SmileySad';
 import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
 import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
+import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 
 // One import per icon keeps the other 1,500 Phosphor icons out of the app.
@@ -130,6 +131,7 @@ const icons = {
   'user-minus': UserMinusIcon,
   'user-plus': UserPlusIcon,
   'users-three': UsersThreeIcon,
+  warning: WarningCircleIcon,
   whatsapp: WhatsappLogoIcon,
 } as const;
 

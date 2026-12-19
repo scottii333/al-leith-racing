@@ -48,3 +48,10 @@ export const acceptRulesSchema = z.object({
   version: z.number().int().min(1).max(32_767),
 });
 export type AcceptRules = z.infer<typeof acceptRulesSchema>;
+
+// The admin and owner screens load whole lists, so a page holds up to 100 accounts; the cursor is the last id seen.
+export const accountsPageSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(100),
+  after: z.uuid().optional(),
+});
+export type AccountsPage = z.infer<typeof accountsPageSchema>;

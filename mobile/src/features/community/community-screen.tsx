@@ -16,7 +16,7 @@ import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
-import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -45,9 +45,10 @@ export function CommunityScreen() {
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
   const list = useTrainerList();
-  const { horses } = useHorses();
+  const { horses, reload: reloadHorses } = useHorses();
   const shown = list.state === 'ready' ? filterTrainers(list.trainers ?? [], query) : [];
-  const pull = usePullRefresh(list.reload, false);
+  // The "N horses" captions come from the horses, so a pull down asks for both.
+  const pull = usePullRefresh(reloadTogether([list.reload, reloadHorses]), false);
 
   return (
     <Animated.FlatList
@@ -60,6 +61,7 @@ export function CommunityScreen() {
       renderItem={({ item }) => <TrainerRow trainer={item} horses={horses} />}
       ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
       ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
+      ListFooterComponent={shown.length > 0 ? <View className="h-hair bg-hairline" /> : undefined}
       ListEmptyComponent={<NoTrainers list={list} />}
       refreshControl={pullDownControl(list.state === 'ready' ? pull : undefined)}
       keyboardShouldPersistTaps="handled"
