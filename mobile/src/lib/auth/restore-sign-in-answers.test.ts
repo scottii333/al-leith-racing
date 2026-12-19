@@ -19,10 +19,9 @@ jest.mock('expo-secure-store', () => ({ deleteItemAsync: jest.fn(() => Promise.r
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the sign-in code talks to the fake Cognito and API.
-const { restoreSignIn, signIn, signOut } = jest.requireActual<typeof import('./index')>('./index');
+const { restoreSignIn, signOut } = jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
-const trainer = { id: 'p2', fullName: 'Karl Burke', role: 'trainer', status: 'active' };
 const found = (data: unknown): ApiAnswer => ({ ok: true, data });
 const problem = (kind: ApiProblem): ApiAnswer => ({ ok: false, problem: kind });
 
