@@ -9,6 +9,7 @@ import {
   photoTypeOfKey,
   type PhotoFolder,
 } from './photo-rules.js';
+import { matchesType } from '../updates/media-signature.js';
 import type { PhotoUpload } from './photos.schemas.js';
 
 // The one place that makes a photo's upload link, checks that it arrived, and turns it into a viewing link (decision 0089).
@@ -50,6 +51,8 @@ export class PhotoFiles {
       stored.bytes < 1 ||
       stored.bytes > photoMaxBytes(type)
     )
+      throw new BadRequestException('The photo is the wrong type or too large');
+    if (!matchesType(type, await this.storage.peek(key)))
       throw new BadRequestException('The photo is the wrong type or too large');
   }
 

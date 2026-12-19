@@ -4,6 +4,17 @@ import {
 } from '../../src/updates/media-storage.js';
 
 // Stands in for S3: a test "uploads" by putting a file here, so nothing reaches AWS.
+// The first bytes a real file of each type starts with, so a test file passes the check unless it sets its own.
+const REAL_START: Record<string, number[]> = {
+  'image/jpeg': [0xff, 0xd8, 0xff, 0xe0],
+  'image/png': [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+  'image/heic': [0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63],
+  'video/mp4': [0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d],
+  'video/quicktime': [
+    0, 0, 0, 0x14, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74, 0x20, 0x20,
+  ],
+};
+
 export class FakeMediaStorage extends MediaStorage {
   readonly files = new Map<string, StoredFile>();
 
@@ -13,6 +24,14 @@ export class FakeMediaStorage extends MediaStorage {
 
   inspect(key: string) {
     return Promise.resolve(this.files.get(key));
+  }
+
+  peek(key: string) {
+    const file = this.files.get(key);
+    return Promise.resolve(
+      file?.firstBytes ??
+        Uint8Array.from(REAL_START[file?.contentType ?? ''] ?? []),
+    );
   }
 
   downloadLink(key: string) {

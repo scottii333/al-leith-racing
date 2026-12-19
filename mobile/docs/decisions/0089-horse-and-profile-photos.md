@@ -13,7 +13,7 @@ A photo the system admin sets for a member when inviting them is a later step (i
 - **Three steps, the same for a horse and a member:**
   1. The app asks for an upload link (it says the picture's type and size). Our server makes the file's name itself, inside a folder named after the horse or the member (`horses/<horse id>/<random>.jpg`, `profiles/<member id>/<random>.png`), and answers with a link that works for 15 minutes, only for that exact name, type and size.
   2. The app sends the picture to that link. Our server is not involved.
-  3. The app tells our server the file's name. Our server asks S3 what is really there (type and size) and only then saves the name. A name from another folder, a file that never arrived, the wrong type or a file over 10 MB is refused with 400.
+  3. The app tells our server the file's name. Our server asks S3 what is really there (type and size), reads the first 16 bytes of the file to see that it really is that kind of file (a JPEG, PNG, HEIC, MP4 or QuickTime, not a document with a renamed ending), and only then saves the name. A name from another folder, a file that never arrived, the wrong type or a file over 10 MB is refused with 400.
 - **Who may do what.**
   - A horse's photo: only the trainer who added the horse (the same person who edits it, issue #285). A second trainer of the horse, owners and the system admin get 403; a trainer who does not train the horse gets 404, as if it did not exist (R3). A removed horse is 404 for everyone.
   - A member's photo: only their own, whatever their role. There is no id in the address, so nobody can change another member's photo.
