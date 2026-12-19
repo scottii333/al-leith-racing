@@ -12,6 +12,7 @@ import {
   LIBYA_STABLE,
   STABLE_STATS,
 } from "@/lib/stable-stats";
+import { horseCount } from "@/lib/horses";
 import { TEAM_KEYS, TEAM_PHOTOS, type TeamKey } from "@/lib/team";
 import { localePath } from "@/lib/locale-path";
 
@@ -74,7 +75,7 @@ export default async function TeamPage({
     stables: countryStats(code).stables.map((stable) => ({
       key: stable.trainers.join("-"),
       people: stable.trainers.map(person),
-      count: t("count", { count: stable.horses.length }),
+      count: t("count", { count: horseCount(stable) }),
       horses: stable.horses.map(({ name }) => ({ name })),
     })),
   }));

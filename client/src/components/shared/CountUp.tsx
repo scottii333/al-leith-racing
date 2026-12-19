@@ -12,7 +12,7 @@ export function CountUp({
   className,
 }: {
   value: number;
-  /** Added after the number, e.g. "+" for "at least" figures like 103+. */
+  /** Added after the number, e.g. "+" for "at least" figures like 100+. */
   suffix?: string;
   className?: string;
 }) {

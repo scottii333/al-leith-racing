@@ -146,7 +146,7 @@ test("the homepage describes the stable with its real numbers, and states who it
   const description = (await meta(page, "description"))!;
   // It opens with the name, so it answers a search for "al leith racing".
   expect(description).toMatch(/^Al Leith Racing is a Libyan-owned stable/);
-  expect(description).toContain("103+ horses in Libya");
+  expect(description).toContain("100+ horses in Libya");
   expect(description).toContain("including a Group 1 at Longchamp");
   expect(await meta(page, "og:description")).toBe(description);
 
