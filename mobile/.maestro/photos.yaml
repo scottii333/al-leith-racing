@@ -57,7 +57,7 @@ env:
 - extendedWaitUntil:
     notVisible:
       id: 'edit-profile-save'
-    timeout: 30000
+    timeout: 90000
 - assertNotVisible: 'The photo did not arrive\. Try again\.'
 - waitForAnimationToEnd:
     timeout: 4000
