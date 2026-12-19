@@ -42,6 +42,27 @@ describe('Accounts and admin tools (e2e)', () => {
     await request(server()).get('/me').expect(401);
   });
 
+  it('pages the account list by the last account seen, A to Z', async () => {
+    const first = await request(server())
+      .get('/members?limit=2')
+      .set(as(s.token.admin))
+      .expect(200);
+    expect(first.body.items).toHaveLength(2);
+    expect(first.body.next).toBe(first.body.items[1].id);
+    const second = await request(server())
+      .get(`/members?limit=2&after=${first.body.next}`)
+      .set(as(s.token.admin))
+      .expect(200);
+    const seen = [...first.body.items, ...second.body.items].map(
+      (m: { id: string }) => m.id,
+    );
+    expect(new Set(seen).size).toBe(seen.length);
+    await request(server())
+      .get('/members?limit=101')
+      .set(as(s.token.admin))
+      .expect(400);
+  });
+
   it('lists every account for the system admin only (R14)', async () => {
     const res = await request(server())
       .get('/members')
@@ -110,7 +131,7 @@ describe('Accounts and admin tools (e2e)', () => {
     await request(server())
       .post('/devices')
       .set(as(s.token.two))
-      .send({ platform: 'android', pushToken: 'accounts-phone' })
+      .send({ platform: 'android', pushToken: 'accounts-phone-token-0001' })
       .expect(204);
     const url = `/members/${s.accounts.two.id}`;
     await request(server()).delete(url).set(as(s.token.owner)).expect(403);

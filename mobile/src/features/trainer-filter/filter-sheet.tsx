@@ -60,13 +60,13 @@ function SheetBody<Choice>(props: FilterSheetProps<Choice>) {
       <SheetTop title={title} onClear={() => setChoice(cleared)} onClose={onClose} />
       <ScrollView
         className="flex-1"
-        contentContainerClassName="self-center px-edge pb-md tablet:max-w-form"
+        contentContainerClassName="self-center px-edge pb-md"
         contentContainerStyle={{ width: '100%' }}
       >
         {children(choice, setChoice)}
       </ScrollView>
       <View
-        className="self-center px-edge pt-sm tablet:max-w-form"
+        className="self-center px-edge pt-sm"
         style={{ width: '100%', paddingBottom: insets.bottom + spacing.md }}
       >
         <Button title={label} onPress={() => onApply(choice)} />

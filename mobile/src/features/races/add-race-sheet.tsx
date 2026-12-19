@@ -138,7 +138,7 @@ function SheetBody(props: SheetBodyProps) {
       />
       <FormScroll
         ref={scroll}
-        contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"
+        contentContainerClassName="gap-md self-center px-md pt-sm"
         contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
       >
         <RaceSaveText line={line} />

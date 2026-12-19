@@ -48,7 +48,7 @@ export type CreateResult = { id: string } | 'already-reported';
 const REPORTABLE_ROLES = ['trainer', 'owner'] as const;
 
 // The app shows "99+" past this, so counting further would be wasted work.
-export const OPEN_REPORTS_COUNT_CAP = 100;
+const OPEN_REPORTS_COUNT_CAP = 100;
 
 const reporter = alias(profiles, 'reporter');
 const updateTrainer = alias(profiles, 'update_trainer');

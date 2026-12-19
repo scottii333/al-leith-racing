@@ -17,13 +17,10 @@ const PHONE_CARD = 0.52;
 /** Cards that came from our server fade in where the shapes were (decision 0064); still with Reduce Motion. */
 const appear = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
 
-/** One card per row on a phone, two on a tablet, and how tall a card is. */
-export function useHorseCardLayout() {
-  const { width, isTablet } = useScreenSize();
-  return {
-    columns: isTablet ? 2 : 1,
-    cardHeight: isTablet ? size.featureCard + size.thumbLarge : Math.round(width * PHONE_CARD),
-  };
+/** How tall a horse card is: one card per row, always. */
+export function useHorseCardHeight() {
+  const { width } = useScreenSize();
+  return Math.round(width * PHONE_CARD);
 }
 
 type HorsesListProps = {
@@ -41,9 +38,8 @@ type HorsesListProps = {
 export function HorsesList(props: HorsesListProps) {
   const { horses, header, empty, fadeIn, pull } = props;
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
-  const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
-  const { columns, cardHeight } = useHorseCardLayout();
+  const edges = useSafePadding({ side: spacing.md });
+  const cardHeight = useHorseCardHeight();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<StableHorse>>();
 
   return (
@@ -51,20 +47,12 @@ export function HorsesList(props: HorsesListProps) {
       ref={scrollRef}
       onScroll={onScroll}
       scrollEventThrottle={16}
-      key={columns}
       className="bg-background"
       data={horses}
-      numColumns={columns}
       keyExtractor={(horse) => horse.key}
-      columnWrapperClassName={columns > 1 ? 'gap-compact' : undefined}
       contentContainerClassName="gap-compact"
       renderItem={({ item }) => (
-        // Equal widths side by side on a tablet. On a phone (one column) `flex-1` would squash the
-        // card's height to nothing and the cards would pile on top of each other.
-        <Animated.View
-          entering={fadeIn ? appear : undefined}
-          className={columns > 1 ? 'flex-1' : undefined}
-        >
+        <Animated.View entering={fadeIn ? appear : undefined}>
           <HorseCard horse={item} height={cardHeight} />
         </Animated.View>
       )}

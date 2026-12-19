@@ -87,6 +87,21 @@ describe('biometric unlock', () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 
+  it('signs out when the phone has no face or fingerprint left, since the unlock can never work', async () => {
+    const store = fakeStore();
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
+    const nothingLeft: BiometricStoreApi = {
+      ...store.api,
+      canUseBiometricAuthentication: () => false,
+      getItemAsync: async () => {
+        throw new Error('No biometrics are currently enrolled');
+      },
+    };
+    const signOut = jest.fn(async () => undefined);
+    expect(await unlockWithBiometrics(nothingLeft, 'Open', signOut)).toBe('changed');
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
   it('signs out at once after a new face or fingerprint, without waiting for the message', async () => {
     const store = fakeStore();
     await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');

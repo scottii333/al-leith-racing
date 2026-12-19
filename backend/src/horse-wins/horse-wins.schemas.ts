@@ -7,9 +7,9 @@ import { uaeToday } from '../common/uae-date.js';
 export const HORSE_WINS_MAX = 200;
 
 // The same country codes as a horse's "bred in" (R9), so one list of countries serves both screens.
-export const WIN_COUNTRIES = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'] as const;
+const WIN_COUNTRIES = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'] as const;
 // The same levels as a race on the calendar (race_day_races).
-export const WIN_LEVELS = [
+const WIN_LEVELS = [
   'G1',
   'G2',
   'G3',
@@ -18,7 +18,7 @@ export const WIN_LEVELS = [
   'conditions',
   'handicap',
 ] as const;
-export const WIN_SURFACES = ['turf', 'dirt', 'all_weather'] as const;
+const WIN_SURFACES = ['turf', 'dirt', 'all_weather'] as const;
 
 const required = (max: number) => z.string().trim().min(1).max(max);
 // An optional detail may be left out or cleared with null; blank text is refused, not saved.

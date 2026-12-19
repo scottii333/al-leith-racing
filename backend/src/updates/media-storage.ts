@@ -24,7 +24,7 @@ export abstract class MediaStorage {
 
 // Short on purpose: a link only has to last as long as one upload or one viewing.
 export const UPLOAD_LINK_SECONDS = 15 * 60;
-export const DOWNLOAD_LINK_SECONDS = 60 * 60;
+const DOWNLOAD_LINK_SECONDS = 60 * 60;
 
 // AWS access comes from a role, never a stored key: AWS_PROFILE on the developer computer, the task role on AWS.
 export class S3MediaStorage extends MediaStorage {

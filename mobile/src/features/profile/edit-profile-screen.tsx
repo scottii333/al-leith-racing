@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,18 +51,28 @@ export function EditProfileScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <View className="flex-row items-center justify-between px-sm py-sm" style={top}>
-        <TextButton label={t('profile.edit.cancel')} onPress={() => router.back()} />
+      {/* Holds the swipe-down while saving, like Cancel, so a result is never lost. */}
+      <Stack.Screen options={{ gestureEnabled: !busy }} />
+      <View className="flex-row items-center px-sm py-sm" style={top}>
+        <View className="flex-1 items-start">
+          <TextButton
+            label={t('profile.edit.cancel')}
+            disabled={busy}
+            onPress={() => router.back()}
+          />
+        </View>
         <Text accessibilityRole="header" className="text-label font-semibold text-foreground">
           {t('profile.edit.title')}
         </Text>
-        <TextButton
-          testID="edit-profile-save"
-          label={t('profile.edit.save')}
-          strong
-          disabled={busy}
-          onPress={pressSave}
-        />
+        <View className="flex-1 items-end">
+          <TextButton
+            testID="edit-profile-save"
+            label={t('profile.edit.save')}
+            strong
+            disabled={busy}
+            onPress={pressSave}
+          />
+        </View>
       </View>
       <ScrollView
         contentContainerClassName="gap-lg"

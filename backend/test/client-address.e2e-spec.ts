@@ -4,7 +4,7 @@ import type { App } from 'supertest/types.js';
 
 const phone = {
   platform: 'ios',
-  pushToken: 'address-test-token',
+  pushToken: 'cd'.repeat(32),
   language: 'en',
 };
 

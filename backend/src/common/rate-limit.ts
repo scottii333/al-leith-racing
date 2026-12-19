@@ -6,6 +6,9 @@ import type { Member } from '../auth/member.js';
 // OWASP API4 and API6. Posting (comments, horses, races, phones) gets this tighter limit per address.
 export const POSTING_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 
+// Liking and unliking are quick taps, so they get a little more room than posting.
+export const LIKE_LIMIT = { default: { limit: 30, ttl: 60_000 } };
+
 // One update can need five upload links, so asking for links is allowed more often than posting.
 export const UPLOAD_LINK_LIMIT = { default: { limit: 60, ttl: 60_000 } };
 
