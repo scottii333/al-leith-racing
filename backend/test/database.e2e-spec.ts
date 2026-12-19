@@ -770,6 +770,8 @@ describe('Database rules (e2e)', () => {
       db.insert(wins).values({
         ...win,
         slug: `test-win-${Math.random().toString(36).slice(2, 8)}`,
+        // The same horse, day and race name is one win, so each row gets its own race name.
+        raceNameEn: `Test Stakes ${Math.random().toString(36).slice(2, 8)}`,
         ...change,
       });
     expect(
@@ -1177,6 +1179,7 @@ describe('Database rules (e2e)', () => {
           .values({
             ...win,
             slug: `content-win-${Math.random().toString(36).slice(2, 8)}`,
+            raceNameEn: `Test Stakes ${Math.random().toString(36).slice(2, 8)}`,
             ...change,
           })
           .returning();

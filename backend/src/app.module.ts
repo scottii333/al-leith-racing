@@ -9,6 +9,7 @@ import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { ContentWinsModule } from './content/wins/content-wins.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
 import { TrainersModule } from './trainers/trainers.module.js';
@@ -38,6 +39,7 @@ import { WinsModule } from './wins/wins.module.js';
     RaceEntriesModule,
     UpdatesModule,
     WinsModule,
+    ContentWinsModule,
     RaceDaysModule,
     NotificationsModule,
     ReportsModule,

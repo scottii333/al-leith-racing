@@ -1,36 +1,15 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  sql,
-} from 'drizzle-orm';
-import { recordAudit } from '../audit/audit.repository.js';
-import type { Member } from '../auth/member.js';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { readDateCursor } from '../common/date-cursor.js';
 import type { Database } from '../database/database.js';
-import {
-  FOREIGN_KEY_VIOLATION,
-  pgErrorCode,
-  UNIQUE_VIOLATION,
-} from '../database/errors.js';
 import {
   contentHorses,
   trainers,
   wins,
   winTrainers,
 } from '../database/schema/index.js';
-import { notifyMembers } from '../notifications/notifications.repository.js';
-import type { CreateWin, ListWins } from './wins.schemas.js';
+import type { ListWins } from './wins.schemas.js';
 
 const winColumns = {
   id: wins.id,
@@ -106,81 +85,5 @@ export class WinsRepository {
         and(inArray(winTrainers.winId, winIds), isNull(trainers.deletedAt)),
       )
       .orderBy(asc(trainers.position), asc(trainers.id));
-  }
-
-  // The win, its trainers and every member's notification are saved together, or not at all.
-  async create(member: Member, input: CreateWin): Promise<string> {
-    const { trainerIds, ...win } = input;
-    try {
-      return await this.db.transaction(async (tx) => {
-        const [row] = await tx
-          .insert(wins)
-          .values(win)
-          .returning({ id: wins.id });
-        const winId = row!.id;
-        if (trainerIds.length > 0)
-          await tx.insert(winTrainers).values(
-            [...new Set(trainerIds)].map((trainerId) => ({
-              winId,
-              trainerId,
-            })),
-          );
-        await notifyMembers(tx, { kind: 'newWin', winId, actorId: member.id });
-        return winId;
-      });
-    } catch (error) {
-      const code = pgErrorCode(error);
-      if (code === UNIQUE_VIOLATION)
-        throw new ConflictException('A win with this link already exists');
-      if (code === FOREIGN_KEY_VIOLATION)
-        throw new BadRequestException('Unknown horse or trainer');
-      throw error;
-    }
-  }
-
-  // Hidden, not deleted, and written in the admin record in the same step (decision 2).
-  hide(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(wins)
-        .set({ deletedAt: sql`now()` })
-        .where(and(eq(wins.id, id), isNull(wins.deletedAt)))
-        .returning({ id: wins.id });
-      if (!row) return false;
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'hide',
-        targetTable: 'wins',
-        targetId: id,
-      });
-      return true;
-    });
-  }
-
-  // Hidden rows are kept so the admin can undo a mistake (database.md, section 8).
-  restore(member: Member, id: string): Promise<boolean> {
-    return this.db.transaction(async (tx) => {
-      const [row] = await tx
-        .update(wins)
-        .set({ deletedAt: null })
-        .where(and(eq(wins.id, id), isNotNull(wins.deletedAt)))
-        .returning({ id: wins.id });
-      if (!row) return false;
-      await recordAudit(tx, {
-        actorId: member.id,
-        action: 'restore',
-        targetTable: 'wins',
-        targetId: id,
-      });
-      return true;
-    });
-  }
-
-  async slugOf(id: string): Promise<string | undefined> {
-    const [row] = await this.db
-      .select({ slug: wins.slug })
-      .from(wins)
-      .where(eq(wins.id, id));
-    return row?.slug;
   }
 }

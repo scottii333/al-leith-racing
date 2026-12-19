@@ -176,6 +176,8 @@ export const wins = content.table(
     goingEn: text('going_en'),
     goingAr: text('going_ar'),
     winningTime: text('winning_time'),
+    // The betting odds as the race record gives them ("12/1", "11/10 favourite").
+    odds: text('odds'),
     raceNameEn: text('race_name_en').notNull(),
     raceNameAr: text('race_name_ar').notNull(),
     racecourseEn: text('racecourse_en').notNull(),
@@ -256,7 +258,25 @@ export const wins = content.table(
         and char_length(${t.newsPhotoAltEn}) between 1 and 300 and char_length(${t.newsPhotoAltAr}) between 1 and 300`,
     ),
     check('wins_field_size', sql`${t.fieldSize} between 2 and 40`),
-    check('wins_prize_aed', sql`${t.prizeAed} >= 0`),
+    check('wins_prize_aed', sql`${t.prizeAed} between 0 and 2000000000`),
+    check(
+      'wins_odds',
+      sql`char_length(${t.odds}) between 1 and 20 and ${TRIMMED(t.odds)}`,
+    ),
+    // Too early a date is a typo, not a race (the same floor as the API).
+    check('wins_race_date_from', sql`${t.raceDate} >= date '2000-01-01'`),
+    check(
+      'wins_distance_jockey_length',
+      sql`char_length(${t.distanceEn}) between 1 and 40 and char_length(${t.distanceAr}) between 1 and 40
+        and char_length(${t.jockeyEn}) between 1 and 80 and char_length(${t.jockeyAr}) between 1 and 80`,
+    ),
+    // No word starts or ends with a space, so the same text never exists twice.
+    check(
+      'wins_text_trimmed',
+      sql`${TRIMMED(t.raceNameEn)} and ${TRIMMED(t.raceNameAr)} and ${TRIMMED(t.racecourseEn)} and ${TRIMMED(t.racecourseAr)}
+        and ${TRIMMED(t.categoryEn)} and ${TRIMMED(t.categoryAr)} and ${TRIMMED(t.distanceEn)} and ${TRIMMED(t.distanceAr)}
+        and ${TRIMMED(t.jockeyEn)} and ${TRIMMED(t.jockeyAr)} and ${TRIMMED(t.reportEn)} and ${TRIMMED(t.reportAr)}`,
+    ),
     check('wins_photo_focus_x', sql`${t.photoFocusX} between 0 and 100`),
     // A photo always has its description (accessibility).
     check(
@@ -274,6 +294,10 @@ export const wins = content.table(
     ),
     check('wins_version_positive', sql`${t.version} > 0`),
     uniqueIndex('wins_slug_key').on(t.slug),
+    // The same horse, day and English race name is one win; a hidden win does not count.
+    uniqueIndex('wins_duplicate_key')
+      .on(t.horseId, t.raceDate, sql`lower(${t.raceNameEn})`)
+      .where(sql`${t.deletedAt} is null`),
     index('wins_horse_id_idx').on(t.horseId),
     // The Wins page lists the newest first.
     index('wins_race_date_idx')

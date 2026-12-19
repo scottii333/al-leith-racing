@@ -19,7 +19,7 @@ type TextOptions = {
   multiline?: boolean;
 };
 
-function plainText({ max, multiline = false }: TextOptions) {
+export function plainText({ max, multiline = false }: TextOptions) {
   return z
     .string()
     .transform((text) => text.normalize('NFC').trim())

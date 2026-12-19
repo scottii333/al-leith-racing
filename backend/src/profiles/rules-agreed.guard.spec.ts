@@ -80,17 +80,23 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'ProfilesController.acceptRules',
   'ReportsController.create',
   // The system admin's tools: club facts, accounts, closing reports, bringing items back.
-  'WinsController.create',
   'RaceDaysController.create',
   'ProfilesController.invite',
   'ProfilesController.rename',
   'ReportsController.close',
-  'WinsController.restore',
   'UpdatesController.restore',
   'UpdateCommentsController.restore',
   'RaceEntriesController.restore',
   'HorsesController.restore',
   'HorseWinsController.restore',
+  // The public wins (decision 0092): add, edit, bring back and their two photos, by the system admin only.
+  'ContentWinsController.create',
+  'ContentWinsController.update',
+  'ContentWinsController.restore',
+  'ContentWinsController.requestPhotoUpload',
+  'ContentWinsController.setPhoto',
+  'ContentWinsController.requestNewsPhotoUpload',
+  'ContentWinsController.setNewsPhoto',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 
