@@ -10,7 +10,7 @@ import {
 
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
-import { inputText } from '@/constants/theme';
+import { inputText, multilineInputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Words for the show/hide control. They come from src/messages via the caller. */
@@ -53,7 +53,7 @@ export function TextField({
       <Text className="text-label text-foreground">{label}</Text>
 
       <View
-        className={`flex-row items-center ${fieldBoxClass(box)}`}
+        className={`flex-row ${inputProps.multiline ? 'items-start' : 'items-center'} ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
         <TextInput
@@ -64,7 +64,7 @@ export function TextField({
           placeholderTextColor={theme.muted}
           secureTextEntry={passwordToggle ? hidden : false}
           className="flex-1 py-sm text-foreground"
-          style={inputText}
+          style={inputProps.multiline ? multilineInputText : inputText}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

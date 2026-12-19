@@ -1163,6 +1163,70 @@
     "cantRemove": "Could not remove this horse",
     "updated": "Horse updated"
   },
+  "horseWins": {
+    "add": "Add win",
+    "edit": "Edit win",
+    "remove": "Remove win",
+    "removeTitle": "Remove this win?",
+    "removed": "Win removed",
+    "cantRemove": "Could not remove this win",
+    "added": "Win added",
+    "updated": "Win updated",
+    "cantLoad": "Could not load wins",
+    "showMore": "Show more",
+    "moreLabel": "More, {race}",
+    "rowLabel": "{race}, {racecourse}, {date}",
+    "form": {
+      "title": "Add a win",
+      "cancel": "Cancel",
+      "add": "Add",
+      "save": "Save",
+      "report": "Report",
+      "chooseCountry": "Choose a country",
+      "chooseDate": "Choose a date",
+      "chooseLevel": "Choose a level",
+      "chooseSurface": "Choose a surface",
+      "noLevel": "No level",
+      "noSurface": "No surface",
+      "clearLevel": "Remove level",
+      "clearSurface": "Remove surface"
+    },
+    "levels": {
+      "G1": "Group 1",
+      "G2": "Group 2",
+      "G3": "Group 3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap"
+    },
+    "levelsShort": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap"
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "all_weather": "All-weather"
+    },
+    "errors": {
+      "country": "Choose a country.",
+      "future": "The race day cannot be in the future.",
+      "jockey": "Write the jockey in up to 80 letters.",
+      "time": "Write the time like 1:36.20.",
+      "margin": "Write the margin in up to 40 letters.",
+      "odds": "Write the odds like 5/1.",
+      "field": "Write the runners, from 2 to 40.",
+      "prize": "Write the prize in up to 40 letters.",
+      "report": "Write the report in up to 2,000 letters.",
+      "duplicate": "This win is already on the record."
+    }
+  },
   "seenBy": {
     "title": "Seen by",
     "none": "No one has watched yet",

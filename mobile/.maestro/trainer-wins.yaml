@@ -1,0 +1,182 @@
+# A trainer's own horse gets a win, edits it and removes it (development build only, signed in as Karl
+# Burke, the local API with the trainer wins server running, `npx expo start` running): add a horse with
+# a new made-up name, open its page and its Record, choose Add win, fill in the boxes, see the win in
+# the Record, "..." then Edit win (a new race name), see it, then "..." and Remove win, answer the
+# question with Remove and see the Record empty again, and finally remove the horse (rule R28,
+# decision 0088). WRITTEN, NOT YET RUN: the server branch was not merged when this was written.
+#
+# The flow adds its own horse and removes it again, so it leaves nothing behind in the horses list
+# (the win is hidden with it and cannot be erased). Development data only.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/trainer-wins.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+- tapOn: 'Horses'
+- extendedWaitUntil:
+    visible: 'Your horses'
+    timeout: 8000
+# A horse's name is letters only: "Test" and 8 random letters. The race names get their own letters.
+- evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters; output.raceName = 'Test race ' + letters; output.newName = output.raceName + ' Edit';}
+# Wait for the list from our server: how many horses, or the note when there is none yet.
+- extendedWaitUntil:
+    visible: '1 horse|\d+ horses|No horses yet\.'
+    timeout: 10000
+
+# Add a horse with only a name, as the form needs nothing else.
+- tapOn: 'Add horse'
+- extendedWaitUntil:
+    visible: 'Bred in \(optional\)'
+    timeout: 5000
+- tapOn:
+    text: 'Name'
+    index: 1
+- inputText: ${output.horseName}
+# A drag on the form closes the keyboard, and a drag back brings the top of the form into view.
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- swipe:
+    start: '50%,25%'
+    end: '50%,45%'
+- tapOn:
+    id: 'add-horse-save'
+- scrollUntilVisible:
+    element: 'Open ${output.horseName}'
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+- tapOn: 'Open ${output.horseName}'
+
+# The Record of a new horse is empty, and the trainer who added it sees Add win under the sentence.
+- extendedWaitUntil:
+    visible: 'Record'
+    timeout: 8000
+- tapOn: 'Record'
+- extendedWaitUntil:
+    visible: 'No wins on record yet\.'
+    timeout: 15000
+- tapOn:
+    id: 'win-add-empty'
+
+# Add win: the four needed boxes, then a level, a distance, a time and a surface.
+- extendedWaitUntil:
+    visible: 'Add a win'
+    timeout: 5000
+- assertVisible:
+    id: 'win-save'
+- tapOn:
+    id: 'win-race-name'
+- inputText: ${output.raceName}
+- tapOn:
+    id: 'win-racecourse'
+- inputText: 'Meydan'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn:
+    id: 'win-country'
+- tapOn: 'United Arab Emirates'
+# The first tap on the date fills in today, which a win may have.
+- tapOn: 'Choose a date'
+- tapOn:
+    id: 'win-level'
+- tapOn: 'Group 2'
+- scrollUntilVisible:
+    element:
+      id: 'win-metres'
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: 'win-metres'
+- inputText: '1600'
+- tapOn:
+    id: 'win-time'
+- inputText: '1:36.20'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- tapOn:
+    id: 'win-surface'
+- tapOn: 'Turf'
+- tapOn:
+    id: 'win-save'
+
+# Our server keeps it: the toast, then the win in the Record with its place and facts.
+- extendedWaitUntil:
+    visible: 'Win added'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ${output.raceName}
+    timeout: 10000
+- assertVisible: 'Meydan · .*'
+- assertVisible: '1,600m · Turf · G2 · 1:36.20'
+
+# Edit win: the same sheet, filled in, and Save stays off until a box changes.
+- tapOn:
+    id: 'win-more'
+- tapOn: 'Edit win'
+- extendedWaitUntil:
+    visible: 'Racecourse'
+    timeout: 5000
+- assertVisible: 'Meydan'
+- assertVisible:
+    id: 'win-save'
+    enabled: false
+- tapOn:
+    id: 'win-race-name'
+- eraseText: 120
+- inputText: ${output.newName}
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- assertVisible:
+    id: 'win-save'
+    enabled: true
+- tapOn:
+    id: 'win-save'
+- extendedWaitUntil:
+    visible: 'Win updated'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: ${output.newName}
+    timeout: 10000
+- assertVisible: '1,600m · Turf · G2 · 1:36.20'
+
+# Remove win: the question first, then the Record is empty again.
+- tapOn:
+    id: 'win-more'
+- tapOn: 'Remove win'
+- assertVisible: 'Remove this win\?'
+- assertVisible: 'It will no longer show to anyone\.'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Win removed'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'No wins on record yet\.'
+    timeout: 10000
+- assertNotVisible: ${output.newName}
+
+# Remove the horse, so the flow leaves no horse behind.
+- tapOn:
+    id: 'horse-more'
+- tapOn: 'Remove horse'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Horse removed'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Your horses'
+    direction: UP
+    timeout: 40000
+- assertNotVisible: 'Open ${output.horseName}'

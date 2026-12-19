@@ -25,6 +25,8 @@ export type MoreMenuProps = {
   title?: string;
   /** True when the button sits on a photo, as on GlassPill. */
   onPhoto?: boolean;
+  /** A small round button on a page's own row, instead of the glass one over a photo or the page's top. */
+  plain?: boolean;
   /** For screen tests; it sits on the button, which every screen reader and test tool can see. */
   testID?: string;
 };
