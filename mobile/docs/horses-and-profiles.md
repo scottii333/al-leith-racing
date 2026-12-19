@@ -7,6 +7,7 @@
 | Thing | Who sets it | Can a member change it? |
 |---|---|---|
 | A trainer's horses | The owner's list, then the trainer | **Trainers: yes**, they add horses with "+ Add horse" ([decision 0033](./decisions/0033-trainers-add-their-horses.md)). Owners and the admin: no, their Horses tab has no Add. Until 2026-12-15 it also had a lock line, "(number of horses) · Added by Al Leith Racing"; the owner removed it to keep the words short. |
+| A horse's wins (its Record) | The trainer who added the horse (since 2026-12-19, rule R28) | **That trainer: yes**, with Add win and, on each win, Edit win and Remove win. Other trainers of the horse, owners and the admin only read. |
 | Each horse's details (breed, colour, sire, dam) | The trainer who added the horse, when adding or editing it (since 2026-12-19, rule R9) | **Trainers: yes**, all optional, with the country, year foaled and sex. Owners and the admin only read them. |
 | Name | The system admin | No. Edit profile says so. |
 | Profile photo | The member | Yes, in Edit profile. |
@@ -39,7 +40,8 @@ Owners and the admin see the title **"Horses"**, alone, and every trainer's hors
 - A tall photo (or the logo) with the horse's name on it, the trainer above the name, and a Back button. Once the photo scrolls away, a bar fades in behind Back with the horse's name, covering the clock ([decision 0042](./decisions/0042-buttons-over-a-scrolling-cover.md)).
 - Two tabs:
   - **Overview:** Age and Sex always show and read **"Not added yet"** until they are known. Breed, Colour, Sire and Dam, in that order, show only once they are entered, so an empty one has no row (since 2026-12-19). A server horse brings its four from our server; a listed horse of the owner's list has none, so it shows none. With no photo, the page cover shows the Al Leith logo on the same cream circle as the card. **Bred in** comes from the country code in the owner's horse list (for example "(IRE)" is Ireland). **Trainer** comes from the same list. For owners and the admin, the page shows the horse from our server; a horse our server does not know may be one of the Trainers tab's listed horses, which then shows from the list, only once our server has answered or could not. For a server horse, Bred in, sex, year foaled and the trainer come from our server and the trainer's account. For a trainer, the page shows their own horse from our server (sex, year foaled, country and their own name), with its wins from the wins list by name; a horse that is not theirs says it was not found. While it loads, Back and the photo's shape show; if it cannot load, "Could not load horses" with Try again.
-  - **Record:** wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
+  - **Record, a horse from our server (since 2026-12-19, rule R28):** the horse's own wins, newest race first, 20 at a time with **Show more**. A row shows the race name, then "Meydan · 18 Dec 2026", then the facts that were entered ("1,600m · Turf · G2 · 1:36.20"). The trainer who added the horse sees an outlined **Add win** pill above the list and a small round "…" on each row with **Edit win** and **Remove win** (in red); everyone else who sees the horse only reads. With no win, one trophy and "No wins on record yet." sit in the middle, with an **Add win** button under them for the trainer who added the horse. While the Record loads the row shapes show, and if it cannot load, "Could not load wins" with Try again. These wins are the trainer's own notes: they never reach the public Wins page (decision 0088).
+  - **Record, a listed horse of the owner's list** (a sample horse that only owners and the admin reach from the Trainers tab): wins and Group wins counted from the wins list, the best win (the highest Group race), and every win. Tapping a win opens its race report. A horse with no wins says "No wins on record yet."
 - There is no Pedigree tab (the owner's choice).
 
 ## Account tab (every role)
@@ -96,7 +98,12 @@ flowchart LR
   account -->|"Settings, Sign out"| public["Public Home"]
   ownerAccount["Account (owner, admin: the settings)"] -->|"profile card"| edit
   ownerAccount -->|"Sign out"| public
-  horse -->|"a win"| report["Race report"]
+  horse -->|"a listed horse's win"| report["Race report"]
+  horse -->|"Record (a horse from our server)"| record["Record: GET /horses/key/wins, 20 at a time"]
+  record -->|"Add win, or the button when empty (the trainer who added it)"| winForm["Add a win (built)"] -->|"Add, all correct"| winServer["Our server checks and keeps the win (built)"] -->|"saved, toast"| record
+  winForm -->|"a problem"| winFix["Red box, or a line over the boxes"] --> winForm
+  record -->|"... then Edit win"| editWin["Edit win: the same sheet, filled in"] -->|"Save"| winServer
+  record -->|"... then Remove win, Remove"| winServer
   profile -->|"•••"| more["Report (a sheet, sent to our server)"]
   accounts["Our server: GET /trainer-accounts (owners, admin)"] --> home
   accounts --> community
@@ -112,7 +119,8 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | A trainer's own horses (Horses tab, horse page, Account, Add a race) | **Our server** (`GET /horses`, `POST /horses`) through `src/lib/api/horses.ts`; kept by the list keeper (TanStack Query, [decision 0067](./decisions/0067-server-data-tanstack-query.md)) | Built 2026-12-15 |
 | Every trainer's horses, as owners and the admin see them (Horses tab, horse page) | **Our server** (`GET /horses`) through `src/lib/api/horses.ts` (`useHorses`) | Built 2026-12-16 |
 | A trainer account's profile: their updates | **Our server** (`GET /updates?trainerId=`) through `src/lib/api/updates.ts` (`useTrainerUpdates`) | Built 2026-12-16 |
-| A horse's record and photo | The wins list (`src/lib/data/wins-2025.ts`, `wins-2026.ts`) | Our server |
+| A horse's photo, and the Record of a listed (sample) horse | The wins list (`src/lib/data/wins-2025.ts`, `wins-2026.ts`) | Our server (photos) |
+| The Record of a horse from our server (its page, second tab) | **Our server** (`GET /horses/<key>/wins`, 20 at a time, newest race first) through `src/lib/api/horse-wins.ts` (`useHorseWins`); added through `POST /horses/<id>/wins`, changed through `PATCH /horse-wins/<id>` and removed through `DELETE /horse-wins/<id>` (`src/lib/api/horse-win-save.ts`); a copy in the phone's memory under the person's own account | Built in the app 2026-12-19, written against the server branch (rule R28) |
 | Who is in the Trainers row and tab, and whose profile opens | **Our server** (`GET /trainer-accounts`) through `src/lib/api/trainer-accounts.ts` (`useTrainerAccounts`) | Built 2026-12-16 |
 | A person's posts | **Our server** (`GET /updates`) through the feed (`useFeedPosts` in `src/features/members/feed-post.ts`), filtered by the account in `src/features/profile/profile-data.ts` | Built 2026-12-16 |
 | Checking a chosen photo | `src/lib/pick-photo.ts` | Checked again on our server |
@@ -128,6 +136,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 | The cards both roles share | `src/features/horses/horses-list.tsx`, `horse-card.tsx`, `horse-photo.tsx` | One list, one card |
 | Horse page, Overview and Record | `src/features/horses/horse-screen.tsx` (finds the horse from our server; for owners and the admin, a sample horse when our server does not know it), `horse-page.tsx` (the page itself), `horse-panels.tsx`, `horse-facts.ts` (with tests) | |
 | Talking to our server about horses (with tests) | `src/lib/api/horses.ts`, `src/lib/api/save-problem.ts`, `src/lib/api/load-state.ts`, `src/components/ui/save-problem-text.tsx` | Reads the answer safely, sends Add, names why a save failed, and picks loading, problem or content |
+| A horse's Record and its wins (with tests) | `src/features/horse-wins/horse-wins-record.tsx` (the panel: shimmer, problem, empty, rows, Show more), `win-row.tsx` and `win-lines.ts` (a row and its lines), `win-record-view.ts` (the four situations), `add-win-sheet.tsx`, `win-fields.tsx`, `win-extra-fields.tsx` and `win-field-parts.tsx` (the boxes in the order of the design), `use-win-form.ts` with `win-form-values.ts`, `win-form-outcome.ts` and `win-problem-words.ts` (the sheet's logic), `use-remove-win.ts` (the question and the removal); the checks are in `src/lib/data/horse-win-input.ts` | Show the Record, and add, edit and remove a win |
 | The rules of the horse page and of Add's answer (with tests) | `src/features/horses/horse-view.ts`, `horse-form-outcome.ts` | A horse our server did not send is "not found" for a trainer; owners and the admin may get a sample horse instead; what the sheet does after our server answers |
 | A profile's Updates or Horses before they load | `src/features/profile/profile-tab-not-loaded.tsx` | Tile shapes, or the problem with Try again |
 | Profile | `src/features/profile/profile-screen.tsx` (a trainer account, from our server; what it shows is chosen in `account-profile-view.ts`, with tests), `profile-view.tsx` (the page itself), `profile-header.tsx`, `profile-content.tsx`, `profile-data.ts` (with tests) | |
@@ -154,6 +163,8 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 
 - **Built (2026-11-14), the owners' Trainers tab:** `npm run check` passes; `horses-and-profiles.yaml` now checks "See all" switching to the tab (no Back), a profile and Back inside it, and the menu's Trainers item. **Not checked yet:** the simulator run and the Maestro flows (the lead runs them next), Arabic, dark mode, Android, tablets.
 - **Built (2026-12-16), trainers from their accounts (issue #156):** `npm run check` passes (new tests for `trainer-accounts.ts`, `loadTrainerUpdates`, `trainerUpdatesQuery`, the Trainers search and horse count, and `accountProfileChoice`). `horses-and-profiles.yaml`, `owner-feed.yaml` and `members-home.yaml` now expect the development data (one trainer account, Karl Burke). **Not checked yet:** a phone run, the Maestro flows, Arabic, dark mode, Android, tablets.
+
+- **Built (2026-12-19), a horse's Record from our server (rule R28):** `npm run check` passes (new tests for the win checks, the answers' shapes, add, edit and remove, the row's lines, the four situations, the form's values and outcome, and the words in both languages). The Maestro flow `trainer-wins.yaml` is written, **not yet run**, because the trainer wins server was on its own branch and not running when this was built. **Not checked yet:** any run on a phone or simulator (light, dark, Arabic, larger text, Android), the three menus (Country, Level, Surface) and the date row on a phone, and what a long race name does in the row. Wins show in English in Arabic too, until the Arabic step at the end.
 
 ## Planned (needs our server)
 
