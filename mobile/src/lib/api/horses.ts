@@ -23,8 +23,13 @@ export type ServerHorse = {
   bredIn?: BredIn;
   sex?: HorseSex;
   foaled?: number;
+  /** The account that added the horse: only that trainer edits or removes it (rule R9). */
+  addedBy?: string;
   trainers: { id: string; name: string }[];
 };
+
+/** The saved lists that show a horse's name or what hangs on it, so they are asked again after Edit or Remove. */
+export const LISTS_OF_A_HORSE = ['horses', 'races', 'updates'] as const;
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
@@ -61,6 +66,7 @@ export function readHorse(value: unknown): ServerHorse | undefined {
     bredIn: bredIn(row.bredIn),
     sex: sex(row.sex),
     foaled: wholeNumber(row.foaledYear),
+    addedBy: text(row.addedBy),
     trainers: trainers.filter((trainer) => trainer !== undefined),
   };
 }

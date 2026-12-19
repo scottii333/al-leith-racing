@@ -11,7 +11,7 @@ import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorse, useHorses } from '@/lib/api/horses';
 import { getHorse } from '@/lib/data/stable-horses';
-import { mayView, seesAllTrainers, useSession } from '@/lib/session';
+import { mayView, ownsAsTrainer, seesAllTrainers, useSession } from '@/lib/session';
 
 import { HorsePage } from './horse-page';
 import { horsePageChoice, horseView, type HorsePageChoice } from './horse-view';
@@ -58,8 +58,11 @@ function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: bool
   const found = view.show === 'page' ? view.horse : undefined;
   const horse = found ? toStableHorse(found) : undefined;
   const choice = horsePageChoice(view, horse, useListedHorse(horseKey, listed));
+  const session = useSession();
+  // Only the trainer who added the horse changes it; our server checks again.
+  const own = found?.addedBy !== undefined && ownsAsTrainer(session, found.addedBy);
 
-  if (choice.show === 'horse') return <HorsePage horse={choice.horse} pull={pull} />;
+  if (choice.show === 'horse') return <HorsePage horse={choice.horse} pull={pull} own={own} />;
   if (choice.show === 'not-found') return <NotFound />;
   return <HorseNotLoaded show={choice.show} onRetry={server.reload} />;
 }
