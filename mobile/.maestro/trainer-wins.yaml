@@ -41,13 +41,10 @@ env:
     text: 'Name'
     index: 1
 - inputText: ${output.horseName}
-# A drag on the form closes the keyboard, and a drag back brings the top of the form into view.
+# A drag on the form closes the keyboard; Save sits in the sheet's top bar, so no drag back (it would close the sheet).
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- swipe:
-    start: '50%,25%'
-    end: '50%,45%'
 - tapOn:
     id: 'add-horse-save'
 - scrollUntilVisible:
@@ -87,7 +84,7 @@ env:
     id: 'win-country'
 - tapOn: 'United Arab Emirates'
 # The first tap on the date fills in today, which a win may have.
-- tapOn: 'Choose a date'
+- tapOn: 'Date: Choose a date'
 - tapOn:
     id: 'win-level'
 - tapOn: 'Group 2'
