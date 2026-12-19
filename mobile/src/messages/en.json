@@ -1662,6 +1662,42 @@
         "confirm": "Bring back",
         "failed": "Could not bring back the win"
       }
+    },
+    "horses": {
+      "title": "Horses",
+      "search": "Search horses",
+      "show": "Show",
+      "shown": "Shown",
+      "count": "Horses: {count} · A to Z",
+      "countNone": "Horses: {count}",
+      "add": "Add",
+      "noMatch": "No horse matches your search.",
+      "trainerCount": {
+        "zero": "No trainers",
+        "one": "1 trainer",
+        "two": "{count} trainers",
+        "few": "{count} trainers",
+        "many": "{count} trainers",
+        "other": "{count} trainers"
+      },
+      "countries": {
+        "AE": "UAE",
+        "CHI": "Chile",
+        "FR": "France",
+        "GB": "Great Britain",
+        "IRE": "Ireland",
+        "USA": "USA"
+      },
+      "edit": "Edit horse",
+      "trainers": "Trainers",
+      "none": "None",
+      "noTrainers": "No trainer has this horse yet.",
+      "notSet": "Not set",
+      "hiddenToast": "Horse hidden",
+      "restoredToast": "Horse restored",
+      "conflictText": "Load the new version, then edit again.",
+      "loadNew": "Load new version",
+      "notFound": "This horse was not found."
     }
   }
 }

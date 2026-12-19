@@ -31,6 +31,8 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       {/* The admin's forms slide up the same way. */}
       <Stack.Screen name="admin-invite" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-name/[key]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-horse-new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-horse/[key]" options={{ presentation: 'modal' }} />
       {/* Comments and likes slide up as a sheet over the post, as on Instagram. */}
       <Stack.Screen name="comments/[key]" options={POST_SHEET} />
       <Stack.Screen name="likes/[key]" options={POST_SHEET} />
