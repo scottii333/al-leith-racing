@@ -130,6 +130,78 @@ region = eu-north-1
 
 Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-dev-api-local/…`), it may look up an account (`AdminGetUser` on appdev@ answered "CONFIRMED"), and it is refused anything outside its list: listing the pool's users and listing S3 storage both gave "AccessDenied".
 
+## Allow the media policy to use horses/ and profiles/ (planned, decision 0089)
+
+**In plain words:** the private media box (the S3 bucket `alr-dev-media-627368817173`, decision 0085) has one folder our server may use today: `updates/`. Horse photos and members' photos go in two new folders, `horses/` and `profiles/`. Until the owner adds them to the server's permission, the real upload of these photos is refused by AWS ("access denied"); the tests are not affected, because they use a pretend storage. **Claude does not do this step.** The owner clicks it in the console, and Claude only checks afterwards, read-only.
+
+**Why:** our server's role (`alr-dev-api-local`) can only use what its policy `alr-dev-api-media` lists. It lists the folder `updates/` and nothing else, on purpose (least privilege). A folder not on the list is simply not reachable.
+
+**What it costs:** nothing. A policy change is free, and the photos cost the same pennies per GB as any file in the bucket.
+
+### Steps in the AWS console (the owner)
+
+1. Sign in to the AWS console as before (the development account `627368817173`, the same login you used for the other steps). IAM is not tied to a region, so any region is fine.
+2. In the search bar at the top type `IAM` and open it. In the left menu click **Policies**.
+3. In the search box type `alr-dev-api-media`. Click the policy's name (not its checkbox).
+4. Open the **Permissions** tab, then click **Edit** (top right of the policy text). A page called "Edit policy" opens with two buttons, **Visual** and **JSON**. Click **JSON**.
+5. Select everything in the text box and replace it with the text below. It is the same policy as today with two folders added in two places: `horses/*` and `profiles/*` next to `updates/*`.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+      "Resource": [
+        "arn:aws:s3:::alr-dev-media-627368817173/updates/*",
+        "arn:aws:s3:::alr-dev-media-627368817173/horses/*",
+        "arn:aws:s3:::alr-dev-media-627368817173/profiles/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::alr-dev-media-627368817173",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["updates/*", "horses/*", "profiles/*"]
+        }
+      }
+    }
+  ]
+}
+```
+
+What each part means:
+
+- **`s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`** on the three folders: the server may make a link to upload a photo, a link to view it, and (later, for the clean-up job in issue #376) delete one. `/*` means "every file inside that folder".
+- **`s3:ListBucket`** with the three folder names: without it, when our server asks "is this file there?" and it is not, S3 answers "forbidden" instead of "not found", and the app would show a server error instead of "The photo did not arrive. Try again." It is allowed only for these three folders, so the server still cannot look in any other part of the bucket.
+- Nothing else changes: no other folder, no other action, no other bucket.
+6. If the console shows a yellow or red box under the text box, read it. A red error means the text was not pasted whole (a missing bracket): paste again. Warnings about "unused" or "broad" are not expected here.
+7. Click **Next**, and on the next page read "Policy version"/"Summary" then click **Save changes**. AWS keeps the old version, so it can be undone: **Policies**, the policy, **Policy versions**, choose the earlier one and **Set as default**.
+8. Tell Claude "done".
+
+### What Claude checks afterwards (read-only)
+
+```
+aws iam list-policies --scope Local --query "Policies[?PolicyName=='alr-dev-api-media'].[Arn,DefaultVersionId]" --profile al-leith-racing-dev
+aws iam get-policy-version --policy-arn <the Arn above> --version-id <the DefaultVersionId above> --profile al-leith-racing-dev
+aws iam list-attached-role-policies --role-name alr-dev-api-local --profile al-leith-racing-dev
+aws s3api head-object --bucket alr-dev-media-627368817173 --key horses/none/none.jpg --profile alr-dev-api
+aws s3api head-object --bucket alr-dev-media-627368817173 --key profiles/none/none.jpg --profile alr-dev-api
+aws s3api head-object --bucket alr-dev-media-627368817173 --key other/none.jpg --profile alr-dev-api
+```
+
+What should come back:
+
+- The policy text equals the JSON above (three folders in the object statement, three prefixes in the list statement), and the role still has both `alr-dev-api-cognito-members` and `alr-dev-api-media`.
+- The first two `head-object` calls answer **404 Not Found** (the file does not exist, but we were allowed to ask: this proves the new folders work).
+- The last one (`other/`, a folder we never allowed) still answers **403 Forbidden**: this proves nothing wider than the three folders was opened.
+- The permission simulator is not used: in this account it answers "denied by the organization" even for allowed actions (decision 0085), so only the real calls above count.
+
+**Then:** the first real horse or member photo upload from the simulator proves the whole path, done with the owner's go when the app screens exist.
+
 ## How to check it (read-only)
 
 ```

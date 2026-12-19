@@ -24,9 +24,9 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076) |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089) |
 | People | `trainers` | One of the 14 trainers on the public Team page (content, never an account) | Team order on the Team page |
-| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
+| Stable | `horses` | One horse | R9: name of letters only, unique in the stable, removed horses aside (planned: unique for each trainer, decision 0081). A horse with wins keeps its name: only the system admin changes it. A trainer can also give a horse a breed from a short list, a colour, a sire and a dam, all optional and checked by the database too ([decision 0087](./decisions/0087-horse-details.md)), and one photo, kept in the horse's own folder in S3 ([decision 0089](./decisions/0089-horse-and-profile-photos.md)). A trainer removes the horse they added: it is hidden (`deleted_at`), with its races, updates and notifications, and the system admin can bring it back (decision 0077) |
 | Stable | `horse_trainers` | One trainer's account having one horse | A horse can have more than one trainer |
 | Stable | `wins` | One win (public) | R15: facts only, with the race report in English and Arabic (R16) |
 | Stable | `win_trainers` | One trainer credited with one win | — |
@@ -77,7 +77,7 @@ erDiagram
     text full_name "set by Al Leith Racing"
     role role "user, trainer, owner, system_admin"
     account_status status "invited, active, removed"
-    text photo_key "profile photo in S3"
+    text photo_key "profiles/<its id>/<file>, checked (0089)"
     timestamptz created_at
     timestamptz updates_seen_at "last opened Updates"
     timestamptz rules_accepted_at "agreed to the community rules"
@@ -94,7 +94,7 @@ erDiagram
     text colour "1 to 40, trimmed (0087)"
     text sire "1 to 80, trimmed (0087)"
     text dam "1 to 80, trimmed (0087)"
-    text photo_key
+    text photo_key "horses/<its id>/<file>, checked (0089)"
     uuid added_by FK
     timestamptz created_at
     timestamptz deleted_at "empty unless removed"
@@ -426,6 +426,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 - **Removed updates and comments are hidden first** (`deleted_at`) and cleaned up later, so a mistake can be undone.
 - **Replies are one level, in the database too** (decision 0086): a reply names its parent by three values at once (the parent's id, the same update, and "the parent is not a reply"), so a reply to a reply or to a comment of another update is refused. A comment removed hides its replies in every read, because each read asks that the comment above is not removed; the replies themselves are not touched, so restoring the comment brings them back.
 - **Horse details are checked in the database too** (decision 0087): the breed must be one of four words, and the colour (40), sire and dam (80) must be at least 1 character, within their limit and trimmed. Each has its own check, and a test gives every breed to the database and refuses the others.
+- **A photo stays in its owner's folder, in the database too** (decision 0089): a horse's `photo_key` must start with `horses/<the horse's id>/`, and a member's with `profiles/<the member's id>/`; both end in `.jpg`, `.png` or `.heic` and are at most 200 characters (`horses_photo_key`, `profiles_photo_key`), with a test for each way to break them. A replaced or removed photo's file stays in S3 until the clean-up job (issue #376); nothing points to it.
 - **A trainer's wins are checked in the database too, and kept apart from the public wins** (decision 0088, R26): `horse_wins` is in the `app` schema and no public query reads it. Every length, list and format has its own check; a horse wins a race once (`horse_wins_same_race_key`, removed wins aside); and at most 200 wins for a horse, held by a small trigger (`horse_wins_at_most_200`) that locks the horse first so two wins added together are counted one after the other. A horse with a win here, removed or not, keeps its name, like a horse with a public win. Wins are hidden with their horse and come back with it.
 - **A removed horse is hidden the same way, and takes its races, updates and notifications with it** (decision 0077). Nothing of theirs is changed: every query that shows them also asks that the horse is not removed, so they all come back with it. The name rule (`horses_name_lower_key`) and the link rule (`horses_slug_key`) count only horses that are not removed, so the name can be added again; while the new horse stays, the old one cannot be brought back (the database refuses, our API answers 409). Wins stay shown, since they are public facts.
 - **Two schemas, one database:** the app's people in `app`, public content apart from it, so a later login for the public website can be allowed to read the content only (decision 0063).
