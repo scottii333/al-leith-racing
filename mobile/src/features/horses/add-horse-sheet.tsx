@@ -8,8 +8,9 @@ import { TextField } from '@/components/ui/text-field';
 import { spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
-import { BRED_IN_CHOICES, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
+import { BRED_IN_CHOICES, type HorseProblem, NAME_MAX, SEX_CHOICES } from '@/lib/data/horse-input';
 
+import type { HorseEditing } from './horse-editing';
 import { useHorseForm } from './use-horse-form';
 
 type AddHorseSheetProps = {
@@ -17,14 +18,16 @@ type AddHorseSheetProps = {
   /** The trainer's horses so far, so a name they already have is caught before asking our server. */
   horses: readonly { key: string }[];
   onClose: () => void;
+  /** The horse to edit, filled in; leave out for Add a horse. */
+  editing?: HorseEditing;
 };
 
 /**
  * Add a horse (trainers only): the name is required; the country bred, the year foaled and the
  * sex are optional (decision 0033). No photo until our server keeps photos (owner's choice, 2026-12-15).
  */
-export function AddHorseSheet({ visible, horses, onClose }: AddHorseSheetProps) {
-  const horseForm = useHorseForm(horses, onClose);
+export function AddHorseSheet({ visible, horses, onClose, editing }: AddHorseSheetProps) {
+  const horseForm = useHorseForm(horses, onClose, editing);
   return (
     <Modal
       visible={visible}
@@ -48,23 +51,26 @@ export function AddHorseForm({ horses, onClose }: Pick<AddHorseSheetProps, 'hors
   return <SheetBody {...useHorseForm(horses, onClose)} />;
 }
 
+const NAME_PROBLEMS: readonly HorseProblem[] = ['name', 'duplicate', 'wins'];
+
 /** The form: Cancel and Add on top, then the boxes. */
 function SheetBody(props: ReturnType<typeof useHorseForm>) {
-  const { form, set, problems, saveProblem, save, cancel } = props;
+  const { form, set, problems, saveProblem, save, cancel, changed, editing } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const field = useNextField(2);
-  const nameProblem = problems.find((problem) => problem === 'name' || problem === 'duplicate');
+  const nameProblem = problems.find((problem) => NAME_PROBLEMS.includes(problem));
 
   return (
     <View className="flex-1 bg-background">
       <SheetHeader
-        title={t('addHorse.title')}
+        title={t(editing ? 'horseActions.edit' : 'addHorse.title')}
         cancel={t('addHorse.cancel')}
         onCancel={cancel}
-        action={t('addHorse.save')}
+        action={t(editing ? 'admin.save' : 'addHorse.save')}
         onAction={save}
         actionTestID="add-horse-save"
+        actionOff={editing && !changed}
       />
       <FormScroll
         contentContainerClassName="gap-md self-center px-md pt-sm tablet:max-w-form"

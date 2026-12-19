@@ -150,6 +150,11 @@ export function useHorses() {
   return useHorseList(horsesQuery(useSession()));
 }
 
+/** A horse as our server takes it, for Add and for Edit: the year foaled goes by its server name. */
+export function horseBody({ name, bredIn: country, sex: horseSex, foaled }: CheckedHorse) {
+  return { name, bredIn: country, sex: horseSex, foaledYear: foaled };
+}
+
 /** How Add a horse ended, in words the form turns into a message. */
 export type AddHorseResult = 'added' | 'duplicate' | SaveProblem;
 
@@ -158,10 +163,7 @@ export type AddHorseResult = 'added' | 'duplicate' | SaveProblem;
  * always links the horse to the caller's own account, never to one the app names.
  */
 export async function addHorse(horse: CheckedHorse, call: Call = callApi): Promise<AddHorseResult> {
-  const { name, bredIn: country, sex: horseSex, foaled } = horse;
-  const answer = await call('/horses', {
-    post: { name, bredIn: country, sex: horseSex, foaledYear: foaled },
-  });
+  const answer = await call('/horses', { post: horseBody(horse) });
   if (answer.ok) return 'added';
   // Our server refuses a name already in the stable, whoever trains that horse (rule R9).
   return answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem);

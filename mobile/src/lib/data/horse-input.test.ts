@@ -57,4 +57,17 @@ describe('checkHorse', () => {
       });
     }
   });
+
+  it('keeps the name of a horse that must keep it, whatever the other boxes say', () => {
+    expect(checkHorse({ name: 'Sample Star', foaled: '2023' }, [], 2026, 'Sample Star').ok).toBe(
+      true,
+    );
+    expect(checkHorse({ name: 'Sample  Star ' }, [], 2026, 'Sample Star').ok).toBe(true);
+    for (const name of ['Sample star', 'Other Star']) {
+      expect(checkHorse({ name }, [], 2026, 'Sample Star')).toEqual({
+        ok: false,
+        problems: ['wins'],
+      });
+    }
+  });
 });
