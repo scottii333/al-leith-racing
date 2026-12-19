@@ -1752,6 +1752,31 @@
         "failed": "Could not bring back the win"
       }
     },
+    "stable": {
+      "title": "Stable numbers",
+      "cantLoad": "Could not load the numbers",
+      "groups": {
+        "stable": "Stable",
+        "uae": "UAE",
+        "europe": "Europe",
+        "asOf": "Figures as of"
+      },
+      "horses": "Horses",
+      "stables": "Stables",
+      "countries": "Countries",
+      "wins": "Wins",
+      "runs": "Runs",
+      "placings": "Placings",
+      "prize": "Prize money (AED)",
+      "franceWins": "France wins",
+      "ukWins": "UK wins",
+      "date": "Date",
+      "datePlaceholder": "Choose a day",
+      "problems": {
+        "whole": "Enter a whole number in every figure.",
+        "tooBig": "Enter a number up to {max}."
+      }
+    },
     "horses": {
       "title": "Horses",
       "search": "Search horses",
