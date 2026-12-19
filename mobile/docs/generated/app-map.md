@@ -43,6 +43,7 @@ flowchart LR
   n_members_admin_content_horses["/members/admin-content-horses"]
   n_members_admin_content_horses --> n_members_admin_content_horse_new
   n_members_admin_content_horses --> n_members_admin_content_horse__key_
+  n_members_admin_content_stable["/members/admin-content-stable"]
   n_members_admin_content["/members/admin-content"]
   n_members_admin_invite["/members/admin-invite"]
   n_members_admin_member__key_["/members/admin-member/[key]"]
@@ -143,6 +144,7 @@ flowchart LR
 | `/members/admin-content-horse-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse-new.tsx` | — |
 | `/members/admin-content-horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse/[key].tsx` | — |
 | `/members/admin-content-horses` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horses.tsx` | `/members/admin-content-horse-new`, `/members/admin-content-horse/[key]` |
+| `/members/admin-content-stable` | `src/app/members/(home,races,trainers,horses,account)/admin-content-stable.tsx` | — |
 | `/members/admin-content` | `src/app/members/(home,races,trainers,horses,account)/admin-content.tsx` | — |
 | `/members/admin-invite` | `src/app/members/(home,races,trainers,horses,account)/admin-invite.tsx` | — |
 | `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]` |
