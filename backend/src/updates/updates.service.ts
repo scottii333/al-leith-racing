@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
@@ -6,9 +11,17 @@ import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
 import { VideoLinks } from './video-links.js';
 import {
+  contentTypeOfKey,
+  MEDIA_TYPES,
+  mediaKeyPrefix,
+} from './media-rules.js';
+import { MediaStorage, UPLOAD_LINK_SECONDS } from './media-storage.js';
+import {
   writeLikesCursor,
+  type CreateUpdate,
   type Feed,
   type LikersPage,
+  type UploadRequest,
 } from './updates.schemas.js';
 
 type UpdateRow = NonNullable<Awaited<ReturnType<UpdatesRepository['find']>>>;
@@ -19,12 +32,13 @@ export class UpdatesService {
     private readonly updates: UpdatesRepository,
     private readonly authorization: AuthorizationService,
     private readonly links: VideoLinks,
+    private readonly storage: MediaStorage,
   ) {}
 
   async feed(member: Member, query: Feed) {
     const rows = await this.updates.feed(member, query);
     const { items, next } = toPage(rows, query.limit, (last) => last.id);
-    return { items: await this.withVideos(items), next };
+    return { items: await this.withMedia(items), next };
   }
 
   async unseenCount(member: Member) {
@@ -36,9 +50,7 @@ export class UpdatesService {
   }
 
   async findOne(member: Member, id: string) {
-    const [update] = await this.withVideos([
-      await this.findVisible(member, id),
-    ]);
+    const [update] = await this.withMedia([await this.findVisible(member, id)]);
     return update!;
   }
 
@@ -96,8 +108,32 @@ export class UpdatesService {
     return { items: await this.updates.viewers(id) };
   }
 
-  private async withVideos(rows: UpdateRow[]) {
-    const videos = await this.updates.readyVideos(rows.map((row) => row.id));
+  // Every file of the updates shown, as links. `videos` is kept for the app until it reads `media` (decision 0085).
+  private async withMedia(rows: UpdateRow[]) {
+    const files = await this.updates.readyMedia(rows.map((row) => row.id));
+    const linked = await Promise.all(
+      files.map(
+        async ({
+          updateId,
+          id,
+          position,
+          kind,
+          seconds,
+          mediaKey,
+          posterKey,
+        }) => ({
+          updateId,
+          file: {
+            id,
+            position,
+            kind,
+            seconds,
+            url: await this.links.link(mediaKey),
+            posterUrl: await this.links.link(posterKey),
+          },
+        }),
+      ),
+    );
     return rows.map(
       ({
         trainerId,
@@ -106,19 +142,77 @@ export class UpdatesService {
         horseSlug,
         horseName,
         ...update
-      }) => ({
-        ...update,
-        trainer: { id: trainerId, fullName: trainerName },
-        horse: { id: horseId, slug: horseSlug, name: horseName },
-        videos: videos
-          .filter((video) => video.updateId === update.id)
-          .map(({ id, position, seconds, mediaKey, posterKey }) => ({
-            id,
-            position,
-            seconds,
-            url: this.links.signedLink(mediaKey),
-            posterUrl: this.links.signedLink(posterKey),
-          })),
+      }) => {
+        const media = linked
+          .filter((entry) => entry.updateId === update.id)
+          .map((entry) => entry.file);
+        return {
+          ...update,
+          trainer: { id: trainerId, fullName: trainerName },
+          horse: horseId
+            ? { id: horseId, slug: horseSlug, name: horseName }
+            : null,
+          media,
+          videos: media
+            .filter((file) => file.kind === 'video')
+            .map(({ id, position, seconds, url, posterUrl }) => ({
+              id,
+              position,
+              seconds,
+              url,
+              posterUrl,
+            })),
+        };
+      },
+    );
+  }
+
+  // A trainer asks for a link to upload one file; its name is made here, under their own folder.
+  async requestUpload(member: Member, { contentType, bytes }: UploadRequest) {
+    const key = `${mediaKeyPrefix(member.id)}${randomUUID()}.${MEDIA_TYPES[contentType].ext}`;
+    return {
+      key,
+      uploadUrl: await this.storage.uploadLink(key, contentType, bytes),
+      headers: { 'Content-Type': contentType },
+      expiresInSeconds: UPLOAD_LINK_SECONDS,
+    };
+  }
+
+  // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).
+  async create(member: Member, input: CreateUpdate) {
+    const media = await this.checkedMedia(member, input.media);
+    if (
+      input.horseId &&
+      !(await this.updates.ownsHorse(member.id, input.horseId))
+    )
+      throw new BadRequestException('Choose one of your horses');
+    const { id } = await this.updates.create(member, { ...input, media });
+    return this.findOne(member, id);
+  }
+
+  private async checkedMedia(member: Member, files: CreateUpdate['media']) {
+    const keys = files.map((file) => file.key);
+    if (
+      new Set(keys).size !== keys.length ||
+      !keys.every((key) => key.startsWith(mediaKeyPrefix(member.id)))
+    )
+      throw new BadRequestException('A file is not yours or is used twice');
+    return Promise.all(
+      files.map(async ({ key, seconds }) => {
+        const type = contentTypeOfKey(key)!;
+        const { kind, maxBytes } = MEDIA_TYPES[type];
+        const stored = await this.storage.inspect(key);
+        if (!stored)
+          throw new BadRequestException('A file did not arrive. Try again.');
+        if (
+          stored.contentType !== type ||
+          stored.bytes < 1 ||
+          stored.bytes > maxBytes
+        )
+          throw new BadRequestException(
+            'A file is the wrong type or too large',
+          );
+        return { key, kind, seconds };
       }),
     );
   }

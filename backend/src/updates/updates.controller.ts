@@ -7,18 +7,26 @@ import {
   Post,
   Put,
   Query,
+  Body,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { z } from 'zod';
 import type { Member } from '../auth/member.js';
 import { AdminPolicy } from '../common/admin.policy.js';
+import { Throttle } from '@nestjs/throttler';
+import { POSTING_LIMIT, UPLOAD_LINK_LIMIT } from '../common/rate-limit.js';
+import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 import { UpdatePolicy } from './updates.policy.js';
 import {
+  createUpdateSchema,
   feedSchema,
   likersPageSchema,
+  uploadRequestSchema,
+  type CreateUpdate,
   type Feed,
   type LikersPage,
+  type UploadRequest,
 } from './updates.schemas.js';
 import { UpdatesService } from './updates.service.js';
 
@@ -37,6 +45,29 @@ export class UpdatesController {
     @Query({ schema: feedSchema }) query: Feed,
   ) {
     return this.updates.feed(member, query);
+  }
+
+  // Only trainers post (R4). Declared before ":id" so these fixed addresses are never read as an update id.
+  @Throttle(UPLOAD_LINK_LIMIT)
+  @RulesAgreed()
+  @Can(UpdatePolicy, 'post')
+  @Post('uploads')
+  requestUpload(
+    @CurrentUser() member: Member,
+    @Body({ schema: uploadRequestSchema }) body: UploadRequest,
+  ) {
+    return this.updates.requestUpload(member, body);
+  }
+
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Can(UpdatePolicy, 'post')
+  @Post()
+  create(
+    @CurrentUser() member: Member,
+    @Body({ schema: createUpdateSchema }) body: CreateUpdate,
+  ) {
+    return this.updates.create(member, body);
   }
 
   // Declared before ":id" so these fixed addresses are never read as an update id.

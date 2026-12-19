@@ -9,6 +9,7 @@ import {
   isNotNull,
   isNull,
   lt,
+  or,
   sql,
   type SQL,
 } from 'drizzle-orm';
@@ -18,6 +19,7 @@ import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
+  horseTrainers,
   profiles,
   updateComments,
   updateLikes,
@@ -26,6 +28,17 @@ import {
   updateViews,
 } from '../database/schema/index.js';
 import type { Feed, LikersPage } from './updates.schemas.js';
+
+export type NewUpdate = {
+  description?: string | undefined;
+  feeling?: string | undefined;
+  horseId?: string | undefined;
+  media: {
+    key: string;
+    kind: 'photo' | 'video';
+    seconds?: number | undefined;
+  }[];
+};
 
 // The app shows "99+" past this, so counting further would be wasted work.
 export const UNSEEN_COUNT_CAP = 100;
@@ -52,11 +65,13 @@ export async function hideUpdate(
   return true;
 }
 
-// The join itself drops the updates of a removed horse, so every query that joins it hides them too (decision 0077).
+// The horse is joined only while it is not removed; an update with a horse that is gone is hidden (decision 0077),
+// but an update that was never about a horse stays (decision 0085).
 const shownHorse = and(
   eq(horses.id, updates.horseId),
   isNull(horses.deletedAt),
 );
+const horseShownOrNone = or(isNull(updates.horseId), isNotNull(horses.id));
 
 @Injectable()
 export class UpdatesRepository {
@@ -67,6 +82,7 @@ export class UpdatesRepository {
     const own = ownTrainerOnly(member);
     return and(
       isNull(updates.deletedAt),
+      horseShownOrNone,
       own ? eq(updates.trainerId, own) : undefined,
     );
   }
@@ -79,6 +95,8 @@ export class UpdatesRepository {
         createdAt: updates.createdAt,
         trainerId: updates.trainerId,
         trainerName: profiles.fullName,
+        description: updates.description,
+        feeling: updates.feeling,
         horseId: horses.id,
         horseSlug: horses.slug,
         horseName: horses.name,
@@ -90,7 +108,7 @@ export class UpdatesRepository {
       })
       .from(updates)
       .innerJoin(profiles, eq(profiles.id, updates.trainerId))
-      .innerJoin(horses, shownHorse);
+      .leftJoin(horses, shownHorse);
   }
 
   // Newest first, one row more than asked to tell if there is a next page.
@@ -124,7 +142,7 @@ export class UpdatesRepository {
     const unseen = this.db
       .select({ id: updates.id })
       .from(updates)
-      .innerJoin(horses, shownHorse)
+      .leftJoin(horses, shownHorse)
       .where(
         and(
           this.visibleTo(member),
@@ -146,14 +164,15 @@ export class UpdatesRepository {
       .where(eq(profiles.id, member.id));
   }
 
-  // Only finished videos are shown. The file names stay on the server: the service turns them into links.
-  readyVideos(updateIds: string[]) {
+  // Only finished files are shown. The file names stay on the server: the service turns them into links.
+  readyMedia(updateIds: string[]) {
     if (updateIds.length === 0) return Promise.resolve([]);
     return this.db
       .select({
         updateId: updateMedia.updateId,
         id: updateMedia.id,
         position: updateMedia.position,
+        kind: updateMedia.kind,
         seconds: updateMedia.seconds,
         mediaKey: updateMedia.mediaKey,
         posterKey: updateMedia.posterKey,
@@ -166,6 +185,49 @@ export class UpdatesRepository {
         ),
       )
       .orderBy(asc(updateMedia.position));
+  }
+
+  // A trainer posts only about a horse they train that is not removed (R4); the database checks it again.
+  async ownsHorse(trainerId: string, horseId: string): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: horses.id })
+      .from(horseTrainers)
+      .innerJoin(horses, eq(horses.id, horseTrainers.horseId))
+      .where(
+        and(
+          eq(horseTrainers.horseId, horseId),
+          eq(horseTrainers.trainerId, trainerId),
+          isNull(horses.deletedAt),
+        ),
+      );
+    return Boolean(row);
+  }
+
+  // The update and its files are saved together, so an update never exists without them.
+  create(member: Member, input: NewUpdate): Promise<{ id: string }> {
+    return this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(updates)
+        .values({
+          trainerId: member.id,
+          postedBy: member.id,
+          horseId: input.horseId ?? null,
+          description: input.description ?? null,
+          feeling: input.feeling ?? null,
+        })
+        .returning({ id: updates.id });
+      await tx.insert(updateMedia).values(
+        input.media.map((file, index) => ({
+          updateId: row!.id,
+          position: index + 1,
+          kind: file.kind,
+          mediaKey: file.key,
+          seconds: file.kind === 'video' ? (file.seconds ?? null) : null,
+          status: 'ready',
+        })),
+      );
+      return { id: row!.id };
+    });
   }
 
   hide(member: Member, id: string): Promise<boolean> {

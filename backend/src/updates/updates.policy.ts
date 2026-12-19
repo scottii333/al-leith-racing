@@ -6,6 +6,11 @@ const postedBy = (member: Member, update: { trainerId: string }) =>
 
 @Policy()
 export class UpdatePolicy {
+  // R4: only trainers post, and only as themselves.
+  post(member: Member | null) {
+    return member?.role === 'trainer';
+  }
+
   // Decision 2: the trainer removes their own update, the system admin any.
   delete(member: Member, update: { trainerId: string }) {
     return member.role === 'system_admin' || postedBy(member, update);

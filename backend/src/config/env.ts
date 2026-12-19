@@ -22,6 +22,11 @@ export const envSchema = z.object({
     .string()
     .regex(/^[a-z]{2}(-[a-z]+)+-\d_[A-Za-z0-9]+$/),
   COGNITO_CLIENT_ID: z.string().regex(/^[a-z0-9]+$/),
+  // The private bucket for update photos and videos (decision 0085). A public name, not a secret; none means posting says "not available".
+  MEDIA_BUCKET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
+    .optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

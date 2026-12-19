@@ -1,5 +1,13 @@
 import { z } from 'zod';
 import { limitSchema, pageAfterIdSchema } from '../common/paging.js';
+import {
+  CONTENT_TYPES,
+  DESCRIPTION_MAX,
+  FEELINGS,
+  isMediaKey,
+  MEDIA_MAX,
+  MEDIA_TYPES,
+} from './media-rules.js';
 
 // R6: trimmed, not empty, at most 500 characters, the same as the app and the database.
 export const createCommentSchema = z.object({
@@ -32,3 +40,43 @@ export type LikersPage = z.infer<typeof likersPageSchema>;
 
 export const writeLikesCursor = (likedAt: Date, id: string) =>
   `${likedAt.toISOString()}_${id}`;
+
+// A trainer asks for a link to upload one file; the type and size are checked here and again by S3 and when posting.
+export const uploadRequestSchema = z
+  .object({
+    contentType: z.enum(CONTENT_TYPES),
+    bytes: z.number().int().min(1),
+  })
+  .refine(
+    ({ contentType, bytes }) => bytes <= MEDIA_TYPES[contentType].maxBytes,
+    {
+      path: ['bytes'],
+      message: 'The file is too large',
+    },
+  );
+export type UploadRequest = z.infer<typeof uploadRequestSchema>;
+
+// Words are optional: an empty box is the same as no words, so the database never holds an empty string.
+const optionalWords = z
+  .string()
+  .trim()
+  .max(DESCRIPTION_MAX)
+  .transform((words) => words || undefined)
+  .optional();
+
+// Posting an update (decision 0085): one to five files already uploaded, with optional words, feeling and horse.
+export const createUpdateSchema = z.object({
+  description: optionalWords,
+  feeling: z.enum(FEELINGS).optional(),
+  horseId: z.uuid().optional(),
+  media: z
+    .array(
+      z.object({
+        key: z.string().refine(isMediaKey),
+        seconds: z.number().int().min(1).max(86_400).optional(),
+      }),
+    )
+    .min(1)
+    .max(MEDIA_MAX),
+});
+export type CreateUpdate = z.infer<typeof createUpdateSchema>;

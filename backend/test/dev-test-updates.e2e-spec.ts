@@ -110,7 +110,7 @@ describe('The development test updates (e2e)', () => {
       expect(feed.every((row) => row.horseId === stable.horseOne.id)).toBe(
         true,
       );
-      const videos = await repository.readyVideos(feed.map((row) => row.id));
+      const videos = await repository.readyMedia(feed.map((row) => row.id));
       expect(videos).toHaveLength(6);
     }));
 
