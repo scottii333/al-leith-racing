@@ -558,7 +558,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
     });
   });
 
-  describe('the last layer, the database (V03, V13, V14)', () => {
+  describe('the last layer, the database (V03, V14)', () => {
     const insert = (fields: Partial<typeof wins.$inferInsert>) =>
       db.insert(wins).values({
         slug: `cmswins-direct-${Math.random().toString(36).slice(2, 8)}`,
@@ -578,7 +578,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
       for (const fields of [
         { odds: 'x'.repeat(21) },
         { odds: ' 5/1' },
-        { raceDate: '1999-12-31' },
+        { raceDate: '1899-12-31' },
         { prizeAed: -1 },
         { prizeAed: 2_000_000_001 },
         { distanceEn: 'x'.repeat(41), distanceAr: 'x' },

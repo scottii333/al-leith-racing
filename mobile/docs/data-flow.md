@@ -12,7 +12,7 @@ flowchart TD
   layout --> css["Loads global.css (styling on)"]
   layout --> nav["Navigation uses brand colours<br/>use-navigation-theme"]
   layout --> vars["Root view sets light or dark colours<br/>from the phone's setting"]
-  layout --> rotate["Phones are locked upright,<br/>tablets stay free to rotate"]
+  layout --> rotate["Phones are locked upright<br/>(a full-screen video may turn)"]
   layout --> restore["Restores sign-in from the pass in secure storage<br/>(features/launch/start-up.ts, at most 3 s)"]
   restore -->|"still signed in"| members["Members' area /members/home<br/>(or Language, after a language reload)"]
   restore -->|"signed out"| welcome["Welcome screen (src/app/index.tsx)"]

@@ -4,7 +4,6 @@ import { Text, View } from 'react-native';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 const COUNTRIES = ['libya', 'uae', 'uk', 'france'] as const;
@@ -12,22 +11,19 @@ const COUNTRIES = ['libya', 'uae', 'uk', 'france'] as const;
 /** One photo, one sentence and the four countries, each with its flag. Read only: there is no About page yet. */
 export function OurStory() {
   const { t } = useTranslation();
-  const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
 
   return (
     <View style={{ paddingLeft, paddingRight }}>
-      <View
-        className={`overflow-hidden rounded-hero border border-hairline bg-surface ${isTablet ? 'flex-row' : ''}`}
-      >
+      <View className="overflow-hidden rounded-hero border border-hairline bg-surface">
         <Image
           source={require('../../assets/about/trophy-presentation.jpg')}
           alt={t('home.story.imageAlt')}
           contentFit="cover"
           transition={200}
-          style={isTablet ? { flex: 1, minHeight: size.storyPhoto } : { height: size.storyPhoto }}
+          style={{ height: size.storyPhoto }}
         />
-        <View className={`gap-sm p-edge ${isTablet ? 'flex-1 justify-center' : ''}`}>
+        <View className="gap-sm p-edge">
           <Text className="text-eyebrow uppercase tracking-wider text-muted">
             {t('home.story.eyebrow')}
           </Text>

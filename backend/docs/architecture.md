@@ -108,6 +108,8 @@ flowchart TD
 
 **Planned (decision 0092, 2026-12-20; the `/admin/content/wins` addresses are built, the rest follows slice by slice):** the content system for the public wins, team and horses. Its addresses (`GET /content`, `/admin/content/...`) are written, exactly and completely, in [content-api.md](./content-api.md); they replace `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and the win restore below once they are built. Until then the rows below are current.
 
+**Built (slice B4):** the public horses' admin addresses, `GET /admin/content/horses` (every horse, hidden too, A to Z, `{ items, total }`), `POST` (adds one, makes its link), `PATCH /admin/content/horses/:id` (the whole horse and `expectedVersion`; 409 `version_conflict`), `DELETE` (hides; 409 `horse_in_use` while a shown win uses it) and `POST .../:id/restore` (409 `name_taken` when a shown horse has the name). System admin only, every write in the admin record in the same step (`create`, `update`, `hide`, `restore` on table `horses`, field names only), at most 500 horses in all (409 `limit_reached`), no photo, never cached. Code: `src/content/horses/`.
+
 All need a sign-in pass (`Authorization: Bearer ...`), except reading wins and the team (public facts, for the website and the app's public screens) and registering a phone (a visitor may get new-win messages, R10). Lists come in pages: `limit` (1 to 50, 20 by default) and `after` (the `next` value of the page before). "Own" means a trainer sees only their own; owners and the system admin see every trainer's (R3). Something a member may not see answers 404, as if it did not exist.
 
 | Address | Who | What it does |

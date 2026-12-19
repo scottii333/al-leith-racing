@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type FlatList, type ListViewToken, Text, View } from 'react-native';
+import { type FlatList, type ListViewToken, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,7 +15,6 @@ import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 import type { FeedPost } from './feed-post';
@@ -34,8 +33,6 @@ function rise(order: number) {
   return FadeInDown.delay(order * RISE_STEP_MS).duration(360);
 }
 const LOGO = 32;
-// The feed stops growing on a tablet, so a photo never stretches across a wide screen.
-const FEED_MAX = size.form;
 // A post counts as on screen while a fifth of it shows; below that its video pauses.
 const ON_SCREEN_PERCENT = 20;
 
@@ -62,8 +59,7 @@ function useOnScreenPosts() {
 export function MembersHome() {
   const insets = useSafeAreaInsets();
   const { ref: scrollRef, onScroll } = useTabPageScroll<FlatList<FeedPost>>();
-  const { width } = useScreenSize();
-  const feedWidth = Math.min(width, FEED_MAX);
+  const { width: feedWidth } = useWindowDimensions();
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const feed = useOwnerFeed();
   const { trainer } = feed;

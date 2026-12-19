@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "893c33bd-e59c-4d11-bdf5-3080c61d627b",
+  "id": "537cfcfb-d4a3-4500-a887-6d175e7ae639",
   "prevIds": [
-    "fa59b038-cdf5-4a47-ae4f-25daf5c34e55"
+    "cd95cdcb-e86e-4b6e-bc14-0d00ede572c5"
   ],
   "footprints": [
     {
@@ -63,25 +63,6 @@
         "n|tbl|content.wins",
         "n|sch|content",
         "n|col|content.wins.odds"
-      ]
-    },
-    {
-      "statementType": "add_check",
-      "statementTarget": [
-        "table",
-        "content",
-        "wins"
-      ],
-      "writes": [
-        "s|ck|content.wins.wins_race_date_from",
-        "n|ck|content.wins.wins_race_date_from",
-        "e|ck|content.wins.wins_race_date_from",
-        "n|con|content.wins.wins_race_date_from"
-      ],
-      "reads": [
-        "n|tbl|content.wins",
-        "n|sch|content",
-        "n|col|content.wins.race_date"
       ]
     },
     {
@@ -216,16 +197,6 @@
         "table": "wins",
         "name": "wins_odds",
         "value": "char_length(\"odds\") between 1 and 20 and \"odds\" = btrim(\"odds\")",
-        "entityType": "checks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "content",
-        "table": "wins",
-        "name": "wins_race_date_from",
-        "value": "\"race_date\" >= date '2000-01-01'",
         "entityType": "checks"
       }
     },

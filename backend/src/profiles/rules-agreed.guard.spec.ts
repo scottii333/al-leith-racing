@@ -97,6 +97,10 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'ContentWinsController.setPhoto',
   'ContentWinsController.requestNewsPhotoUpload',
   'ContentWinsController.setNewsPhoto',
+  // The public horses are the admin's own facts, not words members write to each other.
+  'ContentHorsesController.create',
+  'ContentHorsesController.update',
+  'ContentHorsesController.restore',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 

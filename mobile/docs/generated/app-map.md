@@ -25,6 +25,7 @@ flowchart LR
   n_ --> n_sign_in
   n_members_account["/members/account"]
   n_members_account --> n_home
+  n_members_account --> n_members_admin_content
   n_members_account --> n_members_admin_members
   n_members_account --> n_members_admin_record
   n_members_account --> n_members_admin_reports
@@ -37,6 +38,7 @@ flowchart LR
   n_members_account --> n_members_report__key_
   n_members_account --> n_members_settings
   n_members_account --> n_members_test_notifications
+  n_members_admin_content["/members/admin-content"]
   n_members_admin_invite["/members/admin-invite"]
   n_members_admin_member__key_["/members/admin-member/[key]"]
   n_members_admin_member__key_ --> n_members_admin_name__key_
@@ -96,6 +98,7 @@ flowchart LR
   n_members_seen__key_ --> n_members_report__key_
   n_members_settings["/members/settings"]
   n_members_settings --> n_home
+  n_members_settings --> n_members_admin_content
   n_members_settings --> n_members_admin_members
   n_members_settings --> n_members_admin_record
   n_members_settings --> n_members_admin_reports
@@ -131,7 +134,8 @@ flowchart LR
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
-| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/admin-content` | `src/app/members/(home,races,trainers,horses,account)/admin-content.tsx` | — |
 | `/members/admin-invite` | `src/app/members/(home,races,trainers,horses,account)/admin-invite.tsx` | — |
 | `/members/admin-member/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-member/[key].tsx` | `/members/admin-name/[key]` |
 | `/members/admin-members` | `src/app/members/(home,races,trainers,horses,account)/admin-members.tsx` | `/members/admin-invite`, `/members/admin-member/[key]` |
@@ -158,7 +162,7 @@ flowchart LR
 | `/members/races` | `src/app/members/(home,races,trainers,horses,account)/races.tsx` | `/members/race/[id]` |
 | `/members/report/[key]` | `src/app/members/(home,races,trainers,horses,account)/report/[key].tsx` | — |
 | `/members/seen/[key]` | `src/app/members/(home,races,trainers,horses,account)/seen/[key].tsx` | `/members/report/[key]` |
-| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
+| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
 | `/members/test-notifications` | `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
 | `/members/trainers` | `src/app/members/(home,races,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
@@ -179,6 +183,7 @@ flowchart TD
   napp["app"] --> ncomponents_ui["components/ui"]
   napp["app"] --> nconstants["constants"]
   napp["app"] --> nfeatures_admin["features/admin"]
+  napp["app"] --> nfeatures_admin_content["features/admin-content"]
   napp["app"] --> nfeatures_community["features/community"]
   napp["app"] --> nfeatures_community_rules["features/community-rules"]
   napp["app"] --> nfeatures_edit_update["features/edit-update"]
@@ -209,9 +214,7 @@ flowchart TD
   ncomponents_ui["components/ui"] --> ni18n["i18n"]
   ncomponents_ui["components/ui"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nmessages["messages"]
-  ncomponents_wins["components/wins"] --> nconstants["constants"]
   ncomponents_wins["components/wins"] --> nhooks["hooks"]
-  ncomponents_wins["components/wins"] --> ni18n["i18n"]
   ncomponents_wins["components/wins"] --> nlib["lib"]
   nfeatures_admin["features/admin"] --> ncomponents_ui["components/ui"]
   nfeatures_admin["features/admin"] --> nconstants["constants"]
@@ -222,6 +225,13 @@ flowchart TD
   nfeatures_admin["features/admin"] --> nhooks["hooks"]
   nfeatures_admin["features/admin"] --> ni18n["i18n"]
   nfeatures_admin["features/admin"] --> nlib["lib"]
+  nfeatures_admin_content["features/admin-content"] --> ncomponents_ui["components/ui"]
+  nfeatures_admin_content["features/admin-content"] --> nconstants["constants"]
+  nfeatures_admin_content["features/admin-content"] --> nfeatures_admin["features/admin"]
+  nfeatures_admin_content["features/admin-content"] --> nfeatures_settings["features/settings"]
+  nfeatures_admin_content["features/admin-content"] --> nhooks["hooks"]
+  nfeatures_admin_content["features/admin-content"] --> ni18n["i18n"]
+  nfeatures_admin_content["features/admin-content"] --> nlib["lib"]
   nfeatures_community["features/community"] --> ncomponents_navigation["components/navigation"]
   nfeatures_community["features/community"] --> ncomponents_ui["components/ui"]
   nfeatures_community["features/community"] --> nconstants["constants"]

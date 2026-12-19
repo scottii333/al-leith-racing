@@ -32,7 +32,7 @@ Owners and the admin see the title **"Horses"**, alone, and every trainer's hors
 - **The round Filter button beside it** opens the **Filter and sort** sheet: **Sort** (Name A–Z, Name Z–A, By trainer, Recently added) and **Trainer** (the trainer accounts of the horses, A to Z, with their photo or the logo; ticking every trainer is the same as none). **Clear all** goes back to A–Z and every trainer; **"Show 4 horses"** applies and closes. The button shows a small number: each trainer ticked, plus 1 for a sort other than A–Z.
 - **One line under the bar** says what is shown: "53 horses · A–Z", or "4 horses · Karl Burke · Z–A". With no horses, no match or a failed load, the line says only "No horses", as the canvas draws it.
 - "No horse matches your choice." when nothing matches.
-- **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now takes equal widths only on a tablet, where there are two columns.
+- **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now has its own width.
 
 ## A horse's page
 
@@ -185,3 +185,5 @@ The admin entering a horse's details, paging a profile's updates past the newest
 - **A photo that fails to load** shows the fallback (`useWorkingPhoto`, tested as `photoToShow`); the same picture is not tried again until it is replaced.
 - **Saved pictures:** our server's link is signed again every hour, so the phone saves a picture under its link without the signature (`photoCacheKey`). A replaced photo has a new file name, so it shows at once.
 - **Not in the canvas:** the flow canvas has "Change photo" and "Remove photo" for a horse and "Change profile photo" for a person. "Remove photo" under the profile pill and the camera sign in the empty horse spot use the same words and look as those, and are not drawn there.
+
+- **Input checks tightened (audit 2026-12-20, V05, V08-V11, V19, V21):** number boxes (distance, field size, the reset code) read Arabic-Indic and Persian digits as 0-9 (`src/lib/ascii-digits.ts`), and the distance of a race refuses a pasted `1e3` or `0x400`. A horse's name no longer takes the multiplication and division signs. The sign-in and Forgot password email boxes stop at 128 characters (an account's limit) and the code box at 8. A report link's name shows without control or direction characters and at most 80 characters. The photo pickers say they never read the location data of a picture; stripping it from the file itself is a server job (audit V04). Not checked on a phone yet.

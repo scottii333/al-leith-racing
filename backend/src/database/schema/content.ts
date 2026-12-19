@@ -60,11 +60,11 @@ export const trainers = content.table(
     check('trainers_slug_format', sql`${t.slug} ~ ${SLUG}`),
     check(
       'trainers_full_name_length',
-      sql`char_length(${t.fullName}) between 2 and 80`,
+      sql`char_length(${t.fullName}) between 2 and 80 and ${TRIMMED(t.fullName)}`,
     ),
     check(
       'trainers_full_name_ar_length',
-      sql`char_length(${t.fullNameAr}) between 2 and 80`,
+      sql`char_length(${t.fullNameAr}) between 2 and 80 and ${TRIMMED(t.fullNameAr)}`,
     ),
     check('trainers_country', sql`${t.country} in ('uae', 'uk', 'france')`),
     check('trainers_position_positive', sql`${t.position} > 0`),
@@ -75,7 +75,7 @@ export const trainers = content.table(
     check('trainers_bio_both_languages', both(t.bioEn, t.bioAr)),
     check(
       'trainers_bio_length',
-      sql`char_length(${t.bioEn}) between 1 and 240 and char_length(${t.bioAr}) between 1 and 240`,
+      sql`char_length(${t.bioEn}) between 1 and 240 and ${TRIMMED(t.bioEn)} and char_length(${t.bioAr}) between 1 and 240 and ${TRIMMED(t.bioAr)}`,
     ),
     check(
       'trainers_photo_alt_both_languages',
@@ -83,7 +83,7 @@ export const trainers = content.table(
     ),
     check(
       'trainers_photo_alt_length',
-      sql`char_length(${t.photoAltEn}) between 1 and 300 and char_length(${t.photoAltAr}) between 1 and 300`,
+      sql`char_length(${t.photoAltEn}) between 1 and 300 and ${TRIMMED(t.photoAltEn)} and char_length(${t.photoAltAr}) between 1 and 300 and ${TRIMMED(t.photoAltAr)}`,
     ),
     // A photo always has its description (accessibility).
     check(
@@ -122,10 +122,10 @@ export const contentHorses = content.table(
   },
   (t) => [
     check('content_horses_slug_format', sql`${t.slug} ~ ${SLUG}`),
-    // R9: the same letters the app allows (Latin, accents, ' . -), at most 30.
+    // R9: the same letters the app allows (Latin, accents but not the times and divide signs, ' . -), at most 30.
     check(
       'content_horses_name_format',
-      sql`char_length(${t.name}) between 1 and 30 and ${t.name} ~ '^[A-Za-z\\u00C0-\\u00FF'' .-]+$'`,
+      sql`char_length(${t.name}) between 1 and 30 and ${t.name} = btrim(${t.name}) and ${t.name} ~ '^[A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF'' .-]+$'`,
     ),
     check(
       'content_horses_bred_in',
@@ -263,8 +263,7 @@ export const wins = content.table(
       'wins_odds',
       sql`char_length(${t.odds}) between 1 and 20 and ${TRIMMED(t.odds)}`,
     ),
-    // Too early a date is a typo, not a race (the same floor as the API).
-    check('wins_race_date_from', sql`${t.raceDate} >= date '2000-01-01'`),
+    check('wins_race_date', sql`${t.raceDate} >= date '1900-01-01'`),
     check(
       'wins_distance_jockey_length',
       sql`char_length(${t.distanceEn}) between 1 and 40 and char_length(${t.distanceAr}) between 1 and 40
@@ -406,7 +405,7 @@ export const raceDayRaces = content.table(
     check('race_day_races_number_positive', sql`${t.number} > 0`),
     check(
       'race_day_races_name_length',
-      sql`char_length(${t.name}) between 1 and 120`,
+      sql`char_length(${t.name}) between 1 and 120 and ${TRIMMED(t.name)}`,
     ),
     check(
       'race_day_races_breed',
@@ -416,7 +415,11 @@ export const raceDayRaces = content.table(
       'race_day_races_class',
       sql`${t.raceClass} in ('G1', 'G2', 'G3', 'listed', 'maiden', 'conditions', 'handicap')`,
     ),
-    check('race_day_races_band', sql`${t.band} ~ '^[0-9]{1,3}-[0-9]{1,3}$'`),
+    // A rating band reads low to high, like 70-90, never 90-70.
+    check(
+      'race_day_races_band',
+      sql`${t.band} ~ '^[0-9]{1,3}-[0-9]{1,3}$' and split_part(${t.band}, '-', 1)::int <= split_part(${t.band}, '-', 2)::int`,
+    ),
     check(
       'race_day_races_ages',
       sql`(${t.minAge} is not null and ${t.andUp} is not null and ${t.northernAge} is null and ${t.southernAge} is null)

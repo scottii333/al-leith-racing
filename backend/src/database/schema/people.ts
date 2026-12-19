@@ -40,7 +40,7 @@ export const profiles = app.table(
     ),
     check(
       'profiles_full_name_length',
-      sql`char_length(${t.fullName}) between 1 and 80`,
+      sql`char_length(${t.fullName}) between 1 and 80 and ${t.fullName} = btrim(${t.fullName}) and ${t.fullName} !~ '[\\u0001-\\u001F\\u007F-\\u009F]'`,
     ),
     // An agreement always says both when and to which rules, never only one of them.
     check(

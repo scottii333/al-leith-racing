@@ -48,3 +48,14 @@ describe('cleanResetCode', () => {
     expect(cleanResetCode('12345a')).toBeUndefined();
   });
 });
+
+describe('Arabic digits and box limits', () => {
+  it('reads a reset code typed with Arabic-Indic digits', () => {
+    expect(cleanResetCode('١٢٣٤٥٦')).toBe('123456');
+  });
+
+  it('keeps an email within the 128 characters an account can have', () => {
+    expect(EMAIL_MAX).toBe(128);
+    expect(cleanEmail(`${'a'.repeat(EMAIL_MAX)}@x.com`)).toBeUndefined();
+  });
+});
