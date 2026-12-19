@@ -8,23 +8,33 @@ export const SHOW_KINDS = [
   'reports_closed',
   'hidden_or_restored',
   'race_days_removed',
+  'content_changes',
 ] as const;
 export type ShowKind = (typeof SHOW_KINDS)[number];
+
+/** The parts of the public content a "Content changes" entry can be about (`&content=`). */
+export const CONTENT_KINDS = ['wins', 'team', 'horses', 'stable_numbers'] as const;
+export type ContentKind = (typeof CONTENT_KINDS)[number];
 
 /** What the admin chose on the Filter sheet; a missing part means "All", "Anything" or "Any". */
 export type RecordFilter = {
   show?: ShowKind;
   reported?: ReportedKind;
+  content?: ContentKind;
   month?: number;
   year?: number;
 };
 
 export const NO_FILTER: RecordFilter = {};
 
-/** "Reported" only makes sense for closed reports, so it is dropped when Show is anything else. */
+/** "Reported" and "Content" belong to one Show line each, so they are dropped under any other. */
 export function tidyFilter(filter: RecordFilter): RecordFilter {
-  const { reported, ...rest } = filter;
-  return filter.show === 'reports_closed' && reported ? { ...rest, reported } : rest;
+  const { reported, content, ...rest } = filter;
+  return {
+    ...rest,
+    ...(filter.show === 'reports_closed' && reported && { reported }),
+    ...(filter.show === 'content_changes' && content && { content }),
+  };
 }
 
 /** Whether any choice is on; the Filter button on the record turns dark then. */
@@ -33,10 +43,11 @@ export const isFiltered = (filter: RecordFilter): boolean =>
 
 /** The question's tail for our server: only the choices that are on. */
 export function filterQuery(filter: RecordFilter, timeZone: string): string {
-  const { show, reported, month, year } = tidyFilter(filter);
+  const { show, reported, content, month, year } = tidyFilter(filter);
   const parts = [
     show && `show=${show}`,
     reported && `reported=${reported}`,
+    content && `content=${content}`,
     year !== undefined && `year=${year}`,
     month !== undefined && `month=${month}`,
     // The day an entry falls on is the day the phone shows, so the server needs the phone's zone.

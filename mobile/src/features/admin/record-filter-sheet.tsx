@@ -10,11 +10,14 @@ import { useRecordCount } from '@/lib/api/admin-record';
 import { NO_FILTER, type RecordFilter, tidyFilter } from '@/lib/api/record-filter';
 
 import {
+  CONTENT_CHOICES,
+  contentOn,
   monthNames,
   recordYears,
   REPORTED_CHOICES,
   reportedOn,
   SHOW_CHOICES,
+  withContent,
   withDate,
   withReported,
   withShow,
@@ -28,7 +31,7 @@ export type RecordFilterSheetProps = {
   onClose: () => void;
 };
 
-/** The Filter sheet of the admin record: Show, Reported (closed reports only), Date. */
+/** The Filter sheet of the admin record: Show, Reported or Content (one each), Date. */
 export function RecordFilterSheet({ visible, applied, onApply, onClose }: RecordFilterSheetProps) {
   const { t } = useTranslation();
   return (
@@ -70,6 +73,10 @@ function Sections({ draft, setDraft }: SectionsProps) {
     id,
     label: t(`adminRecord.filter.reporteds.${id}`),
   }));
+  const contents: SelectOption[] = CONTENT_CHOICES.map((id) => ({
+    id,
+    label: t(`adminRecord.filter.contents.${id}`),
+  }));
   return (
     <>
       <SheetSection title={t('adminRecord.filter.show')} one={false}>
@@ -84,19 +91,34 @@ function Sections({ draft, setDraft }: SectionsProps) {
           testID="filter-show"
         />
       </SheetSection>
-      <SheetSection title={t('adminRecord.filter.reported')} one={false}>
-        <SelectField
-          hideLabel
-          caret="down"
-          disabled={!reportedOn(draft)}
-          label={t('adminRecord.filter.reported')}
-          placeholder={t('adminRecord.filter.reporteds.any')}
-          options={reporteds}
-          value={draft.reported ?? 'any'}
-          onChange={(id) => setDraft(withReported(draft, id))}
-          testID="filter-reported"
-        />
-      </SheetSection>
+      {contentOn(draft) ? (
+        <SheetSection title={t('adminRecord.filter.content')} one={false}>
+          <SelectField
+            hideLabel
+            caret="down"
+            label={t('adminRecord.filter.content')}
+            placeholder={t('adminRecord.filter.contents.any')}
+            options={contents}
+            value={draft.content ?? 'any'}
+            onChange={(id) => setDraft(withContent(draft, id))}
+            testID="filter-content"
+          />
+        </SheetSection>
+      ) : (
+        <SheetSection title={t('adminRecord.filter.reported')} one={false}>
+          <SelectField
+            hideLabel
+            caret="down"
+            disabled={!reportedOn(draft)}
+            label={t('adminRecord.filter.reported')}
+            placeholder={t('adminRecord.filter.reporteds.any')}
+            options={reporteds}
+            value={draft.reported ?? 'any'}
+            onChange={(id) => setDraft(withReported(draft, id))}
+            testID="filter-reported"
+          />
+        </SheetSection>
+      )}
       <SheetSection title={t('adminRecord.filter.date')} one={false}>
         <MonthYearField
           month={draft.month}

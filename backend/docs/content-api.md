@@ -2,7 +2,7 @@
 
 **In plain words:** this page is the exact agreement between our server and the app for the content system (the "CMS", [decision 0092](../../mobile/docs/decisions/0092-cms-for-public-content.md)). It says which addresses exist, who may call each, the shape of every answer, every limit on every field, every error and how the answer is cached. The server engineers and the app engineer build against this page at the same time, so a change here is a change to both and is made in the same pull request. Rules R32 to R35 in [spec.md](../../mobile/docs/spec.md) say what must be true; this page says how.
 
-**State (2026-12-20):** the contract is written, nothing is built. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
+**State (2026-12-20):** the contract is written. Built so far: the schema (B1), the shared rules (B2) and the admin addresses for trainers (B3, `src/content/trainers/`) and for wins (B5, `src/content/wins/`, `test/content-wins.e2e-spec.ts`). The rest is built slice by slice. The old admin addresses `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` are already gone. The old public addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers` and `GET /trainers/:slug` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
 
 **Built so far (slice B4):** the five addresses of the public horses, `GET`, `POST`, `PATCH`, `DELETE` and `POST .../restore` under `/admin/content/horses` (`src/content/horses/`, tests in `test/content-horses.e2e-spec.ts`). A horse's `bredIn` may be left out or `null` (the seed has horses without one). An edit that changes nothing saves nothing: the same version comes back and the record gets no line. Hiding or restoring one that is already so answers 204 and writes nothing.
 
@@ -79,6 +79,7 @@ Built from explicit column lists, never `select *`. Hidden rows are not in it. I
       "goingEn": null,
       "goingAr": null,
       "winningTime": null,
+      "odds": "12/1",
       "horseId": "0193a1f2-7d00-7000-8000-00000000a003",
       "trainerIds": ["0193a1f2-6c1e-7a3b-8d11-2f6b7c9e0a42"],
       "otherTrainerEn": null,
@@ -164,6 +165,7 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 
 (plus every key of the public item). `hidden` is `true` for a hidden item. `version` starts at 1 and grows by 1 on every change to the row, including hide, restore, reorder, photo and horses changes. `trainers` items also carry `horseIds` (all trainers, hidden horses left out); wins carry `trainerIds` (hidden trainers left out) and `horseId` (always set, even when the horse is hidden, so the editor can say so).
 
+- Trainers: inside a country the shown ones come first in their place, then the hidden ones. A reorder saves each moved trainer in two steps, so its `version` grows by 2, not 1. A guard answer (401, 403) is sent before the handler and has no `Cache-Control: no-store`; it holds no data.
 - `GET /admin/content/trainers|horses|wins` answers `{ "items": [ ...admin items... ], "total": 14 }`: **the whole set, in the order of section 2, not paged**, at most 500 rows. This is the one exception to "every list comes in pages": content is a few dozen rows, and Reorder and the phone-side search need all of them. (If `total` ever passes 300, decision 0092 says to page them.)
 - `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`.
 
@@ -193,7 +195,7 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 {
   "horseId": "uuid", "trainerIds": ["uuid"], "otherTrainerEn": null, "otherTrainerAr": null,
   "raceDate": "2026-11-20", "country": "uae", "grade": null, "surface": "dirt",
-  "goingEn": null, "goingAr": null, "winningTime": null,
+  "goingEn": null, "goingAr": null, "winningTime": null, "odds": null,
   "raceNameEn": "...", "raceNameAr": "...", "racecourseEn": "...", "racecourseAr": "...",
   "categoryEn": "...", "categoryAr": "...", "distanceEn": null, "distanceAr": null,
   "jockeyEn": null, "jockeyAr": null, "marginEn": null, "marginAr": null,
@@ -261,6 +263,7 @@ The server (zod, `.strict()`) and the database (check constraints with the same 
 | `surface` | optional `turf`, `dirt` or `all_weather` |
 | `goingEn`, `goingAr` | optional, both or neither, 1 to 40, the going as the record gives it ("good-soft", "standard") |
 | `winningTime` | optional, `^([0-9]:)?[0-5]?[0-9]\.[0-9]{1,2}$`, as racing writes it (`1:12.90`, `1:26.2`, `55.08`) |
+| `odds` | optional, 1 to 20, the betting odds as the race record gives them (`12/1`, `11/10 favourite`); the plain-text rules below, no Latin-letter rule since a fraction has none |
 | `raceNameEn`, `raceNameAr` | required, 1 to 120 |
 | `racecourseEn`, `racecourseAr` | required, 1 to 80 |
 | `categoryEn`, `categoryAr` | required, 1 to 80 |
@@ -269,12 +272,12 @@ The server (zod, `.strict()`) and the database (check constraints with the same 
 | `marginEn`, `marginAr` | optional, both or neither, 1 to 40 ("2.57 lengths", "A neck") |
 | `fieldSize` | optional, whole number 2 to 40 |
 | `prizeAed` | optional, whole number 0 to 2,000,000,000: the winner's share, in dirhams |
-| `reportEn`, `reportAr` | required, 1 to 2,000; new lines allowed, never more than two in a row |
+| `reportEn`, `reportAr` | both or neither, 1 to 2,000; new lines allowed, never more than two in a row. **Required when a win is made** (400 `reportEn`), and once a win has a report it cannot be emptied (400); a win that never had one (three have none) can still be saved without it |
 | `photoAltEn`, `photoAltAr` | optional, both or neither, 1 to 300; required before the photo is attached, cannot be cleared while it is there |
 | `photoFocusX` | optional, whole number 0 to 100 |
 | `newsPhotoAltEn`, `newsPhotoAltAr` | the same rule as `photoAltEn/Ar`, for the second photo |
 
-A win is a duplicate (409 `win_exists`) when a shown win has the same `horseId`, `raceDate` and `raceNameEn` whatever the capitals.
+A win is a duplicate (409 `win_exists`) when a shown win has the same `horseId`, `raceDate` and `raceNameEn` whatever the capitals; the database repeats it as a partial unique index (`wins_duplicate_key`). The `*Ar` boxes follow the plain-text rules but do not need an Arabic letter, since some real Arabic names are written in Latin; the `*En` boxes need a Latin letter.
 
 ### Stable numbers
 
@@ -351,11 +354,11 @@ Every successful write calls `recordAudit(tx, ...)` in the same transaction (the
 | Hide / bring back | `hide` / `restore` | the same tables | the id | `{}` |
 | Reorder a country | `reorder` | `trainers` | the first id of the new order | `{ "country": "uk", "count": 5 }` |
 
-The record never keeps any of the words (decision 0066). `stable_facts` has a UUID `id` made by the migration so it can be a `target_id`, and a one-row rule (a unique index on a constant). `GET /audit-log`: the `show` filter gains `content_changes` (the five actions above on the four content tables), and `hidden_or_restored` keeps including the hide and restore of content items. The entry's `target` for a content item is `null` (it names accounts only); the app writes the sentence from `action`, `targetTable` and, for a win or trainer, nothing more (R35).
+The record never keeps any of the words (decision 0066). `stable_facts` has a UUID `id` made by the migration so it can be a `target_id`, and a one-row rule (a unique index on a constant). `GET /audit-log`: the `show` filter gains `content_changes` (the five actions above on the four content tables), with an optional `content` (`wins`, `team`, `horses`, `stable_numbers`; only with `content_changes`) for one table of them, and `hidden_or_restored` keeps including the hide and restore of content items. The entry's `target` for a content item is `null` (it names accounts only); the app writes the sentence from `action`, `targetTable` and, for a win or trainer, nothing more (R35).
 
 ## 11. What the database needs (for the migration slice)
 
-Schema `content`: the five tables move there (`ALTER TABLE ... SET SCHEMA`), `content.horses`, `content.trainer_horses` (`trainer_id`, `horse_id`, `position`, primary key both ids) and `content.stable_facts` are new, `wins.horse_id` points at `content.horses`, every table has `updated_at` and `version int not null default 1`, trainers get `full_name_ar`, `bio_en/ar`, `photo_key`, `photo_alt_en/ar`, `position` (replacing `team_order`), wins get `going_en/ar`, `margin_en/ar`, `field_size`, `prize_aed`, `other_trainer_en/ar`, `photo_focus_x`, `photo_key`, `news_photo_key`, `news_photo_alt_en/ar`. Each limit and both-or-neither rule above is a named check constraint (tested in `backend/test/database.e2e-spec.ts`). The first data is loaded by a seed script from the app's current static data (`mobile/src/lib/data`, `mobile/src/messages`), run by the owner against the development database: where the static `facts.surface` held more than the three surfaces ("Good-soft turf", "Sand", "All-weather (standard)") the seed maps to the nearest `surface` and keeps the rest in `goingEn/goingAr`; the 3 wins with a `newsPhoto` (Spareo, Karama, Majd) fill `news_photo_*`; the app's bundled photos are uploaded once by the owner (the owner makes every AWS change).
+Schema `content`: the five tables move there (`ALTER TABLE ... SET SCHEMA`), `content.horses`, `content.trainer_horses` (`trainer_id`, `horse_id`, `position`, primary key both ids) and `content.stable_facts` are new, `wins.horse_id` points at `content.horses`, every table has `updated_at` and `version int not null default 1`, trainers get `full_name_ar`, `bio_en/ar`, `photo_key`, `photo_alt_en/ar`, `position` (replacing `team_order`), wins get `going_en/ar`, `odds` (text, 1 to 20, no space at either end), `margin_en/ar`, `field_size`, `prize_aed`, `other_trainer_en/ar`, `photo_focus_x`, `photo_key`, `news_photo_key`, `news_photo_alt_en/ar`. The wins slice (B5) added `odds` and four more checks in one migration: a prize from 0 to 2,000,000,000 (`wins_prize_aed`), a length check for distance and jockey (`wins_distance_jockey_length`), no space at either end of any required or optional word (`wins_text_trimmed`), and the duplicate-win index. Each limit and both-or-neither rule above is a named check constraint (tested in `backend/test/database.e2e-spec.ts`). The first data is loaded by a seed script from the app's current static data (`mobile/src/lib/data`, `mobile/src/messages`), run by the owner against the development database: where the static `facts.surface` held more than the three surfaces ("Good-soft turf", "Sand", "All-weather (standard)") the seed maps to the nearest `surface` and keeps the rest in `goingEn/goingAr`; the 3 wins with a `newsPhoto` (Spareo, Karama, Majd) fill `news_photo_*`; the app's bundled photos are uploaded once by the owner (the owner makes every AWS change).
 
 ## 12. Tests the contract promises
 
