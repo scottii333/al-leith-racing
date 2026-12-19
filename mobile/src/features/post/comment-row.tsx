@@ -17,6 +17,7 @@ import { mayReportComment } from '@/features/report/report-target';
 import { useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
+import { commentOptionsTitle } from './comment-options-title';
 import { PersonAvatar, usePersonName } from './person-avatar';
 
 const AVATAR = size.thumb / 2;
@@ -64,6 +65,7 @@ function RowMenu({
   onEdit,
 }: Pick<CommentRowProps, 'comment' | 'postKey' | 'onEdit'>) {
   const { t } = useTranslation();
+  const nameOf = usePersonName();
   const theme = useTheme();
   const session = useSession();
   const openScreen = useOpenScreen();
@@ -98,11 +100,13 @@ function RowMenu({
       onPress: () => openScreen(`/members/report/${comment.id}?kind=comment`),
     },
   ].filter((choice) => choice !== false);
-  const open = () =>
-    Alert.alert(t('comments.optionsTitle'), undefined, [
+  const open = () => {
+    const title = commentOptionsTitle(mayEdit, nameOf(comment.author));
+    Alert.alert(t(title.key, title.values), undefined, [
       ...choices,
       { text: t('comments.cancel'), style: 'cancel' as const },
     ]);
+  };
   return (
     <Pressable
       accessibilityRole="button"
