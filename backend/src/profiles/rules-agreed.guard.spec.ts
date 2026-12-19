@@ -91,6 +91,8 @@ const ALLOWED_WITHOUT_RULES = new Set([
   'RaceEntriesController.restore',
   'HorsesController.restore',
   'HorseWinsController.restore',
+  // Figures, not words one member writes for others.
+  'StableFactsController.save',
 ]);
 const WRITES = [RequestMethod.POST, RequestMethod.PUT, RequestMethod.PATCH];
 

@@ -2,7 +2,7 @@
 
 **In plain words:** this page is the exact agreement between our server and the app for the content system (the "CMS", [decision 0092](../../mobile/docs/decisions/0092-cms-for-public-content.md)). It says which addresses exist, who may call each, the shape of every answer, every limit on every field, every error and how the answer is cached. The server engineers and the app engineer build against this page at the same time, so a change here is a change to both and is made in the same pull request. Rules R32 to R35 in [spec.md](../../mobile/docs/spec.md) say what must be true; this page says how.
 
-**State (2026-12-20):** the contract is written, nothing is built. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
+**State (2026-12-20):** the contract is written. Built so far: the schema (slice B1), the shared rules (B2), the public answer `GET /content` and the stable numbers' two admin addresses (B6: `src/content/public/`, `src/content/stable-facts/`). The trainer, horse and win admin addresses are not built yet. The old addresses `GET /wins`, `GET /wins/:slug`, `GET /trainers`, `GET /trainers/:slug`, `POST /wins`, `DELETE /wins/:id` and `POST /wins/:id/restore` ([architecture.md](./architecture.md#the-addresses)) are removed when the new ones are in use (slice B7), so public and admin addresses never mix.
 
 ## 1. The addresses and who may call them
 
@@ -143,6 +143,7 @@ How the app uses each part:
 - `If-None-Match` equal to the tag: **304**, no body, the same headers.
 - Every request first runs one cheap query (`max(updated_at)` and the count over the content tables), then compares. The server may keep the built body in memory **only while the tag is the same and for at most 30 minutes**, so the links in it still have at least 30 minutes left. A changed tag rebuilds at once, also on a second server.
 - **The app may send `If-None-Match` only when the copy it holds is under 45 minutes old.** An older copy has links that may be near expiry, so the app asks without the header and takes the full answer with fresh links.
+- Built as written in `src/content/public/`. The unchanged-check counts the link rows too (`trainer_horses`, `win_trainers`), so changing only a trainer's horse list or a win's trainers moves the tag even if a route forgot to touch the parent row. If the stable numbers row was never seeded the answer is **500** (an incomplete answer would show wrong facts, and the app keeps its saved copy).
 - Throttle: `@Throttle({ default: { limit: 60, ttl: 60_000 } })` per address (the global 120 a minute still applies), 429 above. On AWS the WAF has a rate rule on `/content` (owner makes it in the console).
 - Errors: only 429 (too many requests) and 500. A photo that cannot get a link is sent as `null` and the rest answers (as `PhotoFiles.url` does today), so a storage problem never hides the content.
 
@@ -163,7 +164,8 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 (plus every key of the public item). `hidden` is `true` for a hidden item. `version` starts at 1 and grows by 1 on every change to the row, including hide, restore, reorder, photo and horses changes. `trainers` items also carry `horseIds` (all trainers, hidden horses left out); wins carry `trainerIds` (hidden trainers left out) and `horseId` (always set, even when the horse is hidden, so the editor can say so).
 
 - `GET /admin/content/trainers|horses|wins` answers `{ "items": [ ...admin items... ], "total": 14 }`: **the whole set, in the order of section 2, not paged**, at most 500 rows. This is the one exception to "every list comes in pages": content is a few dozen rows, and Reorder and the phone-side search need all of them. (If `total` ever passes 300, decision 0092 says to page them.)
-- `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`.
+- `GET /admin/content/stable-facts` answers the `stableFacts` object of the public answer plus `version` and `updatedAt`. When the row was never seeded (`npm run db:seed:content`) it answers **404**, and so does `PUT`.
+- `PUT /admin/content/stable-facts` that changes no figure writes nothing: the version stays and no record line is made.
 
 ## 5. Writes
 
