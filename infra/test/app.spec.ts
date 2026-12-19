@@ -1,21 +1,12 @@
-import { App } from 'aws-cdk-lib';
-import { buildApp } from '../lib/app.js';
 import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
-import { loadConfig } from '../lib/config/load-config.js';
 import { STANDARD_TAG_KEYS } from '../lib/aspects/standard-tags.js';
+import { buildPlace } from './helpers.js';
 
 const PARTS = ['network', 'data', 'auth', 'media', 'api', 'pipeline'];
 
-// The same switch that cdk.json turns on, so a failed check stops the build in tests too.
+// Stack-level tags are checked here, so the switch that moves tags onto resources is turned off.
 function build(name: string) {
-  const config = loadConfig({
-    context: (key) => ({ env: name, account: '123456789012' })[key],
-    env: {},
-  });
-  const app = new App({
-    context: { '@aws-cdk/core:validateAgainstDefaultRules': true },
-  });
-  return { config, assembly: buildApp(config, app).synth() };
+  return buildPlace(name, { '@aws-cdk/core:explicitStackTags': false });
 }
 
 describe('buildApp', () => {

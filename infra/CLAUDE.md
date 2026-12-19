@@ -4,7 +4,7 @@ Rules for `infra/`. The root `CLAUDE.md` applies too; security rules only ever g
 
 ## What this is
 
-The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today it is a scaffold:** six empty stacks per place, the checks around them, and nothing that costs money. Each stack gets its resources in its own small pull request.
+The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** six stacks per place; `auth` has its resources, the other five are still empty, and nothing is deployed. Each stack gets its resources in its own small pull request.
 
 ## Who changes AWS
 

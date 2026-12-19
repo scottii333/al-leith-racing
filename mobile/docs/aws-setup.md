@@ -222,6 +222,27 @@ What should come back:
 
 **Then:** the first real horse or member photo upload from the simulator proves the whole path, done with the owner's go when the app screens exist.
 
+## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0094, not deployed yet)
+
+**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. Nothing in AWS changed: this is only code, checked by tests and by AWS's security rules on every build. The owner will deploy it later, once per place, after the new accounts exist and "Activate advanced features" is pressed (decision 0054).
+
+What it will make, per place (`preview`, `production`; `development` stays hand-made):
+
+| Part | Name | Notes |
+|---|---|---|
+| Sign-in pool | `alr-<place>-members` | Same settings as the table "User pool" above. Production: deletion protection on and the pool is kept if the stack is deleted. |
+| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. |
+
+**What the owner will do later (each one small step, Claude guides and checks read-only):**
+
+1. In the new account, run `npx cdk bootstrap` once (it creates the tool's own helper bucket and roles), then `npx cdk diff` and `npx cdk deploy alr-<place>-auth` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+2. Read the stack outputs (`UserPoolId`, `UserPoolClientId`). They are public values, not secrets: they go into the EAS settings of that place (`EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`) and the server's settings (`COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`).
+3. Invite the first system admin in the console (Cognito, Users, Create user, email invitation, mark the email verified), as on 2026-12-14. Every later member is invited from the app.
+4. Production email sender: Cognito's own sender allows about 50 emails a day. SES does not exist in the UAE region, and AWS allows a UAE pool to send through SES only in Frankfurt (`eu-central-1`) or London. So the owner verifies `al-leithracing.com` (DKIM) and asks for production access in SES **Frankfurt**, and the identity's sending policy must trust `cognito-idp.me-central-1.amazonaws.com`. Then a small setting that points the pool at that address is added in its own pull request. Names and email addresses in invites then pass through Frankfurt: the privacy policy says so.
+5. The server's permission for the pool (the same shape as `alr-dev-api-cognito-members`) belongs to the later `api` stack, not to this one.
+
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0094.
+
 ## How to check it (read-only)
 
 ```

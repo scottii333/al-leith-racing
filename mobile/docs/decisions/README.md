@@ -95,6 +95,7 @@
 | [0089](./0089-horse-and-profile-photos.md) | A horse gets one photo, set by the trainer who added it, and every member one photo of their own: the phone uploads straight to private storage with a short link, then our server checks the file and keeps its name; reads show a one-hour `photoUrl`; the database keeps each photo inside its owner's folder; old files wait for the clean-up job; the server is built, the app is planned | Accepted |
 | [0091](./0091-updates-stay-when-a-horse-is-removed.md) | An update stays visible when its horse is removed, with no horse name (replaces point 2 of 0077) | Accepted |
 | [0092](./0092-cms-for-public-content.md) | A CMS for public content: the system admin adds, edits, hides and orders the wins, the Team trainers, the stable's horses and the stable numbers; the app reads them from one public `GET /content`, with a bundled offline snapshot, both languages typed by the admin, live at once with hide, and 1-hour signed photo links | Accepted |
+| [0094](./0094-sign-in-pool-as-code.md) | The sign-in pool is written as code in `infra/` (same settings as the hand-made development one; SES for production waits in Frankfurt) | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision
