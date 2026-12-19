@@ -6,11 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowBack } from '@/components/ui/arrow-icons';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { mayReportMember } from '@/features/report/report-target';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
@@ -42,11 +44,13 @@ type ProfileViewProps = {
   posts: readonly FeedPost[] | undefined;
   /** Where those updates stand while they load. */
   postLoad: Loadable;
+  /** The pull-down that asks our server again for the updates and horses. */
+  pull?: PullDown;
 };
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
 export function ProfileView(props: ProfileViewProps) {
-  const { owner, own, opened, horseLoad, postLoad } = props;
+  const { owner, own, opened, horseLoad, postLoad, pull } = props;
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { passed, onScroll: onCoverScroll } = useCoverPassed(
@@ -68,6 +72,7 @@ export function ProfileView(props: ProfileViewProps) {
       {/* A list, so a trainer with many updates only draws the rows of photos on screen. */}
       <Animated.FlatList
         ref={scrollRef}
+        refreshControl={pullDownControl(pull)}
         data={tab === 'posts' ? inRowsOf(profile.posts, 3) : []}
         keyExtractor={(row) => row.map((post) => post.key).join()}
         renderItem={({ item }) => <PostsRow posts={item} tile={tile} />}
@@ -78,6 +83,7 @@ export function ProfileView(props: ProfileViewProps) {
               own={own}
               horsesCounted={horsesReady}
               postsCounted={postsReady}
+              pull={pull}
             />
             <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
               <ProfileTabs value={tab} onChange={setTab} />

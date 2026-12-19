@@ -8,12 +8,13 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
 import { PostCard } from '@/features/members/post-card';
 import { PostCardPlaceholders } from '@/features/members/post-card-placeholder';
-import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { loadState } from '@/lib/api/load-state';
+import { useRefreshUpdateLists } from '@/lib/api/refresh-lists';
 
 import { useVisiblePost } from './visible-post';
 
@@ -34,7 +35,12 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const { post } = server;
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: post !== undefined, slow, failed: server.failed });
-  const pull = usePullRefresh(server.reload, server.failed && state === 'ready');
+  // The comments, replies, likers and viewers are asked again only where they are on screen.
+  const refreshLists = useRefreshUpdateLists(post?.key);
+  const pull = usePullRefresh(
+    reloadTogether([server.reload, refreshLists]),
+    server.failed && state === 'ready',
+  );
   if (post === null)
     return (
       <ScreenPlaceholder

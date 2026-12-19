@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { useFeedPosts } from '@/features/members/feed-post';
 
+import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useOwnHorses } from '@/lib/api/horses';
@@ -31,6 +32,11 @@ export function OwnProfileScreen() {
     slow: postsSlow,
     failed: feed.failed,
   });
+  // Failing with an older copy on screen shows the short note; with none, the tab says so itself.
+  const pull = usePullRefresh(
+    reloadTogether([server.reload, feed.reload]),
+    (server.failed && state === 'ready') || (feed.failed && postState === 'ready'),
+  );
   if (!session) return null;
   const owner = {
     id: session.userId,
@@ -47,6 +53,7 @@ export function OwnProfileScreen() {
       horseLoad={{ state, retry: server.reload }}
       posts={feed.posts}
       postLoad={{ state: postState, retry: feed.reload }}
+      pull={pull}
     />
   );
 }

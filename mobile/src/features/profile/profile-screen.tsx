@@ -9,6 +9,7 @@ import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { useTrainerList } from '@/hooks/use-trainer-list';
 import { useTrainerPosts } from '@/features/members/feed-post';
+import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useHorses } from '@/lib/api/horses';
@@ -41,7 +42,8 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
     trainerState: list.state,
   });
 
-  if (choice.show === 'profile') return <TrainerProfile account={choice.account} opened={opened} />;
+  if (choice.show === 'profile')
+    return <TrainerProfile account={choice.account} opened={opened} reloadAccount={list.reload} />;
   if (choice.show === 'not-found')
     return (
       <ScreenPlaceholder
@@ -53,14 +55,27 @@ export function ProfileScreen({ personKey, opened = false }: ProfileScreenProps)
   return <ProfileNotLoaded state={choice.show} onRetry={list.reload} />;
 }
 
+type TrainerProfileProps = {
+  account: TrainerAccount;
+  opened: boolean;
+  /** Asks our server again for the trainer accounts, so a new name or photo shows. */
+  reloadAccount: () => Promise<unknown>;
+};
+
 /** The profile once the account is known: their updates and horses from our server (rule R3). */
-function TrainerProfile({ account, opened }: { account: TrainerAccount; opened: boolean }) {
+function TrainerProfile({ account, opened, reloadAccount }: TrainerProfileProps) {
   const { t } = useTranslation();
   const updates = useTrainerPosts(account.id);
   const server = useHorses();
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const postLoad = useLoadable(updates.posts, updates);
   const horseLoad = useLoadable(server.horses, server);
+  // Failing with an older copy on screen shows the short note; with none, the tab says so itself.
+  const pull = usePullRefresh(
+    reloadTogether([updates.reload, server.reload, reloadAccount]),
+    (updates.failed && postLoad.state === 'ready') ||
+      (server.failed && horseLoad.state === 'ready'),
+  );
   return (
     <ProfileView
       owner={{ ...account, role: t('members.roles.trainer') }}
@@ -70,6 +85,7 @@ function TrainerProfile({ account, opened }: { account: TrainerAccount; opened: 
       postLoad={postLoad}
       horses={horses}
       horseLoad={horseLoad}
+      pull={pull}
     />
   );
 }
