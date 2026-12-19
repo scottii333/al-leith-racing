@@ -88,3 +88,22 @@ describe('PhotoFiles.url', () => {
     await expect(files.url('horses/a/b.jpg')).resolves.toBeNull();
   });
 });
+
+describe('PhotoFiles for public content photos', () => {
+  it('names the file under content/<kind>/<id>/ and checks it only in that folder', async () => {
+    const { files } = setUp({ bytes: 100, contentType: 'image/jpeg' });
+    const link = await files.uploadLink('content-wins', ID, {
+      contentType: 'image/jpeg',
+      bytes: 5000,
+    });
+    expect(link.key).toMatch(
+      new RegExp(`^content/wins/${ID}/[0-9a-f-]{36}\\.jpg$`),
+    );
+    await expect(
+      files.check('content-wins', ID, link.key),
+    ).resolves.toBeUndefined();
+    await expect(
+      files.check('content-trainers', ID, link.key),
+    ).rejects.toMatchObject({ status: 400 });
+  });
+});
