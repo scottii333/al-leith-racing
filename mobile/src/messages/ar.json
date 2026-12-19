@@ -1424,6 +1424,7 @@
     "closed": "مغلقة",
     "empty": "لا توجد بلاغات",
     "cantLoad": "تعذّر تحميل البلاغات",
+    "cantClose": "تعذّر إغلاق هذا البلاغ",
     "openCount": "{count} مفتوحة",
     "accountRole": "حساب · {role}",
     "quote": "«{text}»",

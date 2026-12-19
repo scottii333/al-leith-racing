@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 
-import { ErrorText } from '@/components/ui/error-text';
 import { Icon, type IconName } from '@/components/ui/icon';
-import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { withAlpha } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useBack } from '@/hooks/use-back';
@@ -14,20 +12,25 @@ import type { AdminReport, ReportAction } from '@/lib/api/admin-reports-read';
 import { formatNumber } from '@/lib/format-number';
 import { showToast } from '@/lib/toast';
 
-import { accessPerson, allowedActions, closeOutcome, doneKey } from './report-list';
+import { DecisionTitle } from './report-closed';
+import {
+  accessPerson,
+  allowedActions,
+  closeOutcome,
+  closeProblemKey,
+  doneKey,
+} from './report-list';
 
 type T = ReturnType<typeof useTranslation>['t'];
 
-/** Closes the report with one action, then goes back with a toast, or says why it did not. */
+/** Closes the report with one action, then goes back with a toast, or says why it did not in an alert. */
 function useDecide(report: AdminReport) {
   const { t } = useTranslation();
   const close = useCloseReport();
   const back = useBack('/members/(account)/admin-reports');
   const [busy, setBusy] = useState<ReportAction>();
-  const [error, setError] = useState<MessageKey>();
   const decide = async (action: ReportAction) => {
     setBusy(action);
-    setError(undefined);
     const outcome = closeOutcome(await close(report.id, action));
     // The buttons stay off while the screen leaves, so a quick second tap sends nothing.
     if (outcome.back) {
@@ -36,9 +39,9 @@ function useDecide(report: AdminReport) {
       return;
     }
     setBusy(undefined);
-    setError('gone' in outcome ? 'reportSheet.notFound' : SAVE_PROBLEM_WORDS[outcome.problem]);
+    Alert.alert(t('adminReports.cantClose'), t(closeProblemKey(outcome)));
   };
-  return { busy, error, decide };
+  return { busy, decide };
 }
 
 /** Asks first with the phone's own two-button alert: Cancel, then the action in red. */
@@ -84,15 +87,10 @@ type DecisionProps = { report: AdminReport; others: number | undefined };
  */
 export function Decision({ report, others }: DecisionProps) {
   const { t } = useTranslation();
-  const { busy, error, decide } = useDecide(report);
+  const { busy, decide } = useDecide(report);
   return (
     <View className="gap-sm">
-      <Text
-        accessibilityRole="header"
-        className="px-xs text-eyebrow uppercase tracking-widest text-muted"
-      >
-        {t('adminReports.decision')}
-      </Text>
+      <DecisionTitle />
       {allowedActions(report.target).map((action) => (
         <DecisionButton
           key={action}
@@ -109,7 +107,6 @@ export function Decision({ report, others }: DecisionProps) {
         />
       ))}
       <AlsoCloses report={report} others={others} />
-      <ErrorText text={error ? t(error) : undefined} className="px-xs" />
     </View>
   );
 }
@@ -147,7 +144,7 @@ function DecisionButton({ title, icon, danger, busy, disabled, onPress }: Button
       accessibilityState={{ disabled, busy }}
       disabled={disabled}
       onPress={onPress}
-      className={`min-h-control flex-row items-center justify-center gap-sm rounded-full px-lg active:opacity-70 ${danger ? '' : 'border border-primary'} ${disabled && !busy ? 'opacity-40' : 'opacity-100'}`}
+      className={`min-h-control flex-row items-center justify-center gap-snug rounded-full px-lg active:opacity-70 ${danger ? '' : 'border border-primary'} ${disabled && !busy ? 'opacity-40' : 'opacity-100'}`}
       style={danger ? { backgroundColor: withAlpha(theme.error, 0.12) } : undefined}
     >
       {busy ? (
