@@ -4,7 +4,23 @@
 
 **State (2026-12-20):** the container image is built and tested on this computer. It is not pushed anywhere yet.
 
-## The container image
+## Settings in each environment
+
+Every environment sets the same names; only the values differ. The full list with meanings is in [architecture.md](./architecture.md#settings); the environments themselves are in [mobile/docs/environments.md](../../mobile/docs/environments.md). Settings that are secrets live in SSM Parameter Store (SecureString) of that environment's own AWS account and are given to the task when it starts.
+
+| Setting | Development (this computer) | Preview (testers) | Production (live) |
+|---|---|---|---|
+| `NODE_ENV` | `development` | `production` (so `/docs` stays off) | `production` |
+| `DATABASE_URL` | practice database in Docker | preview RDS, secret | production RDS, secret |
+| `DATABASE_SSL` | unset | `true` | `true` |
+| `TRUSTED_PROXIES` | `0` | `1` | `1` (more if a load balancer is added) |
+| `ORIGIN_SECRET` | unset | secret, own value | secret, own value |
+| `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | development pool | preview pool | production pool |
+| `MEDIA_BUCKET` | development bucket | preview bucket | production bucket |
+
+Preview and production are two AWS accounts with different pools, so a preview pass is refused by the production server, and no secret is shared.
+
+
 
 The `Dockerfile` in `backend/` makes one image that runs on ECS Fargate. The same image is used for the live server and for the one-off database task, with a different start command.
 
