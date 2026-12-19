@@ -795,7 +795,6 @@
       "breed": "Breed",
       "sire": "Sire",
       "dam": "Dam",
-      "colour": "Colour",
       "bredIn": "Bred in",
       "trainer": "Trainer"
     },
