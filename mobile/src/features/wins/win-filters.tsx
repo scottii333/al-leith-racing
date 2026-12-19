@@ -2,11 +2,11 @@ import { Pressable, ScrollView, Text } from 'react-native';
 
 import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
-import type { Win } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { filterChips, type WinFilter } from '@/lib/data/wins-filter';
 
 type WinFiltersProps = {
-  wins: readonly Win[];
+  wins: readonly PublicWin[];
   value: WinFilter;
   onChange: (filter: WinFilter) => void;
   /** Space at both ends of the row, so it lines up with the page edges. */

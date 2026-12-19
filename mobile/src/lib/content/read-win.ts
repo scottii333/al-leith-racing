@@ -53,6 +53,12 @@ function photoParts(row: Row) {
   };
 }
 
+/** The betting odds, kept only when they fit the 20 letters our server allows. */
+function oddsOf(value: unknown): string | undefined {
+  const written = text(value);
+  return written && written.length <= 20 ? written : undefined;
+}
+
 /** The words every win needs in both languages, or nothing when one is missing. */
 function requiredWords(row: Row) {
   const raceName = pairOf(row, 'raceName');
@@ -90,6 +96,7 @@ export function readWin(value: unknown): ContentWin | undefined {
     grade: GRADES.find((known) => known === row.grade),
     surface: SURFACES.find((known) => known === row.surface),
     winningTime: text(row.winningTime),
+    odds: oddsOf(row.odds),
     horseId,
     trainerIds: Array.isArray(row.trainerIds)
       ? row.trainerIds.map(idOf).filter((trainer) => trainer !== undefined)

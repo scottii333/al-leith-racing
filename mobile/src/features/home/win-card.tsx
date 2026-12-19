@@ -5,11 +5,11 @@ import { GlassChip } from '@/components/ui/glass-chip';
 import { radius, size } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
 import { useTranslation } from '@/i18n';
-import type { Win } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
 
 type WinCardProps = {
-  win: Win;
+  win: PublicWin;
   /** The card's width in the sideways row. */
   width: number;
 };
@@ -18,8 +18,8 @@ type WinCardProps = {
 export function WinCard({ win, width }: WinCardProps) {
   const { t, language } = useTranslation();
   const openWin = useOpenWin();
-  const race = t(`wins.${win.key}.race`);
-  const place = `${t(`wins.${win.key}.venue`)} · ${formatDate(win.isoDate, language)}`;
+  const race = win.race;
+  const place = `${win.venue} · ${formatDate(win.isoDate, language)}`;
 
   return (
     <Pressable
@@ -35,7 +35,7 @@ export function WinCard({ win, width }: WinCardProps) {
       >
         <Image
           source={win.photo}
-          alt={t(`wins.${win.key}.alt`)}
+          alt={win.alt}
           contentFit="cover"
           contentPosition={win.focus ?? 'center'}
           transition={200}
