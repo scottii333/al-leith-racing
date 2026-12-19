@@ -36,6 +36,7 @@ Same names in light and dark. A screen says "foreground" or "background", never 
 | `hairline` | light sand | navy line | Thin 1-point lines between boxes |
 | `field` | warm sand | deep navy | The soft fill inside boxes you type in or choose from ([decision 0070](./decisions/0070-filled-input-fields.md)) |
 | `field-edge` | grey-blue | slate blue | The thin edge of those boxes at rest. It stands out at least 3 to 1 from the fill and the page (light 3.35 and 3.78, dark 3.32 and 4.10), as accessibility rules ask for edges (WCAG 1.4.11); checked by `tokens.test.ts` |
+| `locked` / `locked-edge` | warm grey fill and a paler edge | the card colour and its line | A box that shows a value nobody can change (`LockedField`, the horse's name once added). The edge is paler on purpose: a box that cannot be used is exempt from the 3 to 1 edge rule (WCAG 1.4.11); its words are checked at 4.5 to 1 by `tokens.test.ts` |
 | `gold` / `on-gold` | deep gold, white text | light gold, navy text | The Group 1 label only |
 | `hero-ink` | deep navy (same in dark) | the same | Navy that does not flip: the base under a cover picture and the writing on cream pills and circles |
 | `badge` / `on-badge` | red, white figures | brighter red, white figures | The number of unread notifications on the bell (owner's choice, option A, 2026-12-16, issue #263) |
@@ -49,11 +50,11 @@ A fixed ladder: `hair` 1, `xs` 4, `sm` 8, `compact` 12, `md` 16, `edge` 20 (the 
 
 ## Corners
 
-Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, the horse card's name pill `bar` 22, the race card's date tile `tile` 14, big result cards and the story card `hero` 28, tiles `xl` 24, and the comment box `pill` 25 (a pill 50 high). `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
+Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)); the update's text box takes `card` 20 through the field box's `radius`. Photo cards use `card` 20, the horse card's name pill `bar` 22, the race card's date tile `tile` 14, big result cards and the story card `hero` 28, tiles `xl` 24, and the comment box `pill` 25 (a pill 50 high). `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
-`min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (the widest a form grows). For code: the big result card is 420 tall (480 on tablets), a win card 220 wide with a 260 photo, a team card 148 wide with a 184 photo, and `wide` 1024 is where a sideways tablet shows two columns.
+`emptyCircle` 88 (the cream circle of an empty screen) and `yearWheel` 204 (the height of the year card), for code. `min-h-control` 48 (every button and box), `min-w-touch` / `min-h-touch` 44 (smallest thumb target), `max-w-form` 480 (the widest a form grows). For code: the big result card is 420 tall (480 on tablets), a win card 220 wide with a 260 photo, a team card 148 wide with a 184 photo, and `wide` 1024 is where a sideways tablet shows two columns.
 
 ## Screen width
 
@@ -98,6 +99,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **The sentence:** one short line, centred, in the muted text colour, with the same words the screen already uses ("Nothing new yet.", "No races yet."). No second line.
 - **An action:** if one tap fixes it (Add race, Add horse), its button sits right under the sentence, centred. A screen that has no action has no button.
 - **Not for these:** loading (a shimmer in the shape of the content, [decision 0064](./decisions/0064-skeleton-loading.md)) and a failed load ("Could not load…" with Try again) keep their own looks.
+- **One shared piece:** `EmptyBlock` (`src/components/ui/empty-block.tsx`) draws all of this; screens only give the icon, the sentence and the action.
 - **Checked on:** light and dark, English and Arabic (the icon stays in the middle, so nothing mirrors), larger text, and the smallest phone.
 - **Seen in the flow canvas:** the empty boards for Notifications, Races and Horses.
 

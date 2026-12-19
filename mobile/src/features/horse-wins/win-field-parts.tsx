@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
-
 import { useTranslation } from '@/i18n';
 import {
   WIN_COUNTRIES,
@@ -16,16 +13,6 @@ export type WinFieldsProps = {
   set: <K extends keyof WinForm>(key: K, value: WinForm[K]) => void;
   problems: readonly WinProblem[];
 };
-
-/** Two boxes side by side, as in the design. */
-export function Pair({ children }: { children: [ReactNode, ReactNode] }) {
-  return (
-    <View className="flex-row items-start gap-md">
-      <View className="flex-1">{children[0]}</View>
-      <View className="flex-1">{children[1]}</View>
-    </View>
-  );
-}
 
 /** The words of the three menus (country, level, surface) and of "(optional)". */
 export function useWinChoices() {

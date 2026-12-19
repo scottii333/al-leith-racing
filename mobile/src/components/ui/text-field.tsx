@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { fieldBoxClass, fieldBoxStyle, type FieldRadius } from '@/components/ui/field-box';
 import { inputText, multilineInputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -25,6 +25,10 @@ type PasswordToggle = {
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEntry'> & {
   label: string;
+  /** Said after the label in a lighter, thinner colour, such as "(optional)". */
+  note?: string;
+  /** The corner of the box: 16 by default, 20 for the update's text, a full pill for a comment line. */
+  radius?: FieldRadius;
   /** The error message, already translated. When set, the box turns red and a screen reader reads it out. */
   error?: string;
   /** Passing this makes it a password field with a show/hide control. */
@@ -35,6 +39,8 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEn
 
 export function TextField({
   label,
+  note,
+  radius,
   error,
   passwordToggle,
   ref,
@@ -46,11 +52,19 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const box = { error: Boolean(error), focused, disabled: inputProps.editable === false };
+  const box = {
+    error: Boolean(error),
+    focused,
+    disabled: inputProps.editable === false,
+    radius,
+  };
 
   return (
     <View className="gap-xs">
-      <Text className="text-label text-foreground">{label}</Text>
+      <Text className="text-label text-foreground">
+        {label}
+        {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
+      </Text>
 
       <View
         className={`flex-row ${inputProps.multiline ? 'items-start' : 'items-center'} ${fieldBoxClass(box)}`}
@@ -59,7 +73,7 @@ export function TextField({
         <TextInput
           {...inputProps}
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={note ? `${label} ${note}` : label}
           accessibilityHint={error}
           placeholderTextColor={theme.muted}
           secureTextEntry={passwordToggle ? hidden : false}
