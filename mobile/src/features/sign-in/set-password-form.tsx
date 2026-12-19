@@ -40,6 +40,7 @@ export function SetPasswordForm({ onSubmit, busy = false, error }: Props) {
         onChangeNext={setNext}
         onChangeRepeat={setRepeat}
         problem={problem}
+        editable={!busy}
         keys={[field(0), field(1)]}
         onDone={submit}
       />

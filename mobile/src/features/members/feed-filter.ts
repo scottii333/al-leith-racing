@@ -1,3 +1,4 @@
+import type { LoadState } from '@/lib/api/load-state';
 import { matchesQuery } from '@/lib/search-match';
 import { appliedTrainers } from '@/lib/trainer-choice';
 
@@ -21,7 +22,7 @@ export function filterFeed(
     (post) =>
       (filter.trainers.length === 0 || filter.trainers.includes(post.author.id)) &&
       !filter.hidden?.has(post.key) &&
-      matchesQuery([post.author.name, post.horse ?? '', post.description ?? ''], query),
+      matchesQuery([post.author.name, post.horse ?? ''], query),
   );
 }
 
@@ -57,4 +58,13 @@ export function filterOf(
   const trainers = appliedTrainers(choice.trainers, trainerCount);
   if (!choice.unseen) return { trainers };
   return { trainers, hidden: current.hidden ?? watched() };
+}
+
+/**
+ * The number for the "N updates" line: the count once loaded, 0 when nothing could load (the canvas's
+ * Error board says "No updates"), and nothing while loading, so it never says "0 updates" by mistake.
+ */
+export function countToShow(state: LoadState, count: number): number | undefined {
+  if (state === 'ready') return count;
+  return state === 'problem' ? 0 : undefined;
 }

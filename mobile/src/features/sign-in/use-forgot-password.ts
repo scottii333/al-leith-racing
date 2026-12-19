@@ -91,7 +91,6 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
   const [email, setEmail] = useState<string>();
   const [working, setWorking] = useState<ForgotWork>();
   const [error, setError] = useState<MessageKey>();
-  const [resent, setResent] = useState(false);
   const [sentAt, setSentAt] = useState<number>();
   const [run] = useState(() => createForgotRunner(setWorking, setError));
 
@@ -102,7 +101,6 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
     if (start !== undefined) setSentAt(start);
     const problem = codeRequestError(answer);
     if (problem) return setError(problem);
-    setResent(email !== undefined);
     setEmail(to);
   };
 
@@ -117,5 +115,5 @@ export function useForgotPassword({ onSignedIn, onChanged }: Finished) {
     setError(outcome);
   };
 
-  return { email, working, error, resent, sentAt, sendCode, save };
+  return { email, working, error, sentAt, sendCode, save };
 }

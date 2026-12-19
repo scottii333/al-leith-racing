@@ -31,7 +31,7 @@ export type RaceInput = {
 /** The longest words each box takes. Our server checks the same limits. */
 export const RACE_LIMITS = { race: 120, racecourse: 80, raceClass: 40 } as const;
 /** The shortest and longest flat or jump race, in metres, so a typo is caught. */
-export const METRES = { min: 800, max: 7200 } as const;
+const METRES = { min: 800, max: 7200 } as const;
 
 export type RaceProblem =
   'horse' | 'race' | 'racecourse' | 'date' | 'past' | 'time' | 'metres' | 'raceClass';

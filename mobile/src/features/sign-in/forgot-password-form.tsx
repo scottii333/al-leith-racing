@@ -31,12 +31,18 @@ function CardLink({ title, onPress }: { title: string; onPress: () => void }) {
   );
 }
 
-type EmailProps = Shared & { onSubmit: (email: string) => void; onBack: () => void };
+type EmailProps = Shared & {
+  onSubmit: (email: string) => void;
+  onBack: () => void;
+  /** The email already typed on Sign in. */
+  initialEmail?: string;
+};
 
 /** Step 1: the email that gets the code. */
-export function ForgotEmailForm({ onSubmit, onBack, busy = false, error }: EmailProps) {
+export function ForgotEmailForm(props: EmailProps) {
+  const { onSubmit, onBack, busy = false, error, initialEmail } = props;
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail ?? '');
   const [badEmail, setBadEmail] = useState(false);
 
   const submit = () => {
@@ -53,6 +59,8 @@ export function ForgotEmailForm({ onSubmit, onBack, busy = false, error }: Email
         placeholder={t('signIn.email.placeholder')}
         value={email}
         onChangeText={setEmail}
+        editable={!busy}
+        keepFullStrength
         error={badEmail ? t('signIn.errors.email') : undefined}
         keyboardType="email-address"
         autoCapitalize="none"
@@ -72,8 +80,6 @@ export function ForgotEmailForm({ onSubmit, onBack, busy = false, error }: Email
 type CodeProps = Shared & {
   onSubmit: (code: string, password: string) => void;
   onResend: () => void;
-  /** Shown after a new code was sent, already translated. */
-  note?: string;
   /** When the last code was sent, for the wait on "Send a new code". */
   sentAt?: number;
   /** True while a new code is being sent. */
@@ -82,7 +88,7 @@ type CodeProps = Shared & {
 
 /** Step 2: the emailed code and the new password twice. */
 export function ForgotCodeForm(props: CodeProps) {
-  const { onSubmit, onResend, note, busy = false, error, sentAt, sending } = props;
+  const { onSubmit, onResend, busy = false, error, sentAt, sending } = props;
   const { t } = useTranslation();
   const field = useNextField(3);
   const [code, setCode] = useState('');
@@ -106,6 +112,8 @@ export function ForgotCodeForm(props: CodeProps) {
         value={code}
         onChangeText={setCode}
         error={problem === 'code' ? t('forgotPassword.errors.code') : undefined}
+        editable={!busy}
+        keepFullStrength
         keyboardType="number-pad"
         autoComplete="one-time-code"
         textContentType="oneTimeCode"
@@ -117,11 +125,11 @@ export function ForgotCodeForm(props: CodeProps) {
         onChangeNext={setNext}
         onChangeRepeat={setRepeat}
         problem={problem === 'code' ? undefined : problem}
+        editable={!busy}
         keys={[field(1), field(2)]}
         onDone={submit}
       />
       <ErrorText text={problem ? undefined : error} />
-      {note ? <Text className="text-caption text-muted">{note}</Text> : null}
       <Button title={t('forgotPassword.save')} onPress={submit} loading={busy} disabled={sending} />
       <ResendLink sentAt={sentAt} sending={sending} disabled={busy} onPress={onResend} />
     </View>

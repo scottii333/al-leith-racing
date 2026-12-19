@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { handOverEmail } from '@/features/sign-in/forgot-email';
 import { SignInForm } from '@/features/sign-in/sign-in-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 import { useTranslation, type MessageKey } from '@/i18n';
@@ -37,7 +38,10 @@ export default function SignInRoute() {
     }
     if (problem === 'new-password') return router.replace('/set-password');
     // Cognito asks for a new password when an admin reset it: the emailed code does that.
-    if (problem === 'reset-password') return router.replace('/forgot-password');
+    if (problem === 'reset-password') {
+      handOverEmail(email);
+      return router.replace('/forgot-password');
+    }
     if (problem) return setError(problem);
     // The password proves who it is, and the session is now theirs, so Face ID is not asked for.
     setAppLocked(false);
@@ -46,13 +50,17 @@ export default function SignInRoute() {
 
   return (
     <SignInScreen
-      onClose={() => router.back()}
+      onClose={() => busy || router.back()}
       title={t('signIn.welcome')}
       subtitle={t('signIn.subtitle')}
     >
       <SignInForm
         onSubmit={(email, password) => void onSubmit(email, password)}
-        onForgot={() => router.replace('/forgot-password')}
+        onForgot={(email) => {
+          handOverEmail(email);
+          router.replace('/forgot-password');
+        }}
+        onEdit={() => setError(undefined)}
         busy={busy}
         error={error ? t(ERROR_WORDS[error]) : undefined}
       />

@@ -4,7 +4,7 @@ import { type RecordFilter, SHOW_KINDS, type ShowKind, tidyFilter } from '@/lib/
 import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
 
 /** The record starts in 2026, so no earlier year can hold an entry. */
-export const FIRST_RECORD_YEAR = 2026;
+const FIRST_RECORD_YEAR = 2026;
 
 /** The year choices, oldest first, up to this year. */
 export const recordYears = (currentYear: number): number[] =>

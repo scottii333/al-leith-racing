@@ -13,7 +13,7 @@ const BRED_IN: readonly string[] = ['AE', 'CHI', 'FR', 'GB', 'IRE', 'USA'];
  * Details that only the system admin enters. None are entered yet (that needs our server),
  * so the screen says "Not added yet" instead of guessing.
  */
-export type HorseDetails = {
+type HorseDetails = {
   age?: number;
   sex?: string;
   breed?: string;

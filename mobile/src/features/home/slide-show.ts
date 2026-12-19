@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /** How long each photo stays, the same as the website. */
-export const SLIDE_DURATION_MS = 4500;
+const SLIDE_DURATION_MS = 4500;
 
 /** The photo after this one, going back to the first after the last. */
 export function nextSlideIndex(current: number, count: number): number {

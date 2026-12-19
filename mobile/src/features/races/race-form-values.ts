@@ -30,7 +30,7 @@ export function toIsoDate(value: Date): string {
 }
 
 /** "14:30" from a picked time. */
-export function toTime(value: Date): string {
+function toTime(value: Date): string {
   const hours = String(value.getHours()).padStart(2, '0');
   const minutes = String(value.getMinutes()).padStart(2, '0');
   return `${hours}:${minutes}`;

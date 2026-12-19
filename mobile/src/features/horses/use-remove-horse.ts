@@ -9,7 +9,7 @@ import { runOnce } from '@/lib/run-once';
 import { showToast } from '@/lib/toast';
 
 /** The Horses list, named with its tab, so Back lands in Horses and not in the Updates tab. */
-export const HORSES_TAB = '/members/(horses)/horses';
+const HORSES_TAB = '/members/(horses)/horses';
 
 /**
  * Asks "Remove this horse?" and, on Remove, removes it: back to the Horses list with a toast when
