@@ -2,7 +2,7 @@
 
 **In plain words:** this is our own server. The phone app and the website ask it for data (horses, races, updates), and it decides who may see or change what. It is the only part that talks to the database. Today it runs on this computer with a practice database; later it runs on AWS ([decision 0035](../mobile/docs/decisions/0035-aws-only.md)).
 
-**State (2026-12-08):** settings checked at start, health checks, all 17 tables of the plan, and the members' addresses: horses, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications, phones for push messages, the team, the trainer accounts list (owners and the admin), each member's account, and the admin's tools and record. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address needs a Cognito sign-in pass, checked by the server since 2026-12-15 (reading wins and the team is public). The system admin can invite members through Cognito since 2026-12-15 ([decision 0060](../mobile/docs/decisions/0060-invite-members-through-our-server.md)). The phone app keeps its sample data until it signs in with Cognito (issue #128).
+**State (2026-12-08):** settings checked at start, health checks, all 19 tables, and the members' addresses: horses, a trainer's record of a horse's wins, race entries, updates (likes, comments, "Seen by", removing), wins, the race calendar, notifications, phones for push messages, the team, the trainer accounts list (owners and the admin), each member's account, and the admin's tools and record. The full list is in [docs/architecture.md](./docs/architecture.md#the-addresses). Every members' address needs a Cognito sign-in pass, checked by the server since 2026-12-15 (reading wins and the team is public). The system admin can invite members through Cognito since 2026-12-15 ([decision 0060](../mobile/docs/decisions/0060-invite-members-through-our-server.md)). The phone app keeps its sample data until it signs in with Cognito (issue #128).
 
 ## Run it on this computer
 
@@ -50,7 +50,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema/`, one file per group: people, stable, updates, messages). |
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
 | `src/auth/` | Who is asking: the Cognito pass check and the member it belongs to. |
-| `src/horses/`, `src/race-entries/`, `src/updates/`, `src/wins/`, `src/race-days/`, `src/notifications/`, `src/devices/`, `src/trainers/`, `src/profiles/` | One folder per feature: address, rules, queries, input checks, permissions. |
+| `src/horses/`, `src/horse-wins/`, `src/race-entries/`, `src/updates/`, `src/wins/`, `src/race-days/`, `src/notifications/`, `src/devices/`, `src/trainers/`, `src/profiles/` | One folder per feature: address, rules, queries, input checks, permissions. |
 | `src/audit/`, `src/common/` | The admin record, and small helpers two features share. |
 | `drizzle/` | The database change files, oldest first. Never edited after they have run. |
 | `test/` | Tests of the whole server. |

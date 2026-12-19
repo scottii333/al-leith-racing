@@ -89,6 +89,7 @@
 | [0084](./0084-face-id-question-after-sign-in.md) | After the first password sign-in the app asks once, "Use Face ID next time?" (on Android: fingerprint or face), with Not now and Turn on. Once for each person on each phone | Accepted |
 | [0086](./0086-comment-replies.md) | A comment can have replies, one level only: a reply to a reply is refused (also by the database); removing a comment hides its replies and restoring brings them back; the count on an update includes replies; a reply tells the writer of the comment it answers | Accepted |
 | [0087](./0087-horse-details.md) | A trainer can give a horse a breed (Thoroughbred, Arabian, Quarter Horse or Other), a colour, a sire and a dam, all optional; the database repeats every limit; the server is built, the app is planned | Accepted |
+| [0088](./0088-trainer-wins.md) | A trainer adds, edits and removes the wins of the horses they added, in a record of their own (`horse_wins`) that never feeds the public Wins page; at most 200 per horse; a horse with a win keeps its name; Arabic of trainer content postponed to the end; the server is built, the app is planned | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision
