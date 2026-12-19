@@ -48,6 +48,7 @@ describe('RaceEntriesRepository hides the races of a removed horse', () => {
 describe('RaceEntriesRepository checks the horse is not removed before it saves a race', () => {
   const answers = (horseShown: boolean) => (statement: Statement) => {
     if (isHorseCheck(statement)) return horseShown ? [['h1']] : [];
+    if (statement.sql.includes('count(*)')) return [[0]];
     return statement.sql.startsWith('insert into "app"."race_entries"') ||
       statement.sql.startsWith('update "app"."race_entries"')
       ? [['r1']]
@@ -81,7 +82,12 @@ describe('RaceEntriesRepository checks the horse is not removed before it saves 
     ).resolves.toEqual({ id: 'r1' });
     expect(statements[0]!.sql).toBe('begin');
     expect(isHorseCheck(statements[1]!)).toBe(true);
-    expect(statements[2]!.sql).toMatch(/^insert into "app"."race_entries"/);
+    // The daily limit is checked in the same transaction, before the insert (T-06).
+    const insert = statements.findIndex(({ sql }) =>
+      sql.startsWith('insert into "app"."race_entries"'),
+    );
+    expect(insert).toBeGreaterThan(1);
+    expect(statements.some(({ sql }) => sql.includes('count(*)'))).toBe(true);
     expect(statements.at(-1)!.sql).toBe('commit');
 
     const edit = recordingDatabase(answers(true));

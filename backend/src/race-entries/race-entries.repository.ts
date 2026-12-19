@@ -12,6 +12,11 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { recordAudit } from '../audit/audit.repository.js';
+import {
+  RACES_PER_DAY,
+  refuseAboveDailyLimit,
+  withinLastDay,
+} from '../notifications/flood-limit.js';
 import { notifyOwnersAndAdmin } from '../notifications/notifications.repository.js';
 import { ownTrainerOnly, type Member } from '../auth/member.js';
 import type { Database, Transaction } from '../database/database.js';
@@ -131,15 +136,37 @@ export class RaceEntriesRepository {
     try {
       return await this.db.transaction(async (tx): Promise<CreateResult> => {
         if (!(await horseIsShown(tx, input.horseId))) return 'not-linked';
+        await refuseAboveDailyLimit(
+          tx,
+          raceEntries,
+          member.id,
+          RACES_PER_DAY,
+          'Too many races added today',
+        );
+        // Add, remove and add again must not tell the owners again (T-06).
+        const [told] = await tx
+          .select({ id: raceEntries.id })
+          .from(raceEntries)
+          .where(
+            and(
+              eq(raceEntries.addedBy, member.id),
+              eq(raceEntries.horseId, input.horseId),
+              eq(raceEntries.raceDate, input.raceDate),
+              sql`lower(${raceEntries.raceName}) = lower(${input.raceName})`,
+              withinLastDay(raceEntries.createdAt),
+            ),
+          )
+          .limit(1);
         const [row] = await tx
           .insert(raceEntries)
           .values({ ...input, trainerId, addedBy: member.id })
           .returning({ id: raceEntries.id });
-        await notifyOwnersAndAdmin(tx, {
-          kind: 'raceAdded',
-          raceEntryId: row!.id,
-          actorId: member.id,
-        });
+        if (!told)
+          await notifyOwnersAndAdmin(tx, {
+            kind: 'raceAdded',
+            raceEntryId: row!.id,
+            actorId: member.id,
+          });
         return { id: row!.id };
       });
     } catch (error) {
