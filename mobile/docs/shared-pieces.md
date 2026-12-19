@@ -39,6 +39,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `title` | The words on the pill. Leave out for an icon-only pill such as Back. |
 | `icon` | The name of one of the app's icons (see Icon below). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
 | `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
+| `scrim` | With `onPhoto` on a navy cover (a profile, via `ScrollHeader`): the solid icon-only version is a see-through navy circle with a pale edge, as on the flow canvas, not a white one. |
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
