@@ -34,7 +34,8 @@ env:
 # Add a horse with a sex, a breed, a colour and a country, as trainer-horses.yaml does.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn:
     text: 'Name'
@@ -44,27 +45,33 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-# A scroll, not a drag down: a drag down would close the sheet.
+# Sex and country are the phone's own menus: tap the box, then the row. A scroll, not a drag down, which would close the sheet.
 - scrollUntilVisible:
-    element: 'Colt'
+    element:
+      id: 'add-horse-sex'
     direction: UP
     timeout: 10000
-- tapOn: 'Colt'
+- tapOn:
+    id: 'add-horse-sex'
+- tapOn: '.*Colt.*'
+# The breed is a menu too; the colour is typed.
 - tapOn:
     id: 'add-horse-breed'
-- tapOn: 'Thoroughbred'
+- tapOn: '.*Thoroughbred.*'
 - tapOn:
-    text: 'Colour \(optional\)'
-    index: 1
+    id: 'add-horse-colour'
 - inputText: 'Bay'
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
 - scrollUntilVisible:
-    element: 'Great Britain'
+    element:
+      id: 'add-horse-bred-in'
     direction: DOWN
     timeout: 10000
-- tapOn: 'Great Britain'
+- tapOn:
+    id: 'add-horse-bred-in'
+- tapOn: '.*Great Britain.*'
 - tapOn:
     id: 'add-horse-save'
 - scrollUntilVisible:
@@ -84,7 +91,8 @@ env:
     id: 'horse-more'
 - tapOn: 'Edit horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - assertVisible: ${output.horseName}
 # The breed and colour come back in their boxes.
@@ -102,16 +110,18 @@ env:
     end: '50%,25%'
 # A scroll, not a drag down: a drag down would close the sheet.
 - scrollUntilVisible:
-    element: 'Filly'
+    element:
+      id: 'add-horse-sex'
     direction: UP
     timeout: 10000
-- tapOn: 'Filly'
+- tapOn:
+    id: 'add-horse-sex'
+- tapOn: '.*Filly.*'
 - tapOn:
     id: 'add-horse-breed'
-- tapOn: 'Quarter Horse'
+- tapOn: '.*Quarter Horse.*'
 - tapOn:
-    text: 'Colour \(optional\)'
-    index: 1
+    id: 'add-horse-colour'
 - eraseText: 40
 - inputText: 'Grey'
 - swipe:

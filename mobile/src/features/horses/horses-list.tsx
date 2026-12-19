@@ -74,6 +74,8 @@ export function HorsesList(props: HorsesListProps) {
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{
+        // Lets an empty note stand in the middle of the free space.
+        flexGrow: 1,
         paddingTop: insets.top + spacing.sm,
         // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,

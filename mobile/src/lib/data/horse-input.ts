@@ -2,6 +2,10 @@ import { type BredIn, horseKey } from '@/lib/data/stable-horses';
 
 /** The countries a trainer can pick, the same codes as the owner's list. */
 export const BRED_IN_CHOICES: readonly BredIn[] = ['AE', 'FR', 'GB', 'IRE', 'USA', 'CHI'];
+export function isBredIn(value: string): value is BredIn {
+  return (BRED_IN_CHOICES as readonly string[]).includes(value);
+}
+
 /** Racing's words for a horse's sex. The screen translates them. */
 export const SEX_CHOICES = ['colt', 'filly', 'gelding', 'mare', 'horse'] as const;
 export type HorseSex = (typeof SEX_CHOICES)[number];
@@ -26,6 +30,11 @@ export const PARENT_MAX = 80;
 export const NAME_MAX = 30;
 /** The oldest year a racehorse in training could have been born. */
 export const OLDEST_YEAR_BACK = 25;
+
+/** The oldest and the newest year the year wheel offers, the same range the check allows. */
+export function foaledRange(thisYear: number): { minYear: number; maxYear: number } {
+  return { minYear: thisYear - OLDEST_YEAR_BACK, maxYear: thisYear };
+}
 
 export type HorseInput = {
   name: string;

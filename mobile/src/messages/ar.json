@@ -1141,6 +1141,12 @@
     "chooseBreed": "اختر السلالة",
     "noBreed": "بلا سلالة",
     "clearBreed": "إزالة السلالة",
+    "chooseYear": "اختر السنة",
+    "removeYear": "إزالة",
+    "chooseSex": "اختر الجنس",
+    "noSex": "بلا جنس",
+    "chooseCountry": "اختر البلد",
+    "noCountry": "بلا بلد",
     "optional": "(اختياري)",
     "errors": {
       "name": "اكتب اسم الحصان المسجل بالحروف الإنجليزية (حتى 30 حرفًا).",

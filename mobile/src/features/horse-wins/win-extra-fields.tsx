@@ -32,7 +32,8 @@ export function WinExtraFields({ form, set, problems }: WinFieldsProps) {
   const box = (key: TextKey, index: number, more: object = {}) => (
     <TextField
       testID={`win-${key}`}
-      label={`${t(LABELS[key])} ${choices.optional}`}
+      label={t(LABELS[key])}
+      note={choices.optional}
       value={form[key]}
       onChangeText={(text) => set(key, text)}
       {...more}
@@ -57,6 +58,7 @@ export function WinExtraFields({ form, set, problems }: WinFieldsProps) {
       </Pair>
       <SelectField
         testID="win-surface"
+        tone="form"
         label={t('report.labels.surface')}
         note={choices.optional}
         placeholder={t('horseWins.form.chooseSurface')}
@@ -74,7 +76,8 @@ export function WinExtraFields({ form, set, problems }: WinFieldsProps) {
       {box('prize', 6, { maxLength: WIN_LIMITS.prize })}
       <TextField
         testID="win-report"
-        label={`${t('horseWins.form.report')} ${choices.optional}`}
+        label={t('horseWins.form.report')}
+        note={choices.optional}
         value={form.report}
         onChangeText={(text) => set('report', text)}
         maxLength={WIN_LIMITS.report}

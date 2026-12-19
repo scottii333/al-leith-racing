@@ -46,6 +46,7 @@ function MainFields({ form, set, problems }: WinFieldsProps) {
       <View className="gap-xs">
         <SelectField
           testID="win-country"
+          tone="form"
           label={t('report.labels.country')}
           placeholder={t('horseWins.form.chooseCountry')}
           options={choices.countries}
@@ -71,6 +72,7 @@ function MainFields({ form, set, problems }: WinFieldsProps) {
         />
         <SelectField
           testID="win-level"
+          tone="form"
           label={t('report.labels.level')}
           note={choices.optional}
           placeholder={t('horseWins.form.chooseLevel')}
