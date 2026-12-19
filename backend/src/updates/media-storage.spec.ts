@@ -26,3 +26,32 @@ describe('S3MediaStorage links', () => {
     expect(url.searchParams.get('X-Amz-Expires')).toBe('3600');
   });
 });
+
+describe('S3MediaStorage.inspect', () => {
+  const answering = (send: () => Promise<unknown>) =>
+    new S3MediaStorage('alr-test-media', { send } as unknown as S3Client);
+
+  it('says what S3 holds for a file that is there', async () => {
+    const storage = answering(() =>
+      Promise.resolve({ ContentLength: 12, ContentType: 'image/jpeg' }),
+    );
+    expect(await storage.inspect('updates/a/b.jpg')).toEqual({
+      bytes: 12,
+      contentType: 'image/jpeg',
+    });
+  });
+
+  it('gives nothing for a file that never arrived (S3 NotFound)', async () => {
+    const storage = answering(() =>
+      Promise.reject(Object.assign(new Error('missing'), { name: 'NotFound' })),
+    );
+    expect(await storage.inspect('updates/a/b.jpg')).toBeUndefined();
+  });
+
+  it('lets any other problem through, so a wrong permission is never mistaken for a missing file', async () => {
+    const storage = answering(() =>
+      Promise.reject(Object.assign(new Error('denied'), { name: 'Forbidden' })),
+    );
+    await expect(storage.inspect('updates/a/b.jpg')).rejects.toThrow('denied');
+  });
+});
