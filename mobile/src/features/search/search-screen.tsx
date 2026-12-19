@@ -1,13 +1,12 @@
 import { type NativeStackNavigationProp, Stack, useNavigation } from 'expo-router';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Platform, Text, View } from 'react-native';
+import { FlatList, Keyboard, Platform, Text, useWindowDimensions, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 
 import { spacing } from '@/constants/theme';
 import { useOpenWin } from '@/components/wins/open-win';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { getTeam } from '@/lib/data/team';
@@ -112,7 +111,7 @@ export function SearchScreen() {
   );
 }
 
-/** The list's padding and how many cards fit in a row: two on phones, three on tablets. */
+/** The list's padding and how many cards fit in a row: two across. */
 function useResultGrid() {
   // iPhone moves the list clear of its see-through header and the home bar itself; Android's header
   // is solid and already below the notch. So only the gaps and the sides are added here.
@@ -122,8 +121,8 @@ function useResultGrid() {
     paddingTop: spacing.md,
     paddingBottom: Platform.OS === 'ios' ? spacing.xl : safe.paddingBottom,
   };
-  const { width, isTablet } = useScreenSize();
-  const columns = isTablet ? 3 : 2;
+  const { width } = useWindowDimensions();
+  const columns = 2;
   const cardWidth =
     (width - padding.paddingLeft - padding.paddingRight - GAP * (columns - 1)) / columns;
   return { padding, columns, cardWidth };
