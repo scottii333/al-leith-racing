@@ -45,14 +45,13 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column. The 
 | Country lists and rows | `team-section.tsx` |
 | Portrait or initials | `trainer-photo.tsx` (initials tile, `src/components/ui/initials-tile.tsx`, letters from `src/lib/initials.ts`) |
 | Details (sheet) | `trainer-details.tsx` |
-| The sheet and its address | `trainer-sheet.tsx`, `src/app/trainer/[key].tsx` (for example `/trainer/burke`) |
-| The team, countries and "Trains ..." | `src/lib/data/team.ts` |
-| The horses per trainer | `src/lib/data/team-horses.ts` (`horsesOf` marks Group 1 winners) |
-| Words | `team.*` in `src/messages` |
+| The sheet and its address | `trainer-sheet.tsx`, `src/app/trainer/[key].tsx` (for example `/trainer/karl-burke`; the older `/trainer/burke` still opens the same sheet) |
+| The team, countries, "Trains ..." and horses | The public content (`GET /content`), made ready by `src/features/public-content/` (a horse with a Group 1 win is marked from the wins) |
+| Words | `team.*` in `src/messages`; each trainer's name, bio and role come from the public content, in both languages |
 
 ## Safety
 
-The trainer key in the address comes from a link, so `getMember` only accepts a key that is really on the team; anything else shows "This trainer could not be found."
+The trainer key in the address comes from a link, so `findMember` only accepts a key that is really on the team; anything else shows "This trainer could not be found."
 
 ## Flow
 
@@ -69,11 +68,8 @@ flowchart LR
 
 | To... | Do this |
 |---|---|
-| Change the featured trainer | `FEATURED` in `team-screen.tsx`, and `team.feature` / `team.featureLine` in both language files |
-| Change the horse shown under a name | `knownFor` in `src/lib/data/team.ts` (use one of their horses in `team-horses.ts`) |
-| Add a horse to a trainer | `src/lib/data/team-horses.ts` |
-| Add a trainer | `src/lib/data/team.ts`, `team-horses.ts`, the portrait in `src/assets/team/`, and `team.members.<key>` in both language files |
-| Change or remove a bio | `team.members.<key>.bio` in both language files, together; leave it out when the sheet already says it all |
+| Change the featured trainer | It is the trainer of the newest Group 1 win (`featuredMember` in `select-public.ts`); the words are `team.feature` / `team.featureLine` |
+| Change the horse under a name, a trainer's horses, a bio or add a trainer | The system admin, in the app (Account, Admin, Content). Nothing in the code changes |
 
 ## Checked on 2026-11-06
 

@@ -13,16 +13,6 @@ export const STABLE_STATS = {
   wins: 29,
 } as const;
 
-/** The numbers as shown on screen, in the order of the website: horses get a "+". */
-export function getStatFigures(): { key: keyof typeof STABLE_STATS; value: string }[] {
-  return [
-    { key: 'horses', value: `${STABLE_STATS.horses}+` },
-    { key: 'stables', value: String(STABLE_STATS.stables) },
-    { key: 'countries', value: String(STABLE_STATS.countries) },
-    { key: 'wins', value: String(STABLE_STATS.wins) },
-  ];
-}
-
 /**
  * "Results at a glance" on Wins: the UAE figures are the Emirates Racing Authority's to 12 December 2026,
  * and Europe stays the owner's own count (docs/wins-screen.md says how they add up).

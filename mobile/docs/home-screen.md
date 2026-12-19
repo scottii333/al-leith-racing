@@ -23,20 +23,20 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column as ab
 | Header | `home-header.tsx` |
 | Latest result (big cards and dots) | `latest-results.tsx`, `latest-result-card.tsx` |
 | Latest wins | `latest-wins.tsx`, `win-card.tsx` (photo card) |
-| Numbers | `stable-numbers.tsx` (figures from `src/lib/data/stable-stats.ts`) |
+| Numbers | `stable-numbers.tsx` (the stable numbers of the public content, see below) |
 | Team | `team-row.tsx`, `team-card.tsx` (initials when a portrait is missing) |
 | Our story | `our-story.tsx` |
 | Opening a report | `src/components/wins/open-win.ts` |
 | Country flags | `src/components/ui/country-flag.tsx` |
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
-| Share | `src/hooks/use-share-win.ts` (the phone's own share menu) |
-| The wins and the team | `src/lib/data/wins-list.ts` (the shape), `wins-2025.ts` and `wins-2026.ts` (the wins by year), `wins.ts`, `team.ts` |
+| Share | `src/features/public-content/use-share-win.ts` (the phone's own share menu) |
+| The wins, the team and the numbers | `src/features/public-content/` (`use-public-content.ts` gives them in the app's language, `public-views.ts` builds them, `select-public.ts` picks the latest, one win or one trainer, `win-words.ts` writes the race facts) from the public content in `src/lib/content/` |
 | Photos | `src/assets/wins/`, `src/assets/team/`, `src/assets/about/` (copies from the website, made smaller) |
-| Words | `src/messages` under `home.*`, `wins.*`, `team.*`, `countries.*` |
+| Words | `src/messages` under `home.*`, `report.*`, `team.*`, `countries.*`. The words of each win and trainer come from the public content, in both languages |
 
 ## Where the facts come from
 
-Home shows only wins in the UAE, as the website's Featured Wins does (owner's choice, 14 December 2026); wins abroad are on the Wins tab. Everything is copied from the website: the 22 wins confirmed in public race records with their dates, trainers, photos and facts (`client/src/lib/achievements.ts`), the team (`client/src/lib/team.ts`) and the owner's numbers. Nothing is invented. Later our own server gives these lists, and the screens do not change because they ask `src/lib/data`.
+Home shows only wins in the UAE, as the website's Featured Wins does (owner's choice, 14 December 2026); wins abroad are on the Wins tab. The wins, the team and the numbers come from our server's public content (`GET /content`, [data-flow.md](./data-flow.md#9-reading-the-public-wins-team-and-horses-reading-and-the-public-screens-built-2026-12-20)), which the system admin edits. Until the first answer arrives, or with no internet, Home shows the copy that ships in the app (the 22 wins confirmed in public race records, the team and the owner's numbers, copied from the website), so it never starts empty and never jumps when the answer comes. Nothing is invented. The team row follows the server's order: by country, then by place in the country.
 
 ## Flow
 
@@ -59,9 +59,8 @@ flowchart LR
 |---|---|
 | Show more or fewer results in the big card | `RESULT_COUNT` in `latest-results.tsx` |
 | Show more or fewer latest wins | `ROW_COUNT` in `latest-wins.tsx` |
-| Add a win | Add it to the file for its year (`src/lib/data/wins-2026.ts`; a new year gets its own file, joined in `wins-list.ts`), its photo to `src/assets/wins/`, and its words to `wins.<key>` in both language files |
-| Add a team member | Add them to `src/lib/data/team.ts`, the portrait to `src/assets/team/`, and `team.members.<key>` in both language files |
-| Change the numbers | `src/lib/data/stable-stats.ts` |
+| Add or change a win, a trainer or the numbers | The system admin does it in the app (Account, Admin, Content). Nothing in the code changes |
+| Refresh the copy that ships in the app | `npm run content:snapshot` before a release |
 
 ## Checked on 2026-11-06
 

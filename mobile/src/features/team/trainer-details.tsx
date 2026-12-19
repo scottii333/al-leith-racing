@@ -3,17 +3,14 @@ import { Text, View } from 'react-native';
 import { radius, size } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
-import type { TeamMember } from '@/lib/data/team';
-import { horsesOf } from '@/lib/data/team-horses';
+import type { PublicTrainer } from '@/features/public-content/public-views';
 
-type TrainerDetailsProps = { member: TeamMember; width: number };
+type TrainerDetailsProps = { member: PublicTrainer; width: number };
 
 /** A trainer in full: portrait, name, role, a short bio when they have one, and their horses. */
 export function TrainerDetails({ member, width }: TrainerDetailsProps) {
-  const { t, tIfPresent } = useTranslation();
-  const name = t(`team.members.${member.key}.name`);
-  const bio = tIfPresent(`team.members.${member.key}.bio`);
-  const horses = horsesOf(member.key);
+  const { t } = useTranslation();
+  const { name, bio, horses } = member;
 
   return (
     <View className="gap-lg">
@@ -22,7 +19,7 @@ export function TrainerDetails({ member, width }: TrainerDetailsProps) {
         <Text accessibilityRole="header" className="font-display text-hero text-foreground">
           {name}
         </Text>
-        <Text className="text-label text-muted">{t(`team.members.${member.key}.role`)}</Text>
+        <Text className="text-label text-muted">{member.role}</Text>
       </View>
       {bio ? <Text className="text-body text-foreground">{bio}</Text> : null}
       <View className="gap-compact">

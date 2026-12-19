@@ -355,7 +355,7 @@ sequenceDiagram
 
 Realtime is for when the app is open. Push is for when it is closed.
 
-## 9. Reading the public wins, team and horses (the reading part built 2026-12-20; the screens still use the old static files)
+## 9. Reading the public wins, team and horses (reading and the public screens built 2026-12-20)
 
 **In plain words:** one address, `GET /content`, gives every phone the wins, the Team trainers, the stable's horses and the stable numbers, with no sign-in. The app asks for it when it opens, again when it returns (at most every 5 minutes) and after the admin saves. Until the first answer arrives, or with no internet, it shows the copy that ships inside the app, then the last good answer it holds ([decision 0092](./decisions/0092-cms-for-public-content.md), rule R32, contract [content-api.md](../../backend/docs/content-api.md)).
 
@@ -387,7 +387,8 @@ sequenceDiagram
 - **The checking** is in `src/lib/content/read-content.ts`: a trainer, horse or win with an unknown country, a bad date, a made-up address or a missing English or Arabic word is left out and never stops the rest. The answer's "empty" (`null`) becomes nothing in the app.
 - **Pictures:** a link from our server lasts 1 hour. The app saves the picture under its name without the signature, so a new link does not download it again. When there is no link, the picture that ships in the app is used (`src/lib/content/photos.ts`).
 - **The 45-minute rule:** the "unchanged" answer does not renew the picture links, so a copy older than 45 minutes is asked for in full.
-- **The snapshot** (`src/lib/content/snapshot.json`) and the list of bundled pictures (`seed-photos.ts`) are made by `npm run content:snapshot` from the facts and words the app holds today, in the shape of the answer. A test fails when they are out of date. The same command will read the live answer once the old static files are gone.
+- **The snapshot** (`src/lib/content/snapshot.json`), the list of bundled pictures (`seed-photos.ts`) and the older keys of wins and trainers (`legacy-keys.ts`) are made by `npm run content:snapshot` from the facts and words the app holds today, in the shape of the answer. A test fails when they are out of date. The same command will read the live answer once the old static files are gone.
+- **The public screens** (Home, Team, Wins, a race report, a trainer's sheet) read this content through `usePublicContent` (`src/features/public-content/`). It picks the English or Arabic text from the app's language (`*En` / `*Ar`), writes the race facts (the surface with its going, the field, the prize, the odds, the time) and gives the picture from our server's link, else the one bundled in the app. The screens look the same whether the snapshot or the server answers, and never show a loading or error state. A page address is the content's address (`/win/majd-al-leith-azizi-riviera-2026`); an older key (`/win/majd`) still opens the same page. Search, notifications, the horse record and the other screens that read the old static files change in the next step.
 
 ## Where each kind of data lives
 

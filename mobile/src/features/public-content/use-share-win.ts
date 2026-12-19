@@ -2,15 +2,15 @@ import { useCallback } from 'react';
 import { Share } from 'react-native';
 
 import { type Language, translate, useTranslation } from '@/i18n';
-import type { Win } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
 
 /** The sentence shared for a win, in the phone's language. Kept apart so it can be tested. */
-export function shareText(win: Win, language: Language): string {
+export function shareText(win: PublicWin, language: Language): string {
   return translate(language, 'report.shareText', {
     horse: win.horse,
-    race: translate(language, `wins.${win.key}.race`),
-    venue: translate(language, `wins.${win.key}.venue`),
+    race: win.race,
+    venue: win.venue,
     date: formatDate(win.isoDate, language),
   });
 }
@@ -19,7 +19,7 @@ export function shareText(win: Win, language: Language): string {
 export function useShareWin() {
   const { language } = useTranslation();
   return useCallback(
-    (win: Win) => {
+    (win: PublicWin) => {
       // A closed menu or a refused share is not an error the person needs to see.
       Share.share({ message: shareText(win, language) }).catch(() => undefined);
     },

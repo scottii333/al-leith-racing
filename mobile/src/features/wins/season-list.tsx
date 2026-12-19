@@ -7,12 +7,12 @@ import { Icon } from '@/components/ui/icon';
 import { radius, size } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import type { Win, WinKey } from '@/lib/data/wins';
+import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
 
-type RowProps = { win: Win; first: boolean; onPress: () => void };
+type RowProps = { win: PublicWin; first: boolean; onPress: () => void };
 
-function GradeBadge({ grade }: { grade: NonNullable<Win['grade']> }) {
+function GradeBadge({ grade }: { grade: NonNullable<PublicWin['grade']> }) {
   const { t } = useTranslation();
   const gold = grade === 'G1';
   return (
@@ -25,10 +25,10 @@ function GradeBadge({ grade }: { grade: NonNullable<Win['grade']> }) {
 }
 
 function SeasonRow({ win, first, onPress }: RowProps) {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
   const theme = useTheme();
-  const race = t(`wins.${win.key}.race`);
-  const place = `${t(`wins.${win.key}.venue`)} · ${formatDate(win.isoDate, language)}`;
+  const race = win.race;
+  const place = `${win.venue} · ${formatDate(win.isoDate, language)}`;
 
   return (
     <Pressable
@@ -40,7 +40,7 @@ function SeasonRow({ win, first, onPress }: RowProps) {
       <View className="py-compact">
         <Image
           source={win.thumb}
-          alt={t(`wins.${win.key}.alt`)}
+          alt={win.alt}
           contentFit="cover"
           contentPosition={win.focus ?? 'center'}
           style={{ width: size.thumb, height: size.thumb, borderRadius: radius.lg }}
@@ -70,8 +70,8 @@ function SeasonRow({ win, first, onPress }: RowProps) {
 
 type SeasonListProps = {
   year: string;
-  wins: readonly Win[];
-  onOpen: (key: WinKey) => void;
+  wins: readonly PublicWin[];
+  onOpen: (key: string) => void;
 };
 
 /** One season: a small heading with the number of wins, then the wins as a tidy list. */

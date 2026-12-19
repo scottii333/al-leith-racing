@@ -30,8 +30,12 @@ export function winThumb(win: ContentWin): ImageSource | undefined {
   return seed?.thumb ?? seed?.photo;
 }
 
+/** The race report's own picture, when the win has a second one. */
+export function winSecondPhoto(win: ContentWin): ImageSource | undefined {
+  return win.newsPhotoUrl ? fromServer(win.newsPhotoUrl) : SEED_WIN_PHOTOS[win.slug]?.newsPhoto;
+}
+
 /** The race report's picture: the second one when the win has it, else the main one. */
 export function winNewsPhoto(win: ContentWin): ImageSource | undefined {
-  if (win.newsPhotoUrl) return fromServer(win.newsPhotoUrl);
-  return SEED_WIN_PHOTOS[win.slug]?.newsPhoto ?? winPhoto(win);
+  return winSecondPhoto(win) ?? winPhoto(win);
 }

@@ -567,7 +567,8 @@
         "bio": "Based at Maisons-Laffitte.",
         "alt": "Gianluca Bietolini in a navy fedora, dark suit and blue patterned tie, smiling"
       }
-    }
+    },
+    "role": "Trainer · {country}"
   },
   "countries": {
     "uae": "UAE",
@@ -600,7 +601,24 @@
       "G1": "Group 1",
       "G2": "Group 2",
       "G3": "Group 3"
-    }
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "all_weather": "All-weather"
+    },
+    "field": {
+      "zero": "No runners",
+      "one": "1 runner",
+      "two": "{count} runners",
+      "few": "{count} runners",
+      "many": "{count} runners",
+      "other": "{count} runners"
+    },
+    "prize": "AED {amount} to the winner",
+    "thousand": "{count},000",
+    "favourite": "{odds} favourite",
+    "seconds": "{time} seconds"
   },
   "reportSheet": {
     "title": "Report",

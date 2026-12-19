@@ -4,15 +4,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
+import { featuredMember, TEAM_COUNTRIES } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { TeamFeature } from '@/features/team/team-feature';
 import { TeamSection } from '@/features/team/team-section';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
-import { getMember, TEAM_COUNTRIES, type TeamKey } from '@/lib/data/team';
-
-// The feature card shows the trainer of the stable's Group 1 winner.
-const FEATURED: TeamKey = 'burke';
 
 function TeamHeader() {
   const { t } = useTranslation();
@@ -28,7 +26,7 @@ function TeamHeader() {
   );
 }
 
-function Sections({ onOpen }: { onOpen: (key: TeamKey) => void }) {
+function Sections({ onOpen }: { onOpen: (key: string) => void }) {
   return (
     <View className="gap-lg">
       {TEAM_COUNTRIES.map((country) => (
@@ -44,8 +42,10 @@ export function TeamScreen() {
   const insets = useSafeAreaInsets();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
   const { ref: scrollRef, onScroll } = useTabPageScroll();
-  const featured = getMember(FEATURED);
-  const open = (key: TeamKey) => openScreen({ pathname: '/trainer/[key]', params: { key } });
+  const { team, wins } = usePublicContent();
+  // The feature card shows the trainer of the stable's newest Group 1 winner.
+  const featured = featuredMember(team, wins);
+  const open = (key: string) => openScreen({ pathname: '/trainer/[key]', params: { key } });
 
   return (
     <View className="flex-1 bg-background">
@@ -63,7 +63,7 @@ export function TeamScreen() {
         }}
       >
         <TeamHeader />
-        {featured ? <TeamFeature member={featured} onPress={() => open(FEATURED)} /> : null}
+        {featured ? <TeamFeature member={featured} onPress={() => open(featured.key)} /> : null}
         <Sections onOpen={open} />
       </Animated.ScrollView>
       <View
