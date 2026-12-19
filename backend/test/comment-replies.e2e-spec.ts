@@ -10,6 +10,7 @@ import {
   updateComments,
   updates,
 } from '../src/database/schema/index.js';
+import { notifyReplyRecipients } from '../src/notifications/notifications.repository.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -238,37 +239,82 @@ describe('Comment replies (e2e)', () => {
     await del(s.token.admin).expect(404);
   });
 
-  it('tells the writer of the comment about a reply, never about their own reply, and not the trainer', async () => {
-    const parent = await comment(s.token.owner, 'Tell me');
-    const mine = await reply(s.token.owner, parent.id, 'Replying to myself');
-    expect(mine.id).toBeDefined();
-    const trainerBefore = await noticesFor(s.accounts.one.id);
-    const ownerBefore = await noticesFor(s.accounts.owner.id);
+  // How many new notices each person got while `act` ran, and the newest of them.
+  async function noticesDuring(act: () => Promise<unknown>) {
+    const people = [s.accounts.one, s.accounts.owner, s.accounts.admin];
+    const before = await Promise.all(people.map((p) => noticesFor(p.id)));
+    await act();
+    const [one, owner, admin] = await Promise.all(
+      people.map(async (p, i) =>
+        (await noticesFor(p.id)).slice(before[i]!.length),
+      ),
+    );
+    return { one: one!, owner: owner!, admin: admin! };
+  }
 
-    const answer = await reply(s.token.one, parent.id, 'Thank you');
-    const forOwner = (await noticesFor(s.accounts.owner.id)).slice(
-      ownerBefore.length,
+  it('tells the writer of the comment and the trainer who posted, once each, and never the person replying (R10)', async () => {
+    const parent = await comment(s.token.owner, 'Tell me');
+    const got = await noticesDuring(() =>
+      reply(s.token.admin, parent.id, 'Thank you'),
     );
-    expect(forOwner).toHaveLength(1);
-    expect(forOwner[0]).toMatchObject({
-      kind: 'newReply',
-      updateId,
-      actorId: s.accounts.one.id,
-      readAt: null,
-    });
-    expect(answer.id).toBeDefined();
-    expect(await noticesFor(s.accounts.one.id)).toHaveLength(
-      trainerBefore.length,
-    );
+    expect(got.owner).toEqual([
+      expect.objectContaining({
+        kind: 'newReply',
+        updateId,
+        actorId: s.accounts.admin.id,
+        readAt: null,
+      }),
+    ]);
+    expect(got.one).toEqual([
+      expect.objectContaining({ kind: 'newReply', updateId }),
+    ]);
+    expect(got.admin).toEqual([]);
 
     const list = (
       await request(server()).get('/notifications').set(as(s.token.owner))
     ).body;
     expect(list.items[0]).toMatchObject({
       kind: 'newReply',
-      actor: { id: s.accounts.one.id },
+      actor: { id: s.accounts.admin.id },
       update: { id: updateId },
     });
+  });
+
+  it('sends one notice, not two, when the poster wrote the comment answered', async () => {
+    const parent = await comment(s.token.one, 'From the trainer');
+    const got = await noticesDuring(() =>
+      reply(s.token.owner, parent.id, 'Question'),
+    );
+    expect(got.one).toHaveLength(1);
+    expect(got.owner).toEqual([]);
+  });
+
+  it('tells only the writer when the poster replies to someone else, and only the poster when the writer replies to themselves', async () => {
+    const parent = await comment(s.token.owner, 'Owner words');
+    const byPoster = await noticesDuring(() =>
+      reply(s.token.one, parent.id, 'Answer'),
+    );
+    expect(byPoster.owner).toHaveLength(1);
+    expect(byPoster.one).toEqual([]);
+    const byWriter = await noticesDuring(() =>
+      reply(s.token.owner, parent.id, 'Replying to myself'),
+    );
+    expect(byWriter.owner).toEqual([]);
+    expect(byWriter.one).toHaveLength(1);
+  });
+
+  it('tells nobody about a reply to a comment that is removed', async () => {
+    const parent = await comment(s.token.owner, 'Removed soon');
+    await request(server())
+      .delete(`${path()}/${parent.id}`)
+      .set(as(s.token.owner))
+      .expect(204);
+    const got = await noticesDuring(() =>
+      db.transaction((tx) =>
+        notifyReplyRecipients(tx, updateId, parent.id, s.accounts.admin.id),
+      ),
+    );
+    expect(got).toEqual({ one: [], owner: [], admin: [] });
   });
 
   it('tells nobody when the writer of the comment has been removed', async () => {
@@ -286,8 +332,12 @@ describe('Comment replies (e2e)', () => {
       .insert(updateComments)
       .values({ updateId, profileId: gone!.id, body: 'Old' })
       .returning();
-    await write(s.token.one, { body: 'Hello', parentId: old!.id }).expect(201);
+    const got = await noticesDuring(() =>
+      write(s.token.owner, { body: 'Hello', parentId: old!.id }).expect(201),
+    );
     expect(await noticesFor(gone!.id)).toEqual([]);
+    // The poster is still told.
+    expect(got.one).toHaveLength(1);
   });
 
   it("lets an owner report someone else's reply, and never their own", async () => {

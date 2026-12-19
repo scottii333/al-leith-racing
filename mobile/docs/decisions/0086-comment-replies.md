@@ -10,7 +10,7 @@
 - **Same as a comment, everywhere else.** The words are trimmed, 1 to 500 characters. The same rate limit and the same community rules apply. The same people may reply: every member who can see the update. A reply is edited only by its writer, removed by its writer or the system admin, reported like a comment, and restored by the system admin. Comments have no likes, so replies have none either.
 - **Removing a comment hides its replies.** Nothing is changed on the replies themselves: every read asks that the comment above is not removed. So the replies disappear from the list, the counts, edit, remove and report, and they come back by themselves when the admin restores the comment. A reply removed on its own before stays removed. The admin record has one line for the comment, not one per reply.
 - **The number on an update counts replies too.** The app says "View all N comments" with one number, so N is every comment and every reply that is shown. A reply under a removed comment is not counted.
-- **A reply tells the writer of the comment it answers** (a new notification kind, `newReply`, which points at the update). Never the person who replied (R10), and nobody if the writer's account was removed. The trainer who posted the update is not told about replies: they are told about each new comment, which is the start of a conversation. The words of the notice come from the app later.
+- **A reply tells the writer of the comment it answers and the trainer who posted the update** (owner's choice, 2026-12-19; a new notification kind, `newReply`, which points at the update). Never the person who replied (R10). If the poster wrote the comment answered, they get one notice, not two. Removed accounts get nothing, and nobody is told about a reply to a comment that is removed. The words of the notice come from the app later.
 - **Reading.** `GET /updates/:id/comments` still lists top-level comments, oldest first, 20 a page, each with `replyCount`. `GET /updates/:id/comments/:commentId/replies` lists that comment's replies, oldest first, paged the same way. A reply has no replies, so asking for them answers "not found".
 
 ## How the database holds it
@@ -32,7 +32,6 @@
 - A reply cannot answer a reply, so someone answering a reply writes a new reply under the same comment; the app can put the person's name at the start of the words (it is just text).
 - A comment's replies are counted with two small sub-queries per comment and one per update; fine for a few dozen members, to be watched if the lists grow.
 - The notification opens the update, not the exact comment, because it carries no comment id yet. Adding one later is a small migration.
-- The trainer who posted is not told about replies. If the owner wants it, the server adds the same notice as for a comment (not when they are the writer being answered, so nobody gets two).
 
 ## Other options we turned down, and why
 
