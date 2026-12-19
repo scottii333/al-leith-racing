@@ -85,6 +85,7 @@
 | [0080](./0080-welcome-starts-by-sliding-only.md) | The Welcome screen starts the app by sliding only, no tap. A known gap against WCAG 2.2 criterion 2.5.7, accepted by the owner; screen readers keep their own "activate" | Accepted (2026-12-18) |
 | [0079](./0079-role-is-fixed-at-the-invite.md) | A role is fixed at the invite: no one changes it. A wrong role is fixed by deleting the account and inviting the person again with the same email (Delete is issue #205) | Accepted |
 | [0078](./0078-open-a-page-once.md) | A page opens once, however fast the taps: one app-wide lock (`useOpenScreen`, `guardLinkPress`) ignores every other open for 0.6 seconds after a page opens. Chosen over Expo Router's `dangerouslySingular` (changes Back history) and a wait per button (two different pages could still stack up) | Accepted; built 2026-12-16 (members' updates) and 2026-12-18 (every other page, issue #317) |
+| [0083](./0083-hybrid-ui-architecture.md) | How screens are built: our own components with NativeWind and one file of design values, Reanimated for motion, and the phone's own controls (menus, pickers, sheets, switches) through Expo UI: SwiftUI on iPhone, Material 3 on Android. Says where the bottom menu and Liquid Glass come from | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision
