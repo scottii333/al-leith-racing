@@ -3,6 +3,14 @@ export function toggleTrainer<Key extends string>(chosen: readonly Key[], key: K
   return chosen.includes(key) ? chosen.filter((item) => item !== key) : [...chosen, key];
 }
 
+/** The chosen trainers that are still on offer, so a trainer who left the list is not kept as a hidden filter. */
+export function stillListed<Key extends string>(
+  chosen: readonly Key[],
+  listed: readonly { id: Key }[],
+): Key[] {
+  return chosen.filter((key) => listed.some((trainer) => trainer.id === key));
+}
+
 /**
  * What the filter keeps. Ticking every trainer, or none, both mean "every trainer", which is saved
  * as an empty choice so a trainer added later is not left out.
