@@ -11,11 +11,16 @@ export function mayReportUpdate(session: Session | undefined): boolean {
 
 /**
  * Owners and trainers report someone else's comment (a trainer sees only comments on their own
- * updates); the system admin acts on reports instead (R22).
+ * updates), never the system admin's, which our server answers "not found" (decision 0075). An
+ * unknown writer role, from an older server, is treated as a member.
  */
-export function mayReportComment(session: Session | undefined, authorId: string): boolean {
+export function mayReportComment(
+  session: Session | undefined,
+  authorId: string,
+  authorRole?: Session['role'],
+): boolean {
   if (session?.role !== 'owner' && session?.role !== 'trainer') return false;
-  return session.userId !== authorId;
+  return session.userId !== authorId && authorRole !== 'system_admin';
 }
 
 /** Owners and trainers report an account, never their own; the system admin acts on reports instead (R22). */

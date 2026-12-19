@@ -19,6 +19,20 @@ export const envSchema = z.object({
     .pipe(z.array(z.url({ protocol: /^https$/ }))),
   // How many servers (API Gateway, a load balancer) sit in front of this one. 0 means none, so a visitor's address cannot be forged (OWASP API4).
   TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
+  // Database limits (OWASP API4): a slow query is cut off and a full pool fails fast, instead of every request hanging.
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
+  DATABASE_STATEMENT_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(100)
+    .max(60_000)
+    .default(5000),
+  DATABASE_CONNECT_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .min(100)
+    .max(60_000)
+    .default(3000),
   // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
   COGNITO_USER_POOL_ID: z
     .string()

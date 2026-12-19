@@ -120,6 +120,15 @@ export async function setNewPasswordWithCognito(newPassword: string): Promise<Ne
   }
 }
 
+/** Cognito's own answers for a pass that will never work again (removed, disabled, cancelled or reused). */
+const PASS_REFUSED = new Set([
+  'NotAuthorizedException',
+  'UserNotFoundException',
+  'UserUnAuthenticatedException',
+  'RefreshTokenReuseException',
+  'PasswordResetRequiredException',
+]);
+
 /** Reads the pass kept on the phone, renewing it when it is about to run out. */
 export async function keptSignIn(): Promise<KeptSignIn> {
   const cognito = getAuth();
@@ -128,11 +137,10 @@ export async function keptSignIn(): Promise<KeptSignIn> {
     const { tokens, userSub } = await cognito.fetchAuthSession();
     return tokens && userSub ? { kind: 'signed-in', userId: userSub } : { kind: 'signed-out' };
   } catch (error) {
-    // Only Cognito's own refusal signs out (the library already removed the cancelled pass). The
-    // network or a fault in the app keeps the pass, so it is tried again later.
-    return cognitoErrorName(error) && !isOffline(error)
-      ? { kind: 'signed-out' }
-      : { kind: 'offline' };
+    // Only Cognito saying the pass is no good signs out (the library already removed it). A busy
+    // Cognito, the network or a fault in the app keeps the pass, so it is tried again later.
+    const name = cognitoErrorName(error);
+    return name && PASS_REFUSED.has(name) ? { kind: 'signed-out' } : { kind: 'offline' };
   }
 }
 

@@ -24,6 +24,7 @@ const commentColumns = {
   editedAt: updateComments.editedAt,
   profileId: updateComments.profileId,
   authorName: profiles.fullName,
+  authorRole: profiles.role,
   authorPhotoKey: profiles.photoKey,
 };
 

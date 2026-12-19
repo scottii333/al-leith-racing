@@ -33,6 +33,14 @@ describe('who may report a comment', () => {
     expect(mayReportComment(admin, ID)).toBe(false);
     expect(mayReportComment(undefined, ID)).toBe(false);
   });
+
+  it("never offers the system admin's comment, and keeps the old behaviour when the role is unknown", () => {
+    expect(mayReportComment(owner, ID, 'system_admin')).toBe(false);
+    expect(mayReportComment(trainer, ID, 'system_admin')).toBe(false);
+    expect(mayReportComment(owner, ID, 'owner')).toBe(true);
+    expect(mayReportComment(trainer, ID, 'trainer')).toBe(true);
+    expect(mayReportComment(owner, ID, undefined)).toBe(true);
+  });
 });
 
 describe('reportedThing', () => {
