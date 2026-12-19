@@ -17,6 +17,8 @@ import { useTranslation } from '@/i18n';
 import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
 import { wordLines } from '@/lib/word-lines';
 
+import { HorseWinsRecord } from '@/features/horse-wins/horse-wins-record';
+
 import { trainerNames } from './horse-facts';
 import { HorseActions } from './horse-actions';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
@@ -63,7 +65,7 @@ export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
           {panel === 'overview' ? (
             <HorseOverview horse={horse} />
           ) : (
-            <HorseRecordPanel horse={horse} />
+            <Record horse={horse} own={own} />
           )}
         </View>
       </Animated.ScrollView>
@@ -73,6 +75,12 @@ export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
       ) : null}
     </View>
   );
+}
+
+/** A horse from our server shows its own wins; a listed horse of the stable keeps the wins list's. */
+function Record({ horse, own }: { horse: StableHorse; own: boolean }) {
+  if (horse.id === undefined) return <HorseRecordPanel horse={horse} />;
+  return <HorseWinsRecord horseId={horse.id} horseKey={horse.key} own={own} />;
 }
 
 /** The photo fades into the page at the bottom, where the name sits, and darkens at the top for Back. */

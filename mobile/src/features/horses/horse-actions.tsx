@@ -7,6 +7,7 @@ import { MoreMenu, type MoreAction } from '@/components/ui/more-menu';
 import { spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
+import { useHorseWins } from '@/lib/api/horse-wins';
 import { useOwnHorses } from '@/lib/api/horses';
 import { horseKey, type StableHorse } from '@/lib/data/stable-horses';
 
@@ -30,6 +31,7 @@ export function HorseActions({ horse, id, onPhoto }: HorseActionsProps) {
   const { paddingRight } = useSafePadding({ side: spacing.md });
   const confirmRemove = useConfirmRemoveHorse(id);
   const own = useOwnHorses();
+  const record = useHorseWins(horse.key);
   const [editing, setEditing] = useState<HorseEditing>();
   const actions: MoreAction[] = [
     { id: 'edit', label: t('horseActions.edit'), icon: 'pencil' },
@@ -39,7 +41,8 @@ export function HorseActions({ horse, id, onPhoto }: HorseActionsProps) {
   const edit = (): HorseEditing => ({
     id,
     start: startOfHorse(horse),
-    hasWins: horse.wins.length > 0,
+    // A win in the Record keeps the name too, as our server checks (rule R28).
+    hasWins: horse.wins.length > 0 || (record.wins?.length ?? 0) > 0,
     // A new name is a new link, so the page moves to it.
     onSaved: (name) => {
       if (horseKey(name) !== horse.key) router.replace(`/members/horse/${horseKey(name)}`);

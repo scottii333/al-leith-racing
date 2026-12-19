@@ -1203,7 +1203,11 @@
     "levelsShort": {
       "G1": "G1",
       "G2": "G2",
-      "G3": "G3"
+      "G3": "G3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap"
     },
     "surfaces": {
       "turf": "Turf",
