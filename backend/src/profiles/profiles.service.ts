@@ -12,7 +12,8 @@ import { COMMUNITY_RULES_VERSION, mustAcceptRules } from './community-rules.js';
 import { MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesRepository } from './profiles.repository.js';
-import type { Invite } from './profiles.schemas.js';
+import { toPage } from '../common/paging.js';
+import type { AccountsPage, Invite } from './profiles.schemas.js';
 
 @Injectable()
 export class ProfilesService {
@@ -60,14 +61,25 @@ export class ProfilesService {
     return this.profiles.setPhoto(member.id, null);
   }
 
-  async list() {
-    const rows = await this.profiles.list();
-    return { items: await Promise.all(rows.map((row) => this.shown(row))) };
+  async list({ limit, after }: AccountsPage) {
+    const rows = await this.profiles.list(limit, after);
+    return this.pageOf(rows, limit);
   }
 
-  async trainers() {
-    const rows = await this.profiles.trainers();
-    return { items: await Promise.all(rows.map((row) => this.shown(row))) };
+  async trainers({ limit, after }: AccountsPage) {
+    const rows = await this.profiles.trainers(limit, after);
+    return this.pageOf(rows, limit);
+  }
+
+  private async pageOf<T extends { id: string; photoKey: string | null }>(
+    rows: T[],
+    limit: number,
+  ) {
+    const page = toPage(rows, limit, (last) => last.id);
+    return {
+      items: await Promise.all(page.items.map((row) => this.shown(row))),
+      next: page.next,
+    };
   }
 
   async findOne(id: string) {

@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
@@ -24,9 +25,11 @@ import { AdminPolicy } from '../common/admin.policy.js';
 import { POSTING_LIMIT } from '../common/rate-limit.js';
 import {
   acceptRulesSchema,
+  accountsPageSchema,
   inviteSchema,
   renameSchema,
   type AcceptRules,
+  type AccountsPage,
   type Invite,
   type Rename,
 } from './profiles.schemas.js';
@@ -92,8 +95,8 @@ export class ProfilesController {
 
   @Get('members')
   @Can(AdminPolicy, 'manage')
-  list() {
-    return this.profiles.list();
+  list(@Query({ schema: accountsPageSchema }) page: AccountsPage) {
+    return this.profiles.list(page);
   }
 
   // Each invite emails a real person and makes a Cognito account, so it gets the posting limit.

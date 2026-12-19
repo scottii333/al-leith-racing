@@ -63,13 +63,20 @@ export class ProfilesRepository {
     return this.db.select(accountColumns).from(profiles);
   }
 
-  // The stable has tens of accounts, so the admin's list comes in one answer, A to Z.
-  list() {
-    return this.select().orderBy(asc(profiles.fullName), asc(profiles.id));
+  // A to Z, one page at a time: the cursor is the last account seen, and the next rows are the ones after it in the same order.
+  list(limit: number, after?: string) {
+    return this.select()
+      .where(
+        after === undefined
+          ? undefined
+          : sql`(${profiles.fullName}, ${profiles.id}) > (select ${profiles.fullName}, ${profiles.id} from ${profiles} where ${profiles.id} = ${after})`,
+      )
+      .orderBy(asc(profiles.fullName), asc(profiles.id))
+      .limit(limit + 1);
   }
 
   // Only the id and the name: the members' area must never learn a trainer's email or status.
-  trainers() {
+  trainers(limit: number, after?: string) {
     return this.db
       .select({
         id: profiles.id,
@@ -77,8 +84,17 @@ export class ProfilesRepository {
         photoKey: profiles.photoKey,
       })
       .from(profiles)
-      .where(and(eq(profiles.role, 'trainer'), ne(profiles.status, 'removed')))
-      .orderBy(sql`lower(${profiles.fullName})`, asc(profiles.id));
+      .where(
+        and(
+          eq(profiles.role, 'trainer'),
+          ne(profiles.status, 'removed'),
+          after === undefined
+            ? undefined
+            : sql`(lower(${profiles.fullName}), ${profiles.id}) > (select lower(${profiles.fullName}), ${profiles.id} from ${profiles} where ${profiles.id} = ${after})`,
+        ),
+      )
+      .orderBy(sql`lower(${profiles.fullName})`, asc(profiles.id))
+      .limit(limit + 1);
   }
 
   async find(id: string) {

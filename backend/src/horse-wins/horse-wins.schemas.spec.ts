@@ -42,6 +42,24 @@ describe('horseWinSchema (decision 0088)', () => {
     });
   });
 
+  it('refuses NUL, control and text-direction characters, and keeps new lines only in the report', () => {
+    for (const change of [
+      { raceName: 'Test\u0000race' },
+      { racecourse: 'Mey\u202edan' },
+      { jockey: 'Test\u0007jockey' },
+      { margin: '2\nlengths' },
+      { report: 'Led\u0000all the way.' },
+      { report: 'Led all\u2067the way.' },
+    ]) {
+      expect(horseWinSchema.safeParse({ ...win, ...change }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      horseWinSchema.parse({ ...win, report: 'Led.\nWon well.' }).report,
+    ).toBe('Led.\nWon well.');
+  });
+
   it('refuses a missing required fact, blank text and words over their limit', () => {
     for (const change of [
       { raceName: undefined },

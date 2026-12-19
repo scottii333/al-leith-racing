@@ -46,6 +46,9 @@ const ownAndShown = (trainerId: string, id: string) =>
     isNull(horses.deletedAt),
   );
 
+// The most horses one answer holds; the app reads the list as one array, so there is no paging.
+export const HORSES_LIST_MAX = 500;
+
 @Injectable()
 export class HorsesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -72,13 +75,14 @@ export class HorsesRepository {
     );
   }
 
-  // One stable is a few hundred horses at most, so the list comes in one answer.
+  // One stable is a few hundred horses, so the list comes in one answer; the cap keeps it small if that ever grows.
   list(member: Member): Promise<HorseRow[]> {
     return this.db
       .select(horseColumns)
       .from(horses)
       .where(this.visibleTo(member))
-      .orderBy(asc(horses.name));
+      .orderBy(asc(horses.name))
+      .limit(HORSES_LIST_MAX);
   }
 
   async findBySlug(

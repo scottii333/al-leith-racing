@@ -13,6 +13,7 @@ import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
+import { LockCover } from '@/features/launch/lock-cover';
 import { linkInTab } from '@/features/launch/link-tab';
 import { openWhenSignedIn, startUp } from '@/features/launch/start-up';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
@@ -133,6 +134,7 @@ function RootLayout() {
               <RootStack />
               <ToastHost />
               {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
+              <LockCover />
               <LaunchOverlay />
             </View>
           </ThemeProvider>
