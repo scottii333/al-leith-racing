@@ -22,7 +22,7 @@ export function FeelingField({ value, onChange }: FeelingFieldProps) {
       options={FEELINGS.map((id) => ({
         id,
         label: t(`newPost.feelings.${id}`),
-        symbol: FEELING_LOOK[id].symbol,
+        icon: FEELING_LOOK[id].icon,
       }))}
       value={value}
       icon={value ? FEELING_LOOK[value].icon : undefined}

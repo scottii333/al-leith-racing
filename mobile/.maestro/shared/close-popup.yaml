@@ -1,0 +1,10 @@
+# Shared steps run by other flows: close the card of a date or time box on iPhone. A tap outside the
+# card closes it, and the top of the screen is never under a card that opens below its box.
+appId: com.alleithracing.app
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          point: '50%,8%'

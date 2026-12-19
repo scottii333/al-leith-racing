@@ -46,4 +46,24 @@ describe('wheelPlacement', () => {
     const edge = wheelPlacement({ ...BASE, anchor: { ...BOX, x: 300 } });
     expect(edge.start).toBe(402 - 177);
   });
+
+  it('lines a wider card up with the start edge of its box', () => {
+    const wide = wheelPlacement({ ...BASE, cardWidth: 320 });
+    expect(wide.start).toBe(16);
+    // In Arabic the card's right edge meets the box's right edge, so it is pushed in from the screen's left.
+    const arabic = wheelPlacement({ ...BASE, cardWidth: 320, rightToLeft: true });
+    expect(arabic.start).toBe(402 - 320);
+    const room = wheelPlacement({
+      ...BASE,
+      anchor: { ...BOX, x: 200 },
+      cardWidth: 320,
+      rightToLeft: true,
+    });
+    expect(room.start).toBe(402 - (200 + 177 - 320) - 320);
+  });
+
+  it('keeps a wide card inside the screen sideways', () => {
+    const edge = wheelPlacement({ ...BASE, cardWidth: 320, anchor: { ...BOX, x: 209 } });
+    expect(edge.start).toBe(402 - 320);
+  });
 });

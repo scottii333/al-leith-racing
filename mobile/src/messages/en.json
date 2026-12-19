@@ -108,7 +108,10 @@
     "signIn": "Sign in"
   },
   "common": {
-    "loading": "Loading"
+    "loading": "Loading",
+    "close": "Close",
+    "hour": "Hour",
+    "minute": "Minute"
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",

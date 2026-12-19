@@ -1,7 +1,7 @@
-import { MenuView } from '@expo/ui/community/menu';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { DropdownCard, type DropdownRow } from '@/components/ui/dropdown-card';
+import { selectedRow } from '@/components/ui/dropdown-layout';
 import {
   fieldBoxClass,
   fieldBoxStyle,
@@ -9,14 +9,14 @@ import {
   type FieldTone,
 } from '@/components/ui/field-box';
 import { Icon, type IconName } from '@/components/ui/icon';
-import type { MenuIcon } from '@/components/ui/more-menu-actions';
+import { usePopupAnchor } from '@/components/ui/use-popup-anchor';
 import { useTheme } from '@/hooks/use-theme';
 
 export type SelectOption = {
   id: string;
   label: string;
-  /** The phone's own symbol beside the word in the iPhone menu. */
-  symbol?: MenuIcon;
+  /** Our own drawing beside the word in the card; with drawings the card shows two choices to a line. */
+  icon?: IconName;
 };
 
 type SelectFieldProps = {
@@ -32,33 +32,25 @@ type SelectFieldProps = {
   onChange: (id: string | undefined) => void;
   /** Our own drawing beside the chosen word. */
   icon?: IconName;
-  /** Words for the first menu row that clears the choice ("No horse"); left out when it cannot be cleared. */
+  /** Words for the first row that clears the choice ("No horse"); left out when it cannot be cleared. */
   noneLabel?: string;
   /** Words for the x that clears the choice, which then shows instead of the arrows. */
   clearLabel?: string;
   testID?: string;
 };
 
-const NONE = '__none__';
-
 /**
- * One choice from a longer list, in the phone's own menu (SwiftUI on iPhone, through `@expo/ui`),
- * inside our field box (decision 0070). Use chips instead when there are only a few choices.
+ * One choice from a list, in our own card that opens right under the box and never over it (rule
+ * R30). It is the same on iPhone and Android; use chips when there are only a few choices.
  */
 export function SelectField(props: SelectFieldProps) {
   const { label, tone = 'plain', note, options, value, onChange, noneLabel, clearLabel } = props;
   const look = fieldLabelLook(tone);
-  // Only Android's menu says when it is open; the iPhone's gives no signal, so no ring there.
-  const [open, setOpen] = useState(false);
+  const { boxRef, anchor, open, close } = usePopupAnchor();
   const chosen = options.find((option) => option.id === value);
-  const actions = [
-    ...(noneLabel ? [{ id: NONE, title: noneLabel }] : []),
-    ...options.map(({ id, label: title, symbol }) => ({
-      id,
-      title,
-      ...(symbol ? { image: symbol } : {}),
-      state: id === value ? ('on' as const) : ('off' as const),
-    })),
+  const rows: DropdownRow[] = [
+    ...(noneLabel ? [{ id: '__none__', label: noneLabel }] : []),
+    ...options,
   ];
 
   return (
@@ -67,22 +59,14 @@ export function SelectField(props: SelectFieldProps) {
         {label}
         {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
       </Text>
-      <View>
-        <MenuView
-          actions={actions}
-          onOpenMenu={() => setOpen(true)}
-          onCloseMenu={() => setOpen(false)}
-          onPressAction={({ nativeEvent }) =>
-            onChange(nativeEvent.event === NONE ? undefined : nativeEvent.event)
-          }
-        >
-          <SelectBox
-            {...props}
-            chosen={chosen?.label}
-            showCaret={!(chosen && clearLabel)}
-            open={open}
-          />
-        </MenuView>
+      <View ref={boxRef} collapsable={false}>
+        <SelectBox
+          {...props}
+          chosen={chosen?.label}
+          showCaret={!(chosen && clearLabel)}
+          open={anchor !== undefined}
+          onOpen={open}
+        />
         {chosen && clearLabel ? (
           <Pressable
             accessibilityRole="button"
@@ -94,6 +78,24 @@ export function SelectField(props: SelectFieldProps) {
           </Pressable>
         ) : null}
       </View>
+      {anchor ? (
+        <DropdownCard
+          anchor={anchor}
+          rows={rows}
+          label={label}
+          selected={selectedRow(
+            options.map((option) => option.id),
+            value,
+            Boolean(noneLabel),
+          )}
+          onPick={(index) => {
+            close();
+            const row = rows[index];
+            onChange(row && row.id !== '__none__' ? row.id : undefined);
+          }}
+          onClose={close}
+        />
+      ) : null}
     </View>
   );
 }
@@ -102,18 +104,20 @@ type SelectBoxProps = SelectFieldProps & {
   chosen: string | undefined;
   showCaret: boolean;
   open: boolean;
+  onOpen: () => void;
 };
 
 /** The box itself: the chosen word with its drawing, or the placeholder, and the arrows. */
 function SelectBox(props: SelectBoxProps) {
-  const { label, placeholder, icon, chosen, showCaret, open, testID } = props;
+  const { label, placeholder, icon, chosen, showCaret, open, onOpen, testID } = props;
   const theme = useTheme();
   const box = { focused: open };
   return (
-    <View
-      accessible
+    <Pressable
+      onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${chosen ?? placeholder}`}
+      accessibilityState={{ expanded: open }}
       testID={testID}
       className={`flex-row items-center gap-sm ${fieldBoxClass(box)}`}
       style={fieldBoxStyle(box, theme)}
@@ -126,7 +130,7 @@ function SelectBox(props: SelectBoxProps) {
         {chosen ?? placeholder}
       </Text>
       {showCaret ? <Icon name="caret-up-down" size={16} color={theme.foreground} /> : null}
-    </View>
+    </Pressable>
   );
 }
 
