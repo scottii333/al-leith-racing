@@ -21,7 +21,7 @@ env:
 
 - tapOn: 'New update'
 - extendedWaitUntil:
-    visible: 'Add photos or videos'
+    visible: 'Add media'
     timeout: 8000
 # Post stays off until a photo or a video is chosen.
 - assertVisible:
@@ -29,7 +29,7 @@ env:
     enabled: false
 
 # The phone's own picker: the first two photos in the first row, then its check mark.
-- tapOn: 'Add photos or videos'
+- tapOn: 'Add media'
 - extendedWaitUntil:
     visible: 'Select up to 5 items.'
     timeout: 8000

@@ -105,7 +105,7 @@ env:
 # without a photo or a video (rule R4). This flow chooses none, so Cancel closes it.
 - tapOn: 'New update'
 - extendedWaitUntil:
-    visible: 'Add photos or videos'
+    visible: 'Add media'
     timeout: 5000
 - tapOn:
     id: 'new-post-description'
