@@ -10,6 +10,7 @@
 - **One layout:** the phone layout, from the smallest phone (320 wide) to the largest (about 440 wide).
 - **Always upright:** portrait on every device.
 - **In the stores:** iPhone only on Apple (`ios.supportsTablet: false`; screenshots for iPhone only). On Google Play, tablets are left out of the device list in the Play Console when the app is released. Apple still lets an iPhone-only app run on an iPad as a small phone window; that is expected and not supported.
+- **Rotation for video stays:** `app.json` keeps `orientation: default` and the app locks itself upright at start, so a full-screen video can still turn sideways ([0030](./0030-tap-to-play-videos.md)). With a portrait-only app setting the iPhone would never allow that.
 - **The code does not change in this decision.** Taking out the tablet code (the `tablet:` classes, the `tablet` breakpoint, the rotation lock, the iPad checks in the Maestro flows, the iPad parts of the per-screen docs) is its own piece of work, issue #360.
 
 ## Pros

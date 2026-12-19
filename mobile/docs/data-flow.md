@@ -355,6 +355,40 @@ sequenceDiagram
 
 Realtime is for when the app is open. Push is for when it is closed.
 
+## 9. Reading the public wins, team and horses (the reading part built 2026-12-20; the screens still use the old static files)
+
+**In plain words:** one address, `GET /content`, gives every phone the wins, the Team trainers, the stable's horses and the stable numbers, with no sign-in. The app asks for it when it opens, again when it returns (at most every 5 minutes) and after the admin saves. Until the first answer arrives, or with no internet, it shows the copy that ships inside the app, then the last good answer it holds ([decision 0092](./decisions/0092-cms-for-public-content.md), rule R32, contract [content-api.md](../../backend/docs/content-api.md)).
+
+```mermaid
+sequenceDiagram
+  participant S as Public screen
+  participant H as useContent
+  participant L as contentLoader
+  participant N as Our API (no pass)
+  participant B as Bundled snapshot
+  S->>H: Content, please
+  H-->>S: At once: the last good answer, else the bundled snapshot
+  H->>L: Ask again (opens, returns, 5 minutes, after a save)
+  L->>N: GET /content (If-None-Match only while the copy is under 45 minutes old)
+  alt Unchanged (304)
+    N-->>L: Nothing new
+    L-->>H: The copy it holds
+  else A new answer (200)
+    N-->>L: Answer and its tag
+    L->>L: Check the shape, leave out bad rows
+    L-->>H: The new answer, kept as the last good one
+  else No internet, or a bad answer
+    L-->>H: A problem: the screen keeps what it shows
+  end
+  B-->>H: Used only when nothing better is held
+```
+
+- **No pass is ever sent.** The call goes through `callPublic` (`src/lib/api/public-api.ts`, made by `createPublicClient` in `client.ts`), which has no Authorization header, so a visitor and a member get the same answer.
+- **The checking** is in `src/lib/content/read-content.ts`: a trainer, horse or win with an unknown country, a bad date, a made-up address or a missing English or Arabic word is left out and never stops the rest. The answer's "empty" (`null`) becomes nothing in the app.
+- **Pictures:** a link from our server lasts 1 hour. The app saves the picture under its name without the signature, so a new link does not download it again. When there is no link, the picture that ships in the app is used (`src/lib/content/photos.ts`).
+- **The 45-minute rule:** the "unchanged" answer does not renew the picture links, so a copy older than 45 minutes is asked for in full.
+- **The snapshot** (`src/lib/content/snapshot.json`) and the list of bundled pictures (`seed-photos.ts`) are made by `npm run content:snapshot` from the facts and words the app holds today, in the shape of the answer. A test fails when they are out of date. The same command will read the live answer once the old static files are gone.
+
 ## Where each kind of data lives
 
 | Data | Where | Who can read it | State |
@@ -371,7 +405,8 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Photos and videos | Private S3 bucket (`alr-dev-media-627368817173` in development), files sent with short-lived links from our API (built 2026-12-19, decision 0085) and shown through short-lived signed links; the old development test clips use free Mixkit links. CloudFront in front of it is planned | By permission, checked in our API | Upload and reading built in development (2026-12-19); CloudFront and the deployed bucket are planned |
 | Who watched each update ("Seen by") | Our database (`update_views`; PostgreSQL on this computer today, RDS when deployed): an owner's or the admin's Play is sent through `POST /updates/<id>/views`, the list read through `GET /updates/<id>/views`; a copy in the trainer's phone memory while the app is open, under their own account, wiped at sign-out | Only the trainer who posted the update (checked in our API) | Built (2026-12-16, issue #156, [0034](./decisions/0034-seen-by.md)). Live updates Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
-| Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |
+| Public wins, Team trainers, stable horses and stable numbers | Our database (schema `content`), read through `GET /content` (no sign-in, one answer). A copy in the phone's memory while the app is open, and a bundled snapshot in the app for the first start and no internet | Everyone | The reader, the loader and the snapshot are built (2026-12-20, section 9); the server address and the screens switch in the next steps ([decision 0092](./decisions/0092-cms-for-public-content.md)) |
+| Race days | A bundled file (`src/lib/data/race-days.json`) | Everyone | Built; moving to our server later |
 | Words | `src/messages/en.json`, `ar.json` | Everyone | Built |
 | Colours and sizes | `src/constants/tokens.json` | Everyone | Built |
 | Language and light/dark choice | The phone's own settings (not stored by us) | The phone | Built |

@@ -81,6 +81,36 @@ function httpParts(pass: string, request: ApiRequest): RequestInit {
   };
 }
 
+/** How a call is sent and how long it may take. */
+type Wire = { send: typeof fetch; timeoutMs: number };
+
+/** What the shared send-and-wait step gives when nothing came back in time or at all. */
+type NoAnswer = { ok: false; problem: 'network' };
+
+/**
+ * Sends one call and reads its answer, stopping it when it takes too long. No internet, a timeout
+ * and an answer that is not JSON all mean the same: try again later.
+ */
+async function exchange<T>(
+  { send, timeoutMs }: Wire,
+  url: string,
+  init: RequestInit,
+  read: (response: Response) => Promise<T>,
+): Promise<T | NoAnswer> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), timeoutMs);
+  try {
+    return await read(await send(url, { ...init, signal: stop.signal }));
+  } catch {
+    return { ok: false, problem: 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** A path must stay on our API: one without a leading slash could join the address to another host. */
+const staysOnApi = (path: string) => /^\/(?!\/)/.test(path);
+
 /**
  * Calls our API with the person's Cognito pass. The answer is not trusted yet: each caller checks
  * its shape before using it.
@@ -90,26 +120,61 @@ export function createApiClient(parts: ApiClientParts) {
   const timeoutMs = parts.timeoutMs ?? TIMEOUT_MS;
 
   return async function call(path: string, request: ApiRequest = {}): Promise<ApiAnswer> {
-    // A path must stay on our API: one without a leading slash could join the address to another host.
-    if (!parts.baseUrl || !/^\/(?!\/)/.test(path)) return { ok: false, problem: 'unavailable' };
+    if (!parts.baseUrl || !staysOnApi(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
     // Kept apart from a 401: a pass that could not be renewed offline is not a refusal by our API.
     if (!pass) return { ok: false, problem: 'no-pass' };
-    const stop = new AbortController();
-    const timer = setTimeout(() => stop.abort(), timeoutMs);
-    try {
-      const response = await send(`${parts.baseUrl}${path}`, {
-        ...httpParts(pass, request),
-        signal: stop.signal,
-      });
-      if (!response.ok) return { ok: false, problem: await problemOf(response, path, parts) };
-      // A removal answers 204 with no body, which is not JSON but is still a yes.
-      return { ok: true, data: response.status === 204 ? null : await response.json() };
-    } catch {
-      // No internet, a timeout and an answer that is not JSON all mean: try again later.
-      return { ok: false, problem: 'network' };
-    } finally {
-      clearTimeout(timer);
-    }
+    return exchange<ApiAnswer>(
+      { send, timeoutMs },
+      `${parts.baseUrl}${path}`,
+      httpParts(pass, request),
+      async (response) => {
+        if (!response.ok) return { ok: false, problem: await problemOf(response, path, parts) };
+        // A removal answers 204 with no body, which is not JSON but is still a yes.
+        return { ok: true, data: response.status === 204 ? null : await response.json() };
+      },
+    );
+  };
+}
+
+export type PublicClientParts = Pick<ApiClientParts, 'baseUrl' | 'fetch' | 'timeoutMs'>;
+
+/** The tag of a copy the phone holds. Our server answers 304 when that copy is still the latest. */
+export type PublicRequest = { ifNoneMatch?: string };
+
+export type PublicAnswer =
+  | { ok: true; data: unknown; etag?: string }
+  | { ok: true; notModified: true }
+  | { ok: false; problem: ApiProblem };
+
+/**
+ * Calls an address anyone may read, with no Cognito pass and no Authorization header, so a visitor
+ * who is signed out gets the same answer (R32). It never sends a pass, so it cannot leak one.
+ */
+export function createPublicClient(parts: PublicClientParts) {
+  const send = parts.fetch ?? fetch;
+  const timeoutMs = parts.timeoutMs ?? TIMEOUT_MS;
+
+  return async function callPublic(
+    path: string,
+    request: PublicRequest = {},
+  ): Promise<PublicAnswer> {
+    if (!parts.baseUrl || !staysOnApi(path)) return { ok: false, problem: 'unavailable' };
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (request.ifNoneMatch) headers['If-None-Match'] = request.ifNoneMatch;
+    return exchange<PublicAnswer>(
+      { send, timeoutMs },
+      `${parts.baseUrl}${path}`,
+      { method: 'GET', headers },
+      async (response) => {
+        if (response.status === 304) return { ok: true, notModified: true };
+        if (!response.ok) return { ok: false, problem: problemFor(response.status) };
+        return {
+          ok: true,
+          data: await response.json(),
+          etag: response.headers.get('ETag') ?? undefined,
+        };
+      },
+    );
   };
 }

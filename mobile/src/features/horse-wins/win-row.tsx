@@ -6,7 +6,7 @@ import type { HorseWin } from '@/lib/api/horse-wins';
 import { formatDate } from '@/lib/format-date';
 import { formatNumber } from '@/lib/format-number';
 
-import { winLines } from './win-lines';
+import { spokenWin, winLines } from './win-lines';
 
 type WinRowProps = {
   win: HorseWin;
@@ -29,12 +29,19 @@ export function WinRow({ win, onEdit, onRemove }: WinRowProps) {
     { id: 'remove', label: t('horseWins.remove'), icon: 'trash', destructive: true },
   ];
 
+  const date = formatDate(win.raceDate, language);
+  const label = spokenWin(
+    t('race.ticketLabel', { race: win.raceName, racecourse: win.racecourse, date }),
+    lines,
+  );
+
   return (
     <View
       className={`flex-row items-start gap-sm rounded-bar border border-hairline bg-surface ps-md ${onEdit && onRemove ? 'pe-xs' : 'pe-md'}`}
     >
       <View className="flex-1 py-compact">
-        <View className="gap-thin py-hair">
+        {/* One stop for a screen reader, so the "…" beside it is the only other one. */}
+        <View accessible accessibilityLabel={label} className="gap-thin py-hair">
           <Text className="text-body font-semibold text-foreground">{lines.title}</Text>
           <Text className="text-row-note text-muted">{lines.place}</Text>
           {lines.facts ? <Text className="text-row-note text-muted">{lines.facts}</Text> : null}
