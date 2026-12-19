@@ -30,7 +30,6 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column as ab
 | Country flags | `src/components/ui/country-flag.tsx` |
 | Glass label on photos | `src/components/ui/glass-chip.tsx` |
 | Share | `src/hooks/use-share-win.ts` (the phone's own share menu) |
-| Phone, tablet or wide | `src/hooks/use-screen-size.ts` |
 | The wins and the team | `src/lib/data/wins-list.ts` (the shape), `wins-2025.ts` and `wins-2026.ts` (the wins by year), `wins.ts`, `team.ts` |
 | Photos | `src/assets/wins/`, `src/assets/team/`, `src/assets/about/` (copies from the website, made smaller) |
 | Words | `src/messages` under `home.*`, `wins.*`, `team.*`, `countries.*` |

@@ -9,7 +9,7 @@
 | **App bundle** | The finished app file that gets installed on a phone. Anyone can open it up and read what is inside, so no secrets may be put in it. |
 | **Authentication** | Proving who you are (signing in). |
 | **Backend** | The computers on the internet that store the data and decide who may see it. The phone app is the "front". |
-| **Breakpoint** | A screen width where the layout changes, for example from a phone layout to a tablet layout. |
+| **Breakpoint** | A screen width where the layout changes. The app has none: phones only. |
 | **Build** | Turning the code into an installable app. |
 | **CI** | A robot that runs the checks automatically every time code is saved to the shared repository. |
 | **CRUD matrix** | A grid that says, for each table and each kind of person, who may Create, Read, Update or Delete rows. Ours is in [database.md](./database.md). |
