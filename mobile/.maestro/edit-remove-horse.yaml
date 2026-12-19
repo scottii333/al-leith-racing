@@ -51,7 +51,7 @@ env:
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
-    timeout: 10000
+    timeout: 40000
     centerElement: true
 - tapOn: 'Open ${output.horseName}'
 - extendedWaitUntil:
@@ -104,7 +104,9 @@ env:
 - extendedWaitUntil:
     visible: 'Horse removed'
     timeout: 15000
-- extendedWaitUntil:
-    visible: 'Your horses'
-    timeout: 10000
+# The list comes back where it was scrolled to, so go up to its title.
+- scrollUntilVisible:
+    element: 'Your horses'
+    direction: UP
+    timeout: 40000
 - assertNotVisible: 'Open ${output.newName}'

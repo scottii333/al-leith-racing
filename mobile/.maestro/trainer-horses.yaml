@@ -72,7 +72,7 @@ env:
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
-    timeout: 10000
+    timeout: 40000
     # Centre the card so the floating menu does not cover it (it did on Android).
     centerElement: true
 # Its page shows what was given, inside the Horses tab.

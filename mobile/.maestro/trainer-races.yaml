@@ -191,7 +191,9 @@ env:
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
-- tapOn: 'Class \(optional\)'
+- tapOn:
+    text: 'Class \(optional\)'
+    index: 1
 - eraseText: 40
 - inputText: 'Group 3'
 - tapOn:
