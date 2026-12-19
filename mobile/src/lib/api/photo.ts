@@ -4,8 +4,14 @@ import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-/** Whose photo it is: one horse (only the trainer who added it), or the signed-in person's own. */
-export type PhotoOwner = { kind: 'horse'; id: string } | { kind: 'me' };
+/**
+ * Whose photo it is: one horse (only the trainer who added it), the signed-in person's own, or one
+ * of a public win's two photos (only the system admin, in Content).
+ */
+export type PhotoOwner =
+  | { kind: 'horse'; id: string }
+  | { kind: 'me' }
+  | { kind: 'content-win'; id: string; slot: 'photo' | 'news-photo' };
 
 /** The photo types our server takes. */
 export type PhotoType = 'image/jpeg' | 'image/png' | 'image/heic';
@@ -13,8 +19,13 @@ export type PhotoType = 'image/jpeg' | 'image/png' | 'image/heic';
 /** The largest photo our server takes, the same limit the picker checks first. */
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
-const photoPath = (owner: PhotoOwner) =>
-  owner.kind === 'me' ? '/me/photo' : `/horses/${encodeURIComponent(owner.id)}/photo`;
+function photoPath(owner: PhotoOwner): string {
+  if (owner.kind === 'me') return '/me/photo';
+  if (owner.kind === 'content-win') {
+    return `/admin/content/wins/${encodeURIComponent(owner.id)}/${owner.slot}`;
+  }
+  return `/horses/${encodeURIComponent(owner.id)}/photo`;
+}
 
 /** Asks our server for a place to send one photo; its type and size are checked there again. */
 export async function requestPhotoLink(

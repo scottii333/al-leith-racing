@@ -12,6 +12,8 @@ type ContentFormProps = {
   title: string;
   kind: ContentKind;
   dirty: boolean;
+  /** The words on the action button: "Save" by default, "Add" on a form that adds. */
+  action?: string;
   form: ReturnType<typeof useContentSave>;
   /** Loads the item again after "someone changed this". */
   onReload: () => unknown;
@@ -22,14 +24,22 @@ type ContentFormProps = {
  * The frame of every content editor: Cancel, the title and Save on top (Save is off until something
  * changed and spins while saving), then why the last save failed, then the boxes.
  */
-export function ContentForm({ title, kind, dirty, form, onReload, children }: ContentFormProps) {
+export function ContentForm({
+  title,
+  kind,
+  dirty,
+  action,
+  form,
+  onReload,
+  children,
+}: ContentFormProps) {
   const { t } = useTranslation();
   return (
     <SheetFrame
       title={title}
       cancel={t('admin.cancel')}
       onCancel={form.cancel}
-      action={t('admin.save')}
+      action={action ?? t('admin.save')}
       onAction={form.submit}
       actionOff={!dirty}
     >

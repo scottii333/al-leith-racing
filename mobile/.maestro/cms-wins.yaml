@@ -1,0 +1,106 @@
+# The system admin's Content > Wins (docs/admin.md, decision 0092; development build only, signed in
+# as the dev admin, the local API with /admin/content/wins running, `npx expo start` running): search
+# and the filters, an Add win that is refused with boxes in red and the discard question, then hide
+# and bring back the win "Prix de l'Abbaye de Longchamp", so a rerun finds the list as it was.
+#
+# Development data only. It never adds a win: a new win is told to every member and cannot be
+# deleted, only hidden. A run that stops half way can leave that one win hidden: bring it back by hand.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
+# simulator, `npx expo start` running), typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/cms-wins.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev@midline-investment.com
+
+# Account > Content > Wins. The row says "Wins, 22"; the tab bar has no such count.
+- tapOn: 'Account'
+- tapOn: 'Content.*'
+- extendedWaitUntil:
+    visible: 'Wins, \d+'
+    timeout: 15000
+- tapOn: 'Wins, \d+'
+- extendedWaitUntil:
+    visible: 'Wins: \d+.*'
+    timeout: 15000
+- assertVisible: 'Search wins'
+
+# Search finds nothing for a made-up word and says so; clearing it brings the list back.
+- tapOn: 'Search wins'
+- inputText: 'zzzzzz'
+- extendedWaitUntil:
+    visible: 'No win matches your search\.'
+    timeout: 5000
+- eraseText: 10
+- hideKeyboard
+
+# Add win: Save is off until something is typed; with only a race name the boxes in red say what is missing.
+- tapOn: 'Add'
+- extendedWaitUntil:
+    visible: 'Add win'
+    timeout: 5000
+- tapOn: 'Race . English'
+- inputText: 'Maestro Stakes'
+- tapOn: 'Add'
+- assertVisible: 'Check the boxes in red\.'
+- assertVisible: 'Required\.'
+
+# Leaving with typed words asks first; Keep editing stays, Discard leaves.
+- tapOn: 'Cancel'
+- assertVisible: 'Discard changes\?'
+- tapOn: 'Keep editing'
+- assertVisible: 'Add win'
+- tapOn: 'Cancel'
+- tapOn: 'Discard'
+- extendedWaitUntil:
+    visible: 'Search wins'
+    timeout: 5000
+
+# Hide the Prix de l'Abbaye win: the question first, then "Win hidden" and the Hidden pill on its row.
+- tapOn: 'Search wins'
+- inputText: 'Abbaye'
+- extendedWaitUntil:
+    visible: 'Open .*Hidden.*|Open .*'
+    timeout: 10000
+- tapOn: 'Open .*'
+- extendedWaitUntil:
+    visible: 'Edit win'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'Hide win'
+- tapOn: 'Hide win'
+- assertVisible: 'Hide this win\?'
+- tapOn:
+    text: 'Hide win'
+    below:
+      text: 'Hide this win\?'
+- extendedWaitUntil:
+    visible: 'Win hidden'
+    timeout: 20000
+- extendedWaitUntil:
+    visible: 'Open .*Hidden.*'
+    timeout: 10000
+
+# Bring it back: the question, "Win brought back", and the pill is gone.
+- tapOn: 'Open .*Hidden.*'
+- extendedWaitUntil:
+    visible: 'Edit win'
+    timeout: 5000
+- scrollUntilVisible:
+    element: 'Bring back win'
+- tapOn: 'Bring back win'
+- assertVisible: 'Bring back this win\?'
+- tapOn:
+    text: 'Bring back'
+    below:
+      text: 'Bring back this win\?'
+- extendedWaitUntil:
+    visible: 'Win brought back'
+    timeout: 20000
+- assertNotVisible: 'Open .*Hidden.*'

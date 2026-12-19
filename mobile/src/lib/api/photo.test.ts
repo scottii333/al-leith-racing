@@ -55,6 +55,26 @@ describe('requestPhotoLink', () => {
   });
 });
 
+describe("a public win's photos", () => {
+  const win = { kind: 'content-win', id: 'w1', slot: 'photo' } as const;
+  const news = { kind: 'content-win', id: 'w1', slot: 'news-photo' } as const;
+
+  it('uses the admin addresses of the win and of its news photo', async () => {
+    const call = jest.fn(() => Promise.resolve(ok(link)));
+    await requestPhotoLink(win, 'image/jpeg', 5, call);
+    expect(call).toHaveBeenLastCalledWith('/admin/content/wins/w1/photo/upload', expect.anything());
+    await requestPhotoLink(news, 'image/png', 5, call);
+    expect(call).toHaveBeenLastCalledWith(
+      '/admin/content/wins/w1/news-photo/upload',
+      expect.anything(),
+    );
+    await attachPhoto(news, 'k3', call);
+    expect(call).toHaveBeenLastCalledWith('/admin/content/wins/w1/news-photo', {
+      put: { key: 'k3' },
+    });
+  });
+});
+
 describe('attachPhoto', () => {
   it('puts the key and gives the answer back', async () => {
     const call = jest.fn(() => Promise.resolve(ok({ id: 'h1' })));
