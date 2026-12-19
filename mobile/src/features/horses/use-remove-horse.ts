@@ -5,6 +5,7 @@ import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { useBack } from '@/hooks/use-back';
 import { useTranslation } from '@/i18n';
 import { useRemoveHorse } from '@/lib/api/remove-horse';
+import { runOnce } from '@/lib/run-once';
 import { showToast } from '@/lib/toast';
 
 /** The Horses list, named with its tab, so Back lands in Horses and not in the Updates tab. */
@@ -22,10 +23,8 @@ export function useConfirmRemoveHorse(id: string) {
 
   const remove = async () => {
     // A second tap while the first is on its way would ask our server twice.
-    if (removing.current) return;
-    removing.current = true;
-    const result = await removeHorse(id);
-    removing.current = false;
+    const result = await runOnce(removing, () => removeHorse(id));
+    if (result === undefined) return;
     if (result === 'removed') {
       back();
       showToast(t('horseActions.removed'));

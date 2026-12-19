@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { useTranslation } from '@/i18n';
 import { useRemoveUpdate } from '@/lib/api/remove-update';
+import { runOnce } from '@/lib/run-once';
 import { showToast } from '@/lib/toast';
 
 /**
@@ -16,11 +17,9 @@ export function useConfirmRemoveUpdate(id: string) {
   const removing = useRef(false);
 
   const remove = async () => {
-    // A second tap while the first is on its way would ask our server twice.
-    if (removing.current) return;
-    removing.current = true;
-    const result = await removeUpdate(id);
-    removing.current = false;
+    // A second tap while the first is on its way would ask our server twice (rule R26).
+    const result = await runOnce(removing, () => removeUpdate(id));
+    if (result === undefined) return;
     if (result === 'removed') {
       showToast(t('editUpdate.removed'));
       return;
