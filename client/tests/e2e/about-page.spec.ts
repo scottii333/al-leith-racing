@@ -19,14 +19,14 @@ test("has one h1, the facts-only lead and the racing manager's quote", async ({
   await expect(page.getByText(/Libyan-owned racing stable/)).toBeVisible();
   await expect(
     page.getByText(
-      /103\+ horses at 14 stables in Libya, the United Arab Emirates/,
+      /100\+ horses at 14 stables in Libya, the United Arab Emirates/,
     ),
   ).toBeVisible();
   const quote = page
     .locator("figure")
     .filter({ has: page.locator("blockquote") });
   await expect(quote).toContainText("Today is a huge achievement for Libya");
-  await expect(quote).toContainText("Dr Ahmed Saleh Ali Al Ansari");
+  await expect(quote).toContainText("Dr Ahmed Al Herram");
   await expect(page.getByText(/\[Placeholder\]/)).toHaveCount(0);
 });
 
@@ -120,8 +120,8 @@ test("describes the stable to search engines and AI answers", async ({
   const description = await page
     .locator('meta[name="description"]')
     .getAttribute("content");
-  expect(description).toContain("103+ horses at 14 stables in 4 countries");
-  expect(description).toContain("Dr Ahmed Saleh Ali Al Ansari");
+  expect(description).toContain("100+ horses at 14 stables in 4 countries");
+  expect(description).toContain("Dr Ahmed Al Herram");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
@@ -167,7 +167,7 @@ test("says who the stable is, with its numbers", async ({ page }) => {
   await stats.scrollIntoViewIfNeeded();
   for (const [value, label] of [
     ["4", "Countries"],
-    ["103+", "Horses"],
+    ["100+", "Horses"],
     ["14", "Stables"],
     ["30", "Wins since July 2025"],
     ["1", "Group 1 win"],
@@ -188,7 +188,7 @@ test("says what the stable does, each part leading to its page", async ({
     "Horses in four countries",
     "Show jumping",
   ]);
-  await expect(work).toContainText("103+ horses at 14 stables");
+  await expect(work).toContainText("100+ horses at 14 stables");
   await expect(
     work.getByRole("link", { name: "See the Abu Dhabi win" }),
   ).toHaveAttribute("href", "/en/achievements#win-alLaith");

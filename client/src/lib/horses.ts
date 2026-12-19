@@ -22,12 +22,18 @@ export type TrainerHorses = {
   country: RacingCountry;
   trainers: readonly string[];
   horses: readonly Horse[];
+  /** The owner's horse count, used instead of the list length when the list is not complete. */
+  count?: number;
 };
+
+export const horseCount = (stable: TrainerHorses) =>
+  stable.count ?? stable.horses.length;
 
 export const HORSES_UAE: readonly TrainerHorses[] = [
   {
     country: "uae",
     trainers: ["cintra", "olascoaga"],
+    count: 13,
     horses: [
       { name: "Lamar", origin: "USA" },
       { name: "Rakaan", origin: "USA" },
@@ -49,6 +55,7 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
   {
     country: "uae",
     trainers: ["watson"],
+    count: 8,
     horses: [
       { name: "RB Blynd Date", origin: "USA" },
       { name: "Leno", origin: "FR" },
@@ -79,6 +86,7 @@ export const HORSES_UAE: readonly TrainerHorses[] = [
   {
     country: "uae",
     trainers: ["hadhrami"],
+    count: 2,
     horses: [{ name: "Al Mohandis", origin: "FR" }],
   },
   {
@@ -116,6 +124,7 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
   {
     country: "france",
     trainers: ["demeaulte"],
+    count: 4,
     horses: [
       { name: "Nabucco Al Maury" },
       { name: "Ska de l'Aigle" },
@@ -130,6 +139,7 @@ export const HORSES_EUROPE: readonly TrainerHorses[] = [
   {
     country: "france",
     trainers: ["bietolini"],
+    count: 2,
     horses: [
       { name: "Ghood" },
       { name: "N. Au Dessus" },
