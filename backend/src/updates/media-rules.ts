@@ -24,7 +24,7 @@ export const MEDIA_TYPES = {
 } as const;
 
 export type MediaContentType = keyof typeof MEDIA_TYPES;
-export type MediaKind = (typeof MEDIA_TYPES)[MediaContentType]['kind'];
+type MediaKind = (typeof MEDIA_TYPES)[MediaContentType]['kind'];
 
 export const CONTENT_TYPES = Object.keys(MEDIA_TYPES) as [
   MediaContentType,

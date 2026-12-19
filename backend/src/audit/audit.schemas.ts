@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { limitSchema } from '../common/paging.js';
 
 // The kinds of entry the admin can ask to see; each is one line of the app's Filter sheet.
-export const SHOW_KINDS = [
+const SHOW_KINDS = [
   'invites',
   'name_corrections',
   'access_removed',
@@ -12,7 +12,7 @@ export const SHOW_KINDS = [
 ] as const;
 
 // What a closed report was about, as the record keeps it in `details.kind`.
-export const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
+const REPORTED_KINDS = ['update', 'comment', 'member'] as const;
 
 // Only named zones: Postgres reads an offset such as +05:00 with the opposite sign, or fails on it.
 const NAMED_ZONE = /^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/;

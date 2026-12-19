@@ -47,6 +47,7 @@ export function ContactScreen() {
           sub={t('contact.whatsappSub', { number: CONTACT.whatsappDisplay })}
           icon="whatsapp"
           kind="external"
+          tall
           onPress={() => open(whatsappLink())}
         />
         <SettingsRow
@@ -54,6 +55,7 @@ export function ContactScreen() {
           sub={CONTACT.email}
           icon="envelope"
           kind="external"
+          tall
           onPress={() => open(`mailto:${CONTACT.email}`)}
         />
         <SettingsRow
@@ -61,6 +63,7 @@ export function ContactScreen() {
           sub={CONTACT.instagramHandle}
           icon="instagram"
           kind="external"
+          tall
           onPress={() => open(CONTACT.instagramUrl)}
         />
       </SettingsGroup>
