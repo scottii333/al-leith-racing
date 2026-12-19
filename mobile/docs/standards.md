@@ -22,7 +22,7 @@
 | Privacy | **GDPR and local data-protection laws** where users live: Rules for collecting and keeping personal data | Collect only what a feature needs. **A lawyer must confirm before launch.**. See [security.md](./security.md). | Nothing collected yet |
 | Store rules | **Apple App Store Review Guidelines**, **Google Play policies**: What the stores require | Checklist before every release. See [releasing.md](./releasing.md). | Planned |
 | Code quality | **TypeScript strict, ESLint, Prettier**: Strict typing, automatic rule checks, one formatting style | Run on every change. See [conventions.md](./conventions.md). | Built |
-| Testing | **Test pyramid**: Many small fast tests, fewer slow end-to-end ones | Jest for logic, Maestro for screens. See [testing.md](./testing.md). | Built (Maestro not run yet) |
+| Testing | **Test pyramid**: Many small fast tests, fewer slow end-to-end ones | Jest for logic, Maestro for screens. See [testing.md](./testing.md). | Built (Maestro flows pass, 2026-12-19) |
 
 ## Not adopted yet (need your approval)
 
