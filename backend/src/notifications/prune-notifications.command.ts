@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { databaseConnectionFromProcess } from '../database/connection.js';
 import {
   pruneReadNotifications,
   READ_NOTIFICATION_DAYS,
@@ -6,12 +7,14 @@ import {
 
 // Meant to run daily as a scheduled task once deployed: npm run notifications:prune. Safe to run again.
 async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error('Not run: DATABASE_URL is not set.');
+  let connection;
+  try {
+    connection = databaseConnectionFromProcess();
+  } catch (error) {
+    console.error(`Not run: ${error instanceof Error ? error.message : error}`);
     return 1;
   }
-  const db = drizzle(url);
+  const db = drizzle({ connection });
   try {
     const deleted = await pruneReadNotifications(db);
     console.log(
