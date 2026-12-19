@@ -42,7 +42,7 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
-An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
+An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill (an icon-only circle off a photo is white with a soft shadow, 44 across, as on the flow canvas; one with words keeps its navy edge). Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## Count badge — `src/components/ui/count-badge.tsx`
 

@@ -19,25 +19,47 @@ type GlassPillProps = {
   large?: boolean;
 };
 
+// An icon-only button off a photo is a white circle with a soft shadow, as on the canvas. Android
+// draws a shadow from elevation only.
+const ICON_SHADOW = {
+  shadowColor: palette.light['hero-ink'],
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.1,
+  shadowRadius: 2,
+  elevation: 1,
+};
+
 /**
  * Colours for the words and icon: on a photo, white glass or a white pill with dark blue words. On
  * a plain page both use the theme's colours.
  */
-function pillLook(glass: boolean, onPhoto: boolean, foreground: string) {
+function pillLook(glass: boolean, onPhoto: boolean, foreground: string, iconOnly: boolean) {
   if (!onPhoto) {
     return {
       color: foreground,
       textClass: 'text-foreground',
-      solidClass: 'border border-border bg-background',
+      solidClass: iconOnly ? 'bg-surface' : 'border border-border bg-background',
+      solidStyle: iconOnly ? ICON_SHADOW : undefined,
     };
   }
   if (glass)
-    return { color: palette.dark['hero-text'], textClass: 'text-hero-text', solidClass: '' };
+    return {
+      color: palette.dark['hero-text'],
+      textClass: 'text-hero-text',
+      solidClass: '',
+      solidStyle: undefined,
+    };
   return {
     color: palette.dark['hero-button-text'],
     textClass: 'text-hero-button-text',
     solidClass: 'bg-hero-button',
+    solidStyle: undefined,
   };
+}
+
+function sizeClass(large: boolean, titled: boolean) {
+  if (large) return 'min-h-control px-lg';
+  return titled ? 'min-h-touch px-md' : 'min-h-touch';
 }
 
 type PillFaceProps = Pick<GlassPillProps, 'title' | 'icon' | 'onPhoto' | 'large'> & {
@@ -55,18 +77,24 @@ export function GlassPillFace({
 }: PillFaceProps) {
   const glass = useLiquidGlass();
   const theme = useTheme();
-  const look = pillLook(glass, onPhoto, theme.foreground);
+  const look = pillLook(glass, onPhoto, theme.foreground, !title && !large);
 
   const content = (
     <View
-      className={`${large ? 'min-h-control px-lg' : title ? 'min-h-touch px-md' : 'min-h-touch'} min-w-touch flex-row items-center justify-center gap-sm`}
+      className={`${sizeClass(large, !!title)} min-w-touch flex-row items-center justify-center gap-sm`}
     >
       {title ? <Text className={`text-button ${look.textClass}`}>{title}</Text> : null}
       {icon ? <Icon name={icon} size={20} color={look.color} /> : null}
     </View>
   );
 
-  if (!glass) return <View className={`rounded-full ${look.solidClass}`}>{content}</View>;
+  if (!glass) {
+    return (
+      <View className={`rounded-full ${look.solidClass}`} style={look.solidStyle}>
+        {content}
+      </View>
+    );
+  }
   return (
     <GlassView
       isInteractive={interactive}
