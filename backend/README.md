@@ -34,6 +34,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `npm run check` | Types, code rules, formatting and the fast tests. Run before every commit. |
 | `npm run test:e2e` | Starts the whole server on a throwaway test database and calls every address, and checks that the database refuses bad data. Needs `npm run db:up`. |
 | `npm run build` then `npm run start:prod` | Builds and runs the server the way AWS will. |
+| `docker build -t alr-api backend` (from the repository root) | Packs the server as the container image AWS will run. Not pushed anywhere; see [docs/deploy.md](./docs/deploy.md). |
 | `npm run db:generate -- --name=<what changed>` | Writes a new SQL migration file in `drizzle/` from the tables in `src/database/schema/`. |
 | `npm run db:migrate` | Applies new migration files to the practice database. |
 | `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
@@ -58,7 +59,8 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `test/` | Tests of the whole server. |
 | `docs/` | How the server is built, its security and its tests, in plain words. |
 | `compose.yaml` | The practice database in Docker. |
+| `Dockerfile`, `.dockerignore` | The container image for AWS (ECS Fargate). |
 
-How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Testing: [docs/testing.md](./docs/testing.md).
+How it is built: [docs/architecture.md](./docs/architecture.md). Security: [docs/security.md](./docs/security.md). Deploying: [docs/deploy.md](./docs/deploy.md). Testing: [docs/testing.md](./docs/testing.md).
 
 Rules for working here: [CLAUDE.md](./CLAUDE.md). NestJS notes: [AGENTS.md](./AGENTS.md). Why these tools: [decision 0049](../mobile/docs/decisions/0049-nestjs-api-setup.md).
