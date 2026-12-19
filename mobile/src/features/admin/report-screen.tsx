@@ -4,8 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
+import { type PullDown, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -33,6 +35,8 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.reports !== undefined, slow, failed: server.failed });
   const view = reportView(reportId, server, state);
+  // The short note shows only with an older copy on screen; with none, the page says so itself.
+  const pull = usePullRefresh(server.reload, server.failed && view.show === 'page');
   // A report further down the list than the pages loaded so far: load on until it is found.
   // Not after a failed page, or it would ask again at once, for ever.
   const lookFurther = view.show === 'shimmer' && state === 'ready' && !server.failed;
@@ -63,8 +67,9 @@ export function ReportScreen({ reportId }: { reportId: unknown }) {
     );
   const { report } = view;
   return (
-    <ReportPage>
+    <ReportPage pull={pull}>
       {header}
+      <PullDownNote pull={pull} />
       <TargetCard target={report.target} />
       <ReportFacts report={report} />
       {report.closed ? (
@@ -113,13 +118,14 @@ function Fact({ label, children }: { label: string; children: string }) {
   );
 }
 
-function ReportPage({ children }: { children: ReactNode }) {
+function ReportPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   return (
     <ScrollView
       className="bg-background"
+      refreshControl={pullDownControl(pull)}
       contentInsetAdjustmentBehavior="never"
       contentContainerClassName="gap-lg self-center tablet:max-w-form"
       contentContainerStyle={{

@@ -21,6 +21,13 @@ export async function runPull(
   }
 }
 
+/** Asks every list of a page again at once, and ends when the slowest has answered, even if one fails. */
+export function reloadTogether(
+  reloads: readonly (() => Promise<unknown>)[],
+): () => Promise<unknown> {
+  return () => Promise.allSettled(reloads.map((reload) => reload()));
+}
+
 /**
  * The pull-down for a screen that reads our server: hand the result to a page's `refreshControl`
  * (see `pullDownControl`). A failed reload keeps what is on screen and shows the short note.

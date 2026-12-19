@@ -1,4 +1,4 @@
-import { runPull } from './use-pull-refresh';
+import { reloadTogether, runPull } from './use-pull-refresh';
 
 describe('runPull', () => {
   it('shows the spinner while it reloads, then lets it go', async () => {
@@ -20,5 +20,21 @@ describe('runPull', () => {
 
     await expect(runPull(reload, (pulled) => calls.push(pulled))).rejects.toThrow('offline');
     expect(calls).toEqual([true, false]);
+  });
+});
+
+describe('reloadTogether', () => {
+  it('asks every list again and ends when the slowest has answered', async () => {
+    const asked: string[] = [];
+    const reloads = ['horses', 'wins'].map((name) => async () => void asked.push(name));
+
+    await reloadTogether(reloads)();
+    expect(asked).toEqual(['horses', 'wins']);
+  });
+
+  it('still ends, and does not fail, when one list cannot be asked', async () => {
+    const reloads = [() => Promise.reject(new Error('offline')), () => Promise.resolve()];
+
+    await expect(reloadTogether(reloads)()).resolves.toBeDefined();
   });
 });

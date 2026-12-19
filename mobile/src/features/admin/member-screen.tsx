@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsInfoRow, SettingsRow } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
@@ -27,7 +29,7 @@ import { useMemberView } from './use-member-view';
  */
 export function MemberScreen({ accountId }: { accountId: unknown }) {
   const { t } = useTranslation();
-  const { view, retry } = useMemberView(accountId);
+  const { view, retry, pull } = useMemberView(accountId);
   if (view.show === 'not-found')
     return (
       <ScreenPlaceholder
@@ -52,21 +54,23 @@ export function MemberScreen({ accountId }: { accountId: unknown }) {
     );
   }
   return (
-    <MemberPage>
+    <MemberPage pull={pull}>
       <MemberHead member={view.member} />
+      <PullDownNote pull={pull} />
       <AccountGroup member={view.member} />
       <RemoveGroup member={view.member} />
     </MemberPage>
   );
 }
 
-function MemberPage({ children }: { children: ReactNode }) {
+function MemberPage({ children, pull }: { children: ReactNode; pull?: PullDown }) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   return (
     <ScrollView
       className="bg-background"
+      refreshControl={pullDownControl(pull)}
       contentInsetAdjustmentBehavior="never"
       contentContainerClassName="gap-lg self-center tablet:max-w-form"
       contentContainerStyle={{
