@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { databaseConnectionFromProcess } from '../database/connection.js';
 import { z } from 'zod';
 import { createFirstAdmin } from './first-admin.repository.js';
 import { firstAdminSchema } from './first-admin.schemas.js';
@@ -29,8 +30,7 @@ async function main() {
     console.error(z.prettifyError(input.error));
     return 1;
   }
-  const url = z.url().parse(process.env.DATABASE_URL);
-  const db = drizzle(url);
+  const db = drizzle({ connection: databaseConnectionFromProcess() });
   try {
     const result = await createFirstAdmin(db, input.data);
     if (!result.done) {

@@ -2,7 +2,7 @@
 
 **In plain words:** a "release" is a new version that people can download. We build it in the cloud, check it, and send it to the App Store and Google Play. Small fixes (words, images, screen code) can reach phones faster without a new download.
 
-**State:** being prepared. The app is linked to its Expo project (2026-12-11), and the build types (`eas.json`) and the store answers in `app.json` exist. No build has been sent to a store yet. **Next: the AWS backend first** (sign-in must work before reviewers can test the members' area, [decision 0035](./decisions/0035-aws-only.md)), then the first build goes to TestFlight and Google Play internal testing.
+**State:** being prepared. The app is linked to its Expo project (2026-12-11), and the three build types (`eas.json`, `app.config.ts`, 2026-12-20) and the store answers in `app.json` exist. No build has been sent to a store yet. **Next: the AWS backend first** (sign-in must work before reviewers can test the members' area, [decision 0035](./decisions/0035-aws-only.md)), then the first build goes to TestFlight and Google Play internal testing.
 
 ## Accounts
 
@@ -57,14 +57,24 @@ A development build installed straight from this Mac. It does not use Expo's mon
 5. The first time, the phone asks to trust the developer: Settings, General, VPN and Device Management, MIDLINE INVESTMENT L.L.C, Trust. Midline Hub already did this on the owner's iPhone.
 6. The phone cannot reach `localhost`, so it opens the dev server at the Mac's Wi-Fi address (for example `http://192.168.70.188:8082`), on the same Wi-Fi. The practice sign-in uses the same address (`mobile/.env.development.local`).
 
-## Build types (`eas.json`)
+## Build types (`eas.json` and `app.config.ts`)
 
-`development` (developer version), `preview` (testers), `production` (the stores). Each reads its own settings from the matching EAS environment (development, preview, production), so a build never mixes them. See [environments.md](./environments.md).
+`development` (developer version), `preview` (testers) and `production` (the stores). Each profile sets `APP_VARIANT`, listens to the update channel of the same name and reads its settings from the EAS environment of the same name, so a build never mixes them. What differs per build, and the guard that stops a wrong one: [environments.md](./environments.md) and [decision 0093](./decisions/0093-app-builds-per-environment.md).
 
-- **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`), so two uploads never clash.
+- **Preview is its own app** (`com.alleithracing.app.preview`, "Al Leith Preview"), built as a store build so it goes to TestFlight and Google Play internal testing. It is never released to the public.
+- **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`, preview and production), so two uploads never clash.
 - **Update channels:** each build type listens to the channel of the same name (`development`, `preview`, `production`), so a quick fix sent to testers never reaches the stores' users.
+- **Submit:** `preview` and `production` both upload to Google Play's **internal testing** track, never straight to the public: the owner moves a release up in the Play Console. The App Store Connect app number (`ascAppId`) is added to each submit profile when the owner has created the app record.
 - **Linked to Expo (done 2026-12-11):** `npx eas-cli@latest init --account midline-dev` (the organization's name at the time) created the project and added `owner` and the project ID to `app.json`. `npx eas-cli@latest update:configure` added the update server's address (`updates.url`) and the channels. None of these is a secret.
 - **Watch out when running those commands again:** they also write settings that the plugins already produce (iPhone languages, router settings), and repeat them on a second run. After each one, check the `app.json` change and keep only `owner`, `extra.eas.projectId` and `updates.url`. Keep `runtimeVersion` on `fingerprint` ([decision 0052](./decisions/0052-over-the-air-updates.md)).
+
+### Owner steps for the two store apps
+
+The owner clicks each of these, Claude guides and waits for "done" (nothing is created by Claude):
+
+1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications stays off: push is not in the first release), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key.
+2. **Google Play Console:** create a second app with the package `com.alleithracing.app.preview`, and register both package names under "Android developer verification". Upload the first build of each app by hand (Google's API cannot create the first release).
+3. **Expo:** the environments and their four public variables ([environments.md](./environments.md)).
 
 ## Store answers already in `app.json`
 
@@ -72,7 +82,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 - **Photo access message:** "Used only when you pick a profile photo or a video to post." It says exactly what the app opens; Apple rejects a message that does not match what the app does. Until 2026-12-15 it also named a cover photo, which the app no longer has ([decision 0038](./decisions/0038-account-is-settings.md)).
 - **Face ID message:** "Used only to open the app without your password."
 - These two messages are part of the native app, so a change to them reaches phones only with the next build, never with an over-the-air update.
-- **Android permissions:** camera and microphone are blocked (`cameraPermission` and `microphonePermission` set to `false`), because the app only opens the phone's own photo picker.
+- **Android permissions:** camera and microphone are blocked (`cameraPermission` and `microphonePermission` set to `false`), because the app only opens the phone's own photo picker. Preview and production builds also remove `SYSTEM_ALERT_WINDOW` (draw over other apps, used only by the developer menu) and `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (the phone's photo picker needs neither) through `android.blockedPermissions` in `app.config.ts`, so Google Play sees no risky permission and needs no permission form. Left on purpose: `INTERNET`, `VIBRATE`, and the notification ones from `expo-notifications` (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`). Check on a fresh prebuild: `APP_VARIANT=production EXPO_PUBLIC_API_URL=https://… EXPO_PUBLIC_COGNITO_USER_POOL_ID=… EXPO_PUBLIC_COGNITO_CLIENT_ID=… CI=1 npx expo prebuild --platform android --no-install --clean`, read `android/app/src/main/AndroidManifest.xml` (the three show `tools:node="remove"`), then delete `android/` (it is never committed). The test in `config/app-config.test.ts` guards the list.
 
 ## Version numbers (Semantic Versioning)
 
@@ -84,7 +94,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 
 1. Everything in "Definition of done" in [testing.md](./testing.md) passes.
 2. "Before any release" in [security.md](./security.md) is done, and [maintenance.md](./maintenance.md) update check is current.
-3. The production build uses production settings only. Check it in a preview build first.
+3. The production build uses production settings only. The guard in `app.config.ts` stops a production build with a development, preview, local or non-https address or pool; still check the flow in a preview build first.
 4. Every part of the "Store approval checklist" below is done, read again against Apple's and Google's own pages (they change their rules).
 5. For Android, run Google's `play-policy-insights` check (the `android-skills` plugin) on a fresh `npx expo prebuild`.
 6. Reviewers can get in: the review accounts work (part 1 of the checklist below).
