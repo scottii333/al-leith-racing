@@ -1,23 +1,21 @@
-import { DeviceType } from 'expo-device';
+import * as ScreenOrientation from 'expo-screen-orientation';
 
-import { shouldLockToPortrait } from './use-orientation-lock';
+import { allowRotationForVideo } from './use-orientation-lock';
 
-describe('shouldLockToPortrait', () => {
-  it('keeps phones upright', () => {
-    expect(shouldLockToPortrait(DeviceType.PHONE)).toBe(true);
+jest.mock('expo-screen-orientation', () => ({
+  OrientationLock: { PORTRAIT_UP: 'PORTRAIT_UP' },
+  lockAsync: jest.fn(() => Promise.resolve()),
+  unlockAsync: jest.fn(() => Promise.resolve()),
+}));
+
+describe('allowRotationForVideo', () => {
+  it('lets the phone turn sideways while a video is full screen', () => {
+    allowRotationForVideo(true);
+    expect(ScreenOrientation.unlockAsync).toHaveBeenCalled();
   });
 
-  it('lets tablets rotate', () => {
-    expect(shouldLockToPortrait(DeviceType.TABLET)).toBe(false);
-  });
-
-  it('lets desktop and TV screens rotate too', () => {
-    expect(shouldLockToPortrait(DeviceType.DESKTOP)).toBe(false);
-    expect(shouldLockToPortrait(DeviceType.TV)).toBe(false);
-  });
-
-  it('keeps upright when the device type is not known, because a phone is the safer guess', () => {
-    expect(shouldLockToPortrait(DeviceType.UNKNOWN)).toBe(true);
-    expect(shouldLockToPortrait(null)).toBe(true);
+  it('puts the phone upright again when the video closes', () => {
+    allowRotationForVideo(false);
+    expect(ScreenOrientation.lockAsync).toHaveBeenCalledWith('PORTRAIT_UP');
   });
 });

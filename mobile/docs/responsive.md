@@ -62,5 +62,5 @@ Widths 320, 375, 768 and 1024 (before the breakpoint moved to 744), light and da
 
 ## Settings that matter
 
-- **Decided 2026-12-18 ([decision 0082](./decisions/0082-phones-only.md)):** phones only, always upright. `app.json` will have `ios.supportsTablet: false` and `orientation: portrait`, and `src/hooks/use-orientation-lock.ts` and the `tablet:` classes will go. Until the code is changed (issue #360), the app still has them; do not add new ones.
+- **Decided 2026-12-18 ([decision 0082](./decisions/0082-phones-only.md)):** phones only, always upright. `app.json` has `ios.supportsTablet: false`. `orientation` stays `default` on purpose: a full-screen video may turn sideways on a phone ([0030](./decisions/0030-tap-to-play-videos.md)), and iPhone only allows that when the app setting is not locked to portrait. `src/hooks/use-orientation-lock.ts` locks every phone upright at start.
 - The device checks of 2026-11-05 below include an iPad and a 744-wide check. They are history; the tablet part no longer applies.
