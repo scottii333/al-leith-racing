@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,7 +64,8 @@ export function ContentHomeScreen() {
                 icon={row.icon}
                 value={row.count}
                 valueShape={state === 'shimmer'}
-                onPress={() => openScreen(row.href)}
+                // The four screens come with the next slices, so their routes are not typed yet. Drop the cast then.
+                onPress={() => openScreen(row.href as Href)}
               />
             ))}
           </SettingsGroup>
