@@ -20,7 +20,7 @@ Every environment sets the same names; only the values differ. The full list wit
 
 Preview and production are two AWS accounts with different pools, so a preview pass is refused by the production server, and no secret is shared.
 
-
+## The container image
 
 The `Dockerfile` in `backend/` makes one image that runs on ECS Fargate. The same image is used for the live server and for the one-off database task, with a different start command.
 
