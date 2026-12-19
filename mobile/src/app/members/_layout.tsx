@@ -56,8 +56,9 @@ function MembersTabs() {
         <MembersNavigator
           tabs={tabs}
           onNewUpdate={() => {
-            // The menu stays visible over New update; a second tap must not cover the draft.
-            if (segments.at(-1) !== 'new-post') openScreen(newUpdateHref(segments));
+            // The menu stays visible over New update and Edit update; a tap must not cover the draft.
+            const writing = segments.includes('new-post') || segments.includes('edit-update');
+            if (!writing) openScreen(newUpdateHref(segments));
           }}
         />
       )}

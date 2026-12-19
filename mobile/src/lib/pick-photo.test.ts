@@ -108,4 +108,11 @@ describe('mergeMedia', () => {
     const many = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(item);
     expect(mergeMedia([], many, 5)).toHaveLength(5);
   });
+
+  it('adds new files after the ones an edited update already holds, up to the limit', () => {
+    const held = [1, 2, 3, 4].map((n) => ({ id: `m-${n}`, uri: `https://cdn.example.com/${n}` }));
+    const merged = mergeMedia<{ uri: string; id?: string }>(held, [item('a'), item('b')], 5);
+    expect(merged.map((m) => m.uri).at(-1)).toBe('file:///a');
+    expect(merged).toHaveLength(5);
+  });
 });

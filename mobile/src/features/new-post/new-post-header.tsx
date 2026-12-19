@@ -5,10 +5,19 @@ import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-type Props = { ready: boolean; busy: boolean; onCancel: () => void; onPost: () => void };
+type Props = {
+  title: string;
+  /** The pill's word: Post on New update, Save on Edit update. */
+  action: string;
+  submitId: string;
+  ready: boolean;
+  busy: boolean;
+  onCancel: () => void;
+  onSubmit: () => void;
+};
 
-/** The top of New update: Cancel, the title, and Post, which shows a spinner while it sends. */
-export function NewPostHeader({ ready, busy, onCancel, onPost }: Props) {
+/** The top of New update and Edit update: Cancel, the title, and the pill, which shows a spinner while it sends. */
+export function NewPostHeader({ title, action, submitId, ready, busy, onCancel, onSubmit }: Props) {
   const { t } = useTranslation();
   const top = useSheetTop(spacing.sm);
   const theme = useTheme();
@@ -26,21 +35,21 @@ export function NewPostHeader({ ready, busy, onCancel, onPost }: Props) {
         accessibilityRole="header"
         className="flex-1 text-center text-label font-semibold text-foreground"
       >
-        {t('newPost.title')}
+        {title}
       </Text>
       <Pressable
-        testID="new-post-submit"
+        testID={submitId}
         accessibilityRole="button"
-        accessibilityLabel={t('newPost.post')}
+        accessibilityLabel={action}
         accessibilityState={{ disabled: !ready || busy, busy }}
         disabled={!ready || busy}
-        onPress={onPost}
+        onPress={onSubmit}
         className={`min-h-touch justify-center rounded-full bg-primary px-md active:opacity-70 ${ready ? 'opacity-100' : 'opacity-40'}`}
       >
         {busy ? (
           <ActivityIndicator color={theme['on-primary']} />
         ) : (
-          <Text className="text-label font-semibold text-on-primary">{t('newPost.post')}</Text>
+          <Text className="text-label font-semibold text-on-primary">{action}</Text>
         )}
       </Pressable>
     </View>

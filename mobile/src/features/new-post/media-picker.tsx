@@ -9,19 +9,23 @@ import { usePressOnce } from '@/hooks/use-press-once';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
-import { mergeMedia, type PickedMedia, pickMedia } from '@/lib/pick-photo';
+import type { EditMedia } from '@/lib/edit-update';
+import { mergeMedia, pickMedia } from '@/lib/pick-photo';
 
 /** The most photos and videos in one update. */
 export const MEDIA_MAX = 5;
 const THUMB = size.thumb;
 
 type MediaPickerProps = {
-  media: readonly PickedMedia[];
-  onChange: (media: PickedMedia[]) => void;
+  media: readonly EditMedia[];
+  onChange: (media: EditMedia[]) => void;
   previewHeight: number;
 };
 
-/** The chosen photos and videos: a big preview of the first, small ones to remove, Add, and how many. */
+/**
+ * The chosen photos and videos: a big preview of the first, small ones to remove, Add, and how many.
+ * Edit update shows the files the update already holds in the same row.
+ */
 export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();
@@ -31,7 +35,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
       if (!checks) return;
       const good = checks.flatMap((check) => (check.ok ? [check.media] : []));
       const problem = checks.find((check) => !check.ok);
-      onChange(mergeMedia(media, good, MEDIA_MAX));
+      onChange(mergeMedia<EditMedia>(media, good, MEDIA_MAX));
       if (problem && !problem.ok) Alert.alert(t(`newPost.${problem.problem}`));
     } catch {
       Alert.alert(t('newPost.pickFailed'));
@@ -101,7 +105,7 @@ export function MediaPicker({ media, onChange, previewHeight }: MediaPickerProps
 }
 
 /** The big preview plays a video or shows a photo; small squares show the photo or a play mark. */
-function MediaTile({ item, size: side }: { item: PickedMedia; size: number | undefined }) {
+function MediaTile({ item, size: side }: { item: EditMedia; size: number | undefined }) {
   const { t } = useTranslation();
   const words = useVideoWords();
   const theme = useTheme();
@@ -123,12 +127,21 @@ function MediaTile({ item, size: side }: { item: PickedMedia; size: number | und
       <UpdateVideo uri={item.uri} active width={box.width} height={box.height} words={words} />
     );
   }
+  // A video the update already holds shows its still behind the play mark.
+  const poster = 'poster' in item ? item.poster : undefined;
   return (
     <View
       accessibilityLabel={t('newPost.video')}
       className="items-center justify-center bg-hero-scrim"
       style={box}
     >
+      {poster ? (
+        <Image
+          source={{ uri: poster }}
+          contentFit="cover"
+          style={[box, { position: 'absolute' }]}
+        />
+      ) : null}
       <Icon name="play" size={18} color={theme['hero-text']} filled />
     </View>
   );

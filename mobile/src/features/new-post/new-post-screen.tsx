@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
 import { size, spacing } from '@/constants/theme';
+import { useTranslation } from '@/i18n';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import type { Feeling } from '@/lib/data/update-feelings';
+import { type EditMedia, isKept } from '@/lib/edit-update';
 import type { PickedMedia } from '@/lib/pick-photo';
 import { postsUpdates, useSession } from '@/lib/session';
 
@@ -24,10 +26,11 @@ import { usePostUpdate } from './use-post-update';
  * Post sends each file to storage, then makes the update; a failure keeps everything for another try.
  */
 export function NewPostScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
-  const [media, setMedia] = useState<PickedMedia[]>([]);
+  const [media, setMedia] = useState<EditMedia[]>([]);
   const [horse, setHorse] = useState<string>();
   const [feeling, setFeeling] = useState<Feeling>();
   const [description, setDescription] = useState('');
@@ -36,7 +39,12 @@ export function NewPostScreen() {
   const session = useSession();
   const posting = usePostUpdate(() => router.back());
   const post = usePressOnce(() =>
-    posting.post({ media, horseId: horse, feeling, description: description.trim() || undefined }),
+    posting.post({
+      media: media.filter((item): item is PickedMedia => !isKept(item)),
+      horseId: horse,
+      feeling,
+      description: description.trim() || undefined,
+    }),
   );
 
   // Only trainers post (rule R4); anyone else who reaches this page by a link goes back to Updates.
@@ -45,10 +53,13 @@ export function NewPostScreen() {
   return (
     <View className="flex-1 bg-background">
       <NewPostHeader
+        title={t('newPost.title')}
+        action={t('newPost.post')}
+        submitId="new-post-submit"
         ready={ready}
         busy={post.busy}
         onCancel={() => router.back()}
-        onPost={post.press}
+        onSubmit={post.press}
       />
       <FormScroll
         contentContainerClassName={`gap-lg self-center px-md pt-sm tablet:max-w-form ${post.busy ? 'opacity-70' : ''}`}

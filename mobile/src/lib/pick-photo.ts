@@ -112,11 +112,11 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
 }
 
 /** Adds new choices to the update's media: the same file twice is kept once, and no more than `max`. */
-export function mergeMedia(
-  current: readonly PickedMedia[],
-  added: readonly PickedMedia[],
+export function mergeMedia<T extends { uri: string }>(
+  current: readonly T[],
+  added: readonly T[],
   max: number,
-): PickedMedia[] {
+): T[] {
   const seen = new Set(current.map((item) => item.uri));
   const fresh = added.filter((item) => !seen.has(item.uri) && seen.add(item.uri));
   return [...current, ...fresh].slice(0, max);
