@@ -22,6 +22,29 @@
 - iPhone starts the fade as the keyboard starts to slide. Android only reports the keyboard after it has opened, so there the fade starts a moment later. On Android the page also shrinks above the keyboard by itself (see [responsive.md](./responsive.md), "Forms move above the keyboard").
 - Tapping outside a box while the keyboard is up closes it, and a tap on a button still works the first time.
 
+## The Face ID question after sign-in
+
+Built 2026-12-19 ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md), rule R31). After a password sign-in (Sign in, Set your password, or Forgot password), once the members' area is open, a small dialog shows: **Use Face ID next time?** On Android it says **Use fingerprint or face next time?** The buttons are **Not now** and **Turn on**. If the person must first agree to the community rules, the question comes after **I agree**.
+
+- **Once only:** each person is asked once on each phone, written down when the question shows. Not now, closing the app or signing out never brings it back; Settings still has the switch.
+- **Not asked** when the unlock is already on, when the phone has no Face ID or fingerprint set up, or when the app only brings the saved pass back (opening the app, coming back from the background).
+- **Turn on** does what the Settings switch does: one successful scan, then the unlock is on.
+- Code: `takeFaceIdQuestion` in `src/lib/auth/index.ts`, the note in `src/lib/auth/biometric-unlock.ts`, the question in `src/features/members/face-id-question.tsx` (drawn with `src/components/ui/confirm-dialog.tsx`), started from `src/app/members/_layout.tsx`.
+- **Checked:** by tests (`src/lib/auth/face-id-question.test.ts`). The question itself and the scan need a phone with a face or fingerprint set up, so it is part of the check on the owner's own phone.
+
+```mermaid
+flowchart LR
+  signin["Password sign-in"] --> rules{"Rules to accept?"}
+  rules -->|"yes"| agree["Community rules, I agree"]
+  rules -->|"no"| members["Members' area"]
+  agree --> members
+  members --> ask{"Unlock off, phone ready, never asked?"}
+  ask -->|"yes: written down as asked"| q["Use Face ID next time?"]
+  ask -->|"no"| stay["Nothing shows"]
+  q -->|"Turn on: one scan"| on["Unlock on"]
+  q -->|"Not now"| stay
+```
+
 ## Staying signed in
 
 When the app opens (or reloads after a switch between English and Arabic), it first signs the person back in from the Cognito pass kept in the phone's secure storage and asks our API for their profile again, while the launch picture is still up (at most 3 seconds). A good pass opens the members' area straight away, with no Welcome screen; after a language reload it opens the Language screen again. An expired or invalid pass counts as signed out and opens Welcome.
@@ -37,9 +60,9 @@ Code: `src/features/launch/start-up.ts`, `src/app/index.tsx`, `restoreSignIn` in
 
 Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). Turned on in Settings, under Sign-in.
 
-- When the app opens and the person is still signed in with the unlock on, an **unlock screen** shows instead of the members' area: the latest win's photo (as on this screen), "Welcome back", an **Unlock with Face ID** button (on Android, fingerprint or face) and **Use password instead**. Until 2026-12-15 a line under "Welcome back" said "Use Face ID to open Al Leith Racing"; the button already says it.
+- When the app opens and the person is still signed in with the unlock on, an **unlock screen** shows instead of the members' area: the latest win's photo (as on this screen), "Welcome back" with the person's own name under it (from the signed-in session, never typed), an **Unlock with Face ID** button (on Android, fingerprint or face) and **Use another account**. Until 2026-12-15 a line under "Welcome back" said "Use Face ID to open Al Leith Racing"; the button already says it.
 - The phone asks for the face or fingerprint straight away. A cancel leaves the screen there, and the button asks again.
-- **Use password instead** signs out on this phone and opens this Sign in screen.
+- **Use another account** (until 2026-12-19 "Use password instead") signs out on this phone and opens this Sign in screen.
 - If a new face or fingerprint was added to the phone since, the app signs out at once, turns the unlock off, says so and asks for the password. Closing the app at that message does not get anyone in.
 - A switch between English and Arabic reloads the app, but does not ask again.
 - A link straight into the members' area also goes to the unlock screen first. A tapped notification waits there and opens its page, in its own tab, straight after the unlock.
@@ -47,7 +70,7 @@ Built 2026-12-05 ([decision 0013](./decisions/0013-sign-in-and-biometrics.md)). 
 - The unlock belongs to the person who turned it on: the phone keeps their profile id with it. When someone else signs in with a password on that phone (or the app brings back their pass after a sign-in that was cut short), the unlock turns off before the app opens; the app reads the switch only after bringing the pass back, so the first person's face can never open the second person's account. The same person signing in again keeps it on. A switch turned on before 2026-12-15 has no name, so it turns off at the next password sign-in ([issue #185](https://github.com/scottii333/al-leith-racing/issues/185)).
 - The lock opens only after a password sign-in has rebuilt the session from the new Cognito pass and our API: Sign in, Set your password and Forgot password. Before 2026-12-15, Set your password and Forgot password left it on, because the members' session kept on the phone could belong to someone else (found in the security review of the Forgot password screen). Now a new sign-in always replaces the earlier session, and a failed one ends it.
 - Code: `src/features/launch/unlock-screen.tsx`, `src/features/launch/app-lock.ts`, `src/lib/auth/biometric-unlock.ts`.
-- **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use password instead" signs out and opens Sign in.
+- **Checked (2026-12-05, iPhone 18 Pro simulator, English, light):** with no Face ID set up, the switch says so and stays off (Maestro `.maestro/face-id.yaml`). With Face ID set up, the switch turns on; the next launch shows the unlock screen; Unlock opens the members' area; "Use another account" (then called "Use password instead") signs out and opens Sign in.
 - **Needs a real iPhone and Android phone:** the simulator gives back the protected value without asking for a face (the package's own notes say so), so the Face ID prompt itself, a cancel, and "a new face was added" can only be seen on a real phone. They are covered by tests (`src/lib/auth/biometric-unlock.test.ts`) and are part of the device check before a release.
 
 ## Tablets
@@ -165,7 +188,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
 | Every word | `src/messages/en.json`, `ar.json` (`signIn.*`) | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |
-| Sign-in to Cognito | `src/lib/auth/cognito.ts`, `cognito-reset.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, resets a forgotten one, keeps the pass in secure storage, renews it, gives it to our API, and signs out ([decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
+| Sign-in to Cognito | `src/lib/auth/cognito.ts`, `cognito-reset.ts`, `cognito-password.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, resets a forgotten one, changes the password of a signed-in member (`changePassword`, used by the Change password screen since 2026-12-19: [decision 0090](./decisions/0090-change-password-in-the-app.md)), keeps the pass in secure storage, renews it, gives it to our API, and signs out ([decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
 | Sign in, sign out, staying signed in | `src/lib/auth/index.ts`, `profile.ts`, `src/lib/api/client.ts` | After Cognito, asks our API `GET /me` for the profile and starts the session from it; ends it and signs out of Cognito when there is no access |
 
 ## Looks right for everyone

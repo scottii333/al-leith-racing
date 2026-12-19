@@ -23,27 +23,65 @@ describe('toFeedPost', () => {
     createdAt: '2026-12-16T09:30:00.000Z',
     trainer: KARL,
     horse: 'Miss Yechance',
+    horseId: 'h-1',
+    editedAt: '2026-12-17T10:00:00.000Z',
     likeCount: 2,
     commentCount: 3,
     likedByMe: true,
     seenByMe: false,
-    videos: [{ url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
+    description: 'Morning gallop',
+    feeling: 'proud',
+    media: [
+      {
+        id: 'm-1',
+        kind: 'video',
+        url: 'https://example.com/a.mp4',
+        posterUrl: undefined,
+        seconds: 20,
+      },
+      { id: 'm-2', kind: 'photo', url: 'https://example.com/b.jpg' },
+    ],
   };
 
   it("keeps the server id as the post's key, the trainer's account as its author, the likes and the comment count", () => {
     expect(toFeedPost(update)).toEqual({
       key: 'u-1',
       createdAt: update.createdAt,
+      editedAt: '2026-12-17T10:00:00.000Z',
       author: KARL,
       horse: 'Miss Yechance',
-      media: [{ kind: 'video', uri: 'https://example.com/a.mp4', poster: undefined, seconds: 20 }],
+      horseId: 'h-1',
+      description: 'Morning gallop',
+      feeling: 'proud',
+      media: [
+        {
+          id: 'm-1',
+          kind: 'video',
+          uri: 'https://example.com/a.mp4',
+          poster: undefined,
+          seconds: 20,
+        },
+        { id: 'm-2', kind: 'photo', uri: 'https://example.com/b.jpg' },
+      ],
       likes: { count: 2, mine: true },
       comments: 3,
     });
   });
 
-  it('has no media while no video can play yet', () => {
-    expect(toFeedPost({ ...update, videos: [] }).media).toEqual([]);
+  it('has no media while no file can be shown yet', () => {
+    expect(toFeedPost({ ...update, media: [] }).media).toEqual([]);
+  });
+
+  it('has no horse, feeling or words when the update has none', () => {
+    const plain = toFeedPost({
+      ...update,
+      horse: undefined,
+      description: undefined,
+      feeling: undefined,
+    });
+    expect(plain.horse).toBeUndefined();
+    expect(plain.feeling).toBeUndefined();
+    expect(plain.description).toBeUndefined();
   });
 });
 
@@ -60,5 +98,13 @@ describe('authorsOf', () => {
     const posts = [post('a'), post('b', ANTONIO), post('c')];
     expect(authorsOf(posts)).toEqual([ANTONIO, KARL]);
     expect(authorsOf([])).toEqual([]);
+  });
+});
+
+describe('authorsOf photo', () => {
+  it('keeps each trainer photo link for the Filter sheet', () => {
+    const link = 'https://c.test/k.jpg?s=1';
+    const author = { id: 'a1', name: 'Karl', photoUrl: link };
+    expect(authorsOf([post('p1', author)])).toEqual([author]);
   });
 });

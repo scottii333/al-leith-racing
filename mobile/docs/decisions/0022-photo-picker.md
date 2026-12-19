@@ -15,7 +15,7 @@
 ## Pros (what we gain)
 - Official, kept up to date with each Expo release.
 - The phone's own picker: familiar to people, and private (on new iPhones the app gets only the chosen photo, not the whole library).
-- Built-in cropping on both iPhone and Android.
+- ~~Built-in cropping on both iPhone and Android.~~ Dropped on 2026-12-19, see the update below.
 
 ## Cons and risks (what it costs)
 - It has native code, so the development build had to be rebuilt once.
@@ -27,3 +27,6 @@
 
 ## Reconsider when
 Members need to take a photo with the camera in the app, or post videos (then camera and microphone permissions are needed, with their own wording in both languages).
+
+## Update 2026-12-19: no crop step
+Asking for the crop step makes iPhone open the old system picker (`UIImagePickerController`), which is slow to open and asks for access to the whole library. Without it iPhone opens the new picker (`PHPicker`): instant, private, no permission question. This is the picker New update already used. So profile and horse photos no longer have a crop screen: the whole photo is kept and drawn cut to its circle or square, centred, the same way every photo in the app is drawn. The owner chose speed over the crop screen.

@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddPill } from '@/components/ui/add-pill';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -38,13 +40,8 @@ export function MembersScreen() {
   const state = loadState({ loaded: server.members !== undefined, slow, failed: server.failed });
   const [filter, setFilter] = useState<MemberFilter>('all');
   const [query, setQuery] = useState('');
-  const [pulled, setPulled] = useState(false);
+  const pull = usePullRefresh(server.reload, false);
   const shown = filterMembers(server.members ?? NONE, filter, query);
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
 
   return (
     <ScrollView
@@ -57,9 +54,7 @@ export function MembersScreen() {
         width: '100%',
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,
       }}
-      refreshControl={
-        state === 'ready' ? <RefreshControl refreshing={pulled} onRefresh={refresh} /> : undefined
-      }
+      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
     >
       <PageHeader
         title={t('admin.members')}

@@ -3,7 +3,8 @@ import { type InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/r
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, uuid } from '@/lib/api/read';
+import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 import { feedQuery } from '@/lib/api/updates';
 import type { Person } from '@/lib/person';
@@ -19,6 +20,8 @@ export type Comment = {
   at: number;
   /** True once the writer changed the words. */
   edited: boolean;
+  /** How many replies it has: always 0 on a reply, because a reply cannot be answered. */
+  replyCount: number;
 };
 
 /** One page of comments, oldest first, and where the next page starts, or null on the last page. */
@@ -50,10 +53,11 @@ export function readComment(value: unknown): Comment | undefined {
   if (!id || !authorId || !name || !words || Number.isNaN(at)) return undefined;
   return {
     id,
-    author: { id: authorId, name },
+    author: { id: authorId, name, photoUrl: photoLink(author.photoUrl) },
     text: words,
     at,
     edited: text(row.editedAt) !== undefined,
+    replyCount: Math.max(0, wholeNumber(row.replyCount) ?? 0),
   };
 }
 
@@ -85,15 +89,22 @@ export async function loadComments(
 /** How sending a comment ended: kept, the update is gone, or why our server did not keep it. */
 export type SendResult = 'sent' | 'not-found' | SaveProblem;
 
-/** Sends a comment to our server. An empty one, or an id our server would refuse, is never sent. */
+/**
+ * Sends a comment to our server, or a reply when `parentId` names the comment it answers. An empty
+ * one, or an id our server would refuse, is never sent.
+ */
 export async function sendComment(
   updateId: string,
   words: string,
   call: Call = callApi,
+  parentId?: string,
 ): Promise<SendResult> {
   const body = cleanComment(words);
   if (!body || !uuid(updateId)) return 'refused';
-  const answer = await call(commentsPath(updateId), { post: { body } });
+  if (parentId !== undefined && !uuid(parentId)) return 'refused';
+  const answer = await call(commentsPath(updateId), {
+    post: parentId ? { body, parentId } : { body },
+  });
   if (answer.ok) return 'sent';
   return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
 }
@@ -199,14 +210,17 @@ export function useComments(updateId: string | undefined) {
   };
 }
 
-/** Sends a comment, then asks again for this update's comments and for the updates' comment counts. */
+/**
+ * Sends a comment, or a reply to the comment `parentId`, then asks again for this update's comments,
+ * every replies list under them and the updates' comment counts.
+ */
 export function useSendComment(updateId: string | undefined) {
   const client = useQueryClient();
   const session = useSession();
   const { key, id } = commentsQuery(session, updateId);
   const feed = feedQuery(session);
-  return async (words: string): Promise<SendResult> => {
-    const result = await sendComment(id ?? '', words);
+  return async (words: string, parentId?: string): Promise<SendResult> => {
+    const result = await sendComment(id ?? '', words, callApi, parentId);
     if (result === 'sent') {
       await client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: feed.key });
@@ -215,7 +229,7 @@ export function useSendComment(updateId: string | undefined) {
   };
 }
 
-/** Changes a comment, then asks again for this update's comments. */
+/** Changes a comment or a reply, then asks again for this update's comments and replies. */
 export function useEditComment(updateId: string | undefined) {
   const client = useQueryClient();
   const { key, id: update } = commentsQuery(useSession(), updateId);
@@ -227,7 +241,7 @@ export function useEditComment(updateId: string | undefined) {
   };
 }
 
-/** Removes a comment, then asks again for this update's comments and for the comment counts. */
+/** Removes a comment or a reply (a comment takes its replies along), then asks again for the lists and the counts. */
 export function useRemoveComment(updateId: string | undefined) {
   const client = useQueryClient();
   const session = useSession();

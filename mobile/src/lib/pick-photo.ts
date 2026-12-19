@@ -4,7 +4,17 @@ import * as ImagePicker from 'expo-image-picker';
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
 
-export type PickedPhoto = { uri: string; width: number; height: number };
+// Our server names HEIC "image/heic"; the phone may say "image/heif".
+const typeOf = (mimeType?: string) => mimeType?.toLowerCase().replace('heif', 'heic');
+
+/** A chosen photo: where it is, its shape, and (when the phone says) its type and size, which sending needs. */
+export type PickedPhoto = {
+  uri: string;
+  width: number;
+  height: number;
+  mimeType?: string;
+  bytes?: number;
+};
 export type PhotoCheck =
   { ok: true; photo: PickedPhoto } | { ok: false; problem: 'tooLarge' | 'wrongType' };
 
@@ -24,19 +34,25 @@ export function checkPhoto(asset: PickerAsset): PhotoCheck {
   if (asset.fileSize !== undefined && asset.fileSize > MAX_PHOTO_BYTES) {
     return { ok: false, problem: 'tooLarge' };
   }
-  return { ok: true, photo: { uri: asset.uri, width: asset.width, height: asset.height } };
+  return {
+    ok: true,
+    photo: {
+      uri: asset.uri,
+      width: asset.width,
+      height: asset.height,
+      mimeType: typeOf(asset.mimeType),
+      bytes: asset.fileSize,
+    },
+  };
 }
 
 /**
- * Opens the phone's own photo picker, cropped to the given shape, and gives nothing when they
- * cancel. It reads only the photo the member picks, so the app never sees the rest of their
- * library.
+ * Opens the phone's own photo picker and gives nothing when they cancel; the app sees only the
+ * chosen photo. There is no crop step because it would open the slow old picker on iPhone.
  */
-export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | undefined> {
+export async function pickPhoto(): Promise<PhotoCheck | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
-    aspect,
     quality: 0.8,
   });
   const asset = result.canceled ? undefined : result.assets[0];
@@ -47,32 +63,70 @@ export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | 
 export const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 const VIDEO_TYPES = ['video/mp4', 'video/quicktime'];
 
-export type PickedMedia = PickedPhoto & { kind: 'video' };
-export type MediaCheck =
-  { ok: true; media: PickedMedia } | { ok: false; problem: 'tooLarge' | 'wrongType' };
+/** A chosen file with what posting needs: its type, its size when the phone knows it, and a video's length. */
+export type PickedMedia = PickedPhoto & {
+  kind: 'photo' | 'video';
+  mimeType?: string;
+  bytes?: number;
+  seconds?: number;
+};
+export type MediaProblem = 'photoTooLarge' | 'tooLarge' | 'wrongType';
+export type MediaCheck = { ok: true; media: PickedMedia } | { ok: false; problem: MediaProblem };
 
-type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type'>;
+type MediaAsset = PickerAsset & Pick<ImagePicker.ImagePickerAsset, 'type' | 'duration'>;
 
-/** Checks one chosen video. Updates are video only for now (rule R4), so a photo is refused. */
+/** Checks one chosen photo or video for an update (rule R4): type first, then size. */
 export function checkMedia(asset: MediaAsset): MediaCheck {
-  if (asset.type !== 'video') return { ok: false, problem: 'wrongType' };
-  if (asset.mimeType && !VIDEO_TYPES.includes(asset.mimeType.toLowerCase())) {
-    return { ok: false, problem: 'wrongType' };
-  }
-  if (asset.fileSize !== undefined && asset.fileSize > MAX_VIDEO_BYTES) {
-    return { ok: false, problem: 'tooLarge' };
-  }
   const { uri, width, height } = asset;
-  return { ok: true, media: { uri, width, height, kind: 'video' } };
+  if (asset.type === 'video') {
+    if (asset.mimeType && !VIDEO_TYPES.includes(asset.mimeType.toLowerCase())) {
+      return { ok: false, problem: 'wrongType' };
+    }
+    if (asset.fileSize !== undefined && asset.fileSize > MAX_VIDEO_BYTES) {
+      return { ok: false, problem: 'tooLarge' };
+    }
+    const seconds = asset.duration ? Math.max(1, Math.round(asset.duration / 1000)) : undefined;
+    const bytes = asset.fileSize;
+    return {
+      ok: true,
+      media: {
+        uri,
+        width,
+        height,
+        kind: 'video',
+        mimeType: typeOf(asset.mimeType),
+        bytes,
+        seconds,
+      },
+    };
+  }
+  const photo = checkPhoto(asset);
+  if (photo.ok) {
+    return { ok: true, media: { ...photo.photo, kind: 'photo' as const } };
+  }
+  return { ok: false, problem: photo.problem === 'tooLarge' ? 'photoTooLarge' : 'wrongType' };
 }
 
-/** Opens the phone's picker for up to `limit` videos. Gives nothing when cancelled. */
+/** Opens the phone's picker for up to `limit` photos or videos. Gives nothing when cancelled. */
 export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['videos'],
+    mediaTypes: ['images', 'videos'],
     allowsMultipleSelection: true,
     selectionLimit: limit,
+    // Smaller files, same look: photos at 80 % quality, videos at most Full HD (iPhone only; Android keeps its own).
     quality: 0.8,
+    videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
   });
   return result.canceled ? undefined : result.assets.map(checkMedia);
+}
+
+/** Adds new choices to the update's media: the same file twice is kept once, and no more than `max`. */
+export function mergeMedia<T extends { uri: string }>(
+  current: readonly T[],
+  added: readonly T[],
+  max: number,
+): T[] {
+  const seen = new Set(current.map((item) => item.uri));
+  const fresh = added.filter((item) => !seen.has(item.uri) && seen.add(item.uri));
+  return [...current, ...fresh].slice(0, max);
 }

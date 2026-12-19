@@ -6,11 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { arrowBack } from '@/components/ui/arrow-icons';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { mayReportMember } from '@/features/report/report-target';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
@@ -18,6 +20,7 @@ import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 import { useSession } from '@/lib/session';
 
+import { mayAddHorseHere } from './add-horse-button';
 import {
   HorsesGrid,
   NoPosts,
@@ -42,11 +45,17 @@ type ProfileViewProps = {
   posts: readonly FeedPost[] | undefined;
   /** Where those updates stand while they load. */
   postLoad: Loadable;
+  /** The pull-down that asks our server again for the updates and horses. */
+  pull?: PullDown;
+  /** Opens Add horse; only a trainer's own page passes it, and it shows in the empty Horses tab. */
+  onAddHorse?: () => void;
 };
 
 /** The page itself, for anyone's profile; your own has Edit profile and Settings. */
 export function ProfileView(props: ProfileViewProps) {
-  const { owner, own, opened, horseLoad, postLoad } = props;
+  const { owner, own, opened, horseLoad, postLoad, pull } = props;
+  const session = useSession();
+  const onAddHorse = mayAddHorseHere(own, session) ? props.onAddHorse : undefined;
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<ProfileTab>('posts');
   const { passed, onScroll: onCoverScroll } = useCoverPassed(
@@ -68,6 +77,7 @@ export function ProfileView(props: ProfileViewProps) {
       {/* A list, so a trainer with many updates only draws the rows of photos on screen. */}
       <Animated.FlatList
         ref={scrollRef}
+        refreshControl={pullDownControl(pull)}
         data={tab === 'posts' ? inRowsOf(profile.posts, 3) : []}
         keyExtractor={(row) => row.map((post) => post.key).join()}
         renderItem={({ item }) => <PostsRow posts={item} tile={tile} />}
@@ -78,20 +88,26 @@ export function ProfileView(props: ProfileViewProps) {
               own={own}
               horsesCounted={horsesReady}
               postsCounted={postsReady}
+              pull={pull}
             />
             <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
               <ProfileTabs value={tab} onChange={setTab} />
             </View>
           </View>
         }
-        ListEmptyComponent={tab === 'posts' ? <PostsEmpty load={postLoad} /> : undefined}
+        ListEmptyComponent={tab === 'posts' ? <PostsEmpty load={postLoad} own={own} /> : undefined}
         ListFooterComponent={
-          tab === 'horses' ? <HorsesTab profile={profile} load={horseLoad} /> : undefined
+          tab === 'horses' ? (
+            <HorsesTab profile={profile} load={horseLoad} onAddHorse={onAddHorse} />
+          ) : undefined
         }
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingBottom: insets.bottom + size.tabBar + spacing.xl }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
       />
       <TopButtons passed={passed} own={own} opened={opened} owner={owner} />
     </View>
@@ -101,23 +117,31 @@ export function ProfileView(props: ProfileViewProps) {
 const isReady = (load: Loadable) => load.state === 'ready';
 
 /** The person's horses, or their shapes or problem while they load. */
-function HorsesTab({ profile, load }: { profile: Profile; load: Loadable }) {
+function HorsesTab({
+  profile,
+  load,
+  onAddHorse,
+}: {
+  profile: Profile;
+  load: Loadable;
+  onAddHorse: (() => void) | undefined;
+}) {
   const { t } = useTranslation();
   return (
     <View className="self-center tablet:max-w-form" style={{ width: '100%' }}>
       {!isReady(load) ? (
         <TabNotLoaded load={load} title={t('horses.cantLoad')} />
       ) : (
-        <HorsesGrid profile={profile} />
+        <HorsesGrid profile={profile} onAddHorse={onAddHorse} />
       )}
     </View>
   );
 }
 
 /** No updates, or their shapes or problem while they load. */
-function PostsEmpty({ load }: { load: Loadable }) {
+function PostsEmpty({ load, own }: { load: Loadable; own: boolean }) {
   const { t } = useTranslation();
-  if (isReady(load)) return <NoPosts />;
+  if (isReady(load)) return <NoPosts own={own} />;
   return <TabNotLoaded load={load} title={t('members.feed.cantLoad')} />;
 }
 
@@ -153,6 +177,7 @@ function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
       title={name}
       start={opened ? { label: t('profile.back'), icon: arrowBack(), onPress: back } : undefined}
       end={end}
+      scrim
     />
   );
 }

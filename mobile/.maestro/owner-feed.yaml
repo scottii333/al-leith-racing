@@ -58,7 +58,7 @@ env:
     timeout: 15000
 # Tap the video itself to pause it: a screen position moves with the scrolling.
 - tapOn:
-    text: 'Video about .*'
+    text: 'Video( about .*)?'
     index: 0
 # The video was further down the feed, so go back up to the Filter button.
 - scrollUntilVisible:

@@ -30,7 +30,7 @@ export function Version() {
   const { t } = useTranslation();
   const version = Constants.expoConfig?.version ?? '';
   return (
-    <View className="items-center gap-xs">
+    <View className="items-center gap-sm pt-sm">
       <View className="rounded-sm bg-hero-logo-tile p-hair">
         <Logo size={size.thumb / 2} alt="" />
       </View>

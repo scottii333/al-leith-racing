@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -34,13 +36,8 @@ export function RecordScreen() {
   const server = useAdminRecord();
   const slow = useSlowWait(server.waiting);
   const state = loadState({ loaded: server.entries !== undefined, slow, failed: server.failed });
-  const [pulled, setPulled] = useState(false);
+  const pull = usePullRefresh(server.reload, false);
   const [now] = useState(() => Date.now());
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
 
   return (
     <FlatList
@@ -60,9 +57,7 @@ export function RecordScreen() {
       ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
       onEndReached={server.loadMore}
       onEndReachedThreshold={0.5}
-      refreshControl={
-        state === 'ready' ? <RefreshControl refreshing={pulled} onRefresh={refresh} /> : undefined
-      }
+      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
     />
   );
 }

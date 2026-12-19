@@ -5,6 +5,8 @@ import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp';
 import { ArrowUpRightIcon } from 'phosphor-react-native/src/icons/ArrowUpRight';
 import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
+import { CalendarIcon } from 'phosphor-react-native/src/icons/Calendar';
+import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretDoubleLeftIcon } from 'phosphor-react-native/src/icons/CaretDoubleLeft';
 import { CaretDoubleRightIcon } from 'phosphor-react-native/src/icons/CaretDoubleRight';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -21,6 +23,7 @@ import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint';
 import { FlagIcon } from 'phosphor-react-native/src/icons/Flag';
+import { FlagCheckeredIcon } from 'phosphor-react-native/src/icons/FlagCheckered';
 import { GearIcon } from 'phosphor-react-native/src/icons/Gear';
 import { GlobeIcon } from 'phosphor-react-native/src/icons/Globe';
 import { GridNineIcon } from 'phosphor-react-native/src/icons/GridNine';
@@ -32,6 +35,7 @@ import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple';
 import { PlayIcon } from 'phosphor-react-native/src/icons/Play';
+import { PlayCircleIcon } from 'phosphor-react-native/src/icons/PlayCircle';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
 import { ScanSmileyIcon } from 'phosphor-react-native/src/icons/ScanSmiley';
 import { ShieldCheckIcon } from 'phosphor-react-native/src/icons/ShieldCheck';
@@ -48,6 +52,15 @@ import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
 import { UserMinusIcon } from 'phosphor-react-native/src/icons/UserMinus';
 import { UserPlusIcon } from 'phosphor-react-native/src/icons/UserPlus';
 import { UsersThreeIcon } from 'phosphor-react-native/src/icons/UsersThree';
+import { CaretUpDownIcon } from 'phosphor-react-native/src/icons/CaretUpDown';
+import { ConfettiIcon } from 'phosphor-react-native/src/icons/Confetti';
+import { HandHeartIcon } from 'phosphor-react-native/src/icons/HandHeart';
+import { LeafIcon } from 'phosphor-react-native/src/icons/Leaf';
+import { SmileyIcon } from 'phosphor-react-native/src/icons/Smiley';
+import { SmileyNervousIcon } from 'phosphor-react-native/src/icons/SmileyNervous';
+import { SmileySadIcon } from 'phosphor-react-native/src/icons/SmileySad';
+import { SunIcon } from 'phosphor-react-native/src/icons/Sun';
+import { TrophyIcon } from 'phosphor-react-native/src/icons/Trophy';
 import { XIcon } from 'phosphor-react-native/src/icons/X';
 
 // One import per icon keeps the other 1,500 Phosphor icons out of the app.
@@ -59,10 +72,21 @@ const icons = {
   badge: IdentificationBadgeIcon,
   bell: BellIcon,
   'bell-ringing': BellRingingIcon,
+  calendar: CalendarIcon,
+  camera: CameraIcon,
   'caret-double-left': CaretDoubleLeftIcon,
   'caret-double-right': CaretDoubleRightIcon,
   'caret-left': CaretLeftIcon,
   'caret-right': CaretRightIcon,
+  'caret-up-down': CaretUpDownIcon,
+  confetti: ConfettiIcon,
+  'hand-heart': HandHeartIcon,
+  leaf: LeafIcon,
+  smiley: SmileyIcon,
+  'smiley-nervous': SmileyNervousIcon,
+  'smiley-sad': SmileySadIcon,
+  sun: SunIcon,
+  trophy: TrophyIcon,
   chat: ChatCircleIcon,
   chats: ChatsCircleIcon,
   check: CheckIcon,
@@ -75,6 +99,7 @@ const icons = {
   'file-text': FileTextIcon,
   fingerprint: FingerprintIcon,
   flag: FlagIcon,
+  'flag-checkered': FlagCheckeredIcon,
   gear: GearIcon,
   globe: GlobeIcon,
   grid: GridNineIcon,
@@ -87,6 +112,7 @@ const icons = {
   pencil: PencilSimpleIcon,
   photos: CopyIcon,
   play: PlayIcon,
+  'play-circle': PlayCircleIcon,
   plus: PlusIcon,
   search: MagnifyingGlassIcon,
   share: ExportIcon,

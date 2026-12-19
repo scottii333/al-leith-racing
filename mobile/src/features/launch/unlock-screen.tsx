@@ -12,8 +12,10 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { signOut, unlockHere } from '@/lib/auth';
 import { getLatestWins, type Win } from '@/lib/data/wins';
+import { useSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
+import { unlockName } from './unlock-name';
 
 // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
 const ANDROID = Platform.OS === 'android';
@@ -76,6 +78,7 @@ function UnlockOverPhoto({ win }: { win: Win }) {
   const { t } = useTranslation();
   const { busy, unlock, usePassword } = useUnlock();
   const caption = usePhotoCaption(win);
+  const name = unlockName(useSession());
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
   const page = useSafePadding({ bottom: spacing.lg, side: spacing.md });
 
@@ -98,6 +101,7 @@ function UnlockOverPhoto({ win }: { win: Win }) {
             >
               {t('signIn.welcome')}
             </Text>
+            {name ? <Text className="text-button text-hero-text">{name}</Text> : null}
           </View>
           <View className="gap-md rounded-hero bg-surface p-edge">
             <Button
@@ -110,7 +114,7 @@ function UnlockOverPhoto({ win }: { win: Win }) {
               onPress={usePassword.press}
               className="active:opacity-60 min-h-touch items-center justify-center"
             >
-              <Text className="text-label text-primary">{t('unlock.usePassword')}</Text>
+              <Text className="text-label text-primary">{t('unlock.otherAccount')}</Text>
             </Pressable>
           </View>
         </View>

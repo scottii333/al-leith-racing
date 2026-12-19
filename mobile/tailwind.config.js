@@ -32,7 +32,13 @@ module.exports = {
     ]),
     // Titles use Fraunces (weights live in the font file, so the size tokens above keep weight 400).
     fontFamily: mapValues(tokens.fonts, (name) => [name]),
-    minHeight: { control: px(tokens.size.control), touch: px(tokens.size.touch) },
+    minHeight: {
+      control: px(tokens.size.control),
+      search: px(tokens.size.search),
+      touch: px(tokens.size.touch),
+      row: px(tokens.size.row),
+      profile: px(tokens.size.profileCard),
+    },
     minWidth: { touch: px(tokens.size.touch) },
     maxWidth: { form: px(tokens.size.form) },
     extend: {},

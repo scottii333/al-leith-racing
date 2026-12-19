@@ -5,15 +5,18 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
-import { arrowForward } from '@/components/ui/arrow-icons';
+import { caretForward } from '@/components/ui/arrow-icons';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { guardLinkPress } from '@/hooks/use-open-screen';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,7 +28,7 @@ import { wordLines } from '@/lib/word-lines';
 import { filterTrainers, horseCountOf } from './community-people';
 import { useTrainerList } from '@/hooks/use-trainer-list';
 
-const AVATAR = size.avatar;
+const AVATAR = size.touch;
 /** About one phone screen of row shapes while the trainers load. */
 const PLACEHOLDER_ROWS = 6;
 
@@ -41,14 +44,10 @@ export function CommunityScreen() {
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ top: spacing.sm, side: isTablet ? spacing.xl : spacing.md });
   const [query, setQuery] = useState('');
-  const [pulled, setPulled] = useState(false);
   const list = useTrainerList();
   const { horses } = useHorses();
   const shown = list.state === 'ready' ? filterTrainers(list.trainers ?? [], query) : [];
-  const refresh = () => {
-    setPulled(true);
-    void list.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(list.reload, false);
 
   return (
     <Animated.FlatList
@@ -62,14 +61,15 @@ export function CommunityScreen() {
       ItemSeparatorComponent={() => <View className="h-hair bg-hairline" />}
       ListHeaderComponent={<CommunityHeader query={query} onQuery={setQuery} list={list} />}
       ListEmptyComponent={<NoTrainers list={list} />}
-      refreshing={pulled}
-      onRefresh={list.state === 'ready' ? refresh : undefined}
+      refreshControl={pullDownControl(list.state === 'ready' ? pull : undefined)}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
       contentContainerClassName="self-center tablet:max-w-form"
       contentContainerStyle={{
         width: '100%',
+        // Lets an empty block fill the free space and sit in its middle.
+        flexGrow: 1,
         paddingTop: edges.paddingTop,
         paddingLeft: edges.paddingLeft,
         paddingRight: edges.paddingRight,
@@ -107,15 +107,17 @@ function NoTrainers({ list }: { list: Trainers }) {
   if (list.state === 'quiet') return null;
   const none = (list.trainers ?? []).length === 0;
   return (
-    <Text className="pt-md text-body text-muted">
-      {none ? t('community.none') : t('community.empty')}
-    </Text>
+    <EmptyBlock
+      icon={none ? 'users-three' : 'search'}
+      text={none ? t('community.none') : t('community.empty')}
+      muted
+    />
   );
 }
 
 type RowProps = { trainer: TrainerAccount; horses: readonly ServerHorse[] | undefined };
 
-/** Initials, full name, role and, once the horses are in, how many; opens the trainer's profile. */
+/** Photo or logo, full name, role and, once the horses are in, how many; opens the trainer's profile. */
 function TrainerRow({ trainer, horses }: RowProps) {
   const { t, language } = useTranslation();
   const theme = useTheme();
@@ -135,14 +137,10 @@ function TrainerRow({ trainer, horses }: RowProps) {
         accessibilityLabel={t('community.open', { name: trainer.name })}
         className="min-h-touch flex-row items-center gap-compact py-compact active:opacity-70"
       >
-        <InitialsAvatar
-          name={trainer.name}
-          size={AVATAR}
-          textClassName="font-display text-section"
-        />
+        <LogoAvatar photoUrl={trainer.photoUrl} size={AVATAR} />
         <View className="flex-1">
           <Text
-            className="text-label text-foreground"
+            className="text-button text-foreground"
             numberOfLines={wordLines(trainer.name)}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -153,7 +151,7 @@ function TrainerRow({ trainer, horses }: RowProps) {
             {caption}
           </Text>
         </View>
-        <Icon name={arrowForward()} size={14} color={theme.muted} />
+        <Icon name={caretForward()} size={18} color={theme.muted} />
       </Pressable>
     </Link>
   );

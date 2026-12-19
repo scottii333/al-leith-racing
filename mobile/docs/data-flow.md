@@ -103,7 +103,7 @@ flowchart TD
   lock -- Success --> inside
   lock -- "Cancelled" --> again["Stays on the unlock screen: try again"]
   lock -- "Faces or fingerprints changed" --> off["Unlock turned off; signed out"]
-  lock -- "Use password instead" --> off
+  lock -- "Use another account" --> off
   off --> pw["Sign in with email and password"]
 ```
 
@@ -169,7 +169,52 @@ sequenceDiagram
 
 One race's page works the same way (built 2026-12-16, `useRace` in `src/lib/api/races.ts`): it asks `GET /race-entries/<id>` only for an id of the shape our server makes. Our server answers only a race this person may see; a removed race or another trainer's race comes back as "not found" and shows "This race could not be found." Its saved copy sits with the race lists, so adding a race refreshes it too. See [races-screen.md](./races-screen.md#one-race).
 
-The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse and its videos with a play link and a still. A video with no play link yet is left out, and a link that is not `https://` is never played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Each update also carries how many members like it and whether the person does (liking it: picture 6). Each update also carries how many comments it has, and the Comments sheet reads them from our server (`GET /updates/<id>/comments`, 30 at a time, oldest first, the next page as the list nears its end; a new one is sent with `POST` and the list is asked again); Seen by is on our server (below). See [members-area.md](./members-area.md).
+The Updates feed works the same way (built 2026-12-16, `useFeed` in `src/lib/api/updates.ts`): `GET /updates?limit=50` gives the newest 50 updates the person may see, newest first; a trainer gets only their own (rule R3). Each update names the trainer's account (decision 0063), the horse (an update may have none), its photos and videos with a link, a video's still, and the trainer's feeling and words (since 2026-12-19, decision 0085). A file with no link is left out, and a link that is not `https://` is never shown or played. An update's page asks `GET /updates/<id>` only for an id of the shape our server makes; opened from the feed, it starts from the feed's copy, so it shows at once, and the phone checks again that a trainer sees only their own. Each update also carries how many members like it and whether the person does (liking it: picture 6). Each update also carries how many comments it has, and the Comments sheet reads them from our server (`GET /updates/<id>/comments`, 30 at a time, oldest first, the next page as the list nears its end; a new one is sent with `POST` and the list is asked again); Seen by is on our server (below). See [members-area.md](./members-area.md).
+
+Posting an update goes through our server and private storage (built 2026-12-19, `src/lib/post-update.ts`, decision 0085). The phone never holds a storage key: our server signs a short link for each file. Nothing is made unless every file arrived.
+
+```mermaid
+sequenceDiagram
+  actor T as Trainer
+  participant A as New update (features/new-post)
+  participant N as Our API
+  participant S as Private S3 bucket
+  participant DB as Database
+
+  T->>A: Chooses up to 5 photos or videos, a feeling, words, Post
+  loop each file, one after another
+    A->>N: POST /updates/uploads (type and size)
+    N-->>A: A short-lived link, under updates/<trainer id>/
+    A->>S: PUT the file with that link, streamed from the phone's storage
+  end
+  A->>N: POST /updates (file names, horse, feeling, words)
+  N->>S: Checks each file: own folder, used once, right type and size
+  N->>DB: Makes the update and its media
+  N-->>A: The new update's id
+  A-->>T: "Update posted." and back; or "Could not post. Try again." with every choice kept
+```
+
+A profile photo or a horse's photo goes the same way (built 2026-12-19, rule R29, `src/lib/change-photo.ts`): one photo, not a list, and the key is attached to the person or the horse instead of to an update. Nothing is attached unless the file arrived. Our server then sends the photo as a 1-hour link on every read that draws a person or a horse; the phone saves the picture under its link without the signature, so each new link finds the same saved picture.
+
+```mermaid
+sequenceDiagram
+  actor P as Member or trainer
+  participant F as Edit profile or Edit horse
+  participant N as Our API
+  participant S as Private S3 bucket
+  participant L as Lists (comments, likes, horses...)
+
+  P->>F: Chooses a photo, Save
+  F->>N: POST /me/photo/upload or /horses/<id>/photo/upload (type and size)
+  N-->>F: A short-lived link and the key
+  F->>S: PUT the file with that link
+  F->>N: PUT /me/photo or /horses/<id>/photo (the key)
+  N-->>F: The account or the horse, with its 1-hour photo link
+  F->>L: Ask the lists that draw people or horses again
+  F-->>P: Back; or an alert "The photo did not arrive. Try again." with the choice kept
+  P->>F: Remove photo, Save
+  F->>N: DELETE /me/photo or /horses/<id>/photo
+```
 
 "Seen by" goes through our server too (built 2026-12-16, `src/lib/api/update-views.ts`). When an owner or the admin presses Play, the phone sends `POST /updates/<id>/views` and does not wait for the answer: a lost call never stops the video, and the next Play sends it again. A trainer's Play is never sent, and our server would not count it either (rule R5). Only the trainer who posted the update asks who watched (`GET /updates/<id>/views`); our server refuses everyone else. In the feed it asks only for the updates on screen, and saves each list under the trainer's own account, wiped at sign-out.
 
@@ -212,7 +257,7 @@ sequenceDiagram
   participant N as Our NestJS API (AWS, ECS Fargate)
   participant B as PostgreSQL (RDS when deployed)
   P->>Sh: Fills the boxes, taps Add
-  Sh->>C: checkHorse (name, year, not already in my list)
+  Sh->>C: checkHorse (name, year, colour, sire, dam, not already in my list)
   alt A problem
     C-->>Sh: Which box, and why
     Sh-->>P: Red box and what to fix (nothing is sent)
@@ -238,6 +283,8 @@ sequenceDiagram
 ```
 
 The phone's checks are only for quick answers. The server checks everything again and decides, because the app is never trusted ([security.md](./security.md)). The trainer is never sent in the request: the server takes it from the sign-in pass, so nobody can add a horse to another trainer's account.
+
+The horse body holds the name, country, sex, year foaled and, since 2026-12-19, the breed (one of Thoroughbred, Arabian, Quarter Horse, Other), colour, sire and dam; a blank box is left out, and `GET /horses` gives the four back (null when not set). Edit horse and Remove horse (built 2026-12-19, issue #285) use the same path: the same sheet filled in, then `PATCH /horses/<id>` with the whole horse (a 409 for a taken name, or for a new name on a horse with wins), or `DELETE /horses/<id>` (204; a 404 counts as removed). Both are for the trainer who added the horse only: the phone shows the "…" when the horse's `addedBy` is the signed-in account, and our server checks again. Afterwards the horses, races and updates are marked as old, so they load again with the new name or without the horse.
 
 ### Liking an update (built 2026-12-16)
 
@@ -316,10 +363,12 @@ Realtime is for when the app is open. Push is for when it is closed.
 | Accounts and roles | Amazon Cognito (sign-in) and `profiles` in our database (PostgreSQL on this computer today, RDS when deployed). No link to the public Team page (decision 0063): the app knows every role, a trainer included, by their account. The trainer accounts (id and full name) are read through `GET /trainer-accounts` by owners and the admin for the Trainers row, tab and profiles (since 2026-12-16). The admin's Members list reads `GET /members`; a copy in the phone's memory under the admin's own account, wiped at sign-out | The person (own profile only); the system admin: every account (checked in our API). Roles set only by the server | Built for development; the admin's Members list and pages read our server since 2026-12-15 (issue #156) |
 | User and racing data | RDS PostgreSQL, reached only through our API | By permission, checked in our API | Planned |
 | Upcoming races | Our database (PostgreSQL on this computer today, RDS when deployed), read through `GET /race-entries` (one race for its page through `GET /race-entries/<id>`, since 2026-12-16) and added by a trainer through `POST /race-entries`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own, and only for their own horses (checked in our API) | Built (2026-12-15): the owner's and admin's Races, and a trainer's Races with Add a race (issue #156) |
-| A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses` and added through `POST /horses`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker. Owners and the admin since 2026-12-16: Horses tab and horse page |
-| Trainers' updates | Our database (`updates` and `update_media`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Who watched each update is on our server too (see below). Posting and comments through our server are Planned |
+| A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses`, added through `POST /horses`, changed through `PATCH /horses/<id>` and removed through `DELETE /horses/<id>`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker; Edit horse and Remove horse (`PATCH` and `DELETE /horses/<id>`, only for the trainer who added it) since 2026-12-19. Owners and the admin since 2026-12-16: Horses tab and horse page |
+| A horse's Record (its wins) | Our database (`horse_wins`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses/<key>/wins` (20 at a time, newest race first), added through `POST /horses/<id>/wins`, changed through `PATCH /horse-wins/<id>` and removed through `DELETE /horse-wins/<id>` (hidden, not erased); a copy in the phone's memory while the app is open, under the person's own account. Kept apart from the public Wins page (decision 0088, rule R28) | Everyone who sees the horse reads it; only the trainer who added the horse changes it | Built in the app 2026-12-19 (the Maestro flow passes against the server) |
+| Trainers' updates | Our database (`updates` and `update_media`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Who watched each update is on our server too (see below). Posting an update, with photos and videos, is built (2026-12-19, decision 0085); comments are on our server since 2026-12-17; replies to comments (`parentId` on `POST /updates/<id>/comments`, `GET /updates/<id>/comments/<commentId>/replies`, `replyCount` on each comment) are read and sent by the app since 2026-12-19 (rule R27), not yet tried against the server |
 | When each owner or admin last opened Updates | Our database (`profiles.updates_seen_at`), set through `POST /updates/seen` and counted through `GET /updates/unseen-count`; the number in the phone's memory, under the person's own account, wiped at sign-out | The person only; owners and the admin (checked in our API) | Built (2026-12-16, issue #296) |
-| Photos and videos | Private S3 bucket, delivered by CloudFront with short-lived signed links from our API. Today only the development test clips get a link (free Mixkit clips) | By permission | Planned |
+| Profile and horse photos | The same private S3 bucket, under the person's or the horse's own folder; each read gives a 1-hour link (`photoUrl`) | Only the trainer who added a horse changes its photo; each member changes their own (checked in our API) | Built in the app (2026-12-19, rule R29); the storage policy step in [aws-setup.md](./aws-setup.md) and trying it together are still to do |
+| Photos and videos | Private S3 bucket (`alr-dev-media-627368817173` in development), files sent with short-lived links from our API (built 2026-12-19, decision 0085) and shown through short-lived signed links; the old development test clips use free Mixkit links. CloudFront in front of it is planned | By permission, checked in our API | Upload and reading built in development (2026-12-19); CloudFront and the deployed bucket are planned |
 | Who watched each update ("Seen by") | Our database (`update_views`; PostgreSQL on this computer today, RDS when deployed): an owner's or the admin's Play is sent through `POST /updates/<id>/views`, the list read through `GET /updates/<id>/views`; a copy in the trainer's phone memory while the app is open, under their own account, wiped at sign-out | Only the trainer who posted the update (checked in our API) | Built (2026-12-16, issue #156, [0034](./decisions/0034-seen-by.md)). Live updates Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |
 | Facts (horses, wins, race days) | Database, served by our API to the app and the website | Everyone | Planned, source to be filled in |

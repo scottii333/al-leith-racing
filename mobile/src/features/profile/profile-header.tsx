@@ -3,9 +3,11 @@ import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GlassPill } from '@/components/ui/glass-pill';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
+import { PullDownNote } from '@/components/ui/pull-down';
 import { palette, size, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
@@ -36,10 +38,12 @@ type ProfileHeaderProps = {
   horsesCounted?: boolean;
   /** False while the updates are not loaded, for the same reason. */
   postsCounted?: boolean;
+  /** Its short note shows under the name when asking our server again failed. */
+  pull?: PullDown;
 };
 
 export function ProfileHeader(props: ProfileHeaderProps) {
-  const { profile, own, horsesCounted = true, postsCounted = true } = props;
+  const { profile, own, horsesCounted = true, postsCounted = true, pull } = props;
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
   const { isTablet } = useScreenSize();
@@ -66,7 +70,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
         {/* Drawn after the cover, so the profile photo always sits on top of it. */}
         <View className="flex-row items-end gap-md" style={{ marginTop: -AVATAR / 2 }}>
           <View className="rounded-full bg-background p-xs">
-            <InitialsAvatar name={name} size={AVATAR} textClassName="font-display text-number" />
+            <LogoAvatar photoUrl={profile.owner.photoUrl} size={AVATAR} />
           </View>
           <Counts profile={profile} horsesCounted={horsesCounted} postsCounted={postsCounted} />
         </View>
@@ -76,6 +80,7 @@ export function ProfileHeader(props: ProfileHeaderProps) {
           </Text>
           <Text className="text-label text-muted">{role}</Text>
         </View>
+        <PullDownNote pull={pull} />
         {own ? (
           <GlassPill
             label={t('profile.editProfile')}

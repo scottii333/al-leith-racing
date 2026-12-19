@@ -2,6 +2,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -15,8 +16,8 @@ import { opensProfile, personKey } from '@/lib/person';
 import { useSession } from '@/lib/session';
 
 import { SheetTitle } from './comments-sheet';
-import { PersonAvatar, usePersonName } from './person-avatar';
-import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { usePersonName } from './person-avatar';
+import { PersonRowsShape, SheetNotFound, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 const NONE: readonly Liker[] = [];
@@ -66,10 +67,7 @@ function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
     return (
       <Text className="pt-lg text-center text-body text-muted">{t('saveProblem.refused')}</Text>
     );
-  if (liked.deadEnd === 'gone')
-    return (
-      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
-    );
+  if (liked.deadEnd === 'gone') return <SheetNotFound />;
   if (state === 'shimmer') return <PersonRowsShape />;
   if (state === 'problem')
     return (
@@ -82,7 +80,7 @@ function LikersNotShown({ liked }: { liked: ReturnType<typeof useLikers> }) {
 }
 
 /**
- * A liker's initials with a heart, their name and role. A trainer's row opens their profile, for
+ * A liker's photo, or the logo when they have none, with a heart, their name and role. A trainer's row opens their profile, for
  * owners and the admin, or for the trainer themself (rule R3).
  */
 function LikerRow({ person }: { person: Liker }) {
@@ -95,14 +93,14 @@ function LikerRow({ person }: { person: Liker }) {
   const content = (
     <>
       <View>
-        <PersonAvatar person={person} size={AVATAR} />
+        <LogoAvatar size={AVATAR} photoUrl={person.photoUrl} />
         <View className="absolute -bottom-xs -end-xs rounded-full border-2 border-surface bg-error p-xs">
           <Icon name="heart" size={9} color={theme['hero-text']} filled />
         </View>
       </View>
       <View className="flex-1">
-        <Text className="text-label text-foreground">{name}</Text>
-        <Text className="text-caption text-muted">{caption}</Text>
+        <Text className="text-row-name text-foreground">{name}</Text>
+        <Text className="text-row-note text-muted">{caption}</Text>
       </View>
     </>
   );

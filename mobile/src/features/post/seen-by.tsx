@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
@@ -21,7 +21,7 @@ type SeenByProps = {
 };
 
 /**
- * "Seen by 2 members" under an update, with their initials, from our server. Only the trainer who
+ * "Seen by 2 members" under an update, with their faces, from our server. Only the trainer who
  * posted it sees this; tapping opens who watched and when (decision 0034).
  */
 export function SeenBy({ postKey, author, edge, onScreen = true }: SeenByProps) {
@@ -58,7 +58,7 @@ function SeenByLine({
   return (
     <Pressable
       accessibilityRole="button"
-      // The initials are only decoration; the screen reader says the count alone.
+      // The faces are only decoration; the screen reader says the count alone.
       accessibilityLabel={label}
       accessibilityState={{ disabled: viewers.length === 0 }}
       disabled={viewers.length === 0}
@@ -69,14 +69,13 @@ function SeenByLine({
       {viewers.length > 0 ? (
         <View className="flex-row" accessible={false}>
           {viewers.slice(0, SHOWN_FACES).map((viewer, index) => (
-            <InitialsAvatar
+            <LogoAvatar
               key={viewer.id}
-              name={viewer.name}
+              photoUrl={viewer.photoUrl}
               size={spacing.lg}
+              edge={false}
               className="border-2 border-background"
               style={{ marginStart: index === 0 ? 0 : -8 }}
-              textClassName="text-caption font-semibold"
-              textStyle={{ fontSize: 9 }}
             />
           ))}
         </View>

@@ -21,7 +21,7 @@ export function filterFeed(
     (post) =>
       (filter.trainers.length === 0 || filter.trainers.includes(post.author.id)) &&
       !filter.hidden?.has(post.key) &&
-      matchesQuery([post.author.name, post.horse], query),
+      matchesQuery([post.author.name, post.horse ?? '', post.description ?? ''], query),
   );
 }
 

@@ -109,8 +109,9 @@
   },
   "common": {
     "loading": "Loading",
-    "notSaved": "Not available yet. Nothing was saved.",
-    "notSent": "Not available yet. Nothing was sent."
+    "close": "Close",
+    "hour": "Hour",
+    "minute": "Minute"
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",
@@ -694,7 +695,10 @@
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it.",
       "cantLoad": "Could not load this update",
-      "videoNotReady": "Video not ready"
+      "videoNotReady": "Video not ready",
+      "photo": "Photo",
+      "photoAbout": "Photo about {horse}",
+      "isFeeling": "is feeling"
     },
     "roles": {
       "trainer": "Trainer",
@@ -819,7 +823,14 @@
       "mare": "Mare",
       "horse": "Horse"
     },
-    "cantLoad": "Could not load horses"
+    "breeds": {
+      "Thoroughbred": "Thoroughbred",
+      "Arabian": "Arabian",
+      "Quarter Horse": "Quarter Horse",
+      "Other": "Other"
+    },
+    "cantLoad": "Could not load horses",
+    "photoOf": "Photo of {horse}"
   },
   "profile": {
     "posts": "Updates",
@@ -852,11 +863,7 @@
       "bio": "Bio",
       "bioCount": "{used}/{max}",
       "name": "Name",
-      "nameLocked": "Your name is set by Al Leith Racing.",
-      "tooLarge": "Choose a photo under 10 MB.",
-      "wrongType": "Choose a JPEG, PNG or HEIC photo.",
-      "pickFailed": "Could not open the photo. Try again.",
-      "ok": "OK"
+      "nameLocked": "Your name is set by Al Leith Racing."
     },
     "cantLoad": "Could not load this profile"
   },
@@ -891,7 +898,21 @@
     "cantDelete": "Could not delete",
     "cancel": "Cancel",
     "save": "Save",
-    "editing": "Editing your comment"
+    "editing": "Editing your comment",
+    "reply": "Reply",
+    "replyingTo": "Replying to {name}",
+    "cancelReply": "Cancel reply",
+    "viewReplies": {
+      "one": "View 1 reply",
+      "two": "View {count} replies",
+      "few": "View {count} replies",
+      "many": "View {count} replies",
+      "other": "View {count} replies",
+      "zero": "View {count} replies"
+    },
+    "hideReplies": "Hide replies",
+    "moreReplies": "More replies",
+    "cantLoadReplies": "Could not load replies"
   },
   "likes": {
     "title": "Likes",
@@ -912,20 +933,25 @@
     "empty": "Nothing new yet.",
     "unread": "Unread",
     "unreadCount": "{count} unread",
+    "unreadMany": "More than {count} unread",
     "postLiked": "liked your update about {horse}.",
     "newComment": "commented on your update about {horse}.",
+    "newReply": "replied in the comments.",
     "cantLoad": "Could not load notifications",
     "newReport": {
       "update": "reported an update.",
       "comment": "reported a comment.",
       "member": "reported an account."
-    }
+    },
+    "newPostPlain": "posted an update.",
+    "postLikedPlain": "liked your update.",
+    "newCommentPlain": "commented on your update."
   },
   "newPost": {
     "title": "New update",
     "cancel": "Cancel",
     "post": "Post",
-    "addMedia": "Add a video",
+    "addMedia": "Add media",
     "addMore": "Add more",
     "remove": "Remove",
     "video": "Video",
@@ -936,13 +962,46 @@
     "membersOnly": "Only Al Leith Racing members can see it.",
     "ok": "OK",
     "tooLarge": "A video must be under 100 MB.",
-    "wrongType": "Choose an MP4 or MOV video.",
-    "pickFailed": "Could not open the video. Try again."
+    "wrongType": "Choose a photo, or an MP4 or MOV video.",
+    "pickFailed": "Could not open the video. Try again.",
+    "chooseHorse": "Choose a horse",
+    "noHorse": "No horse",
+    "feeling": "Feeling",
+    "chooseFeeling": "Choose a feeling",
+    "clearFeeling": "Remove feeling",
+    "feelings": {
+      "happy": "Happy",
+      "excited": "Excited",
+      "proud": "Proud",
+      "thankful": "Thankful",
+      "hopeful": "Hopeful",
+      "calm": "Calm",
+      "worried": "Worried",
+      "sad": "Sad"
+    },
+    "photoTooLarge": "A photo must be under 10 MB.",
+    "count": "{count} of {max}",
+    "photo": "Photo",
+    "postFailed": "Could not post. Try again.",
+    "posted": "Update posted"
+  },
+  "editUpdate": {
+    "menuEdit": "Edit update",
+    "menuRemove": "Remove update",
+    "title": "Edit update",
+    "save": "Save",
+    "saveFailed": "Could not save. Try again.",
+    "saved": "Updated",
+    "removeTitle": "Remove this update?",
+    "remove": "Remove",
+    "removed": "Update removed",
+    "cantRemove": "Could not remove this update",
+    "edited": "edited"
   },
   "unlock": {
     "button": "Unlock with Face ID",
     "buttonAndroid": "Unlock with fingerprint or face",
-    "usePassword": "Use password instead",
+    "otherAccount": "Use another account",
     "prompt": "Open Al Leith Racing",
     "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
     "ok": "OK"
@@ -957,6 +1016,10 @@
     "faceIdNotSetUp": "Set up Face ID or a fingerprint in Settings first.",
     "faceIdPrompt": "Turn on unlock for Al Leith Racing",
     "faceIdOk": "OK",
+    "faceIdNext": "Use Face ID next time?",
+    "faceIdNextAndroid": "Use fingerprint or face next time?",
+    "notNow": "Not now",
+    "turnOn": "Turn on",
     "app": "App",
     "notifications": "Notifications",
     "notificationsSub": "Opens phone settings",
@@ -1020,9 +1083,13 @@
     "repeat": "Type the new password again",
     "save": "Save new password",
     "tooShort": "The new password needs at least {min} characters.",
+    "notAccepted": "This password was not accepted.",
     "mismatch": "The two new passwords are not the same.",
     "same": "Use a different password from your current one.",
     "missing": "Enter your current password.",
+    "wrongCurrent": "The current password is not right.",
+    "changed": "Password changed",
+    "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",
     "hide": "Hide",
@@ -1041,7 +1108,7 @@
       "race": "Race name",
       "racecourse": "Racecourse",
       "date": "Date",
-      "chooseDate": "Choose the race day",
+      "chooseDate": "Choose a day",
       "time": "Time",
       "chooseTime": "Choose a time",
       "distance": "Distance in metres",
@@ -1075,17 +1142,105 @@
     "cancel": "Cancel",
     "save": "Add",
     "name": "Name",
-    "bredIn": "Country bred",
+    "bredIn": "Bred in",
     "foaled": "Year foaled",
     "sex": "Sex",
+    "breed": "Breed",
+    "colour": "Colour",
+    "sire": "Sire",
+    "dam": "Dam",
+    "chooseBreed": "Choose a breed",
+    "noBreed": "No breed",
+    "clearBreed": "Remove breed",
+    "chooseYear": "Choose a year",
+    "removeYear": "Remove",
+    "chooseSex": "Choose a sex",
+    "noSex": "No sex",
+    "chooseCountry": "Choose a country",
+    "noCountry": "No country",
     "optional": "(optional)",
     "errors": {
       "name": "Write the horse's registered name in English letters (up to 30).",
       "duplicate": "This horse is already in the stable.",
-      "foaled": "Write the year it was born, for example 2023."
+      "foaled": "Write the year it was born, for example 2023.",
+      "wins": "A horse with wins keeps its name.",
+      "tooLong": "Up to {max} letters."
     },
     "short": "Add horse",
     "added": "Horse added"
+  },
+  "horseActions": {
+    "edit": "Edit horse",
+    "remove": "Remove horse",
+    "removeTitle": "Remove this horse?",
+    "removeText": "Its races and updates go with it.",
+    "removed": "Horse removed",
+    "cantRemove": "Could not remove this horse",
+    "updated": "Horse updated"
+  },
+  "horseWins": {
+    "add": "Add win",
+    "edit": "Edit win",
+    "remove": "Remove win",
+    "removeTitle": "Remove this win?",
+    "removed": "Win removed",
+    "cantRemove": "Could not remove this win",
+    "added": "Win added",
+    "updated": "Win updated",
+    "cantLoad": "Could not load wins",
+    "showMore": "Show more",
+    "moreLabel": "More, {race}",
+    "rowLabel": "{race}, {racecourse}, {date}",
+    "form": {
+      "title": "Add a win",
+      "cancel": "Cancel",
+      "add": "Add",
+      "save": "Save",
+      "report": "Report",
+      "chooseCountry": "Choose a country",
+      "chooseDate": "Choose a date",
+      "chooseLevel": "Choose a level",
+      "chooseSurface": "Choose a surface",
+      "noLevel": "No level",
+      "noSurface": "No surface",
+      "clearLevel": "Remove level",
+      "clearSurface": "Remove surface"
+    },
+    "levels": {
+      "G1": "Group 1",
+      "G2": "Group 2",
+      "G3": "Group 3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap"
+    },
+    "levelsShort": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "listed": "Listed",
+      "maiden": "Maiden",
+      "conditions": "Conditions",
+      "handicap": "Handicap"
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "all_weather": "All-weather"
+    },
+    "errors": {
+      "country": "Choose a country.",
+      "future": "The race day cannot be in the future.",
+      "jockey": "Write the jockey in up to 80 letters.",
+      "time": "Write the time like 1:36.20.",
+      "margin": "Write the margin in up to 40 letters.",
+      "odds": "Write the odds like 5/1.",
+      "field": "Write the runners, from 2 to 40.",
+      "prize": "Write the prize in up to 40 letters.",
+      "report": "Write the report in up to 2,000 letters.",
+      "duplicate": "This win is already on the record."
+    }
   },
   "seenBy": {
     "title": "Seen by",
@@ -1365,5 +1520,15 @@
         "win": "{who} brought back a win"
       }
     }
+  },
+  "photo": {
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "tooLarge": "Choose a photo under 10 MB.",
+    "wrongType": "Choose a JPEG, PNG or HEIC photo.",
+    "pickFailed": "Could not open the photo. Try again.",
+    "notSent": "The photo did not arrive. Try again.",
+    "keptNotSent": "Saved, but the photo did not arrive."
   }
 }

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid } from '@/lib/api/read';
+import { photoLink } from '@/lib/photo-url';
 import { isSystemAdmin, type Session, useSession } from '@/lib/session';
 
 /** An account as our server keeps it (decision 0063): a full name, an email and a role, never a Team page key. */
@@ -12,6 +13,7 @@ export type Account = {
   email?: string;
   role: AccountRole;
   status: AccountStatus;
+  photoUrl?: string;
 };
 
 export const ACCOUNT_ROLES = ['system_admin', 'owner', 'trainer'] as const;
@@ -38,7 +40,14 @@ export function readAccount(value: unknown): Account | undefined {
   const accountRole = role(row.role);
   const accountStatus = status(row.status);
   if (!id || !fullName || !accountRole || !accountStatus) return undefined;
-  return { id, fullName, email: text(row.email), role: accountRole, status: accountStatus };
+  return {
+    id,
+    fullName,
+    email: text(row.email),
+    role: accountRole,
+    status: accountStatus,
+    photoUrl: photoLink(row.photoUrl),
+  };
 }
 
 /** The accounts of an answer, or nothing when the answer is not a list. */

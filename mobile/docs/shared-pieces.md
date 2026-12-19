@@ -39,10 +39,12 @@ A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Expl
 | `title` | The words on the pill. Leave out for an icon-only pill such as Back. |
 | `icon` | The name of one of the app's icons (see Icon below). `arrow-icons.ts` gives arrows that point the way people read, so they flip in Arabic. |
 | `onPhoto` | True over a photo (white words, solid version is a white pill). False on a plain page (theme colours, solid version has an outline). |
+| `scrim` | With `onPhoto` on a navy cover (a profile, via `ScrollHeader`): the solid icon-only version is a see-through navy circle with a pale edge, as on the flow canvas, not a white one. |
+| `chip` | With `onPhoto` over a horse's cover (photo or the dark swirl, via `ScrollHeader`): an icon-only button is always the canvas's white circle with a dark icon and a soft shadow, never glass, so it shows on any photo and in dark mode. The look lives in `glass-pill-look.ts`. |
 | `large` | Taller and as wide as the screen, for the one main action of a screen. |
 | `onPress` | What happens on tap |
 
-An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill. Which one is decided by `src/hooks/use-liquid-glass.ts`.
+An icon-only pill is a circle. `GlassPillFace` is the same look without the tap, for a native menu that owns the tap (More menu below). On an iPhone with iOS 26 or newer it is real Liquid Glass. On Android, older iPhones, or when "Reduce Transparency" is on, it is a solid pill (an icon-only circle off a photo is white with a soft shadow, 44 across, as on the flow canvas; one with words keeps its navy edge). Which one is decided by `src/hooks/use-liquid-glass.ts`.
 
 ## Count badge — `src/components/ui/count-badge.tsx`
 
@@ -118,13 +120,15 @@ A trainer's update video (used in the feed, on an update's page and in New updat
 
 The search box to type in, in the shared field box with its hint inside (since 2026-12-16): give it `value` and `onChangeText`. Every search in the app uses it, Community's included. (The mode where the whole bar opened something was removed on 2026-11-14, when Races got a typed search, [decision 0043](./decisions/0043-owner-races-all-trainers.md).) `filter` adds a round filter button **beside** the bar, with a small number when choices are on ([decision 0039](./decisions/0039-one-filter-sheet.md)). The owners' Filter sheet that this button opens lives in `src/features/trainer-filter/` (see [members-area.md](./members-area.md)).
 
+**Look, checked against the iPhone canvas on 2026-12-19 (owner Updates and Horses boards):** the box is 46 high (`min-h-search`) with 14 inside (`px-inset`) and a 20 search icon in the muted blue, 10 between icon and hint (`gap-snug`); the Filter button is a 44 circle with a 22 icon, 10 from the box. At rest it is cream with a dark icon; with a choice on it turns the main (navy) colour with a light icon, and the number sits in a red badge (18 across, 11 bold) hanging 6 above and 4 past the button's end corner. The look of the button is `filterButtonLook` (`src/components/ui/filter-button-look.ts`, with tests).
+
 ## Add pill — `src/components/ui/add-pill.tsx`
 
-A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
+A small pill outlined in the brand blue with a plus and words, such as "+ Add race" and "+ Add horse" at the top of a trainer's Races and Horses. Give it the words, what a tap does and, for screen tests, an id ([decision 0039](./decisions/0039-one-filter-sheet.md)). `wide` makes it fill the row, 48 high with a 16 plus, as Add win on a horse's Record. It is the screen's only Add: when the list is empty the screen hides it and shows a filled button in the empty note instead, so there is never more than one Add (owner's choice, 2026-12-15).
 
 ## Choice mark — `src/components/ui/choice-mark.tsx`
 
-The tick box (`box`) or round button (`round`) at the end of a choice row: ticked or empty. Only a picture; the row tells screen readers whether it is ticked.
+The tick box (`box`) or round button (`round`) at the end of a choice row: ticked or empty. Only a picture; the row tells screen readers whether it is ticked. The box has corners 5 round (`rounded-check`) and a 14 tick, as the canvas draws the Trainer rows of the Filter sheet.
 
 ## Page dots — `src/components/ui/page-dots.tsx`
 
@@ -153,6 +157,7 @@ The glass "…" button with the phone's own menu opening from it (since 2026-12-
 | `onSelect` | Gets the `id` of the tapped choice. |
 | `title` | Shown above the choices on iPhone, such as the race's name. Android's menu has no title. |
 | `onPhoto` | True when the button sits on a photo, as on GlassPill. |
+| `chip` | With `onPhoto`: a white circle with a dark icon, as on GlassPill. |
 | `testID` | For screen tests; it sits on the button. |
 
 - **iPhone (`more-menu.tsx`):** SwiftUI's pull-down menu through `@expo/ui`'s `MenuView`. Each choice has its symbol; a red choice has a red symbol too.
@@ -160,6 +165,10 @@ The glass "…" button with the phone's own menu opening from it (since 2026-12-
 - **Screen readers:** the button is read as "More, button", and a double tap opens the menu on both phones.
 
 How our choices become the iPhone's menu, and which colours Android's menu gets, are tested in `more-menu-actions.test.ts`. Used by the trainer's race page (Edit race, Remove race); the horse page uses it next.
+
+## Two-answer dialog — `src/components/ui/confirm-dialog.tsx`
+
+A small question in the middle of the screen: one title, two answers (pill buttons: the cancel on the left, the confirm on the right in bold), over a dimmed page ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md)). Our own card, so it keeps its size on every iOS version; the system alert grew to full height on iOS 27.2. Liquid Glass with two pill buttons on iOS 26 or newer, a solid card elsewhere or with Reduce Transparency on. It is drawn over the page, not in a Modal, because glass inside a Modal showed nothing of the page behind it. A tap outside the card does nothing, and Android's Back runs the cancel. With larger text (above 1.3 times) the two answers sit one above the other. Used by the Face ID question. Android's Material 3 look comes with the Android work.
 
 ## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
 
@@ -171,9 +180,19 @@ The scrolling body of every form (Add a horse, Add a race, New update, Change pa
 
 ## Date field — `src/components/ui/date-field.tsx`
 
-A box for a date or a time with the phone's own picker (SwiftUI on iPhone, Material on Android) from `@expo/ui`. Until something is chosen it shows words such as "Choose the race day"; on iPhone the first tap fills in today and shows the small picker, on Android it opens the phone's dialog. Optional fields get a Remove button. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
+A box for a date or a time. Until something is chosen it shows words such as "Choose a day"; the first tap fills in today (or now) and opens our own card **right under the box**, never over it (rule R30). A date opens a month calendar (`calendar-card.tsx`, 320 wide as on the canvas, with the phone's own calendar inside; choosing a day closes it); a time opens an hour wheel and a minute wheel (`time-wheel.tsx`, 230 wide). A tap outside closes the card, and the box keeps its ring while it is open. On Android the first tap opens the phone's own date or time dialog instead: it is a modal of its own that covers nothing of the form, so it is a system dialog and is left as it is. Optional fields get a Remove button. A chosen day or time sits in a soft grey pill inside the box, as on the canvas, and a day is written with a short month, "18 Dec 2026" (`date-text.ts`, with tests), so it fits in half a row. Add a race puts Date and Time side by side in a Pair. `toIsoDate` and `toTime` turn the choice into "2026-11-22" and "14:30" ([decision 0032](./decisions/0032-trainers-add-their-races.md)).
 
 The box looks like every other form box: the shared field box below, with a red edge and ring on an error.
+
+## Select field — `src/components/ui/select-field.tsx`
+
+A field box that opens our own choices card (`dropdown-card.tsx`) **right under the box** to choose one item from a list (rule R30; replaces the phone's own menu of [decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md), which could not be placed). It is the same on iPhone and Android. It shows the label (with a note such as "(optional)"), the chosen word and arrows, or the placeholder; the box keeps its ring while the card is open. `noneLabel` adds a first row that clears the choice ("No horse"); `clearLabel` shows an x instead of the arrows. Used for Sex, Breed, Bred in, Country, Level, Surface, the horse and the feeling.
+
+## Dropdown card and popup card — `src/components/ui/dropdown-card.tsx`, `popup-card.tsx`
+
+`PopupCard` is the one floating card behind every choice, year, time and date popup: a transparent full-screen layer (a tap on it closes the card, nothing is dimmed) and a card placed by `wheelPlacement` under the box, or above it only when there is no room below, clear of the keyboard and the home bar, and mirrored in Arabic. The card grows out of its box when it opens (`PopupSurface`: from 92% size and clear to full size with a soft spring, about 250 ms, from the corner next to the box; shown at once with Reduce Motion; no exit animation; the numbers are in `popup-motion.ts`), both inside a host and in a window of its own, so the window has no fade of its own. On an iPhone with iOS 26 or newer the card is real Liquid Glass (a `GlassView` behind the content, as the iPhone 26 menu was); on Android, older iPhones or with "Reduce Transparency" on it is the solid card as before. `popup-card-look.ts` holds that choice and the faint tint of a chosen tile. Inside a `PopupHost` (`popup-host.tsx`, put around the content of a sheet or screen that has popup fields: Add and Edit horse, win and race, New and Edit update) the card is drawn in a layer of the sheet itself, and `usePopupAnchor` measures the box from the host's corner (`hostRelative`), so a sheet that starts 68 pt below the top of the screen cannot shift the card; `FormScroll` closes an open popup when the form starts to scroll. Without a host, and on Android, the card is a window of its own over the whole screen, which measures its own corner first. `DropdownCard` fills it with the choices as on the canvas: the card is as wide as the box with corners of 28, rows 42 tall (a check beside the chosen one), 6 rows or fewer all show, a longer list shows five and a half rows and scrolls, and the card opens scrolled so the chosen row is in view (`dropdown-layout.ts`, tested). When the rows have drawings (the eight feelings) they are laid out two to a line as on the canvas, tiles 48 tall. Rows are `option`s in a `list`, with their chosen state; each row has the test id `option-<id>`.
+
+`tone` picks the label look. `plain` (the default) is New update's: a muted label with 8 points under it. `form` is every form's (Add a horse, Add a win, Add a race): a dark label, 15 semibold, with 4 points under it, like the text boxes. The note is always the lighter, thinner word. The arrows are the dark colour in both tones, as on the canvas.
 
 ## Field box — `src/components/ui/field-box.ts`
 
@@ -185,8 +204,25 @@ The one look for every box you type in or choose from, so forms never drift apar
 | Typing | Edge and a second thin outer line in `primary`, about 2 points in all; nothing moves |
 | Wrong | The same in `error`, with the message under the box |
 | Locked | Faded to 40% |
+| Corner | `radius`: `lg` 16 (default), `card` 20 (the update's text), `full` (the comment line, a pill 50 tall) |
 
 The name of the box always stays above it, never only as a hint inside. Search boxes are the one exception: like the phone's own search field, they show a hint inside and give screen readers a name instead. Used by TextField, the date field, the Horse box in Add a race, the search in the horse picker, the shared search bar, the comment box and New update's description (the last three since 2026-12-16, [issue #239](https://github.com/scottii333/al-leith-racing/issues/239)).
+
+## Text field note — `src/components/ui/text-field.tsx`
+
+`note` is the lighter word after a label, such as "(optional)": the label stays dark, 15 semibold, and the note is thinner and muted, as on the canvas forms. `radius` takes the same corners as the field box. A screen reader hears the label and the note together.
+
+## Pair — `src/components/ui/pair.tsx`
+
+Two boxes side by side with the same width and 16 between them: Year and Sex, Sire and Dam, Date and Level. It used to live inside the wins form; it is shared now. On the smallest phone each box is about 136 wide, so keep the words in a pair short.
+
+## Year field — `src/components/ui/year-field.tsx`
+
+A box for a year, as on the canvas Add a horse. Empty, it shows "Choose a year" and the arrows. A tap opens a small card **under** the box with our own wheel of years (`wheel-column.tsx`), as wide as the box and 204 tall; the first tap lands on three years before the newest year, and a tap anywhere else closes the card. It is our own wheel, not the phone's, because the phone's wheel cut the years off at that width. Rows snap under a soft band and fade away from it as on the canvas; a screen reader treats the wheel as an adjustable value. The box stays in view with its ring on and nothing is dimmed over it; the card is placed by `wheelPlacement` (`wheel-placement.ts`, tested in `wheel-placement.test.ts`), shorter rather than over the box. Chosen, the box shows a grey pill with the year and a **Remove** link. Android has the same wheel. The screen gives `minYear`, `maxYear`, `placeholder` and `removeLabel`; the pieces are `year-wheel.tsx`, `wheel-column.tsx` (with `wheel-math.ts`, tested) and `year-choices.ts` (the list of years, tested in `year-choices.test.ts`).
+
+## Empty block — `src/components/ui/empty-block.tsx`
+
+What every empty list and sheet shows ([design-system.md](./design-system.md#empty-screens)): a cream circle 88 across with the screen's sign 40 high in navy, one short muted line 16 under it, and, when one tap fixes it, the navy button 24 under the line. It grows to fill the free space and centres itself there (the list around it needs `flexGrow: 1`), and with `muted` the sign is the muted blue, used for "nothing matches your search". Used by trainer Races and Horses, the owner's Races, Horses and Trainers tabs (muted, since 2026-12-19: no photo card), the Updates feed, Notifications, an Account's Updates and Horses tabs, the horse picker and every "not found" page and sheet of a race, horse, trainer profile or update. It replaces the photo card, the 96 and 64 circles and the plain text that screens used for "No horses yet", "No races yet" and the like.
 
 ## Sheet header — `src/components/ui/sheet-header.tsx`
 
@@ -196,9 +232,13 @@ The top of a form sheet, like the phone's own: Cancel, the title, and the main a
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
 
-## Initials avatar — `src/components/ui/initials-avatar.tsx`
+## Logo avatar — `src/components/ui/logo-avatar.tsx`
 
-A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). A name with no capital letters (an Arabic name) shows a person sign instead of an empty circle. Give it the name, the size and the letters' text classes.
+A person's photo, or, when they have none or it fails to load, the Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56). It is the only way the app draws a person (owner's rule, 2026-12-19): comments, likes, notifications, Seen by, the post header, filter rows, Trainers cards and rows, profiles, Account, Settings, Edit profile and the admin's member rows. Give it the size and the person's `photoUrl`; a card shape also takes a height and a corner. The sizes come from `src/lib/avatar-box.ts` (tested).
+
+## Initials tile — `src/components/ui/initials-tile.tsx`
+
+The initials of a public Team page trainer in place of a portrait the stable has not supplied: white letters on navy in light mode, navy letters on cream in dark mode. Only the Team page cards and rows use it (decision 0063: those trainers are not app accounts); no app account ever shows letters, see the logo avatar above. Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). Give it the name, the size and the letters' text classes.
 
 ## Logo — `src/components/ui/logo.tsx`
 
@@ -214,12 +254,13 @@ When a screen could not load: a tinted card with a short title (each screen give
 
 ## Nothing to show — `src/components/ui/screen-placeholder.tsx`
 
-**In plain words:** the page or sheet a person sees when what they opened is not there, such as "This horse could not be found." It always has the same Back (a page) or Close (a sheet) as the real page, so nobody is left on a dead end. `back` is required, so a new "not found" page cannot forget it (issue #262). A page shows the Back header with its title and the message in the middle; a sheet shows a Close button, its title and the message. Back follows the rules in [navigation.md](./navigation.md#where-back-goes): it returns to the page under it, and to `fallback` only when a link opened the page.
+**In plain words:** the page or sheet a person sees when what they opened is not there, such as "This horse could not be found." It always has the same Back (a page) or Close (a sheet) as the real page, so nobody is left on a dead end. `back` is required, so a new "not found" page cannot forget it (issue #262). A page shows the Back header with its title and the message in the middle; with an `icon` (the update, horse and profile pages, since 2026-12-19) the message is the shared empty block in the muted colour, as the canvas draws "not found" (a play circle, a horse, a person); a sheet shows a Close button, its title and the message. Back follows the rules in [navigation.md](./navigation.md#where-back-goes): it returns to the page under it, and to `fallback` only when a link opened the page.
 
 ## Helpers — `src/hooks/`
 
 - **use-slow-wait.ts** — `useSlowWait(waiting)` says when to show the `Skeleton`: only after 0.3 seconds of waiting, and then for at least 0.5 seconds so it never flickers. The rule is a plain function, `nextSlowWaitStep`, with tests.
-- **use-pull-refresh.ts** — `usePullRefresh(reload, failed)` gives what a screen needs for the pull-down (issue #290): `pulled` for the spinner, `onRefresh`, and `failed`. The spinner shows while our server is asked again and goes even when asking fails. Pages hand it to `pullDownControl` (the phone's own spinner, in `src/components/ui/pull-down.tsx`) and show `PullDownNote`, the short line "Could not update, pull down to try again." when asking failed and the data stayed. Notifications, a race's page, a horse's page and an update's page use it; the older lists keep their own copy for now.
+- **run-once.ts** (`src/lib/run-once.ts`) — `runOnce(busyRef, task)` runs a task unless one is already on its way and always lets the next tap in, even when the task throws. A second tap on Remove update or Remove horse is dropped with it (rule R26, tested in `run-once.test.ts`).
+- **use-pull-refresh.ts** — `usePullRefresh(reload, failed)` gives what a screen needs for the pull-down (issue #290): `pulled` for the spinner, `onRefresh`, and `failed`. The spinner shows while our server is asked again, for at least 0.7 seconds so a quick answer does not hide it, and goes even when asking fails. Pages hand it to `pullDownControl` (the phone's own spinner, in `src/components/ui/pull-down.tsx`) and show `PullDownNote`, the short line "Could not update, pull down to try again." when asking failed and the data stayed. `reloadTogether([...])` joins several lists into one pull, so a page made of more than one list (a profile's updates and horses, a horse and its Record) waits for the slowest. Notifications, a race's page, a horse's page, an update's page, both kinds of profile, an admin's account and report pages, and (since 2026-12-19) Home, both Horses and Races lists, Trainers and the admin's Members, Reports and Record lists use it, so the 0.7 seconds hold on every screen. A failed reload never throws: `runPull` catches it and the screen shows the saved copy through `failed`. **Every screen that shows data from our server has the pull-down, except** the sheets (Comments, Likes, Seen by: on iPhone a sheet takes a downward drag at its top for closing itself, so the pull would close it) and forms (Edit horse, Edit update and others: a refresh could wipe what was typed); both read the newest copy each time they open, and pulling their page down also asks again for the comments, replies, likers and viewers on screen (`src/lib/api/refresh-lists.ts`).
 - **use-trainer-list.ts** — `useTrainerList()` gives the trainer accounts from our server (owners and the admin only) and where they stand (shimmer, problem, ready), for the Trainers row, the Trainers tab and a trainer's profile.
 
 - **use-theme.ts** — `useScheme()` says light or dark; `useTheme()` gives the colours to plain code that cannot use a class (spinner colour, hint colour). Components otherwise use classes. See [design-system.md](./design-system.md).

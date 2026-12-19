@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
-import { inputText } from '@/constants/theme';
+import { fieldBoxClass, fieldBoxStyle, type FieldRadius } from '@/components/ui/field-box';
+import { inputText, multilineInputText } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Words for the show/hide control. They come from src/messages via the caller. */
@@ -25,6 +25,10 @@ type PasswordToggle = {
 
 type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEntry'> & {
   label: string;
+  /** Said after the label in a lighter, thinner colour, such as "(optional)". */
+  note?: string;
+  /** The corner of the box: 16 by default, 20 for the update's text, a full pill for a comment line. */
+  radius?: FieldRadius;
   /** The error message, already translated. When set, the box turns red and a screen reader reads it out. */
   error?: string;
   /** Passing this makes it a password field with a show/hide control. */
@@ -35,6 +39,8 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEn
 
 export function TextField({
   label,
+  note,
+  radius,
   error,
   passwordToggle,
   ref,
@@ -46,25 +52,33 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
-  const box = { error: Boolean(error), focused, disabled: inputProps.editable === false };
+  const box = {
+    error: Boolean(error),
+    focused,
+    disabled: inputProps.editable === false,
+    radius,
+  };
 
   return (
     <View className="gap-xs">
-      <Text className="text-label text-foreground">{label}</Text>
+      <Text className="text-label text-foreground">
+        {label}
+        {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
+      </Text>
 
       <View
-        className={`flex-row items-center ${fieldBoxClass(box)}`}
+        className={`flex-row ${inputProps.multiline ? 'items-start' : 'items-center'} ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
         <TextInput
           {...inputProps}
           ref={ref}
-          accessibilityLabel={label}
+          accessibilityLabel={note ? `${label} ${note}` : label}
           accessibilityHint={error}
           placeholderTextColor={theme.muted}
           secureTextEntry={passwordToggle ? hidden : false}
           className="flex-1 py-sm text-foreground"
-          style={inputText}
+          style={inputProps.multiline ? multilineInputText : inputText}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

@@ -1,4 +1,5 @@
 import { DateField } from '@/components/ui/date-field';
+import { Pair } from '@/components/ui/pair';
 import { TextField } from '@/components/ui/text-field';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
@@ -12,7 +13,7 @@ export type RaceFieldsProps = {
   problems: readonly RaceProblem[];
 };
 
-/** The race's own boxes: name, racecourse, date, then the optional time, distance and class. */
+/** The race's own boxes: name, racecourse, date, with the optional time beside it, then the optional distance and class. */
 export function RaceFields({ form, set, problems }: RaceFieldsProps) {
   const { t } = useTranslation();
   // The date and time pickers sit between the two pairs of boxes, so each pair has its own Next.
@@ -41,23 +42,25 @@ export function RaceFields({ form, set, problems }: RaceFieldsProps) {
         {...named(1)}
         error={error('racecourse')}
       />
-      <DateField
-        label={t('trainerRaces.form.date')}
-        mode="date"
-        value={form.date}
-        onChange={(date) => set('date', date)}
-        placeholder={t('trainerRaces.form.chooseDate')}
-        minimumDate={new Date()}
-        error={error('date') ?? error('past')}
-      />
-      <DateField
-        label={optional('time')}
-        mode="time"
-        value={form.time}
-        onChange={(time) => set('time', time)}
-        placeholder={t('trainerRaces.form.chooseTime')}
-        onClear={{ label: t('trainerRaces.form.remove'), onPress: () => set('time', undefined) }}
-      />
+      <Pair>
+        <DateField
+          label={t('trainerRaces.form.date')}
+          mode="date"
+          value={form.date}
+          onChange={(date) => set('date', date)}
+          placeholder={t('trainerRaces.form.chooseDate')}
+          minimumDate={new Date()}
+          error={error('date') ?? error('past')}
+        />
+        <DateField
+          label={optional('time')}
+          mode="time"
+          value={form.time}
+          onChange={(time) => set('time', time)}
+          placeholder={t('trainerRaces.form.chooseTime')}
+          onClear={{ label: t('trainerRaces.form.remove'), onPress: () => set('time', undefined) }}
+        />
+      </Pair>
       <TextField
         label={optional('distance')}
         value={form.metres}

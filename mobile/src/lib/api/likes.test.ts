@@ -26,7 +26,7 @@ const update = (id: string, likeCount = 1, likedByMe = false): ServerUpdate => (
   commentCount: 0,
   likedByMe,
   seenByMe: false,
-  videos: [],
+  media: [],
 });
 
 // Kept until the test ends, so no clean-up timer is left running after it.

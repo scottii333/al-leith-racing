@@ -5,9 +5,12 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { FormScroll, type FormScrollRef } from '@/components/ui/form-scroll';
+import { Icon } from '@/components/ui/icon';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
+import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
 import { spacing } from '@/constants/theme';
+import { AddHorseForm } from '@/features/horses/add-horse-sheet';
 import { HorsePicker } from '@/features/horses/horse-picker';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -42,30 +45,37 @@ export function AddRaceSheet({ visible, horses, horseLoad, onClose, editing }: A
   );
   const pictured = useMemo(() => toStableHorses(horses), [horses]);
   const [picking, setPicking] = useState(false);
+  const [adding, setAdding] = useState(false);
+  // Android's Back (and the swipe down) leaves the new horse first, then the horse list, then the form.
+  const back = adding ? () => setAdding(false) : picking ? () => setPicking(false) : cancel;
   return (
-    // Android's Back (and the swipe down) leaves the horse list first, then closes the form.
     <Modal
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={picking ? () => setPicking(false) : cancel}
+      onRequestClose={back}
     >
       {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
       <SafeAreaProvider>
-        <SheetBody
-          horses={pictured}
-          horseLoad={horseLoad}
-          form={form}
-          set={set}
-          problems={problems}
-          line={line}
-          save={save}
-          cancel={cancel}
-          picking={picking}
-          setPicking={setPicking}
-          editing={editing !== undefined}
-          changed={changed}
-        />
+        {adding ? (
+          <AddHorseForm horses={horses} onClose={() => setAdding(false)} />
+        ) : (
+          <SheetBody
+            horses={pictured}
+            horseLoad={horseLoad}
+            form={form}
+            set={set}
+            problems={problems}
+            line={line}
+            save={save}
+            cancel={cancel}
+            picking={picking}
+            setPicking={setPicking}
+            addHorse={() => setAdding(true)}
+            editing={editing !== undefined}
+            changed={changed}
+          />
+        )}
       </SafeAreaProvider>
     </Modal>
   );
@@ -80,6 +90,8 @@ type SheetBodyProps = RaceFieldsProps & {
   cancel: () => void;
   picking: boolean;
   setPicking: (picking: boolean) => void;
+  /** Opens the Add horse form from the empty horse list. */
+  addHorse: () => void;
   /** Edit race: its own title and Save, which stays off until a box changes. */
   editing: boolean;
   changed: boolean;
@@ -109,11 +121,12 @@ function SheetBody(props: SheetBodyProps) {
           setPicking(false);
         }}
         onClose={() => setPicking(false)}
+        onAdd={props.addHorse}
       />
     );
   }
   return (
-    <View className="flex-1 bg-background">
+    <PopupHost className="flex-1 bg-background">
       <SheetHeader
         title={t(editing ? 'race.edit' : 'trainerRaces.form.title')}
         cancel={t('trainerRaces.form.cancel')}
@@ -136,7 +149,7 @@ function SheetBody(props: SheetBodyProps) {
         />
         <RaceFields form={form} set={set} problems={problems} />
       </FormScroll>
-    </View>
+    </PopupHost>
   );
 }
 
@@ -166,10 +179,13 @@ function HorseField({
         className={`flex-row items-center active:opacity-70 ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
-        <Text className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}>
+        <Text
+          numberOfLines={1}
+          className={`flex-1 text-body ${name ? 'text-foreground' : 'text-muted'}`}
+        >
           {shown}
         </Text>
-        <Text className="text-label text-primary">›</Text>
+        <Icon name="caret-up-down" size={16} color={theme.foreground} />
       </Pressable>
       <ErrorText text={error} />
     </View>

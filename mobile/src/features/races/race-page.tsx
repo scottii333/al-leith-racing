@@ -44,7 +44,7 @@ export function RacePage({ race, showTrainer, pull }: RacePageProps) {
         <View className="w-full gap-lg self-center tablet:max-w-form">
           <PullDownNote pull={pull} />
           <RaceTicket race={race} />
-          <View className="overflow-hidden rounded-card border border-hairline bg-surface">
+          <View className="overflow-hidden rounded-bar border border-hairline bg-surface">
             <PageRow
               icon="horse"
               caption={t('race.horse')}

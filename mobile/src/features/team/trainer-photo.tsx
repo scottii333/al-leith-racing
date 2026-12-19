@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { InitialsTile } from '@/components/ui/initials-tile';
 import { radius, size as sizes } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
 
 type TrainerPhotoProps = { member: TeamMember; size: number; height?: number; corner?: number };
 
-/** A trainer's portrait, or their initials on navy when there is no portrait yet. */
+/** A public Team page trainer's portrait, or their initials on navy when there is none yet. */
 export function TrainerPhoto({
   member,
   size,
@@ -22,7 +22,7 @@ export function TrainerPhoto({
 
   if (!member.photo) {
     return (
-      <InitialsAvatar
+      <InitialsTile
         name={name}
         size={size}
         height={height}

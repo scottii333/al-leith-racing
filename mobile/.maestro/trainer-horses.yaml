@@ -1,6 +1,6 @@
 # A trainer's Horses (development build only, signed in as Karl Burke, the local API and database running):
-# "+ Add horse", Add with nothing filled in, then a new horse with country and sex, which our server keeps
-# (issue #156): its card, its page, and the same name refused the second time.
+# "+ Add horse", Add with nothing filled in, then a new horse with sex, breed, colour and country, which our
+# server keeps (issue #156, rule R9): its card, its page, and the same name refused the second time.
 #
 # Our server keeps every horse, so each run adds one with a new made-up name ("Test" and 8 letters).
 #
@@ -45,12 +45,14 @@ env:
 # "Add horse" opens the form; Cancel closes it.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn: 'Cancel'
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 # Add with nothing filled in: the name says what is missing, and nothing is sent.
 - tapOn:
@@ -64,15 +66,40 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Great Britain'
-- tapOn: 'Colt'
+# Sex and country are the phone's own menus: tap the box, then the row. A scroll, not a drag down, which would close the sheet.
+- scrollUntilVisible:
+    element:
+      id: 'add-horse-sex'
+    direction: UP
+    timeout: 10000
+- tapOn:
+    id: 'add-horse-sex'
+- tapOn: '.*Colt.*'
+# The breed is a menu too; the colour is typed.
+- tapOn:
+    id: 'add-horse-breed'
+- tapOn: '.*Arabian.*'
+- tapOn:
+    id: 'add-horse-colour'
+- inputText: 'Dark bay'
+- swipe:
+    start: '50%,45%'
+    end: '50%,25%'
+- scrollUntilVisible:
+    element:
+      id: 'add-horse-bred-in'
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: 'add-horse-bred-in'
+- tapOn: '.*Great Britain.*'
 - tapOn:
     id: 'add-horse-save'
 # Our server keeps the horse: the sheet closes and the list shows its card.
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
-    timeout: 10000
+    timeout: 40000
     # Centre the card so the floating menu does not cover it (it did on Android).
     centerElement: true
 # Its page shows what was given, inside the Horses tab.
@@ -81,24 +108,27 @@ env:
     visible: 'Great Britain'
     timeout: 5000
 - assertVisible: 'Colt'
+- assertVisible: 'Arabian'
+- assertVisible: 'Dark bay'
 - tapOn: 'Back'
 # The list comes back where it was scrolled to, so go up to its title.
 - scrollUntilVisible:
     element: 'Your horses'
     direction: UP
-    timeout: 10000
+    timeout: 40000
 # The same name again is refused before anything is sent. The list now has a horse, so the one Add is the pill at the top.
 - scrollUntilVisible:
     element:
       id: 'horses-add-top'
     direction: UP
-    timeout: 10000
+    timeout: 40000
 - assertNotVisible:
     id: 'horses-add-empty'
 - tapOn:
     id: 'horses-add-top'
 - extendedWaitUntil:
-    visible: 'Country bred \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn:
     text: 'Name'

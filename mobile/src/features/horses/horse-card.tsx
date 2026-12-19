@@ -1,24 +1,36 @@
-import { GlassView } from 'expo-glass-effect';
 import { Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
-import { radius, size } from '@/constants/theme';
-import { LABEL_BACKGROUND } from '@/features/home/photo-fade';
+import { palette, radius, withAlpha } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
-import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { guardLinkPress } from '@/hooks/use-open-screen';
-import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { trainerNames } from './horse-facts';
+import { cardCircle } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
+
+const ink = palette.light['hero-ink'];
+const ARROW = 18;
+// The canvas pill: cream, a white edge and a soft shadow (Android draws it from elevation).
+const PILL = {
+  borderRadius: radius.bar,
+  backgroundColor: withAlpha(palette.light['hero-logo-tile'], 0.97),
+  borderWidth: 1,
+  borderColor: withAlpha(palette.light['hero-button'], 0.9),
+  shadowColor: ink,
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.1,
+  shadowRadius: 5,
+  elevation: 2,
+};
 
 type HorseCardProps = { horse: StableHorse; height: number };
 
-/** A big photo card for one horse, with its name on a glass bar. Opens the horse's page (decision 0025). */
+/** A big swirl card for one horse (its photo in the circle), with its name on a cream bar. Opens the horse's page (decision 0025). */
 export function HorseCard({ horse, height }: HorseCardProps) {
   const { t } = useTranslation();
   return (
@@ -33,9 +45,9 @@ export function HorseCard({ horse, height }: HorseCardProps) {
           {/* The zoom wraps the card's insides, not the button, so screen readers still find it. */}
           <Link.AppleZoom>
             <View className="overflow-hidden rounded-hero bg-tint" style={{ height }}>
-              <HorsePhoto horse={horse} logoSize={height * 0.3} bottomSpace={size.thumbLarge} />
+              <HorsePhoto horse={horse} circle={cardCircle(height)} />
               <View className="absolute inset-x-0 bottom-0 p-sm">
-                <CardBar horse={horse} onPhoto={horsePhoto(horse) !== undefined} />
+                <CardBar horse={horse} />
               </View>
             </View>
           </Link.AppleZoom>
@@ -45,52 +57,25 @@ export function HorseCard({ horse, height }: HorseCardProps) {
   );
 }
 
-/** Name, trainer and wins. Liquid Glass on new iPhones; a solid bar elsewhere. */
-function CardBar({ horse, onPhoto }: { horse: StableHorse; onPhoto: boolean }) {
+/** Name, trainer and wins, always on a solid cream pill (so the name reads on any photo or the swirl). */
+function CardBar({ horse }: { horse: StableHorse }) {
   const { t, language } = useTranslation();
-  const glass = useLiquidGlass();
-  const theme = useTheme();
-  const textColor = onPhoto ? 'text-hero-text' : 'text-foreground';
   const wins = horse.wins.length;
   const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
 
-  const content = (
-    <View className="flex-row items-center gap-compact px-md py-compact">
+  return (
+    <View className="flex-row items-center gap-compact px-md py-compact" style={PILL}>
       <View className="flex-1 gap-hair">
-        <Text className={`font-display text-section ${textColor}`} numberOfLines={1}>
+        <Text className="font-display text-card-title text-hero-ink" numberOfLines={1}>
           {horse.name}
         </Text>
-        <Text className={`text-caption ${textColor}`} numberOfLines={1}>
+        <Text className="text-caption text-hero-ink" numberOfLines={1}>
           {wins > 0
             ? `${trainer} · ${t(`horses.wins.${pluralForm(wins, language)}`, { count: String(wins) })}`
             : trainer}
         </Text>
       </View>
-      <Icon
-        name={arrowForward()}
-        size={16}
-        color={onPhoto ? theme['hero-text'] : theme.foreground}
-      />
-    </View>
-  );
-
-  if (glass) {
-    return (
-      <GlassView
-        glassEffectStyle="regular"
-        colorScheme={onPhoto ? 'dark' : 'auto'}
-        style={{ borderRadius: radius.card }}
-      >
-        {content}
-      </GlassView>
-    );
-  }
-  return (
-    <View
-      className={`rounded-card ${onPhoto ? '' : 'bg-surface'}`}
-      style={onPhoto ? { backgroundColor: LABEL_BACKGROUND } : undefined}
-    >
-      {content}
+      <Icon name={arrowForward()} size={ARROW} color={ink} />
     </View>
   );
 }

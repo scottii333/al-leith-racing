@@ -2,14 +2,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, wholeNumber } from '@/lib/api/read';
+import { oneOf, record, text, wholeNumber } from '@/lib/api/read';
 import { saveProblemFor, type SaveProblem } from '@/lib/api/save-problem';
 import {
   BRED_IN_CHOICES,
+  BREED_CHOICES,
   type CheckedHorse,
+  type HorseBreed,
   isHorseSex,
   type HorseSex,
 } from '@/lib/data/horse-input';
+import { photoLink } from '@/lib/photo-url';
 import { type BredIn, type StableHorse, winsOfHorse } from '@/lib/data/stable-horses';
 import type { Win } from '@/lib/data/wins';
 import { ownTrainerId, type Session, useSession } from '@/lib/session';
@@ -23,8 +26,19 @@ export type ServerHorse = {
   bredIn?: BredIn;
   sex?: HorseSex;
   foaled?: number;
-  trainers: { id: string; name: string }[];
+  breed?: HorseBreed;
+  colour?: string;
+  sire?: string;
+  dam?: string;
+  /** The account that added the horse: only that trainer edits or removes it (rule R9). */
+  addedBy?: string;
+  /** A 1-hour link to the horse's photo; nothing when it has none. */
+  photoUrl?: string;
+  trainers: { id: string; name: string; photoUrl?: string }[];
 };
+
+/** The saved lists that show a horse's name or what hangs on it, so they are asked again after Edit or Remove. */
+export const LISTS_OF_A_HORSE = ['horses', 'races', 'updates'] as const;
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
@@ -36,6 +50,7 @@ const linkKey = (value: unknown) => {
   return key && LINK_KEY.test(key) ? key : undefined;
 };
 const bredIn = (value: unknown) => BRED_IN_CHOICES.find((code) => code === value);
+const breed = (value: unknown) => oneOf(BREED_CHOICES, value);
 const sex = (value: unknown) =>
   typeof value === 'string' && isHorseSex(value) ? value : undefined;
 
@@ -43,7 +58,7 @@ function readTrainer(value: unknown): ServerHorse['trainers'][number] | undefine
   const row = record(value);
   const id = text(row?.id);
   const name = text(row?.fullName);
-  return id && name ? { id, name } : undefined;
+  return id && name ? { id, name, photoUrl: photoLink(row?.photoUrl) } : undefined;
 }
 
 /** One horse of the answer, or nothing when its shape is wrong, so one bad row never blanks the list. */
@@ -61,6 +76,12 @@ export function readHorse(value: unknown): ServerHorse | undefined {
     bredIn: bredIn(row.bredIn),
     sex: sex(row.sex),
     foaled: wholeNumber(row.foaledYear),
+    breed: breed(row.breed),
+    colour: text(row.colour),
+    sire: text(row.sire),
+    dam: text(row.dam),
+    addedBy: text(row.addedBy),
+    photoUrl: photoLink(row.photoUrl),
     trainers: trainers.filter((trainer) => trainer !== undefined),
   };
 }
@@ -94,7 +115,15 @@ export function toStableHorse(horse: ServerHorse, wins?: readonly Win[]): Stable
     bredIn: horse.bredIn,
     trainers: [],
     accounts: horse.trainers,
-    details: { sex: horse.sex, foaled: horse.foaled },
+    photoUrl: horse.photoUrl,
+    details: {
+      sex: horse.sex,
+      foaled: horse.foaled,
+      breed: horse.breed,
+      colour: horse.colour,
+      sire: horse.sire,
+      dam: horse.dam,
+    },
     wins: winsOfHorse(horse.name, wins),
   };
 }
@@ -144,21 +173,46 @@ export function useHorses() {
   return useHorseList(horsesQuery(useSession()));
 }
 
+/**
+ * A horse as our server takes it, for Add and for Edit: the year foaled goes by its server name. A
+ * blank box is left out, and our server clears what a whole-horse Edit leaves out.
+ */
+export function horseBody(horse: CheckedHorse) {
+  const { name, bredIn: country, sex: horseSex, breed: horseBreed } = horse;
+  const { colour, sire, dam } = horse;
+  return {
+    name,
+    bredIn: country,
+    sex: horseSex,
+    foaledYear: horse.foaled,
+    breed: horseBreed,
+    colour,
+    sire,
+    dam,
+  };
+}
+
 /** How Add a horse ended, in words the form turns into a message. */
 export type AddHorseResult = 'added' | 'duplicate' | SaveProblem;
 
 /**
- * Asks our server to add a horse for the signed-in trainer. The server checks the rules again and
- * always links the horse to the caller's own account, never to one the app names.
+ * Asks our server to add a horse for the signed-in trainer, and gives the new horse's id so a chosen
+ * photo can follow. The server checks the rules again and always links the horse to the caller's own
+ * account, never to one the app names.
  */
-export async function addHorse(horse: CheckedHorse, call: Call = callApi): Promise<AddHorseResult> {
-  const { name, bredIn: country, sex: horseSex, foaled } = horse;
-  const answer = await call('/horses', {
-    post: { name, bredIn: country, sex: horseSex, foaledYear: foaled },
-  });
-  if (answer.ok) return 'added';
+export async function addHorseWithId(
+  horse: CheckedHorse,
+  call: Call = callApi,
+): Promise<{ result: AddHorseResult; id?: string }> {
+  const answer = await call('/horses', { post: horseBody(horse) });
+  if (answer.ok) return { result: 'added', id: readHorse(answer.data)?.id };
   // Our server refuses a name already in the stable, whoever trains that horse (rule R9).
-  return answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem);
+  return { result: answer.problem === 'conflict' ? 'duplicate' : saveProblemFor(answer.problem) };
+}
+
+/** Adds a horse and says only how it ended. */
+export async function addHorse(horse: CheckedHorse, call: Call = callApi): Promise<AddHorseResult> {
+  return (await addHorseWithId(horse, call)).result;
 }
 
 /**
@@ -172,9 +226,9 @@ export function refreshesHorses(result: AddHorseResult): boolean {
 /** Add a horse, then ask for the list again, so the new horse shows as our server keeps it. */
 export function useAddHorse() {
   const client = useQueryClient();
-  return async (horse: CheckedHorse): Promise<AddHorseResult> => {
-    const result = await addHorse(horse);
-    if (refreshesHorses(result)) void client.invalidateQueries({ queryKey: ['horses'] });
-    return result;
+  return async (horse: CheckedHorse): Promise<{ result: AddHorseResult; id?: string }> => {
+    const added = await addHorseWithId(horse);
+    if (refreshesHorses(added.result)) void client.invalidateQueries({ queryKey: ['horses'] });
+    return added;
   };
 }

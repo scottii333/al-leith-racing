@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { InitialsTile } from '@/components/ui/initials-tile';
 import { radius, size } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { TeamMember } from '@/lib/data/team';
@@ -32,7 +32,7 @@ export function TeamCard({ member, onPress, width }: TeamCardProps) {
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <InitialsAvatar
+        <InitialsTile
           name={name}
           size="100%"
           height={size.teamPhoto}

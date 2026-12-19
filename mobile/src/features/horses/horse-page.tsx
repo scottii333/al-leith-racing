@@ -14,18 +14,31 @@ import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
-import { horsePhoto, type StableHorse } from '@/lib/data/stable-horses';
+import type { StableHorse } from '@/lib/data/stable-horses';
 import { wordLines } from '@/lib/word-lines';
 
+import { HorseWinsRecord } from '@/features/horse-wins/horse-wins-record';
+
 import { trainerNames } from './horse-facts';
+import { HorseActions } from './horse-actions';
 import { HorseOverview, HorseRecordPanel } from './horse-panels';
+import { pageCircle } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
 
 type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
+// The no-photo hero as the canvas draws it: the circle sits 88 under the top of the safe area.
+const CIRCLE_TOP = 88;
+
+type HorsePageProps = {
+  horse: StableHorse;
+  pull?: PullDown;
+  /** True for the trainer who added the horse: only they get the "…" with Edit and Remove. */
+  own?: boolean;
+};
 
 /** One horse: a tall photo (or the logo) with its name, then Overview or Record. */
-export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown }) {
+export function HorsePage({ horse, pull, own = false }: HorsePageProps) {
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const { paddingLeft, paddingRight } = useSafePadding({
@@ -34,7 +47,6 @@ export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown
   const [panel, setPanel] = useState<Panel>('overview');
   const heroHeight = isTablet ? size.heroCardTablet + size.thumbLarge : size.heroCard + spacing.xl;
   const { passed, onScroll } = useCoverPassed(heroHeight, useScrollHeaderHeight());
-  const onPhoto = horsePhoto(horse) !== undefined;
 
   return (
     <View className="flex-1 bg-background">
@@ -55,26 +67,34 @@ export function HorsePage({ horse, pull }: { horse: StableHorse; pull?: PullDown
           {panel === 'overview' ? (
             <HorseOverview horse={horse} />
           ) : (
-            <HorseRecordPanel horse={horse} />
+            <Record horse={horse} own={own} />
           )}
         </View>
       </Animated.ScrollView>
-      <BackButton passed={passed} title={horse.name} onPhoto={onPhoto} />
+      <BackButton passed={passed} title={horse.name} />
+      {own && horse.id ? <HorseActions horse={horse} id={horse.id} onCover={!passed} /> : null}
     </View>
   );
+}
+
+/** A horse from our server shows its own wins; a listed horse of the stable keeps the wins list's. */
+function Record({ horse, own }: { horse: StableHorse; own: boolean }) {
+  if (horse.id === undefined) return <HorseRecordPanel horse={horse} />;
+  return <HorseWinsRecord horseId={horse.id} horseKey={horse.key} own={own} />;
 }
 
 /** The photo fades into the page at the bottom, where the name sits, and darkens at the top for Back. */
 function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
-  const fade = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 22%, ${withAlpha(theme.background, 0)} 55%, ${theme.background} 100%)`;
+  const fade = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 22%, ${withAlpha(theme.background, 0)} 40%, ${theme.background} 90%)`;
   const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
 
   return (
     <View style={{ height }} className="bg-tint">
-      <HorsePhoto horse={horse} logoSize={size.thumbLarge + spacing.lg} />
+      <HorsePhoto horse={horse} circle={pageCircle(insets.top + CIRCLE_TOP)} fillsCover />
       <View
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: fade }]}
@@ -93,7 +113,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
-          className="font-display text-display text-foreground"
+          className="font-display text-horse-name text-foreground"
         >
           {horse.name}
         </Text>
@@ -132,10 +152,8 @@ function PanelSwitch({ value, onChange }: { value: Panel; onChange: (panel: Pane
   );
 }
 
-type BackButtonProps = { passed: boolean; title: string; onPhoto: boolean };
-
 /** Back, over the photo and then in the bar that appears once the photo has scrolled away. */
-function BackButton({ passed, title, onPhoto }: BackButtonProps) {
+function BackButton({ passed, title }: { passed: boolean; title: string }) {
   const { t } = useTranslation();
   // The group is named: a plain /members/horses would open the Horses list inside the Updates tab.
   const back = useBack('/members/(horses)/horses');
@@ -143,7 +161,7 @@ function BackButton({ passed, title, onPhoto }: BackButtonProps) {
     <ScrollHeader
       passed={passed}
       title={title}
-      onPhoto={onPhoto}
+      chip
       start={{ label: t('horses.back'), icon: arrowBack(), onPress: back }}
     />
   );

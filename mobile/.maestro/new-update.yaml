@@ -1,0 +1,69 @@
+# A trainer's New update (development build only, signed in as Karl Burke, the local API with MEDIA_BUCKET set,
+# the AWS profile signed in, and the simulator's photo library holding at least two photos): choose two photos,
+# a feeling and words, Post, and see the update in the feed (decision 0085).
+#
+# Our server and S3 keep every post, so each run adds one with new words. Development data only.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, `npx expo start` running),
+# typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/new-update.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+- evalScript: ${output.words = 'Maestro post ' + Math.floor(Math.random() * 1000000);}
+
+- tapOn: 'New update'
+- extendedWaitUntil:
+    visible: 'Add media'
+    timeout: 8000
+# Post stays off until a photo or a video is chosen.
+- assertVisible:
+    id: 'new-post-submit'
+    enabled: false
+
+# The phone's own picker: the first two photos in the first row, then its check mark.
+- tapOn: 'Add media'
+- extendedWaitUntil:
+    visible: 'Select up to 5 items.'
+    timeout: 8000
+# The picker slides up and loads its pictures first; taps during that are lost.
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    point: 50%, 27%
+- tapOn:
+    point: 83%, 27%
+- tapOn:
+    point: 90%, 15%
+- extendedWaitUntil:
+    visible: '2 of 5'
+    timeout: 8000
+- assertVisible:
+    id: 'new-post-submit'
+    enabled: true
+
+# The feeling comes from a menu; the horse is left as it is, since an update may have none.
+- tapOn:
+    id: 'new-post-feeling'
+- tapOn: 'Proud'
+- assertVisible: '.*Proud.*'
+- tapOn:
+    id: 'new-post-description'
+- inputText: ${output.words}
+- hideKeyboard
+- tapOn:
+    id: 'new-post-submit'
+
+# Our server and S3 keep it: the new update is first in the feed, with the words and the feeling.
+- extendedWaitUntil:
+    visible: ${output.words}
+    timeout: 60000
+- assertVisible: '.*Proud.*'
+- assertVisible: '1/2'

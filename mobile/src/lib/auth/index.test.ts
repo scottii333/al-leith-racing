@@ -13,7 +13,12 @@ const mockCognito = {
 };
 
 jest.mock('@/lib/api/client', () => ({ createApiClient: () => mockGet }));
+const mockChange = jest.fn();
+
 jest.mock('@/lib/auth/cognito', () => mockCognito);
+jest.mock('@/lib/auth/cognito-password', () => ({
+  changePasswordWithCognito: (...args: unknown[]) => mockChange(...args),
+}));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(() => Promise.resolve(null)),
   deleteItemAsync: jest.fn(() => Promise.resolve()),
@@ -21,8 +26,15 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@/lib/config', () => ({ apiUrl: 'https://api.example.com' }));
 
 // Loaded after the mocks above, so the sign-in code talks to the fake Cognito and API.
-const { finishSignIn, restoreSignIn, setNewPassword, signIn, signOut, turnOnBiometricUnlockHere } =
-  jest.requireActual<typeof import('./index')>('./index');
+const {
+  changePassword,
+  finishSignIn,
+  restoreSignIn,
+  setNewPassword,
+  signIn,
+  signOut,
+  turnOnBiometricUnlockHere,
+} = jest.requireActual<typeof import('./index')>('./index');
 
 const admin = { id: 'p1', fullName: 'Angel Scott De Leon', role: 'system_admin', status: 'active' };
 const trainer = { id: 'p2', fullName: 'Karl Burke', role: 'trainer', status: 'active' };
@@ -116,6 +128,24 @@ describe('setNewPassword and finishSignIn', () => {
     mockGet.mockRejectedValue(new Error('broken'));
     await expect(finishSignIn()).resolves.toBe('network');
     expect(getSession()).toBeUndefined();
+  });
+});
+
+describe('changePassword', () => {
+  it('hands both passwords to Cognito and keeps the session as it is', async () => {
+    mockCognito.signInWithCognito.mockResolvedValue('signed-in');
+    mockGet.mockResolvedValue(found(admin));
+    await signIn('appdev@example.com', 'secret');
+    mockChange.mockResolvedValue('changed');
+    await expect(changePassword('secret', 'a-longer-new-secret')).resolves.toBe('changed');
+    expect(mockChange).toHaveBeenCalledWith('secret', 'a-longer-new-secret');
+    expect(mockCognito.signOutOfCognito).not.toHaveBeenCalled();
+    expect(getSession()?.userId).toBe('p1');
+  });
+
+  it('passes on why Cognito refused', async () => {
+    mockChange.mockResolvedValue('wrong-current');
+    await expect(changePassword('x', 'y')).resolves.toBe('wrong-current');
   });
 });
 

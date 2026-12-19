@@ -98,6 +98,10 @@ env:
     visible: 'Overview'
     timeout: 5000
 - assertVisible: 'Not added yet'
+# Every detail has its line, even when it is empty.
+- assertVisible: 'Colour'
+- assertVisible: 'Sire'
+- assertVisible: 'Dam'
 - assertVisible: 'Karl Burke'
 - tapOn: 'Record'
 - assertVisible: 'No wins on record yet.'

@@ -61,13 +61,13 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
           .join('. ')}
         className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-compact active:opacity-70"
       >
-        <View className="min-w-touch items-center rounded-lg bg-tint px-sm py-xs">
-          <Text className="text-caption font-semibold uppercase text-muted">{month}</Text>
-          <Text className="font-display text-section text-foreground">{day}</Text>
+        <View className="min-w-touch items-center rounded-tile bg-tint px-xs py-xs">
+          <Text className="text-month uppercase tracking-wider text-muted">{month}</Text>
+          <Text className="font-display text-section-lg text-foreground">{day}</Text>
         </View>
         <View className="flex-1 gap-hair">
           {trainer ? (
-            <Text className="text-caption font-semibold text-primary" numberOfLines={1}>
+            <Text className="text-label text-primary" numberOfLines={1}>
               {trainer}
             </Text>
           ) : null}
@@ -77,7 +77,7 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
           </Text>
           {extras ? <Text className="text-caption text-muted">{extras}</Text> : null}
         </View>
-        <Icon name={caretForward()} size={16} color={theme.muted} />
+        <Icon name={caretForward()} size={18} color={theme.muted} />
       </Pressable>
     </Link>
   );

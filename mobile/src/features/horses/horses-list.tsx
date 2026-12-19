@@ -4,7 +4,9 @@ import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
+import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -27,17 +29,17 @@ export function useHorseCardLayout() {
 type HorsesListProps = {
   horses: readonly StableHorse[];
   header: ReactElement;
-  /** What stands in the list's place when there are no cards: a note, the loading shapes or a problem. */
+  /** What stands in the list's place when there are no cards: an empty block, the loading shapes or a problem. */
   empty: ReactElement | null;
   /** True for a list loaded from our server, so its cards fade in. */
   fadeIn?: boolean;
-  refreshing?: boolean;
-  onRefresh?: () => void;
+  /** The pull-down; nothing while the list is not loaded. */
+  pull?: PullDown;
 };
 
 /** The Horses tab's big photo cards, under the header each role gets. */
 export function HorsesList(props: HorsesListProps) {
-  const { horses, header, empty, fadeIn, refreshing, onRefresh } = props;
+  const { horses, header, empty, fadeIn, pull } = props;
   const insets = useSafeAreaInsets();
   const { isTablet } = useScreenSize();
   const edges = useSafePadding({ side: isTablet ? spacing.xl : spacing.md });
@@ -68,12 +70,13 @@ export function HorsesList(props: HorsesListProps) {
       )}
       ListHeaderComponent={header}
       ListEmptyComponent={empty ?? undefined}
-      refreshing={refreshing ?? false}
-      onRefresh={onRefresh}
+      refreshControl={pullDownControl(pull)}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{
+        // Lets an empty block fill the free space and sit in its middle.
+        flexGrow: 1,
         paddingTop: insets.top + spacing.sm,
         // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
         paddingBottom: insets.bottom + size.tabBar + spacing.xl,

@@ -3,16 +3,18 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
-import { inputText, size, spacing } from '@/constants/theme';
+import { inputText, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
+import { PICKER_CIRCLE } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
 
 type HorsePickerProps = {
@@ -23,6 +25,8 @@ type HorsePickerProps = {
   value?: string;
   onPick: (key: string) => void;
   onClose: () => void;
+  /** Opens the Add horse form; the empty picker offers it, so a trainer with no horse is not stuck. */
+  onAdd: () => void;
 };
 
 /**
@@ -30,7 +34,7 @@ type HorsePickerProps = {
  * (approved in the 2026-11-09 preview). It opens inside the form's sheet, because a second sheet on
  * top does not open reliably.
  */
-export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePickerProps) {
+export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: HorsePickerProps) {
   const { t, language } = useTranslation();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
@@ -40,6 +44,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
     return words ? horses.filter((horse) => horse.name.toLowerCase().includes(words)) : horses;
   }, [horses, query]);
   const chosen = horses.find((horse) => horse.key === picked);
+  const none = load.state === 'ready' && horses.length === 0;
 
   return (
     <View className="flex-1 gap-md bg-background px-md pt-md">
@@ -49,10 +54,10 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
             {t('horsePicker.title')}
           </Text>
           {/* No count until the horses are in, so it never says "No horses" by mistake. */}
-          {load.state === 'ready' ? (
+          {load.state === 'ready' && !none ? (
             <Text className="text-caption text-muted">
-              {t(`horses.count.${pluralForm(horses.length, language)}`, {
-                count: String(horses.length),
+              {t(`horses.count.${pluralForm(shown.length, language)}`, {
+                count: String(shown.length),
               })}
             </Text>
           ) : null}
@@ -65,31 +70,50 @@ export function HorsePicker({ horses, load, value, onPick, onClose }: HorsePicke
           <Text className="text-label text-primary">{t('horsePicker.back')}</Text>
         </Pressable>
       </View>
-      <SearchBox value={query} onChange={setQuery} />
-      <FlatList
-        data={load.state === 'ready' ? shown : []}
-        numColumns={2}
-        keyExtractor={(horse) => horse.key}
-        keyboardShouldPersistTaps="handled"
-        columnWrapperClassName="gap-sm"
-        contentContainerClassName="gap-sm pb-md"
-        renderItem={({ item }) => (
-          <HorseTile horse={item} on={item.key === picked} onPress={() => setPicked(item.key)} />
-        )}
-        ListEmptyComponent={<NoTiles load={load} searching={horses.length > 0} />}
-      />
-      <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
-        <Button
-          title={chosen ? t('horsePicker.use', { horse: chosen.name }) : t('horsePicker.title')}
-          disabled={!chosen}
-          onPress={() => {
-            if (chosen) onPick(chosen.key);
-          }}
+      {none ? (
+        <EmptyBlock
+          icon="horse"
+          text={t('horses.empty')}
+          action={{ label: t('addHorse.short'), onPress: onAdd, testID: 'picker-add-horse' }}
         />
-      </View>
+      ) : (
+        <>
+          <SearchBox value={query} onChange={setQuery} />
+          <FlatList
+            data={load.state === 'ready' ? shown : []}
+            numColumns={2}
+            keyExtractor={(horse) => horse.key}
+            keyboardShouldPersistTaps="handled"
+            columnWrapperClassName="gap-sm"
+            contentContainerClassName="grow gap-sm pb-md"
+            renderItem={({ item }) => (
+              <HorseTile
+                horse={item}
+                on={item.key === picked}
+                onPress={() => setPicked(item.key)}
+              />
+            )}
+            ListEmptyComponent={<NoTiles load={load} />}
+          />
+        </>
+      )}
+      {none ? null : (
+        <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
+          <Button
+            title={chosen ? t('horsePicker.use', { horse: chosen.name }) : t('horsePicker.title')}
+            disabled={!chosen}
+            onPress={() => {
+              if (chosen) onPick(chosen.key);
+            }}
+          />
+        </View>
+      )}
     </View>
   );
 }
+
+// The canvas search box is 46 high, two less than a form box.
+const SEARCH_HEIGHT = 46;
 
 function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const { t } = useTranslation();
@@ -97,7 +121,10 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
   const [focused, setFocused] = useState(false);
   const box = { focused };
   return (
-    <View className={`justify-center ${fieldBoxClass(box)}`} style={fieldBoxStyle(box, theme)}>
+    <View
+      className={`justify-center ${fieldBoxClass(box)}`}
+      style={{ ...fieldBoxStyle(box, theme), minHeight: SEARCH_HEIGHT }}
+    >
       <TextInput
         accessibilityLabel={t('horsePicker.search')}
         placeholder={t('horsePicker.search')}
@@ -114,15 +141,11 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
   );
 }
 
-/** What takes the tiles' place: the two empty notes, two tile shapes while loading, or the problem with Try again. */
-function NoTiles({ load, searching }: { load: Loadable; searching: boolean }) {
+/** What takes the tiles' place: the note for a search with no match, two tile shapes while loading, or the problem with Try again. */
+function NoTiles({ load }: { load: Loadable }) {
   const { t } = useTranslation();
   if (load.state === 'ready') {
-    return (
-      <Text className="text-body text-muted">
-        {t(searching ? 'horsePicker.none' : 'horses.empty')}
-      </Text>
-    );
+    return <EmptyBlock icon="search" text={t('horsePicker.none')} muted />;
   }
   if (load.state === 'problem') {
     return <LoadProblem title={t('horses.cantLoad')} onRetry={load.retry} />;
@@ -130,13 +153,17 @@ function NoTiles({ load, searching }: { load: Loadable; searching: boolean }) {
   if (load.state !== 'shimmer') return null;
   return (
     <Skeleton>
-      <View className="flex-row gap-sm" style={{ height: size.thumbLarge + spacing.lg }}>
-        <SkeletonBlock className="h-full flex-1 rounded-card" />
-        <SkeletonBlock className="h-full flex-1 rounded-card" />
+      <View className="flex-row gap-sm" style={{ height: TILE_HEIGHT }}>
+        <SkeletonBlock className="h-full flex-1 rounded-lg" />
+        <SkeletonBlock className="h-full flex-1 rounded-lg" />
       </View>
     </Skeleton>
   );
 }
+
+// The canvas tile: 159 tall, with a 37 high name bar.
+const TILE_HEIGHT = 159;
+const NAME_BAR = 37;
 
 function HorseTile({
   horse,
@@ -154,19 +181,23 @@ function HorseTile({
       accessibilityLabel={horse.name}
       accessibilityState={{ checked: on }}
       onPress={onPress}
-      className={`active:opacity-80 flex-1 overflow-hidden rounded-card bg-surface ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
+      className={`active:opacity-80 flex-1 overflow-hidden rounded-lg ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
+      style={{ height: TILE_HEIGHT }}
     >
-      <View style={{ height: size.thumbLarge + spacing.lg }}>
-        <HorsePhoto horse={horse} logoSize={size.avatar} />
-        {on ? (
-          <View className="absolute end-0 top-0 m-sm h-lg w-lg items-center justify-center rounded-full bg-primary">
-            <Text className="text-caption font-bold text-on-primary">✓</Text>
-          </View>
-        ) : null}
+      <HorsePhoto horse={horse} circle={PICKER_CIRCLE} />
+      <View
+        className="absolute inset-x-0 bottom-0 justify-center bg-surface px-compact"
+        style={{ height: NAME_BAR }}
+      >
+        <Text numberOfLines={1} className="text-label font-semibold text-foreground">
+          {horse.name}
+        </Text>
       </View>
-      <Text numberOfLines={2} className="p-sm text-label font-semibold text-foreground">
-        {horse.name}
-      </Text>
+      {on ? (
+        <View className="absolute end-0 top-0 m-sm h-lg w-lg items-center justify-center rounded-full bg-primary">
+          <Text className="text-caption font-bold text-on-primary">✓</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }

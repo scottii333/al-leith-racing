@@ -16,6 +16,8 @@ env:
     env:
       EMAIL: appdev+trainer@midline-investment.com
 
+# Signed in just now, and no face is set up here, so the question "Use Face ID next time?" must not show.
+- assertNotVisible: 'Use (Face ID|fingerprint or face) next time\?'
 - tapOn: 'Account'
 # A trainer opens Settings from the gear; for owners and the admin, Account already is Settings.
 - tapOn:

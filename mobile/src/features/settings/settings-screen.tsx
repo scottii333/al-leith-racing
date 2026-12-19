@@ -51,7 +51,7 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
       scrollEventThrottle={16}
       className="bg-background"
       contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center tablet:max-w-form"
+      contentContainerClassName="gap-edge self-center tablet:max-w-form"
       contentContainerStyle={{
         ...edges,
         width: '100%',
@@ -123,7 +123,7 @@ function signedInLabels(session: Session | undefined, t: ReturnType<typeof useTr
   return { name: session.fullName ?? role, role };
 }
 
-/** Your photo (or initials), name and role; the whole card opens Edit profile. */
+/** Your photo (or the logo), name and role; the whole card opens Edit profile. */
 function ProfileCard({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -134,10 +134,10 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${caption}`}
       onPress={onPress}
-      className="min-h-touch flex-row items-center gap-compact rounded-card border border-hairline bg-surface px-md py-compact active:opacity-70"
+      className="min-h-profile flex-row items-center gap-compact rounded-card border border-hairline bg-surface px-md py-xs active:opacity-70"
     >
       <SignedInAvatar size={size.avatar} />
-      <View className="flex-1 gap-hair">
+      <View className="flex-1 gap-thin">
         <Text className="font-display text-heading text-foreground">{name}</Text>
         <Text className="text-caption text-muted">{caption}</Text>
       </View>

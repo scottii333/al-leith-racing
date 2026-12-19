@@ -1,4 +1,4 @@
-import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
+import { fieldBoxClass, fieldBoxStyle, fieldLabelLook } from '@/components/ui/field-box';
 import { palette } from '@/constants/theme';
 
 const theme = palette.light;
@@ -21,6 +21,21 @@ describe('fieldBoxClass', () => {
     const classes = fieldBoxClass({ error: true, focused: true });
     expect(classes).toContain('border-error');
     expect(classes).not.toContain('border-primary');
+  });
+
+  it('takes a rounder corner for the update text and the comment line', () => {
+    expect(fieldBoxClass({ radius: 'card' })).toContain('rounded-card');
+    expect(fieldBoxClass({ radius: 'card' })).not.toContain('rounded-lg');
+    expect(fieldBoxClass({ radius: 'full' })).toContain('rounded-full');
+  });
+
+  it('is 46 high with 14 inside for the search bar, and 48 with 16 for the rest', () => {
+    const slim = fieldBoxClass({ slim: true }).split(' ');
+    expect(slim).toEqual(expect.arrayContaining(['min-h-search', 'px-inset']));
+    expect(slim).not.toContain('min-h-control');
+    expect(fieldBoxClass({}).split(' ')).toEqual(
+      expect.arrayContaining(['min-h-control', 'px-md']),
+    );
   });
 
   it('fades a box that cannot be changed', () => {
@@ -47,5 +62,15 @@ describe('fieldBoxStyle', () => {
 
   it('keeps the smooth Apple-style corner curve', () => {
     expect(fieldBoxStyle({}, theme).borderCurve).toBe('continuous');
+  });
+});
+
+describe('fieldLabelLook', () => {
+  it('form: a dark label close above the box, like the text boxes', () => {
+    expect(fieldLabelLook('form')).toEqual({ gap: 'gap-xs', text: 'text-foreground' });
+  });
+
+  it('plain: the muted label with the wider gap of the New update screen', () => {
+    expect(fieldLabelLook('plain')).toEqual({ gap: 'gap-sm', text: 'text-muted' });
   });
 });

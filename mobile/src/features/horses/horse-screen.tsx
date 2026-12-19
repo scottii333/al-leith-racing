@@ -6,12 +6,13 @@ import { PageHeader } from '@/components/ui/page-header';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
-import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorse, useHorses } from '@/lib/api/horses';
+import { useRefreshHorseWins } from '@/lib/api/refresh-lists';
 import { getHorse } from '@/lib/data/stable-horses';
-import { mayView, seesAllTrainers, useSession } from '@/lib/session';
+import { mayView, ownsAsTrainer, seesAllTrainers, useSession } from '@/lib/session';
 
 import { HorsePage } from './horse-page';
 import { horsePageChoice, horseView, type HorsePageChoice } from './horse-view';
@@ -34,6 +35,7 @@ function NotFound() {
     <ScreenPlaceholder
       title={t('members.tabs.horses')}
       message={t('horses.notFound')}
+      icon="horse"
       back={{ label: t('profile.back'), fallback: '/members/(horses)/horses' }}
     />
   );
@@ -53,13 +55,18 @@ function useListedHorse(horseKey: string | undefined, listed: boolean) {
 function ServerHorsePage({ horseKey, listed }: HorseScreenProps & { listed: boolean }) {
   const server = useHorses();
   const slow = useSlowWait(server.waiting);
-  const pull = usePullRefresh(server.reload, server.failed);
+  // The horse and its Record are two lists; the Record is asked again only when it is on screen.
+  const refreshWins = useRefreshHorseWins(horseKey);
+  const pull = usePullRefresh(reloadTogether([server.reload, refreshWins]), server.failed);
   const view = horseView({ horses: server.horses, key: horseKey, slow, failed: server.failed });
   const found = view.show === 'page' ? view.horse : undefined;
   const horse = found ? toStableHorse(found) : undefined;
   const choice = horsePageChoice(view, horse, useListedHorse(horseKey, listed));
+  const session = useSession();
+  // Only the trainer who added the horse changes it; our server checks again.
+  const own = found?.addedBy !== undefined && ownsAsTrainer(session, found.addedBy);
 
-  if (choice.show === 'horse') return <HorsePage horse={choice.horse} pull={pull} />;
+  if (choice.show === 'horse') return <HorsePage horse={choice.horse} pull={pull} own={own} />;
   if (choice.show === 'not-found') return <NotFound />;
   return <HorseNotLoaded show={choice.show} onRetry={server.reload} />;
 }

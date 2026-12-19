@@ -8,17 +8,31 @@ export type PullDown = {
   failed: boolean;
 };
 
-/** Holds the pull-down spinner until the reload ends, and lets it go even when the reload fails. */
+/** A quick answer would hide the spinner before anyone sees it, so it shows at least this long. */
+const SPINNER_MIN_MS = 700;
+
+/** Holds the pull-down spinner until the reload ends, and lets it go even when the reload fails. Never throws. */
 export async function runPull(
   reload: () => Promise<unknown>,
   setPulled: (pulled: boolean) => void,
+  minMs: number = SPINNER_MIN_MS,
 ): Promise<void> {
   setPulled(true);
+  const shownLongEnough = new Promise((resolve) => setTimeout(resolve, minMs));
   try {
     await reload();
-  } finally {
-    setPulled(false);
+  } catch {
+    // The screen already shows the failure through `failed`, so nothing is thrown from a pull.
   }
+  await shownLongEnough;
+  setPulled(false);
+}
+
+/** Asks every list of a page again at once, and ends when the slowest has answered, even if one fails. */
+export function reloadTogether(
+  reloads: readonly (() => Promise<unknown>)[],
+): () => Promise<unknown> {
+  return () => Promise.allSettled(reloads.map((reload) => reload()));
 }
 
 /**

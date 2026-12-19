@@ -6,7 +6,7 @@ import { size } from '@/constants/theme';
 /** How many row shapes stand in for the list: about one phone screen of accounts. */
 const ROWS = 6;
 
-/** One account row's shape: the round initials, then the name and role lines. */
+/** One account row's shape: the round photo, then the name and role lines. */
 function MemberRowShape() {
   return (
     <View className="min-h-touch flex-row items-center gap-compact px-md py-compact">

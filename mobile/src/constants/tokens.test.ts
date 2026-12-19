@@ -42,6 +42,7 @@ describe('colours', () => {
       ['muted', 'tint'],
       ['foreground', 'field'],
       ['muted', 'field'],
+      ['muted', 'locked'],
       ['on-gold', 'gold'],
       ['on-badge', 'badge'],
     ])('%s text on %s is at least 4.5 to 1 (WCAG AA)', (text, behind) => {

@@ -1,19 +1,17 @@
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
-import { size as sizes } from '@/constants/theme';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
+import { useSession } from '@/lib/session';
 
-import { useSignedInName } from './use-signed-in-name';
+type SignedInAvatarProps = {
+  size: number;
+  /** False while a removed photo waits for Save, so the logo shows at once. */
+  withPhoto?: boolean;
+};
 
 /**
- * Whoever is signed in, as their initials on navy: accounts have no photo in the app yet (issue
- * #199), and an empty circle is never shown.
+ * Whoever is signed in: their photo, or the Al Leith logo when they have none (or it fails to
+ * load). An empty circle is never shown.
  */
-export function SignedInAvatar({ size }: { size: number }) {
-  const name = useSignedInName();
-  return (
-    <InitialsAvatar
-      name={name}
-      size={size}
-      textClassName={`font-display ${size >= sizes.thumbLarge ? 'text-number' : 'text-section'}`}
-    />
-  );
+export function SignedInAvatar({ size, withPhoto = true }: SignedInAvatarProps) {
+  const session = useSession();
+  return <LogoAvatar size={size} photoUrl={withPhoto ? session?.photoUrl : undefined} />;
 }

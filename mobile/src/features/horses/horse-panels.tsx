@@ -3,34 +3,40 @@ import { Fragment } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { arrowForward } from '@/components/ui/arrow-icons';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { isHorseSex } from '@/lib/data/horse-input';
+import { isHorseBreed, isHorseSex } from '@/lib/data/horse-input';
 import { horseRecord, type StableHorse } from '@/lib/data/stable-horses';
 import type { Win } from '@/lib/data/wins';
 
 import { horseFacts } from './horse-facts';
 
-/** The Overview: one line per detail. A detail the admin has not entered reads "Not added yet". */
+/** The Overview: every detail has its line, and a missing one reads "Not added yet" (rule R9). */
 export function HorseOverview({ horse }: { horse: StableHorse }) {
   const { t } = useTranslation();
   const facts = horseFacts(horse, {
     trainer: (key) => t(`team.members.${key}.name`),
     bredIn: (code) => t(`horses.countries.${code}`),
     sex: (value) => (isHorseSex(value) ? t(`horses.sexes.${value}`) : value),
+    breed: (value) => (isHorseBreed(value) ? t(`horses.breeds.${value}`) : value),
     year: new Date().getFullYear(),
   });
 
   return (
-    <View className="overflow-hidden rounded-card border border-hairline bg-surface">
+    <View className="overflow-hidden rounded-bar border border-hairline bg-surface">
       {facts.map((fact, index) => (
         <Fragment key={fact.key}>
           {index > 0 ? <View className="h-hair bg-hairline" /> : null}
           <View className="min-h-touch flex-row items-center gap-md px-md py-compact">
-            <Text className="flex-1 text-label text-muted">{t(`horses.facts.${fact.key}`)}</Text>
-            <Text className={`shrink text-label ${fact.value ? 'text-foreground' : 'text-muted'}`}>
+            <Text className="flex-1 text-label font-normal text-muted">
+              {t(`horses.facts.${fact.key}`)}
+            </Text>
+            <Text
+              className={`shrink text-label ${fact.value ? 'font-medium text-foreground' : 'font-normal text-muted'}`}
+            >
               {fact.value ?? t('horses.notAdded')}
             </Text>
           </View>
@@ -44,7 +50,12 @@ export function HorseOverview({ horse }: { horse: StableHorse }) {
 export function HorseRecordPanel({ horse }: { horse: StableHorse }) {
   const { t } = useTranslation();
   const record = horseRecord(horse);
-  if (record.wins === 0) return <Text className="text-body text-muted">{t('horses.noWins')}</Text>;
+  if (record.wins === 0)
+    return (
+      <View className="pt-edge">
+        <EmptyBlock icon="trophy" text={t('horses.noWins')} />
+      </View>
+    );
 
   return (
     <View className="gap-md">

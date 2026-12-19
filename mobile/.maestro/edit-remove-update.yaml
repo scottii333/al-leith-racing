@@ -1,0 +1,73 @@
+# A trainer's own update, changed and then removed (development build only, signed in as Karl Burke, the
+# local API with PATCH /updates/<id> and MEDIA_BUCKET set, `npx expo start` running): open the "..." on the
+# newest update in the feed, Edit update (new words, Save), see "edited" and the words on the card, then
+# Remove update and see it go (decision 0085, rules R25 and R26).
+#
+# The flow REMOVES the newest update of Karl Burke, so run new-update.yaml just before it, or keep an update
+# of his at the top of his feed. Development data only.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, `npx expo start` running),
+# typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/edit-remove-update.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+- evalScript: ${output.words = 'Maestro edit ' + Math.floor(Math.random() * 1000000);}
+
+# The "..." is wrapped by the phone's own menu, so it is found by its id; the first one is the newest update.
+- extendedWaitUntil:
+    visible:
+      id: 'own-update-more'
+    timeout: 15000
+- tapOn:
+    id: 'own-update-more'
+    index: 0
+- tapOn: 'Edit update'
+
+# Edit update: the update's own files are in the row, so Save is ready at once.
+- extendedWaitUntil:
+    visible:
+      id: 'edit-update-submit'
+    timeout: 8000
+- assertVisible: '\d of 5'
+- assertVisible:
+    id: 'edit-update-submit'
+    enabled: true
+- tapOn:
+    id: 'new-post-description'
+- eraseText: 300
+- inputText: ${output.words}
+- hideKeyboard
+- tapOn:
+    id: 'edit-update-submit'
+
+# Our server keeps the change: the toast, then the first card with the new words.
+- extendedWaitUntil:
+    visible: 'Updated'
+    timeout: 60000
+- extendedWaitUntil:
+    visible: ${output.words}
+    timeout: 20000
+# The " · edited" after the time sits inside the name button, whose own label hides it from Maestro; post-meta.test.ts covers it.
+
+# Remove update: the question first, then the update is gone from the feed.
+- tapOn:
+    id: 'own-update-more'
+    index: 0
+- tapOn: 'Remove update'
+- assertVisible: 'Remove this update\?'
+- assertVisible: 'It will no longer show to anyone\.'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Update removed'
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: ${output.words}
+    timeout: 20000

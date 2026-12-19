@@ -1,19 +1,23 @@
 import { type Href, Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { OwnUpdateMenu } from '@/features/edit-update/own-update-menu';
 import { CommentsLink, PostActions } from '@/features/post/post-footer';
 import { PostMedia } from '@/features/post/post-media';
 import { SeenBy } from '@/features/post/seen-by';
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { MoreMenu } from '@/components/ui/more-menu';
 import { spacing } from '@/constants/theme';
 import { mayReportUpdate } from '@/features/report/report-target';
 import { guardLinkPress, useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import { formatMoment } from '@/lib/format-date';
-import { useSession } from '@/lib/session';
+import { ownsAsTrainer, useSession } from '@/lib/session';
 
 import type { FeedPost } from './feed-post';
+import { PostAuthorLine } from './post-author-line';
+import { PostCaption } from './post-caption';
+import { postMeta } from './post-meta';
 
 const AVATAR = 36;
 
@@ -34,8 +38,21 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
   const openScreen = useOpenScreen();
   const { author } = post;
   // Only an owner reports an update; our server checks again (rule R22).
-  const canReport = mayReportUpdate(useSession());
-  const meta = `${t('members.roles.trainer')} · ${formatMoment(post.createdAt, language)}`;
+  const session = useSession();
+  const canReport = mayReportUpdate(session);
+  // A trainer changes their own update from the feed; its own page has no menu (rule R4).
+  const ownInFeed = openHref !== undefined && ownsAsTrainer(session, author.id);
+  const hasMenu = canReport || ownInFeed;
+  const meta = postMeta({
+    role: t('members.roles.trainer'),
+    moment: formatMoment(post.createdAt, language),
+    edited: post.editedAt ? t('editUpdate.edited') : undefined,
+  });
+
+  // The feeling is part of the header line, so the button's name reads it too.
+  const openLabel = post.feeling
+    ? `${t('community.open', { name: author.name })}, ${t('members.post.isFeeling')} ${t(`newPost.feelings.${post.feeling}`)}`
+    : t('community.open', { name: author.name });
 
   return (
     <View className="gap-sm">
@@ -44,19 +61,13 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
         <Link href={`/members/member/${author.id}`} onPress={guardLinkPress} asChild>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('community.open', { name: author.name })}
+            accessibilityLabel={openLabel}
             className="min-h-touch flex-1 flex-row items-center gap-compact active:opacity-70"
-            style={{ paddingStart: edge, paddingEnd: canReport ? spacing.sm : edge }}
+            style={{ paddingStart: edge, paddingEnd: hasMenu ? spacing.sm : edge }}
           >
-            <InitialsAvatar
-              name={author.name}
-              size={AVATAR}
-              textClassName="text-caption font-semibold"
-            />
+            <LogoAvatar photoUrl={author.photoUrl} size={AVATAR} />
             <View className="flex-1">
-              <Text className="text-label font-semibold text-foreground" numberOfLines={1}>
-                {author.name}
-              </Text>
+              <PostAuthorLine name={author.name} feeling={post.feeling} />
               <Text className="text-caption text-muted" numberOfLines={1}>
                 {meta}
               </Text>
@@ -75,6 +86,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
             />
           </View>
         ) : null}
+        {ownInFeed ? <OwnUpdateMenu id={post.key} edge={edge} /> : null}
       </View>
 
       {/* In the feed a tap opens the post; on the post's own page a double-tap likes it. */}
@@ -88,9 +100,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
       <PostActions post={post} edge={edge} />
       <SeenBy postKey={post.key} author={author.id} edge={edge} onScreen={onScreen} />
 
-      <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
-        <Text className="font-semibold">{post.horse}</Text>
-      </Text>
+      <PostCaption post={post} edge={edge} shortened={openHref !== undefined} />
       <CommentsLink postKey={post.key} count={post.comments} edge={edge} />
     </View>
   );

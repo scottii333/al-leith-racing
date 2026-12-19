@@ -27,6 +27,7 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       {/* Edit profile and New update slide up and cover the page, like the phone's own forms. */}
       <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
       <Stack.Screen name="new-post" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="edit-update/[key]" options={{ presentation: 'modal' }} />
       {/* The admin's forms slide up the same way. */}
       <Stack.Screen name="admin-invite" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-name/[key]" options={{ presentation: 'modal' }} />

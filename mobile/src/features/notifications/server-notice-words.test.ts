@@ -21,6 +21,15 @@ describe('serverNoticeWords', () => {
     });
   });
 
+  it.each([
+    ['newPost', 'posted an update.'],
+    ['postLiked', 'liked your update.'],
+    ['newComment', 'commented on your update.'],
+  ] as const)('does not name a horse when the update has none (%s)', (kind, text) => {
+    const notice: ServerNotice = { ...base, kind, actorName: 'Karl Burke' };
+    expect(serverNoticeWords(notice, 'en').text).toBe(text);
+  });
+
   it.each(['newPost', 'postLiked', 'newComment'] as const)(
     'opens the update itself from a %s notification when its id is known',
     (kind) => {
@@ -45,6 +54,22 @@ describe('serverNoticeWords', () => {
     expect(serverNoticeWords(liked, 'ar').text).toBe('أبدى إعجابه بتحديثك عن X.');
     const comment: ServerNotice = { ...liked, kind: 'newComment' };
     expect(serverNoticeWords(comment, 'ar').text).toBe('علّق على تحديثك عن X.');
+  });
+
+  it('says who replied to a comment, in both languages, and opens the update', () => {
+    const reply: ServerNotice = {
+      ...base,
+      kind: 'newReply',
+      actorName: 'Karl Burke',
+      updateId: '01900000-0000-7000-8000-0000000000a1',
+    };
+    expect(serverNoticeWords(reply, 'en')).toEqual({
+      who: 'Karl Burke',
+      text: 'replied in the comments.',
+      href: '/members/post/01900000-0000-7000-8000-0000000000a1',
+    });
+    expect(serverNoticeWords(reply, 'ar').text).toBe('ردّ في التعليقات.');
+    expect(serverNoticeWords({ ...reply, updateId: undefined }, 'en').href).toBe('/members/home');
   });
 
   it('names the trainer who added a horse, and opens that horse', () => {

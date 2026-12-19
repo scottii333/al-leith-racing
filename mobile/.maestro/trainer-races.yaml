@@ -88,13 +88,14 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Date: Choose the race day'
-# Android opens the phone's calendar with today chosen; OK keeps it. iPhone sets the day at once.
+- tapOn: 'Date: Choose a day'
+# Android opens the phone's calendar with today chosen; OK keeps it. iPhone sets today and opens its card, which a tap outside closes.
 - runFlow:
     when:
       platform: Android
     commands:
       - tapOn: 'OK'
+- runFlow: shared/close-popup.yaml
 - tapOn:
     id: 'add-race-save'
 # Our server keeps the race: the sheet closes and the list shows its card.
@@ -147,12 +148,13 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-- tapOn: 'Date: Choose the race day'
+- tapOn: 'Date: Choose a day'
 - runFlow:
     when:
       platform: Android
     commands:
       - tapOn: 'OK'
+- runFlow: shared/close-popup.yaml
 - tapOn:
     id: 'add-race-save'
 - extendedWaitUntil:
@@ -191,7 +193,9 @@ env:
 - extendedWaitUntil:
     visible: 'Race name'
     timeout: 5000
-- tapOn: 'Class \(optional\)'
+- tapOn:
+    text: 'Class \(optional\)'
+    index: 1
 - eraseText: 40
 - inputText: 'Group 3'
 - tapOn:

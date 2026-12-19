@@ -34,7 +34,7 @@ export function FilterBar(props: FilterBarProps) {
       />
       <Text
         accessibilityLiveRegion="polite"
-        className="px-xs text-caption font-semibold text-muted"
+        className="pt-thin text-caption font-semibold text-muted"
       >
         {summary}
       </Text>

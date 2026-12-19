@@ -2,10 +2,15 @@ import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
+import { CalendarCard } from '@/components/ui/calendar-card';
+import { dateText } from '@/components/ui/date-text';
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
-import { useScheme, useTheme } from '@/hooks/use-theme';
-import { useTranslation, type Language } from '@/i18n';
+import { Icon } from '@/components/ui/icon';
+import { TimeWheel } from '@/components/ui/time-wheel';
+import { usePopupAnchor } from '@/components/ui/use-popup-anchor';
+import { useTheme } from '@/hooks/use-theme';
+import { useTranslation } from '@/i18n';
 
 type DateFieldProps = {
   label: string;
@@ -13,96 +18,102 @@ type DateFieldProps = {
   /** The chosen value, or nothing yet. */
   value?: Date;
   onChange: (value: Date) => void;
-  /** Shown while nothing is chosen ("Choose the race day"). */
+  /** Shown while nothing is chosen ("Choose a day"). */
   placeholder: string;
   minimumDate?: Date;
+  /** The last day that may be chosen, such as today for a win that has happened. */
+  maximumDate?: Date;
   error?: string;
-  /** A small "Remove" button for optional fields. */
+  /** A small red x for optional fields; the words are only read aloud. */
   onClear?: { label: string; onPress: () => void };
 };
 
 /**
- * A date or a time, with the phone's own picker (SwiftUI on iPhone, Material on Android), through
- * `@expo/ui`, already in the app (decision 0032). Until a value is chosen the row shows words; the
- * first tap fills in today (iPhone, which then shows its small picker) or opens Android's dialog.
+ * A date or a time. On iPhone a tap opens our own card under the box (a calendar, or hour and
+ * minute wheels), never over it (rule R30); Android opens the phone's own dialog.
  */
 export function DateField(props: DateFieldProps) {
-  const { label, value, error, onClear } = props;
+  const { label, mode, value, error, onClear, onChange, minimumDate, maximumDate } = props;
   const theme = useTheme();
-  const [open, setOpen] = useState(false);
-  const box = { error: Boolean(error) };
+  const { boxRef, anchor, open, close } = usePopupAnchor();
+  const [dialog, setDialog] = useState(false);
+  const box = { error: Boolean(error), focused: anchor !== undefined };
+
+  const tap = () => {
+    if (Platform.OS === 'android') return setDialog(true);
+    if (!value) onChange(startValue(minimumDate));
+    open();
+  };
 
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">{label}</Text>
       <View
+        ref={boxRef}
+        collapsable={false}
         className={`flex-row items-center gap-sm ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
-        {Platform.OS === 'ios' && value ? (
-          <IosPicker {...props} value={value} />
-        ) : (
-          <TapRow {...props} onOpen={() => setOpen(true)} />
-        )}
+        <TapRow {...props} onOpen={tap} />
         {onClear && value ? (
           <Pressable
             accessibilityRole="button"
-            onPress={onClear.onPress}
-            className="min-h-touch justify-center ps-sm active:opacity-70"
+            accessibilityLabel={onClear.label}
+            onPress={() => {
+              close();
+              onClear.onPress();
+            }}
+            className="min-h-touch min-w-touch items-center justify-center active:opacity-70"
           >
-            <Text className="text-label text-primary">{onClear.label}</Text>
+            <Icon name="close" size={18} color={theme.error} />
           </Pressable>
         ) : null}
       </View>
-      {open ? <AndroidDialog {...props} onClose={() => setOpen(false)} /> : null}
+      {anchor && value && mode === 'date' ? (
+        <CalendarCard
+          anchor={anchor}
+          value={value}
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
+          onChange={onChange}
+          onClose={close}
+        />
+      ) : null}
+      {anchor && value && mode === 'time' ? (
+        <TimeWheel anchor={anchor} value={value} onChange={onChange} onClose={close} />
+      ) : null}
+      {dialog ? <AndroidDialog {...props} onClose={() => setDialog(false)} /> : null}
       <ErrorText text={error} />
     </View>
   );
 }
 
-/** iPhone: the phone's small picker inside the row. */
-function IosPicker({ mode, value, minimumDate, onChange }: DateFieldProps & { value: Date }) {
-  const { language } = useTranslation();
-  const theme = useTheme();
-  const scheme = useScheme();
-  return (
-    <View className="flex-1 items-start">
-      <DateTimePicker
-        value={value}
-        mode={mode}
-        display="compact"
-        minimumDate={minimumDate}
-        accentColor={theme.primary}
-        themeVariant={scheme}
-        locale={language === 'ar' ? 'ar' : 'en_GB'}
-        onValueChange={(_, date) => onChange(date)}
-      />
-    </View>
-  );
-}
-
-/** Words in the row until a value is chosen (and always on Android, where a dialog opens). */
+/** Words in the row until a value is chosen, then the value in a grey pill. */
 function TapRow({
   label,
   mode,
   value,
   placeholder,
-  minimumDate,
   error,
-  onChange,
   onOpen,
 }: DateFieldProps & { onOpen: () => void }) {
   const { language } = useTranslation();
-  const shown = value ? formatValue(value, mode, language) : placeholder;
+  const shown = value ? dateText(value, mode, language) : placeholder;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${shown}`}
       accessibilityHint={error}
-      onPress={() => (Platform.OS === 'ios' ? onChange(startValue(minimumDate)) : onOpen())}
+      onPress={onOpen}
       className="min-h-control flex-1 justify-center active:opacity-70"
     >
-      <Text className={`text-body ${value ? 'text-foreground' : 'text-muted'}`}>{shown}</Text>
+      {value ? (
+        <View className="self-start rounded-full bg-hairline px-md py-xs">
+          <Text className="text-body text-foreground">{shown}</Text>
+        </View>
+      ) : (
+        <Text className="text-body text-muted">{shown}</Text>
+      )}
     </Pressable>
   );
 }
@@ -112,6 +123,7 @@ function AndroidDialog({
   mode,
   value,
   minimumDate,
+  maximumDate,
   onChange,
   onClose,
 }: DateFieldProps & { onClose: () => void }) {
@@ -122,6 +134,7 @@ function AndroidDialog({
       value={value ?? startValue(minimumDate)}
       mode={mode}
       minimumDate={minimumDate}
+      maximumDate={maximumDate}
       is24Hour
       accentColor={theme.primary}
       onValueChange={(_, date) => {
@@ -136,13 +149,4 @@ function AndroidDialog({
 function startValue(minimumDate?: Date): Date {
   const now = new Date();
   return minimumDate && minimumDate > now ? minimumDate : now;
-}
-
-function formatValue(value: Date, mode: 'date' | 'time', language: Language): string {
-  const locale = language === 'ar' ? 'ar' : 'en-GB';
-  const options: Intl.DateTimeFormatOptions =
-    mode === 'date'
-      ? { day: 'numeric', month: 'long', year: 'numeric' }
-      : { hour: '2-digit', minute: '2-digit', hour12: false };
-  return new Intl.DateTimeFormat(locale, options).format(value);
 }

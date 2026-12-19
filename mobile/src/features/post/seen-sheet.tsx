@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
 
-import { InitialsAvatar } from '@/components/ui/initials-avatar';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
@@ -13,7 +13,7 @@ import { useViewers, type Viewer } from '@/lib/api/update-views';
 import { timeAgo } from '@/lib/time-ago';
 
 import { SheetTitle } from './comments-sheet';
-import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
+import { PersonRowsShape, SheetNotFound, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 const AVATAR = size.avatar;
 const NONE: readonly Viewer[] = [];
@@ -67,10 +67,7 @@ function ViewersNotShown({ seen }: { seen: ReturnType<typeof useViewers> }) {
   const slow = useSlowWait(seen.waiting);
   const state = loadState({ loaded: seen.viewers !== undefined, slow, failed: seen.failed });
   if (!seen.allowed || seen.deadEnd === 'refused') return null;
-  if (seen.deadEnd === 'gone')
-    return (
-      <Text className="pt-lg text-center text-body text-muted">{t('members.post.notFound')}</Text>
-    );
+  if (seen.deadEnd === 'gone') return <SheetNotFound />;
   if (state === 'shimmer') return <PersonRowsShape />;
   if (state === 'problem')
     return (
@@ -92,9 +89,9 @@ function ViewerRow({ viewer, now }: { viewer: Viewer; now: number }) {
       accessibilityLabel={`${viewer.name}, ${when}`}
       className="min-h-touch flex-row items-center gap-compact py-sm"
     >
-      <InitialsAvatar name={viewer.name} size={AVATAR} textClassName="text-label font-semibold" />
-      <Text className="flex-1 text-label font-semibold text-foreground">{viewer.name}</Text>
-      <Text className="text-caption text-muted">{when}</Text>
+      <LogoAvatar photoUrl={viewer.photoUrl} size={AVATAR} />
+      <Text className="flex-1 text-row-name font-semibold text-foreground">{viewer.name}</Text>
+      <Text className="text-row-note text-muted">{when}</Text>
     </View>
   );
 }

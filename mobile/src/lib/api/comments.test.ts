@@ -52,6 +52,7 @@ describe('readComment', () => {
       text: 'Lovely',
       at: Date.parse(AT),
       edited: false,
+      replyCount: 0,
     });
   });
 

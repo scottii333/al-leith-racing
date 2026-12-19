@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { AddPill } from '@/components/ui/add-pill';
-import { Button } from '@/components/ui/button';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { addPlace } from '@/features/members/add-place';
-import { PhotoNote } from '@/features/members/photo-note';
 import { pluralForm } from '@/features/races/race-text';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorses, useOwnHorses } from '@/lib/api/horses';
@@ -40,12 +40,7 @@ export function TrainerHorsesScreen() {
   const horses = useMemo(() => toStableHorses(server.horses), [server.horses]);
   const place = addPlace(state, horses.length === 0);
   const [adding, setAdding] = useState(false);
-  const [pulled, setPulled] = useState(false);
-
-  const refresh = () => {
-    setPulled(true);
-    void server.reload().finally(() => setPulled(false));
-  };
+  const pull = usePullRefresh(server.reload, false);
 
   return (
     <>
@@ -61,20 +56,20 @@ export function TrainerHorsesScreen() {
         }
         empty={
           place === 'note' ? (
-            <PhotoNote text={t('horses.empty')}>
-              <Button
-                variant="onPhoto"
-                title={t('addHorse.short')}
-                onPress={() => setAdding(true)}
-                testID="horses-add-empty"
-              />
-            </PhotoNote>
+            <EmptyBlock
+              icon="horse"
+              text={t('horses.empty')}
+              action={{
+                label: t('addHorse.short'),
+                onPress: () => setAdding(true),
+                testID: 'horses-add-empty',
+              }}
+            />
           ) : (
             <NotLoaded state={state} onRetry={server.reload} />
           )
         }
-        refreshing={pulled}
-        onRefresh={loaded ? refresh : undefined}
+        pull={loaded ? pull : undefined}
       />
       <AddHorseSheet visible={adding} horses={horses} onClose={() => setAdding(false)} />
     </>
@@ -84,7 +79,7 @@ export function TrainerHorsesScreen() {
 type TrainerHorsesHeaderProps = {
   /** How many horses, or nothing while they load or when there are none. */
   count: number | undefined;
-  /** Nothing when the list is empty: the note's button is then the one Add on the screen. */
+  /** Nothing when the list is empty: the empty block's button is then the one Add on the screen. */
   onAdd: (() => void) | undefined;
   /** True when the list shown is a saved copy that could not be refreshed. */
   stale: boolean;

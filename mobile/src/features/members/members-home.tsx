@@ -4,17 +4,21 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Logo } from '@/components/ui/logo';
+import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
+import { showTrainersRow } from '@/features/community/trainers-row';
+import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { NotificationBell } from '@/features/notifications/notification-bell';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 import type { FeedPost } from './feed-post';
-import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
 import { PostCardPlaceholders } from './post-card-placeholder';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
@@ -65,7 +69,7 @@ export function MembersHome() {
   const { trainer } = feed;
   useMarkUpdatesSeen();
   const { onScreen, viewabilityConfigCallbackPairs } = useOnScreenPosts();
-  const pull = usePullToRefresh(feed.reload);
+  const pull = usePullRefresh(feed.reload, false);
   // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
   const paddingBottom = insets.bottom + size.tabBar + spacing.xl;
 
@@ -98,11 +102,11 @@ export function MembersHome() {
         )}
         ItemSeparatorComponent={PostGap}
         ListEmptyComponent={<FeedEmpty feed={feed} width={feedWidth} edge={paddingLeft} />}
-        refreshing={pull.refreshing}
-        onRefresh={feed.state === 'ready' ? pull.refresh : undefined}
+        refreshControl={pullDownControl(feed.state === 'ready' ? pull : undefined)}
         ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom }}
+        // `flexGrow` lets the empty block fill the free space and sit in its middle.
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + spacing.sm, paddingBottom }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
@@ -111,33 +115,29 @@ export function MembersHome() {
   );
 }
 
-/** Pulling the feed down asks our server again; the system's spinner shows until the answer comes. */
-function usePullToRefresh(reload: () => Promise<unknown>) {
-  const [refreshing, setRefreshing] = useState(false);
-  const refresh = () => {
-    setRefreshing(true);
-    void reload().finally(() => setRefreshing(false));
-  };
-  return { refreshing, refresh };
-}
-
 type Feed = ReturnType<typeof useOwnerFeed>;
 
-/** What stands in for an empty feed: shapes while it loads, the problem, or the "no updates" note. */
+/** What stands in for an empty feed: shapes while it loads, the problem, or the "no updates" block. */
 function FeedEmpty({ feed, width, edge }: { feed: Feed; width: number; edge: number }) {
   const { t } = useTranslation();
+  const newUpdate = useOpenNewUpdate();
   if (feed.state === 'shimmer') return <PostCardPlaceholders width={width} edge={edge} />;
   if (feed.state === 'quiet') return null;
-  return (
-    <View className="self-center" style={{ width, paddingHorizontal: edge }}>
-      {feed.state === 'problem' ? (
+  if (feed.state === 'problem') {
+    return (
+      <View className="self-center" style={{ width, paddingHorizontal: edge }}>
         <LoadProblem title={t('members.feed.cantLoad')} onRetry={feed.reload} />
-      ) : feed.filtering ? (
-        <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
-      ) : (
-        <PhotoNote text={t('profile.noPosts')} />
-      )}
-    </View>
+      </View>
+    );
+  }
+  if (feed.filtering) return <EmptyBlock icon="search" muted text={t('members.feed.empty')} />;
+  // Only a trainer posts, so only a trainer is offered the button.
+  const action = feed.trainer
+    ? { label: t('members.newPost'), onPress: newUpdate, testID: 'feed-new-update-empty' }
+    : undefined;
+  // The sign is navy beside a button, and muted where nothing can be done (owners and the admin).
+  return (
+    <EmptyBlock icon="play-circle" text={t('profile.noPosts')} action={action} muted={!action} />
   );
 }
 
@@ -158,11 +158,11 @@ function UpdatesHeader({ feed, width, edge }: UpdatesHeaderProps) {
           <Animated.View entering={rise(1)}>
             <UpdatesFilterBar feed={feed} edge={edge} />
           </Animated.View>
-          {feed.filtering ? null : (
+          {showTrainersRow(feed.state, feed.filtering) ? (
             <Animated.View entering={rise(2)}>
               <CommunityRow edge={edge} />
             </Animated.View>
-          )}
+          ) : null}
         </>
       )}
       {feed.state === 'ready' && feed.failed ? (
