@@ -8,6 +8,7 @@
 - **Pull down (since 2026-12-18, issue #290):** pulling a post's own page down asks our server for that update again. If asking fails, the page keeps the post and shows "Could not update, pull down to try again." under the header.
 - **Several photos or videos:** swipe sideways, in the feed and on the post's page. "1/2" and dots show where you are, and they change while you swipe ([decision 0031](./decisions/0031-page-dots.md)). A video never plays by itself: a still and a Play button show first. Tap Play to watch with sound (the speaker mutes it), tap the video to pause, tap ⤢ for full screen with the phone's own player, where the phone may turn sideways. Only one video plays at a time, and it pauses when you swipe or leave. On the update's page a bar lets you jump in the video ([decision 0030](./decisions/0030-tap-to-play-videos.md)). Updates hold photos and videos and come from our server (`GET /updates`, the update's page `GET /updates/<id>`; photos since 2026-12-19, decision 0085); the older development test updates play free-licence Mixkit clips. A photo shows edge to edge with no player, and the feeling and words show under it. A file our server has no link for is left out, and an update with none shows a plain block with the horse sign. On the update's page, one tap plays or pauses a video and a **double-tap** likes it with a big heart ([decision 0025](./decisions/0025-in-app-motion.md)).
 - **Above every post (owners only):** a "…" beside the trainer's name with **Report update**. It opens the Report sheet (a reason, and an explanation needed only for "Something else"); a sent report shows "Report sent", and a second one "Already reported". Trainers and the admin do not see it.
+- **Above a trainer's own update, in the feed (built 2026-12-19, rules R25 and R26):** the same "…" with **Edit update** and **Remove update** (in red). It is not on the update's own page. Remove asks "Remove this update?" ("It will no longer show to anyone.", Cancel or Remove), then a toast says "Update removed" and the feed asks again. An update the trainer changed says " · edited" after the time, for everyone.
 - **Under every post:** ❤️ Like with its number and 💬 Comment in one row, then "View all 3 comments" (or "Add a comment…" when there are none). The number beside the heart opens Likes, and is hidden with no likes.
 - **Seen by (the trainer's own updates only):** "Seen by 2 members" with their initials, or "No one has watched yet". It counts owners and the admin who pressed Play, each once. Tapping it opens a sheet with each member and how long ago, newest first. Nobody else sees it ([decision 0034](./decisions/0034-seen-by.md)). **Kept on our server since 2026-12-16 (issue #156):** an owner's or the admin's Play is sent with `POST /updates/<id>/views` (a trainer's Play is never sent, and our server would not count it either, rule R5); the trainer who posted reads the list with `GET /updates/<id>/views`, which our server refuses to anyone else. In the feed the list is asked for only while the update is on screen. While it loads slowly, the line and the sheet show shimmer shapes; if it cannot load, "Could not load who watched" with "Try again"; for a removed update the sheet says "This update could not be found." with no Try again, and a refusal shows nothing. A new view shows after a refresh (pulling the feed down, or coming back to the app after 30 seconds); live updates come later ([decision 0008](./decisions/0008-realtime.md)). `src/lib/api/update-views.ts`.
 - **Comments:** a sheet slides up over the post with every comment (photo, name, how long ago) and a box at the bottom that says "Comment". Send appears once something is typed; a comment can be up to 500 characters.
@@ -50,6 +51,16 @@ Since 2026-11-14 the + sits in the bottom menu, not the Updates header ([decisio
 - "Only Al Leith Racing members can see it."
 - **Post** is ready once there is a photo or a video (built 2026-12-19, decision 0085). It shows a spinner and locks the form. Each file gets a short-lived link from our server (`POST /updates/uploads`) and goes straight to private storage (S3); then the update is made (`POST /updates`, with the horse, feeling and words if chosen), and our server checks each file again: its own folder, used once, right type and size. The phone's picker keeps photos at 80 % quality and, on iPhone, videos at most Full HD, so files are smaller. If anything fails it says "Could not post. Try again." and keeps every choice; if it works, a toast says "Update posted." and the page closes. The new update is first in the feed.
 
+## Edit update (the "…" on a trainer's own update in the feed)
+
+Built 2026-12-19 ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md), rule R25). It slides up over the feed like New update, with the same four fields already filled in, and the title "Edit update".
+
+- **Media:** the photos and videos the update holds show in the same row as New update's (a video with its still and a play mark). The x takes one off; **Add more** (the "+") adds new ones from the phone's picker up to 5 in all, with the same checks and the same smaller files as New update. "3 of 5" says how many.
+- **Horse, feeling, description:** as in New update, with the update's own choices in them. "No horse" and the x on the feeling take a choice back; an emptied description is taken away.
+- **Save** (top right) is ready while at least one photo or video is left. It shows a spinner and locks the form and Cancel. New files go to private storage first (a link from `POST /updates/uploads`, then the file), and then the whole update is saved with one call, `PATCH /updates/<id>`: the horse, the feeling, the words and the full list of files (each old one by its id, each new one by the name our server gave). Our server checks again that the update is the trainer's own and that each new file arrived, and answers with the update and `editedAt`.
+- **If it fails:** the alert "Could not save. Try again." with OK, plus our server's reason when it gave one. Every choice stays, so Save can be tried again. **If it works:** back to the feed with the toast "Updated", and the card says " · edited" after the time.
+- **Who:** only the trainer who posted it. Anyone else who reaches the address goes back to Updates, and our server refuses them too.
+
 ## Settings (the Account tab for owners and the admin; the gear on a trainer's Account)
 
 For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-account-is-settings.md)) this screen **is** the Account tab: the title "Account" and no Back. For a trainer it opens from the gear on their profile, with Back and the title "Settings". Both use the same screen (`src/features/settings/settings-screen.tsx`).
@@ -89,6 +100,10 @@ flowchart LR
   home["Home header"] -->|"bell"| notifications["Notifications"]
   menu["Bottom menu (trainers)"] -->|"+"| newpost["New update"]
   newpost -->|"Post: POST /updates/uploads, files to S3, POST /updates (built 2026-12-19)"| server
+  feed -->|"the trainer's own update: ... Edit update (built 2026-12-19)"| editpost["Edit update"]
+  editpost -->|"Save: new files to S3, then PATCH /updates/id"| server
+  feed -->|"the trainer's own update: ... Remove update, then Remove (built 2026-12-19)"| remove["Remove this update?"]
+  remove -->|"DELETE /updates/id"| server
   notifications -->|"a race day"| races["Races"]
   notifications -->|"a new race (built 2026-12-16)"| race["The race's page"]
   notifications -->|"an update, like or comment (built 2026-12-16)"| post
@@ -121,11 +136,13 @@ flowchart LR
 | Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` |
 | Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
 | New update, its media chooser and the horse and feeling boxes | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests), `src/lib/data/update-feelings.ts` |
+| Edit update (its screen, the "…" menu with Edit and Remove, the Remove question) and the route | `src/features/edit-update/`, `src/app/members/(home,races,trainers,horses,account)/edit-update/[key].tsx` |
+| Saving an edit (new files first, then the whole update) and removing an update, with tests | `src/lib/edit-update.ts`, `src/lib/api/edit-update.ts`, `src/lib/api/remove-update.ts` |
 | Settings, its rows, password check (with tests), language, contact, where each person's Settings page is (`settings-href.ts`, with tests) | `src/features/settings/` |
 | Back and title at the top of a page | `src/components/ui/page-header.tsx` |
 | Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |
 | "How long ago" | `src/lib/time-ago.ts` (with tests) |
-| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `settings.*`, `language.*`, `contact.*`, `password.*`, `testNotifications.*`) |
+| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `editUpdate.*`, `settings.*`, `language.*`, `contact.*`, `password.*`, `testNotifications.*`) |
 
 ## What was checked, and what was not
 

@@ -12,6 +12,7 @@
 - **How a post travels:** for each file the app asks our server (`POST /updates/uploads`) for a short-lived link, then sends the file straight to a private S3 bucket with it, then asks for the update itself (`POST /updates`). Our server checks each file in S3 again: its own folder, used once, right type and size. The update is made only when every file arrived. A failure says "Could not post. Try again." and keeps the choices.
 - **Order of work (all done, 2026-12-19):** 1) the screen, 2) database and server, 3) a private S3 bucket made by the owner, 4) connection, tests and the feed showing photos, the feeling and the words. An update with no horse says "posted an update." in notifications, without a horse's name.
 - **Smaller files before sending:** the phone's picker saves photos at 80 % quality and, on iPhone, exports videos at most Full HD; Android keeps its own video size.
+- **Changing and removing an update later (built in the app 2026-12-19, rules R25 and R26):** a "…" on a trainer's own update in the feed offers Edit update and Remove update (the update's own page has none). Edit update is a full screen with the same four fields filled in; Save sends new files exactly like posting and then the whole update in one call (`PATCH /updates/<id>`: horse, feeling, words and the full list of files, old ones by id, new ones by the name our server gave). Remove asks "Remove this update?" first, then `DELETE /updates/<id>`. A changed update says " · edited" after its time for everyone. The app was built against the agreed server contract while the server engineer built it in parallel; the two have not been tried together yet.
 - **One small change from the canvas:** the button says "Add media", because our rule allows at most 3 words in a button.
 
 ## Pros
@@ -32,6 +33,7 @@
 - **Our own two-column feelings card:** more work, no system accessibility for free, and it would not match the phone's other menus ([0083](./0083-hybrid-ui-architecture.md)).
 - **Sending files through our server:** it would carry every video and cost more for no gain.
 - **Sending files at full size:** slower and dearer, for no visible gain.
+- **Saving an edit as small changes (only what changed):** our server would need to compare every field, and a half-saved edit is harder to explain than a whole update saved or refused. The whole record in one call is simpler and cannot half-save.
 - **Keeping chips for the horse:** works for 3 horses, not for a stable of 12 or more.
 
 ## Reconsider when

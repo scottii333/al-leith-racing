@@ -28,7 +28,7 @@ The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/
 1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Trainers (owners and the admin):** every trainer account from our server (`GET /trainer-accounts`, since 2026-12-16) as cards with their initials and full name, that swipe sideways, and "See all N", which switches to the Trainers tab (2026-11-14). Hidden when there is no trainer account. See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
-   - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026, 6:42 pm" (the day and time it was posted, 12-hour, in the phone's own time zone and language, so a member in the UK sees their own local time); tapping it opens their profile,
+   - who posted it: the trainer's account as initials and full name, then "Trainer · 16 Dec 2026, 6:42 pm" (the day and time it was posted, 12-hour, in the phone's own time zone and language, so a member in the UK sees their own local time); tapping it opens their profile, and " · edited" after the time once the trainer has changed the update, for everyone (built 2026-12-19, rule R25); on a trainer's own update a "…" opens Edit update and Remove update (feed only, built 2026-12-19, rules R25 and R26),
    - the photo or video from edge to edge, or several that swipe sideways with "1/2" and dots (built 2026-12-19, [decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)); while our server has no link for a file yet, a plain block with the horse sign,
    - **Like** and **Comment**, the number of likes beside the heart, and "View all comments". There is no Share and no link out: updates stay inside the club,
    - tapping the photo or video opens the update on its own page,
@@ -55,6 +55,9 @@ flowchart LR
   home -->|"trainer"| own["Only their own updates"]
   bar["Bottom menu"] -->|"+ (trainers only, built)"| newpost["New update, over the current tab"]
   newpost -->|"Post: upload link, files to S3, then the update (built 2026-12-19)"| server
+  home -->|"a trainer's own update: ... Edit update (built 2026-12-19)"| editpost["Edit update, over the current tab"]
+  editpost -->|"Save: new files to S3, then PATCH /updates/id"| server
+  home -->|"a trainer's own update: ... Remove update, then Remove (built 2026-12-19)"| server
   bar -->|"Trainers (owners and the admin, built)"| trainers["Trainers tab: every trainer account, search"]
   accounts["Our server: GET /trainer-accounts (built 2026-12-16)"] --> trainers
   home -->|"See all (owners)"| trainers
@@ -83,6 +86,7 @@ flowchart LR
 | The gate (signed in only) and Android Back | `src/app/members/_layout.tsx` | Android Back on Updates closes the app ([where Back goes](./navigation.md#where-back-goes)) |
 | The tabs, the trainer's +, the owners' Trainers | `src/features/members/members-navigator.tsx`, the same floating menu as the public pages on both phones ([decision 0069](./decisions/0069-members-menu-floats.md)) | Icons only; a new tab also gets its picture in the file's `pictures` list |
 | The + tab's empty page, and where the + opens New update (with tests) | `src/app/members/new-update.tsx`, `src/features/new-post/new-update-href.ts` | The phone never shows the page; the tap opens New update |
+| Edit update and the "…" menu on a trainer's own update (with tests) | `src/features/edit-update/`, `src/features/members/post-meta.ts` | Opens over the current tab as `/members/edit-update/<id>`; see [posts-notifications-settings.md](./posts-notifications-settings.md#edit-update-the--on-a-trainers-own-update-in-the-feed) |
 | Which menu items a role gets (with tests) | `memberTabs` in `src/features/members/member-tabs.ts` (uses `postsUpdates` and `seesAllTrainers` in `src/lib/session.ts`) | The + for trainers; Trainers for owners and the admin |
 | One history for each of Home, Races, Trainers, Horses and Account | `src/app/members/(home,races,trainers,horses,account)/_layout.tsx` | A horse, a race or a profile opens inside its tab, so the bar stays (Races since 2026-12-16, [decision 0073](./decisions/0073-race-page.md)) |
 | The tab pages | `home.tsx`, `races.tsx`, `trainers.tsx`, `horses.tsx`, `account.tsx` in `src/app/members/(home,races,trainers,horses,account)/` | Show the screens. Nothing else. |
