@@ -60,7 +60,7 @@ export type RecordEntry = {
 };
 
 /** One page of the record, and where the next one starts, if there is one. */
-export type RecordPage = { items: RecordEntry[]; next?: string };
+export type RecordPage = { items: RecordEntry[]; next?: string; count?: number };
 
 // A whole number from one, the same shape as our server's cursor, so a made-up one is never sent back.
 const CURSOR = /^[1-9][0-9]{0,14}$/;
@@ -114,5 +114,10 @@ export function readRecordPage(data: unknown): RecordPage | undefined {
   if (!Array.isArray(page?.items)) return undefined;
   const items = page.items.map(readRecordEntry).filter((item) => item !== undefined);
   const next = text(page.next);
-  return next && CURSOR.test(next) ? { items, next } : { items };
+  const count = wholeNumber(page.count);
+  return {
+    items,
+    ...(next && CURSOR.test(next) && { next }),
+    ...(count !== undefined && count >= 0 && { count }),
+  };
 }
