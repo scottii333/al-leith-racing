@@ -1,8 +1,7 @@
 import type { BredIn, StableHorse } from '@/lib/data/stable-horses';
 import type { TeamKey } from '@/lib/data/team';
 
-export type HorseFactKey =
-  'age' | 'sex' | 'breed' | 'sire' | 'dam' | 'colour' | 'bredIn' | 'trainer';
+export type HorseFactKey = 'age' | 'sex' | 'breed' | 'sire' | 'dam' | 'bredIn' | 'trainer';
 
 /** One line of the Overview. No value means it has not been entered yet. */
 export type HorseFact = { key: HorseFactKey; value?: string };
@@ -20,17 +19,16 @@ export type FactNames = {
 };
 
 /**
- * The Overview lines, as the canvas draws them: age, sex, breed, colour, sire, dam, bred in and
+ * The Overview lines, as the canvas draws them: age, sex, breed, sire, dam, bred in and
  * trainer, all always there. A missing value shows "Not added yet" (rule R9).
  */
 export function horseFacts(horse: StableHorse, names: FactNames): HorseFact[] {
-  const { sex, breed, sire, dam, colour } = horse.details;
+  const { sex, breed, sire, dam } = horse.details;
   const age = ageOf(horse, names.year);
   return [
     { key: 'age', value: age === undefined ? undefined : String(age) },
     { key: 'sex', value: sex && names.sex ? names.sex(sex) : sex },
     { key: 'breed', value: breed && names.breed ? names.breed(breed) : breed },
-    { key: 'colour', value: colour },
     { key: 'sire', value: sire },
     { key: 'dam', value: dam },
     { key: 'bredIn', value: horse.bredIn ? names.bredIn(horse.bredIn) : undefined },
