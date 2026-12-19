@@ -42,3 +42,12 @@ The app has its own development build (see [0011](./0011-expo-go-until-needed.md
 - **Cons:** the format check (Prettier) on `.md` files and the generated screen map (`docs/generated/app-map.md`) are not re-checked on GitHub for a words-only change. They are checked on this computer with `npm run check` before such a change is merged. A code change still re-checks the screen map, because it runs the full check.
 - **Turned down:** making the repository public (free minutes without limit, but the business's code would be open to everyone); paying for more minutes (owner's choice); a runner on the owner's Mac (the Mac must stay on, and GitHub plans a fee for it).
 - **Until the free minutes come back on 1 January 2027,** a pull request that needs the Mobile or Backend check waits unmerged (owner's choice, 2026-12-19).
+
+## Update 2026-12-20: an Infra check for `infra/`
+
+**What changed:** a third check, `.github/workflows/infra-check.yml`, runs for the AWS setup in `infra/`. It runs `npm run check`, then builds the CloudFormation files for development, preview and production with AWS's made-up example account number `123456789012`, and applies the AWS security rules (cdk-nag). Like the other two, it skips changes to `.md` files only.
+
+**Why:** a mistake in the AWS setup (a public bucket, a missing tag, a wrong setting for one place) should fail on GitHub, before the owner reads a `cdk diff`.
+
+- **Pros:** it needs no AWS login, no stored key and no permission beyond reading the code, so it cannot create or change anything in AWS; it is quick (about a minute).
+- **Cons:** one more check to keep green and a few more free minutes used per infra change.

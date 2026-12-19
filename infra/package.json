@@ -1,0 +1,38 @@
+{
+  "name": "al-leith-racing-infra",
+  "version": "0.0.1",
+  "description": "Al Leith Racing AWS setup as code (AWS CDK)",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware bin/ lib/ test/",
+    "format": "prettier --write \"bin/**/*.ts\" \"lib/**/*.ts\" \"test/**/*.ts\" \"*.ts\"",
+    "format:check": "prettier --check \"bin/**/*.ts\" \"lib/**/*.ts\" \"test/**/*.ts\" \"*.ts\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "synth": "cdk synth --quiet",
+    "synth:all": "for e in development preview production; do cdk synth --quiet -c env=$e || exit 1; done",
+    "diff": "cdk diff"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.279.0",
+    "cdk-nag": "3.1.0",
+    "constructs": "10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "aws-cdk": "2.1151.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}
