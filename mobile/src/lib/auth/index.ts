@@ -20,6 +20,7 @@ import {
   signOutOfCognito,
   type NewPasswordAnswer,
 } from '@/lib/auth/cognito';
+import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
 import { sessionFromProfile } from '@/lib/auth/profile';
 import {
   endSession,
@@ -131,6 +132,10 @@ export async function setNewPassword(password: string): Promise<NewPasswordResul
   return (await finishSignIn()) ? 'saved' : undefined;
 }
 
+/** Changes the password of the person signed in. They stay signed in, with the same pass. */
+export const changePassword = (current: string, next: string): Promise<ChangePasswordAnswer> =>
+  changePasswordWithCognito(current, next);
+
 /** Signs out on this phone and cancels the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   round += 1;
@@ -222,7 +227,7 @@ export async function restoreSignIn(): Promise<void> {
   }
 }
 
-export type { TurnOnResult, UnlockResult };
+export type { ChangePasswordAnswer, TurnOnResult, UnlockResult };
 
 /** True when this phone opens the app with Face ID or a fingerprint. */
 export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);

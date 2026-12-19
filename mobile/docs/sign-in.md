@@ -165,7 +165,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 | The two boxes and the button | `src/components/ui/text-field.tsx`, `button.tsx` | See [shared-pieces.md](./shared-pieces.md) |
 | Every word | `src/messages/en.json`, `ar.json` (`signIn.*`) | See [translations.md](./translations.md) |
 | Colours, gaps, text sizes | `src/constants/tokens.json` | See [design-system.md](./design-system.md) |
-| Sign-in to Cognito | `src/lib/auth/cognito.ts`, `cognito-reset.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, resets a forgotten one, keeps the pass in secure storage, renews it, gives it to our API, and signs out ([decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
+| Sign-in to Cognito | `src/lib/auth/cognito.ts`, `cognito-reset.ts`, `cognito-password.ts` | Signs in to Cognito without sending the password, says when an invited person must choose a new password, resets a forgotten one, changes the password of a signed-in member (`changePassword`, step 1 built 2026-12-19, no screen yet: [decision 0090](./decisions/0090-change-password-in-the-app.md)), keeps the pass in secure storage, renews it, gives it to our API, and signs out ([decision 0057](./decisions/0057-cognito-sign-in-library.md)). |
 | Sign in, sign out, staying signed in | `src/lib/auth/index.ts`, `profile.ts`, `src/lib/api/client.ts` | After Cognito, asks our API `GET /me` for the profile and starts the session from it; ends it and signs out of Cognito when there is no access |
 
 ## Looks right for everyone
