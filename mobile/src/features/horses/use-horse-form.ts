@@ -126,6 +126,8 @@ function useSaveHorse(
       return;
     }
     const photoSent = await sendPhoto(sent.id);
+    // Cancel during the upload already closed the sheet, so closing and the toast would repeat.
+    if (opened !== closes.current) return;
     cancel();
     showToast(
       t(photoSent ? (editing ? 'horseActions.updated' : 'addHorse.added') : 'photo.keptNotSent'),
