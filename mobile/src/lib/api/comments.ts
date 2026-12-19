@@ -2,6 +2,7 @@ import { type InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/r
 
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
+import { loadEveryPage } from '@/lib/api/load-every-page';
 import { callApi } from '@/lib/api/our-api';
 import { record, text, uuid, wholeNumber } from '@/lib/api/read';
 import { photoLink } from '@/lib/photo-url';
@@ -207,6 +208,8 @@ export function useComments(updateId: string | undefined) {
       if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
     },
     loadingMore: query.isFetchingNextPage,
+    /** Loads every page; the newest comment is on the last one. */
+    loadAll: () => loadEveryPage(() => query.fetchNextPage()),
   };
 }
 

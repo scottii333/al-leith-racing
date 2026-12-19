@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
@@ -31,6 +31,12 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
   // What the box is doing: a new comment, a reply to one, or the words of one being changed.
   const box = useCommentBox();
   const boxShown = key !== '' && !server.deadEnd;
+  const list = useRef<FlatList>(null);
+  // Comments run oldest first, so a new one is at the end: load the rest, then scroll down to it.
+  const showNewest = async () => {
+    await server.loadAll();
+    setTimeout(() => list.current?.scrollToEnd({ animated: true }), 100);
+  };
 
   return (
     // The sheet starts below the top of the screen, so the lift is measured from the real place on screen.
@@ -40,6 +46,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
       style={{ flex: 1, backgroundColor: theme.surface }}
     >
       <FlatList
+        ref={list}
         // In an iPhone sheet the list fills the sheet from the top, so the title is part of the list.
         contentInsetAdjustmentBehavior="never"
         className="flex-1"
@@ -75,6 +82,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
           editing={box.editing}
           replyingTo={box.replyingTo}
           onDone={box.done}
+          onAdded={() => void showNewest()}
         />
       ) : null}
     </KeyboardAvoidingView>

@@ -34,6 +34,8 @@ type CommentBoxProps = {
   replyingTo?: Comment;
   /** Called when the box closes; a kept reply passes the id of the comment it answered. */
   onDone: (repliedTo?: string) => void;
+  /** Called after a new comment (not a reply or a change) was saved, so the list can show it. */
+  onAdded?: () => void;
 };
 
 /** What Send does: save the changed words, or add a comment, or a reply when one is being answered. */
@@ -44,7 +46,7 @@ function useSaveComment(postKey: string, editing?: Comment, replyingTo?: Comment
     editing ? editComment(editing.id, text) : sendComment(text, replyingTo?.id);
 }
 
-export function CommentBox({ postKey, editing, replyingTo, onDone }: CommentBoxProps) {
+export function CommentBox({ postKey, editing, replyingTo, onDone, onAdded }: CommentBoxProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   // On Android the tab bar stays over the sheet, so the box sits above it.
@@ -66,6 +68,7 @@ export function CommentBox({ postKey, editing, replyingTo, onDone }: CommentBoxP
     if (result === 'sent') {
       setText('');
       onDone(replyingTo?.id);
+      if (!editing && !replyingTo) onAdded?.();
     } else setProblem(result);
   };
 
