@@ -7,7 +7,7 @@
 ## What we decided
 
 - **One new call in `src/lib/auth`:** `changePassword(current, next)` (the Cognito part is in `cognito-password.ts`). It uses `updatePassword` of `amazon-cognito-identity-js` 10.0.2, the library we already use ([0057](./0057-cognito-sign-in-library.md)). In that version the old `CognitoUser.changePassword` no longer exists; the library's own migration table says `updatePassword({ oldPassword, newPassword })` replaces it. Cognito's own "change password" action is what runs underneath.
-- **It never throws.** It answers with one word: `changed`, `wrong-current`, `weak`, `too-many`, `network`, `unavailable` or `signed-out`.
+- **It never throws.** It answers with one word: `changed`, `wrong-current`, `weak`, `refused`, `too-many`, `network`, `unavailable` or `signed-out`.
 - **Where each Cognito answer goes:**
 
 | Cognito says | The call answers |
@@ -16,7 +16,8 @@
 | `NotAuthorizedException` (Incorrect username or password) | `wrong-current` |
 | `NotAuthorizedException` with "Password attempts exceeded" | `too-many` |
 | `NotAuthorizedException` with "Access Token ..." (the pass ran out or was cancelled) | `signed-out` |
-| `InvalidPasswordException`, `PasswordHistoryPolicyViolationException`, `InvalidParameterException` | `weak` |
+| `InvalidPasswordException` | `weak` ("at least 12 characters") |
+| `PasswordHistoryPolicyViolationException`, `InvalidParameterException` | `refused` ("This password was not accepted.", changed 2026-12-19: these do not say the password is too short) |
 | `LimitExceededException`, `TooManyRequestsException`, `TooManyFailedAttemptsException` | `too-many` |
 | The phone cannot reach Cognito (`NetworkError`, `RequestTimeoutError`) | `network` |
 | No pass on the phone, a pass Cognito will not renew, or the account is gone | `signed-out` |
