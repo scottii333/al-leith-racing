@@ -6,8 +6,8 @@ import { CommunityRulesScreen } from '@/features/community-rules/community-rules
 import { useAppLocked } from '@/features/launch/app-lock';
 import { linkInTab } from '@/features/launch/link-tab';
 import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
+import { FaceIdQuestion } from '@/features/members/face-id-question';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
-import { useFaceIdQuestion } from '@/features/members/use-face-id-question';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -36,7 +36,6 @@ function MembersTabs() {
   usePreventRemove(atStart, () => {
     if (Platform.OS === 'android') BackHandler.exitApp();
   });
-  useFaceIdQuestion(session !== undefined && !mustAgreeToRules(session));
 
   if (!session && isRestoringSignIn()) {
     // On a slow network the kept pass may still be read: the page waits on Welcome and opens after.
@@ -55,13 +54,17 @@ function MembersTabs() {
       {mustAgreeToRules(session) ? (
         <CommunityRulesScreen />
       ) : (
-        <MembersNavigator
-          tabs={tabs}
-          onNewUpdate={() => {
-            // The menu stays visible over New update; a second tap must not cover the draft.
-            if (segments.at(-1) !== 'new-post') openScreen(newUpdateHref(segments));
-          }}
-        />
+        <>
+          {/* Mounted only once the rules are agreed, so the question never shows over them. */}
+          <FaceIdQuestion />
+          <MembersNavigator
+            tabs={tabs}
+            onNewUpdate={() => {
+              // The menu stays visible over New update; a second tap must not cover the draft.
+              if (segments.at(-1) !== 'new-post') openScreen(newUpdateHref(segments));
+            }}
+          />
+        </>
       )}
     </>
   );

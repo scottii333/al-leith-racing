@@ -24,12 +24,12 @@
 
 ## The Face ID question after sign-in
 
-Built 2026-12-19 ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md), rule R25). After a password sign-in (Sign in, Set your password, or Forgot password), once the members' area is open, the phone's own question shows: **Use Face ID next time?** On Android it says **Use fingerprint or face next time?** The buttons are **Not now** and **Turn on**. If the person must first agree to the community rules, the question comes after **I agree**.
+Built 2026-12-19 ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md), rule R25). After a password sign-in (Sign in, Set your password, or Forgot password), once the members' area is open, a small dialog shows: **Use Face ID next time?** On Android it says **Use fingerprint or face next time?** The buttons are **Not now** and **Turn on**. If the person must first agree to the community rules, the question comes after **I agree**.
 
 - **Once only:** each person is asked once on each phone, written down when the question shows. Not now, closing the app or signing out never brings it back; Settings still has the switch.
 - **Not asked** when the unlock is already on, when the phone has no Face ID or fingerprint set up, or when the app only brings the saved pass back (opening the app, coming back from the background).
 - **Turn on** does what the Settings switch does: one successful scan, then the unlock is on.
-- Code: `takeFaceIdQuestion` in `src/lib/auth/index.ts`, the note in `src/lib/auth/biometric-unlock.ts`, the question in `src/features/members/use-face-id-question.ts`, started from `src/app/members/_layout.tsx`.
+- Code: `takeFaceIdQuestion` in `src/lib/auth/index.ts`, the note in `src/lib/auth/biometric-unlock.ts`, the question in `src/features/members/face-id-question.tsx` (drawn with `src/components/ui/confirm-dialog.tsx`), started from `src/app/members/_layout.tsx`.
 - **Checked:** by tests (`src/lib/auth/face-id-question.test.ts`). The question itself and the scan need a phone with a face or fingerprint set up, so it is part of the check on the owner's own phone.
 
 ```mermaid
