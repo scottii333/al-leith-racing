@@ -7,7 +7,6 @@ import { PopupHost } from '@/components/ui/popup-host';
 import { size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import { usePressOnce } from '@/hooks/use-press-once';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import type { Feeling } from '@/lib/data/update-feelings';
 import { type EditMedia, isKept } from '@/lib/edit-update';
 import type { PickedMedia } from '@/lib/pick-photo';
@@ -28,7 +27,6 @@ export function NewPostScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
   const [media, setMedia] = useState<EditMedia[]>([]);
   const [horse, setHorse] = useState<string>();
   const [feeling, setFeeling] = useState<Feeling>();
@@ -68,7 +66,7 @@ export function NewPostScreen() {
         <MediaPicker
           media={media}
           onChange={setMedia}
-          previewHeight={isTablet ? size.sheetPhoto : size.storyPhoto + spacing.xl}
+          previewHeight={size.storyPhoto + spacing.xl}
         />
         <HorseField value={horse} onChange={setHorse} />
         <FeelingField value={feeling} onChange={setFeeling} />

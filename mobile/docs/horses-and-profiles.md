@@ -32,7 +32,7 @@ Owners and the admin see the title **"Horses"**, alone, and every trainer's hors
 - **The round Filter button beside it** opens the **Filter and sort** sheet: **Sort** (Name A–Z, Name Z–A, By trainer, Recently added) and **Trainer** (the trainer accounts of the horses, A to Z, with their photo or the logo; ticking every trainer is the same as none). **Clear all** goes back to A–Z and every trainer; **"Show 4 horses"** applies and closes. The button shows a small number: each trainer ticked, plus 1 for a sort other than A–Z.
 - **One line under the bar** says what is shown: "53 horses · A–Z", or "4 horses · Karl Burke · Z–A". With no horses, no match or a failed load, the line says only "No horses", as the canvas draws it.
 - "No horse matches your choice." when nothing matches.
-- **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now takes equal widths only on a tablet, where there are two columns.
+- **Fixed on the way:** on a phone the cards used to pile on top of each other on the first open (the card's box was squashed to no height). The box now has its own width.
 
 ## A horse's page
 

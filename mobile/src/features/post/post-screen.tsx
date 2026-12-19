@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -10,16 +10,12 @@ import { PostCard } from '@/features/members/post-card';
 import { PostCardPlaceholders } from '@/features/members/post-card-placeholder';
 import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { loadState } from '@/lib/api/load-state';
 import { useRefreshUpdateLists } from '@/lib/api/refresh-lists';
 
 import { useVisiblePost } from './visible-post';
-
-// The post stops growing on a tablet, as in the feed.
-const POST_MAX = size.form;
 
 /**
  * One post on its own page, opened from the feed, a profile's Posts or a notification. From the
@@ -28,8 +24,7 @@ const POST_MAX = size.form;
 export function PostScreen({ postKey }: { postKey: string | undefined }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useScreenSize();
-  const postWidth = Math.min(width, POST_MAX);
+  const { width: postWidth } = useWindowDimensions();
   const { paddingLeft } = useSafePadding({ side: spacing.md });
   const server = useVisiblePost(postKey);
   const { post } = server;

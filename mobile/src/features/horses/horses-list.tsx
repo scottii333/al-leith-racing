@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { FlatList } from 'react-native';
+import { type FlatList, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,7 +8,6 @@ import { pullDownControl } from '@/components/ui/pull-down';
 import { size, spacing } from '@/constants/theme';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { HorseCard } from './horse-card';
@@ -19,7 +18,7 @@ const appear = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
 
 /** How tall a horse card is: one card per row, always. */
 export function useHorseCardHeight() {
-  const { width } = useScreenSize();
+  const { width } = useWindowDimensions();
   return Math.round(width * PHONE_CARD);
 }
 

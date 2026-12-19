@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { spacing } from '@/constants/theme';
@@ -23,14 +23,12 @@ export function WelcomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const padding = useSafePadding({ top: spacing.md, bottom: spacing.lg, side: spacing.lg });
-  const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const screenReaderOn = useScreenReader();
 
   // The photos stay still for people who asked for less motion or use a screen reader.
   const index = useSlideShow(heroSlides.length, !reduceMotion && !screenReaderOn);
   const slide = heroSlides[index] ?? heroSlides[0];
-  const landscape = width > height;
 
   if (!slide) return null;
 
@@ -40,7 +38,7 @@ export function WelcomeScreen() {
       {heroSlides.map((item, position) => (
         <HeroPhoto
           key={item.key}
-          source={landscape ? item.landscape : item.portrait}
+          source={item.portrait}
           alt={t(item.alt)}
           active={position === index}
           reduceMotion={reduceMotion}

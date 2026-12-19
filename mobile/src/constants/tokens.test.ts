@@ -71,7 +71,7 @@ describe('sizes', () => {
     expect(tokens.size.control).toBeGreaterThanOrEqual(tokens.size.touch);
   });
 
-  it('keeps the form narrower than a tablet so it never stretches across it', () => {
-    expect(tokens.size.form).toBeLessThan(tokens.screens.tablet);
+  it('keeps the form at least as wide as the biggest phone, so it never narrows a phone', () => {
+    expect(tokens.size.form).toBeGreaterThanOrEqual(440);
   });
 });

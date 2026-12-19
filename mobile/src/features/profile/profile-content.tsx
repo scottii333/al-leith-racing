@@ -146,7 +146,7 @@ function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   );
 }
 
-/** The person's horses, two to a row (three on a tablet). Each opens the horse's page. */
+/** The person's horses, two to a row. Each opens the horse's page. */
 export function HorsesGrid({
   profile,
   onAddHorse,

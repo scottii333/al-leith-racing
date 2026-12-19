@@ -15,7 +15,6 @@ import { NewPostHeader } from '@/features/new-post/new-post-header';
 import type { FeedPost } from '@/features/members/feed-post';
 import { useVisiblePost } from '@/features/post/visible-post';
 import { usePressOnce } from '@/hooks/use-press-once';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
 import type { Feeling } from '@/lib/data/update-feelings';
@@ -51,7 +50,6 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { isTablet } = useScreenSize();
   const [media, setMedia] = useState<EditMedia[]>(post.media);
   const [horse, setHorse] = useState(post.horseId);
   const [feeling, setFeeling] = useState<Feeling | undefined>(post.feeling);
@@ -82,7 +80,7 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
         <MediaPicker
           media={media}
           onChange={setMedia}
-          previewHeight={isTablet ? size.sheetPhoto : size.storyPhoto + spacing.xl}
+          previewHeight={size.storyPhoto + spacing.xl}
         />
         <HorseField value={horse} onChange={setHorse} />
         <FeelingField value={feeling} onChange={setFeeling} />

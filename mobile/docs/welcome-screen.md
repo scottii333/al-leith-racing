@@ -27,7 +27,6 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 - Every 4.5 seconds the next photo fades in (0.7 seconds) and the words fade with it. The photo on show also zooms in very slowly, as on the website.
 - **Less motion:** if the phone's "Reduce Motion" is on, the photos do not change by themselves and do not zoom.
 - **Screen reader (VoiceOver, TalkBack):** the photos do not change by themselves either, so the words are not taken away while they are read. Each photo has a description from the website.
-- **Tablet turned sideways:** wide versions of the photos are used instead of tall ones.
 - **English and Arabic:** words come from `src/messages` (`welcome.*`), copied from the website's texts. In Arabic the screen mirrors.
 
 ## Where things are
@@ -63,7 +62,7 @@ flowchart LR
 | To... | Do this |
 |---|---|
 | Change a headline or sentence | Edit `welcome.slides.*` in `src/messages/en.json` and `ar.json` |
-| Change or add a photo | Put the file in `src/assets/hero/` (a tall and a wide version), then edit `hero-slides.ts` |
+| Change or add a photo | Put the file in `src/assets/hero/` (a tall version), then edit `hero-slides.ts` |
 | Change how long each photo stays | Edit `SLIDE_DURATION_MS` in `slide-show.ts` |
 | Change the launch's timing | Edit `TIMING` in `src/features/launch/launch-motion.ts` (the test checks it stays within 2 seconds) |
 | Change the launch picture | Replace `assets/images/splash-icon.png` (360 × 360, the crest on a cream tile with 72-pixel corners), then rebuild the app |

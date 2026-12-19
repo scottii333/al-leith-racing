@@ -6,7 +6,6 @@ import {
   ScrollView,
   type ScrollViewInstance,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
@@ -17,7 +16,6 @@ import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
-import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 import { getLatestWins, type Win } from '@/lib/data/wins';
 
@@ -32,11 +30,9 @@ type Props = {
 
 /**
  * Sign in and its next steps, full screen: the photo of the latest win, with the form in a solid
- * card. A tablet held sideways shows the photo on one side and the form on the other.
+ * card.
  */
 export function SignInScreen(props: Props) {
-  const { width, height } = useWindowDimensions();
-  const { isWide } = useScreenSize();
   const win = getLatestWins(1)[0];
 
   if (!win) return null;
@@ -44,11 +40,7 @@ export function SignInScreen(props: Props) {
     <>
       {/* White clock and battery over the dark photo. It goes away with Sign in, so the next page sets its own. */}
       <FocusedStatusBar style="light" />
-      {isWide && width > height ? (
-        <SideBySide win={win} {...props} />
-      ) : (
-        <OverPhoto win={win} {...props} />
-      )}
+      <OverPhoto win={win} {...props} />
     </>
   );
 }
@@ -110,7 +102,7 @@ function PhotoHeading({
   );
 }
 
-/** Phones and upright tablets: the form sits low over a photo that fills the screen. */
+/** The form sits low over a photo that fills the screen. */
 function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: Win }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
@@ -160,52 +152,6 @@ function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: W
           icon="close"
           onPress={onClose}
         />
-      </View>
-    </View>
-  );
-}
-
-/** A tablet held sideways: the photo on one side, the form on a plain page beside it. */
-function SideBySide({ win, onClose, title, subtitle, children }: Props & { win: Win }) {
-  const { t } = useTranslation();
-  const caption = usePhotoCaption(win);
-  const photoPad = useSafePadding({ top: spacing.xl, bottom: spacing.xl, side: spacing.xl });
-  const formPad = useSafePadding({ top: spacing.xl, bottom: spacing.xl, side: spacing.xl });
-
-  return (
-    <View className="flex-1 flex-row bg-background">
-      <View className="flex-1 justify-between" style={{ ...photoPad, paddingEnd: spacing.xl }}>
-        <SignInPhoto win={win} />
-        <BrandMark />
-        <Text className="text-label text-hero-text">{caption}</Text>
-      </View>
-      <View className="flex-1" style={{ ...formPad, paddingStart: spacing.xl }}>
-        <View className="items-end">
-          <GlassPill
-            label={t('signIn.close')}
-            title={t('signIn.close')}
-            icon="close"
-            onPress={onClose}
-          />
-        </View>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
-          contentContainerClassName="grow justify-center items-center"
-        >
-          <View className="w-full max-w-form gap-lg">
-            <View className="gap-sm">
-              <Text
-                accessibilityRole="header"
-                className="font-display text-hero-lg text-foreground"
-              >
-                {title}
-              </Text>
-              <Text className="text-body text-muted">{subtitle}</Text>
-            </View>
-            {children}
-          </View>
-        </ScrollView>
       </View>
     </View>
   );

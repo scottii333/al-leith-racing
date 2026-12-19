@@ -69,7 +69,7 @@ Development never touches live data. See [environments](./environments).
 |---|---|
 | Screens, navigation, styling, English and Arabic words | Built |
 | Sign-in screen with real sign-in (email and password with Cognito, role from our API) | Built (2026-11-09; Cognito and `GET /me` since 2026-12-15) |
-| Phone and tablet layouts, light and dark, tablet rotation | Built (rotation lock only logic-tested) |
+| Phone layout, light and dark, phones locked upright | Built (rotation lock only logic-tested) |
 | Boundary layer `src/lib`: auth, config and the API client built; data and realtime planned | Partly built |
 | NestJS API (`backend/`) on ECS Fargate | Built on this computer (2026-12-08): the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except reading wins and the team ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app uses it since 2026-12-15 for `GET /me`, the Races (`GET /race-entries`, one race's page with `GET /race-entries/<id>` since 2026-12-16, and a trainer's `POST /race-entries`) the Horses (`GET /horses` for every member, and a trainer's `POST /horses`, `PATCH /horses/<id>` and `DELETE /horses/<id>`, since 2026-12-19), Notifications (`GET /notifications`, `POST /notifications/read-all`) and, since 2026-12-16, the Updates feed, an update's page and a trainer account's profile (`GET /updates`, `GET /updates/<id>`, `GET /updates?trainerId=`) and the Trainers row, tab and profiles (`GET /trainer-accounts`, owners and the admin), likes (`PUT` and `DELETE /updates/<id>/like`, since 2026-12-16) and "Seen by" (`POST /updates/<id>/views` when an owner or the admin presses Play, `GET /updates/<id>/views` for the trainer who posted, since 2026-12-16). Posting an update is connected since 2026-12-19: `POST /updates/uploads` gives a short link for each file, the phone sends it to the private S3 bucket, and `POST /updates` makes the update ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)) |
 | AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Partly built: Cognito and the private S3 bucket for update photos and videos exist in the development account (S3 since 2026-12-19, [aws-setup.md](./aws-setup.md)); the rest is planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
@@ -85,7 +85,7 @@ Development never touches live data. See [environments](./environments).
 - **Languages:** English and Arabic (right-to-left).
 - **Fonts:** Fraunces for titles (loaded at start, behind the launch picture) and the phone's own font for everything else. See [decision 0020](./decisions/0020-fonts.md).
 - **Sign-in:** email and password first, then optional Face ID or fingerprint. See [decision 0013](./decisions/0013-sign-in-and-biometrics).
-- **Phones stay upright; tablets may rotate.** See [responsive](./responsive).
+- **Phones stay upright; a full-screen video may turn sideways.** Phones only ([decision 0082](./decisions/0082-phones-only.md)). See [responsive](./responsive).
 - **Team size:** about 20 to 30 people.
 
 ## Open questions
