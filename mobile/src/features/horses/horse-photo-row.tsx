@@ -32,7 +32,7 @@ type HorsePhotoRowProps = {
 export function HorsePhotoRow({ kept, choice, onChoice }: HorsePhotoRowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const pick = usePhotoPicker([1, 1], (photo) => onChoice({ kind: 'set', photo }));
+  const pick = usePhotoPicker((photo) => onChoice({ kind: 'set', photo }));
   const shown = photoShown(kept, choice);
 
   if (shown.kind === 'none') {

@@ -46,7 +46,7 @@ export function EditProfileScreen() {
     // The canvas shows a failed photo as the phone's own alert, like a photo that is too big.
     Alert.alert(result === 'upload-failed' ? t('photo.notSent') : t(SAVE_PROBLEM_WORDS[result]));
   };
-  const pickPhoto = usePhotoPicker([1, 1], (photo) => setChoice({ kind: 'set', photo }));
+  const pickPhoto = usePhotoPicker((photo) => setChoice({ kind: 'set', photo }));
   const { busy, press: pressSave } = usePressOnce(save);
 
   return (

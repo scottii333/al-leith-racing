@@ -47,15 +47,12 @@ export function checkPhoto(asset: PickerAsset): PhotoCheck {
 }
 
 /**
- * Opens the phone's own photo picker, cropped to the given shape, and gives nothing when they
- * cancel. It reads only the photo the member picks, so the app never sees the rest of their
- * library.
+ * Opens the phone's own photo picker and gives nothing when they cancel; the app sees only the
+ * chosen photo. There is no crop step because it would open the slow old picker on iPhone.
  */
-export async function pickPhoto(aspect: [number, number]): Promise<PhotoCheck | undefined> {
+export async function pickPhoto(): Promise<PhotoCheck | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
-    aspect,
     quality: 0.8,
   });
   const asset = result.canceled ? undefined : result.assets[0];
