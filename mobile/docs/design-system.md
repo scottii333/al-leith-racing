@@ -109,7 +109,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **When:** whenever a person's photo is missing, everywhere a person is drawn (comments, likes, who watched, notifications, trainer lists, profiles). A person who has a photo shows the photo.
 - **Why:** the logo is the app's own sign and is the same everywhere, it is never wrong for a name in Arabic, and it does not fight with the name written beside it as a letter in a circle does.
 - **Seen in the flow canvas:** Notifications, Comments, Report sent, Likes, Seen by.
-- **Not yet in the app:** `InitialsAvatar` still draws initials until this is built; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
+- **Not yet in the app:** comments, likes and notifications use `LogoAvatar` (since 2026-12-19); Seen by, the posts' header, the trainer lists and the profiles still draw initials with `InitialsAvatar`; [spec.md](./spec.md) says "initials until photos come with issue #199" and is changed in the same pull request that changes the code.
 
 ## A horse with no photo
 

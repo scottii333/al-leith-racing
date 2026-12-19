@@ -2,6 +2,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui/icon';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { size } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -18,7 +19,7 @@ import { useSession } from '@/lib/session';
 import { timeAgo } from '@/lib/time-ago';
 
 import { commentOptionsTitle } from './comment-options-title';
-import { PersonAvatar, usePersonName } from './person-avatar';
+import { usePersonName } from './person-avatar';
 
 const AVATAR = size.thumb / 2;
 /** A reply's photo is smaller than a comment's, so the answer reads as lower in rank. */
@@ -49,7 +50,7 @@ export function CommentRow({ comment, now, postKey, onEdit, onReply, reply }: Co
       entering={isNew ? FadeInDown.duration(280) : undefined}
       className="flex-row gap-compact"
     >
-      <PersonAvatar person={comment.author} size={reply ? REPLY_AVATAR : AVATAR} />
+      <LogoAvatar size={reply ? REPLY_AVATAR : AVATAR} />
       <View className="flex-1 gap-hair">
         <Text className="text-caption text-muted">
           <Text className="font-semibold text-foreground">{nameOf(comment.author)}</Text>

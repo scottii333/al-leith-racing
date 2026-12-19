@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
+import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SAVE_PROBLEM_WORDS } from '@/components/ui/save-problem-text';
 import { multilineInputText, size, spacing } from '@/constants/theme';
 import { useTabBarSpace } from '@/hooks/use-tab-bar-space';
@@ -21,7 +22,6 @@ import {
 import { useMe } from '@/lib/person';
 
 import { EditingBar, ReplyingBar } from './box-bars';
-import { PersonAvatar } from './person-avatar';
 
 const AVATAR = size.thumb / 2;
 
@@ -78,7 +78,7 @@ export function CommentBox({ postKey, editing, replyingTo, onDone }: CommentBoxP
       {editing ? <EditingBar onCancel={() => onDone()} /> : null}
       {replyingTo ? <ReplyingBar to={replyingTo} onCancel={() => onDone()} /> : null}
       <View className="flex-row items-center gap-compact">
-        {me ? <PersonAvatar person={me} size={AVATAR} /> : null}
+        {me ? <LogoAvatar size={AVATAR} /> : null}
         <CommentField
           autoFocus={editing !== undefined || replyingTo !== undefined}
           value={text}

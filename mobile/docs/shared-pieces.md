@@ -200,6 +200,10 @@ The top of a form sheet, like the phone's own: Cancel, the title, and the main a
 
 Sets the colour of the clock and battery while its screen is showing, and gives it back when the screen is left or closed. Use it on screens with a photo or navy top (Sign in, a profile, a horse's page). The members' area sets the dark clock for every other page (`src/app/members/_layout.tsx`). See the Android rules in [responsive.md](./responsive.md).
 
+## Logo avatar — `src/components/ui/logo-avatar.tsx`
+
+The Al Leith crest on a cream circle with a hairline edge, about 60% of the circle (19 in 32, 34 in 56), in place of a missing photo in comments, the comment box, likes and notifications. Give it the size.
+
 ## Initials avatar — `src/components/ui/initials-avatar.tsx`
 
 A person's initials in place of a missing photo: white letters on navy in light mode, navy letters on cream in dark mode. Every initials circle uses it (a trainer without a photo, owners, Seen by, the team cards). Its two colours are set in code from the theme, because with colour classes the letters were invisible in dark mode on Android (fixed 2026-11-14). A name with no capital letters (an Arabic name) shows a person sign instead of an empty circle. Give it the name, the size and the letters' text classes.
