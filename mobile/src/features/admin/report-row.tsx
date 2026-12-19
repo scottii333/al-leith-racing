@@ -70,15 +70,3 @@ export function ReportRow({ report, now, onPress }: ReportRowProps) {
     </Pressable>
   );
 }
-
-/** What was done, on a small cream pill, then who closed it. */
-export function Outcome({ label, closer }: { label: string; closer?: string }) {
-  return (
-    <View className="mt-xs flex-row flex-wrap items-center gap-sm">
-      <View className="rounded-full bg-tint px-sm py-hair">
-        <Text className="text-caption font-semibold text-primary">{label}</Text>
-      </View>
-      {closer ? <Text className="text-caption text-muted">{closer}</Text> : null}
-    </View>
-  );
-}

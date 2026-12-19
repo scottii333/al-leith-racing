@@ -43,7 +43,6 @@
     "welcome": "مرحبًا بعودتك",
     "subtitle": "سجّل الدخول إلى Al Leith Racing",
     "forgot": "نسيت كلمة المرور؟",
-    "ok": "حسنًا",
     "errors": {
       "email": "أدخل بريدك الإلكتروني، مثل name@example.com.",
       "password": "أدخل كلمة المرور.",
@@ -859,7 +858,6 @@
       "cancel": "إلغاء",
       "changePhoto": "تغيير صورة الملف الشخصي",
       "bio": "نبذة",
-      "bioCount": "{used}/{max}",
       "name": "الاسم",
       "nameLocked": "تحدد Al Leith Racing اسمك."
     },
@@ -1188,7 +1186,6 @@
     "cantLoad": "تعذّر تحميل الانتصارات",
     "showMore": "عرض المزيد",
     "moreLabel": "المزيد، {race}",
-    "rowLabel": "{race}، {racecourse}، {date}",
     "form": {
       "title": "إضافة فوز",
       "cancel": "إلغاء",
