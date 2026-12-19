@@ -14,6 +14,7 @@ import { useTranslation } from '@/i18n';
 import { useRecordView } from '@/lib/api/update-views';
 
 import { DoubleTapLike } from './double-tap-like';
+import { PostPhoto } from './post-photo';
 import { useVideoWords } from './video-words';
 
 type PostMediaProps = {
@@ -92,7 +93,7 @@ type MediaItemProps = {
   item: PostMediaItem;
   postKey: string;
   liked: boolean;
-  horse: string;
+  horse?: string;
   active: boolean;
   width: number;
   height: number;
@@ -101,10 +102,42 @@ type MediaItemProps = {
 };
 
 /**
- * One video. In the feed a tap on a playing video pauses it, otherwise it opens the update; on the
+ * One photo or video. In the feed a tap on a playing video pauses it, otherwise it opens the update; on the
  * update's page one tap plays or pauses and a double-tap likes it.
  */
 function MediaItem({ item, postKey, liked, horse, active, width, height, onOpen }: MediaItemProps) {
+  if (item.kind === 'photo') {
+    return (
+      <PostPhoto
+        uri={item.uri}
+        postKey={postKey}
+        liked={liked}
+        horse={horse}
+        width={width}
+        height={height}
+        onOpen={onOpen}
+      />
+    );
+  }
+  return (
+    <VideoItem
+      item={item}
+      postKey={postKey}
+      liked={liked}
+      horse={horse}
+      active={active}
+      width={width}
+      height={height}
+      onOpen={onOpen}
+    />
+  );
+}
+
+type VideoItemProps = Omit<MediaItemProps, 'item'> & {
+  item: Extract<PostMediaItem, { kind: 'video' }>;
+};
+
+function VideoItem({ item, postKey, liked, horse, active, width, height, onOpen }: VideoItemProps) {
   const { t } = useTranslation();
   const words = useVideoWords(horse);
   const recordView = useRecordView();

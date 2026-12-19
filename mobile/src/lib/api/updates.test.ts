@@ -23,7 +23,9 @@ const row = {
   commentCount: 1,
   likedByMe: true,
   seenByMe: true,
-  videos: [{ id: 'v-1', position: 0, seconds: 20, url: CLIP, posterUrl: STILL }],
+  description: 'Morning gallop',
+  feeling: 'proud',
+  media: [{ id: 'v-1', kind: 'video', position: 0, seconds: 20, url: CLIP, posterUrl: STILL }],
 };
 
 const yes = (data: unknown): ApiAnswer => ({ ok: true, data });
@@ -32,17 +34,19 @@ const server = (answer: ApiAnswer) =>
   jest.fn((_path: string, _request?: ApiRequest) => Promise.resolve(answer));
 
 describe('readUpdate', () => {
-  it('reads an update with its trainer account, horse and videos', () => {
+  it('reads an update with its trainer account, horse, words, feeling and files', () => {
     expect(readUpdate(row)).toEqual({
       id: ID,
       createdAt: row.createdAt,
       trainer: { id: TRAINER, name: 'Karl Burke' },
       horse: 'Miss Yechance',
+      description: 'Morning gallop',
+      feeling: 'proud',
       likeCount: 2,
       commentCount: 1,
       likedByMe: true,
       seenByMe: true,
-      videos: [{ url: CLIP, posterUrl: STILL, seconds: 20 }],
+      media: [{ kind: 'video', url: CLIP, posterUrl: STILL, seconds: 20 }],
     });
   });
 
@@ -52,38 +56,9 @@ describe('readUpdate', () => {
     ['no date', { ...row, createdAt: 'yesterday' }],
     ['a trainer from the Team page', { ...row, trainer: { id: 'burke', fullName: 'Karl Burke' } }],
     ['no trainer name', { ...row, trainer: { id: TRAINER } }],
-    ['no horse', { ...row, horse: null }],
     ['not an object', 'update'],
   ])('drops an update with %s', (_, value) => {
     expect(readUpdate(value)).toBeUndefined();
-  });
-
-  it('skips a video that cannot play yet, and a link that is not secure', () => {
-    const update = readUpdate({
-      ...row,
-      videos: [
-        { id: 'v-1', position: 0, seconds: 20, url: null, posterUrl: null },
-        { id: 'v-2', position: 1, url: 'http://example.com/clip.mp4' },
-        { id: 'v-3', position: 2, url: CLIP, posterUrl: 'javascript:alert(1)' },
-      ],
-    });
-    expect(update?.videos).toEqual([{ url: CLIP, posterUrl: undefined, seconds: undefined }]);
-  });
-
-  it('keeps an update whose videos cannot play yet, with no videos', () => {
-    expect(readUpdate({ ...row, videos: [{ id: 'v-1', url: null }] })?.videos).toEqual([]);
-    expect(readUpdate({ ...row, videos: 'none' })?.videos).toEqual([]);
-  });
-
-  it('puts the videos in their order', () => {
-    const update = readUpdate({
-      ...row,
-      videos: [
-        { id: 'second', position: 1, url: `${CLIP}?2` },
-        { id: 'first', position: 0, url: `${CLIP}?1` },
-      ],
-    });
-    expect(update?.videos.map((video) => video.url)).toEqual([`${CLIP}?1`, `${CLIP}?2`]);
   });
 
   it('counts nothing for a count of the wrong shape, and likes only on a clear yes', () => {

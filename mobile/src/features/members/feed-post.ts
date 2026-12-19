@@ -1,9 +1,12 @@
 import { useMemo } from 'react';
 
+import type { Feeling } from '@/lib/data/update-feelings';
 import { type ServerUpdate, useFeed, useTrainerUpdates } from '@/lib/api/updates';
 
-/** One video of a post, with a still to show before it plays and its length in seconds when known. */
-export type PostMediaItem = { kind: 'video'; uri: string; poster?: string; seconds?: number };
+/** One photo or video of a post; a video has a still to show before it plays and its length when known. */
+export type PostMediaItem =
+  | { kind: 'photo'; uri: string }
+  | { kind: 'video'; uri: string; poster?: string; seconds?: number };
 
 /** How many members like an update and whether the signed-in person is one of them, from our server. */
 export type PostLikes = { count: number; mine: boolean };
@@ -12,8 +15,8 @@ export type PostLikes = { count: number; mine: boolean };
 export type PostAuthor = { id: string; name: string };
 
 /**
- * One update in the members' feed: the trainer who posted it, which of their horses it is about,
- * and its videos. Updates are videos only (decision 0027).
+ * One update in the members' feed: the trainer who posted it, the horse it is about when there is
+ * one, its photos and videos, and the trainer's feeling and words (decision 0085).
  */
 export type FeedPost = {
   /** The update's id on our server. */
@@ -21,8 +24,10 @@ export type FeedPost = {
   /** When it was posted, as an ISO date and time. */
   createdAt: string;
   author: PostAuthor;
-  horse: string;
-  /** The videos that can play, in order; none while a new upload is still being prepared. */
+  horse?: string;
+  description?: string;
+  feeling?: Feeling;
+  /** The photos and videos that can be shown, in order. */
   media: PostMediaItem[];
   likes: PostLikes;
   /** How many comments the update has, from our server. */
@@ -36,12 +41,13 @@ export function toFeedPost(update: ServerUpdate): FeedPost {
     createdAt: update.createdAt,
     author: update.trainer,
     horse: update.horse,
-    media: update.videos.map((video) => ({
-      kind: 'video',
-      uri: video.url,
-      poster: video.posterUrl,
-      seconds: video.seconds,
-    })),
+    description: update.description,
+    feeling: update.feeling,
+    media: update.media.map((file) =>
+      file.kind === 'photo'
+        ? { kind: 'photo', uri: file.url }
+        : { kind: 'video', uri: file.url, poster: file.posterUrl, seconds: file.seconds },
+    ),
     likes: { count: update.likeCount, mine: update.likedByMe },
     comments: update.commentCount,
   };

@@ -21,6 +21,15 @@ describe('serverNoticeWords', () => {
     });
   });
 
+  it.each([
+    ['newPost', 'posted an update.'],
+    ['postLiked', 'liked your update.'],
+    ['newComment', 'commented on your update.'],
+  ] as const)('does not name a horse when the update has none (%s)', (kind, text) => {
+    const notice: ServerNotice = { ...base, kind, actorName: 'Karl Burke' };
+    expect(serverNoticeWords(notice, 'en').text).toBe(text);
+  });
+
   it.each(['newPost', 'postLiked', 'newComment'] as const)(
     'opens the update itself from a %s notification when its id is known',
     (kind) => {

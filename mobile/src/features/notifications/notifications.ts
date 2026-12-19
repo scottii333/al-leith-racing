@@ -85,24 +85,27 @@ function postWords(notice: PostNotice, language: Language): NoticeWords {
     notice.kind === 'newPost'
       ? post.author.name
       : translate(language, `team.members.${notice.by.key}.name`);
-  const horse = { horse: post.horse };
+  const say = (key: 'newPost' | 'postLiked' | 'newComment') =>
+    post.horse
+      ? translate(language, `notifications.${key}`, { horse: post.horse })
+      : translate(language, `notifications.${key}Plain`);
   switch (notice.kind) {
     case 'newPost':
       return {
         who,
-        text: translate(language, 'notifications.newPost', horse),
+        text: say('newPost'),
         href: `/members/post/${post.key}`,
       };
     case 'postLiked':
       return {
         who,
-        text: translate(language, 'notifications.postLiked', horse),
+        text: say('postLiked'),
         href: `/members/likes/${post.key}`,
       };
     case 'newComment':
       return {
         who,
-        text: translate(language, 'notifications.newComment', horse),
+        text: say('newComment'),
         href: `/members/comments/${post.key}`,
       };
   }

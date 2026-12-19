@@ -99,19 +99,25 @@ export function PostsRow({ posts, tile }: { posts: readonly FeedPost[]; tile: nu
   );
 }
 
-/** A post's square: its first video's still with a play mark, or a plain square while none can play. */
+/** The picture of a post's square and the mark in its corner. */
+function tileLook(post: FeedPost) {
+  const first = post.media[0];
+  const stillUri = first?.kind === 'video' ? first.poster : first?.uri;
+  const corner = post.media.length > 1 ? 'photos' : first?.kind === 'video' ? 'play' : undefined;
+  return { still: stillUri ? { uri: stillUri } : undefined, corner } as const;
+}
+
+/** A post's square: its first photo, or the still of its first video with a play mark, or a plain square while there is none. */
 function PostTile({ post, tile }: { post: FeedPost; tile: number }) {
   const theme = useTheme();
-  const first = post.media[0];
-  const still = first?.poster ? { uri: first.poster } : undefined;
-  const corner = post.media.length > 1 ? 'photos' : first ? 'play' : undefined;
+  const { still, corner } = tileLook(post);
 
   return (
     <View className="bg-tint" style={{ width: tile, height: tile }}>
       {still ? (
         <Image
           source={still}
-          alt={post.horse}
+          alt={post.horse ?? ''}
           contentFit="cover"
           transition={200}
           style={{ width: tile, height: tile }}

@@ -693,7 +693,9 @@
       "addComment": "Add a comment…",
       "doubleTapHint": "Double-tap the photo to like it.",
       "cantLoad": "Could not load this update",
-      "videoNotReady": "Video not ready"
+      "videoNotReady": "Video not ready",
+      "photo": "Photo",
+      "photoAbout": "Photo about {horse}"
     },
     "roles": {
       "trainer": "Trainer",
@@ -918,7 +920,10 @@
       "update": "reported an update.",
       "comment": "reported a comment.",
       "member": "reported an account."
-    }
+    },
+    "newPostPlain": "posted an update.",
+    "postLikedPlain": "liked your update.",
+    "newCommentPlain": "commented on your update."
   },
   "newPost": {
     "title": "New update",

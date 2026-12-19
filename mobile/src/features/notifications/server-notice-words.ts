@@ -11,7 +11,9 @@ type Words = (notice: ServerNotice, say: Say, language: Language) => NoticeWords
 // The update's own page; without its id, Updates. Notifications sits in the Updates tab, so a push keeps Back.
 const updateWords: Words = (notice, say) => ({
   who: notice.actorName ?? say('notifications.club'),
-  text: say(`notifications.${notice.kind as 'newPost'}`, { horse: notice.horseName ?? '' }),
+  text: notice.horseName
+    ? say(`notifications.${notice.kind as 'newPost'}`, { horse: notice.horseName })
+    : say(`notifications.${notice.kind as 'newPost'}Plain`),
   href: notice.updateId ? `/members/post/${encodeURIComponent(notice.updateId)}` : '/members/home',
 });
 

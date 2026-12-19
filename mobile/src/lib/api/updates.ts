@@ -3,11 +3,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiFailure, type ApiAnswer, type ApiRequest } from '@/lib/api/client';
 import { accountIdOf } from '@/lib/api/members';
 import { callApi } from '@/lib/api/our-api';
-import { record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { oneOf, record, text, uuid, wholeNumber } from '@/lib/api/read';
+import { FEELINGS, type Feeling } from '@/lib/data/update-feelings';
 import { type Session, useSession } from '@/lib/session';
 
-/** One video of an update that can play: its link and still come from our server. */
-export type ServerVideo = { url: string; posterUrl?: string; seconds?: number };
+/** One photo or video of an update that can be shown: its link, and a video's still, come from our server. */
+export type ServerMedia = {
+  kind: 'photo' | 'video';
+  url: string;
+  posterUrl?: string;
+  seconds?: number;
+};
 
 /** A trainer's update from our server. Its trainer is an account (decision 0063), not a Team page key. */
 export type ServerUpdate = {
@@ -15,8 +21,12 @@ export type ServerUpdate = {
   /** When it was posted, as an ISO date and time. */
   createdAt: string;
   trainer: { id: string; name: string };
-  /** The horse's name. */
-  horse: string;
+  /** The horse's name; an update may be about no horse (decision 0085). */
+  horse?: string;
+  /** The trainer's words, when there are any. */
+  description?: string;
+  /** How the trainer felt, one of our eight. */
+  feeling?: Feeling;
   /** How many members like it, and whether the signed-in person does. */
   likeCount: number;
   /** Kept for the comments step, which moves them to our server next. */
@@ -24,8 +34,8 @@ export type ServerUpdate = {
   likedByMe: boolean;
   /** True once this person's Play is kept on our server; drives the owners' Unseen filter. */
   seenByMe: boolean;
-  /** Only the videos that can play, in their order. */
-  videos: ServerVideo[];
+  /** Only the photos and videos that can be shown, in their order. */
+  media: ServerMedia[];
 };
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
@@ -52,12 +62,14 @@ const date = (value: unknown) => {
   return written && !Number.isNaN(Date.parse(written)) ? written : undefined;
 };
 
-/** A video that can play, or nothing: a video without a link yet is left out. */
-function readVideo(value: unknown): (ServerVideo & { position: number }) | undefined {
+/** A photo or video that can be shown, or nothing: a file without a link yet is left out. */
+function readOneMedia(value: unknown): (ServerMedia & { position: number }) | undefined {
   const row = record(value) ?? {};
   const url = secureLink(row.url);
-  if (!url) return undefined;
+  const kind = oneOf(['photo', 'video'] as const, row.kind);
+  if (!url || !kind) return undefined;
   return {
+    kind,
     url,
     posterUrl: secureLink(row.posterUrl),
     seconds: wholeNumber(row.seconds),
@@ -65,13 +77,13 @@ function readVideo(value: unknown): (ServerVideo & { position: number }) | undef
   };
 }
 
-function readVideos(value: unknown): ServerVideo[] {
+function readMedia(value: unknown): ServerMedia[] {
   if (!Array.isArray(value)) return [];
   return value
-    .map(readVideo)
-    .filter((video) => video !== undefined)
+    .map(readOneMedia)
+    .filter((file) => file !== undefined)
     .sort((a, b) => a.position - b.position)
-    .map(({ url, posterUrl, seconds }) => ({ url, posterUrl, seconds }));
+    .map(({ kind, url, posterUrl, seconds }) => ({ kind, url, posterUrl, seconds }));
 }
 
 function readTrainer(value: unknown): ServerUpdate['trainer'] | undefined {
@@ -89,18 +101,19 @@ export function readUpdate(value: unknown): ServerUpdate | undefined {
   const id = updateIdOf(row.id);
   const createdAt = date(row.createdAt);
   const trainer = readTrainer(row.trainer);
-  const horse = horseName(row.horse);
-  if (!id || !createdAt || !trainer || !horse) return undefined;
+  if (!id || !createdAt || !trainer) return undefined;
   return {
     id,
     createdAt,
     trainer,
-    horse,
+    horse: horseName(row.horse),
+    description: text(row.description),
+    feeling: oneOf(FEELINGS, row.feeling),
     likeCount: count(row.likeCount),
     commentCount: count(row.commentCount),
     likedByMe: row.likedByMe === true,
     seenByMe: row.seenByMe === true,
-    videos: readVideos(row.videos),
+    media: readMedia(row.media),
   };
 }
 

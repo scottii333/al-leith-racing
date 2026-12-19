@@ -27,7 +27,12 @@ describe('toFeedPost', () => {
     commentCount: 3,
     likedByMe: true,
     seenByMe: false,
-    videos: [{ url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 }],
+    description: 'Morning gallop',
+    feeling: 'proud',
+    media: [
+      { kind: 'video', url: 'https://example.com/a.mp4', posterUrl: undefined, seconds: 20 },
+      { kind: 'photo', url: 'https://example.com/b.jpg' },
+    ],
   };
 
   it("keeps the server id as the post's key, the trainer's account as its author, the likes and the comment count", () => {
@@ -36,14 +41,31 @@ describe('toFeedPost', () => {
       createdAt: update.createdAt,
       author: KARL,
       horse: 'Miss Yechance',
-      media: [{ kind: 'video', uri: 'https://example.com/a.mp4', poster: undefined, seconds: 20 }],
+      description: 'Morning gallop',
+      feeling: 'proud',
+      media: [
+        { kind: 'video', uri: 'https://example.com/a.mp4', poster: undefined, seconds: 20 },
+        { kind: 'photo', uri: 'https://example.com/b.jpg' },
+      ],
       likes: { count: 2, mine: true },
       comments: 3,
     });
   });
 
-  it('has no media while no video can play yet', () => {
-    expect(toFeedPost({ ...update, videos: [] }).media).toEqual([]);
+  it('has no media while no file can be shown yet', () => {
+    expect(toFeedPost({ ...update, media: [] }).media).toEqual([]);
+  });
+
+  it('has no horse, feeling or words when the update has none', () => {
+    const plain = toFeedPost({
+      ...update,
+      horse: undefined,
+      description: undefined,
+      feeling: undefined,
+    });
+    expect(plain.horse).toBeUndefined();
+    expect(plain.feeling).toBeUndefined();
+    expect(plain.description).toBeUndefined();
   });
 });
 

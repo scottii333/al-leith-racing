@@ -693,7 +693,9 @@
       "addComment": "أضف تعليقًا…",
       "doubleTapHint": "انقر نقرًا مزدوجًا على الصورة للإعجاب بها.",
       "cantLoad": "تعذّر تحميل هذا التحديث",
-      "videoNotReady": "الفيديو غير جاهز"
+      "videoNotReady": "الفيديو غير جاهز",
+      "photo": "صورة",
+      "photoAbout": "صورة عن {horse}"
     },
     "roles": {
       "trainer": "مدرّب",
@@ -918,7 +920,10 @@
       "update": "أبلغ عن تحديث.",
       "comment": "أبلغ عن تعليق.",
       "member": "أبلغ عن حساب."
-    }
+    },
+    "newPostPlain": "نشر تحديثًا.",
+    "postLikedPlain": "أعجبه تحديثك.",
+    "newCommentPlain": "علّق على تحديثك."
   },
   "newPost": {
     "title": "تحديث جديد",

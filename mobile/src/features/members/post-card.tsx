@@ -14,6 +14,7 @@ import { formatMoment } from '@/lib/format-date';
 import { useSession } from '@/lib/session';
 
 import type { FeedPost } from './feed-post';
+import { PostCaption } from './post-caption';
 
 const AVATAR = 36;
 
@@ -88,9 +89,7 @@ export function PostCard({ post, width, photoHeight, edge, openHref, onScreen }:
       <PostActions post={post} edge={edge} />
       <SeenBy postKey={post.key} author={author.id} edge={edge} onScreen={onScreen} />
 
-      <Text className="text-body text-foreground" style={{ paddingHorizontal: edge }}>
-        <Text className="font-semibold">{post.horse}</Text>
-      </Text>
+      <PostCaption post={post} edge={edge} shortened={openHref !== undefined} />
       <CommentsLink postKey={post.key} count={post.comments} edge={edge} />
     </View>
   );
