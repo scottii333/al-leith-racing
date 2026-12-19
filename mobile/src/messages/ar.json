@@ -892,7 +892,21 @@
     "cantDelete": "تعذّر الحذف",
     "cancel": "إلغاء",
     "save": "حفظ",
-    "editing": "تعديل تعليقك"
+    "editing": "تعديل تعليقك",
+    "reply": "ردّ",
+    "replyingTo": "ردًّا على {name}",
+    "cancelReply": "إلغاء الرد",
+    "viewReplies": {
+      "one": "عرض ردّ واحد",
+      "two": "عرض الردّين",
+      "few": "عرض {count} ردود",
+      "many": "عرض {count} ردًّا",
+      "other": "عرض {count} ردًّا",
+      "zero": "عرض {count} ردًّا"
+    },
+    "hideReplies": "إخفاء الردود",
+    "moreReplies": "ردود أخرى",
+    "cantLoadReplies": "تعذّر تحميل الردود"
   },
   "likes": {
     "title": "الإعجابات",

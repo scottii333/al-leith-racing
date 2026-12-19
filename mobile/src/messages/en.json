@@ -892,7 +892,21 @@
     "cantDelete": "Could not delete",
     "cancel": "Cancel",
     "save": "Save",
-    "editing": "Editing your comment"
+    "editing": "Editing your comment",
+    "reply": "Reply",
+    "replyingTo": "Replying to {name}",
+    "cancelReply": "Cancel reply",
+    "viewReplies": {
+      "one": "View 1 reply",
+      "two": "View {count} replies",
+      "few": "View {count} replies",
+      "many": "View {count} replies",
+      "other": "View {count} replies",
+      "zero": "View {count} replies"
+    },
+    "hideReplies": "Hide replies",
+    "moreReplies": "More replies",
+    "cantLoadReplies": "Could not load replies"
   },
   "likes": {
     "title": "Likes",
