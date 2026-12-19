@@ -79,5 +79,10 @@ export const profiles = app.table(
       sql`(${t.rulesAcceptedAt} is null) = (${t.rulesVersion} is null)`,
     ),
     check('profiles_rules_version_positive', sql`${t.rulesVersion} > 0`),
+    // Decision 0089: a member's one photo lives in their own folder and is a photo file.
+    check(
+      'profiles_photo_key',
+      sql`starts_with(${t.photoKey}, 'profiles/' || ${t.id}::text || '/') and ${t.photoKey} ~ '\\.(jpg|png|heic)$' and char_length(${t.photoKey}) <= 200`,
+    ),
   ],
 );

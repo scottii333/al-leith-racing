@@ -233,6 +233,50 @@ describe('Database rules (e2e)', () => {
     }
   });
 
+  it('keeps a photo inside its own horse or member folder and to a photo file ending (decision 0089)', async () => {
+    const file = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
+    const setHorse = (photoKey: string | null) =>
+      db.update(horses).set({ photoKey }).where(eq(horses.id, s.horse.id));
+    const setMember = (photoKey: string | null) =>
+      db
+        .update(profiles)
+        .set({ photoKey })
+        .where(eq(profiles.id, s.trainer.id));
+    for (const ext of ['jpg', 'png', 'heic']) {
+      expect(
+        await refusal(() => setHorse(`horses/${s.horse.id}/${file}.${ext}`)),
+      ).toBeUndefined();
+      expect(
+        await refusal(() =>
+          setMember(`profiles/${s.trainer.id}/${file}.${ext}`),
+        ),
+      ).toBeUndefined();
+    }
+    for (const key of [
+      `horses/${s.trainer.id}/${file}.jpg`,
+      `profiles/${s.horse.id}/${file}.jpg`,
+      `updates/${s.trainer.id}/${file}.jpg`,
+      `horses/${s.horse.id}/${file}.mp4`,
+      `horses/${s.horse.id}/${file}.jpgx`,
+      `horses/${s.horse.id}/${'a'.repeat(200)}.jpg`,
+      `${s.horse.id}/${file}.jpg`,
+      '',
+    ]) {
+      expect(await refusal(() => setHorse(key))).toBe(CHECK);
+    }
+    // A member's folder is their own: a key of another member's folder, or of a horse, is refused.
+    expect(
+      await refusal(() =>
+        setMember(`profiles/${s.otherTrainer.id}/${file}.jpg`),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await refusal(() => setMember(`horses/${s.horse.id}/${file}.jpg`)),
+    ).toBe(CHECK);
+    expect(await refusal(() => setHorse(null))).toBeUndefined();
+    expect(await refusal(() => setMember(null))).toBeUndefined();
+  });
+
   it('counts only horses that are not removed for a name and a link, so a removed horse can be added again (decision 0077)', async () => {
     const horse = (name: string, slug: string) =>
       db

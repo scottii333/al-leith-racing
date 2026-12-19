@@ -70,6 +70,11 @@ export const horses = app.table(
       'horses_dam',
       sql`char_length(${t.dam}) between 1 and 80 and ${t.dam} = btrim(${t.dam})`,
     ),
+    // Decision 0089: a horse's one photo lives in its own folder and is a photo file, so no horse can show another's picture.
+    check(
+      'horses_photo_key',
+      sql`starts_with(${t.photoKey}, 'horses/' || ${t.id}::text || '/') and ${t.photoKey} ~ '\\.(jpg|png|heic)$' and char_length(${t.photoKey}) <= 200`,
+    ),
     // The upper limit moves with the calendar, so our API checks it; the database refuses only nonsense.
     check('horses_foaled_year', sql`${t.foaledYear} >= 1900`),
     // R9: not already in the stable, whatever the capitals. A removed horse does not count, so its name can be added again (decision 0077).

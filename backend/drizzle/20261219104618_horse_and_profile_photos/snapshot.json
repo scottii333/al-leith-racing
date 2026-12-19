@@ -1,0 +1,73 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "983705f7-667e-4f69-a79a-e1ff84812294",
+  "prevIds": [
+    "05ab97c4-6c94-4c66-8649-c7fcb9367247"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "profiles"
+      ],
+      "writes": [
+        "s|ck|app.profiles.profiles_photo_key",
+        "n|ck|app.profiles.profiles_photo_key",
+        "e|ck|app.profiles.profiles_photo_key",
+        "n|con|app.profiles.profiles_photo_key"
+      ],
+      "reads": [
+        "n|tbl|app.profiles",
+        "n|sch|app",
+        "n|col|app.profiles.photo_key",
+        "n|col|app.profiles.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "horses"
+      ],
+      "writes": [
+        "s|ck|app.horses.horses_photo_key",
+        "n|ck|app.horses.horses_photo_key",
+        "e|ck|app.horses.horses_photo_key",
+        "n|con|app.horses.horses_photo_key"
+      ],
+      "reads": [
+        "n|tbl|app.horses",
+        "n|sch|app",
+        "n|col|app.horses.photo_key",
+        "n|col|app.horses.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "profiles",
+        "name": "profiles_photo_key",
+        "value": "starts_with(\"photo_key\", 'profiles/' || \"id\"::text || '/') and \"photo_key\" ~ '\\.(jpg|png|heic)$' and char_length(\"photo_key\") <= 200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "horses",
+        "name": "horses_photo_key",
+        "value": "starts_with(\"photo_key\", 'horses/' || \"id\"::text || '/') and \"photo_key\" ~ '\\.(jpg|png|heic)$' and char_length(\"photo_key\") <= 200",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
