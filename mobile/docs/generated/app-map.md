@@ -333,6 +333,7 @@ flowchart TD
   nfeatures_report["features/report"] --> ncomponents_ui["components/ui"]
   nfeatures_report["features/report"] --> nfeatures_admin["features/admin"]
   nfeatures_report["features/report"] --> nfeatures_settings["features/settings"]
+  nfeatures_report["features/report"] --> nhooks["hooks"]
   nfeatures_report["features/report"] --> ni18n["i18n"]
   nfeatures_report["features/report"] --> nlib["lib"]
   nfeatures_search["features/search"] --> ncomponents_ui["components/ui"]

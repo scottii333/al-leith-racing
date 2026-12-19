@@ -49,8 +49,8 @@ export function reportBody(report: ReadyReport): ReportBody {
 }
 
 /**
- * How a report ended. Already reported is taken like sent, and not found means the thing was
- * removed meanwhile; refused covers a report our server does not allow.
+ * How a report ended. Already reported is shown like sent (see `reportOutcome`), and not found means
+ * the thing was removed meanwhile; refused covers a report our server does not allow.
  */
 export type ReportResult = 'sent' | 'already-reported' | 'not-found' | SaveProblem;
 

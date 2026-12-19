@@ -37,7 +37,7 @@ export function SheetFrame({ children, ...header }: SheetFrameProps) {
 export function LockNote({ text }: { text: string }) {
   const theme = useTheme();
   return (
-    <View className="flex-row items-center gap-sm rounded-lg bg-tint px-md py-compact">
+    <View className="flex-row items-center gap-sm rounded-lg bg-tint px-md py-snug">
       <Icon name="lock" size={14} color={theme.foreground} />
       <Text className="flex-1 text-row-note text-foreground">{text}</Text>
     </View>

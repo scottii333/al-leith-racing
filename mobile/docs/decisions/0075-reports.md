@@ -23,7 +23,7 @@ The owner decided that the system admin removing a member's access covers Apple'
   - An account that was invited but has not signed in yet can be reported like any other: the admin invited it, so it is already part of the service.
   - Something the member cannot see (another trainer's update, its comments, another trainer's account), something removed, or something that does not exist answers "not found" (404), like every other address. Our server looks for it first, so a report never reveals that it exists.
 - **A report has a reason:** spam or advertising (`spam`); rude, abusive or hateful (`abuse`); false or misleading (`false`); something else (`other`). An explanation of up to 500 letters is optional, and required for "Something else". Spaces at the ends do not count.
-- **Once while open:** the same person reporting the same thing again, while their report is still open, gets "Already reported" (409). The database holds this rule (a unique index on open reports), so a double tap or two requests at once cannot make two.
+- **Once while open:** the same person reporting the same thing again, while their report is still open, gets "Already reported" (409) from our server. The app shows that answer exactly like "Report sent" (decision 2026-12-20), so the reporter learns nothing extra, and there are no separate words for it. The database holds this rule (a unique index on open reports), so a double tap or two requests at once cannot make two.
 - **Who is told:** every system admin gets a "new report" notification, saved in the same step as the report (all or nothing). Nobody else is told. The reported member is never told who reported them, and the reporter is not told the outcome: the answer is only the report's number.
 - **Kept for the admin:** each report stays open until the admin closes it, saying who closed it, when, and what was done (Remove content, Remove access or No action).
 - **When the reported thing is deleted for good** (a member deleting their account, rule R21), the reports about their updates and comments go with them, since nothing is left to act on. Reports about the account itself stay, because an empty account record stays ([decision 0066](./0066-account-deletion.md)).
@@ -31,7 +31,9 @@ The owner decided that the system admin removing a member's access covers Apple'
 
 ## App part
 
-Built 2026-12-16 (issue #206): the app's call to `POST /reports` with its checks, the sheet's words in English and Arabic, and the admin's "new report" notification, which opens the Account tab for now (`src/lib/api/reports.ts`, `src/lib/api/notifications.ts`, `src/features/notifications/server-notice-words.ts`, with tests). The Report choices on an update, a comment and a profile, and the sheet itself, come next.
+Built 2026-12-16 (issue #206): the app's call to `POST /reports` with its checks, the sheet's words in English and Arabic, and the admin's "new report" notification, which opens the Account tab for now (`src/lib/api/reports.ts`, `src/lib/api/notifications.ts`, `src/features/notifications/server-notice-words.ts`, with tests). The Report choices on an update, a comment and a profile, and the sheet itself, came next and are built.
+
+Report sheet, matched to the canvas 2026-12-20: the reason rows are 48 high and read as radio buttons; the lock note is 40 high; the title is one line and centred on the screen; Cancel and a sent report go back to the page under the sheet, or to the Updates feed when a link opened the sheet with nothing under it (`useBack`); a link that may not be reported says "Report" and "This cannot be reported."; and an already open report shows "Report sent" like a new one.
 
 ## Admin part
 

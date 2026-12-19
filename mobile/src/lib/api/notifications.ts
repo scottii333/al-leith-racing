@@ -109,16 +109,15 @@ function readReport(value: unknown): ServerNotice['report'] {
   return id && REPORT_KINDS.includes(kind) ? { id, kind } : undefined;
 }
 
-const withUpdate = (notice: ServerNotice) =>
-  notice.actorName !== undefined && notice.horseName !== undefined;
+// An update may have no horse, so these rows need only who acted.
+const withUpdate = (notice: ServerNotice) => notice.actorName !== undefined;
 
 /** What each kind needs to be shown; a row without it is left out. */
 const COMPLETE: Record<ServerNoticeKind, (notice: ServerNotice) => boolean> = {
   newPost: withUpdate,
   postLiked: withUpdate,
   newComment: withUpdate,
-  // The update may have no horse now, so a reply needs only who wrote it.
-  newReply: (notice) => notice.actorName !== undefined,
+  newReply: withUpdate,
   horseAdded: (notice) => notice.horseName !== undefined,
   newWin: (notice) => notice.win !== undefined,
   raceDay: (notice) => notice.raceDay !== undefined,

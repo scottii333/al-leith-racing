@@ -19,6 +19,7 @@ describe('envSchema', () => {
       PORT: 4000,
       DATABASE_URL: url,
       CORS_ORIGINS: [],
+      TRUSTED_PROXIES: 0,
       ...cognito,
     });
   });
