@@ -13,6 +13,7 @@ import { loadState } from '@/lib/api/load-state';
 
 import { CommentBox } from './comment-box';
 import { CommentRow } from './comment-row';
+import { NoComments } from './no-comments';
 import { PersonRowsShape, SheetNotLoaded, useSheetPost } from './sheet-post';
 
 /** An update's comments in a sheet, from our server: the list, and a box at the bottom to write one. */
@@ -46,7 +47,7 @@ export function CommentsSheet({ postKey }: { postKey: string | undefined }) {
         renderItem={({ item }) => (
           <CommentRow comment={item} now={openedAt} postKey={key} onEdit={setEditing} />
         )}
-        contentContainerClassName="gap-lg px-md pb-md"
+        contentContainerClassName="grow gap-lg px-md pb-md"
         onEndReached={server.loadMore}
         onEndReachedThreshold={0.5}
         ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
@@ -91,7 +92,7 @@ function CommentsNotShown({ server }: { server: ReturnType<typeof useComments> }
         <LoadProblem title={t('comments.cantLoad')} onRetry={server.reload} />
       </View>
     );
-  return state === 'ready' ? <Text className={quiet}>{t('comments.empty')}</Text> : null;
+  return state === 'ready' ? <NoComments /> : null;
 }
 
 /** The sheet's title, with a short note under it. Also used by the Likes sheet. */
