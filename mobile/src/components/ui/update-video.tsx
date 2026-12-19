@@ -20,8 +20,6 @@ import {
 } from '@/components/ui/update-video-controls';
 import { allowRotationForVideo } from '@/hooks/use-orientation-lock';
 
-export type { UpdateVideoWords } from '@/components/ui/update-video-controls';
-
 /** What a parent can do with the video, for taps on the picture itself. */
 export type UpdateVideoHandle = { toggle: () => void; isPlaying: () => boolean };
 

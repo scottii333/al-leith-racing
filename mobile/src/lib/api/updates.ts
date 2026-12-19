@@ -9,7 +9,7 @@ import { FEELINGS, type Feeling } from '@/lib/data/update-feelings';
 import { type Session, useSession } from '@/lib/session';
 
 /** One photo or video of an update that can be shown: its link, and a video's still, come from our server. */
-export type ServerMedia = {
+type ServerMedia = {
   /** Our server's name for this file; an edit sends it to keep the file. */
   id: string;
   kind: 'photo' | 'video';

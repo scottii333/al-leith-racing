@@ -27,5 +27,6 @@ import { TrainerAccountsController } from './trainer-accounts.controller.js';
         ),
     },
   ],
+  exports: [MemberAccounts],
 })
 export class ProfilesModule {}

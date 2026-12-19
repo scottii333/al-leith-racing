@@ -49,7 +49,7 @@ export function OwnerHorsesScreen() {
             <Text accessibilityRole="header" className="font-display text-hero text-foreground">
               {t('ownerHorses.title')}
             </Text>
-            <HorsesFilterBar horses={owner} loaded={loaded} />
+            <HorsesFilterBar horses={owner} loaded={loaded} failed={state === 'problem'} />
             {loaded && server.failed ? (
               <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
             ) : null}

@@ -10,7 +10,7 @@ import { useSession } from '@/lib/session';
 type ApiCall = ReturnType<typeof createApiClient>;
 
 /** What a notification is about. A row of a kind this app does not know yet is left out. */
-export const NOTICE_KINDS = [
+const NOTICE_KINDS = [
   'newPost',
   'postLiked',
   'newComment',
@@ -60,7 +60,7 @@ export const noticesKey = (person: string | undefined) =>
   ['notifications', 'list', person] as const;
 
 /** The most our server sends in one page; older ones are not shown. */
-export const NOTICES_PAGE = 50;
+const NOTICES_PAGE = 50;
 
 const isKind = (value: unknown): value is ServerNoticeKind =>
   NOTICE_KINDS.includes(value as ServerNoticeKind);

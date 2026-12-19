@@ -13,7 +13,7 @@ import type { EditMedia } from '@/lib/edit-update';
 import { mergeMedia, pickMedia } from '@/lib/pick-photo';
 
 /** The most photos and videos in one update. */
-export const MEDIA_MAX = 5;
+const MEDIA_MAX = 5;
 const THUMB = size.thumb;
 
 type MediaPickerProps = {

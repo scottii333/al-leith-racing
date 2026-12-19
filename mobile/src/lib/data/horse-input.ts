@@ -29,7 +29,7 @@ export const PARENT_MAX = 80;
 /** The longest name racing authorities accept is 18 letters; we allow a little more for the country. */
 export const NAME_MAX = 30;
 /** The oldest year a racehorse in training could have been born. */
-export const OLDEST_YEAR_BACK = 25;
+const OLDEST_YEAR_BACK = 25;
 
 /** The oldest and the newest year the year wheel offers, the same range the check allows. */
 export function foaledRange(thisYear: number): { minYear: number; maxYear: number } {

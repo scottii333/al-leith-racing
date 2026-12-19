@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { setAppLocked } from '@/features/launch/app-lock';
 import { PASSWORD_MIN } from '@/features/settings/password-check';
+import { takeHandedOverEmail } from '@/features/sign-in/forgot-email';
 import { ForgotCodeForm, ForgotEmailForm } from '@/features/sign-in/forgot-password-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
 import { useForgotPassword } from '@/features/sign-in/use-forgot-password';
@@ -23,9 +25,11 @@ export default function ForgotPasswordRoute() {
     },
     onChanged: () =>
       Alert.alert(t('forgotPassword.changed'), undefined, [
-        { text: t('forgotPassword.ok'), onPress: () => router.dismissTo('/sign-in') },
+        { text: t('forgotPassword.ok'), onPress: () => router.replace('/sign-in') },
       ]),
   });
+  // Read once, on the first draw, so a redraw never brings the old email back.
+  const [typedBefore] = useState(takeHandedOverEmail);
   const error = flow.error ? t(flow.error, { min: String(PASSWORD_MIN) }) : undefined;
 
   return (
@@ -42,7 +46,6 @@ export default function ForgotPasswordRoute() {
         <ForgotCodeForm
           onSubmit={(code, password) => void flow.save(code, password)}
           onResend={() => flow.email && void flow.sendCode(flow.email)}
-          note={flow.resent ? t('forgotPassword.resent') : undefined}
           sentAt={flow.sentAt}
           sending={flow.working === 'send'}
           busy={flow.working === 'save'}
@@ -51,9 +54,10 @@ export default function ForgotPasswordRoute() {
       ) : (
         <ForgotEmailForm
           onSubmit={(email) => void flow.sendCode(email)}
-          onBack={() => router.dismissTo('/sign-in')}
+          onBack={() => router.replace('/sign-in')}
           busy={flow.working === 'send'}
           error={error}
+          initialEmail={typedBefore}
         />
       )}
     </SignInScreen>

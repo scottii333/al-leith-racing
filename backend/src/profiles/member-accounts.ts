@@ -1,6 +1,8 @@
 import {
   AdminCreateUserCommand,
   AdminDeleteUserCommand,
+  AdminDisableUserCommand,
+  AdminUserGlobalSignOutCommand,
   CognitoIdentityProviderClient,
   type AdminCreateUserCommandOutput,
 } from '@aws-sdk/client-cognito-identity-provider';
@@ -19,6 +21,24 @@ export abstract class MemberAccounts {
   abstract sendInvite(email: string): Promise<void>;
   // By the Cognito id, so only the account this invite made can be deleted.
   abstract delete(cognitoId: string): Promise<void>;
+  abstract disable(cognitoId: string): Promise<void>;
+  abstract signOutEverywhere(cognitoId: string): Promise<void>;
+
+  // Runs after our database has saved the removal and never throws: the database check already refuses the person (T-01).
+  async endAccess(cognitoId: string): Promise<void> {
+    const steps = ['disable', 'sign out'] as const;
+    const results = await Promise.allSettled([
+      this.disable(cognitoId),
+      this.signOutEverywhere(cognitoId),
+    ]);
+    results.forEach((result, i) => {
+      // A searchable line for a log alarm; an admin can repeat the step by hand in Cognito.
+      if (result.status === 'rejected')
+        new Logger(MemberAccounts.name).error(
+          `Cognito did not ${steps[i]} the removed account ${cognitoId}: do it by hand`,
+        );
+    });
+  }
 }
 
 type SendOptions = { abortSignal: AbortSignal };
@@ -29,7 +49,13 @@ export type CognitoClient = {
     command: AdminCreateUserCommand,
     options: SendOptions,
   ): Promise<AdminCreateUserCommandOutput>;
-  send(command: AdminDeleteUserCommand, options: SendOptions): Promise<unknown>;
+  send(
+    command:
+      | AdminDeleteUserCommand
+      | AdminDisableUserCommand
+      | AdminUserGlobalSignOutCommand,
+    options: SendOptions,
+  ): Promise<unknown>;
 };
 
 // AWS's library waits for ever by default, and the email step runs while a database save is open.
@@ -91,6 +117,31 @@ export class CognitoMemberAccounts extends MemberAccounts {
     await this.call((options) =>
       this.client.send(
         new AdminDeleteUserCommand({
+          UserPoolId: this.userPoolId,
+          Username: cognitoId,
+        }),
+        options,
+      ),
+    );
+  }
+
+  async disable(cognitoId: string): Promise<void> {
+    await this.call((options) =>
+      this.client.send(
+        new AdminDisableUserCommand({
+          UserPoolId: this.userPoolId,
+          Username: cognitoId,
+        }),
+        options,
+      ),
+    );
+  }
+
+  // Ends the refresh token too, so a phone cannot renew its pass after the removal.
+  async signOutEverywhere(cognitoId: string): Promise<void> {
+    await this.call((options) =>
+      this.client.send(
+        new AdminUserGlobalSignOutCommand({
           UserPoolId: this.userPoolId,
           Username: cognitoId,
         }),
