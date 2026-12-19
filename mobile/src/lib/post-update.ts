@@ -18,7 +18,7 @@ export type Draft = Omit<NewUpdate, 'media'> & { media: readonly PickedMedia[] }
 /** How posting ended: made, a file did not reach storage, or the problem our server gave. */
 export type PostResult = { posted: string } | 'upload-failed' | SaveProblem;
 
-type Parts = {
+export type Parts = {
   call: typeof callApi;
   upload: (uri: string, link: UploadLink) => Promise<boolean>;
   sizeOf: (uri: string) => number | undefined;
@@ -44,7 +44,7 @@ export function uploadTypeOf(media: Pick<PickedMedia, 'mimeType' | 'uri'>): Uplo
 type Sent = NewUpdate['media'][number] | Exclude<PostResult, { posted: string }>;
 
 /** Gets a link for one file and sends it; gives the name our server made, or why it failed. */
-async function sendFile(media: PickedMedia, parts: Parts): Promise<Sent> {
+export async function sendFile(media: PickedMedia, parts: Parts): Promise<Sent> {
   const type = uploadTypeOf(media);
   const bytes = media.bytes ?? parts.sizeOf(media.uri);
   if (!type || !bytes) return 'upload-failed';
