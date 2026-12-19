@@ -5,11 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { AddPill } from '@/components/ui/add-pill';
-import { Button } from '@/components/ui/button';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { size, spacing } from '@/constants/theme';
 import { addPlace } from '@/features/members/add-place';
-import { PhotoNote } from '@/features/members/photo-note';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useSlowWait } from '@/hooks/use-slow-wait';
@@ -85,6 +84,8 @@ export function TrainerRacesScreen() {
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
           width: '100%',
+          // Lets the empty block fill the free space and sit in its middle.
+          flexGrow: 1,
           paddingTop: insets.top + spacing.sm,
           // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.
           paddingBottom: insets.bottom + size.tabBar + spacing.xl,
@@ -99,14 +100,15 @@ export function TrainerRacesScreen() {
         }
         ListEmptyComponent={
           place === 'note' ? (
-            <PhotoNote text={t('trainerRaces.empty')}>
-              <Button
-                variant="onPhoto"
-                title={t('trainerRaces.addShort')}
-                onPress={() => setAdding(true)}
-                testID="trainer-races-add-empty"
-              />
-            </PhotoNote>
+            <EmptyBlock
+              icon="flag"
+              text={t('trainerRaces.empty')}
+              action={{
+                label: t('trainerRaces.addShort'),
+                onPress: () => setAdding(true),
+                testID: 'trainer-races-add-empty',
+              }}
+            />
           ) : (
             <NotLoaded state={view.state} onRetry={server.reload} />
           )
@@ -124,7 +126,7 @@ export function TrainerRacesScreen() {
 
 /**
  * "Your races", the outlined "+ Add race", and the note when the cards are a saved copy.
- * No pill when the list is empty: the note's button is then the one Add on the screen.
+ * No pill when the list is empty: the empty block's button is then the one Add on the screen.
  */
 function TrainerRacesHeader({ onAdd, stale }: { onAdd: (() => void) | undefined; stale: boolean }) {
   const { t } = useTranslation();

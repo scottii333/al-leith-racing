@@ -101,7 +101,7 @@ Two faces ([decision 0020](./decisions/0020-fonts.md)):
 - **Not for these:** loading (a shimmer in the shape of the content, [decision 0064](./decisions/0064-skeleton-loading.md)) and a failed load ("Could not load…" with Try again) keep their own looks.
 - **One shared piece:** `EmptyBlock` (`src/components/ui/empty-block.tsx`) draws all of this; screens only give the icon, the sentence and the action.
 - **Checked on:** light and dark, English and Arabic (the icon stays in the middle, so nothing mirrors), larger text, and the smallest phone.
-- **Seen in the flow canvas:** the empty boards for Notifications, Races and Horses.
+- **Seen in the flow canvas:** the empty boards for Notifications (bell), Races (flag), Horses (horse), Updates and an Account's Updates tab (play circle, with New update for a trainer), the horse picker (horse with Add horse, or a muted magnifier for no match).
 
 ## A person with no profile photo
 

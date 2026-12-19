@@ -27,7 +27,7 @@ export function useHorseCardLayout() {
 type HorsesListProps = {
   horses: readonly StableHorse[];
   header: ReactElement;
-  /** What stands in the list's place when there are no cards: a note, the loading shapes or a problem. */
+  /** What stands in the list's place when there are no cards: an empty block, the loading shapes or a problem. */
   empty: ReactElement | null;
   /** True for a list loaded from our server, so its cards fade in. */
   fadeIn?: boolean;
@@ -74,7 +74,7 @@ export function HorsesList(props: HorsesListProps) {
       keyboardDismissMode="on-drag"
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{
-        // Lets an empty note stand in the middle of the free space.
+        // Lets an empty block fill the free space and sit in its middle.
         flexGrow: 1,
         paddingTop: insets.top + spacing.sm,
         // The tab bar floats over the page on newer iPhones, so leave room for it at the very end.

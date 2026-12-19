@@ -29,6 +29,7 @@ type Panel = 'overview' | 'record';
 const scrim = palette.dark['hero-scrim'];
 // The no-photo hero as the canvas draws it: the circle sits 88 under the top of the safe area.
 const CIRCLE_TOP = 88;
+// The canvas draws the horse's name at 43, a little larger than the 40 of the display size.
 
 type HorsePageProps = {
   horse: StableHorse;

@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
+import { dateText } from '@/components/ui/date-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { useScheme, useTheme } from '@/hooks/use-theme';
-import { useTranslation, type Language } from '@/i18n';
+import { useTranslation } from '@/i18n';
 
 type DateFieldProps = {
   label: string;
@@ -90,7 +91,7 @@ function IosPicker({
   );
 }
 
-/** Words in the row until a value is chosen (and always on Android, where a dialog opens). */
+/** Words in the row until a value is chosen, then the value in a grey pill (always on Android, where a dialog opens). */
 function TapRow({
   label,
   mode,
@@ -102,7 +103,7 @@ function TapRow({
   onOpen,
 }: DateFieldProps & { onOpen: () => void }) {
   const { language } = useTranslation();
-  const shown = value ? formatValue(value, mode, language) : placeholder;
+  const shown = value ? dateText(value, mode, language) : placeholder;
   return (
     <Pressable
       accessibilityRole="button"
@@ -111,7 +112,13 @@ function TapRow({
       onPress={() => (Platform.OS === 'ios' ? onChange(startValue(minimumDate)) : onOpen())}
       className="min-h-control flex-1 justify-center active:opacity-70"
     >
-      <Text className={`text-body ${value ? 'text-foreground' : 'text-muted'}`}>{shown}</Text>
+      {value ? (
+        <View className="self-start rounded-full bg-hairline px-md py-xs">
+          <Text className="text-body text-foreground">{shown}</Text>
+        </View>
+      ) : (
+        <Text className="text-body text-muted">{shown}</Text>
+      )}
     </Pressable>
   );
 }
@@ -147,13 +154,4 @@ function AndroidDialog({
 function startValue(minimumDate?: Date): Date {
   const now = new Date();
   return minimumDate && minimumDate > now ? minimumDate : now;
-}
-
-function formatValue(value: Date, mode: 'date' | 'time', language: Language): string {
-  const locale = language === 'ar' ? 'ar' : 'en-GB';
-  const options: Intl.DateTimeFormatOptions =
-    mode === 'date'
-      ? { day: 'numeric', month: 'long', year: 'numeric' }
-      : { hour: '2-digit', minute: '2-digit', hour12: false };
-  return new Intl.DateTimeFormat(locale, options).format(value);
 }

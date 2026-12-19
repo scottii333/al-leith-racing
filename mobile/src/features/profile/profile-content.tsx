@@ -2,15 +2,18 @@ import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
 import { size, spacing } from '@/constants/theme';
 import { tileCircle } from '@/features/horses/horse-circles';
 import { HorsePhoto } from '@/features/horses/horse-photo';
+import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { postsUpdates, useSession } from '@/lib/session';
 
 import type { FeedPost } from '@/features/members/feed-post';
 
@@ -70,9 +73,17 @@ export function usePostTileSize(): number {
   return Math.floor(((isTablet ? Math.min(width, size.form) : width) - GAP * 2) / 3);
 }
 
-export function NoPosts() {
+/** "No updates yet.", with New update under it on a trainer's own page. */
+export function NoPosts({ own }: { own: boolean }) {
   const { t } = useTranslation();
-  return <Empty text={t('profile.noPosts')} />;
+  const newUpdate = useOpenNewUpdate();
+  const session = useSession();
+  // Only a trainer posts, so an owner's own page offers no button.
+  const action =
+    own && session && postsUpdates(session)
+      ? { label: t('members.newPost'), onPress: newUpdate }
+      : undefined;
+  return <EmptyBlock icon="play-circle" text={t('profile.noPosts')} action={action} />;
 }
 
 /** One row of the posts grid: up to three square photos, from edge to edge like Instagram. */
@@ -147,7 +158,7 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
     (isTablet ? Math.min(width, size.form) : width - paddingLeft - paddingRight) -
     spacing.compact * (columns - 1);
   const tile = Math.floor(area / columns);
-  if (profile.horses.length === 0) return <Empty text={t('horses.empty')} />;
+  if (profile.horses.length === 0) return <EmptyBlock icon="horse" text={t('horses.empty')} />;
 
   return (
     <View
@@ -180,14 +191,5 @@ export function HorsesGrid({ profile }: { profile: Profile }) {
         </Link>
       ))}
     </View>
-  );
-}
-
-function Empty({ text }: { text: string }) {
-  const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
-  return (
-    <Text className="text-body text-muted" style={{ paddingLeft, paddingRight }}>
-      {text}
-    </Text>
   );
 }

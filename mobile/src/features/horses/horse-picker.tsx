@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
@@ -15,7 +16,6 @@ import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { PICKER_CIRCLE } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
-import { HorsePickerEmpty } from './horse-picker-empty';
 
 type HorsePickerProps = {
   horses: readonly StableHorse[];
@@ -54,10 +54,10 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
             {t('horsePicker.title')}
           </Text>
           {/* No count until the horses are in, so it never says "No horses" by mistake. */}
-          {load.state === 'ready' ? (
+          {load.state === 'ready' && !none ? (
             <Text className="text-caption text-muted">
-              {t(`horses.count.${pluralForm(horses.length, language)}`, {
-                count: String(horses.length),
+              {t(`horses.count.${pluralForm(shown.length, language)}`, {
+                count: String(shown.length),
               })}
             </Text>
           ) : null}
@@ -71,7 +71,11 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
         </Pressable>
       </View>
       {none ? (
-        <HorsePickerEmpty onAdd={onAdd} />
+        <EmptyBlock
+          icon="horse"
+          text={t('horses.empty')}
+          action={{ label: t('addHorse.short'), onPress: onAdd, testID: 'picker-add-horse' }}
+        />
       ) : (
         <>
           <SearchBox value={query} onChange={setQuery} />
@@ -81,7 +85,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
             keyExtractor={(horse) => horse.key}
             keyboardShouldPersistTaps="handled"
             columnWrapperClassName="gap-sm"
-            contentContainerClassName="gap-sm pb-md"
+            contentContainerClassName="grow gap-sm pb-md"
             renderItem={({ item }) => (
               <HorseTile
                 horse={item}
@@ -93,18 +97,23 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
           />
         </>
       )}
-      <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
-        <Button
-          title={chosen ? t('horsePicker.use', { horse: chosen.name }) : t('horsePicker.title')}
-          disabled={!chosen}
-          onPress={() => {
-            if (chosen) onPick(chosen.key);
-          }}
-        />
-      </View>
+      {none ? null : (
+        <View style={{ paddingBottom: insets.bottom + spacing.sm }}>
+          <Button
+            title={chosen ? t('horsePicker.use', { horse: chosen.name }) : t('horsePicker.title')}
+            disabled={!chosen}
+            onPress={() => {
+              if (chosen) onPick(chosen.key);
+            }}
+          />
+        </View>
+      )}
     </View>
   );
 }
+
+// The canvas search box is 46 high, two less than a form box.
+const SEARCH_HEIGHT = 46;
 
 function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const { t } = useTranslation();
@@ -112,7 +121,10 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
   const [focused, setFocused] = useState(false);
   const box = { focused };
   return (
-    <View className={`justify-center ${fieldBoxClass(box)}`} style={fieldBoxStyle(box, theme)}>
+    <View
+      className={`justify-center ${fieldBoxClass(box)}`}
+      style={{ ...fieldBoxStyle(box, theme), minHeight: SEARCH_HEIGHT }}
+    >
       <TextInput
         accessibilityLabel={t('horsePicker.search')}
         placeholder={t('horsePicker.search')}
@@ -133,7 +145,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
 function NoTiles({ load }: { load: Loadable }) {
   const { t } = useTranslation();
   if (load.state === 'ready') {
-    return <Text className="text-body text-muted">{t('horsePicker.none')}</Text>;
+    return <EmptyBlock icon="search" text={t('horsePicker.none')} muted />;
   }
   if (load.state === 'problem') {
     return <LoadProblem title={t('horses.cantLoad')} onRetry={load.retry} />;

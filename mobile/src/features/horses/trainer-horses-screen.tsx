@@ -84,7 +84,7 @@ export function TrainerHorsesScreen() {
 type TrainerHorsesHeaderProps = {
   /** How many horses, or nothing while they load or when there are none. */
   count: number | undefined;
-  /** Nothing when the list is empty: the note's button is then the one Add on the screen. */
+  /** Nothing when the list is empty: the empty block's button is then the one Add on the screen. */
   onAdd: (() => void) | undefined;
   /** True when the list shown is a saved copy that could not be refreshed. */
   stale: boolean;

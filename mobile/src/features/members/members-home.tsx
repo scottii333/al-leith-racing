@@ -4,17 +4,18 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
+import { EmptyBlock } from '@/components/ui/empty-block';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Logo } from '@/components/ui/logo';
 import { size, spacing } from '@/constants/theme';
 import { CommunityRow } from '@/features/community/community-row';
+import { useOpenNewUpdate } from '@/features/new-post/use-open-new-update';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useScreenSize } from '@/hooks/use-screen-size';
 import { useTranslation } from '@/i18n';
 
 import type { FeedPost } from './feed-post';
-import { PhotoNote } from './photo-note';
 import { PostCard } from './post-card';
 import { PostCardPlaceholders } from './post-card-placeholder';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
@@ -102,7 +103,8 @@ export function MembersHome() {
         onRefresh={feed.state === 'ready' ? pull.refresh : undefined}
         ListHeaderComponent={<UpdatesHeader feed={feed} width={feedWidth} edge={paddingLeft} />}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: insets.top + spacing.sm, paddingBottom }}
+        // `flexGrow` lets the empty block fill the free space and sit in its middle.
+        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + spacing.sm, paddingBottom }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       />
@@ -123,22 +125,25 @@ function usePullToRefresh(reload: () => Promise<unknown>) {
 
 type Feed = ReturnType<typeof useOwnerFeed>;
 
-/** What stands in for an empty feed: shapes while it loads, the problem, or the "no updates" note. */
+/** What stands in for an empty feed: shapes while it loads, the problem, or the "no updates" block. */
 function FeedEmpty({ feed, width, edge }: { feed: Feed; width: number; edge: number }) {
   const { t } = useTranslation();
+  const newUpdate = useOpenNewUpdate();
   if (feed.state === 'shimmer') return <PostCardPlaceholders width={width} edge={edge} />;
   if (feed.state === 'quiet') return null;
-  return (
-    <View className="self-center" style={{ width, paddingHorizontal: edge }}>
-      {feed.state === 'problem' ? (
+  if (feed.state === 'problem') {
+    return (
+      <View className="self-center" style={{ width, paddingHorizontal: edge }}>
         <LoadProblem title={t('members.feed.cantLoad')} onRetry={feed.reload} />
-      ) : feed.filtering ? (
-        <Text className="text-body text-muted">{t('members.feed.empty')}</Text>
-      ) : (
-        <PhotoNote text={t('profile.noPosts')} />
-      )}
-    </View>
-  );
+      </View>
+    );
+  }
+  if (feed.filtering) return <EmptyBlock icon="search" text={t('members.feed.empty')} />;
+  // Only a trainer posts, so only a trainer is offered the button.
+  const action = feed.trainer
+    ? { label: t('members.newPost'), onPress: newUpdate, testID: 'feed-new-update-empty' }
+    : undefined;
+  return <EmptyBlock icon="play-circle" text={t('profile.noPosts')} action={action} />;
 }
 
 type UpdatesHeaderProps = { feed: Feed; width: number; edge: number };

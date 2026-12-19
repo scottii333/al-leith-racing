@@ -14,22 +14,24 @@ type EmptyBlockProps = {
   text: string;
   /** The one tap that fixes it ("Add horse"); left out when there is nothing to do. */
   action?: { label: string; onPress: () => void; testID?: string };
+  /** The sign in the muted blue instead of navy, for "nothing matches your search". */
+  muted?: boolean;
   testID?: string;
 };
 
 /**
  * What every empty list and sheet shows, as on the canvas: a cream circle with the screen's sign,
- * one muted line and, when a tap fixes it, the navy button. It sits in the middle of the free space.
+ * one muted line and, when a tap fixes it, the navy button. It grows to the free space and centres itself there.
  */
-export function EmptyBlock({ icon, text, action, testID }: EmptyBlockProps) {
+export function EmptyBlock({ icon, text, action, muted, testID }: EmptyBlockProps) {
   const theme = useTheme();
   return (
-    <View testID={testID} className="flex-1 items-center justify-center px-lg">
+    <View testID={testID} className="grow items-center justify-center px-lg py-lg">
       <View
         className="items-center justify-center rounded-full bg-tint"
         style={{ width: size.emptyCircle, height: size.emptyCircle }}
       >
-        <Icon name={icon} size={ICON} color={theme.primary} />
+        <Icon name={icon} size={ICON} color={muted ? theme.muted : theme.primary} />
       </View>
       <Text className="mt-md text-center text-body text-muted">{text}</Text>
       {action ? (
