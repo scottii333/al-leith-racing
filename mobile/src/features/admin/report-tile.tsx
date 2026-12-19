@@ -30,15 +30,7 @@ function UpdateTile({ size }: { size: number }) {
 }
 
 /** A cream square for a comment, a cream circle for a person. */
-export function TintTile({
-  size,
-  icon,
-  round,
-}: {
-  size: number;
-  icon: 'chat' | 'user';
-  round: boolean;
-}) {
+function TintTile({ size, icon, round }: { size: number; icon: 'chat' | 'user'; round: boolean }) {
   const theme = useTheme();
   return (
     <View

@@ -162,8 +162,6 @@ function compareToList(problems, list) {
 }
 
 module.exports = {
-  LIMITS,
-  MAX_SENTENCES,
   compareToList,
   countSentences,
   countWords,
