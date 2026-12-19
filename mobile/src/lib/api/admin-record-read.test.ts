@@ -106,6 +106,14 @@ describe('readRecordPage', () => {
     });
   });
 
+  it('reads how many entries match, and ignores a count that is not a whole number', () => {
+    expect(readRecordPage({ items: [], next: null, count: 6 })?.count).toBe(6);
+    expect(readRecordPage({ items: [], next: null, count: 0 })?.count).toBe(0);
+    for (const count of [-1, 1.5, '6', null]) {
+      expect(readRecordPage({ items: [], next: null, count })).toEqual({ items: [] });
+    }
+  });
+
   it('drops a bad row, not the page', () => {
     expect(readRecordPage({ items: [invite, { id: 'x' }], next: null })?.items).toHaveLength(1);
   });
