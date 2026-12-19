@@ -1,8 +1,10 @@
+import { PASSWORD_MAX } from '@/features/settings/password-check';
+
 /** The longest email address the standards allow (RFC 5321). */
 export const EMAIL_MAX = 254;
 
-/** Passwords are cut off well above any real one, so a pasted page of text is refused here. */
-export const PASSWORD_MAX = 128;
+/** Cognito accepts passwords up to this long; the box stops here, so a pasted page of text is cut. */
+export { PASSWORD_MAX };
 
 export type SignInCheck =
   { ok: true; email: string } | { ok: false; problem: 'email' | 'password' };
