@@ -12,7 +12,7 @@ type GroupProps = { title?: string; footnote?: string; children: ReactNode };
 export function SettingsGroup({ title, footnote, children }: GroupProps) {
   const rows = Children.toArray(children);
   return (
-    <View className="gap-sm">
+    <View className="gap-xs">
       {title ? (
         <Text
           accessibilityRole="header"
@@ -70,7 +70,7 @@ export function SettingsRow({
       accessibilityLabel={[label, sub, value, badge?.spoken].filter(Boolean).join(', ')}
       accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
-      className="min-h-touch flex-row items-center gap-compact px-md py-compact active:opacity-70"
+      className="min-h-row flex-row items-center gap-compact px-md py-xs active:opacity-70"
     >
       {icon ? <RowIcon icon={icon} color={color} /> : null}
       <View className="flex-1 gap-hair">
@@ -122,7 +122,7 @@ export function SettingsInfoRow({ label, icon, value }: InfoRowProps) {
     <View
       accessible
       accessibilityLabel={`${label}, ${value}`}
-      className="min-h-touch flex-row items-center gap-compact px-md py-compact"
+      className="min-h-row flex-row items-center gap-compact px-md py-xs"
     >
       <RowIcon icon={icon} color={theme.foreground} />
       <Text className="flex-1 text-body text-foreground">{label}</Text>
@@ -143,7 +143,7 @@ type SwitchRowProps = {
 export function SettingsSwitchRow({ label, icon, sub, value, onChange }: SwitchRowProps) {
   const theme = useTheme();
   return (
-    <View className="min-h-touch flex-row items-center gap-compact px-md py-compact">
+    <View className="min-h-row flex-row items-center gap-compact px-md py-xs">
       <RowIcon icon={icon} color={theme.foreground} />
       <View className="flex-1 gap-hair">
         <Text className="text-body text-foreground">{label}</Text>
@@ -156,7 +156,7 @@ export function SettingsSwitchRow({ label, icon, sub, value, onChange }: SwitchR
 
 function RowIcon({ icon, color }: { icon: IconName; color: string }) {
   return (
-    <View className="h-xl w-xl items-center justify-center rounded-md bg-tint">
+    <View className="h-xl w-xl items-center justify-center rounded-icon bg-tint">
       <Icon name={icon} size={16} color={color} />
     </View>
   );

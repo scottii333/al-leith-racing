@@ -1001,7 +1001,7 @@
   "unlock": {
     "button": "Unlock with Face ID",
     "buttonAndroid": "Unlock with fingerprint or face",
-    "usePassword": "Use password instead",
+    "otherAccount": "Use another account",
     "prompt": "Open Al Leith Racing",
     "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
     "ok": "OK"
