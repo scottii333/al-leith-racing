@@ -9,9 +9,14 @@ export type PasswordProblem = NewPasswordProblem | 'missing' | 'same';
 
 type PasswordChange = { current: string; next: string; repeat: string };
 
+/** Whole characters, as Cognito counts them: an emoji is one, not two. */
+function characterCount(text: string): number {
+  return [...text].length;
+}
+
 /** The first problem with a new password typed twice, or nothing when it may be sent. */
 export function checkNewPassword(next: string, repeat: string): NewPasswordProblem | undefined {
-  if (next.length < PASSWORD_MIN) return 'tooShort';
+  if (characterCount(next) < PASSWORD_MIN) return 'tooShort';
   if (next !== repeat) return 'mismatch';
   return undefined;
 }
