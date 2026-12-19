@@ -1,4 +1,4 @@
-# STATUS: written, not yet run (needs the AWS policy step in docs/aws-setup.md, and our API with the photo
+# STATUS: passes on the iPhone 17 Pro Max simulator, 2026-12-19, against the real dev bucket (needs our API with the photo
 # addresses running: POST /me/photo/upload, PUT and DELETE /me/photo, and the same under /horses/<id>/photo).
 #
 # A trainer's photos (development build only, signed in as Karl Burke, the AWS profile signed in, and the
@@ -33,13 +33,13 @@ env:
     timeout: 5000
 - assertVisible: 'Your name is set by Al Leith Racing.'
 
-# The phone's own picker: the first photo of the first row, then the crop step's button.
+# The phone's own picker: the sample photo of 9 Aug 2012 (named by its date, so it does not move), then the crop step's button.
 - tapOn:
     id: 'edit-profile-change-photo'
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
-    point: 17%, 27%
+    text: 'Photo, August 09, 2012, 1:55.*'
 - tapOn:
     text: 'Choose'
     optional: true
@@ -55,9 +55,12 @@ env:
 - tapOn:
     id: 'edit-profile-save'
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    notVisible:
+      id: 'edit-profile-save'
     timeout: 30000
 - assertNotVisible: 'The photo did not arrive\. Try again\.'
+- waitForAnimationToEnd:
+    timeout: 4000
 
 # The photo is kept: Remove photo shows when Edit profile opens again; remove it and Save.
 - tapOn: 'Edit profile'
@@ -72,11 +75,18 @@ env:
 - tapOn:
     id: 'edit-profile-save'
 - extendedWaitUntil:
-    visible: 'Edit profile'
+    notVisible:
+      id: 'edit-profile-save'
     timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
 
-# A horse with a photo, as edit-remove-horse.yaml adds one.
-- tapOn: 'Horses'
+# A horse with a photo, as edit-remove-horse.yaml adds one. The Account page has its own Horses tab, so the bottom tab is tapped by place.
+- tapOn:
+    point: 67%, 94%
+- extendedWaitUntil:
+    visible: 'Your horses'
+    timeout: 8000
 - extendedWaitUntil:
     visible: '1 horse|\d+ horses|No horses yet\.'
     timeout: 10000
@@ -90,7 +100,7 @@ env:
 - waitForAnimationToEnd:
     timeout: 4000
 - tapOn:
-    point: 17%, 27%
+    text: 'Photo, August 09, 2012, 1:55.*'
 - tapOn:
     text: 'Choose'
     optional: true
