@@ -1525,6 +1525,42 @@
         "race": "أعاد {who} سباقًا",
         "win": "أعاد {who} انتصارًا"
       }
+    },
+    "filter": {
+      "title": "تصفية",
+      "open": "تصفية",
+      "show": "عرض",
+      "reported": "المُبلَّغ عنه",
+      "date": "التاريخ",
+      "month": "الشهر",
+      "year": "السنة",
+      "anyMonth": "أي شهر",
+      "anyYear": "أي سنة",
+      "noMatch": "لا توجد سجلات مطابقة",
+      "showWait": "اعرض السجلات",
+      "shows": {
+        "all": "الكل",
+        "invites": "الدعوات",
+        "name_corrections": "تصحيحات الأسماء",
+        "access_removed": "سحب الوصول",
+        "reports_closed": "البلاغات المغلقة",
+        "hidden_or_restored": "المخفي أو المُعاد",
+        "race_days_removed": "أيام السباق المحذوفة"
+      },
+      "reporteds": {
+        "any": "أي شيء",
+        "update": "تحديث",
+        "comment": "تعليق",
+        "member": "حساب"
+      },
+      "showEntries": {
+        "zero": "لا توجد سجلات لعرضها",
+        "one": "اعرض سجلًا واحدًا",
+        "two": "اعرض سجلين",
+        "few": "اعرض {count} سجلات",
+        "many": "اعرض {count} سجلًا",
+        "other": "اعرض {count} سجل"
+      }
     }
   },
   "photo": {

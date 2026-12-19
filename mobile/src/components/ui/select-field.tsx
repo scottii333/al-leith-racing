@@ -36,6 +36,12 @@ type SelectFieldProps = {
   noneLabel?: string;
   /** Words for the x that clears the choice, which then shows instead of the arrows. */
   clearLabel?: string;
+  /** `down` is the single arrow the admin's Filter sheet draws; the default is up and down. */
+  caret?: 'up-down' | 'down';
+  /** For a box under a section title that already names it; the label then stays only for screen readers. */
+  hideLabel?: boolean;
+  /** Faded and not tappable. */
+  disabled?: boolean;
   testID?: string;
 };
 
@@ -45,6 +51,7 @@ type SelectFieldProps = {
  */
 export function SelectField(props: SelectFieldProps) {
   const { label, tone = 'plain', note, options, value, onChange, noneLabel, clearLabel } = props;
+  const { hideLabel } = props;
   const look = fieldLabelLook(tone);
   const { boxRef, anchor, open, close } = usePopupAnchor();
   const chosen = options.find((option) => option.id === value);
@@ -55,10 +62,12 @@ export function SelectField(props: SelectFieldProps) {
 
   return (
     <View className={look.gap}>
-      <Text className={`text-label ${look.text}`}>
-        {label}
-        {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
-      </Text>
+      {hideLabel ? null : (
+        <Text className={`text-label ${look.text}`}>
+          {label}
+          {note ? <Text className="font-normal text-muted"> {note}</Text> : null}
+        </Text>
+      )}
       <View ref={boxRef} collapsable={false}>
         <SelectBox
           {...props}
@@ -109,15 +118,17 @@ type SelectBoxProps = SelectFieldProps & {
 
 /** The box itself: the chosen word with its drawing, or the placeholder, and the arrows. */
 function SelectBox(props: SelectBoxProps) {
-  const { label, placeholder, icon, chosen, showCaret, open, onOpen, testID } = props;
+  const { label, placeholder, icon, chosen, showCaret, open, onOpen, testID, disabled, caret } =
+    props;
   const theme = useTheme();
-  const box = { focused: open };
+  const box = { focused: open, disabled };
   return (
     <Pressable
       onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${chosen ?? placeholder}`}
-      accessibilityState={{ expanded: open }}
+      accessibilityState={{ expanded: open, disabled }}
+      disabled={disabled}
       testID={testID}
       className={`flex-row items-center gap-sm ${fieldBoxClass(box)}`}
       style={fieldBoxStyle(box, theme)}
@@ -129,7 +140,13 @@ function SelectBox(props: SelectBoxProps) {
       >
         {chosen ?? placeholder}
       </Text>
-      {showCaret ? <Icon name="caret-up-down" size={16} color={theme.foreground} /> : null}
+      {showCaret ? (
+        <Icon
+          name={caret === 'down' ? 'caret-down' : 'caret-up-down'}
+          size={16}
+          color={theme.foreground}
+        />
+      ) : null}
     </Pressable>
   );
 }

@@ -1525,6 +1525,42 @@
         "race": "{who} brought back a race",
         "win": "{who} brought back a win"
       }
+    },
+    "filter": {
+      "title": "Filter",
+      "open": "Filter",
+      "show": "Show",
+      "reported": "Reported",
+      "date": "Date",
+      "month": "Month",
+      "year": "Year",
+      "anyMonth": "Any month",
+      "anyYear": "Any year",
+      "noMatch": "No entries match",
+      "showWait": "Show entries",
+      "shows": {
+        "all": "All",
+        "invites": "Invites",
+        "name_corrections": "Name corrections",
+        "access_removed": "Access removed",
+        "reports_closed": "Reports closed",
+        "hidden_or_restored": "Hidden or brought back",
+        "race_days_removed": "Race days removed"
+      },
+      "reporteds": {
+        "any": "Anything",
+        "update": "An update",
+        "comment": "A comment",
+        "member": "An account"
+      },
+      "showEntries": {
+        "zero": "No entries",
+        "one": "Show 1 entry",
+        "two": "Show {count} entries",
+        "few": "Show {count} entries",
+        "many": "Show {count} entries",
+        "other": "Show {count} entries"
+      }
     }
   },
   "photo": {

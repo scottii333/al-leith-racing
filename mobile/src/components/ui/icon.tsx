@@ -7,6 +7,7 @@ import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BellRingingIcon } from 'phosphor-react-native/src/icons/BellRinging';
 import { CalendarIcon } from 'phosphor-react-native/src/icons/Calendar';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
+import { CaretDownIcon } from 'phosphor-react-native/src/icons/CaretDown';
 import { CaretDoubleLeftIcon } from 'phosphor-react-native/src/icons/CaretDoubleLeft';
 import { CaretDoubleRightIcon } from 'phosphor-react-native/src/icons/CaretDoubleRight';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -74,6 +75,7 @@ const icons = {
   'bell-ringing': BellRingingIcon,
   calendar: CalendarIcon,
   camera: CameraIcon,
+  'caret-down': CaretDownIcon,
   'caret-double-left': CaretDoubleLeftIcon,
   'caret-double-right': CaretDoubleRightIcon,
   'caret-left': CaretLeftIcon,

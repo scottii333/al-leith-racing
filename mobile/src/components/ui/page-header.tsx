@@ -1,4 +1,5 @@
 import { type Href, useRouter } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { arrowBack } from '@/components/ui/arrow-icons';
@@ -10,6 +11,8 @@ type PageHeaderProps = {
   title?: string;
   /** Spoken by a screen reader for the Back button, already translated. */
   backLabel: string;
+  /** A button at the end of the row (right in English, left in Arabic), such as Filter. */
+  trailing?: ReactNode;
 } & (
   | {
       /** Where Back goes when no page of its own is behind this one (it was opened from a link). */
@@ -24,7 +27,7 @@ type PageHeaderProps = {
 );
 
 /** Back and the page's title, for pages opened on top of a tab. */
-export function PageHeader({ title, backLabel, ...target }: PageHeaderProps) {
+export function PageHeader({ title, backLabel, trailing, ...target }: PageHeaderProps) {
   const router = useRouter();
   const goBack = useBack(target.fallback ?? target.backTo);
   // dismissTo goes back to that page if it is behind this one, otherwise puts it in this page's place.
@@ -42,7 +45,10 @@ export function PageHeader({ title, backLabel, ...target }: PageHeaderProps) {
         >
           {title}
         </Text>
+      ) : trailing ? (
+        <View className="flex-1" />
       ) : null}
+      {trailing}
     </View>
   );
 }

@@ -76,3 +76,29 @@ env:
 - assertVisible: '.*corrected the name of Karl Burke, appdev\+trainer@midline-investment\.com.*'
 # The server names the account as it is now: the line written while it was "Karl Burke Maestro" says Karl Burke too.
 - assertNotVisible: '.*Karl Burke Maestro.*'
+
+# The Filter: Show "Reports closed" keeps only closed reports; Clear all brings the whole record back.
+# It needs one closed report in the development data (reports.yaml leaves one).
+- tapOn:
+    id: 'record-filter'
+- extendedWaitUntil:
+    visible: 'Show .* ent.*'
+    timeout: 10000
+- tapOn:
+    id: 'filter-show'
+- tapOn: 'Reports closed'
+- assertVisible: 'Show .* ent.*'
+- tapOn: 'Show .* ent.*'
+- extendedWaitUntil:
+    visible: '.*closed a report.*'
+    timeout: 10000
+- assertNotVisible: '.*invited.*'
+- assertNotVisible: '.*corrected the name.*'
+# Open it again: Clear all, then the bottom button, and the name correction the filter hid is back.
+- tapOn:
+    id: 'record-filter'
+- tapOn: 'Clear all'
+- tapOn: 'Show .* ent.*'
+- extendedWaitUntil:
+    visible: '.*corrected the name of.*'
+    timeout: 10000
