@@ -61,7 +61,8 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - Biometrics only unlock the sign-in pass stored on that phone. They never replace the server's check.
 - The password always works as a fallback, and is asked again for sensitive actions.
 - When someone adds a new fingerprint or face to the phone, the saved unlock stops working: the phone throws the protected value away, and the app signs out at once (the pass before the switch, so closing the app midway never leaves it open) and asks for the password (built 2026-12-05, tested in `src/lib/auth/biometric-unlock.test.ts`).
-- It is a lock screen in front of the app when it opens. The pass itself stays in secure storage that only this app can read. Signing out turns the unlock off.
+- It is a lock screen in front of the app when it opens, and again when the app returns after 60 seconds or more in the background (2026-12-20, MASVS-AUTH-3). The pass itself stays in secure storage that only this app can read. Signing out turns the unlock off.
+- Honestly, it is a lock for the screen, not a key: a phone that is rooted or jailbroken and infected could still read the pass, because the pass is not behind Face ID (MASVS-AUTH-2, level 2). For a racing community app this is a fair choice. Putting the pass behind Face ID would ask the person at every refresh in the background; it can be added later if the data becomes more sensitive.
 - Signing in with the password opens the app without asking for Face ID straight after; the password already proved who it is. Opening offline keeps the lock, so a pass that refreshes later never skips it.
 - Signing out empties what the app keeps in memory about members (likes, comments, views, added horses and races), so the next person on the same phone starts clean (`src/lib/session.test.ts`).
 - See [decisions/0013-sign-in-and-biometrics.md](./decisions/0013-sign-in-and-biometrics.md).

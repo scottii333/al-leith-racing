@@ -5,6 +5,7 @@ import { takeLanguageReload } from '@/lib/language-choice';
 import { getSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
+import { startRelockWatch } from './relock';
 
 /** The longest the launch picture waits for sign-in to be restored, so a slow network never traps it. */
 export const RESTORE_TIME_LIMIT_MS = 3000;
@@ -53,6 +54,7 @@ export async function startUp(): Promise<void> {
   const faceIdOn = await biometricUnlockIsOn();
   // A language switch reloads the app mid-use, so it does not ask for Face ID again.
   setAppLocked(faceIdOn && !afterLanguageReload);
+  startRelockWatch();
 }
 
 /** A page tapped while Face ID is asked for or sign-in is still restored: it opens straight after. */
