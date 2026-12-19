@@ -1,0 +1,37 @@
+import { View } from 'react-native';
+
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
+import { size, spacing } from '@/constants/theme';
+
+/** The canvas draws three groups, one for each country. */
+const GROUPS = 3;
+/** A card is drawn taller than one row so the list looks full. */
+const CARD_HEIGHT = size.avatar * 3 + spacing.md;
+
+function GroupShape() {
+  return (
+    <View>
+      <View className="px-xs">
+        <View style={{ width: size.thumbLarge }}>
+          <SkeletonBlock className="h-compact w-full rounded-full" />
+        </View>
+      </View>
+      <View style={{ height: CARD_HEIGHT }}>
+        <SkeletonBlock className="h-full w-full rounded-card" />
+      </View>
+    </View>
+  );
+}
+
+/** The shapes of the Trainers list while it loads for the first time (decision 0064). */
+export function TrainerListShapes() {
+  return (
+    <Skeleton>
+      <View className="gap-xl pt-xs">
+        {Array.from({ length: GROUPS }, (_, index) => (
+          <GroupShape key={index} />
+        ))}
+      </View>
+    </Skeleton>
+  );
+}
