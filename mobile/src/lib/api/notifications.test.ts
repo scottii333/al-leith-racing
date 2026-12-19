@@ -123,6 +123,13 @@ describe('readServerNotice', () => {
     expect(readServerNotice(race)?.raceEntry).toMatchObject({ race: 'Test Stakes', id: undefined });
   });
 
+  it('keeps an update, a like and a comment on an update with no horse', () => {
+    const plain = { ...post, update: { id: UPDATE_ID, horse: null } };
+    for (const kind of ['newPost', 'postLiked', 'newComment']) {
+      expect(readServerNotice({ ...plain, kind })).toMatchObject({ kind, horseName: undefined });
+    }
+  });
+
   it.each([
     ['an unknown kind', { ...post, kind: 'poke' }],
     ['no id', { ...post, id: undefined }],

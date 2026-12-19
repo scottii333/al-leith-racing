@@ -119,6 +119,8 @@ env:
 # Updates (owner): the Trainers row (was Community) and no Next race; search, and a trainer's profile
 # with Back and More, not Edit profile.
 # The tab may carry a red number ("Updates, 3 new"); opening Updates clears it (issue #296).
+# The search keyboard can stay up after the horse pages and cover the tab bar.
+- hideKeyboard
 - tapOn: 'Updates(, .+ new)?'
 - extendedWaitUntil:
     visible: 'Trainers'

@@ -196,6 +196,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 | `DATABASE_URL` | Where the database is, with its user and password |
 | `MEDIA_BUCKET` | The private S3 bucket for update photos and videos. Optional: without it posting answers 503 "Photos and videos are not available yet" and the rest works. Public value (a name, not a key); access comes from the role |
 | `CORS_ORIGINS` | Websites allowed to call from a browser, comma-separated, https only. Empty means none; the phone app needs none |
+| `TRUSTED_PROXIES` | How many servers sit in front of this one (API Gateway alone is 1; with a load balancer too, 2). Default 0: no forwarded address is believed. Set it right on AWS, or every visitor shares one rate-limit bucket (too low) or can fake an address to dodge the limit (too high). Allowed 0 to 5 |
 | `COGNITO_USER_POOL_ID` | Our Cognito account list (its id starts with the AWS region), to check sign-in passes. Public value |
 | `COGNITO_CLIENT_ID` | Our app's id in that list; a pass made for another app is refused. Public value |
 | `AWS_PROFILE` | On this computer only: `alr-dev-api`, which borrows the role allowed to invite members ([aws-setup.md](../../mobile/docs/aws-setup.md), IAM). Read by AWS's library, not by `env.ts`. Not set on AWS, where the server gets its own role. Never an access key |
