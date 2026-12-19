@@ -30,7 +30,7 @@ export function WinRow({ win, onEdit, onRemove }: WinRowProps) {
   ];
 
   return (
-    <View className="flex-row items-start gap-sm rounded-card border border-hairline bg-surface py-compact pe-sm ps-md">
+    <View className="flex-row items-start gap-sm rounded-bar border border-hairline bg-surface py-compact pe-sm ps-md">
       <View className="flex-1 gap-hair py-xs">
         <Text className="text-body font-semibold text-foreground">{lines.title}</Text>
         <Text className="text-caption text-muted">{lines.place}</Text>

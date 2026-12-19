@@ -6,13 +6,14 @@ import { Button } from '@/components/ui/button';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
-import { inputText, size, spacing } from '@/constants/theme';
+import { inputText, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
+import { PICKER_CIRCLE } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
 import { HorsePickerEmpty } from './horse-picker-empty';
 
@@ -140,13 +141,17 @@ function NoTiles({ load }: { load: Loadable }) {
   if (load.state !== 'shimmer') return null;
   return (
     <Skeleton>
-      <View className="flex-row gap-sm" style={{ height: size.thumbLarge + spacing.lg }}>
-        <SkeletonBlock className="h-full flex-1 rounded-card" />
-        <SkeletonBlock className="h-full flex-1 rounded-card" />
+      <View className="flex-row gap-sm" style={{ height: TILE_HEIGHT }}>
+        <SkeletonBlock className="h-full flex-1 rounded-lg" />
+        <SkeletonBlock className="h-full flex-1 rounded-lg" />
       </View>
     </Skeleton>
   );
 }
+
+// The canvas tile: 159 tall, with a 37 high name bar.
+const TILE_HEIGHT = 159;
+const NAME_BAR = 37;
 
 function HorseTile({
   horse,
@@ -164,19 +169,23 @@ function HorseTile({
       accessibilityLabel={horse.name}
       accessibilityState={{ checked: on }}
       onPress={onPress}
-      className={`active:opacity-80 flex-1 overflow-hidden rounded-card bg-surface ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
+      className={`active:opacity-80 flex-1 overflow-hidden rounded-lg ${on ? 'border-2 border-primary' : 'border border-hairline'}`}
+      style={{ height: TILE_HEIGHT }}
     >
-      <View style={{ height: size.thumbLarge + spacing.lg }}>
-        <HorsePhoto horse={horse} logoSize={size.avatar} />
-        {on ? (
-          <View className="absolute end-0 top-0 m-sm h-lg w-lg items-center justify-center rounded-full bg-primary">
-            <Text className="text-caption font-bold text-on-primary">✓</Text>
-          </View>
-        ) : null}
+      <HorsePhoto horse={horse} circle={PICKER_CIRCLE} />
+      <View
+        className="absolute inset-x-0 bottom-0 justify-center bg-surface px-compact"
+        style={{ height: NAME_BAR }}
+      >
+        <Text numberOfLines={1} className="text-label font-semibold text-foreground">
+          {horse.name}
+        </Text>
       </View>
-      <Text numberOfLines={2} className="p-sm text-label font-semibold text-foreground">
-        {horse.name}
-      </Text>
+      {on ? (
+        <View className="absolute end-0 top-0 m-sm h-lg w-lg items-center justify-center rounded-full bg-primary">
+          <Text className="text-caption font-bold text-on-primary">✓</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }

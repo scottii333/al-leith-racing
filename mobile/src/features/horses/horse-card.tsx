@@ -10,12 +10,8 @@ import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { trainerNames } from './horse-facts';
+import { cardCircle } from './horse-circles';
 import { HorsePhoto } from './horse-photo';
-
-// Shares of the card's height, taken from the canvas card (208.5 tall: circle 98.6, logo 52, top 7).
-const CIRCLE_SHARE = 0.473;
-const LOGO_SHARE = 0.2494;
-const TOP_SHARE = 0.0338;
 
 const ink = palette.light['hero-ink'];
 const ARROW = 18;
@@ -34,7 +30,7 @@ const PILL = {
 
 type HorseCardProps = { horse: StableHorse; height: number };
 
-/** A big photo card for one horse, with its name on a glass bar. Opens the horse's page (decision 0025). */
+/** A big swirl card for one horse (its photo in the circle), with its name on a cream bar. Opens the horse's page (decision 0025). */
 export function HorseCard({ horse, height }: HorseCardProps) {
   const { t } = useTranslation();
   return (
@@ -49,11 +45,7 @@ export function HorseCard({ horse, height }: HorseCardProps) {
           {/* The zoom wraps the card's insides, not the button, so screen readers still find it. */}
           <Link.AppleZoom>
             <View className="overflow-hidden rounded-hero bg-tint" style={{ height }}>
-              <HorsePhoto
-                horse={horse}
-                logoSize={height * LOGO_SHARE}
-                swirl={{ circle: height * CIRCLE_SHARE, top: height * TOP_SHARE }}
-              />
+              <HorsePhoto horse={horse} circle={cardCircle(height)} />
               <View className="absolute inset-x-0 bottom-0 p-sm">
                 <CardBar horse={horse} />
               </View>
