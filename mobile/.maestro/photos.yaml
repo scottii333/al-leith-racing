@@ -93,7 +93,8 @@ env:
 - evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters;}
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn:
     id: 'horse-photo-add'

@@ -35,7 +35,8 @@ env:
 # Add a horse with only a name, as the form needs nothing else.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn:
     text: 'Name'

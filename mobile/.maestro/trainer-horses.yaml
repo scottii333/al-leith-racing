@@ -45,12 +45,14 @@ env:
 # "Add horse" opens the form; Cancel closes it.
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn: 'Cancel'
 - tapOn: 'Add horse'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 # Add with nothing filled in: the name says what is missing, and nothing is sent.
 - tapOn:
@@ -64,28 +66,33 @@ env:
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
-# A scroll, not a drag down: a drag down would close the sheet.
+# Sex and country are the phone's own menus: tap the box, then the row. A scroll, not a drag down, which would close the sheet.
 - scrollUntilVisible:
-    element: 'Colt'
+    element:
+      id: 'add-horse-sex'
     direction: UP
     timeout: 10000
-- tapOn: 'Colt'
-# The breed comes from the phone's own menu; the colour is typed.
+- tapOn:
+    id: 'add-horse-sex'
+- tapOn: '.*Colt.*'
+# The breed is a menu too; the colour is typed.
 - tapOn:
     id: 'add-horse-breed'
-- tapOn: 'Arabian'
+- tapOn: '.*Arabian.*'
 - tapOn:
-    text: 'Colour \(optional\)'
-    index: 1
+    id: 'add-horse-colour'
 - inputText: 'Dark bay'
 - swipe:
     start: '50%,45%'
     end: '50%,25%'
 - scrollUntilVisible:
-    element: 'Great Britain'
+    element:
+      id: 'add-horse-bred-in'
     direction: DOWN
     timeout: 10000
-- tapOn: 'Great Britain'
+- tapOn:
+    id: 'add-horse-bred-in'
+- tapOn: '.*Great Britain.*'
 - tapOn:
     id: 'add-horse-save'
 # Our server keeps the horse: the sheet closes and the list shows its card.
@@ -120,7 +127,8 @@ env:
 - tapOn:
     id: 'horses-add-top'
 - extendedWaitUntil:
-    visible: 'Bred in \(optional\)'
+    visible:
+      id: 'add-horse-save'
     timeout: 5000
 - tapOn:
     text: 'Name'

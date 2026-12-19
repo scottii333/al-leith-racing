@@ -1141,6 +1141,12 @@
     "chooseBreed": "Choose a breed",
     "noBreed": "No breed",
     "clearBreed": "Remove breed",
+    "chooseYear": "Choose a year",
+    "removeYear": "Remove",
+    "chooseSex": "Choose a sex",
+    "noSex": "No sex",
+    "chooseCountry": "Choose a country",
+    "noCountry": "No country",
     "optional": "(optional)",
     "errors": {
       "name": "Write the horse's registered name in English letters (up to 30).",
