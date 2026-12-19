@@ -207,6 +207,30 @@ describe('Updates (e2e)', () => {
     ]);
   });
 
+  it("names each writer's role, so the app can tell the admin's comment, and never an email", async () => {
+    const comments = `/updates/${updateId}/comments`;
+    for (const [token, body] of [
+      [s.token.owner, 'From an owner'],
+      [s.token.admin, 'From the admin'],
+    ] as const)
+      await request(server()).post(comments).set(as(token)).send({ body });
+    const list = await request(server())
+      .get(comments)
+      .set(as(s.token.one))
+      .expect(200);
+    const byBody = new Map(
+      list.body.items.map((c: { body: string; author: object }) => [
+        c.body,
+        c.author,
+      ]),
+    );
+    expect(byBody.get('From an owner')).toMatchObject({ role: 'owner' });
+    expect(byBody.get('From the admin')).toMatchObject({
+      role: 'system_admin',
+    });
+    expect(JSON.stringify(list.body)).not.toContain('@');
+  });
+
   it('lets a member remove their own comment and the admin any comment, never others (decision 2)', async () => {
     const comments = `/updates/${updateId}/comments`;
     const { body: first } = await request(server())
