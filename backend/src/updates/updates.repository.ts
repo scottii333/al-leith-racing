@@ -9,7 +9,6 @@ import {
   isNotNull,
   isNull,
   lt,
-  or,
   sql,
   type SQL,
 } from 'drizzle-orm';
@@ -65,24 +64,22 @@ export async function hideUpdate(
   return true;
 }
 
-// The horse is joined only while it is not removed; an update with a horse that is gone is hidden (decision 0077),
-// but an update that was never about a horse stays (decision 0085).
+// The horse is joined only while it is not removed, so an update of a removed horse stays (decision 0091)
+// but names no horse.
 const shownHorse = and(
   eq(horses.id, updates.horseId),
   isNull(horses.deletedAt),
 );
-const horseShownOrNone = or(isNull(updates.horseId), isNotNull(horses.id));
 
 @Injectable()
 export class UpdatesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown, nor those of a removed horse (see shownHorse).
+  // R3 in the query: another trainer's update is simply not found. Removed updates are never shown; an update of a removed horse is (see shownHorse).
   private visibleTo(member: Member): SQL | undefined {
     const own = ownTrainerOnly(member);
     return and(
       isNull(updates.deletedAt),
-      horseShownOrNone,
       own ? eq(updates.trainerId, own) : undefined,
     );
   }

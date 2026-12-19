@@ -166,14 +166,11 @@ export class NotificationsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   // Only the caller's own, and never about an update, a win, a race or a horse that was removed since.
-  // A race or update of a removed horse counts as removed; a win does not, since wins are public facts (decision 0077).
+  // A race of a removed horse counts as removed; a win and an update do not (decisions 0077 and 0091).
   private ownAndShown(profileId: string) {
     return and(
       eq(notifications.profileId, profileId),
-      or(
-        isNull(notifications.updateId),
-        and(isNull(updates.deletedAt), isNull(updateHorse.deletedAt)),
-      ),
+      or(isNull(notifications.updateId), isNull(updates.deletedAt)),
       or(isNull(notifications.winId), isNull(wins.deletedAt)),
       or(
         isNull(notifications.raceEntryId),
@@ -219,7 +216,10 @@ export class NotificationsRepository {
       .from(notifications)
       .leftJoin(actor, eq(actor.id, notifications.actorId))
       .leftJoin(updates, eq(updates.id, notifications.updateId))
-      .leftJoin(updateHorse, eq(updateHorse.id, updates.horseId))
+      .leftJoin(
+        updateHorse,
+        and(eq(updateHorse.id, updates.horseId), isNull(updateHorse.deletedAt)),
+      )
       .leftJoin(horses, eq(horses.id, notifications.horseId))
       .leftJoin(wins, eq(wins.id, notifications.winId))
       .leftJoin(winHorse, eq(winHorse.id, wins.horseId))
@@ -242,7 +242,10 @@ export class NotificationsRepository {
       .select({ count: sql<number>`count(*)::int` })
       .from(notifications)
       .leftJoin(updates, eq(updates.id, notifications.updateId))
-      .leftJoin(updateHorse, eq(updateHorse.id, updates.horseId))
+      .leftJoin(
+        updateHorse,
+        and(eq(updateHorse.id, updates.horseId), isNull(updateHorse.deletedAt)),
+      )
       .leftJoin(horses, eq(horses.id, notifications.horseId))
       .leftJoin(wins, eq(wins.id, notifications.winId))
       .leftJoin(raceEntries, eq(raceEntries.id, notifications.raceEntryId))

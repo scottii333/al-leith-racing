@@ -65,12 +65,11 @@ export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
 >;
 
-// An update of a removed horse is hidden too, so it cannot be reported (decision 0077); one about no horse can.
+// An update of a removed horse stays and can be reported, but names no horse (decision 0091).
 const shownHorse = and(
   eq(horses.id, updates.horseId),
   isNull(horses.deletedAt),
 );
-const horseShownOrNone = or(isNull(updates.horseId), isNotNull(horses.id));
 
 @Injectable()
 export class ReportsRepository {
@@ -81,7 +80,6 @@ export class ReportsRepository {
     const own = ownTrainerOnly(member);
     return and(
       isNull(updates.deletedAt),
-      horseShownOrNone,
       own ? eq(updates.trainerId, own) : undefined,
     );
   }
