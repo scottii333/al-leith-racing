@@ -166,6 +166,10 @@ The glass "…" button with the phone's own menu opening from it (since 2026-12-
 
 How our choices become the iPhone's menu, and which colours Android's menu gets, are tested in `more-menu-actions.test.ts`. Used by the trainer's race page (Edit race, Remove race); the horse page uses it next.
 
+## Two-answer dialog — `src/components/ui/confirm-dialog.tsx`
+
+A small question in the middle of the screen: one title, two answers (pill buttons: the cancel on the left, the confirm on the right in bold), over a dimmed page ([decision 0084](./decisions/0084-face-id-question-after-sign-in.md)). Our own card, so it keeps its size on every iOS version; the system alert grew to full height on iOS 27.2. Liquid Glass with two pill buttons on iOS 26 or newer, a solid card elsewhere or with Reduce Transparency on. It is drawn over the page, not in a Modal, because glass inside a Modal showed nothing of the page behind it. A tap outside the card does nothing, and Android's Back runs the cancel. With larger text (above 1.3 times) the two answers sit one above the other. Used by the Face ID question. Android's Material 3 look comes with the Android work.
+
 ## Saved toast — `src/components/ui/toast.tsx` and `src/lib/toast.ts`
 
 The short message at the top of the screen after our server kept a change: a navy pill (cream in dark mode) with a tick and two or three words, for 2.5 seconds ([decision 0071](./decisions/0071-saved-toast.md)). A form calls `showToast(t('…'))` once its save worked; `ToastHost`, drawn once in `src/app/_layout.tsx`, shows it, so it still appears after the sheet closes. A new toast replaces the last one; a tap hides it early. VoiceOver and TalkBack read it once, and with Reduce Motion on it does not slide. Never for a failed save: that stays in the form with the save problem line above. The timing is tested in `src/lib/toast.test.ts`. Used by Add a horse, Add a race and the admin's Correct name (2026-12-16).
