@@ -37,6 +37,7 @@ module.exports = {
       search: px(tokens.size.search),
       touch: px(tokens.size.touch),
       row: px(tokens.size.row),
+      'row-tall': px(tokens.size.rowTall),
       profile: px(tokens.size.profileCard),
     },
     minWidth: { touch: px(tokens.size.touch) },

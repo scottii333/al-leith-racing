@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { limitSchema } from '../common/paging.js';
 
 // Spam or advertising; rude, abusive or hateful; false or misleading; something else (decision 0075).
-export const REPORT_REASONS = ['spam', 'abuse', 'false', 'other'] as const;
+const REPORT_REASONS = ['spam', 'abuse', 'false', 'other'] as const;
 
 // The same limits as the database (app.reports): trimmed, at most 500, and required for "Something else".
 export const createReportSchema = z
@@ -24,7 +24,7 @@ export const createReportSchema = z
 export type CreateReport = z.infer<typeof createReportSchema>;
 
 // Remove content, Remove access or No action: the same words as the database's reports_action check.
-export const REPORT_ACTIONS = [
+const REPORT_ACTIONS = [
   'remove_content',
   'remove_access',
   'no_action',
