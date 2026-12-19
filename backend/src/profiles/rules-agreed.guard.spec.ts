@@ -162,6 +162,7 @@ describe('Which addresses need the community rules (decision 0076)', () => {
     expect(guarded.sort()).toEqual(
       [
         'UpdatesController.create',
+        'UpdatesController.edit',
         'UpdatesController.requestUpload',
         'HorsesController.create',
         'HorsesController.update',

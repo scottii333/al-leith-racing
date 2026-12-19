@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -20,14 +21,17 @@ import { RulesAgreed } from '../profiles/rules-agreed.guard.js';
 import { UpdatePolicy } from './updates.policy.js';
 import {
   createUpdateSchema,
+  editUpdateSchema,
   feedSchema,
   likersPageSchema,
   uploadRequestSchema,
   type CreateUpdate,
+  type EditUpdate,
   type Feed,
   type LikersPage,
   type UploadRequest,
 } from './updates.schemas.js';
+import { UpdateEditsService } from './update-edits.service.js';
 import { UpdatesService } from './updates.service.js';
 
 const updateId = { schema: z.uuid() };
@@ -37,7 +41,10 @@ const updateId = { schema: z.uuid() };
 @Controller('updates')
 @Can.Anyone()
 export class UpdatesController {
-  constructor(private readonly updates: UpdatesService) {}
+  constructor(
+    private readonly updates: UpdatesService,
+    private readonly edits: UpdateEditsService,
+  ) {}
 
   @Get()
   feed(
@@ -87,6 +94,18 @@ export class UpdatesController {
   @Get(':id')
   findOne(@CurrentUser() member: Member, @Param('id', updateId) id: string) {
     return this.updates.findOne(member, id);
+  }
+
+  // Only the trainer who posted it may change it; the service answers 404 to anyone who cannot see it.
+  @Throttle(POSTING_LIMIT)
+  @RulesAgreed()
+  @Patch(':id')
+  edit(
+    @CurrentUser() member: Member,
+    @Param('id', updateId) id: string,
+    @Body({ schema: editUpdateSchema }) body: EditUpdate,
+  ) {
+    return this.edits.edit(member, id, body);
   }
 
   @Delete(':id')

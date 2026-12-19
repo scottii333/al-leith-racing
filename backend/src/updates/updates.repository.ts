@@ -93,6 +93,7 @@ export class UpdatesRepository {
       .select({
         id: updates.id,
         createdAt: updates.createdAt,
+        editedAt: updates.editedAt,
         trainerId: updates.trainerId,
         trainerName: profiles.fullName,
         description: updates.description,

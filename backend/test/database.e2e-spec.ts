@@ -329,6 +329,22 @@ describe('Database rules (e2e)', () => {
     expect(await post({ feeling: 'angry' })).toBe(CHECK);
   });
 
+  it('lets an update be marked edited only at or after the time it was posted (decision 0085)', async () => {
+    const [row] = await db
+      .insert(updates)
+      .values({ trainerId: s.trainer.id, postedBy: s.trainer.id })
+      .returning();
+    const edit = (editedAt: Date) =>
+      refusal(() =>
+        db.update(updates).set({ editedAt }).where(eq(updates.id, row!.id)),
+      );
+    expect(row!.editedAt).toBeNull();
+    expect(await edit(new Date(row!.createdAt.getTime() - 1000))).toBe(CHECK);
+    expect(
+      await edit(new Date(row!.createdAt.getTime() + 1000)),
+    ).toBeUndefined();
+  });
+
   it('holds at most five photos or videos, a photo with no length or still (decision 0085)', async () => {
     const put = (position: number, change = {}) =>
       refusal(() =>

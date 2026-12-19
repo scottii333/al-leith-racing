@@ -80,3 +80,28 @@ export const createUpdateSchema = z.object({
     .max(MEDIA_MAX),
 });
 export type CreateUpdate = z.infer<typeof createUpdateSchema>;
+
+// Editing sends the whole record, as races do: what is left out is cleared. Each file is a kept one (by id) or a new one (by key).
+export const editUpdateSchema = z.object({
+  horseId: z.uuid().nullable(),
+  feeling: z.enum(FEELINGS).nullable(),
+  description: z
+    .string()
+    .trim()
+    .max(DESCRIPTION_MAX)
+    .nullable()
+    .transform((words) => words || null),
+  media: z
+    .array(
+      z.union([
+        z.strictObject({ id: z.uuid() }),
+        z.strictObject({
+          key: z.string().refine(isMediaKey),
+          seconds: z.number().int().min(1).max(86_400).optional(),
+        }),
+      ]),
+    )
+    .min(1)
+    .max(MEDIA_MAX),
+});
+export type EditUpdate = z.infer<typeof editUpdateSchema>;

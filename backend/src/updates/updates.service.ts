@@ -9,13 +9,9 @@ import type { Member } from '../auth/member.js';
 import { toPage } from '../common/paging.js';
 import { UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
-import { pgErrorCode, UNIQUE_VIOLATION } from '../database/errors.js';
 import { VideoLinks } from './video-links.js';
-import {
-  contentTypeOfKey,
-  MEDIA_TYPES,
-  mediaKeyPrefix,
-} from './media-rules.js';
+import { checkedMedia, fileInUse } from './media-check.js';
+import { MEDIA_TYPES, mediaKeyPrefix } from './media-rules.js';
 import { MediaStorage, UPLOAD_LINK_SECONDS } from './media-storage.js';
 import {
   writeLikesCursor,
@@ -172,7 +168,7 @@ export class UpdatesService {
 
   // The update is made only when every file really is in storage, is the trainer's own and fits its limit (R4).
   async create(member: Member, input: CreateUpdate) {
-    const media = await this.checkedMedia(member, input.media);
+    const media = await checkedMedia(this.storage, member.id, input.media);
     if (
       input.horseId &&
       !(await this.updates.ownsHorse(member.id, input.horseId))
@@ -181,38 +177,8 @@ export class UpdatesService {
     const { id } = await this.updates
       .create(member, { ...input, media })
       .catch((error: unknown) => {
-        // A file used by another update already: the same answer as any other file that is not theirs to use.
-        if (pgErrorCode(error) === UNIQUE_VIOLATION)
-          throw new BadRequestException('A file is not yours or is used twice');
-        throw error;
+        throw fileInUse(error);
       });
     return this.findOne(member, id);
-  }
-
-  private async checkedMedia(member: Member, files: CreateUpdate['media']) {
-    const keys = files.map((file) => file.key);
-    if (
-      new Set(keys).size !== keys.length ||
-      !keys.every((key) => key.startsWith(mediaKeyPrefix(member.id)))
-    )
-      throw new BadRequestException('A file is not yours or is used twice');
-    return Promise.all(
-      files.map(async ({ key, seconds }) => {
-        const type = contentTypeOfKey(key)!;
-        const { kind, maxBytes } = MEDIA_TYPES[type];
-        const stored = await this.storage.inspect(key);
-        if (!stored)
-          throw new BadRequestException('A file did not arrive. Try again.');
-        if (
-          stored.contentType !== type ||
-          stored.bytes < 1 ||
-          stored.bytes > maxBytes
-        )
-          throw new BadRequestException(
-            'A file is the wrong type or too large',
-          );
-        return { key, kind, seconds };
-      }),
-    );
   }
 }

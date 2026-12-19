@@ -1,4 +1,5 @@
 import {
+  editUpdateSchema,
   feedSchema,
   likersPageSchema,
   writeLikesCursor,
@@ -45,5 +46,49 @@ describe('likersPageSchema', () => {
     ])
       expect(likersPageSchema.safeParse({ after }).success).toBe(false);
     expect(likersPageSchema.safeParse({ limit: '51' }).success).toBe(false);
+  });
+});
+
+describe('editUpdateSchema', () => {
+  const photo = `updates/${trainerId}/${trainerId}.jpg`;
+  const whole = { horseId: null, feeling: null, description: null };
+  const parse = (change: object) =>
+    editUpdateSchema.safeParse({
+      ...whole,
+      media: [{ id: trainerId }],
+      ...change,
+    });
+
+  it('takes the whole record: kept files by id, new files by key', () => {
+    const res = parse({
+      description: '  Gallop  ',
+      media: [{ id: trainerId }, { key: photo, seconds: 9 }],
+    });
+    expect(res.success && res.data.description).toBe('Gallop');
+    expect(res.success && res.data.media).toHaveLength(2);
+  });
+
+  it('turns blank words into none and needs every field present', () => {
+    const blank = parse({ description: '   ' });
+    expect(blank.success && blank.data.description).toBeNull();
+    const { feeling: _, ...missing } = whole;
+    expect(
+      editUpdateSchema.safeParse({ ...missing, media: [{ id: trainerId }] })
+        .success,
+    ).toBe(false);
+  });
+
+  it('refuses no files, more than five, a file named both ways and unknown words', () => {
+    expect(parse({ media: [] }).success).toBe(false);
+    expect(parse({ media: Array(6).fill({ id: trainerId }) }).success).toBe(
+      false,
+    );
+    expect(parse({ media: [{ id: trainerId, key: photo }] }).success).toBe(
+      false,
+    );
+    expect(parse({ media: [{ key: 'updates/x/y.jpg' }] }).success).toBe(false);
+    expect(parse({ feeling: 'angry' }).success).toBe(false);
+    expect(parse({ description: 'x'.repeat(2201) }).success).toBe(false);
+    expect(parse({ horseId: 'star' }).success).toBe(false);
   });
 });

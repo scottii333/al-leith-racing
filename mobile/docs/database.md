@@ -32,7 +32,7 @@ There are three separate copies of the database: development (fake data), previe
 | Stable | `win_trainers` | One trainer credited with one win | — |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
 | Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
-| Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085) |
+| Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085). `edited_at` is set by the server when the trainer changes the update, and can never be before `created_at` (check `updates_edited_after_posting`, migration `20261219093558_updates_edited_at`) |
 | Updates | `update_media` | One photo or video in an update, at most five | A photo has no length or still picture of its own (R4, decision 0085) |
 | Updates | `update_likes` | One person liking one update | R6: once per person |
 | Updates | `update_comments` | One comment | R6: 1 to 500 characters |
@@ -181,6 +181,7 @@ erDiagram
     text feeling "optional, one of eight"
     uuid posted_by FK
     timestamptz created_at
+    timestamptz edited_at "empty unless its trainer changed it"
     timestamptz deleted_at "empty unless removed"
   }
   update_media {

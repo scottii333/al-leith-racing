@@ -29,9 +29,15 @@ export const updates = app.table(
       .notNull()
       .references(() => profiles.id),
     createdAt: createdAt(),
+    // Set by the server when the trainer edits the update; empty if it was never changed after posting.
+    editedAt: timestamp('edited_at', { withTimezone: true }),
     deletedAt: deletedAt(),
   },
   (t) => [
+    check(
+      'updates_edited_after_posting',
+      sql`${t.editedAt} is null or ${t.editedAt} >= ${t.createdAt}`,
+    ),
     check(
       'updates_description',
       sql`${t.description} is null or (${t.description} = btrim(${t.description}) and char_length(${t.description}) between 1 and 2200)`,

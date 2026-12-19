@@ -8,6 +8,8 @@ import { UpdateCommentsService } from './update-comments.service.js';
 import { UpdatesController } from './updates.controller.js';
 import { UpdateCommentPolicy, UpdatePolicy } from './updates.policy.js';
 import { UpdatesRepository } from './updates.repository.js';
+import { UpdateEditsRepository } from './update-edits.repository.js';
+import { UpdateEditsService } from './update-edits.service.js';
 import { UpdatesService } from './updates.service.js';
 import {
   MediaStorage,
@@ -22,6 +24,8 @@ import { VideoLinks } from './video-links.js';
     AdminPolicy,
     UpdatesService,
     UpdatesRepository,
+    UpdateEditsService,
+    UpdateEditsRepository,
     UpdateCommentsService,
     UpdateCommentsRepository,
     UpdatePolicy,

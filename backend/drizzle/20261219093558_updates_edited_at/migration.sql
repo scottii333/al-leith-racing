@@ -1,0 +1,2 @@
+ALTER TABLE "app"."updates" ADD COLUMN "edited_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "app"."updates" ADD CONSTRAINT "updates_edited_after_posting" CHECK ("edited_at" is null or "edited_at" >= "created_at");
