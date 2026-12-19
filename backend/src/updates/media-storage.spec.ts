@@ -55,3 +55,21 @@ describe('S3MediaStorage.inspect', () => {
     await expect(storage.inspect('updates/a/b.jpg')).rejects.toThrow('denied');
   });
 });
+
+describe('S3MediaStorage.peek', () => {
+  it('asks S3 for only the first bytes of the file, never the whole file', async () => {
+    const send = vi.fn().mockResolvedValue({
+      Body: {
+        transformToByteArray: () => Promise.resolve(Uint8Array.of(1, 2)),
+      },
+    });
+    const storage = new S3MediaStorage('alr-test-media', {
+      send,
+    } as unknown as S3Client);
+    expect(await storage.peek('updates/a/b.jpg')).toEqual(Uint8Array.of(1, 2));
+    expect(send.mock.calls[0]![0].input).toMatchObject({
+      Key: 'updates/a/b.jpg',
+      Range: 'bytes=0-15',
+    });
+  });
+});

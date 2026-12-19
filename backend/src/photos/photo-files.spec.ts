@@ -6,8 +6,11 @@ const ID = '3f2b8c1e-5a47-4d6e-9b0a-1c2d3e4f5a6b';
 const OTHER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
 const FILE = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
-function setUp(stored?: StoredFile) {
+const JPEG_START = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]);
+
+function setUp(stored?: StoredFile, firstBytes: Uint8Array = JPEG_START) {
   const storage = {
+    peek: vi.fn().mockResolvedValue(firstBytes),
     uploadLink: vi.fn().mockResolvedValue('https://storage.test/up'),
     inspect: vi.fn().mockResolvedValue(stored),
     downloadLink: vi.fn().mockResolvedValue('https://storage.test/view'),
@@ -68,6 +71,30 @@ describe('PhotoFiles.check', () => {
       await expect(
         setUp(stored).files.check('profiles', ID, key),
       ).rejects.toMatchObject({ status: 400 });
+  });
+});
+
+describe('PhotoFiles.check by the real first bytes', () => {
+  const key = `profiles/${ID}/${FILE}.jpg`;
+  const stored = { bytes: 100, contentType: 'image/jpeg' };
+
+  it('refuses a file that says image/jpeg but is not one, whatever it is', async () => {
+    for (const start of [
+      Uint8Array.from([0x25, 0x50, 0x44, 0x46]),
+      Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      new Uint8Array(),
+    ])
+      await expect(
+        setUp(stored, start).files.check('profiles', ID, key),
+      ).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('does not read the file when the declared type or size is already wrong', async () => {
+    const { files, storage } = setUp({ bytes: 100, contentType: 'image/png' });
+    await expect(files.check('profiles', ID, key)).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(storage.peek).not.toHaveBeenCalled();
   });
 });
 
