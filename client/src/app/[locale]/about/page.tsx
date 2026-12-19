@@ -20,6 +20,7 @@ import { HOME_COUNTRY, RACING_COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/dates";
 import { JUMPING_PHOTOS } from "@/lib/leith-jumping";
 import { ORGANIZATION_ID, organizationNode } from "@/lib/structured-data";
+import { horseCount } from "@/lib/horses";
 import { withFlags } from "@/lib/racecourses";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 import {
@@ -138,7 +139,7 @@ export default async function AboutPage({
       stableList: stats.stables.map((stable) => ({
         key: stable.trainers.join("-"),
         trainers: list(stable.trainers.map((key) => tTeam(`${key}.name`))),
-        count: tCount("count", { count: stable.horses.length }),
+        count: tCount("count", { count: horseCount(stable) }),
       })),
     };
   });

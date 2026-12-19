@@ -1,6 +1,11 @@
 import { ACHIEVEMENTS } from "./achievements";
 import { STABLE_COUNTRIES, type RacingCountry } from "./countries";
-import { HORSES_EUROPE, HORSES_UAE, type TrainerHorses } from "./horses";
+import {
+  HORSES_EUROPE,
+  HORSES_UAE,
+  horseCount,
+  type TrainerHorses,
+} from "./horses";
 
 /**
  * Results figures shown in the summary at the top of the Achievements page.
@@ -27,13 +32,13 @@ export const STABLES: readonly TrainerHorses[] = [
 ];
 
 const horsesIn = (stables: readonly TrainerHorses[]) =>
-  stables.reduce((sum, stable) => sum + stable.horses.length, 0);
+  stables.reduce((sum, stable) => sum + horseCount(stable), 0);
 
 /**
  * Leith Stable, the home stable in Libya, from the owner (October 2026): one stable with
  * over 50 horses. There is no trainer or horse list for it yet, so it is
  * counted here rather than listed in horses.ts, and its horses are shown as
- * "50+" (and the stable's total as "103+").
+ * "50+" (and the stable's total as "100+").
  */
 export const LIBYA_STABLE = { stables: 1, horses: 50 } as const;
 
@@ -53,7 +58,7 @@ export const STABLE_STATS = {
   groupOneWins: ACHIEVEMENTS.filter((win) => win.grade === "G1").length,
 };
 
-/** The horse total in words for sentences, e.g. "103+". */
+/** The horse total in words for sentences, e.g. "100+". */
 export const HORSES_TEXT = `${STABLE_STATS.horses}+`;
 
 /** One country's stables, horse count and wins (wins newest first). */
