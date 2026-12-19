@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { useTranslation } from '@/i18n';
-import { OWNER_RESULTS } from '@/lib/data/stable-stats';
 import { formatNumber } from '@/lib/format-number';
 
 type TileProps = { title: string; value: string; text: string; navy?: boolean };
@@ -33,12 +33,12 @@ function Tile({ title, value, text, navy = false }: TileProps) {
 /** The owner's figures, as on the website's Achievements page: wins, runs, placings and prize money. */
 export function ResultsGlance() {
   const { t, language } = useTranslation();
-  const { uae, europe } = OWNER_RESULTS;
+  const { uae, europe } = usePublicContent().facts;
   const n = (value: number) => formatNumber(value, language);
   const prize = (
     <Tile
       title={t('winsPage.glance.prizeTitle')}
-      value={t('winsPage.glance.prizeValue', { amount: n(uae.prizeMoneyAed) })}
+      value={t('winsPage.glance.prizeValue', { amount: n(uae.prizeAed) })}
       text={t('winsPage.glance.source')}
     />
   );

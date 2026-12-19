@@ -96,6 +96,7 @@
 | [0091](./0091-updates-stay-when-a-horse-is-removed.md) | An update stays visible when its horse is removed, with no horse name (replaces point 2 of 0077) | Accepted |
 | [0092](./0092-cms-for-public-content.md) | A CMS for public content: the system admin adds, edits, hides and orders the wins, the Team trainers, the stable's horses and the stable numbers; the app reads them from one public `GET /content`, with a bundled offline snapshot, both languages typed by the admin, live at once with hide, and 1-hour signed photo links | Accepted |
 | [0093](./0093-app-builds-per-environment.md) | The app is built three ways (development, preview, production) from one `APP_VARIANT` setting, preview is its own app, and a build stops when it is given the wrong server or sign-in pool | Accepted |
+| [0094](./0094-network-and-database-as-code.md) | The network (two zones, isolated database rooms, no NAT Gateway, S3 shortcut, least-privilege doors) and the database are written as code in `infra/` | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision

@@ -31,12 +31,12 @@ Phones only ([decision 0082](./decisions/0082-phones-only.md)). One column; the 
 |---|---|
 | The tab | `src/app/(tabs)/achievements.tsx`, `src/features/wins/wins-screen.tsx` |
 | Feature card | `wins-feature.tsx` |
-| Results at a glance | `results-glance.tsx`, figures in `src/lib/data/stable-stats.ts` (`OWNER_RESULTS`) |
+| Results at a glance | `results-glance.tsx`, figures from the stable numbers of the public content |
 | Filters | `win-filters.tsx`, logic in `src/lib/data/wins-filter.ts` (tested) |
 | Season lists | `season-list.tsx`, grouping in `wins-filter.ts` (`groupBySeason`) |
 | The race report (phones) | `win-report.tsx`, `facts-grid.tsx`, `report-facts.ts` (all in `src/features/wins/`) |
-| Shared with Home | `src/components/wins/open-win.ts` |
-| Words | `winsPage.*`, `wins.*`, `report.*` in `src/messages` |
+| Shared with Home | `src/components/wins/open-win.ts`, and the wins themselves from `src/features/public-content/` |
+| Words | `winsPage.*`, `report.*` in `src/messages`; each win's words are in the public content, in both languages. The facts of a race are written by `src/features/public-content/win-words.ts` (the surface with its going, "16 runners", "AED 39,600 to the winner", the odds and the time) |
 
 ## Flow
 
@@ -53,9 +53,9 @@ flowchart LR
 
 | To... | Do this |
 |---|---|
-| Change the figures in Results at a glance | `OWNER_RESULTS` and `STABLE_STATS` in `src/lib/data/stable-stats.ts` |
-| Add a win | Add it to the file for its year (`src/lib/data/wins-2026.ts`) with its photo (1000 wide, JPG) and its words in both `src/messages` files (see [home-screen.md](./home-screen.md)). Facts come from the website's `client/src/lib/achievements.ts` or the official race card and result |
-| Change the featured win | `FEATURED` in `wins-screen.tsx` |
+| Change the figures in Results at a glance | The system admin, in the app (Account, Admin, Content, Stable numbers) |
+| Add or change a win | The system admin, in the app (Account, Admin, Content, Wins). Facts come from the official race card and result |
+| Change the featured win | It is the newest win in the UAE (`latestUaeWins` in `select-public.ts`) |
 
 ## Checked on 2026-11-06
 

@@ -10,12 +10,11 @@ import { useSession } from '@/lib/session';
 
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
-/** A win as the admin's list sends it: the public win, whether it is hidden, its version, and its odds. */
+/** A win as the admin's list sends it: the public win, whether it is hidden, and its version. */
 export type AdminWin = ContentWin & {
   hidden: boolean;
   /** Sent back with a save, so a change someone else made first is never overwritten. */
   version: number;
-  odds?: string;
 };
 
 /** A horse or a trainer a win can point to: its id and name, and whether it is hidden. */
@@ -30,7 +29,7 @@ export function readAdminWin(value: unknown): AdminWin | undefined {
   const win = readWin(value);
   const version = wholeNumber(row?.version);
   if (!row || !win || version === undefined || version < 1) return undefined;
-  return { ...win, hidden: row.hidden === true, version, odds: text(row.odds) };
+  return { ...win, hidden: row.hidden === true, version };
 }
 
 /** The `items` of an admin list (contract section 4), or nothing when the answer is not a list. */

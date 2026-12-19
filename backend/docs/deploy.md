@@ -2,7 +2,7 @@
 
 **In plain words:** this page says how our server is packed up and started on AWS, and what it needs from the AWS setup around it. The AWS setup itself (`infra/`) is built separately and the owner presses every button in AWS ([decision 0035](../../mobile/docs/decisions/0035-aws-only.md)). Nothing here talks to AWS.
 
-**State (2026-12-20):** the container image is built and tested on this computer. It is not pushed anywhere yet.
+**State (2026-12-20):** the container image, the database link and the migrate task are built and tested on this computer. Nothing is pushed or run in AWS yet.
 
 ## The container image
 
@@ -44,3 +44,28 @@ What "checked" means: the server trusts only the Amazon RDS certificates kept in
 **Refreshing the bundle** (when AWS announces a new RDS certificate authority, or once a year): download `https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem`, check it holds only `BEGIN CERTIFICATE` blocks (`grep -c PRIVATE` must print 0), replace the file in a pull request and note its SHA-256. The file added on 2026-12-20 has SHA-256 `90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b`. Also on the RDS side, the owner chooses a current certificate authority for the instance and `rds.force_ssl` (on by default for PostgreSQL 15 and newer) stays on; that is part of `infra/`.
 
 Checked on 2026-12-20 on this computer against a throw-away PostgreSQL with its own certificate: no `DATABASE_SSL` is refused, the Amazon bundle refuses a server it does not know (`/ready` answers 503), the right certificate file connects, and `?sslmode=disable` is refused.
+
+## Changing the database on AWS (the migrate task)
+
+The change files in `drizzle/` are applied by a small command inside the same image, not by Drizzle Kit (a developer tool the image does not carry): `node dist/database/migrate.command.js` (`src/database/migrate.command.ts`). On this computer, after `npm run build`, `npm run db:migrate:built` does the same.
+
+| Rule | Why |
+|---|---|
+| Run it as a **one-off ECS task** (same image and same settings as the server, only the command differs) **before** the new server version starts. If it exits with 1, the release stops and the old server keeps running | The database is changed once, by one task, never by each server as it starts |
+| Safe to run again: files that have run are skipped. A lock in the database makes two tasks started together take turns | A double click or a retried pipeline cannot build a table twice |
+| It reads only the database settings (`DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA_FILE`), with the same TLS rules as the server | The task needs no Cognito settings, and it never talks to the database unencrypted |
+| Exit code 0 prints `The database is up to date.`; 1 prints `Not migrated:` and the reason. The password is never printed | A pipeline can act on the code; people can read the reason in CloudWatch |
+| Files are forward-only. Never edit one that has run anywhere; write a new file ([CLAUDE.md](../CLAUDE.md)). A release keeps working with the previous release's code for one version (add first, remove in a later release) | Rolling back means starting the previous image, and the database stays as it is |
+| Before each production run, take an RDS snapshot | The only way back from a change that went wrong |
+
+Shape of the run (the owner or the release pipeline runs it, never an AI tool; names are placeholders for what `infra/` will create):
+
+```sh
+aws ecs run-task --cluster <cluster> --task-definition <api task> \
+  --launch-type FARGATE --network-configuration <same subnets and security group as the server> \
+  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/migrate.command.js"]}]}'
+aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
+# then read the task's exit code: 0 continues the release, anything else stops it
+```
+
+The first system admin is made the same way, once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`.

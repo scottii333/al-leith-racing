@@ -37,6 +37,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `docker build -t alr-api backend` (from the repository root) | Packs the server as the container image AWS will run. Not pushed anywhere; see [docs/deploy.md](./docs/deploy.md). |
 | `npm run db:generate -- --name=<what changed>` | Writes a new SQL migration file in `drizzle/` from the tables in `src/database/schema/`. |
 | `npm run db:migrate` | Applies new migration files to the practice database. |
+| `npm run build` then `npm run db:migrate:built` | Applies the new migration files the way AWS does: from the built server, with `drizzle-orm` instead of Drizzle Kit. Safe to run again; says "The database is up to date." and exits 0, or says why not and exits 1. See [docs/deploy.md](./docs/deploy.md). |
 | `npm run db:studio` | Opens Drizzle Studio, a page to look at the practice data. |
 | `npm run build` then `npm run notifications:prune` | Deletes notifications that were read more than 90 days ago. Unread ones stay. Meant to run once a day as a scheduled task when deployed. |
 | `npm run build` then `npm run db:seed:dev` | Development only: adds 6 fake trainer updates with sample videos, likes, comments and views to the practice database, so the feed has something to show. Safe to run again; refuses any database that is not on this computer ([testing.md](./docs/testing.md#test-updates-for-development)). |

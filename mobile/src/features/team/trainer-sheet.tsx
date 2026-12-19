@@ -3,11 +3,12 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { size, spacing } from '@/constants/theme';
+import { findMember } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { TrainerDetails } from '@/features/team/trainer-details';
 import { useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
-import { getMember } from '@/lib/data/team';
 
 /** The sheet that slides up when a trainer is tapped. Swipe down or tap Close to put it away. */
 export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
@@ -17,7 +18,7 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
   const { width } = useWindowDimensions();
   const padding = useSafePadding({ bottom: spacing.xl, side: spacing.edge });
   // The key comes from a link, so only a trainer who is really on the team is shown.
-  const member = typeof memberKey === 'string' ? getMember(memberKey) : undefined;
+  const member = findMember(usePublicContent().team, memberKey);
   if (!member)
     return (
       <ScreenPlaceholder

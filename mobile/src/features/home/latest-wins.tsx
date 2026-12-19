@@ -4,9 +4,10 @@ import { size, spacing } from '@/constants/theme';
 import { HomeSection } from '@/features/home/home-section';
 import { RESULT_COUNT } from '@/features/home/latest-results';
 import { WinCard } from '@/features/home/win-card';
+import { latestUaeWins } from '@/features/public-content/select-public';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
-import { getLatestUaeWins } from '@/lib/data/wins';
 
 /** How many wins the row holds, after the ones already in the big card above. */
 const ROW_COUNT = 5;
@@ -15,7 +16,7 @@ const ROW_COUNT = 5;
 export function LatestWins() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
-  const wins = getLatestUaeWins(ROW_COUNT, RESULT_COUNT);
+  const wins = latestUaeWins(usePublicContent().wins, ROW_COUNT, RESULT_COUNT);
 
   return (
     <HomeSection

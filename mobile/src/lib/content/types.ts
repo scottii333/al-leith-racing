@@ -52,6 +52,8 @@ export type ContentWin = {
   goingAr?: string;
   /** As racing writes it, such as `1:12.90`. */
   winningTime?: string;
+  /** The betting odds as the race record gives them, such as `12/1` or `11/10 favourite`. */
+  odds?: string;
   horseId: string;
   /** The Team trainers, in the Team page's order. Empty when `otherTrainerEn` names the trainer. */
   trainerIds: string[];

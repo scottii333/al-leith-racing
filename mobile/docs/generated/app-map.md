@@ -44,6 +44,13 @@ flowchart LR
   n_members_admin_content_horses --> n_members_admin_content_horse_new
   n_members_admin_content_horses --> n_members_admin_content_horse__key_
   n_members_admin_content_stable["/members/admin-content-stable"]
+  n_members_admin_content_trainer_new["/members/admin-content-trainer-new"]
+  n_members_admin_content_trainer__key_["/members/admin-content-trainer/[key]"]
+  n_members_admin_content_trainers_order["/members/admin-content-trainers-order"]
+  n_members_admin_content_trainers["/members/admin-content-trainers"]
+  n_members_admin_content_trainers --> n_members_admin_content_trainer_new
+  n_members_admin_content_trainers --> n_members_admin_content_trainer__key_
+  n_members_admin_content_trainers --> n_members_admin_content_trainers_order
   n_members_admin_content_win_new["/members/admin-content-win-new"]
   n_members_admin_content_win__key_["/members/admin-content-win/[key]"]
   n_members_admin_content_wins["/members/admin-content-wins"]
@@ -149,6 +156,10 @@ flowchart LR
 | `/members/admin-content-horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse/[key].tsx` | — |
 | `/members/admin-content-horses` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horses.tsx` | `/members/admin-content-horse-new`, `/members/admin-content-horse/[key]` |
 | `/members/admin-content-stable` | `src/app/members/(home,races,trainers,horses,account)/admin-content-stable.tsx` | — |
+| `/members/admin-content-trainer-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainer-new.tsx` | — |
+| `/members/admin-content-trainer/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainer/[key].tsx` | — |
+| `/members/admin-content-trainers-order` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainers-order.tsx` | — |
+| `/members/admin-content-trainers` | `src/app/members/(home,races,trainers,horses,account)/admin-content-trainers.tsx` | `/members/admin-content-trainer-new`, `/members/admin-content-trainer/[key]`, `/members/admin-content-trainers-order` |
 | `/members/admin-content-win-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-win-new.tsx` | — |
 | `/members/admin-content-win/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-win/[key].tsx` | — |
 | `/members/admin-content-wins` | `src/app/members/(home,races,trainers,horses,account)/admin-content-wins.tsx` | `/members/admin-content-win/[key]` |
@@ -232,7 +243,6 @@ flowchart TD
   ncomponents_ui["components/ui"] --> nlib["lib"]
   ncomponents_ui["components/ui"] --> nmessages["messages"]
   ncomponents_wins["components/wins"] --> nhooks["hooks"]
-  ncomponents_wins["components/wins"] --> nlib["lib"]
   nfeatures_admin["features/admin"] --> ncomponents_ui["components/ui"]
   nfeatures_admin["features/admin"] --> nconstants["constants"]
   nfeatures_admin["features/admin"] --> nfeatures_notifications["features/notifications"]
@@ -276,6 +286,7 @@ flowchart TD
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
+  nfeatures_home["features/home"] --> nfeatures_public_content["features/public-content"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
   nfeatures_home["features/home"] --> nlib["lib"]
@@ -349,6 +360,9 @@ flowchart TD
   nfeatures_profile["features/profile"] --> nhooks["hooks"]
   nfeatures_profile["features/profile"] --> ni18n["i18n"]
   nfeatures_profile["features/profile"] --> nlib["lib"]
+  nfeatures_public_content["features/public-content"] --> nfeatures_races["features/races"]
+  nfeatures_public_content["features/public-content"] --> ni18n["i18n"]
+  nfeatures_public_content["features/public-content"] --> nlib["lib"]
   nfeatures_races["features/races"] --> ncomponents_navigation["components/navigation"]
   nfeatures_races["features/races"] --> ncomponents_ui["components/ui"]
   nfeatures_races["features/races"] --> nconstants["constants"]
@@ -390,6 +404,7 @@ flowchart TD
   nfeatures_team["features/team"] --> ncomponents_navigation["components/navigation"]
   nfeatures_team["features/team"] --> ncomponents_ui["components/ui"]
   nfeatures_team["features/team"] --> nconstants["constants"]
+  nfeatures_team["features/team"] --> nfeatures_public_content["features/public-content"]
   nfeatures_team["features/team"] --> nhooks["hooks"]
   nfeatures_team["features/team"] --> ni18n["i18n"]
   nfeatures_team["features/team"] --> nlib["lib"]
@@ -401,6 +416,7 @@ flowchart TD
   nfeatures_wins["features/wins"] --> ncomponents_ui["components/ui"]
   nfeatures_wins["features/wins"] --> ncomponents_wins["components/wins"]
   nfeatures_wins["features/wins"] --> nconstants["constants"]
+  nfeatures_wins["features/wins"] --> nfeatures_public_content["features/public-content"]
   nfeatures_wins["features/wins"] --> nfeatures_races["features/races"]
   nfeatures_wins["features/wins"] --> nhooks["hooks"]
   nfeatures_wins["features/wins"] --> ni18n["i18n"]

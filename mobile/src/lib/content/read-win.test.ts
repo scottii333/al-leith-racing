@@ -11,7 +11,13 @@ describe('readWin', () => {
       prizeAed: 39600,
       photoFocusX: 45,
       winningTime: '55.08',
+      odds: '9/1',
     });
+  });
+
+  it('leaves out odds that are empty or longer than our server allows', () => {
+    expect(readWin({ ...win, odds: null })?.odds).toBeUndefined();
+    expect(readWin({ ...win, odds: '1'.repeat(21) })?.odds).toBeUndefined();
   });
 
   it('leaves out a grade, surface or number it does not know', () => {

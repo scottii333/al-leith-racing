@@ -1,4 +1,11 @@
-import { trainerPhoto, trainerThumb, winNewsPhoto, winPhoto, winThumb } from '@/lib/content/photos';
+import {
+  trainerPhoto,
+  trainerThumb,
+  winNewsPhoto,
+  winPhoto,
+  winSecondPhoto,
+  winThumb,
+} from '@/lib/content/photos';
 import { SNAPSHOT } from '@/lib/content/snapshot';
 
 const LINK = 'https://media.example/content/wins/1/a.jpg?X-Amz-Signature=abc';
@@ -24,6 +31,12 @@ describe('content photos', () => {
   it('shows nothing for a trainer with no picture, so the screen shows the initials', () => {
     expect(trainerPhoto(noPhoto)).toBeUndefined();
     expect(trainerThumb(noPhoto)).toBeUndefined();
+  });
+
+  it('has a second picture only for a win that has one', () => {
+    expect(winSecondPhoto(withNews)).toBeDefined();
+    expect(winSecondPhoto(win)).toBeUndefined();
+    expect(winSecondPhoto({ ...win, newsPhotoUrl: LINK })).toMatchObject({ uri: LINK });
   });
 
   it('gives the second picture to the race report when the win has one, else the main one', () => {

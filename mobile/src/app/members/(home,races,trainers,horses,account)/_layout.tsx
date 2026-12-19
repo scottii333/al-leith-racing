@@ -31,6 +31,9 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       {/* The admin's forms slide up the same way. */}
       <Stack.Screen name="admin-invite" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-name/[key]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-trainer/[key]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-trainer-new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-trainers-order" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-horse-new" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-horse/[key]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-win-new" options={{ presentation: 'modal' }} />

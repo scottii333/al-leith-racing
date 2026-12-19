@@ -60,6 +60,8 @@ export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
     problem,
     submit,
     finish,
+    /** For a change made before Save (such as a photo's description) that our server refused. */
+    showProblem: setProblem,
     cancel: () => router.back(),
     clearProblem: () => setProblem(undefined),
   };
