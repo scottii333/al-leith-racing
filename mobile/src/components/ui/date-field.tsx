@@ -16,6 +16,8 @@ type DateFieldProps = {
   /** Shown while nothing is chosen ("Choose a day"). */
   placeholder: string;
   minimumDate?: Date;
+  /** The last day that may be chosen, such as today for a win that has happened. */
+  maximumDate?: Date;
   error?: string;
   /** A small "Remove" button for optional fields. */
   onClear?: { label: string; onPress: () => void };
@@ -61,7 +63,13 @@ export function DateField(props: DateFieldProps) {
 }
 
 /** iPhone: the phone's small picker inside the row. */
-function IosPicker({ mode, value, minimumDate, onChange }: DateFieldProps & { value: Date }) {
+function IosPicker({
+  mode,
+  value,
+  minimumDate,
+  maximumDate,
+  onChange,
+}: DateFieldProps & { value: Date }) {
   const { language } = useTranslation();
   const theme = useTheme();
   const scheme = useScheme();
@@ -72,6 +80,7 @@ function IosPicker({ mode, value, minimumDate, onChange }: DateFieldProps & { va
         mode={mode}
         display="compact"
         minimumDate={minimumDate}
+        maximumDate={maximumDate}
         accentColor={theme.primary}
         themeVariant={scheme}
         locale={language === 'ar' ? 'ar' : 'en_GB'}
@@ -112,6 +121,7 @@ function AndroidDialog({
   mode,
   value,
   minimumDate,
+  maximumDate,
   onChange,
   onClose,
 }: DateFieldProps & { onClose: () => void }) {
@@ -122,6 +132,7 @@ function AndroidDialog({
       value={value ?? startValue(minimumDate)}
       mode={mode}
       minimumDate={minimumDate}
+      maximumDate={maximumDate}
       is24Hour
       accentColor={theme.primary}
       onValueChange={(_, date) => {
