@@ -49,7 +49,7 @@ A fixed ladder: `hair` 1, `xs` 4, `sm` 8, `compact` 12, `md` 16, `edge` 20 (the 
 
 ## Corners
 
-Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, the horse card's name pill `bar` 22, the race card's date tile `tile` 14, big result cards and the story card `hero` 28, tiles `xl` 24. `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
+Buttons and pills are fully rounded (`rounded-full`). Boxes you type in or choose from use `lg` 16 with Apple's smooth corner curve (the shared field box, [decision 0070](./decisions/0070-filled-input-fields.md)). Photo cards use `card` 20, the horse card's name pill `bar` 22, the race card's date tile `tile` 14, big result cards and the story card `hero` 28, tiles `xl` 24, and the comment box `pill` 25 (a pill 50 high). `rounded-sm` 4 and `rounded-md` 8 are also available, for example for the logo tile.
 
 ## Sizes
 
@@ -64,7 +64,7 @@ Shapes: buttons and pills have fully rounded ends (`rounded-full`); typing boxes
 Two faces ([decision 0020](./decisions/0020-fonts.md)):
 
 - **Titles: Fraunces** (`font-display`), with `text-hero` 30 (40 on tablets: `tablet:text-hero-lg`), `text-section` 22 (26 on tablets), `text-card-title` 22 with a tighter line for the horse card's name, `text-number` 32 and `text-number-lg` 56 for the big figures. The weight is in the font itself, so these sizes keep weight 400.
-- **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-month` 12 for the month on a race card's date tile, and `text-eyebrow` 11 in capitals for small labels such as today's date.
+- **Everything else: the phone's own font** (San Francisco on iPhone, Roboto on Android): `text-body` 17, `text-label` 15, `text-caption` 13, `text-button` 17, and `text-month` 12 for the month on a race card's date tile, and `text-eyebrow` 11 in capitals for small labels such as today's date. A person's row in Likes and Seen by uses `text-row-name` 16 and `text-row-note` 14, as the canvas does; the empty-state circle is `size.emptyCircle` 88.
 
 ## Rules (checked by lint)
 

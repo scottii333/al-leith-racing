@@ -102,8 +102,8 @@ function LikerRow({ person }: { person: Liker }) {
         </View>
       </View>
       <View className="flex-1">
-        <Text className="text-label text-foreground">{name}</Text>
-        <Text className="text-caption text-muted">{caption}</Text>
+        <Text className="text-row-name text-foreground">{name}</Text>
+        <Text className="text-row-note text-muted">{caption}</Text>
       </View>
     </>
   );
