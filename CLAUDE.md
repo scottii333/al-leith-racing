@@ -48,7 +48,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 
 - No secrets in an app or website bundle. Only public values may ship.
 - **Every secret (database password, AWS keys, signing keys) lives only in AWS secret storage (Secrets Manager or SSM Parameter Store), never in an app or in the repository.** No AWS access key ever ships in an app.
-- The apps never read the database directly. The phone app talks to Amazon Cognito only to sign in, sign out and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API, which decides who may do what and validates every input. Files are reached only through short-lived signed links from our API.
+- The apps never read the database directly. The phone app talks to Amazon Cognito only to sign in, sign out, choose, reset or change a password, and refresh the pass (`mobile/src/lib/auth`). Everything else goes through our API, which decides who may do what and validates every input. Files are reached only through short-lived signed links from our API.
 - Each AWS part gets only the permissions it needs (least privilege). Open sign-up stays off: the system admin invites every account.
 - Development and deployed data are always separate. Development never holds deployed keys.
 
