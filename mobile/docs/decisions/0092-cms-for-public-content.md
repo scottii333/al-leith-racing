@@ -1,6 +1,6 @@
 # 0092 — CMS for public content: the system admin edits the wins, the team and the stable's horses
 
-**State:** Accepted (owner's choices, 2026-12-20). Not built yet; built in small slices (S0 docs, then server, then app). Builds the `content` part of [decision 0063](./0063-public-content-and-app-people-apart.md).   **Date:** 2026-12-20
+**State:** Accepted (owner's choices, 2026-12-20). Not built yet; built in small slices (S0 docs, then server, then app). Builds the `content` part of [decision 0063](./0063-public-content-and-app-accounts-apart.md).   **Date:** 2026-12-20
 
 **In plain words:** today the public screens (Home, Team, Wins) show facts that are written inside the app's code, and changing a win or a trainer means a new app release. We add a small content system (a "CMS") to the system admin's area: the admin adds, edits, hides and orders the **wins**, the **trainers on the Team page**, the **stable's horses** and the **stable numbers**, and every phone shows the change within a minute, with no new release. The exact addresses and answers are written in [backend/docs/content-api.md](../../../backend/docs/content-api.md), the rules in [spec.md](../spec.md) (R32 to R35) and the screens in [admin.md](../admin.md#content-the-public-wins-team-and-horses).
 
