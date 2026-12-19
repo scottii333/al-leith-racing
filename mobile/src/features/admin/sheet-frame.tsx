@@ -14,6 +14,8 @@ type SheetFrameProps = {
   onCancel: () => void;
   action: string;
   onAction: () => unknown;
+  /** True while Save has nothing to do, such as a form with nothing changed. */
+  actionOff?: boolean;
   children: ReactNode;
 };
 

@@ -4,6 +4,7 @@ import { I18nManager, Pressable, Switch, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { CountBadge } from '@/components/ui/count-badge';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { useTheme } from '@/hooks/use-theme';
 
 import { rowAccess } from './row-access';
@@ -41,6 +42,8 @@ type RowProps = {
   icon?: IconName;
   sub?: string;
   value?: string;
+  /** A shimmering shape where the value will be, while it loads from our server (decision 0064). */
+  valueShape?: boolean;
   /** `link` opens a page in the app; `external` leaves the app (a website, WhatsApp). */
   kind?: 'link' | 'external' | 'action';
   danger?: boolean;
@@ -61,6 +64,7 @@ export function SettingsRow({
   icon,
   sub,
   value,
+  valueShape,
   kind = 'link',
   danger = false,
   selected,
@@ -86,7 +90,7 @@ export function SettingsRow({
         <Text className={`text-body ${danger ? 'text-error' : 'text-foreground'}`}>{label}</Text>
         {sub ? <Text className="text-caption text-muted">{sub}</Text> : null}
       </View>
-      <RowEnd value={value} kind={kind} selected={selected} badge={badge} />
+      <RowEnd value={value} shape={valueShape} kind={kind} selected={selected} badge={badge} />
     </Pressable>
   );
 }
@@ -100,10 +104,11 @@ function rowHeight(choice: boolean, tall: boolean): string {
 /** The end of a row: a red number or a value, then a tick (a choice) or an arrow (a page, or leaving the app). */
 function RowEnd({
   value,
+  shape,
   kind,
   selected,
   badge,
-}: Pick<RowProps, 'value' | 'kind' | 'selected' | 'badge'>) {
+}: Pick<RowProps, 'value' | 'kind' | 'selected' | 'badge'> & { shape?: boolean }) {
   const theme = useTheme();
   const arrow =
     kind === 'external'
@@ -114,6 +119,7 @@ function RowEnd({
   return (
     <>
       {badge ? <CountBadge figures={badge.figures} inline /> : null}
+      {shape ? <ValueShape /> : null}
       {value ? <Text className="text-body text-muted">{value}</Text> : null}
       {selected ? <Icon name="check" size={16} color={theme.primary} /> : null}
       {arrow ? (
@@ -125,6 +131,16 @@ function RowEnd({
         />
       ) : null}
     </>
+  );
+}
+
+function ValueShape() {
+  return (
+    <Skeleton>
+      <View className="h-md w-xl">
+        <SkeletonBlock className="h-full w-full rounded-full" />
+      </View>
+    </Skeleton>
   );
 }
 

@@ -54,6 +54,33 @@ describe('createApiClient', () => {
     await expect(get('/me')).resolves.toEqual({ ok: false, problem });
   });
 
+  it('passes on the errorCode of a 400 or 409, so a form can tell the reasons apart', async () => {
+    const refused = (status: number, body: unknown) =>
+      createApiClient({ baseUrl: BASE, getPass: withPass, fetch: answer(status, body) });
+    await expect(refused(409, { errorCode: 'version_conflict' })('/x')).resolves.toEqual({
+      ok: false,
+      problem: 'conflict',
+      code: 'version_conflict',
+    });
+    await expect(refused(400, { errorCode: 'reference_not_found' })('/x')).resolves.toEqual({
+      ok: false,
+      problem: 'refused',
+      code: 'reference_not_found',
+    });
+  });
+
+  it('ignores a code that is not of the shape our server makes, or on another status', async () => {
+    const refused = (status: number, body: unknown) =>
+      createApiClient({ baseUrl: BASE, getPass: withPass, fetch: answer(status, body) });
+    for (const body of [{ errorCode: 'Version Conflict!' }, { errorCode: 7 }, 'text']) {
+      await expect(refused(409, body)('/x')).resolves.toEqual({ ok: false, problem: 'conflict' });
+    }
+    await expect(refused(500, { errorCode: 'version_conflict' })('/x')).resolves.toEqual({
+      ok: false,
+      problem: 'unavailable',
+    });
+  });
+
   it('says network when there is no internet or the answer is not JSON', async () => {
     const offline = createApiClient({
       baseUrl: BASE,

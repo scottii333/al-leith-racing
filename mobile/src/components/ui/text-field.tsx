@@ -6,6 +6,7 @@ import {
   View,
   type TextInputInstance,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
@@ -35,9 +36,17 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEn
   passwordToggle?: PasswordToggle;
   /** Keeps a locked box at full strength, as the canvas draws Change password while it saves. */
   keepFullStrength?: boolean;
+  /** Types and aligns the words one way whatever the app's language, for a box that always holds English or Arabic. */
+  direction?: 'ltr' | 'rtl';
   /** Lets the screen move the cursor into this box. */
   ref?: Ref<TextInputInstance>;
 };
+
+/** The way a box's words run when it is held to one language: its own start side, whatever the screen's. */
+function directionStyle(direction: 'ltr' | 'rtl' | undefined): TextStyle | undefined {
+  if (!direction) return undefined;
+  return { writingDirection: direction, textAlign: direction === 'rtl' ? 'right' : 'left' };
+}
 
 function isDimmed(editable: boolean | undefined, keepFullStrength: boolean | undefined) {
   return editable === false && !keepFullStrength;
@@ -50,6 +59,7 @@ export function TextField({
   error,
   passwordToggle,
   keepFullStrength,
+  direction,
   ref,
   onFocus,
   onBlur,
@@ -85,7 +95,7 @@ export function TextField({
           placeholderTextColor={theme.muted}
           secureTextEntry={passwordToggle ? hidden : false}
           className="flex-1 py-sm text-foreground"
-          style={inputProps.multiline ? multilineInputText : inputText}
+          style={[inputProps.multiline ? multilineInputText : inputText, directionStyle(direction)]}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

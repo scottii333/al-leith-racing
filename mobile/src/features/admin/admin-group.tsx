@@ -19,6 +19,11 @@ export function AdminGroup() {
       />
       <ReportsRow onPress={() => openScreen('/members/admin-reports')} />
       <SettingsRow
+        label={t('adminContent.title')}
+        icon="newspaper"
+        onPress={() => openScreen('/members/admin-content')}
+      />
+      <SettingsRow
         label={t('admin.record')}
         icon="file-text"
         onPress={() => openScreen('/members/admin-record')}

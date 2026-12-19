@@ -19,13 +19,13 @@ Account (the admin's Settings) › **Admin**, two rows at the top. Nobody else s
 
 ## Content: the public wins, team and horses
 
-**State (2026-12-20):** planned, not built. The owner chose it on 2026-12-20 ([decision 0092](./decisions/0092-cms-for-public-content.md), rules R32 to R35 in [spec.md](./spec.md), the exact server contract in [content-api.md](../../backend/docs/content-api.md)). The screens are drawn on the design canvas first (sections 53 to 58 of the iPhone Admin column); the table below is what they must do.
+**State (2026-12-20):** the **Content page** and the **shared pieces** of the editors are built (slice A0); the four screens it opens (Trainers, Horses, Wins, Stable numbers) are not built yet, and neither is the server side that answers the counts, so for now the page shows "Could not load content" with Try again. The owner chose it on 2026-12-20 ([decision 0092](./decisions/0092-cms-for-public-content.md), rules R32 to R35 in [spec.md](./spec.md), the exact server contract in [content-api.md](../../backend/docs/content-api.md)). The screens are drawn on the design canvas first (sections 53 to 58 of the iPhone Admin column); the table below is what they must do.
 
 **In plain words:** a third row in Account › Admin, **Content**, opens a page with four rows and a count on each: Trainers, Horses, Wins and Stable numbers. What the admin saves shows on the public Home, Team and Wins screens of every phone within a minute, with no new app release. It is live at once (no draft). Hiding takes an item out of the public screens and can be undone; nothing is deleted.
 
 | Screen | What it does |
 |---|---|
-| **Content** | Four rows with counts: Trainers, Horses, Wins, Stable numbers. Nobody but the admin sees the row; anyone else who follows a link sees "This account was not found." |
+| **Content** (built) | Account › Admin › **Content**, between Reports and Admin record. Four rows with their count at the end: Trainers, Horses, Wins, Stable numbers (counts include hidden ones, as the lists do; Stable numbers counts its figures). While the counts load, a small shimmering shape stands in each count; if they cannot load, only Back, the title and "Could not load content" with Try again show, never a wrong number. Pull down refreshes. Nobody but the admin sees the row; anyone else who follows a link sees "This account was not found." |
 | **Trainers** | The Team page's trainers in three groups (UAE, France, UK), with photo, full name, the horse they are known for and a grey "Hidden" pill on a hidden one. Search, **+ Add**, **Reorder** (drag handles inside one country, one Save). A row opens its editor. |
 | **Trainer editor** | Full name in English and in Arabic, country, known for (a horse's name), short bio in both languages (both or neither), one photo with its description in both languages, the horses they train (picked from Horses, in order), **Hide** or **Bring back** (asked first). |
 | **Horses** | The stable's public horses A to Z, with the country bred in, "Hidden" pill, search, **+ Add**. |
@@ -39,6 +39,20 @@ Every editor: the two languages sit side by side with a language label; Save sho
 **Checks on every box** are the ones in [content-api.md](../../backend/docs/content-api.md#fields-and-limits): the app checks first for quick feedback, and our server checks again (R34).
 
 **Admin record:** each add, edit, hide, bring back and reorder is one line ("{admin} edited the win {name}", "{admin} reordered the team", with Arabic), found under Filter › Show › Content changes. The line names no changed words (R35).
+
+**The shared pieces** (built, `src/features/admin-content/shared/`, used by every editor so they look and act the same):
+
+| Piece | What it is |
+|---|---|
+| `ContentListRow`, `HiddenPill` | A list row: round picture, bold name, a lighter line, an arrow, and a grey "Hidden" pill (the name turns lighter) on a hidden item |
+| `ContentField`, `BilingualField` | A box held to one language, labelled "Name · English" or "Name · Arabic". English types from the left and Arabic from the right in either app language, and a screen reader says each in its own voice. Give it a limit and "88 / 240" shows under it |
+| `ContentForm` with `useContentSave` | The frame of an editor: Cancel, title and Save (off until something changed, a spinner while saving). Leaving with unsaved changes asks "Discard changes?". After a good save it goes back and a toast says "Trainer saved". When the server refuses, the form stays with what was typed and a line says why |
+| `ContentProblemNote` | The line or card at the top of an unsaved form: the usual save problems, each rule our server refuses for (a name already taken, a horse a shown win still uses, a photo without its description), and "Someone changed this" with Reload |
+| `HideRow`, `HiddenBar`, `askVisibility`, `showVisibilityFailure` | The red "Hide trainer" row (or "Restore horse" on a hidden item), the "Hidden" bar with Restore, the ask first ("Hide Karl Burke?") and the alert when it did not go through |
+
+The calls live in `src/lib/api/`: `admin-content-counts.ts` (the Content page's counts), `admin-content-write.ts` (`writeContent` and `useContentWrite` send any change, turn our server's `errorCode` into one reason, and ask the admin lists and the public content again after it, so the public screens change at once). `src/lib/api/client.ts` now passes the server's `errorCode` of a 400 or 409 on, never its message. The Hidden pill is the same small pill as "Removed" (`Pill` in `features/admin/status-pill.tsx`).
+
+One thing the canvas draws three ways: the "someone changed this" answer is a card with Reload on the trainer editor but an alert on the horse and win editors. The app uses the card everywhere until the canvas is made the same.
 
 ```mermaid
 flowchart LR
