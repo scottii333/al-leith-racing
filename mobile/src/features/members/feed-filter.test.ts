@@ -1,6 +1,7 @@
 import type { FeedPost } from './feed-post';
 import {
   choiceOf,
+  countToShow,
   EVERY_UPDATE,
   filterCount,
   filterFeed,
@@ -96,5 +97,14 @@ describe('the Updates filter sheet', () => {
       trainers: ['burke'],
       unseen: true,
     });
+  });
+});
+
+describe('countToShow', () => {
+  it('gives the count when loaded, 0 when it could not load, and nothing while waiting', () => {
+    expect(countToShow('ready', 26)).toBe(26);
+    expect(countToShow('problem', 0)).toBe(0);
+    expect(countToShow('shimmer', 0)).toBeUndefined();
+    expect(countToShow('quiet', 0)).toBeUndefined();
   });
 });
