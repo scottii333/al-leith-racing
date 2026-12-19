@@ -18,6 +18,7 @@ describe('envSchema', () => {
       NODE_ENV: 'development',
       PORT: 4000,
       DATABASE_URL: url,
+      DATABASE_SSL: false,
       CORS_ORIGINS: [],
       DATABASE_POOL_MAX: 10,
       DATABASE_STATEMENT_TIMEOUT_MS: 5000,
@@ -132,5 +133,32 @@ describe('envSchema', () => {
       envSchema.parse({ ...cognito, NODE_ENV: 'test', DATABASE_URL: url })
         .TRUSTED_PROXIES,
     ).toBeUndefined();
+  });
+
+  it('stops a database that is not on this computer unless TLS is on', () => {
+    const base = {
+      ...cognito,
+      NODE_ENV: 'production',
+      TRUSTED_PROXIES: '1',
+      DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
+    };
+    expect(envSchema.safeParse(base).success).toBe(false);
+    expect(
+      envSchema.safeParse({ ...base, DATABASE_SSL: 'false' }).success,
+    ).toBe(false);
+    expect(
+      envSchema.parse({ ...base, DATABASE_SSL: 'true' }).DATABASE_SSL,
+    ).toBe(true);
+  });
+
+  it('refuses TLS choices written inside the database address, which the pg library would let win', () => {
+    const base = { ...cognito, NODE_ENV: 'test', DATABASE_SSL: 'true' };
+    for (const query of ['sslmode=disable', 'ssl=false', 'sslrootcert=x'])
+      expect(
+        envSchema.safeParse({
+          ...base,
+          DATABASE_URL: `postgres://u:p@db.example.com/alr?${query}`,
+        }).success,
+      ).toBe(false);
   });
 });

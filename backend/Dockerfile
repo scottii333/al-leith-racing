@@ -24,6 +24,8 @@ WORKDIR /app
 COPY --from=production-packages --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
+# The Amazon RDS certificates, public, so the server can check it talks to the real database.
+COPY --chown=node:node certs ./certs
 # The database change files travel with the image so the one-off migrate task can apply them.
 COPY --chown=node:node drizzle ./drizzle
 # Never run as root: the built-in "node" user has no rights outside this folder.
