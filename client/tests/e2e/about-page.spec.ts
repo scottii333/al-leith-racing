@@ -26,7 +26,7 @@ test("has one h1, the facts-only lead and the racing manager's quote", async ({
     .locator("figure")
     .filter({ has: page.locator("blockquote") });
   await expect(quote).toContainText("Today is a huge achievement for Libya");
-  await expect(quote).toContainText("Dr Ahmed Saleh Ali Al Ansari");
+  await expect(quote).toContainText("Dr Ahmed Al Herram");
   await expect(page.getByText(/\[Placeholder\]/)).toHaveCount(0);
 });
 
@@ -121,7 +121,7 @@ test("describes the stable to search engines and AI answers", async ({
     .locator('meta[name="description"]')
     .getAttribute("content");
   expect(description).toContain("103+ horses at 14 stables in 4 countries");
-  expect(description).toContain("Dr Ahmed Saleh Ali Al Ansari");
+  expect(description).toContain("Dr Ahmed Al Herram");
   const graph = JSON.parse(
     (await page
       .locator('script[type="application/ld+json"]')
