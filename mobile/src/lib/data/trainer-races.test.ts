@@ -63,6 +63,14 @@ describe('checkRace', () => {
     expect(result.ok && result.race).toMatchObject({ time: '14:30', metres: 1600 });
   });
 
+  it('reads Arabic digits in the distance and refuses a pasted 1e3 or 0x400', () => {
+    const arabic = checkRace({ ...good, metres: '١٦٠٠' }, own, today);
+    expect(arabic.ok && arabic.race).toMatchObject({ metres: 1600 });
+    for (const metres of ['1e3', '0x400', '16.5']) {
+      expect(checkRace({ ...good, metres }, own, today)).toMatchObject({ ok: false });
+    }
+  });
+
   it('keeps words within their limits', () => {
     const long = 'x'.repeat(RACE_LIMITS.race + 1);
     expect(checkRace({ ...good, race: long }, own, today).ok).toBe(false);
