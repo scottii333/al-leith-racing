@@ -13,6 +13,7 @@ export function BreedField({ value, onChange }: BreedFieldProps) {
   return (
     <SelectField
       testID="add-horse-breed"
+      tone="form"
       label={t('addHorse.breed')}
       note={t('addHorse.optional')}
       placeholder={t('addHorse.chooseBreed')}

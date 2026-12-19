@@ -2,6 +2,8 @@ import {
   BREED_CHOICES,
   checkHorse,
   COLOUR_MAX,
+  foaledRange,
+  isBredIn,
   isHorseBreed,
   NAME_MAX,
   PARENT_MAX,
@@ -135,5 +137,19 @@ describe('breed, colour, sire and dam', () => {
         2026,
       ),
     ).toEqual({ ok: false, problems: ['colour', 'sire', 'dam'] });
+  });
+});
+
+describe('the year wheel and the country menu', () => {
+  it('offers the same years the check allows', () => {
+    const { minYear, maxYear } = foaledRange(2026);
+    expect(maxYear).toBe(2026);
+    expect(checkHorse({ name: 'New Star', foaled: String(minYear) }, [], 2026).ok).toBe(true);
+    expect(checkHorse({ name: 'New Star', foaled: String(minYear - 1) }, [], 2026).ok).toBe(false);
+  });
+
+  it('knows the countries of the menu', () => {
+    expect(isBredIn('GB')).toBe(true);
+    expect(isBredIn('XX')).toBe(false);
   });
 });
