@@ -7,7 +7,7 @@ type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 /** Whose photo it is: one horse (only the trainer who added it), or the signed-in person's own. */
 export type PhotoOwner = { kind: 'horse'; id: string } | { kind: 'me' };
 
-/** The photo types our server takes (decision 0090). */
+/** The photo types our server takes. */
 export type PhotoType = 'image/jpeg' | 'image/png' | 'image/heic';
 
 /** The largest photo our server takes, the same limit the picker checks first. */

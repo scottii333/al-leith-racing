@@ -194,6 +194,28 @@ sequenceDiagram
   A-->>T: "Update posted." and back; or "Could not post. Try again." with every choice kept
 ```
 
+A profile photo or a horse's photo goes the same way (built 2026-12-19, rule R29, `src/lib/change-photo.ts`): one photo, not a list, and the key is attached to the person or the horse instead of to an update. Nothing is attached unless the file arrived. Our server then sends the photo as a 1-hour link on every read that draws a person or a horse; the phone saves the picture under its link without the signature, so each new link finds the same saved picture.
+
+```mermaid
+sequenceDiagram
+  actor P as Member or trainer
+  participant F as Edit profile or Edit horse
+  participant N as Our API
+  participant S as Private S3 bucket
+  participant L as Lists (comments, likes, horses...)
+
+  P->>F: Chooses a photo, Save
+  F->>N: POST /me/photo/upload or /horses/<id>/photo/upload (type and size)
+  N-->>F: A short-lived link and the key
+  F->>S: PUT the file with that link
+  F->>N: PUT /me/photo or /horses/<id>/photo (the key)
+  N-->>F: The account or the horse, with its 1-hour photo link
+  F->>L: Ask the lists that draw people or horses again
+  F-->>P: Back; or "The photo did not arrive. Try again." with the choice kept
+  P->>F: Remove photo, Save
+  F->>N: DELETE /me/photo or /horses/<id>/photo
+```
+
 "Seen by" goes through our server too (built 2026-12-16, `src/lib/api/update-views.ts`). When an owner or the admin presses Play, the phone sends `POST /updates/<id>/views` and does not wait for the answer: a lost call never stops the video, and the next Play sends it again. A trainer's Play is never sent, and our server would not count it either (rule R5). Only the trainer who posted the update asks who watched (`GET /updates/<id>/views`); our server refuses everyone else. In the feed it asks only for the updates on screen, and saves each list under the trainer's own account, wiped at sign-out.
 
 ```mermaid
@@ -344,6 +366,7 @@ Realtime is for when the app is open. Push is for when it is closed.
 | A trainer's horses | Our database (`horses` and `horse_trainers`; PostgreSQL on this computer today, RDS when deployed), read through `GET /horses`, added through `POST /horses`, changed through `PATCH /horses/<id>` and removed through `DELETE /horses/<id>`; a copy in the phone's memory while the app is open, wiped at sign-out | A trainer: only the horses linked to their own account (checked in our API). Owners and the admin may read every horse through the API | Built for trainers (2026-12-15): Horses tab, horse page, Account and the Add a race picker; Edit horse and Remove horse (`PATCH` and `DELETE /horses/<id>`, only for the trainer who added it) since 2026-12-19. Owners and the admin since 2026-12-16: Horses tab and horse page |
 | Trainers' updates | Our database (`updates` and `update_videos`; PostgreSQL on this computer today, RDS when deployed), read through `GET /updates`, `GET /updates?trainerId=` (a trainer account's profile) and `GET /updates/<id>`; a copy in the phone's memory while the app is open, under the person's own account, wiped at sign-out | Owners and the admin: every trainer's; a trainer: only their own (checked in our API) | Built for reading (2026-12-16): the feed, an update's page and profiles' updates (issue #156). Likes (`update_likes`, `PUT` and `DELETE /updates/<id>/like`) built 2026-12-16. Who watched each update is on our server too (see below). Posting an update, with photos and videos, is built (2026-12-19, decision 0085); comments are on our server since 2026-12-17; replies to comments (`parentId` on `POST /updates/<id>/comments`, `GET /updates/<id>/comments/<commentId>/replies`, `replyCount` on each comment) are read and sent by the app since 2026-12-19 (rule R27), not yet tried against the server |
 | When each owner or admin last opened Updates | Our database (`profiles.updates_seen_at`), set through `POST /updates/seen` and counted through `GET /updates/unseen-count`; the number in the phone's memory, under the person's own account, wiped at sign-out | The person only; owners and the admin (checked in our API) | Built (2026-12-16, issue #296) |
+| Profile and horse photos | The same private S3 bucket, under the person's or the horse's own folder; each read gives a 1-hour link (`photoUrl`) | Only the trainer who added a horse changes its photo; each member changes their own (checked in our API) | Built in the app (2026-12-19, rule R29); the storage policy step in [aws-setup.md](./aws-setup.md) and trying it together are still to do |
 | Photos and videos | Private S3 bucket (`alr-dev-media-627368817173` in development), files sent with short-lived links from our API (built 2026-12-19, decision 0085) and shown through short-lived signed links; the old development test clips use free Mixkit links. CloudFront in front of it is planned | By permission, checked in our API | Upload and reading built in development (2026-12-19); CloudFront and the deployed bucket are planned |
 | Who watched each update ("Seen by") | Our database (`update_views`; PostgreSQL on this computer today, RDS when deployed): an owner's or the admin's Play is sent through `POST /updates/<id>/views`, the list read through `GET /updates/<id>/views`; a copy in the trainer's phone memory while the app is open, under their own account, wiped at sign-out | Only the trainer who posted the update (checked in our API) | Built (2026-12-16, issue #156, [0034](./decisions/0034-seen-by.md)). Live updates Planned |
 | Phone addresses for push (tokens) | Token table in the database | Our API only | Planned |

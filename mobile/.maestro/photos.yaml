@@ -1,0 +1,146 @@
+# STATUS: written, not yet run (needs the AWS policy step in docs/aws-setup.md, and our API with the photo
+# addresses running: POST /me/photo/upload, PUT and DELETE /me/photo, and the same under /horses/<id>/photo).
+#
+# A trainer's photos (development build only, signed in as Karl Burke, the AWS profile signed in, and the
+# simulator's photo library holding at least one photo): Edit profile, choose a photo from the phone's
+# own picker, Save, see no error, open Edit profile again and see Remove photo, remove it and Save. Then add
+# a horse with a photo, open Edit horse, see the photo, Remove photo, Save, and remove the horse again
+# (rule R29).
+#
+# The flow leaves nothing behind but the profile photo it removes itself. Development data only.
+#
+# Run (Maestro installed, our API running with `npm run start:dev` in backend/, `npx expo start` running),
+# typing the development password unseen:
+#   read -rs "PASSWORD?Password: "; maestro --device <simulator-id> test -e PASSWORD="$PASSWORD" .maestro/photos.yaml; unset PASSWORD
+appId: com.alleithracing.app
+env:
+  # The dev server address, URL-encoded: http://localhost:8082 unless DEV_SERVER is passed in.
+  DEV_SERVER: ${DEV_SERVER || 'http%3A%2F%2Flocalhost%3A8082'}
+---
+- runFlow:
+    file: shared/sign-in-as.yaml
+    env:
+      EMAIL: appdev+trainer@midline-investment.com
+
+# Edit profile: with no photo yet, only Change profile photo shows.
+- tapOn: 'Account'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 8000
+- tapOn: 'Edit profile'
+- extendedWaitUntil:
+    visible: 'Change profile photo'
+    timeout: 5000
+- assertVisible: 'Your name is set by Al Leith Racing.'
+
+# The phone's own picker: the first photo of the first row, then the crop step's button.
+- tapOn:
+    id: 'edit-profile-change-photo'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    point: 17%, 27%
+- tapOn:
+    text: 'Choose'
+    optional: true
+- tapOn:
+    text: 'Done'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'edit-profile-remove-photo'
+    timeout: 8000
+
+# Save sends the photo straight to storage; no error, and the screen closes.
+- tapOn:
+    id: 'edit-profile-save'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 30000
+- assertNotVisible: 'The photo did not arrive\. Try again\.'
+
+# The photo is kept: Remove photo shows when Edit profile opens again; remove it and Save.
+- tapOn: 'Edit profile'
+- extendedWaitUntil:
+    visible:
+      id: 'edit-profile-remove-photo'
+    timeout: 10000
+- tapOn:
+    id: 'edit-profile-remove-photo'
+- assertNotVisible:
+    id: 'edit-profile-remove-photo'
+- tapOn:
+    id: 'edit-profile-save'
+- extendedWaitUntil:
+    visible: 'Edit profile'
+    timeout: 20000
+
+# A horse with a photo, as edit-remove-horse.yaml adds one.
+- tapOn: 'Horses'
+- extendedWaitUntil:
+    visible: '1 horse|\d+ horses|No horses yet\.'
+    timeout: 10000
+- evalScript: ${var letters = ''; for (var i = 0; i < 8; i++) { letters += String.fromCharCode(97 + Math.floor(Math.random() * 26)); } output.horseName = 'Test ' + letters;}
+- tapOn: 'Add horse'
+- extendedWaitUntil:
+    visible: 'Bred in \(optional\)'
+    timeout: 5000
+- tapOn:
+    id: 'horse-photo-add'
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    point: 17%, 27%
+- tapOn:
+    text: 'Choose'
+    optional: true
+- tapOn:
+    text: 'Done'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'horse-photo-remove'
+    timeout: 8000
+- tapOn:
+    text: 'Name'
+    index: 1
+- inputText: ${output.horseName}
+- tapOn:
+    id: 'add-horse-save'
+- scrollUntilVisible:
+    element: 'Open ${output.horseName}'
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+- assertNotVisible: 'Saved, but the photo did not arrive\.'
+- tapOn: 'Open ${output.horseName}'
+- extendedWaitUntil:
+    visible: 'Trainer'
+    timeout: 8000
+
+# Edit horse shows the kept photo with Change photo and Remove photo; remove it and Save.
+- tapOn:
+    id: 'horse-more'
+- tapOn: 'Edit horse'
+- extendedWaitUntil:
+    visible:
+      id: 'horse-photo-remove'
+    timeout: 10000
+- tapOn:
+    id: 'horse-photo-remove'
+- assertVisible:
+    id: 'horse-photo-add'
+- tapOn:
+    id: 'add-horse-save'
+- extendedWaitUntil:
+    visible: 'Horse updated'
+    timeout: 20000
+
+# Clean up: remove the horse.
+- tapOn:
+    id: 'horse-more'
+- tapOn: 'Remove horse'
+- tapOn: 'Remove'
+- extendedWaitUntil:
+    visible: 'Horse removed'
+    timeout: 15000
