@@ -20,7 +20,11 @@ export const updates = app.table(
   {
     id: id(),
     trainerId: uuid('trainer_id').notNull(),
-    horseId: uuid('horse_id').notNull(),
+    // Optional (decision 0085): an update can be about no horse. With no horse the key below is not checked.
+    horseId: uuid('horse_id'),
+    // Words are optional, trimmed, and at most 2,200 characters, the same as the app.
+    description: text('description'),
+    feeling: text('feeling'),
     postedBy: uuid('posted_by')
       .notNull()
       .references(() => profiles.id),
@@ -28,6 +32,14 @@ export const updates = app.table(
     deletedAt: deletedAt(),
   },
   (t) => [
+    check(
+      'updates_description',
+      sql`${t.description} is null or (${t.description} = btrim(${t.description}) and char_length(${t.description}) between 1 and 2200)`,
+    ),
+    check(
+      'updates_feeling',
+      sql`${t.feeling} is null or ${t.feeling} in ('happy', 'excited', 'proud', 'thankful', 'hopeful', 'calm', 'worried', 'sad')`,
+    ),
     // R4: a trainer posts only about a horse they train.
     foreignKey({
       name: 'updates_horse_trainer_fkey',
@@ -46,25 +58,33 @@ export const updates = app.table(
   ],
 );
 
-export const updateVideos = app.table(
-  'update_videos',
+// One photo or video of an update, at most five (decision 0085). The file name is a key in our file storage.
+export const updateMedia = app.table(
+  'update_media',
   {
     id: id(),
     updateId: uuid('update_id')
       .notNull()
       .references(() => updates.id, { onDelete: 'cascade' }),
     position: integer('position').notNull(),
-    videoKey: text('video_key').notNull().unique(),
+    kind: text('kind').notNull().default('video'),
+    mediaKey: text('media_key').notNull().unique(),
     posterKey: text('poster_key'),
     seconds: integer('seconds'),
     status: text('status').notNull().default('uploading'),
   },
   (t) => [
-    unique('update_videos_update_position_key').on(t.updateId, t.position),
-    check('update_videos_position_positive', sql`${t.position} > 0`),
-    check('update_videos_seconds_positive', sql`${t.seconds} > 0`),
+    unique('update_media_update_position_key').on(t.updateId, t.position),
+    check('update_media_position', sql`${t.position} between 1 and 5`),
+    check('update_media_kind', sql`${t.kind} in ('photo', 'video')`),
+    // Only a video has a length and a still picture of its own.
     check(
-      'update_videos_status',
+      'update_media_video_only_fields',
+      sql`${t.kind} = 'video' or (${t.seconds} is null and ${t.posterKey} is null)`,
+    ),
+    check('update_media_seconds_positive', sql`${t.seconds} > 0`),
+    check(
+      'update_media_status',
       sql`${t.status} in ('uploading', 'ready', 'failed')`,
     ),
   ],

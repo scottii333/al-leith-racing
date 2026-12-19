@@ -112,11 +112,11 @@ export class UpdatesService {
         horse: { id: horseId, slug: horseSlug, name: horseName },
         videos: videos
           .filter((video) => video.updateId === update.id)
-          .map(({ id, position, seconds, videoKey, posterKey }) => ({
+          .map(({ id, position, seconds, mediaKey, posterKey }) => ({
             id,
             position,
             seconds,
-            url: this.links.signedLink(videoKey),
+            url: this.links.signedLink(mediaKey),
             posterUrl: this.links.signedLink(posterKey),
           })),
       }),

@@ -9,7 +9,7 @@ import {
   raceEntries,
   updateComments,
   updates,
-  updateVideos,
+  updateMedia,
 } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
 import { daysFromToday } from './support/dates.js';
@@ -94,10 +94,10 @@ describe('Community rules before posting (e2e, decision 0076)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values({
+    await db.insert(updateMedia).values({
       updateId: update!.id,
       position: 1,
-      videoKey: `test/${update!.id}.mp4`,
+      mediaKey: `test/${update!.id}.mp4`,
       seconds: 10,
       status: 'ready',
     });

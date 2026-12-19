@@ -55,7 +55,7 @@ flowchart TD
 |---|---|---|
 | `people.ts` | `trainers`, `profiles` | Built |
 | `stable.ts` | `horses`, `horse_trainers`, `race_entries`, `wins`, `win_trainers`, `race_days`, `race_day_races` | Built |
-| `updates.ts` | `updates`, `update_videos`, `update_likes`, `update_comments`, `update_views` | Built |
+| `updates.ts` | `updates`, `update_media`, `update_likes`, `update_comments`, `update_views` | Built |
 | `messages.ts` | `audit_log`, `notifications`, `devices`, `reports` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the four group files for Drizzle Kit | Built |

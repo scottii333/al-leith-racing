@@ -32,8 +32,8 @@ There are three separate copies of the database: development (fake data), previe
 | Stable | `win_trainers` | One trainer credited with one win | — |
 | Stable | `race_entries` | A trainer's horse in an upcoming race | R7: name, racecourse and a date not in the past; time and distance checked; the same horse in the same race (same day, same name, whatever the capitals) only once, removed races aside |
 | Stable | `race_days`, `race_day_races` | The UAE racing calendar: one meeting, and one race in it | — |
-| Updates | `updates` | One video update by a trainer | R4: only trainers post |
-| Updates | `update_videos` | One video in an update | Video only (R4) |
+| Updates | `updates` | One update by a trainer: optional horse, words (at most 2,200 characters) and one of eight feelings | R4: only trainers post; with a horse it must be one they train (decision 0085) |
+| Updates | `update_media` | One photo or video in an update, at most five | A photo has no length or still picture of its own (R4, decision 0085) |
 | Updates | `update_likes` | One person liking one update | R6: once per person |
 | Updates | `update_comments` | One comment | R6: 1 to 500 characters |
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
@@ -166,7 +166,7 @@ erDiagram
 erDiagram
   profiles ||--o{ updates : "posts"
   horses ||--o{ updates : "is about"
-  updates ||--|{ update_videos : "holds"
+  updates ||--|{ update_media : "holds 1 to 5"
   updates ||--o{ update_likes : "gets"
   updates ||--o{ update_comments : "gets"
   updates ||--o{ update_views : "seen in"
@@ -177,17 +177,20 @@ erDiagram
     uuid id PK
     uuid trainer_id FK
     uuid horse_id FK
+    text description "optional, at most 2,200"
+    text feeling "optional, one of eight"
     uuid posted_by FK
     timestamptz created_at
     timestamptz deleted_at "empty unless removed"
   }
-  update_videos {
+  update_media {
     uuid id PK
     uuid update_id FK
-    int position
-    text video_key "file name in S3"
-    text poster_key
-    int seconds
+    int position "1 to 5"
+    text kind "photo or video"
+    text media_key "file name in S3"
+    text poster_key "video only"
+    int seconds "video only"
     text status "uploading, ready, failed"
   }
   update_likes {
@@ -291,7 +294,7 @@ erDiagram
 | `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
 | `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
-| `updates`, `update_videos` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
+| `updates`, `update_media` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |
 | `update_comments` | — | C, R on updates they see; D own ? | Same | Same; D any ? | — |
 | `update_views` | — | R on own updates only (R5) | C (by watching) | C (by watching) | — |

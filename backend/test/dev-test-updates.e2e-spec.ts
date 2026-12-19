@@ -9,7 +9,7 @@ import {
   updateComments,
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
   updateViews,
 } from '../src/database/schema/index.js';
 import { seedDevTestUpdates } from '../src/updates/dev-test-updates.repository.js';
@@ -47,11 +47,11 @@ describe('The development test updates (e2e)', () => {
   // The rows hanging off the sample clips, counted the same way before and after a second run.
   async function totals(tx: Transaction) {
     const sampled = tx
-      .select({ id: updateVideos.updateId })
-      .from(updateVideos)
+      .select({ id: updateMedia.updateId })
+      .from(updateMedia)
       .where(
         inArray(
-          updateVideos.videoKey,
+          updateMedia.mediaKey,
           SAMPLE_CLIPS.map(({ clip }) => sampleVideoKey(clip)),
         ),
       );

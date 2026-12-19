@@ -6,7 +6,7 @@ import type { Database } from '../src/database/database.js';
 import {
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
 } from '../src/database/schema/index.js';
 import {
   SAMPLE_CLIPS,
@@ -33,18 +33,18 @@ describe('Updates (e2e)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values([
+    await db.insert(updateMedia).values([
       {
         updateId: update!.id,
         position: 1,
-        videoKey: `test/${update!.id}.mp4`,
+        mediaKey: `test/${update!.id}.mp4`,
         seconds: 12,
         status: 'ready',
       },
       {
         updateId: update!.id,
         position: 2,
-        videoKey: `test/${update!.id}-2.mp4`,
+        mediaKey: `test/${update!.id}-2.mp4`,
         status: 'uploading',
       },
     ]);
@@ -103,10 +103,10 @@ describe('Updates (e2e)', () => {
         postedBy: s.accounts.one.id,
       })
       .returning();
-    await db.insert(updateVideos).values({
+    await db.insert(updateMedia).values({
       updateId: update!.id,
       position: 1,
-      videoKey: sampleVideoKey(clip.clip),
+      mediaKey: sampleVideoKey(clip.clip),
       posterKey: samplePosterKey(clip.clip),
       seconds: clip.seconds,
       status: 'ready',
@@ -138,10 +138,10 @@ describe('Updates (e2e)', () => {
         posterUrl: clip.posterUrl,
       });
       expect(JSON.stringify(feed.body)).not.toMatch(
-        /videoKey|posterKey|sample:/,
+        /mediaKey|posterKey|sample:/,
       );
       expect(JSON.stringify(one.body)).not.toMatch(
-        /videoKey|posterKey|sample:/,
+        /mediaKey|posterKey|sample:/,
       );
     } finally {
       // Other tests count the updates in the feed, and the seed test looks for this clip.

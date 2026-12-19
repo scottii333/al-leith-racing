@@ -16,7 +16,7 @@ import {
   updateComments,
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
   updateViews,
   wins,
 } from '../src/database/schema/index.js';
@@ -308,14 +308,54 @@ describe('Database rules (e2e)', () => {
     ).toBe(FOREIGN_KEY);
   });
 
+  it('lets an update be about no horse, but never about a horse of another trainer (R4)', async () => {
+    const none = await db
+      .insert(updates)
+      .values({ trainerId: s.trainer.id, postedBy: s.trainer.id })
+      .returning();
+    expect(none[0]!.horseId).toBeNull();
+  });
+
+  it("keeps an update's words and feeling inside their limits (decision 0085)", async () => {
+    const base = { trainerId: s.trainer.id, postedBy: s.trainer.id };
+    const post = (change: Partial<typeof updates.$inferInsert>) =>
+      refusal(() => db.insert(updates).values({ ...base, ...change }));
+    expect(await post({ description: 'Morning gallop' })).toBeUndefined();
+    expect(await post({ feeling: 'proud' })).toBeUndefined();
+    expect(await post({ description: '' })).toBe(CHECK);
+    expect(await post({ description: ' padded ' })).toBe(CHECK);
+    expect(await post({ description: 'x'.repeat(2201) })).toBe(CHECK);
+    expect(await post({ description: 'x'.repeat(2200) })).toBeUndefined();
+    expect(await post({ feeling: 'angry' })).toBe(CHECK);
+  });
+
+  it('holds at most five photos or videos, a photo with no length or still (decision 0085)', async () => {
+    const put = (position: number, change = {}) =>
+      refusal(() =>
+        db.insert(updateMedia).values({
+          updateId: s.update.id,
+          position,
+          mediaKey: `test/m${position}-${Math.random()}`,
+          ...change,
+        }),
+      );
+    expect(await put(5, { kind: 'photo' })).toBeUndefined();
+    expect(await put(6)).toBe(CHECK);
+    expect(await put(0)).toBe(CHECK);
+    expect(await put(1, { kind: 'gif' })).toBe(CHECK);
+    expect(await put(2, { kind: 'photo', seconds: 3 })).toBe(CHECK);
+    expect(await put(3, { kind: 'photo', posterKey: 'test/p.jpg' })).toBe(
+      CHECK,
+    );
+    expect(await put(4, { kind: 'video', seconds: 3 })).toBeUndefined();
+  });
+
   it('keeps each video in its own place in an update', async () => {
     const video = { updateId: s.update.id, position: 1 };
-    await db
-      .insert(updateVideos)
-      .values({ ...video, videoKey: 'test/one.mp4' });
+    await db.insert(updateMedia).values({ ...video, mediaKey: 'test/one.mp4' });
     expect(
       await refusal(() =>
-        db.insert(updateVideos).values({ ...video, videoKey: 'test/two.mp4' }),
+        db.insert(updateMedia).values({ ...video, mediaKey: 'test/two.mp4' }),
       ),
     ).toBe(UNIQUE);
   });
@@ -622,7 +662,7 @@ describe('Database rules (e2e)', () => {
       'reports',
       'update_comments',
       'update_likes',
-      'update_videos',
+      'update_media',
       'update_views',
       'updates',
     ]);

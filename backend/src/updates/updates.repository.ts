@@ -22,7 +22,7 @@ import {
   updateComments,
   updateLikes,
   updates,
-  updateVideos,
+  updateMedia,
   updateViews,
 } from '../database/schema/index.js';
 import type { Feed, LikersPage } from './updates.schemas.js';
@@ -151,21 +151,21 @@ export class UpdatesRepository {
     if (updateIds.length === 0) return Promise.resolve([]);
     return this.db
       .select({
-        updateId: updateVideos.updateId,
-        id: updateVideos.id,
-        position: updateVideos.position,
-        seconds: updateVideos.seconds,
-        videoKey: updateVideos.videoKey,
-        posterKey: updateVideos.posterKey,
+        updateId: updateMedia.updateId,
+        id: updateMedia.id,
+        position: updateMedia.position,
+        seconds: updateMedia.seconds,
+        mediaKey: updateMedia.mediaKey,
+        posterKey: updateMedia.posterKey,
       })
-      .from(updateVideos)
+      .from(updateMedia)
       .where(
         and(
-          inArray(updateVideos.updateId, updateIds),
-          eq(updateVideos.status, 'ready'),
+          inArray(updateMedia.updateId, updateIds),
+          eq(updateMedia.status, 'ready'),
         ),
       )
-      .orderBy(asc(updateVideos.position));
+      .orderBy(asc(updateMedia.position));
   }
 
   hide(member: Member, id: string): Promise<boolean> {
