@@ -20,6 +20,7 @@ const RESET_ERRORS: Record<Exclude<ResetAnswer, 'signed-in' | 'changed'>, Messag
   'wrong-code': 'forgotPassword.errors.wrongCode',
   'expired-code': 'forgotPassword.errors.expiredCode',
   'weak-password': 'setPassword.weak',
+  'password-refused': 'password.notAccepted',
   'too-many': 'signIn.errors.tooMany',
   network: 'signIn.errors.network',
   unavailable: 'signIn.errors.unavailable',

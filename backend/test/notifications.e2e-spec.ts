@@ -55,6 +55,20 @@ describe('Notifications (e2e)', () => {
     });
   });
 
+  it('does not tell the trainer again when the same member unlikes and likes again', async () => {
+    const toggle = (method: 'put' | 'delete') =>
+      request(server())
+        [method](`/updates/${updateId}/like`)
+        .set(as(s.token.owner))
+        .expect(204);
+    await toggle('delete');
+    await toggle('put');
+    await toggle('delete');
+    await toggle('put');
+    const res = await listFor(s.token.one);
+    expect(res.body.items).toHaveLength(1);
+  });
+
   it('tells the trainer who posted about a comment', async () => {
     await request(server())
       .post(`/updates/${updateId}/comments`)

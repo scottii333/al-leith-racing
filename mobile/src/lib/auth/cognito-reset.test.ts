@@ -86,6 +86,7 @@ describe('resetPasswordAndSignIn', () => {
       [new CodeMismatchException(), 'wrong-code'],
       [new ExpiredCodeException(), 'expired-code'],
       [new InvalidPasswordException(), 'weak-password'],
+      [new CognitoAuthError('bad text', 'InvalidParameterException'), 'password-refused'],
       [offline, 'network'],
       // A fault inside the app is not the person's connection (issue #184).
       [new Error('module missing'), 'unavailable'],

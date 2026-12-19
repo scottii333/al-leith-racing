@@ -105,6 +105,8 @@ An invited person signs in the first time with the temporary password from their
 
 Cognito waits only about 3 minutes, and only while the app stays open. If that time runs out, the card says so and offers **Sign in again**, which opens Sign in.
 
+A password with a space at the start or end, or longer than 256 characters, is not accepted by Cognito: the boxes stop at 256, and a refusal on Set your password and Forgot password says "This password was not accepted." (never "Use at least 12 characters" when length was not the cause). Change password already did this (2026-12-20).
+
 ```mermaid
 flowchart LR
   signin["Sign in with the invitation password"] -->|"Cognito: choose a new password"| setpw["Set your password"]

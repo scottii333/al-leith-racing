@@ -1,6 +1,7 @@
 // Which message each Cognito error gives the person, and that a fault in the app is never blamed on the network.
 import {
   CognitoAuthError,
+  InvalidPasswordException,
   SignInRestartRequiredException,
   NotAuthorizedException,
   TooManyRequestsException,
@@ -51,6 +52,13 @@ describe('newPasswordRefusal', () => {
     expect(newPasswordRefusal(new NotAuthorizedException('Invalid session for the user'))).toBe(
       'time-up',
     );
+  });
+
+  it('does not blame the length when Cognito refuses the text itself', () => {
+    expect(newPasswordRefusal(new CognitoAuthError('bad text', 'InvalidParameterException'))).toBe(
+      'password-refused',
+    );
+    expect(newPasswordRefusal(new InvalidPasswordException())).toBe('weak-password');
   });
 
   it('says the network is the problem when Cognito cannot be reached', () => {

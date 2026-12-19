@@ -10,20 +10,18 @@ const vercors = getHorse('vercors');
 if (!vercors) throw new Error('Vercors is missing');
 
 describe('horseFacts', () => {
-  it('always shows the eight rows in the canvas order, empty until they are entered', () => {
+  it('always shows the seven rows in the canvas order, empty until they are entered', () => {
     const facts = horseFacts({ ...vercors, bredIn: undefined }, names);
     expect(facts.map((fact) => fact.key)).toEqual([
       'age',
       'sex',
       'breed',
-      'colour',
       'sire',
       'dam',
       'bredIn',
       'trainer',
     ]);
     expect(facts.find((fact) => fact.key === 'bredIn')?.value).toBeUndefined();
-    expect(facts.find((fact) => fact.key === 'colour')?.value).toBeUndefined();
   });
 
   it("adds where the horse was bred and both trainers from the owner's list", () => {
@@ -34,7 +32,7 @@ describe('horseFacts', () => {
     );
   });
 
-  it('shows each entered detail in the order breed, colour, sire, dam', () => {
+  it('shows each entered detail in the order breed, sire, dam', () => {
     const entered: StableHorse = {
       ...vercors,
       bredIn: undefined,
@@ -44,14 +42,12 @@ describe('horseFacts', () => {
         breed: 'Thoroughbred',
         sire: 'A',
         dam: 'B',
-        colour: 'Bay',
       },
     };
     expect(horseFacts(entered, names).map((fact) => [fact.key, fact.value])).toEqual([
       ['age', '5'],
       ['sex', 'Gelding'],
       ['breed', 'Thoroughbred'],
-      ['colour', 'Bay'],
       ['sire', 'A'],
       ['dam', 'B'],
       ['bredIn', undefined],
@@ -85,7 +81,6 @@ describe('horseFacts', () => {
       ['age', undefined],
       ['sex', undefined],
       ['breed', 'Breed Arabian'],
-      ['colour', undefined],
       ['sire', undefined],
       ['dam', 'B'],
       ['bredIn', undefined],
