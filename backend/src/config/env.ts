@@ -17,6 +17,8 @@ export const envSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(z.url({ protocol: /^https$/ }))),
+  // How many servers (API Gateway, a load balancer) sit in front of this one. 0 means none, so a visitor's address cannot be forged (OWASP API4).
+  TRUSTED_PROXIES: z.coerce.number().int().min(0).max(5).default(0),
   // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
   COGNITO_USER_POOL_ID: z
     .string()
