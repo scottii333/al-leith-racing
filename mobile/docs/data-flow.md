@@ -103,7 +103,7 @@ flowchart TD
   lock -- Success --> inside
   lock -- "Cancelled" --> again["Stays on the unlock screen: try again"]
   lock -- "Faces or fingerprints changed" --> off["Unlock turned off; signed out"]
-  lock -- "Use password instead" --> off
+  lock -- "Use another account" --> off
   off --> pw["Sign in with email and password"]
 ```
 
