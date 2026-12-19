@@ -39,6 +39,16 @@ describe('the owner Horses filter', () => {
     );
     expect(trainersOfHorses([])).toEqual([]);
   });
+
+  it("carries each trainer's own photo link to the sheet", () => {
+    const withPhoto = {
+      ...vercors,
+      accounts: [{ ...olascoaga, photoUrl: 'https://cdn.example.com/p.jpg' }],
+    };
+    expect(trainersOfHorses([withPhoto])).toEqual([
+      { id: olascoaga.id, name: olascoaga.name, photoUrl: 'https://cdn.example.com/p.jpg' },
+    ]);
+  });
 });
 
 describe('sorting horses', () => {

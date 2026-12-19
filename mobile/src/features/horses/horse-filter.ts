@@ -6,8 +6,8 @@ export type HorseSort = 'az' | 'za' | 'trainer' | 'recent';
 
 export const HORSE_SORTS: readonly HorseSort[] = ['az', 'za', 'trainer', 'recent'];
 
-/** A trainer to tick in the Filter and sort sheet: their account and full name. */
-export type HorseTrainer = { id: string; name: string };
+/** A trainer to tick in the Filter and sort sheet: their account, full name and own photo. */
+export type HorseTrainer = { id: string; name: string; photoUrl?: string };
 
 const accountsOf = (horse: StableHorse) => horse.accounts ?? [];
 
@@ -23,10 +23,12 @@ function newer(a: StableHorse, b: StableHorse): number {
  * 0063), so the sheet lists the trainers found on the horses.
  */
 export function trainersOfHorses(horses: readonly StableHorse[]): HorseTrainer[] {
-  const names = new Map(horses.flatMap(accountsOf).map((trainer) => [trainer.id, trainer.name]));
-  return [...names]
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const found = new Map(
+    horses.flatMap(accountsOf).map(({ id, name, photoUrl }) => [id, { id, name, photoUrl }]),
+  );
+  return [...found.values()].sort(
+    (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+  );
 }
 
 /**
