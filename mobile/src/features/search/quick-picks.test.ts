@@ -1,22 +1,15 @@
-import ar from '@/messages/ar.json';
-import en from '@/messages/en.json';
-import { getTeam, type TeamMember } from '@/lib/data/team';
-import { getAllWins, type Win } from '@/lib/data/wins';
+import { buildPublicViews, type PublicTrainer } from '@/features/public-content/public-views';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 
 import { getQuickPicks, QUICK_PICK_LIMIT } from './quick-picks';
 
-type Words = typeof en;
+const viewsEn = buildPublicViews(SNAPSHOT, 'en');
+const viewsAr = buildPublicViews(SNAPSHOT, 'ar');
+const englishVenueOf = new Map(SNAPSHOT.wins.map((win) => [win.slug, win.racecourseEn]));
+const englishVenue = (win: { key: string }) => englishVenueOf.get(win.key);
 
-// The real translation files, so the Arabic picks are checked with the words the app shows.
-function textsIn(words: Words) {
-  return {
-    venue: (win: Win) => words.wins[win.key].venue,
-    trainerName: (member: TeamMember) => words.team.members[member.key].name,
-  };
-}
-
-const english = getQuickPicks(getAllWins(), getTeam(), textsIn(en));
-const arabic = getQuickPicks(getAllWins(), getTeam(), textsIn(ar));
+const english = getQuickPicks(viewsEn.wins, viewsEn.team, englishVenue);
+const arabic = getQuickPicks(viewsAr.wins, viewsAr.team, englishVenue);
 const names = (picks: readonly { words: string }[]) => picks.map((pick) => pick.words);
 
 describe('getQuickPicks: horses', () => {
@@ -25,9 +18,9 @@ describe('getQuickPicks: horses', () => {
   });
 
   it('breaks a tie with the newest win, and shows that win’s photo', () => {
-    const one: Win[] = getAllWins().filter((win) => ['ezz', 'shadow'].includes(win.key));
-    const picks = getQuickPicks(one, [], textsIn(en));
-    const shadow = one.find((win) => win.key === 'shadow');
+    const one = viewsEn.wins.filter((win) => /^(ezz-al-leith|al-leith-shadow)-/.test(win.key));
+    const picks = getQuickPicks(one, [], englishVenue);
+    const shadow = one.find((win) => win.key.startsWith('al-leith-shadow'));
     expect(names(picks.horses)).toEqual(['Al Leith Shadow', 'Ezz Al Leith']);
     expect(picks.horses[0]?.photo).toBe(shadow?.thumb);
   });
@@ -39,25 +32,26 @@ describe('getQuickPicks: horses', () => {
 
 describe('getQuickPicks: trainers', () => {
   it('follows the Team order and leaves out a trainer without a portrait', () => {
-    const withPortrait = getTeam().filter((member) => member.thumb !== undefined);
+    const withPortrait = viewsEn.team.filter((member) => member.thumb !== undefined);
     expect(english.trainers).toHaveLength(QUICK_PICK_LIMIT);
     expect(names(english.trainers)).toEqual(
-      withPortrait.slice(0, QUICK_PICK_LIMIT).map((member) => en.team.members[member.key].name),
+      withPortrait.slice(0, QUICK_PICK_LIMIT).map((member) => member.name),
     );
     expect(english.trainers.every((pick) => pick.photo !== undefined)).toBe(true);
   });
 
   it('skips a trainer with no portrait even when they come first', () => {
-    const team = getTeam();
-    const noPortrait = team.find((member) => member.thumb === undefined);
-    if (!noPortrait) throw new Error('The test needs a trainer without a portrait.');
-    const picks = getQuickPicks([], [noPortrait, ...team.slice(0, 2)], textsIn(en));
-    expect(names(picks.trainers)).not.toContain(en.team.members[noPortrait.key].name);
+    const team = viewsEn.team;
+    const noPortrait: PublicTrainer = { ...team[0]!, thumb: undefined, name: 'No Portrait' };
+    const picks = getQuickPicks([], [noPortrait, ...team.slice(0, 2)], englishVenue);
+    expect(names(picks.trainers)).not.toContain('No Portrait');
     expect(picks.trainers).toHaveLength(2);
   });
 
   it('uses the Arabic names from the words file', () => {
-    expect(arabic.trainers[0]?.words).toBe(ar.team.members.burke.name);
+    const first = viewsAr.team.find((member) => member.thumb !== undefined);
+    expect(arabic.trainers[0]?.words).toBe(first?.name);
+    expect(arabic.trainers[0]?.words).toMatch(/\p{Script=Arabic}/u);
   });
 });
 
@@ -87,6 +81,6 @@ describe('getQuickPicks: limits', () => {
   });
 
   it('shows nothing when there are no wins and no team', () => {
-    expect(getQuickPicks([], [], textsIn(en))).toEqual({ horses: [], trainers: [], places: [] });
+    expect(getQuickPicks([], [], englishVenue)).toEqual({ horses: [], trainers: [], places: [] });
   });
 });

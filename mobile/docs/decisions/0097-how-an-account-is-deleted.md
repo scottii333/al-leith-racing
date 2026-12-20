@@ -1,4 +1,4 @@
-# 0096 — How a member's own account is deleted: password typed again, then one database step, then Cognito and the files
+# 0097 — How a member's own account is deleted: password typed again, then one database step, then Cognito and the files
 
 **State:** Accepted (lead's choice under the owner's standing go, 2026-12-20). Server built 2026-12-20 ([#205](https://github.com/scottii333/al-leith-racing/issues/205)); the app's screen is the next step. It builds on [decision 0066](./0066-account-deletion.md), which says what is deleted and what stays.   **Date:** 2026-12-20
 
