@@ -14,10 +14,11 @@ import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
+import type { PublicWin } from '@/features/public-content/public-views';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
-import { getLatestWins, type Win } from '@/lib/data/wins';
 
 type Props = {
   onClose: () => void;
@@ -33,7 +34,7 @@ type Props = {
  * card.
  */
 export function SignInScreen(props: Props) {
-  const win = getLatestWins(1)[0];
+  const win = usePublicContent().wins[0];
 
   if (!win) return null;
   return (
@@ -103,7 +104,7 @@ function PhotoHeading({
 }
 
 /** The form sits low over a photo that fills the screen. */
-function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: Win }) {
+function OverPhoto({ win, onClose, title, subtitle, children }: Props & { win: PublicWin }) {
   const { t } = useTranslation();
   const caption = usePhotoCaption(win);
   const { scrollRef, keyboardOpen } = useKeepFormAboveKeyboard();

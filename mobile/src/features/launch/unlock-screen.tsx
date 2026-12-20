@@ -5,13 +5,14 @@ import { Button } from '@/components/ui/button';
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
+import type { PublicWin } from '@/features/public-content/public-views';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { signOut, unlockHere } from '@/lib/auth';
-import { getLatestWins, type Win } from '@/lib/data/wins';
 import { useSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
@@ -25,7 +26,7 @@ const ANDROID = Platform.OS === 'android';
  * password is always there instead (decision 0013).
  */
 export function UnlockScreen() {
-  const win = getLatestWins(1)[0];
+  const win = usePublicContent().wins[0];
   return win ? <UnlockOverPhoto win={win} /> : null;
 }
 
@@ -74,7 +75,7 @@ function useUnlock() {
 }
 
 /** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
-function UnlockOverPhoto({ win }: { win: Win }) {
+function UnlockOverPhoto({ win }: { win: PublicWin }) {
   const { t } = useTranslation();
   const { busy, unlock, usePassword } = useUnlock();
   const caption = usePhotoCaption(win);
