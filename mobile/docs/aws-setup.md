@@ -310,7 +310,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Roles | `alr-<place>-api-task`, `alr-<place>-api-execution` | The task role: six media folders (delete only in three) and four Cognito steps. The execution role: pull the image, write logs, read the two secrets |
 | Secrets | `alr/<place>/api/database-url`, `alr/<place>/api/origin-secret` | The first is made by CloudFormation from the generated database password; the second by Secrets Manager. Nobody types or reads them |
 | Logs | `/alr/<place>/api`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
-| Alarms | Topic `alr-<place>-alarms`, nine alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
+| Alarms | Topic `alr-<place>-alarms`, ten alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
 | Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the four open addresses (`/health`, `/ready`, `/content`, `POST /devices`) |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
