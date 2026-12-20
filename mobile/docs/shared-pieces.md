@@ -72,6 +72,7 @@ A label, a box to type in, and a message line under it.
 | `label` | The name above the box. It stays visible while typing (a hint inside the box would vanish). |
 | `error` | A ready-to-show message. The box edge and the message turn red and a screen reader announces it. |
 | `passwordToggle` | Makes it a password box (dots instead of letters) with a Show / Hide word. The four words are passed in. |
+| `direction` | `"ltr"` for a box that only ever holds Latin text (email, password, one-time code), so it reads and aligns left to right even in Arabic. Name boxes keep the app's direction. |
 | `ref` | Lets the screen move the cursor into this box (used for "next"). |
 | anything a normal text box accepts | Keyboard type, autofill hints, "next/go" key, etc. (not `style` or `className`) |
 
@@ -137,6 +138,10 @@ The lines under a sideways list (Home's Latest results, a post's photos). The op
 ## Country flag — `src/components/ui/country-flag.tsx`
 
 A country's flag, using the phone's own flag emoji (Libya, UAE, UK, France, Morocco), so no images are needed. Hidden from screen readers, because the country's name sits next to it. Used in Home's Our story.
+
+## Eyebrow — `src/components/ui/eyebrow.tsx`
+
+The small label above a section or a card (for example "Season 2025" or a trainer's name). In English it shows capitals with wide letter spacing. In Arabic it shows plain joined letters, because spacing pulls Arabic letters apart and Arabic has no capitals. Use it for every such label and pass `spacing="wider"` for the tighter look (the default is the widest). A lint rule stops a new `tracking-` class from being written on any other text (added 2026-12-20).
 
 ## Error message — `src/components/ui/error-text.tsx`
 

@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { guardLinkPress } from '@/hooks/use-open-screen';
@@ -62,7 +63,9 @@ export function TrainerRaceCard({ race, trainer }: TrainerRaceCardProps) {
         className="flex-row items-center gap-compact rounded-card border border-hairline bg-surface p-compact active:opacity-70"
       >
         <View className="min-w-touch items-center rounded-tile bg-tint px-xs py-xs">
-          <Text className="text-month uppercase tracking-wider text-muted">{month}</Text>
+          <Eyebrow spacing="wider" className="text-month text-muted">
+            {month}
+          </Eyebrow>
           <Text className="font-display text-section-lg text-foreground">{day}</Text>
         </View>
         <View className="flex-1 gap-hair">

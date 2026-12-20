@@ -32,6 +32,7 @@ export function NewPasswordFields(props: Props) {
   const min = String(PASSWORD_MIN);
   // The phone offers a strong password and saves it, because both boxes say "new password".
   const box = {
+    direction: 'ltr',
     autoComplete: 'new-password',
     textContentType: 'newPassword',
     autoCapitalize: 'none',

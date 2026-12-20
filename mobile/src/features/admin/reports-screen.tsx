@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { Icon } from '@/components/ui/icon';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
@@ -82,12 +83,12 @@ function ListItem({ item, now }: { item: ReportListItem; now: number }) {
   const openScreen = useOpenScreen();
   if (item.type === 'section') {
     return (
-      <Text
+      <Eyebrow
         accessibilityRole="header"
-        className={`px-xs pb-sm text-eyebrow uppercase tracking-widest text-muted ${item.first ? 'pt-sm' : 'pt-lg'}`}
+        className={`px-xs pb-sm text-eyebrow text-muted ${item.first ? 'pt-sm' : 'pt-lg'}`}
       >
         {t(item.section === 'open' ? 'adminReports.open' : 'adminReports.closed')}
-      </Text>
+      </Eyebrow>
     );
   }
   const corners = `${item.first ? 'rounded-t-card border-t' : ''} ${item.last ? 'rounded-b-card border-b' : ''}`;

@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -16,9 +17,9 @@ export function HomeHeader() {
   return (
     <View className="flex-row items-end gap-sm" style={{ paddingLeft, paddingRight }}>
       <View className="flex-1 gap-xs">
-        <Text className="text-eyebrow uppercase tracking-wider text-muted">
+        <Eyebrow spacing="wider" className="text-eyebrow text-muted">
           {formatToday(language)}
-        </Text>
+        </Eyebrow>
         <Text
           accessibilityRole="header"
           numberOfLines={1}

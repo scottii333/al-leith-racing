@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { FlatList, Pressable, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { Icon } from '@/components/ui/icon';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { LoadProblem } from '@/components/ui/load-problem';
@@ -45,12 +46,9 @@ function RowHeader({ edge, count }: { edge: number; count: number | undefined })
   const { t } = useTranslation();
   return (
     <View className="flex-row items-center" style={{ paddingHorizontal: edge }}>
-      <Text
-        accessibilityRole="header"
-        className="flex-1 text-eyebrow uppercase tracking-widest text-muted"
-      >
+      <Eyebrow accessibilityRole="header" className="flex-1 text-eyebrow text-muted">
         {t('community.title')}
-      </Text>
+      </Eyebrow>
       {count === undefined ? null : (
         <Link href="/members/(trainers)/trainers" onPress={guardLinkPress} asChild>
           <Pressable accessibilityRole="link" hitSlop={HEADER_HIT} className="active:opacity-70">

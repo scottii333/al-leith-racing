@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { pluralForm } from '@/features/races/race-text';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
@@ -80,12 +81,9 @@ export function SeasonList({ year, wins, onOpen }: SeasonListProps) {
   return (
     <View className="gap-sm">
       <View className="flex-row justify-between px-xs">
-        <Text
-          accessibilityRole="header"
-          className="text-eyebrow uppercase tracking-wider text-muted"
-        >
+        <Eyebrow spacing="wider" accessibilityRole="header" className="text-eyebrow text-muted">
           {t('winsPage.season', { year })}
-        </Text>
+        </Eyebrow>
         <Text className="text-caption text-muted">
           {t(`horses.wins.${pluralForm(wins.length, language)}`, { count: String(wins.length) })}
         </Text>

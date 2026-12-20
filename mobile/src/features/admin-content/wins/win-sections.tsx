@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { DateField } from '@/components/ui/date-field';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
@@ -34,12 +35,9 @@ export type WinSectionProps = {
 /** A small title over a group of boxes: Details, Result, People, Report. */
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <Text
-      accessibilityRole="header"
-      className="px-xs pt-sm text-eyebrow uppercase tracking-widest text-muted"
-    >
+    <Eyebrow accessibilityRole="header" className="px-xs pt-sm text-eyebrow text-muted">
       {children}
-    </Text>
+    </Eyebrow>
   );
 }
 

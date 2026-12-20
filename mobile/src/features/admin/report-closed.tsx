@@ -1,17 +1,15 @@
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { useTranslation } from '@/i18n';
 
 /** The small capital title over what the admin decides, and over what was decided. */
 export function DecisionTitle() {
   const { t } = useTranslation();
   return (
-    <Text
-      accessibilityRole="header"
-      className="px-xs text-eyebrow uppercase tracking-widest text-muted"
-    >
+    <Eyebrow accessibilityRole="header" className="px-xs text-eyebrow text-muted">
       {t('adminReports.decision')}
-    </Text>
+    </Eyebrow>
   );
 }
 

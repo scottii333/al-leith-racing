@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { ChoiceMark } from '@/components/ui/choice-mark';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { spacing } from '@/constants/theme';
@@ -14,12 +15,9 @@ type SectionProps = { title: string; one: boolean; children: ReactNode };
 export function SheetSection({ title, one, children }: SectionProps) {
   return (
     <View className="gap-xs pt-sm">
-      <Text
-        accessibilityRole="header"
-        className="text-eyebrow uppercase tracking-widest text-muted"
-      >
+      <Eyebrow accessibilityRole="header" className="text-eyebrow text-muted">
         {title}
-      </Text>
+      </Eyebrow>
       <View accessibilityRole={one ? 'radiogroup' : undefined} accessibilityLabel={title}>
         {children}
       </View>

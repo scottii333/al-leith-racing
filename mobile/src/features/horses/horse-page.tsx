@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { arrowBack } from '@/components/ui/arrow-icons';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
@@ -100,9 +101,9 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
         className="flex-1 justify-end gap-xs self-center"
         style={{ paddingLeft, paddingRight, width: '100%' }}
       >
-        <Text className="text-eyebrow uppercase tracking-widest text-muted">
+        <Eyebrow className="text-eyebrow text-muted">
           {t('horses.trainer', { names: trainer })}
-        </Text>
+        </Eyebrow>
         {/* One line per word at most, so a long name shrinks instead of breaking in the middle. */}
         <Text
           accessibilityRole="header"

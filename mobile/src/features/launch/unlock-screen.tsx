@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { Button } from '@/components/ui/button';
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
@@ -93,9 +94,7 @@ function UnlockOverPhoto({ win }: { win: PublicWin }) {
       >
         <View className="w-full max-w-form gap-lg">
           <View className="gap-sm px-xs">
-            <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
-              {caption}
-            </Text>
+            <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
             <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
               {t('signIn.welcome')}
             </Text>

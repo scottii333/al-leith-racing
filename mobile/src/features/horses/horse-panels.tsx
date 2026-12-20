@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Fragment } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
@@ -65,22 +66,16 @@ export function HorseRecordPanel({ horse }: { horse: StableHorse }) {
       </View>
       {record.best ? (
         <View className="gap-sm">
-          <Text
-            accessibilityRole="header"
-            className="text-eyebrow uppercase tracking-widest text-muted"
-          >
+          <Eyebrow accessibilityRole="header" className="text-eyebrow text-muted">
             {t('horses.bestWin')}
-          </Text>
+          </Eyebrow>
           <WinRow win={record.best} />
         </View>
       ) : null}
       <View className="gap-sm">
-        <Text
-          accessibilityRole="header"
-          className="text-eyebrow uppercase tracking-widest text-muted"
-        >
+        <Eyebrow accessibilityRole="header" className="text-eyebrow text-muted">
           {t('horses.everyWin')}
-        </Text>
+        </Eyebrow>
         {horse.wins.map((win) => (
           <WinRow key={win.key} win={win} />
         ))}

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { spacing } from '@/constants/theme';
@@ -92,9 +93,7 @@ function PhotoHeading({
       exiting={FadeOut.duration(KEYBOARD_FADE_MS).reduceMotion(ReduceMotion.System)}
       className="gap-sm px-xs"
     >
-      <Text className="opacity-90 text-eyebrow uppercase tracking-widest text-hero-text">
-        {caption}
-      </Text>
+      <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
       <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
         {title}
       </Text>

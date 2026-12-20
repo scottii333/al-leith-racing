@@ -1,8 +1,9 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { SectionList, Text, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
@@ -38,13 +39,13 @@ export function NoticeList({ lines, fallback, onOpen, pull, children }: NoticeLi
       keyExtractor={(line) => line.key}
       renderItem={({ item }) => <NoticeRow line={item} onOpen={() => onOpen?.(item)} />}
       renderSectionHeader={({ section }) => (
-        <Text
+        <Eyebrow
           accessibilityRole="header"
-          className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow uppercase tracking-widest text-muted`}
+          className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow text-muted`}
           style={column}
         >
           {section.title}
-        </Text>
+        </Eyebrow>
       )}
       refreshControl={pullDownControl(pull)}
       ListHeaderComponent={

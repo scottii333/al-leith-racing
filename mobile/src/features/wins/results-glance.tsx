@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { useTranslation } from '@/i18n';
 import { formatNumber } from '@/lib/format-number';
@@ -15,7 +16,9 @@ function Tile({ title, value, text, navy = false }: TileProps) {
       accessibilityLabel={`${title}: ${value}, ${text}`}
       className={`flex-1 gap-xs rounded-xl p-md ${navy ? 'bg-primary' : 'border border-hairline bg-surface'}`}
     >
-      <Text className={`text-eyebrow uppercase tracking-wider ${soft}`}>{title}</Text>
+      <Eyebrow spacing="wider" className={`text-eyebrow ${soft}`}>
+        {title}
+      </Eyebrow>
       {/* One line always: a long figure (the prize money) shrinks to fit a narrow tile. */}
       <Text
         numberOfLines={1}
