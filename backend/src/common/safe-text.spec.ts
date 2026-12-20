@@ -23,6 +23,22 @@ describe('safeText', () => {
     }
   });
 
+  it('refuses hidden characters that make two texts look the same', () => {
+    for (const bad of ['a\u200bb', 'a\u2060b', 'a\ufeffb', 'a\u00adb']) {
+      expect(safeText(20).safeParse(bad).success).toBe(false);
+      expect(safeText(20, { multiline: true }).safeParse(bad).success).toBe(
+        false,
+      );
+    }
+  });
+
+  it('keeps the joiners real Arabic and emoji need', () => {
+    expect(safeText(20).parse('\u0645\u064a\u200c\u062f\u0627\u0646')).toBe(
+      '\u0645\u064a\u200c\u062f\u0627\u0646',
+    );
+    expect(safeText(20).parse('\u2764\ufe0f')).toBe('\u2764\ufe0f');
+  });
+
   it('keeps new lines only where the field is multiline', () => {
     expect(safeText(20).safeParse('a\nb').success).toBe(false);
     expect(safeText(20, { multiline: true }).parse('a\nb')).toBe('a\nb');

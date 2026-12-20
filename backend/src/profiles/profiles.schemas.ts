@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasHiddenCharacters } from '../common/invisible-text.js';
 
 // The same rule as the app (mobile/src/features/admin/member-input.ts): letters in any alphabet, no initials.
 const NAME_WORD = /^[\p{L}][\p{L}\p{M}'’-]*$/u;
@@ -16,6 +17,7 @@ export const fullNameSchema = z
         (name) => name.split(' ').every((word) => NAME_WORD.test(word)),
         'Use letters only',
       )
+      .refine((name) => !hasHiddenCharacters(name), 'Use letters only')
       .refine(
         (name) => !name.split(' ').some((word) => ONE_LETTER.test(word)),
         'Write full names, never initials',

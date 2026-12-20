@@ -8,7 +8,7 @@
 
 - **The server decides, the app is never trusted.** What the app hides or shows is only for looks; the server checks every request again.
 - **Every query is limited to the caller's own rows** where the rules say so (`where id = ? and trainer_id = ?`). Someone else's row is simply "not found".
-- **Every input is checked** with a Zod schema: type, length, range. Free text also goes through `safeText` (`src/common/safe-text.ts`): it refuses NUL, control and text-direction override characters. Unknown fields are dropped.
+- **Every input is checked** with a Zod schema: type, length, range. Free text also goes through `safeText` (`src/common/safe-text.ts`): it refuses NUL, control, text-direction override and hidden characters (zero-width space, word joiner, soft hyphen, byte order mark, fillers, plain variation selectors; `src/common/invisible-text.ts`). The joiners and direction marks that real Arabic needs, and the ones that hold one emoji together, stay allowed where they do their job. The public-content words and full names use the same check. Unknown fields are dropped.
 - **Errors are plain and safe:** the answer says what went wrong in simple words, never a database message or a code trace. Details go only to the logs.
 - **No secrets in code or in git.** `.env` is for this computer only. On AWS, secrets live in SSM Parameter Store and the server reads them with its own role (IAM task role, least privilege).
 - **Logs never hold passwords or sign-in passes** (masked in `src/main.ts`), **and never the values of a failed database save** (an email, a full name): only the error code and the names of the table and rule are logged.
