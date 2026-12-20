@@ -15,6 +15,8 @@ import { useTheme } from '@/hooks/use-theme';
 
 const ROW = size.wheelRow;
 const BAND = 33;
+// A wheel needs equal rows, so its words grow only as far as the row allows.
+const WHEEL_MAX_SCALE = 1.2;
 
 type WheelColumnProps = {
   values: readonly string[];
@@ -94,7 +96,12 @@ function WheelRow(props: { text: string; distance: number; onPress: () => void }
       className="items-center justify-center"
       style={{ height: ROW }}
     >
-      <Text className="text-foreground" style={{ fontSize, opacity }}>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={WHEEL_MAX_SCALE}
+        className="text-foreground"
+        style={{ fontSize, opacity }}
+      >
         {props.text}
       </Text>
     </Pressable>

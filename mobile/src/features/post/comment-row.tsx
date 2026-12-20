@@ -84,7 +84,7 @@ function ReplyLink({
       accessibilityRole="button"
       accessibilityLabel={`${t('comments.reply')}: ${comment.text.slice(0, 40)}`}
       onPress={() => onReply(comment)}
-      hitSlop={12}
+      hitSlop={14}
       className="self-start pt-xs active:opacity-70"
     >
       <Text className="text-caption font-semibold text-muted">{t('comments.reply')}</Text>

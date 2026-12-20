@@ -1,3 +1,8 @@
+/** A row's height at the phone's text size: never less than the canvas, taller as the words grow. */
+export function scaledHeight(base: number, fontScale: number): number {
+  return Math.round(base * Math.max(1, fontScale));
+}
+
 type RowSizes = { rowHeight: number; pad: number };
 
 /** Up to this many rows the card shows them all; a longer list shows five and a half, so it is clear it scrolls. */

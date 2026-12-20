@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
-import { palette, radius, size, withAlpha } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, palette, radius, size, withAlpha } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
@@ -21,7 +21,7 @@ export function WinsFeature({ win, onPress }: { win: PublicWin; onPress: () => v
       accessibilityLabel={`${t('winsPage.feature')}. ${win.horse}. ${line}`}
       onPress={onPress}
       className="bg-tint active:opacity-70"
-      style={{ height: size.featureCard, borderRadius: radius.hero, overflow: 'hidden' }}
+      style={{ minHeight: size.featureCard, borderRadius: radius.hero, overflow: 'hidden' }}
     >
       <Image
         source={win.photo}
@@ -34,10 +34,17 @@ export function WinsFeature({ win, onPress }: { win: PublicWin; onPress: () => v
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}
       />
-      <View className="flex-1 justify-end gap-sm p-edge">
+      <View className="grow justify-end gap-sm p-edge">
         <GlassChip label={t('winsPage.feature')} tone={win.grade === 'G1' ? 'gold' : 'glass'} />
-        <Text className="font-display text-section text-hero-text">{win.horse}</Text>
-        <Text className="text-caption text-hero-text">{line}</Text>
+        <Text
+          maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+          className="font-display text-section text-hero-text"
+        >
+          {win.horse}
+        </Text>
+        <Text maxFontSizeMultiplier={DISPLAY_MAX_SCALE} className="text-caption text-hero-text">
+          {line}
+        </Text>
       </View>
     </Pressable>
   );

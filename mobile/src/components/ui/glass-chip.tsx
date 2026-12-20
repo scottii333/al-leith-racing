@@ -1,7 +1,7 @@
 import { GlassView } from 'expo-glass-effect';
 import { Text, View } from 'react-native';
 
-import { palette, radius, withAlpha } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, palette, radius, withAlpha } from '@/constants/theme';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 
 type GlassChipProps = {
@@ -19,6 +19,7 @@ export function GlassChip({ label, tone = 'glass' }: GlassChipProps) {
   const text = (
     <Text
       numberOfLines={1}
+      maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
       className={`text-caption font-semibold ${tone === 'gold' ? 'text-on-gold' : 'text-hero-text'}`}
     >
       {label}

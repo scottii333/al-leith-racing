@@ -79,7 +79,7 @@ function TextLink({ words, onPress, dash }: TextLinkProps) {
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      hitSlop={12}
+      hitSlop={14}
       className="flex-row items-center gap-sm self-start active:opacity-70"
     >
       {dash ? <View className="h-hair w-md bg-muted" /> : null}

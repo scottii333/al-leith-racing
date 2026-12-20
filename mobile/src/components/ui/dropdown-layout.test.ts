@@ -1,4 +1,4 @@
-import { dropdownHeight, firstOffset, selectedRow } from './dropdown-layout';
+import { dropdownHeight, firstOffset, scaledHeight, selectedRow } from './dropdown-layout';
 
 const SIZES = { rowHeight: 42, pad: 9 };
 
@@ -50,5 +50,19 @@ describe('firstOffset', () => {
 
   it('never scrolls past the end of the list', () => {
     expect(firstOffset(19, 20, 249, SIZES)).toBe(9 * 2 + 20 * 42 - 249);
+  });
+});
+
+describe('scaledHeight', () => {
+  it('keeps the canvas height at the normal text size', () => {
+    expect(scaledHeight(42, 1)).toBe(42);
+  });
+
+  it('never goes below the canvas height when the text is smaller', () => {
+    expect(scaledHeight(42, 0.85)).toBe(42);
+  });
+
+  it('grows with larger text', () => {
+    expect(scaledHeight(42, 1.5)).toBe(63);
   });
 });

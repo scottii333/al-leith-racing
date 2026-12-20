@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GlassChip } from '@/components/ui/glass-chip';
-import { palette, radius, size, withAlpha } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, palette, radius, size, withAlpha } from '@/constants/theme';
 import type { PublicTrainer } from '@/features/public-content/public-views';
 import { useTranslation } from '@/i18n';
 
@@ -22,7 +22,7 @@ export function TeamFeature({ member, onPress }: TeamFeatureProps) {
       accessibilityLabel={`${t('team.feature')}. ${name}. ${t('team.featureLine')}`}
       onPress={onPress}
       className="bg-tint active:opacity-70"
-      style={{ height: size.featureCard, borderRadius: radius.hero, overflow: 'hidden' }}
+      style={{ minHeight: size.featureCard, borderRadius: radius.hero, overflow: 'hidden' }}
     >
       {member.photo ? (
         <Image
@@ -36,10 +36,17 @@ export function TeamFeature({ member, onPress }: TeamFeatureProps) {
         pointerEvents="none"
         style={[StyleSheet.absoluteFill, { experimental_backgroundImage: FADE }]}
       />
-      <View className="flex-1 justify-end gap-sm p-edge">
+      <View className="grow justify-end gap-sm p-edge">
         <GlassChip label={t('team.feature')} />
-        <Text className="font-display text-section text-hero-text">{name}</Text>
-        <Text className="text-caption text-hero-text">{t('team.featureLine')}</Text>
+        <Text
+          maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+          className="font-display text-section text-hero-text"
+        >
+          {name}
+        </Text>
+        <Text maxFontSizeMultiplier={DISPLAY_MAX_SCALE} className="text-caption text-hero-text">
+          {t('team.featureLine')}
+        </Text>
       </View>
     </Pressable>
   );

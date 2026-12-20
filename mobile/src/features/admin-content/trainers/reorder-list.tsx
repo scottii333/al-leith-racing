@@ -14,7 +14,7 @@ import { palette, size, spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
-/** Every row is this high, so a row's place is its number times this. */
+/** Every row is this high, so a row's place is its number times this; its words stop growing at 1.3 times to fit. */
 export const ROW_HEIGHT = size.avatar + spacing.md;
 /** The finger must move this far (in points) up or down before the row lifts, so a tap does nothing. */
 const LIFT_AFTER = 4;
