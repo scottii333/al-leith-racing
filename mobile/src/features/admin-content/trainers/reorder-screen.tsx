@@ -6,7 +6,7 @@ import { FormScroll } from '@/components/ui/form-scroll';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { LogoAvatar } from '@/components/ui/logo-avatar';
 import { SheetHeader } from '@/components/ui/sheet-header';
-import { size, spacing } from '@/constants/theme';
+import { DISPLAY_MAX_SCALE, size, spacing } from '@/constants/theme';
 import { ChoiceChips } from '@/features/admin/choice-chips';
 import { useTranslation } from '@/i18n';
 import {
@@ -114,11 +114,19 @@ function Person({ trainer }: { trainer: ContentTrainer }) {
     <>
       <LogoAvatar photoUrl={trainer.photoUrl} size={size.avatar} />
       <View className="flex-1 gap-hair">
-        <Text numberOfLines={1} className="text-body font-semibold text-foreground">
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+          className="text-body font-semibold text-foreground"
+        >
           {shownName(trainer, language)}
         </Text>
         {trainer.knownFor ? (
-          <Text numberOfLines={1} className="text-caption text-muted">
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={DISPLAY_MAX_SCALE}
+            className="text-caption text-muted"
+          >
             {trainer.knownFor}
           </Text>
         ) : null}

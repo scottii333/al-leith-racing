@@ -161,7 +161,7 @@ function NoTiles({ load }: { load: Loadable }) {
   );
 }
 
-// The canvas tile: 159 tall, with a 37 high name bar.
+// The canvas tile: 159 tall, with a name bar at least 37 high that grows with the text size.
 const TILE_HEIGHT = 159;
 const NAME_BAR = 37;
 
@@ -187,9 +187,9 @@ function HorseTile({
       <HorsePhoto horse={horse} circle={PICKER_CIRCLE} />
       <View
         className="absolute inset-x-0 bottom-0 justify-center bg-surface px-compact"
-        style={{ height: NAME_BAR }}
+        style={{ minHeight: NAME_BAR }}
       >
-        <Text numberOfLines={1} className="text-label font-semibold text-foreground">
+        <Text numberOfLines={2} className="py-xs text-label font-semibold text-foreground">
           {horse.name}
         </Text>
       </View>
