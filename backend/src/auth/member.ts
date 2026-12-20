@@ -9,7 +9,11 @@ export type Member = {
 };
 
 // Loaded in the same query as the member, so checking the community rules (decision 0076) costs no extra query.
-export type SignedInMember = Member & { rulesVersion: number | null };
+export type SignedInMember = Member & {
+  rulesVersion: number | null;
+  // From the pass, not the database: when the password was last typed, in seconds since 1970.
+  authTime?: number | undefined;
+};
 
 declare module '@nestjs/authentication' {
   interface AuthenticationTypes {

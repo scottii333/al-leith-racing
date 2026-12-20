@@ -1,0 +1,3 @@
+ALTER TABLE "app"."profiles" ADD COLUMN "deleted_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "app"."profiles" ADD CONSTRAINT "profiles_deleted_is_removed" CHECK ("deleted_at" is null or "status" = 'removed');--> statement-breakpoint
+ALTER TABLE "app"."audit_log" DROP CONSTRAINT "audit_log_action", ADD CONSTRAINT "audit_log_action" CHECK ("action" in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report', 'create', 'update', 'reorder', 'delete_account'));

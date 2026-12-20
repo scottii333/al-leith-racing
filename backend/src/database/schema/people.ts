@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, smallint, text, timestamp } from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
-import { createdAt, id } from './columns.js';
+import { createdAt, deletedAt, id } from './columns.js';
 
 export const role = app.enum('role', [
   'user',
@@ -31,6 +31,8 @@ export const profiles = app.table(
     // When the member agreed to the community rules, and which version (decision 0076).
     rulesAcceptedAt: timestamp('rules_accepted_at', { withTimezone: true }),
     rulesVersion: smallint('rules_version'),
+    // Set when the member deletes their own account (R21): the row stays, empty, so the admin record keeps pointing at it.
+    deletedAt: deletedAt(),
   },
   (t) => [
     // Stored in small letters, so one person cannot get two accounts by changing capitals.
@@ -46,6 +48,11 @@ export const profiles = app.table(
     check(
       'profiles_rules_accepted_together',
       sql`(${t.rulesAcceptedAt} is null) = (${t.rulesVersion} is null)`,
+    ),
+    // A deleted account is also a removed one, so every place that turns removed accounts away turns it away too.
+    check(
+      'profiles_deleted_is_removed',
+      sql`${t.deletedAt} is null or ${t.status} = 'removed'`,
     ),
     check('profiles_rules_version_positive', sql`${t.rulesVersion} > 0`),
     // Decision 0089: a member's one photo lives in their own folder and is a photo file.

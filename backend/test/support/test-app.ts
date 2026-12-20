@@ -12,8 +12,15 @@ import { FakeMemberAccounts } from './fake-member-accounts.js';
 
 // Stands in for Cognito: the pass is the Cognito account id itself. Everything after it
 // (loading the member, roles, permissions) is the real code.
+// A pass ending in "|old" says the password was typed an hour ago, and "|undated" says nothing about it.
 const testVerifier: TokenVerifier = {
-  verify: (token: string) => Promise.resolve(token),
+  verify: (token: string) => {
+    const [cognitoId = '', age] = token.split('|');
+    const now = Math.floor(Date.now() / 1000);
+    const authTime =
+      age === 'old' ? now - 3600 : age === 'undated' ? undefined : now;
+    return Promise.resolve({ cognitoId, authTime });
+  },
 };
 
 export async function createTestApp(
@@ -40,3 +47,7 @@ export async function createTestApp(
 export const as = (cognitoId: string) => ({
   Authorization: `Bearer ${cognitoId}`,
 });
+
+// The same account, with a pass whose password was typed long ago or not dated at all.
+export const asLongAgo = (cognitoId: string) => as(`${cognitoId}|old`);
+export const asUndated = (cognitoId: string) => as(`${cognitoId}|undated`);

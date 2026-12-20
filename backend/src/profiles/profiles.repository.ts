@@ -67,9 +67,13 @@ export class ProfilesRepository {
   list(limit: number, after?: string) {
     return this.select()
       .where(
-        after === undefined
-          ? undefined
-          : sql`(${profiles.fullName}, ${profiles.id}) > (select ${profiles.fullName}, ${profiles.id} from ${profiles} where ${profiles.id} = ${after})`,
+        and(
+          // A deleted account is an empty record kept for the admin record, never a member to list.
+          isNull(profiles.deletedAt),
+          after === undefined
+            ? undefined
+            : sql`(${profiles.fullName}, ${profiles.id}) > (select ${profiles.fullName}, ${profiles.id} from ${profiles} where ${profiles.id} = ${after})`,
+        ),
       )
       .orderBy(asc(profiles.fullName), asc(profiles.id))
       .limit(limit + 1);
@@ -98,7 +102,9 @@ export class ProfilesRepository {
   }
 
   async find(id: string) {
-    const [row] = await this.select().where(eq(profiles.id, id));
+    const [row] = await this.select().where(
+      and(eq(profiles.id, id), isNull(profiles.deletedAt)),
+    );
     return row;
   }
 

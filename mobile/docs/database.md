@@ -24,7 +24,7 @@ There are three separate copies of the database: development (fake data), previe
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
-| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089) |
+| People | `profiles` | One account: a full name, an email and a role | R2: a known role, and no link to the public Team page (decision 0063). R13: the name is set by Al Leith Racing; only the admin corrects it. R23: when the member agreed to the community rules and which version, always both or neither (decision 0076). One photo of their own, kept in their own folder in S3 (decision 0089). `deleted_at` is set when the member deletes their own account (R21, decision 0096): the row stays, empty (name "Deleted account", an email and sign-in id made from its own number, status removed, no photo), because the admin record points at it; the database refuses a deleted account that is not also removed |
 | Content | `trainers` | One trainer on the public Team page (never an account), with the Arabic spelling of the name, a short bio and photo description in both languages, one photo kept in its own folder, and hiding (`deleted_at`) | Place in the country from 1 without gaps (`position`, unique among shown trainers of a country); a name once among shown trainers, whatever the capitals; a link never twice, hidden rows included; a photo needs its description. `version` and `updated_at` move by themselves on every change (a trigger), so a save can say "only if still version N" |
 | Content | `horses` (public) | One horse shown in public, for the wins and the trainers' lists: name and country bred | R9 letters; a name once among shown horses; a link never twice. Not the app's horse: a trainer renaming or removing theirs never changes a public win (issue #221) |
 | Content | `trainer_horses` | One horse in a trainer's list on the Team page, in order | A horse once in a list, a place once |
@@ -44,7 +44,7 @@ There are three separate copies of the database: development (fake data), previe
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report) | R14: a record that cannot be changed (the database refuses any change or delete). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
+| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, a member deleting their own account) | R14: a record that cannot be changed (the database refuses any change or delete). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
 
 ## 3. Table diagrams (ERD)
 
@@ -109,6 +109,7 @@ erDiagram
     role role "user, trainer, owner, system_admin"
     account_status status "invited, active, removed"
     text photo_key "profiles/<its id>/<file>, checked (0089)"
+    timestamptz deleted_at "empty unless the member deleted the account (0096)"
     timestamptz created_at
     timestamptz updates_seen_at "last opened Updates"
     timestamptz rules_accepted_at "agreed to the community rules"

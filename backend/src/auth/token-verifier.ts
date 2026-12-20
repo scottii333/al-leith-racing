@@ -5,9 +5,12 @@ import {
   JwtVerifier,
 } from '@nestjs/authentication';
 
+// What a good pass says: whose it is, and when the password was last typed (Cognito's auth_time, in seconds).
+export type VerifiedPass = { cognitoId: string; authTime: number | undefined };
+
 // Turns a sign-in pass into the Cognito account id it belongs to, or throws.
 export abstract class TokenVerifier {
-  abstract verify(token: string): Promise<string>;
+  abstract verify(token: string): Promise<VerifiedPass>;
 }
 
 export type CognitoSettings = {
@@ -46,7 +49,7 @@ export class CognitoPassCheck extends TokenVerifier {
     });
   }
 
-  async verify(token: string): Promise<string> {
+  async verify(token: string): Promise<VerifiedPass> {
     const claims = await this.jwt.verify(token).catch((error: unknown) => {
       // One answer for every bad pass; a Cognito outage stays a server error so the app keeps its pass.
       throw error instanceof JwtError ? refused() : error;
@@ -54,7 +57,10 @@ export class CognitoPassCheck extends TokenVerifier {
     if (claims.token_use !== 'access' || claims.client_id !== this.clientId)
       throw refused();
     if (typeof claims.sub !== 'string' || claims.sub === '') throw refused();
-    return claims.sub;
+    // Renewing a pass keeps auth_time, so it only moves forward when the password is typed again.
+    const authTime =
+      typeof claims.auth_time === 'number' ? claims.auth_time : undefined;
+    return { cognitoId: claims.sub, authTime };
   }
 }
 

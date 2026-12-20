@@ -113,15 +113,18 @@ export class CognitoMemberAccounts extends MemberAccounts {
     );
   }
 
+  // An account that is already gone counts as deleted, so a second try after a lost answer succeeds.
   async delete(cognitoId: string): Promise<void> {
-    await this.call((options) =>
-      this.client.send(
-        new AdminDeleteUserCommand({
-          UserPoolId: this.userPoolId,
-          Username: cognitoId,
-        }),
-        options,
-      ),
+    await this.call(
+      (options) =>
+        this.client.send(
+          new AdminDeleteUserCommand({
+            UserPoolId: this.userPoolId,
+            Username: cognitoId,
+          }),
+          options,
+        ),
+      'UserNotFoundException',
     );
   }
 
@@ -151,11 +154,15 @@ export class CognitoMemberAccounts extends MemberAccounts {
   }
 
   // The time limit covers the library's own retries too, so a call never holds the save open for long.
-  private async call<T>(send: (options: SendOptions) => Promise<T>) {
+  private async call<T>(
+    send: (options: SendOptions) => Promise<T>,
+    tolerate?: string,
+  ) {
     try {
       return await send({ abortSignal: AbortSignal.timeout(this.limitMs) });
     } catch (error) {
       const name = errorName(error);
+      if (name !== undefined && name === tolerate) return undefined as T;
       if (name === 'UsernameExistsException')
         throw new ConflictException('This email already has an account');
       if (name === 'InvalidParameterException')

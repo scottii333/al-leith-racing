@@ -6,6 +6,7 @@ import {
   desc,
   eq,
   inArray,
+  isNull,
   lt,
   or,
   sql,
@@ -129,6 +130,8 @@ export class AuditRepository {
         and(
           eq(auditLog.targetTable, 'profiles'),
           eq(target.id, auditLog.targetId),
+          // A deleted account shows as "Deleted account" in the app, never as its emptied row.
+          isNull(target.deletedAt),
         ),
       )
       .where(
