@@ -1,5 +1,5 @@
 import { GlassView } from 'expo-glass-effect';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BackHandler, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
 import { radius, size, spacing } from '@/constants/theme';
@@ -31,14 +31,19 @@ export function ConfirmDialog({
   // With large text the two answers sit one above the other, so neither word is squeezed.
   const stacked = useWindowDimensions().fontScale > LARGE_TEXT;
 
+  // Kept in a ref so a new onCancel on each render does not re-register Back behind later screens' handlers.
+  const cancel = useRef(onCancel);
+  useEffect(() => {
+    cancel.current = onCancel;
+  });
   useEffect(() => {
     if (!visible) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      onCancel();
+      cancel.current();
       return true;
     });
     return () => back.remove();
-  }, [visible, onCancel]);
+  }, [visible]);
 
   const content = (
     <View className="gap-md p-md">

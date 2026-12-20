@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { GlassPill } from '@/components/ui/glass-pill';
 import { PopupHost } from '@/components/ui/popup-host';
+import { SheetModal } from '@/components/ui/sheet-modal';
 import { spacing } from '@/constants/theme';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTranslation } from '@/i18n';
@@ -32,20 +33,10 @@ type FilterSheetProps<Choice> = {
  */
 export function FilterSheet<Choice>(props: FilterSheetProps<Choice>) {
   return (
-    <Modal
-      visible={props.visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={props.onClose}
-    >
-      {/* Mounted only while open, so each opening starts from what is applied now. Its own safe
-          area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
-      {props.visible ? (
-        <SafeAreaProvider>
-          <SheetBody {...props} />
-        </SafeAreaProvider>
-      ) : null}
-    </Modal>
+    <SheetModal visible={props.visible} onRequestClose={props.onClose}>
+      {/* Mounted only while open, so each opening starts from what is applied now. */}
+      {props.visible ? <SheetBody {...props} /> : null}
+    </SheetModal>
   );
 }
 

@@ -88,7 +88,13 @@ function WindowCard(props: PopupCardProps) {
     });
 
   return (
-    <Modal transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <Modal
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
       <View
         ref={rootRef}
         collapsable={false}

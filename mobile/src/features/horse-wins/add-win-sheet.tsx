@@ -1,11 +1,11 @@
-import { Modal } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { FormScroll } from '@/components/ui/form-scroll';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
+import { SheetModal } from '@/components/ui/sheet-modal';
 import { spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
 
@@ -29,17 +29,9 @@ type AddWinSheetProps = {
 export function AddWinSheet({ visible, horseId, onClose, editing }: AddWinSheetProps) {
   const winForm = useWinForm(horseId, onClose, editing);
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={winForm.cancel}
-    >
-      {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
-      <SafeAreaProvider>
-        <SheetBody {...winForm} editing={editing !== undefined} />
-      </SafeAreaProvider>
-    </Modal>
+    <SheetModal visible={visible} onRequestClose={winForm.cancel}>
+      <SheetBody {...winForm} editing={editing !== undefined} />
+    </SheetModal>
   );
 }
 
