@@ -19,14 +19,20 @@ import {
   winTrainers,
 } from '../src/database/schema/index.js';
 
-// The first public content, made from the app's own lists. Each test runs inside a transaction that is rolled back, so other files see no seeded rows.
+// The first public content, made from the app's own lists. The seed's own transaction commits the test's, so the file empties the public content at the end.
 if (!process.env.DATABASE_URL) process.loadEnvFile('.env');
 const client = new Client({ connectionString: process.env.DATABASE_URL });
 const db = drizzle({ client });
 
 describe('The first public content (e2e)', () => {
   beforeAll(() => client.connect());
-  afterAll(() => client.end());
+  afterAll(async () => {
+    await client.query('delete from content.wins');
+    await client.query('delete from content.trainers');
+    await client.query('delete from content.horses');
+    await client.query('delete from content.stable_facts');
+    await client.end();
+  });
   beforeEach(async () => {
     await client.query('begin');
     // Other test files leave their own trainers and wins, which would take the places the seed needs.
