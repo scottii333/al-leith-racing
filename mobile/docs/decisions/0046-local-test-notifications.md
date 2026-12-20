@@ -1,6 +1,6 @@
 # 0046 — Test notifications on the phone now, real push later
 
-**Update 2026-12-20:** to be replaced by [0102](./0102-real-push-notifications-iphone-first.md) once real push works; the Test notifications page stays until then.
+**Update 2026-12-20:** the Test notifications page was removed at the owner's request, before real push exists; see [0102](./0102-real-push-notifications-iphone-first.md). What follows is what was true until then.
 
 **State:** Accepted (owner, 2026-11-14)   **Date:** 2026-11-14   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md)
 

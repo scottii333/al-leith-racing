@@ -649,26 +649,7 @@
     "signOutConfirm": "تسجيل الخروج من Al Leith Racing؟",
     "cancel": "إلغاء",
     "profileCaption": "{role} · تعديل الملف الشخصي",
-    "version": "Al Leith Racing · الإصدار {version}",
-    "testing": "للاختبار",
-    "testNotifications": "تجربة الإشعارات"
-  },
-  "testNotifications": {
-    "title": "تجربة الإشعارات",
-    "back": "رجوع",
-    "intro": "يعرض كل إشعار على هذا الهاتف فقط.",
-    "kinds": "واحد من كل نوع",
-    "newWin": "فوز جديد",
-    "raceDay": "إضافة يوم سباق",
-    "newPost": "تحديث جديد من مدرب",
-    "horseAdded": "إضافة حصان إلى خيولك",
-    "postLiked": "إعجاب بتحديثك",
-    "newComment": "تعليق جديد",
-    "sendAll": "إرسال الكل",
-    "sendAllSub": "اقفل الهاتف لتشاهد وصولها.",
-    "denied": "الإشعارات متوقفة. فعّلها من الإعدادات.",
-    "openSettings": "فتح الإعدادات",
-    "channel": "الأخبار"
+    "version": "Al Leith Racing · الإصدار {version}"
   },
   "language": {
     "title": "اللغة",

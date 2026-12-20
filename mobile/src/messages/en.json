@@ -649,26 +649,7 @@
     "signOutConfirm": "Sign out of Al Leith Racing?",
     "cancel": "Cancel",
     "profileCaption": "{role} · Edit profile",
-    "version": "Al Leith Racing · Version {version}",
-    "testing": "For testing",
-    "testNotifications": "Test notifications"
-  },
-  "testNotifications": {
-    "title": "Test notifications",
-    "back": "Back",
-    "intro": "Shows each notification on this phone only.",
-    "kinds": "One of each",
-    "newWin": "New win",
-    "raceDay": "Race day added",
-    "newPost": "A trainer's new update",
-    "horseAdded": "Horse added to your horses",
-    "postLiked": "Someone liked your update",
-    "newComment": "New comment",
-    "sendAll": "Send all",
-    "sendAllSub": "Lock the phone to watch them arrive.",
-    "denied": "Notifications are off. Turn them on in Settings.",
-    "openSettings": "Open Settings",
-    "channel": "News"
+    "version": "Al Leith Racing · Version {version}"
   },
   "language": {
     "title": "Language",

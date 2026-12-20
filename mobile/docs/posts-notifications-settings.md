@@ -29,7 +29,7 @@
 - **Each opens its page:** a race day opens the Races tab (the app switches to that tab, since 2026-12-16), a trainer's new race opens that race's page (since 2026-12-16; Races if the link is missing, [decision 0073](./decisions/0073-race-page.md)), a trainer's new horse opens that horse's page (since 2026-12-16; Horses if the link is missing), a win opens its race report when the app's public content holds that win (its address is the content's address; a win newer than the app's copy opens Updates until the content arrives), and an update, like or comment opens that update's page (since 2026-12-16; Updates if the link is missing). Each page opens on top of Notifications, so Back returns to the list.
 - **Flat rows, like a phone's own list:** no rounded cards and no gap at the sides. An unread row has a sand tint that reaches both edges of the screen, with square corners, and an 8-point dot in the bell's red (`badge`). A read row is plain. A thin line (`hairline`) sits under every row. The row is `src/features/notifications/notice-row.tsx`; the list is `notice-list.tsx` and its states are `notifications-screen.tsx`.
 - **Visitors (not signed in)** have a bell on the public Home too. Their list shows only the stable's five newest wins, taken from the public content (both languages, as for members), because wins are public. Members' updates and horses never appear there (a test checks this). Each win opens its race report. The newest three start unread; opening one marks it read (visitors have no account to remember it). Route: `src/app/notifications.tsx`.
-- The words of a server row come from `serverNoticeWords` (`src/features/notifications/server-notice-words.ts`, with tests); the visitors' list and the test notifications below use `noticeWords` (`notifications.ts`). Both use the same sentences (`notifications.*`).
+- The words of a server row come from `serverNoticeWords` (`src/features/notifications/server-notice-words.ts`, with tests); the visitors' list uses `noticeWords` (`notifications.ts`). Both use the same sentences (`notifications.*`).
 
 ## The bell's number and live updates (2026-12-19)
 
@@ -39,16 +39,9 @@
 - **Server gap, not changed:** `read-all` marks every unread notice at that moment, not only the ones the phone showed. A notice that arrives in the few milliseconds between the list answer and the mark is marked read unseen; the app then asks the list again and shows it under New, but the bell does not count it. The same goes for a person with more than 50 unread (only the newest 50 are shown) and for a kind this app does not know yet. The fix is on the server: `read-all` should take "up to this notice" (the newest one shown).
 - **True realtime is Planned.** [Decision 0008](./decisions/0008-realtime.md) asks for realtime, and AppSync Events is not built, so the app has no live connection (`src/lib/realtime` does not exist yet) and does not poll on a timer. When AppSync Events arrives: (1) one subscription per signed-in person to their own channel replaces the three "ask again" moments for the bell and the open list; (2) each event adds the notice to the list and raises the number with no ask; (3) the foreground, focus and pull asks stay as the catch-up after a lost connection; (4) `useUnreadCount`, `useRefreshUnread` and `useNotices` in `src/lib/api/` are the only code that changes, behind `src/lib/realtime`; (5) the server must publish an event when it makes a notification and after `read-all`, so a second phone's bell clears at once.
 
-## Test notifications (development builds only)
+## Test notifications (removed 2026-12-20)
 
-Since 2026-11-14 ([decision 0046](./decisions/0046-local-test-notifications.md)). It lets the owner see on his own phone what each notification looks like on the lock screen and as a banner, before our server can send real ones.
-
-- **Where:** Settings › For testing › Test notifications, at the bottom of Settings, just above the version. It shows only in a development build (`__DEV__`); a store build has no row, and its address goes back to Settings.
-- **What it does:** the first tap asks for permission. Then one row per kind shows that notification at once: a new win, a race day added, a trainer's new update, a horse added, someone liked your update, a new comment. Each row shows the exact title and words underneath. **Send all** sends all six, 5 seconds apart, the first after 5 seconds, so you can lock the phone and watch them arrive.
-- **The words:** the title is who it is from ("Al Leith Racing", or the trainer's full name), the body is the Notifications list's sentence starting with a capital, for example "Posted an update about Ezz Al Leith." It follows the app's language, Arabic too. The data is real (the newest win, the next race day, a real horse and update).
-- **Tapping one** opens the same page as its row in the list: Races, the update, the horse, the race report, or the update's likes or comments. The page is checked first (`src/lib/notifications/in-app-path.ts`): only a page of this app is opened.
-- **Nothing leaves the phone:** these are local notifications. The app does not ask Apple for push and collects no push token. If notifications are turned off, it says so and offers to open the phone's Settings.
-- **After installing this change**, the development build must be rebuilt and reinstalled, because the library has native code.
+The development-only Test notifications page (decision 0046) was deleted at the owner's request, before real push exists ([decision 0102](./decisions/0102-real-push-notifications-iphone-first.md)). What stays: tapping a notification opens the matching page, after a check that it is a page of this app (`src/lib/notifications/in-app-path.ts`).
 
 ## New update (the + in the middle of the bottom menu, trainers only)
 
@@ -87,7 +80,6 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Privacy policy, Terms of use | Open the website's pages in the app's language |
 | Sign out | Asks first, then returns to the public app |
 | Delete account (red, in its own group under Sign out) | Opens Delete account: a card that says "This cannot be undone." and what goes ("Your profile, updates, comments and likes are deleted.", and for a trainer "Your horses and races are deleted too."), a Password box with Show/Hide, and a red Delete account button. The password is typed again and checked by Cognito on a second connection that keeps its pass only in memory, so the pass kept on the phone is never replaced (`src/lib/auth/delete-account.ts`, [decision 0097](./decisions/0097-how-an-account-is-deleted.md)); our server never sees it. A wrong password shows "The password is not right." under the box and deletes nothing. The fresh pass goes to `DELETE /me`, which accepts a password typed in the last 5 minutes. On success the phone goes to the public Home with the toast "Account deleted", signed out, Face ID off and every saved copy of the member's lists gone. The only system admin gets an alert ("You are the only system admin. Hand over to another one first."); too many tries, no internet, an ended sign-in and a server problem each get their usual alert. Back is held while it works, and a second tap is dropped |
-| For testing › Test notifications (development builds only) | Opens Test notifications (above) |
 | At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
 
 Since 2026-12-15 the rows carry no explanation lines (the owner's choice: short words, [conventions.md](./conventions.md) rule 9). Gone are "No need to type your password" under Face ID, the line under Test notifications, the note under Language, and the opening lines of Contact us and Change password.
@@ -132,9 +124,7 @@ flowchart LR
   settings -->|"Sign out"| public["Public Home"]
   settings -->|"Delete account (built 2026-12-20)"| deleteAccount["Delete account: password again"]
   deleteAccount -->|"deleted"| public
-  settings -->|"Test notifications (development builds only)"| test["Test notifications"]
-  test -->|"one kind, or Send all"| phone["Lock screen or banner (on this phone only)"]
-  phone -->|"tap"| check{"A page of this app?"}
+  tapped["A phone notification, tapped"] --> check{"A page of this app?"}
   check -->|"yes"| page["Same page as the row in Notifications"]
   check -->|"no"| ignore["Nothing opens"]
 ```
@@ -148,8 +138,7 @@ flowchart LR
 | Liking and unliking on our server, the like shown at once and put back on a failure (with tests) | `src/lib/api/likes.ts` |
 | Who watched each update: sending a Play and reading the list from our server (with tests) | `src/lib/api/update-views.ts` |
 | Notifications and how they are built (with tests) | `src/features/notifications/` |
-| Test notifications page and its one-of-each list (with tests), route | `src/features/notifications/test-notifications-screen.tsx`, `test-notices.ts`; `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` |
-| Permission, showing a notification, opening a tapped one, the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
+| Opening a tapped notification and the page check (with tests) | `src/lib/notifications/` (the only place that uses `expo-notifications`); taps are handled in `src/app/_layout.tsx` |
 | New update, its media chooser and the horse and feeling boxes | `src/features/new-post/`, `src/lib/pick-photo.ts` (checks, with tests), `src/lib/data/update-feelings.ts` |
 | Edit update (its screen, the "…" menu with Edit and Remove, the Remove question) and the route | `src/features/edit-update/`, `src/app/members/(home,races,trainers,horses,account)/edit-update/[key].tsx` |
 | Saving an edit (new files first, then the whole update) and removing an update, with tests | `src/lib/edit-update.ts`, `src/lib/api/edit-update.ts`, `src/lib/api/remove-update.ts` |
@@ -157,7 +146,7 @@ flowchart LR
 | Back and title at the top of a page | `src/components/ui/page-header.tsx` |
 | Saved language, layout direction | `src/lib/language-choice.ts`, `src/hooks/use-language-direction.ts`, `src/i18n/index.ts` |
 | "How long ago" | `src/lib/time-ago.ts` (with tests) |
-| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `editUpdate.*`, `settings.*`, `language.*`, `contact.*`, `password.*`, `testNotifications.*`) |
+| Words | `src/messages/en.json`, `ar.json` (`members.post.*`, `comments.*`, `likes.*`, `notifications.*`, `newPost.*`, `editUpdate.*`, `settings.*`, `language.*`, `contact.*`, `password.*`) |
 
 ## What was checked, and what was not
 

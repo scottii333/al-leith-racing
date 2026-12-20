@@ -48,7 +48,7 @@
 | [0043](./0043-owner-races-all-trainers.md) | Owners see every trainer's races in one list, soonest first; "Filter and sort" sheet with Clear all, sorts and trainer ticks | Accepted |
 | [0044](./0044-language-switch-keeps-session.md) | Changing the language keeps you signed in: same direction applies at once; English/Arabic reloads once and returns to Language; sign-in is restored before the first screen | Accepted |
 | [0045](./0045-owner-trainers-tab.md) | Owners and the admin get a Trainers tab in the middle of the menu (where trainers have the +); "See all" on Updates switches to it | Accepted |
-| [0046](./0046-local-test-notifications.md) | Test notifications on the phone now (local, development builds only, no push permission); real push later with SNS and a paid Apple account | Accepted |
+| [0046](./0046-local-test-notifications.md) | Test notifications on the phone now (local, development builds only, no push permission); real push later with SNS and a paid Apple account | Replaced by 0102 |
 | [0047](./0047-back-everywhere.md) | Back everywhere: links open in their own tab (`+native-intent`), Back buttons check their own stack (`useBack`), settings pages return to Settings | Accepted |
 | [0048](./0048-phosphor-icons.md) | One icon set on both phones: Phosphor, outline (Regular) and solid (Fill) when chosen; menu icons are Phosphor pictures | Accepted |
 | [0049](./0049-nestjs-api-setup.md) | Our API: NestJS 12, Drizzle with SQL migration files, Zod input checks, PostgreSQL 18 | Accepted, built |
@@ -104,7 +104,7 @@
 | [0099](./0099-deploy-pipeline.md) | GitHub deploys the server with a one-hour AWS pass (OIDC, no stored keys) limited to this repository, one workflow, `main` and the place's own role; `cdk deploy` and app builds stay with the owner | Accepted |
 | [0100](./0100-sample-data-only-in-preview.md) | Sample data and test accounts live only in preview: every server says which place it is (`APP_ENV`), and the one command that makes sample members, horses, races and updates refuses to run anywhere else; it never makes a sign-in account | Accepted |
 | [0101](./0101-two-database-users.md) | Three database users: the master only makes the other two at each release, an owner runs the change files, and the running server uses a user that cannot build, change or empty anything and can only read and add to the admin record | Accepted |
-| [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page is deleted last, once real push works | Accepted |
+| [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page was deleted first, at the owner's request | Accepted |
 | [0103](./0103-popup-cards-match-the-input-boxes.md) | The cards under choice, year, date and time boxes have the fill and thin edge of the input boxes, on every phone, light and dark; dialogs such as the Face ID question stay Liquid Glass | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 

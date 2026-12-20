@@ -25,7 +25,7 @@
 | What | How we test it in development | Needs |
 |---|---|---|
 | **Realtime** | Use the AppSync Events channel in the development AWS account, open the app on two simulators, publish a test message (our API or the AppSync console), and watch the other screen update. Also test: lose the connection, go to the background and come back. | Development AWS account |
-| **Push: the app's reaction** (permission asked, token saved, tapping opens the right screen) | Local notifications and, on the iOS simulator, a test message dropped in with `xcrun simctl push` | Development build, no Apple account |
+| **Push: the app's reaction** (permission asked, token saved, tapping opens the right screen) | On the iOS simulator, a test message dropped in with `xcrun simctl push` | Development build, no Apple account |
 | **Push: the full trip** server to phone (our API → Amazon SNS → Apple or Google) | **Android emulator with Google Play** plus a free Firebase project (FCM, which SNS sends through) works end to end. **iOS needs a real iPhone and a paid Apple Developer account**, or Expo's docs list the iOS Simulator (Xcode 14+) as a test target: we will check which parts work when we build it. | `expo-dev-client`, `expo-notifications`, and Firebase for Android |
 
 Both are planned, not built. Maestro can check what appears on screen after the event arrives.
