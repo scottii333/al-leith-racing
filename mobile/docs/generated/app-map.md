@@ -437,5 +437,4 @@ flowchart TD
   ni18n["i18n"] --> nlib["lib"]
   ni18n["i18n"] --> nmessages["messages"]
   nlib["lib"] --> ni18n["i18n"]
-  nlib["lib"] --> nmessages["messages"]
 ```

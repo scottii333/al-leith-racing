@@ -5,8 +5,8 @@ const LIMITS = { button: 3, title: 4, label: 6, note: 12, explanation: 16 };
 const MAX_SENTENCES = { button: 1, title: 1, label: 1, note: 1, explanation: 2 };
 const REPEAT_MIN_WORDS = 4;
 
-// Published facts, the share-sheet text and photo descriptions for screen readers may be longer and may repeat facts.
-const LONG_ALLOWED = [/^wins\./, /^team\.members\./, /shareText$/, /alt$/i];
+// The share-sheet text and photo descriptions for screen readers may be longer and may repeat facts.
+const LONG_ALLOWED = [/shareText$/, /alt$/i];
 const PLURAL_FORMS = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
 const TITLE_KEYS = new Set(['title', 'heading', 'eyebrow']);
 const NOTE_KEY = /(note|intro|subtitle|sub|hint|help|description|footnote)$/i;
