@@ -1,5 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -65,9 +65,8 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
           onPress={() => openScreen('/members/change-password')}
         />
         <SettingsSwitchRow
-          // "Face ID" is Apple's name; Android phones use a fingerprint or the face.
-          label={t(Platform.OS === 'ios' ? 'settings.faceId' : 'settings.faceIdAndroid')}
-          icon={Platform.OS === 'ios' ? 'face-scan' : 'fingerprint'}
+          label={t('settings.faceId', { type: faceId.name })}
+          icon={faceId.kind === 'face-id' || faceId.kind === 'face' ? 'face-scan' : 'fingerprint'}
           value={faceId.on}
           onChange={faceId.change}
         />

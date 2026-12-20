@@ -18,8 +18,6 @@
   "trainerFilter.showHorses.zero": ["button: 4 words (at most 3)"],
   "trainerFilter.showRaces.zero": ["button: 4 words (at most 3)"],
   "trainerFilter.showUpdates.zero": ["button: 4 words (at most 3)"],
-  "unlock.button": ["button: 4 words (at most 3)"],
-  "unlock.buttonAndroid": ["button: 5 words (at most 3)"],
   "welcome.explore": ["button: 4 words (at most 3)"],
   "welcome.slides.champion.title": ["title: 5 words (at most 4)"],
   "welcome.slides.racing.description": ["note: 13 words (at most 12)"],

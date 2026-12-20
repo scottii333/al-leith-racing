@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { BrandMark } from '@/features/home/brand-mark';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
+import { useBiometricName } from '@/hooks/use-biometric-name';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -18,9 +19,6 @@ import { useSession } from '@/lib/session';
 
 import { setAppLocked } from './app-lock';
 import { unlockName } from './unlock-name';
-
-// "Face ID" is Apple's name; Android phones use a fingerprint or the face.
-const ANDROID = Platform.OS === 'android';
 
 /**
  * Shown when the app opens with Face ID or fingerprint unlock on: it asks at once, and the
@@ -87,6 +85,7 @@ function useUnlock() {
 function UnlockOverPhoto({ win }: { win: PublicWin }) {
   const { t } = useTranslation();
   const { busy, unlock, usePassword } = useUnlock();
+  const { name: biometricName } = useBiometricName();
   const caption = usePhotoCaption(win);
   const name = unlockName(useSession());
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
@@ -110,7 +109,7 @@ function UnlockOverPhoto({ win }: { win: PublicWin }) {
           </View>
           <View className="gap-md rounded-hero bg-surface p-edge">
             <Button
-              title={t(ANDROID ? 'unlock.buttonAndroid' : 'unlock.button')}
+              title={t('unlock.button', { type: biometricName })}
               onPress={() => void unlock()}
               loading={busy}
             />

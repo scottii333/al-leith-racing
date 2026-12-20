@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { useBiometricName } from '@/hooks/use-biometric-name';
 import { useTranslation } from '@/i18n';
 import {
   biometricUnlockIsOn,
@@ -15,6 +16,7 @@ import {
  */
 export function useFaceIdSwitch() {
   const { t } = useTranslation();
+  const { name, kind } = useBiometricName();
   const [on, setOn] = useState(false);
 
   // Read again each time the page is shown, since the question can turn it on elsewhere.
@@ -38,11 +40,13 @@ export function useFaceIdSwitch() {
       const result = await turnOnBiometricUnlockHere(t('settings.faceIdPrompt'));
       setOn(result === 'on');
       if (result === 'not-set-up') {
-        Alert.alert(t('settings.faceIdNotSetUp'), undefined, [{ text: t('settings.faceIdOk') }]);
+        Alert.alert(t('settings.faceIdNotSetUp', { type: name }), undefined, [
+          { text: t('settings.faceIdOk') },
+        ]);
       }
     },
-    [t],
+    [t, name],
   );
 
-  return { on, change: (next: boolean) => void change(next) };
+  return { on, kind, name, change: (next: boolean) => void change(next) };
 }

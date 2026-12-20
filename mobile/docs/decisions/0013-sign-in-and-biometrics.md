@@ -12,7 +12,7 @@
 - The web and the app may differ in what they offer. The owner will say how.
 
 ## How it was built (2026-12-05)
-- **One package, already installed:** `expo-secure-store`. It can keep a small value that the phone only gives back after Face ID or a fingerprint (`requireAuthentication`). `expo-local-authentication` was not needed.
+- **One package, already installed:** `expo-secure-store`. It can keep a small value that the phone only gives back after Face ID or a fingerprint (`requireAuthentication`). `expo-local-authentication` was not needed for the unlock itself; since 2026-12-20 it only names the phone's own way ([0107](./0107-biometric-name-from-the-phone.md)).
 - **Turning it on** (Settings) saves that value and reads it back once, so the person proves Face ID works before the switch shows on. A phone with no Face ID or fingerprint set up says so and stays off.
 - **Opening the app** with it on shows an unlock screen (the latest win's photo, as on Sign in) and asks at once. "Use another account" (called "Use password instead" until 2026-12-19, as on the flow canvas) signs out on this phone and opens Sign in.
 - **A new face or fingerprint** makes the phone throw the value away. The app signs the person out at once (before showing any message), turns the unlock off and asks for the password. The pass is removed before the switch, so closing the app midway can never open it unlocked (found in the security review, 2026-12-05). This answers the risk below.
