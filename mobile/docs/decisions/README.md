@@ -105,6 +105,7 @@
 | [0100](./0100-sample-data-only-in-preview.md) | Sample data and test accounts live only in preview: every server says which place it is (`APP_ENV`), and the one command that makes sample members, horses, races and updates refuses to run anywhere else; it never makes a sign-in account | Accepted |
 | [0101](./0101-two-database-users.md) | Three database users: the master only makes the other two at each release, an owner runs the change files, and the running server uses a user that cannot build, change or empty anything and can only read and add to the admin record | Accepted |
 | [0102](./0102-real-push-notifications-iphone-first.md) | Real push notifications, iPhone first, tried in development through Apple's own push address and Amazon SNS; the Test notifications page is deleted last, once real push works | Accepted |
+| [0103](./0103-popup-cards-match-the-input-boxes.md) | The cards under choice, year, date and time boxes have the fill and thin edge of the input boxes, on every phone, light and dark; dialogs such as the Face ID question stay Liquid Glass | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision

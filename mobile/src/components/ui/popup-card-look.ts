@@ -1,14 +1,14 @@
 import { withAlpha } from '@/constants/theme';
 
 /**
- * What a popup card is made of: glass lets the page show through, so nothing inside may paint a solid
- * fill over it. The chosen tile gets a faint tint of the text colour instead, as the wheel band does.
+ * What a popup card is made of: the same fill and edge as the box that opens it, so the two read as
+ * one family. A chosen tile gets a faint tint of the text colour, as the wheel band does.
  */
-export function popupCardLook(glass: boolean, foreground: string) {
+export function popupCardLook(foreground: string) {
   return {
-    cardClass: glass ? '' : 'bg-surface',
-    tileClass: (chosen: boolean) => (chosen && !glass ? 'bg-field' : ''),
+    cardClass: 'bg-field',
+    edgeClass: 'border border-field-edge',
     tileStyle: (chosen: boolean) =>
-      chosen && glass ? { backgroundColor: withAlpha(foreground, 0.1) } : undefined,
+      chosen ? { backgroundColor: withAlpha(foreground, 0.1) } : undefined,
   };
 }

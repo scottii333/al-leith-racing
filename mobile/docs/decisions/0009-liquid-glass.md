@@ -12,6 +12,9 @@
 5. Text on glass must pass the contrast rule (WCAG AA) over the busiest photo behind it.
 6. Floating glass buttons must stay readable at every scroll position. Over a scrolling photo or cover they live in `ScrollHeader`, which fades in a bar behind them once the photo has gone ([decision 0042](./0042-buttons-over-a-scrolling-cover.md)).
 
+## Update 2026-12-20: popup cards are not glass any more
+The cards of the choice, year, time and date boxes now use the fill and edge of the input boxes ([0103](./0103-popup-cards-match-the-input-boxes.md)). The text below is what was true on 2026-12-19.
+
 ## Update 2026-12-19: popup cards
 The floating cards of the choice, year, time and date boxes (`PopupCard`, rule R30) are custom floating controls, so they use `GlassView` too, matching the iPhone 26 menu they replaced. The glass sits behind the content as a sibling, never around it, so the fading wheel rows do not lower the glass's own opacity. The solid card stays for Android, older iPhones and "Reduce Transparency".
 
