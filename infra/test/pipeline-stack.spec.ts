@@ -97,7 +97,7 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
   });
 
   it('allows only the calls the deploy needs, on the names of its own place', () => {
-    const { repository, cluster, service, taskFamily } = deployNames({
+    const { repository, cluster, service, migrateFamily } = deployNames({
       name: 'preview',
     });
     const byId = Object.fromEntries(
@@ -120,8 +120,11 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
       `service/${cluster}/${service}`,
     );
     expect(JSON.stringify(byId.MigrateTaskOfThisPlaceOnly!.Resource)).toContain(
-      `task-definition/${taskFamily}:*`,
+      `task-definition/${migrateFamily}:*`,
     );
+    expect(
+      JSON.stringify(byId.MigrateTaskOfThisPlaceOnly!.Resource),
+    ).not.toContain('alr-preview-api:');
     expect(byId.HandServerRolesToEcsOnly!.Condition).toEqual({
       StringEquals: { 'iam:PassedToService': 'ecs-tasks.amazonaws.com' },
     });

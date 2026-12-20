@@ -1,6 +1,7 @@
 # In plain words: this puts a new version of our server (backend/) on AWS. It sends the server image to the
-# place's image store, runs the database migration as a one-off task, then moves the running server to the new
-# image and waits until it is healthy. It does nothing until the owner sets the GitHub settings listed in
+# place's image store, runs the database migration as a one-off task (its own task definition, with the database
+# owner's passwords, which the running server never has), then moves the running server to the new image and
+# waits until it is healthy. It does nothing until the owner sets the GitHub settings listed in
 # mobile/docs/deploy-flow.md, and it never changes the AWS setup itself (that is `cdk deploy`, run by the owner).
 # Phone app builds are NOT started here: they stay a manual step with the owner's go (mobile/docs/releasing.md).
 name: Deploy backend
@@ -129,6 +130,7 @@ jobs:
             echo "CLUSTER=alr-$PLACE-api"
             echo "SERVICE=alr-$PLACE-api"
             echo "FAMILY=alr-$PLACE-api"
+            echo "MIGRATE_FAMILY=alr-$PLACE-migrate"
             echo "DATABASE=alr-$PLACE-database"
           } >> "$GITHUB_ENV"
 
@@ -166,6 +168,21 @@ jobs:
           echo "TASK_DEFINITION=$arn" >> "$GITHUB_ENV"
           echo "CONTAINER=$(jq -r '.containerDefinitions[0].name' next.json)" >> "$GITHUB_ENV"
 
+      # The migration has its own definition (decision 0101): it holds the owner's and the master's database passwords, which the server's does not. Only its image changes here.
+      - name: Make a new version of the migration definition
+        run: |
+          aws ecs describe-task-definition --task-definition "$MIGRATE_FAMILY" --query 'taskDefinition' > migrate-current.json
+          jq --arg image "$IMAGE" '
+            .containerDefinitions[0].image = $image
+            | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, volumes,
+               placementConstraints, requiresCompatibilities, cpu, memory, runtimePlatform,
+               ephemeralStorage, pidMode, ipcMode}
+            | with_entries(select(.value != null))' migrate-current.json > migrate-next.json
+          arn=$(aws ecs register-task-definition --cli-input-json file://migrate-next.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          echo "MIGRATE_DEFINITION=$arn" >> "$GITHUB_ENV"
+          echo "MIGRATE_CONTAINER=$(jq -r '.containerDefinitions[0].name' migrate-next.json)" >> "$GITHUB_ENV"
+
       # A copy of the real database first, so a bad migration can be undone. Preview holds fake data and skips it.
       - name: Copy the database before the migration (production only)
         if: env.PLACE == 'production'
@@ -175,15 +192,15 @@ jobs:
           aws rds wait db-snapshot-available --db-snapshot-identifier "$snapshot"
           echo "Database copy: $snapshot" >> "$GITHUB_STEP_SUMMARY"
 
-      # The same image and settings as the server, with one command: apply the database change files. A failure stops the deploy.
+      # The same image as the server, in the migration's own definition: first the two database users are made from the master user, then the change files are applied as the owner. A failure stops the deploy.
       - name: Run the database migration
         run: |
           network=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
             --query 'services[0].networkConfiguration' --output json)
-          overrides=$(jq -cn --arg name "$CONTAINER" \
+          overrides=$(jq -cn --arg name "$MIGRATE_CONTAINER" \
             '{containerOverrides: [{name: $name, command: ["node", "dist/database/migrate.command.js"]}]}')
           task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE \
-            --task-definition "$TASK_DEFINITION" --network-configuration "$network" \
+            --task-definition "$MIGRATE_DEFINITION" --network-configuration "$network" \
             --overrides "$overrides" --query 'tasks[0].taskArn' --output text)
           aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
           code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" \
@@ -209,4 +226,5 @@ jobs:
             echo "### Deployed to $PLACE"
             echo "- Commit: \`$IMAGE_TAG\`"
             echo "- Server definition: \`${TASK_DEFINITION##*/}\`"
+            echo "- Migration definition: \`${MIGRATE_DEFINITION##*/}\`"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,10 +1,4 @@
-import {
-  CfnOutput,
-  Duration,
-  Fn,
-  RemovalPolicy,
-  SecretValue,
-} from 'aws-cdk-lib';
+import { CfnOutput, Duration, Fn, RemovalPolicy } from 'aws-cdk-lib';
 import {
   SubnetType,
   type ISecurityGroup,
@@ -28,6 +22,7 @@ import {
   Role,
   ServicePrincipal,
 } from 'aws-cdk-lib/aws-iam';
+import { Key } from 'aws-cdk-lib/aws-kms';
 import { LogGroup, type RetentionDays } from 'aws-cdk-lib/aws-logs';
 import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { IBucket } from 'aws-cdk-lib/aws-s3';
@@ -44,6 +39,7 @@ import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { ApiAlarms } from './api-alarms.js';
 import { ApiGateway } from './api-gateway.js';
+import { DATABASE_USERS } from './data-stack.js';
 import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
@@ -76,6 +72,8 @@ export interface ApiStackProps extends AlrStackProps {
   vpc: IVpc;
   apiSecurityGroup: ISecurityGroup;
   database: DatabaseInstance;
+  /** The key that encrypts the database and its passwords (data stack). Only its address crosses over, so the data stack never depends on this one. */
+  databaseKeyArn: string;
   userPool: IUserPool;
   userPoolClient: IUserPoolClient;
   mediaBucket: IBucket;
@@ -118,8 +116,10 @@ export class ApiStack extends AlrStack {
       removalPolicy: removal,
     });
 
-    // The only secrets the server and the one-off task are given: ECS reads them when a task starts, our code never does.
-    const databaseUrl = this.databaseUrlSecret(props.database, removal);
+    // The two passwords the migrate task puts on the database users. They sit in this stack, beside the roles that read them, but under the database's own key, like the master password (decision 0101).
+    const ownerPassword = this.userPassword(props, 'owner', removal);
+    const serverPassword = this.userPassword(props, 'server', removal);
+    // The only secrets the server is given: ECS reads them when a task starts, our code never does. The owner's and the master's passwords go to the migrate task only.
     this.originSecret = new Secret(this, 'OriginSecret', {
       secretName: `alr/${config.name}/api/origin-secret`,
       description:
@@ -150,6 +150,7 @@ export class ApiStack extends AlrStack {
       ),
     });
     this.grantServerAccess(serverTask, props);
+    this.allowDatabaseKey(serverTask, props, [serverPassword.secretArn]);
     serverTask.addContainer('api', {
       image,
       logging: this.logs(logGroup, 'api'),
@@ -161,6 +162,11 @@ export class ApiStack extends AlrStack {
         APP_ENV: config.name,
         PORT: String(SERVER_PORT),
         DATABASE_SSL: 'true',
+        // The address names the server's own database user and holds no password; the password is the secret below.
+        DATABASE_URL: this.databaseAddress(
+          props.database,
+          DATABASE_USERS.server,
+        ),
         // One server in front (API Gateway); the real visitor address is the one it adds.
         TRUSTED_PROXIES: '1',
         AWS_REGION: this.region,
@@ -169,7 +175,7 @@ export class ApiStack extends AlrStack {
         MEDIA_BUCKET: props.mediaBucket.bucketName,
       },
       secrets: {
-        DATABASE_URL: TaskSecret.fromSecretsManager(databaseUrl),
+        DATABASE_PASSWORD: TaskSecret.fromSecretsManager(serverPassword),
         ORIGIN_SECRET: TaskSecret.fromSecretsManager(this.originSecret),
       },
       healthCheck: {
@@ -179,6 +185,11 @@ export class ApiStack extends AlrStack {
         retries: 3,
         startPeriod: Duration.seconds(30),
       },
+    });
+
+    const migrateTask = this.addMigrateTask(props, image, platform, removal, {
+      owner: ownerPassword,
+      server: serverPassword,
     });
 
     this.cluster = new Cluster(this, 'Cluster', {
@@ -216,7 +227,7 @@ export class ApiStack extends AlrStack {
     });
     new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
-    this.excuseSmallPlaces(serverTask);
+    this.excuseSmallPlaces(serverTask, migrateTask);
     this.printAddresses(props);
   }
 
@@ -275,34 +286,125 @@ export class ApiStack extends AlrStack {
     return new AwsLogDriver({ logGroup, streamPrefix: prefix });
   }
 
-  // The server's address for the database, made by CloudFormation from the generated password, so nobody types or sees it.
-  private databaseUrlSecret(
-    database: DatabaseInstance,
+  // The key is known here only by its address, so the data stack never depends on this one; that is why the permission to open the passwords is written out and not left to CDK. It names the secrets, so the role can open no others with it.
+  private allowDatabaseKey(
+    task: FargateTaskDefinition,
+    props: ApiStackProps,
+    secretArns: string[],
+  ) {
+    task.executionRole!.addToPrincipalPolicy(
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['kms:Decrypt'],
+        resources: [props.databaseKeyArn],
+        conditions: {
+          StringEquals: {
+            'kms:ViaService': `secretsmanager.${this.region}.amazonaws.com`,
+            'kms:EncryptionContext:SecretARN': secretArns,
+          },
+        },
+      }),
+    );
+  }
+
+  // A generated password for one of the two users the migrate task makes.
+  private userPassword(
+    props: ApiStackProps,
+    user: 'owner' | 'server',
     removal: RemovalPolicy,
   ) {
-    const generated = database.secret!;
-    const part = (key: string) =>
-      generated.secretValueFromJson(key).unsafeUnwrap();
-    return new Secret(this, 'DatabaseUrl', {
-      secretName: `alr/${this.config.name}/api/database-url`,
-      description:
-        'The address the server and the one-off task use to reach the database',
-      secretStringValue: SecretValue.unsafePlainText(
-        Fn.join('', [
-          'postgres://',
-          part('username'),
-          ':',
-          part('password'),
-          '@',
-          database.dbInstanceEndpointAddress,
-          ':',
-          database.dbInstanceEndpointPort,
-          '/',
-          part('dbname'),
-        ]),
-      ),
+    return new Secret(
+      this,
+      `${user === 'owner' ? 'Owner' : 'Server'}Password`,
+      {
+        secretName: `alr/${this.config.name}/database/${user}`,
+        description: `Password of the database user ${DATABASE_USERS[user]}; the migrate task sets it on the user at every release`,
+        encryptionKey: Key.fromKeyArn(
+          this,
+          `${user}KeyRef`,
+          props.databaseKeyArn,
+        ),
+        generateSecretString: { passwordLength: 32, excludePunctuation: true },
+        removalPolicy: removal,
+      },
+    );
+  }
+
+  // The address without a password, so it can be a plain setting; the password comes from a secret (backend/docs/deploy.md).
+  private databaseAddress(database: DatabaseInstance, user: string) {
+    return `postgres://${user}@${database.dbInstanceEndpointAddress}:${database.dbInstanceEndpointPort}/alr`;
+  }
+
+  // The one-off task that changes the database. It has its own definition because it holds the master and owner passwords, which the running server must never have (decision 0101); its roles can use no S3 and no Cognito.
+  private addMigrateTask(
+    props: ApiStackProps,
+    image: ContainerImage,
+    platform: {
+      cpuArchitecture: CpuArchitecture;
+      operatingSystemFamily: OperatingSystemFamily;
+    },
+    removal: RemovalPolicy,
+    passwords: { owner: Secret; server: Secret },
+  ) {
+    const { config } = this;
+    const names = deployNames(config);
+    const masterSecret = Secret.fromSecretCompleteArn(
+      this,
+      'MasterPassword',
+      props.database.secret!.secretArn,
+    );
+    const logGroup = new LogGroup(this, 'MigrateLogs', {
+      logGroupName: `/alr/${config.name}/migrate`,
+      retention: config.logRetentionDays as RetentionDays,
       removalPolicy: removal,
     });
+    const task = new FargateTaskDefinition(this, 'MigrateTask', {
+      family: names.migrateFamily,
+      cpu: 256,
+      memoryLimitMiB: 512,
+      runtimePlatform: platform,
+      taskRole: this.namedRole(
+        'MigrateTaskRole',
+        `${names.taskRolePrefix}migrate-task`,
+      ),
+      executionRole: this.namedRole(
+        'MigrateExecutionRole',
+        `${names.taskRolePrefix}migrate-execution`,
+      ),
+    });
+    task.addContainer('migrate', {
+      image,
+      logging: this.logs(logGroup, 'migrate'),
+      essential: true,
+      // The same command the deploy workflow gives it; other commands (first admin, seeds) are run with an override.
+      command: ['node', 'dist/database/migrate.command.js'],
+      environment: {
+        NODE_ENV: 'production',
+        APP_ENV: config.name,
+        DATABASE_SSL: 'true',
+        DATABASE_URL: this.databaseAddress(
+          props.database,
+          DATABASE_USERS.owner,
+        ),
+        DATABASE_ADMIN_USER: DATABASE_USERS.master,
+        DATABASE_APP_USER: DATABASE_USERS.server,
+      },
+      secrets: {
+        DATABASE_PASSWORD: TaskSecret.fromSecretsManager(passwords.owner),
+        DATABASE_APP_PASSWORD: TaskSecret.fromSecretsManager(passwords.server),
+        // Read from the secret RDS made, at the moment the task starts, so there is no copy to go stale when the master password changes.
+        DATABASE_ADMIN_PASSWORD: TaskSecret.fromSecretsManager(
+          masterSecret,
+          'password',
+        ),
+      },
+    });
+    this.allowDatabaseKey(task, props, [
+      masterSecret.secretArn,
+      passwords.owner.secretArn,
+      passwords.server.secretArn,
+    ]);
+    return task;
   }
 
   // Exactly what the server code calls: signed links on six folders (delete only in the three account folders), and four Cognito admin steps on its own pool.
@@ -350,17 +452,26 @@ export class ApiStack extends AlrStack {
   }
 
   // Each exception sits next to its resource and says why it is safe (infra/CLAUDE.md).
-  private excuseSmallPlaces(serverTask: FargateTaskDefinition) {
+  private excuseSmallPlaces(
+    serverTask: FargateTaskDefinition,
+    migrateTask: FargateTaskDefinition,
+  ) {
     suppress(serverTask, {
       id: 'AwsSolutions-ECS2',
       reason:
-        'The listed settings are public names and switches, never secrets; the database address and the origin secret come from Secrets Manager.',
+        'The listed settings are public names and switches, never secrets: the database address holds no password, and the passwords and the origin secret come from Secrets Manager.',
     });
-    suppress(serverTask.executionRole!.node.findChild('DefaultPolicy'), {
-      id: 'AwsSolutions-IAM5[Resource::*]',
+    suppress(migrateTask, {
+      id: 'AwsSolutions-ECS2',
       reason:
-        'ECR hands out its pull token only for all repositories (GetAuthorizationToken has no narrower resource); the image pull itself is limited to our one repository.',
+        'The listed settings are public names and switches, never secrets: the database address holds no password, and the three passwords come from Secrets Manager.',
     });
+    for (const task of [serverTask, migrateTask])
+      suppress(task.executionRole!.node.findChild('DefaultPolicy'), {
+        id: 'AwsSolutions-IAM5[Resource::*]',
+        reason:
+          'ECR hands out its pull token only for all repositories (GetAuthorizationToken has no narrower resource); the image pull itself is limited to our one repository.',
+      });
     for (const folder of MEDIA_FOLDERS) {
       suppress(serverTask.taskRole.node.findChild('DefaultPolicy'), {
         id: `AwsSolutions-IAM5[Resource::${mediaObjectArn(this.config, `${folder}/*`)}]`,
@@ -372,15 +483,16 @@ export class ApiStack extends AlrStack {
       reason:
         'Container Insights bills every metric it makes; the plain CPU and memory metrics and our alarms are enough at this size.',
     });
+    for (const id of ['OwnerPassword', 'ServerPassword'])
+      suppress(this.node.findChild(id), {
+        id: 'AwsSolutions-SMG4',
+        reason:
+          'The migrate task sets the database password from this secret at every release, so changing the secret and releasing is the rotation; the owner does it by hand (backend/docs/deploy.md).',
+      });
     suppress(this.originSecret, {
       id: 'AwsSolutions-SMG4',
       reason:
         'The same value sits in API Gateway and in the server, so a change needs a gateway deploy and a server restart together; the owner does it by hand with the steps in infra/README.md.',
-    });
-    suppress(this.node.findChild('DatabaseUrl'), {
-      id: 'AwsSolutions-SMG4',
-      reason:
-        'It follows the database password, which the owner rotates by hand until a private path to Secrets Manager exists (decision 0094).',
     });
   }
 

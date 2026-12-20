@@ -20,12 +20,12 @@ type Statement = {
   Resource: unknown;
 };
 
-// Every statement of every policy attached to the role that starts with the given name.
+// Every statement of every policy attached to the role whose id starts with the given name (so ExecutionRole is not MigrateExecutionRole).
 function statementsOf(template: Template, roleName: string): Statement[] {
   return Object.values(template.findResources('AWS::IAM::Policy')).flatMap(
     (policy) => {
       const roles = JSON.stringify(policy.Properties.Roles);
-      return roles.includes(roleName)
+      return roles.includes(`"${roleName}`)
         ? (policy.Properties.PolicyDocument.Statement as Statement[])
         : [];
     },
@@ -76,13 +76,11 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
         'MEDIA_BUCKET',
       ]),
     );
-    expect(names.filter((name) => /SECRET|PASSWORD|URL$/.test(name))).toEqual(
-      [],
-    );
+    expect(names.filter((name) => /SECRET|PASSWORD/.test(name))).toEqual([]);
     expect(JSON.stringify(container.Environment)).not.toContain('resolve:');
     expect(
       container.Secrets.map((item: { Name: string }) => item.Name).sort(),
-    ).toEqual(['DATABASE_URL', 'ORIGIN_SECRET']);
+    ).toEqual(['DATABASE_PASSWORD', 'ORIGIN_SECRET']);
     expect(container.Environment).toEqual(
       expect.arrayContaining([
         { Name: 'NODE_ENV', Value: 'production' },
@@ -104,17 +102,129 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     ]);
   });
 
-  it('builds the database address from the generated password, never written out', () => {
-    const secret = Object.values(
+  it('gives the server the address of its own database user with no password in it', () => {
+    const [container] = taskDefinition('api').ContainerDefinitions;
+    const url = JSON.stringify(
+      container.Environment.find(
+        (item: { Name: string }) => item.Name === 'DATABASE_URL',
+      ).Value,
+    );
+
+    expect(url).toContain('postgres://alr_app@');
+    expect(url).not.toMatch(/alr_app:|alr_owner|alr_admin|resolve:/);
+    template.resourceCountIs('AWS::SecretsManager::Secret', 3);
+    expect(
+      Object.values(
+        template.findResources('AWS::SecretsManager::Secret', {
+          Properties: { Name: `alr/${place}/api/database-url` },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('makes the two database passwords itself, under the database key and never the default one', () => {
+    for (const user of ['owner', 'server']) {
+      const secret = Object.values(
+        template.findResources('AWS::SecretsManager::Secret', {
+          Properties: { Name: `alr/${place}/database/${user}` },
+        }),
+      )[0]!;
+
+      expect(secret.Properties.GenerateSecretString).toMatchObject({
+        PasswordLength: 32,
+        ExcludePunctuation: true,
+      });
+      expect(JSON.stringify(secret.Properties.KmsKeyId)).toContain(
+        'DatabaseKey',
+      );
+      expect(secret.DeletionPolicy).toBe(production ? 'Retain' : 'Delete');
+    }
+    const originSecret = Object.values(
       template.findResources('AWS::SecretsManager::Secret', {
-        Properties: { Name: `alr/${place}/api/database-url` },
+        Properties: { Name: `alr/${place}/api/origin-secret` },
       }),
     )[0]!;
-    const text = JSON.stringify(secret.Properties.SecretString);
+    expect(originSecret.Properties.KmsKeyId).toBeUndefined();
+  });
 
-    expect(text).toContain('postgres://{{resolve:secretsmanager:');
-    expect(text).toContain(':SecretString:password::}}');
-    expect(secret.DeletionPolicy).toBe(production ? 'Retain' : 'Delete');
+  it('has a separate migrate task that alone holds the owner and master passwords', () => {
+    const [container] = taskDefinition('migrate').ContainerDefinitions;
+    const environment = Object.fromEntries(
+      container.Environment.map((item: { Name: string; Value: unknown }) => [
+        item.Name,
+        JSON.stringify(item.Value),
+      ]),
+    );
+
+    expect(container.Name).toBe('migrate');
+    expect(container.Command).toEqual([
+      'node',
+      'dist/database/migrate.command.js',
+    ]);
+    expect(
+      container.Secrets.map((item: { Name: string }) => item.Name).sort(),
+    ).toEqual([
+      'DATABASE_ADMIN_PASSWORD',
+      'DATABASE_APP_PASSWORD',
+      'DATABASE_PASSWORD',
+    ]);
+    expect(environment.DATABASE_URL).toContain('postgres://alr_owner@');
+    expect(environment.DATABASE_ADMIN_USER).toBe('"alr_admin"');
+    expect(environment.DATABASE_APP_USER).toBe('"alr_app"');
+    expect(environment.DATABASE_SSL).toBe('"true"');
+    expect(environment.APP_ENV).toBe(`"${place}"`);
+    const master = container.Secrets.find(
+      (item: { Name: string }) => item.Name === 'DATABASE_ADMIN_PASSWORD',
+    );
+    expect(JSON.stringify(master.ValueFrom)).toContain(':password::');
+    // The running server never sees the owner's or the master's password.
+    const server = JSON.stringify(taskDefinition('api').ContainerDefinitions);
+    expect(server).not.toMatch(/DATABASE_ADMIN|alr_owner|OwnerPassword/);
+  });
+
+  it('keeps the migrate task out of S3 and Cognito, and its roles can read only the three database secrets', () => {
+    expect(JSON.stringify(statementsOf(template, 'MigrateTaskRole'))).toBe(
+      '[]',
+    );
+    const text = JSON.stringify(statementsOf(template, 'MigrateExecutionRole'));
+    expect(text).not.toMatch(/s3:|cognito|origin|OriginSecret/i);
+    const statements = statementsOf(template, 'MigrateExecutionRole');
+    const reads = statements.find((s) =>
+      asList(s.Action).includes('secretsmanager:GetSecretValue'),
+    )!;
+    expect(reads.Resource).toHaveLength(3);
+    expect(JSON.stringify(reads.Resource)).toContain('OwnerPassword');
+    expect(JSON.stringify(reads.Resource)).toContain('ServerPassword');
+    expect(JSON.stringify(reads.Resource)).toContain(
+      'DatabaseSecretAttachment',
+    );
+  });
+
+  it('lets each start-up role open the database key for its own passwords only', () => {
+    const decrypt = (role: string) => {
+      const found = statementsOf(template, role).filter((s) =>
+        asList(s.Action).some((action) => action.startsWith('kms:')),
+      ) as (Statement & { Condition: unknown })[];
+
+      expect(found).toHaveLength(1);
+      expect(found[0]!.Action).toBe('kms:Decrypt');
+      expect(JSON.stringify(found[0]!.Resource)).toContain('DatabaseKey');
+      expect(found[0]!.Condition).toMatchObject({
+        StringEquals: {
+          'kms:ViaService': expect.stringContaining('secretsmanager.'),
+        },
+      });
+      return JSON.stringify(found[0]!.Condition);
+    };
+    const server = decrypt('ExecutionRole');
+    const migrate = decrypt('MigrateExecutionRole');
+
+    expect(server).toContain('ServerPassword');
+    expect(server).not.toContain('OwnerPassword');
+    expect(server).not.toContain('DatabaseSecretAttachment');
+    expect(migrate).toContain('OwnerPassword');
+    expect(migrate).toContain('ServerPassword');
+    expect(migrate).toContain('DatabaseSecretAttachment');
   });
 
   it('makes the origin secret itself, 48 letters and digits', () => {
@@ -169,7 +279,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(text).not.toMatch(/secretsmanager|kms:|rds|ssm:/);
   });
 
-  it('lets the start-up role read only its own two secrets and pull its own image', () => {
+  it('lets the start-up role read only its own two secrets (origin and server password) and pull its own image', () => {
     const statements = statementsOf(template, 'ExecutionRole');
     const open = statements.filter(
       (statement) => JSON.stringify(statement.Resource) === '"*"',
@@ -256,24 +366,30 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
       .sort();
     expect(roleNames).toEqual([
       `${names.taskRolePrefix}execution`,
+      `${names.taskRolePrefix}migrate-execution`,
+      `${names.taskRolePrefix}migrate-task`,
       `${names.taskRolePrefix}task`,
     ]);
+    expect(taskDefinition('migrate').Family).toBe(names.migrateFamily);
   });
 
-  it('has the server as the first and only container, so the deploy can swap its image and run the migration on it', () => {
+  it('has one container in each definition, so the deploy can swap the image of the first and run the migration on the migrate one', () => {
     const containers = taskDefinition('api').ContainerDefinitions;
 
     expect(containers).toHaveLength(1);
     expect(containers[0].Name).toBe('api');
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 1);
+    expect(taskDefinition('migrate').ContainerDefinitions).toHaveLength(1);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
   });
 
   it('holds only the first image, the deploy workflow puts every other one in', () => {
-    const image = JSON.stringify(
-      taskDefinition('api').ContainerDefinitions[0].Image,
-    );
+    for (const family of ['api', 'migrate']) {
+      const image = JSON.stringify(
+        taskDefinition(family).ContainerDefinitions[0].Image,
+      );
 
-    expect(image).toContain(':bootstrap');
+      expect(image).toContain(':bootstrap');
+    }
   });
 
   it('keeps the logs as long as the place says, and in production after deletion', () => {
@@ -314,8 +430,8 @@ describe('api stack: first deploy with no server yet', () => {
 
   it('makes the image store, the task definition and the secrets, but no service, no copies, no scaling', () => {
     template.resourceCountIs('AWS::ECR::Repository', 1);
-    template.resourceCountIs('AWS::ECS::TaskDefinition', 1);
-    template.resourceCountIs('AWS::SecretsManager::Secret', 2);
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
+    template.resourceCountIs('AWS::SecretsManager::Secret', 3);
     template.resourceCountIs('AWS::ECS::Service', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
   });

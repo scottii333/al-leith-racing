@@ -18,9 +18,11 @@ export function deployNames(config: Pick<EnvironmentConfig, 'name'>) {
     repository: `${prefix}-api`,
     cluster: `${prefix}-api`,
     service: `${prefix}-api`,
-    /** The task definition family of the server; the one-off migrate task is a run of the same family. */
+    /** The task definition family of the running server. */
     taskFamily: `${prefix}-api`,
-    /** The roles the server's task runs as; the deploy role may hand them to ECS, nothing else. */
+    /** The family of the one-off task that changes the database; it holds the owner's and master's passwords, which the server never does (decision 0101). */
+    migrateFamily: `${prefix}-migrate`,
+    /** The roles the tasks run as (the migrate task's end in -migrate-task and -migrate-execution); the deploy role may hand them to ECS, nothing else. */
     taskRolePrefix: `${prefix}-api-`,
     database: `${prefix}-database`,
     snapshotPrefix: `${prefix}-predeploy-`,
