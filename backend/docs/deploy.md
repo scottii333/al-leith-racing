@@ -4,6 +4,22 @@
 
 **State (2026-12-20):** the container image, the database link and the migrate task are built and tested on this computer. Nothing is pushed or run in AWS yet.
 
+## Settings in each environment
+
+Every environment sets the same names; only the values differ. The full list with meanings is in [architecture.md](./architecture.md#settings); the environments themselves are in [mobile/docs/environments.md](../../mobile/docs/environments.md). Settings that are secrets live in SSM Parameter Store (SecureString) of that environment's own AWS account and are given to the task when it starts.
+
+| Setting | Development (this computer) | Preview (testers) | Production (live) |
+|---|---|---|---|
+| `NODE_ENV` | `development` | `production` (so `/docs` stays off) | `production` |
+| `DATABASE_URL` | practice database in Docker | preview RDS, secret | production RDS, secret |
+| `DATABASE_SSL` | unset | `true` | `true` |
+| `TRUSTED_PROXIES` | `0` | `1` | `1` (more if a load balancer is added) |
+| `ORIGIN_SECRET` | unset | secret, own value | secret, own value |
+| `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | development pool | preview pool | production pool |
+| `MEDIA_BUCKET` | development bucket | preview bucket | production bucket |
+
+Preview and production are two AWS accounts with different pools, so a preview pass is refused by the production server, and no secret is shared.
+
 ## The container image
 
 The `Dockerfile` in `backend/` makes one image that runs on ECS Fargate. The same image is used for the live server and for the one-off database task, with a different start command.
@@ -69,3 +85,16 @@ aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
 ```
 
 The first system admin is made the same way, once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`.
+## Only the gateway may reach the server (the origin secret)
+
+The server's task sits in the AWS network where only API Gateway's security group may reach it, but one wrong setting there would open it to the internet. So the server also checks a shared secret, a second lock (OWASP API8 and API9).
+
+| Part | What happens |
+|---|---|
+| Setting | `ORIGIN_SECRET`, 32 characters or more, from SSM Parameter Store (a SecureString). **Production refuses to start without it.** On this computer it stays unset, so nothing changes for daily work |
+| The gateway side (`infra/`) | API Gateway (or CloudFront in front of it, in production) adds the header `x-origin-secret` with the same value to every call. The value is never written in code or in git |
+| The server side | `src/common/origin-secret.ts`, the first thing after the security headers: a call without the right header gets `403 {"statusCode":403,"message":"Forbidden"}`, with nothing to tell a wrong guess from a missing one. Compared as digests with a constant-time check, so the time taken tells nothing |
+| The one exception | `/health` asked from inside the container itself (the Docker and ECS health check, which never pass the gateway). From outside, `/health` needs the secret like every other address |
+| Changing it | One secret at a time: change the SSM value, restart the service and update the gateway in the same release. A few calls may get 403 in between |
+
+The secret is no replacement for sign-in: every address still checks the member's Cognito pass.

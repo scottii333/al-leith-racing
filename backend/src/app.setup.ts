@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { requireOriginSecret } from './common/origin-secret.js';
 import type { Env } from './config/env.js';
 
 export const JSON_BODY_LIMIT = '100kb';
@@ -10,6 +11,10 @@ export function setUpApp(app: NestExpressApplication) {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   // Nest's own security headers (the Helmet 8 defaults): first, so every answer carries them (OWASP API8).
   app.useSecurityHeaders();
+
+  // Before anything reads a body or runs a feature, so a call that skipped the gateway costs almost nothing.
+  const originSecret = config.get('ORIGIN_SECRET', { infer: true });
+  if (originSecret) app.use(requireOriginSecret(originSecret));
 
   // Written down so the limit is a rule, not a hidden default: the biggest real body (a race day, two win reports) is far under it (OWASP API4).
   app.useBodyParser('json', { limit: JSON_BODY_LIMIT });
