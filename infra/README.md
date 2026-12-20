@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; only the api stack (the server) is still empty. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions (part 1), and API Gateway and alarms come next. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
 
 ## The three places
 
@@ -48,7 +48,7 @@ Files reach the phone by short-lived S3 links from our server, so there is no Cl
 
 ## The network stack (`alr-<place>-network`)
 
-A private network with two zones. Each zone has a public room (for the server, later) and an isolated room (for the database) with no route to the internet. There is no NAT Gateway (about 33 US dollars a month each); the free S3 shortcut is the only endpoint. Two doors (security groups): the server's door may only go out to HTTPS and to the database; the database's door lets in only the server, on port 5432, and lets nothing out. Refused traffic is logged. Cost: about 0, under 1 a month for the log. Why and the options we turned down: `mobile/docs/decisions/0094-network-and-database-as-code.md`.
+A private network with two zones. Each zone has a public room (for the server) and an isolated room (for the database) with no route to the internet. There is no NAT Gateway (about 33 US dollars a month each); the free S3 shortcut is the only endpoint. Two doors (security groups): the server's door may only go out to HTTPS and to the database; the database's door lets in only the server, on port 5432, and lets nothing out. Refused traffic is logged. Cost: about 0, under 1 a month for the log. Why and the options we turned down: `mobile/docs/decisions/0094-network-and-database-as-code.md`.
 
 ## The data stack (`alr-<place>-data`)
 
@@ -58,18 +58,39 @@ One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, 
 |---|---|---|
 | development (not deployed) | db.t4g.micro, 20 GB | about 18 |
 | preview | db.t4g.micro, 20 GB | about 18 |
-| production | db.t4g.medium with a second copy, 50 GB | about 126 |
+| production | db.t4g.small with a second copy, 50 GB | about 70 |
 
-Cheaper production sizes and the reasoning: decision 0094. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
+Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice of 2026-12-20; one word moves it to medium (about 126). Reasoning: decisions 0094 and 0098. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
 
 ## The pipeline stack (`alr-<place>-pipeline`)
 
 **In plain words:** GitHub proves who it is with a token that lives minutes; AWS trades it for a pass that lasts at most one hour. The role only fits this repository, the workflow `.github/workflows/deploy-backend.yml` on `main`, and the GitHub Environment named like the place (`preview` or `production`). There is no stored AWS key and no wildcard in the trust. Why and the options we turned down: `mobile/docs/decisions/0099-deploy-pipeline.md`. The whole deploy order for the owner: `mobile/docs/deploy-flow.md`.
 
 - **What the role may do:** log in to and push to the server's image store, read and register a task definition, run the one-off migrate task, update its own service, hand the server's own roles to ECS (and nothing else), and in production copy the database before a migration. It has no CloudFormation, secrets or IAM changes: `cdk deploy` stays the owner's.
-- **Names the `api` stack must use** (one helper, `deployNames()` in `lib/config/deploy-names.ts`, so the two stacks cannot drift): the image store, ECS cluster, service and task definition family are all `alr-<place>-api`; the roles the server runs as start with `alr-<place>-api-`; the database is `alr-<place>-database`. The server's container is the first one in the task definition. The image is built for the amd64 processor (GitHub's runner), so the task must not ask for ARM. The service must not pin an image tag that the pipeline replaces (take the image from the live task definition), or the next `cdk deploy` would put the old image back.
+- **Names the `api` stack must use** (one helper, `deployNames()` in `lib/config/deploy-names.ts`, so the two stacks cannot drift): the image store, ECS cluster, service and task definition family are all `alr-<place>-api`; the roles the server runs as start with `alr-<place>-api-`; the database is `alr-<place>-database`. The server's container is the first one in the task definition. The image is built for the amd64 processor (GitHub's runner), so the task must not ask for ARM. The task definition names only the first image (`bootstrap`), and the pipeline copies the live definition with each new image; so after a `cdk deploy` that changes the server's definition (size, a setting), run the deploy workflow once more for the same commit.
 - **What the owner does:** deploy this stack with the others (order in `deploy-flow.md`), copy the `DeployRoleArn` output into the GitHub Environment variable `AWS_DEPLOY_ROLE_ARN` of the same place, and create the Environments.
 - The development place has the same stack so the tests cover it, but nothing is deployed there.
+
+## The api stack (`alr-<place>-api`), part 1: the server
+
+**In plain words:** the server as a small always-on container on AWS Fargate, with its image store, logs, two secrets and the exact permissions it needs. API Gateway in front of it and the alarms are the next pull requests. Why, the cost, and the choice to run in the public rooms with no NAT Gateway: `mobile/docs/decisions/0098-server-as-code.md`.
+
+- **What it makes:** the image store (`alr-<place>-api`, tags cannot be reused, scanned on push, last 30 kept); an ECS cluster and service of the same name; one task definition (x86, 0.25 core, 512 MB, the server as the only container, with its own health check, the first image `bootstrap`); a log group `/alr/<place>/api`; a private name (Cloud Map) the gateway will find it by; two secrets, `alr/<place>/api/database-url` (made by CloudFormation from the generated database password, never typed) and `alr/<place>/api/origin-secret` (made by Secrets Manager); and the two roles `alr-<place>-api-task` and `alr-<place>-api-execution`.
+- **Copies:** preview and development 1 to 2, production 2 to 4, one more when the CPU stays above 60 percent (`serverTasks` in `lib/config/environments.ts`). A failed new version rolls back by itself.
+- **What the server may do (the task role):** read, write and delete files in `updates/`, `horses/` and `profiles/` of the media bucket and list those three prefixes; create, delete, disable and sign out a member in its own Cognito pool. No database, key or secret permission. The start-up role may only pull this image, write to this log group and read the two secrets.
+- **Settings it gets:** `NODE_ENV=production`, `DATABASE_SSL=true`, `TRUSTED_PROXIES=1`, the region, the pool and client ids, the bucket name (public values); `DATABASE_URL` and `ORIGIN_SECRET` come from the two secrets, never from plain settings.
+- **Where it runs:** the public rooms with a public address, because there is no NAT Gateway; its door has no inbound rule from the internet (API Gateway's connection is let in by part 2).
+- **The migration:** a run of the same task definition with the command `node dist/database/migrate.command.js` (what `deploy-backend.yml` does). The first system admin is the same with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands do not work on AWS yet (they connect without TLS).
+- **First deploy:** `cdk deploy alr-<place>-api -c withServer=false` (no service yet), the owner pushes a first image tagged `bootstrap` and runs the migration by hand, then `cdk deploy alr-<place>-api` makes the service and the copies start; from then on the deploy workflow does the images. Steps for the owner: `mobile/docs/aws-setup.md`.
+- **Outputs:** the image store address, cluster, service, task family, the public room ids and the server's door id (all public values).
+
+| Place | Cost a month (UAE prices, 2026-12-20) |
+|---|---|
+| development (not deployed) | about 17 |
+| preview, 1 copy | about 17 |
+| production, 2 copies | about 33 |
+
+With the database: preview about 35, production about 103 before API Gateway (cents) and the production firewall (later).
 
 ## Choices, with pros and cons
 
@@ -79,7 +100,7 @@ Cheaper production sizes and the reasoning: decision 0094. Server size, disk, ba
 | cdk-nag 3 with the AWS Solutions pack | AWS's own security rules run on every build, for free | It can be strict; every exception has to be explained |
 | Vitest, not Jest | Same as `backend/`; runs TypeScript directly | CDK's own examples use Jest, so a few online snippets need a small change |
 | `tsx` runs the app, no build step | No compiled files to keep in sync | A fresh synth starts a second slower than compiled code (not noticeable) |
-| No NAT Gateway, no interface endpoints (decision 0094) | Saves about 33 US dollars a month per place and about 7 per endpoint per zone | The server sits in a public room and is protected by its security group and a secret header, so those must be tested |
+| No NAT Gateway, no interface endpoints (decisions 0094 and 0098) | Saves about 33 US dollars a month per place and about 9 per endpoint per zone (about 80 for the five a private server would need) | The server sits in a public room and is protected by its security group and a secret header, so those are tested |
 | Secrets Manager for the database password | AWS fills and reads it itself; nobody sees it | About 0.40 a month more than SSM; no automatic rotation yet |
 | Empty stacks first | The checks, the names and the pipeline are proven before anything costs money | Empty stacks cannot be deployed yet; they say so in the code |
 
@@ -89,4 +110,4 @@ Cheaper production sizes and the reasoning: decision 0094. Server size, disk, ba
 
 ## Next
 
-The server (`api` stack: image store, ECS service, API Gateway, alarms) is the last empty stack. The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The `api` stack still lacks API Gateway and the alarms (next pull requests). The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

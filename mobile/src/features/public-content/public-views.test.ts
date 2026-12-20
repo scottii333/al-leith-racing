@@ -1,96 +1,58 @@
 import { buildPublicViews } from '@/features/public-content/public-views';
-import { findMember, findWin } from '@/features/public-content/select-public';
-import { type Language, translate, translateIfPresent } from '@/i18n';
+import { findWin } from '@/features/public-content/select-public';
+import { type Language, translate } from '@/i18n';
 import { SNAPSHOT } from '@/lib/content/snapshot';
-import { getTeam } from '@/lib/data/team';
-import { horsesOf } from '@/lib/data/team-horses';
-import { getAllWins } from '@/lib/data/wins';
 
 const LANGUAGES: readonly Language[] = ['en', 'ar'];
-const word = (language: Language, key: string) => translateIfPresent(language, key);
+const pick = (language: Language, en?: string | null, ar?: string | null) =>
+  (language === 'ar' ? ar : en) ?? undefined;
 
-describe('the public views match the words and facts the app held before', () => {
-  it.each(LANGUAGES)('shows every win as before, in %s', (language) => {
+describe('the public views show the bundled content', () => {
+  it.each(LANGUAGES)('shows every win with its words and photos, in %s', (language) => {
     const { wins } = buildPublicViews(SNAPSHOT, language);
-    expect(wins).toHaveLength(getAllWins().length);
-    for (const old of getAllWins()) {
-      const win = findWin(wins, old.key);
-      const key = `wins.${old.key}`;
-      expect({
-        key: old.key,
-        view: win && [win.horse, win.isoDate, win.country, win.grade],
-      }).toEqual({
-        key: old.key,
-        view: [old.horse, old.isoDate, old.country, old.grade],
+    expect(wins).toHaveLength(SNAPSHOT.wins.length);
+    SNAPSHOT.wins.forEach((win, index) => {
+      const view = wins[index];
+      const horse = SNAPSHOT.horses.find((one) => one.id === win.horseId);
+      expect(view).toMatchObject({
+        key: win.slug,
+        horse: horse?.name,
+        isoDate: win.raceDate,
+        country: win.country,
+        race: pick(language, win.raceNameEn, win.raceNameAr),
+        venue: pick(language, win.racecourseEn, win.racecourseAr),
+        category: pick(language, win.categoryEn, win.categoryAr),
+        alt: pick(language, win.photoAltEn, win.photoAltAr),
+        detail: pick(language, win.reportEn, win.reportAr),
       });
-      expect(win).toMatchObject({
-        race: word(language, `${key}.race`),
-        venue: word(language, `${key}.venue`),
-        category: word(language, `${key}.category`),
-        alt: word(language, `${key}.alt`),
-        detail: word(language, `${key}.detail`),
-        newsAlt: old.newsPhoto ? word(language, `${key}.newsAlt`) : undefined,
-      });
-      expect(win?.trainers).toHaveLength(old.trainers.length);
-      expect(Boolean(win?.photo)).toBe(true);
-      expect(Boolean(win?.newsPhoto)).toBe(Boolean(old.newsPhoto));
-      expect(win?.focus).toEqual(old.focus);
-    }
+      expect(view?.grade).toBe(win.grade);
+      expect(view?.trainers).toHaveLength(win.trainerIds.length);
+      expect(Boolean(view?.photo)).toBe(true);
+    });
   });
 
-  it.each(LANGUAGES)('shows every race fact as before, in %s', (language) => {
-    const { wins } = buildPublicViews(SNAPSHOT, language);
-    // The one surface word of the old data ("Good-soft turf") is now "Turf (good-soft)".
-    const rewritten = ['spareo'];
-    for (const old of getAllWins().filter((one) => !rewritten.includes(one.key))) {
-      const win = findWin(wins, old.key);
-      const fact = (name: string) => word(language, `wins.${old.key}.facts.${name}`);
-      expect({ key: old.key, facts: win?.facts }).toEqual({
-        key: old.key,
-        facts: {
-          jockey: fact('jockey'),
-          distance: fact('distance'),
-          time: fact('time'),
-          margin: fact('margin'),
-          odds: fact('odds'),
-          surface: fact('surface'),
-          field: fact('field'),
-          prize: fact('prize'),
-        },
-      });
-    }
+  it('shows a second photo only on a win that has one, with its words', () => {
+    const { wins } = buildPublicViews(SNAPSHOT, 'en');
+    const withSecond = wins.filter((win) => win.newsPhoto);
+    expect(withSecond.length).toBeGreaterThan(0);
+    for (const win of withSecond) expect(win.newsAlt).toBeTruthy();
   });
 
-  it('names a trainer outside the team as before', () => {
-    for (const language of LANGUAGES) {
-      const { wins } = buildPublicViews(SNAPSHOT, language);
-      for (const old of getAllWins().filter((one) => one.trainers.length === 0)) {
-        expect(findWin(wins, old.key)?.otherTrainer).toBe(
-          word(language, `wins.${old.key}.facts.trainer`),
-        );
-      }
-    }
-  });
-
-  it.each(LANGUAGES)('shows every trainer as before, in %s', (language) => {
+  it.each(LANGUAGES)('shows every trainer with their words and horses, in %s', (language) => {
     const { team } = buildPublicViews(SNAPSHOT, language);
-    expect(team).toHaveLength(getTeam().length);
-    for (const old of getTeam()) {
-      const member = findMember(team, old.key);
-      const key = `team.members.${old.key}`;
-      expect(member).toMatchObject({
-        country: old.country,
-        knownFor: old.knownFor,
-        name: word(language, `${key}.name`),
-        role: word(language, `${key}.role`),
-        bio: word(language, `${key}.bio`),
+    expect(team).toHaveLength(SNAPSHOT.trainers.length);
+    SNAPSHOT.trainers.forEach((trainer, index) => {
+      expect(team[index]).toMatchObject({
+        key: trainer.slug,
+        country: trainer.country,
+        name: language === 'ar' ? trainer.fullNameAr : trainer.fullName,
+        bio: pick(language, trainer.bioEn, trainer.bioAr),
       });
-      expect(Boolean(member?.photo)).toBe(Boolean(old.photo));
-      expect(member?.horses).toEqual(horsesOf(old.key));
-    }
+      expect(team[index]?.horses).toHaveLength(trainer.horseIds.length);
+    });
   });
 
-  it('shows the numbers as before', () => {
+  it('shows the numbers of the content', () => {
     expect(buildPublicViews(SNAPSHOT, 'en').facts).toBe(SNAPSHOT.stableFacts);
   });
 });
@@ -149,12 +111,11 @@ describe('what the server can change', () => {
 });
 
 describe('the photo behind Sign in and Unlock', () => {
-  it.each(LANGUAGES)('is the newest win, as before, in %s', (language) => {
+  it.each(LANGUAGES)('is the newest win of the content, in %s', (language) => {
     const [latest] = buildPublicViews(SNAPSHOT, language).wins;
-    const [before] = getAllWins();
-    expect(latest?.key).toBe(findWin(buildPublicViews(SNAPSHOT, language).wins, before?.key)?.key);
-    expect(latest?.venue).toBe(word(language, `wins.${before?.key}.venue`));
-    expect(latest?.horse).toBe(before?.horse);
-    expect(Boolean(latest?.newsPhoto)).toBe(Boolean(before?.newsPhoto));
+    const [newest] = SNAPSHOT.wins;
+    expect(latest?.key).toBe(newest?.slug);
+    expect(latest?.venue).toBe(pick(language, newest?.racecourseEn, newest?.racecourseAr));
+    expect(Boolean(latest?.photo)).toBe(true);
   });
 });

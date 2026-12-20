@@ -76,7 +76,9 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 | Development, full setup switched on for a test | About 0.09 an hour, about 7.43 for 10 test days of 8 hours in a month |
 | Development, full setup left on all month by mistake | About 16 a month if the database pauses when idle, about 68 if it never pauses |
 | Production, lean setup (chosen 2026-12-08, [0035](./decisions/0035-aws-only.md)) | About 42 a month |
-| Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month |
+| Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month (planning figure of 2026-12-07) |
+| Production as written in `infra/` (server 2 copies about 33, database db.t4g.small with a second copy about 70, [0098](./decisions/0098-server-as-code.md)) | About 103 a month before API Gateway (cents) and the firewall |
+| Preview as written in `infra/` (server 1 copy about 17, database db.t4g.micro about 18) | About 35 a month |
 | Production, with a load balancer (later, only if traffic needs it) | About 70 a month |
 
 - **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.

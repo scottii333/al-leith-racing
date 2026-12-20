@@ -173,18 +173,16 @@ describe('findProblems', () => {
     ]);
   });
 
-  it('lets published facts, share text and photo descriptions be long, but still checks their marks', () => {
+  it('lets share text and photo descriptions be long, but still checks their marks', () => {
     const long =
       'A grey horse and its jockey in blue silks walking back after the race with a groom.';
     const words = {
-      wins: { x: { detail: long, venue: 'Abu Dhabi' }, y: { venue: 'Abu Dhabi' } },
-      team: { members: { z: { bio: long, role: 'Trainer — UK!' } } },
-      home: { imageAlt: long },
+      home: { imageAlt: long, otherAlt: 'Trainer — UK!' },
       report: { shareText: long },
     };
     expect(problemsOf(words)).toEqual([
-      'team.members.z.role: has an exclamation mark',
-      'team.members.z.role: has a long dash: use a full stop or a comma',
+      'home.otherAlt: has an exclamation mark',
+      'home.otherAlt: has a long dash: use a full stop or a comma',
     ]);
   });
 

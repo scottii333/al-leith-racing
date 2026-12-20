@@ -112,9 +112,11 @@ describe('media stack: the private photo and video bucket', () => {
       unknown
     >;
 
-    expect(Object.keys(outputs).sort()).toEqual([
-      'MediaBucketArn',
-      'MediaBucketName',
-    ]);
+    // CDK adds ExportsOutput* values for the stacks that read these; they are not ours to print.
+    const printed = Object.keys(outputs).filter(
+      (key) => !key.startsWith('ExportsOutput'),
+    );
+
+    expect(printed.sort()).toEqual(['MediaBucketArn', 'MediaBucketName']);
   });
 });

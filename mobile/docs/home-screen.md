@@ -60,7 +60,7 @@ flowchart LR
 | Show more or fewer results in the big card | `RESULT_COUNT` in `latest-results.tsx` |
 | Show more or fewer latest wins | `ROW_COUNT` in `latest-wins.tsx` |
 | Add or change a win, a trainer or the numbers | The system admin does it in the app (Account, Admin, Content). Nothing in the code changes |
-| Refresh the copy that ships in the app | `npm run content:snapshot` before a release |
+| Refresh the copy that ships in the app | `npm run content:snapshot -- <API address>` before a release |
 
 ## Checked on 2026-11-06
 
