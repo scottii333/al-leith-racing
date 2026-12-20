@@ -301,7 +301,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 
 ## Preview and production: the server as code (written 2026-12-20, decision 0098, not deployed yet)
 
-**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, two secrets and the exact permissions it needs. Nothing in AWS changed. API Gateway in front of it and the alarms come in the next pull requests.
+**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, two secrets and the exact permissions it needs. Nothing in AWS changed. API Gateway in front of it is in the same stack (part 2, below); the alarms come in the next pull request.
 
 | Part | Name | Notes |
 |---|---|---|
@@ -309,7 +309,8 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; preview 1 to 2 copies, production 2 to 4; a bad version rolls back by itself |
 | Roles | `alr-<place>-api-task`, `alr-<place>-api-execution` | The task role: three media folders and four Cognito steps. The execution role: pull the image, write logs, read the two secrets |
 | Secrets | `alr/<place>/api/database-url`, `alr/<place>/api/origin-secret` | The first is made by CloudFormation from the generated database password; the second by Secrets Manager. Nobody types or reads them |
-| Logs | `/alr/<place>/api` | Kept 14, 30 or 90 days |
+| Logs | `/alr/<place>/api`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
+| Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
 
@@ -319,7 +320,9 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 4. **Migrate once, by hand:** `aws ecs run-task --cluster alr-preview-api --launch-type FARGATE --task-definition alr-preview-api --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds output>],securityGroups=[<ServerSecurityGroupId output>],assignPublicIp=ENABLED}" --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/migrate.command.js"]}]}'`, then read the task's log in CloudWatch (`/alr/preview/api`, stream `api/...`): `The database is up to date.` means done.
 5. `npx cdk deploy -c env=preview alr-preview-api` (without the switch): the service and its copies start (cost about 17 a month in preview). Claude checks `aws ecs describe-services` read-only: running 1, steady.
 6. Set the GitHub settings of `mobile/docs/deploy-flow.md` and run the **Deploy backend** workflow by hand. From then on it puts each new image on, runs the migration first, and the `bootstrap` image is never used again. After a `cdk deploy` that changes the server's definition (size, a setting), run the workflow once more for the same commit.
-7. First system admin: create the person in the Cognito pool, then run the definition once with the command `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...` (same `run-task` as step 4, details in `backend/docs/deploy.md`).
+   After step 5 the output `ApiUrl` is the AWS-made address; test it with `curl <ApiUrl output>health` (the gateway adds the secret, so it answers 200). Claude checks read-only: `aws apigatewayv2 get-apis`, `get-stages`, `aws ec2 describe-security-groups` (the server's door has one rule in, from the connection's door).
+7. **Our own address (when the domain is ready, deploy plan A5):** in ACM (same region) request a certificate for `api-preview.al-leithracing.com` (production: `api.al-leithracing.com`), validate it with the DNS record ACM shows, then `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<the certificate's ARN>`. Add a DNS record for the name pointing at the output `ApiDomainTarget`. From then on the AWS-made address answers nothing, and the app's `EXPO_PUBLIC_API_URL` and the GitHub variable `API_HEALTH_URL` use our own address. Always pass the same `apiCertificateArn` in later deploys of this stack.
+8. First system admin: create the person in the Cognito pool, then run the definition once with the command `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...` (same `run-task` as step 4, details in `backend/docs/deploy.md`).
 
 **Cost per month (UAE prices, 2026-12-20):** this stack about 17 in preview and about 33 in production; with the database about 35 and about 103. The choice to run in the public rooms (80 a month cheaper than private rooms with endpoints) is in decision 0098.
 

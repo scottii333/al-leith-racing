@@ -28,6 +28,8 @@ export interface EnvironmentSettings {
   serverMemoryMiB: 512 | 1024 | 2048;
   /** How many server copies run: the fewest (always on) and the most (when busy). */
   serverTasks: { min: number; max: number };
+  /** The most calls a second API Gateway passes on (and a short burst above it), for everyone together. The server also limits each person. */
+  gatewayThrottle: { ratePerSecond: number; burst: number };
   /** Days the server logs are kept. */
   logRetentionDays: number;
   /** The address the phone app calls. Our own domain, never an AWS-made one. */
@@ -49,6 +51,7 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 1, max: 2 },
+    gatewayThrottle: { ratePerSecond: 20, burst: 40 },
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
   },
@@ -63,6 +66,7 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 1, max: 2 },
+    gatewayThrottle: { ratePerSecond: 20, burst: 40 },
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
   },
@@ -77,6 +81,7 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 2, max: 4 },
+    gatewayThrottle: { ratePerSecond: 100, burst: 200 },
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },

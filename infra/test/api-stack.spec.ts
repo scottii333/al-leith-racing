@@ -181,7 +181,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     });
   });
 
-  it('runs in the public rooms with the server door and a public address, behind no inbound rule here', () => {
+  it('runs in the public rooms with the server door and a public address, and no rule lets the internet in', () => {
     template.hasResourceProperties('AWS::ECS::Service', {
       LaunchType: 'FARGATE',
       EnableExecuteCommand: false,
@@ -192,9 +192,6 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
         DeploymentCircuitBreaker: { Enable: true, Rollback: true },
       }),
     });
-    expect(
-      Object.keys(template.findResources('AWS::EC2::SecurityGroup')),
-    ).toHaveLength(0);
     for (const ingress of Object.values(
       template.findResources('AWS::EC2::SecurityGroupIngress'),
     )) {
@@ -279,7 +276,13 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
   });
 
   it('prints what the owner needs to push an image and run a task', () => {
-    expect(Object.keys(template.toJSON().Outputs).sort()).toEqual([
+    // CDK ends the name of an output inside a construct with eight letters or digits.
+    const printed = Object.keys(template.toJSON().Outputs).map((key) =>
+      key.replace(/[0-9A-F]{8}$/, ''),
+    );
+
+    expect(printed.sort()).toEqual([
+      'ApiUrl',
       'ClusterName',
       'PublicSubnetIds',
       'RepositoryUri',
