@@ -104,18 +104,21 @@ describe('envSchema', () => {
     ).toBe(false);
   });
 
-  it('refuses "development" with a database that is not on this computer, so /docs never opens on a real server', () => {
-    const base = { ...cognito, NODE_ENV: 'development' };
-    expect(
-      envSchema.safeParse({
-        ...base,
-        DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
-      }).success,
-    ).toBe(false);
-    expect(envSchema.safeParse({ ...base, DATABASE_URL: url }).success).toBe(
-      true,
-    );
-  });
+  it.each(['development', 'test'])(
+    'refuses "%s" with a database that is not on this computer, so the production guards and /docs never change on a real server',
+    (name) => {
+      const base = { ...cognito, NODE_ENV: name, DATABASE_SSL: 'true' };
+      expect(
+        envSchema.safeParse({
+          ...base,
+          DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
+        }).success,
+      ).toBe(false);
+      expect(envSchema.safeParse({ ...base, DATABASE_URL: url }).success).toBe(
+        true,
+      );
+    },
+  );
 
   it('stops a production server that forgot TRUSTED_PROXIES or set it to 0, so visitors are never lumped into one rate-limit bucket', () => {
     const base = {
