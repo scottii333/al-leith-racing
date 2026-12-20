@@ -1,14 +1,32 @@
 import { expect, type Page, test } from "@playwright/test";
 
 const PAGES = [
-  { path: "terms", title: "Terms & Conditions", sections: 10 },
-  { path: "privacy", title: "Privacy Policy", sections: 13 },
-  { path: "cookies", title: "Cookies Policy", sections: 7 },
+  {
+    path: "terms",
+    title: "Terms & Conditions",
+    sections: 10,
+    updated: "7 October 2026",
+    modified: "2026-10-07",
+  },
+  {
+    path: "privacy",
+    title: "Privacy Policy",
+    sections: 17,
+    updated: "20 December 2026",
+    modified: "2026-12-20",
+  },
+  {
+    path: "cookies",
+    title: "Cookies Policy",
+    sections: 7,
+    updated: "7 October 2026",
+    modified: "2026-10-07",
+  },
 ] as const;
 
 const body = (page: Page) => page.locator("main").innerText();
 
-for (const { path, title, sections } of PAGES) {
+for (const { path, title, sections, updated, modified } of PAGES) {
   test.describe(`/en/${path}`, () => {
     test.beforeEach(async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -22,7 +40,7 @@ for (const { path, title, sections } of PAGES) {
       await expect(
         page.getByRole("heading", { level: 1, name: title }),
       ).toBeVisible();
-      await expect(page.getByText("Last updated 7 October 2026")).toBeVisible();
+      await expect(page.getByText(`Last updated ${updated}`)).toBeVisible();
       const main = page.locator("main");
       await expect(main.locator("section[id]")).toHaveCount(sections);
       // Every section has a heading and real text under it.
@@ -92,7 +110,7 @@ for (const { path, title, sections } of PAGES) {
         "SportsOrganization",
         "BreadcrumbList",
       ]);
-      expect(graph[0].dateModified).toBe("2026-10-07");
+      expect(graph[0].dateModified).toBe(modified);
     });
   });
 }
@@ -195,10 +213,25 @@ test("the cookie banner's Cookie policy link opens the policy", async ({
   await expect(page).toHaveURL(/\/en\/cookies$/);
 });
 
-for (const { path, heading, table } of [
-  { path: "terms", heading: "الشروط والأحكام", table: false },
-  { path: "privacy", heading: "سياسة الخصوصية", table: false },
-  { path: "cookies", heading: "سياسة ملفات تعريف الارتباط", table: true },
+for (const { path, heading, table, updated } of [
+  {
+    path: "terms",
+    heading: "الشروط والأحكام",
+    table: false,
+    updated: "7 أكتوبر 2026",
+  },
+  {
+    path: "privacy",
+    heading: "سياسة الخصوصية",
+    table: false,
+    updated: "20 ديسمبر 2026",
+  },
+  {
+    path: "cookies",
+    heading: "سياسة ملفات تعريف الارتباط",
+    table: true,
+    updated: "7 أكتوبر 2026",
+  },
 ]) {
   test(`/ar/${path} works in Arabic, right to left`, async ({ page }) => {
     await page.goto(`/ar/${path}`);
@@ -206,7 +239,7 @@ for (const { path, heading, table } of [
     await expect(
       page.getByRole("heading", { level: 1, name: heading }),
     ).toBeVisible();
-    await expect(page.getByText("آخر تحديث: 7 أكتوبر 2026")).toBeVisible();
+    await expect(page.getByText(`آخر تحديث: ${updated}`)).toBeVisible();
     expect(await body(page)).toContain("info@al-leithracing.com");
     if (table) {
       await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
@@ -315,5 +348,29 @@ test.describe("the contents list follows the reader", () => {
         .getByRole("navigation", { name: "في هذه الصفحة" })
         .locator('a[aria-current="location"]'),
     ).toHaveText(/حقوقك/);
+  });
+});
+
+test.describe("/en/privacy covers the app", () => {
+  test("says what the app keeps, uses, how long, and how to delete an account", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en/privacy");
+    const main = page.locator("main");
+    for (const id of ["app", "app-phone", "app-keeping", "app-delete"]) {
+      await expect(main.locator(`section#${id}`)).toHaveCount(1);
+    }
+    const text = await body(page);
+    expect(text).toContain("Delete my account");
+    expect(text).toContain("14 days");
+    expect(text).toContain("Amazon Cognito");
+    expect(text).not.toMatch(/seen by/i);
+  });
+
+  test("the Arabic page has the same sections", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/ar/privacy");
+    await expect(page.locator("main section[id]")).toHaveCount(17);
   });
 });

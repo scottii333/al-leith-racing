@@ -71,7 +71,7 @@ export async function LegalPage({
         url: pageUrl,
         description: tPage("metaDescription"),
         inLanguage: locale,
-        dateModified: "2026-10-07",
+        dateModified: tPage.has("modified") ? tPage("modified") : "2026-10-07",
         publisher: { "@id": ORGANIZATION_ID },
       },
       organization,
@@ -105,7 +105,7 @@ export async function LegalPage({
       />
       <LegalDocument
         heading={tPage("heading")}
-        updated={t("updated")}
+        updated={tPage.has("updated") ? tPage("updated") : t("updated")}
         intro={tPage("intro")}
         contents={t("onThisPage")}
         sections={sections}
