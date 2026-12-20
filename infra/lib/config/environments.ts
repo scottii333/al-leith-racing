@@ -15,6 +15,12 @@ export interface EnvironmentSettings {
   edgeProtection: boolean;
   /** A second copy of the database in another zone, for a failure of one data centre. */
   databaseMultiZone: boolean;
+  /** Size of the database server (AWS "t4g" family): the main cost lever. */
+  databaseSize: 'micro' | 'small' | 'medium';
+  /** Disk size in GB at the start, and the most it may grow to by itself. */
+  databaseStorageGb: { start: number; max: number };
+  /** Days of automatic backups kept (point-in-time restore inside this window). */
+  databaseBackupDays: number;
   /** A stopped or deleted stack keeps its database and files instead of losing them. */
   keepDataOnDelete: boolean;
   /** Days the server logs are kept. */
@@ -31,6 +37,9 @@ export const ENVIRONMENT_SETTINGS: Record<
     defaultRegion: 'eu-north-1',
     edgeProtection: false,
     databaseMultiZone: false,
+    databaseSize: 'micro',
+    databaseStorageGb: { start: 20, max: 100 },
+    databaseBackupDays: 1,
     keepDataOnDelete: false,
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
@@ -39,6 +48,9 @@ export const ENVIRONMENT_SETTINGS: Record<
     defaultRegion: 'me-central-1',
     edgeProtection: false,
     databaseMultiZone: false,
+    databaseSize: 'micro',
+    databaseStorageGb: { start: 20, max: 100 },
+    databaseBackupDays: 7,
     keepDataOnDelete: false,
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
@@ -47,6 +59,9 @@ export const ENVIRONMENT_SETTINGS: Record<
     defaultRegion: 'me-central-1',
     edgeProtection: true,
     databaseMultiZone: true,
+    databaseSize: 'medium',
+    databaseStorageGb: { start: 50, max: 200 },
+    databaseBackupDays: 14,
     keepDataOnDelete: true,
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',

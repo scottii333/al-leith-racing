@@ -10,7 +10,10 @@ export function templateOf(place: string, part: string): Template {
     env: {},
   });
   const app = new App({
-    context: { '@aws-cdk/core:validateAgainstDefaultRules': true },
+    context: {
+      '@aws-cdk/core:validateAgainstDefaultRules': true,
+      '@aws-cdk/core:defaultCrossStackReferences': 'strong',
+    },
   });
   buildApp(config, app).synth();
   return Template.fromStack(
