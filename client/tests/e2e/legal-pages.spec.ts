@@ -4,9 +4,9 @@ const PAGES = [
   {
     path: "terms",
     title: "Terms & Conditions",
-    sections: 10,
-    updated: "7 October 2026",
-    modified: "2026-10-07",
+    sections: 14,
+    updated: "20 December 2026",
+    modified: "2026-12-20",
   },
   {
     path: "privacy",
@@ -218,7 +218,7 @@ for (const { path, heading, table, updated } of [
     path: "terms",
     heading: "الشروط والأحكام",
     table: false,
-    updated: "7 أكتوبر 2026",
+    updated: "20 ديسمبر 2026",
   },
   {
     path: "privacy",
@@ -372,5 +372,25 @@ test.describe("/en/privacy covers the app", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/ar/privacy");
     await expect(page.locator("main section[id]")).toHaveCount(17);
+  });
+});
+
+test.describe("/en/terms covers the app", () => {
+  test("has the members' area, the community rules, removal and notifications", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en/terms");
+    for (const id of ["app", "app-rules", "app-removal", "app-notices"]) {
+      await expect(page.locator(`main section#${id}`)).toHaveCount(1);
+    }
+    const text = await body(page);
+    expect(text).toContain("there is no sign-up");
+    expect(text).toContain("Report anything that breaks the rules");
+  });
+
+  test("the Arabic page has the same sections", async ({ page }) => {
+    await page.goto("/ar/terms");
+    await expect(page.locator("main section[id]")).toHaveCount(14);
   });
 });

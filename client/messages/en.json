@@ -1016,15 +1016,15 @@
     "questionsText": "Write to us and we will answer.",
     "terms": {
       "metaTitle": "Terms & Conditions",
-      "metaDescription": "The terms for using the Al Leith Racing website: what the site shows, how its content may be used, how enquiries work, and where our responsibility ends.",
+      "metaDescription": "Terms of use for the Al Leith Racing website and app: what they show, how their content may be used, the community rules of the members' area, how enquiries work, and where our responsibility ends.",
       "heading": "Terms & Conditions",
-      "intro": "These terms explain how you may use the Al Leith Racing website. By using the site you agree to them. If you do not agree, please do not use it.",
+      "intro": "These terms explain how you may use the Al Leith Racing website and the Al Leith Racing app. By using them you agree to these terms. If you do not agree, please do not use them.",
       "sections": [
         {
           "id": "who",
           "title": "Who we are",
           "paragraphs": [
-            "This website is run by Al Leith Racing, a Libyan-owned racing stable. Its horses race as Al Leith Racing in the United Arab Emirates and as Al Leith Racing Club in Europe.",
+            "This website and the Al Leith Racing app are run by Al Leith Racing, a Libyan-owned racing stable. Its horses race as Al Leith Racing in the United Arab Emirates and as Al Leith Racing Club in Europe.",
             "You can reach us at info@al-leithracing.com."
           ]
         },
@@ -1045,15 +1045,15 @@
           "id": "content",
           "title": "What the site shows",
           "paragraphs": [
-            "The site presents the stable's horses, trainers, wins, race days, race reports and photographs. Race results are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and the site may contain mistakes or be out of date.",
-            "Nothing on the site is betting advice, financial advice, or an offer to sell, or an invitation to invest in, any horse or business. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing."
+            "The site and the app present the stable's horses, trainers, wins, race days, race reports and photographs. Race results are taken from official public race results and we check them with care. Racing authorities can correct results after publication, and they may contain mistakes or be out of date.",
+            "Nothing on the site or in the app is betting advice, financial advice, or an offer to sell, or an invitation to invest in, any horse or business. Starting prices are shown only as race facts. If you are interested in buying or investing in a horse, contact us; any arrangement would be agreed separately and in writing."
           ]
         },
         {
           "id": "ip",
           "title": "Our content and your use of it",
           "paragraphs": [
-            "The text, photographs, logos, design and other material on this site belong to Al Leith Racing or are used with the permission of their owners. The Al Leith Racing name and crest are ours.",
+            "The text, photographs, logos, design and other material on this site and in the app belong to Al Leith Racing or are used with the permission of their owners. The Al Leith Racing name and crest are ours.",
             "You may view the site and share its pages by link. For any other use, including republishing photographs or text, please ask us first at info@al-leithracing.com."
           ]
         },
@@ -1062,6 +1062,41 @@
           "title": "Enquiries",
           "paragraphs": [
             "When you send a message through the contact form, we use it to reply to you, as explained in our Privacy Policy. Sending a message does not create an agreement between you and us. We usually reply within a day but cannot promise a response time."
+          ]
+        },
+        {
+          "id": "app",
+          "title": "The members' area of the app",
+          "paragraphs": [
+            "The public pages of the app (the team, horses, wins and race days) are open to everyone. The members' area is only for people the stable invites: there is no sign-up, and the system admin gives each account its role (owner, trainer or system admin).",
+            "Keep your password private and do not let anyone else use your account. Keep what you see in the members' area private."
+          ]
+        },
+        {
+          "id": "app-rules",
+          "title": "Community rules and what you post",
+          "paragraphs": [
+            "Every member agrees to the community rules before entering the members' area, and again when they change. In short:"
+          ],
+          "items": [
+            "Post and comment only about the stable, its horses and racing.",
+            "No rude, abusive, hateful, sexual or violent content, and no bullying.",
+            "Nothing false or misleading, and nothing you do not have the right to share.",
+            "Report anything that breaks the rules with “Report”. Only the system admin sees reports."
+          ]
+        },
+        {
+          "id": "app-removal",
+          "title": "Removing content and access",
+          "paragraphs": [
+            "The system admin may remove anything that breaks the community rules, and may remove a member's access. What you post is shown to the members the app lets see it. You can delete your own account in the app, as explained in our Privacy Policy."
+          ]
+        },
+        {
+          "id": "app-notices",
+          "title": "Notifications",
+          "paragraphs": [
+            "Notifications are optional and the app works without them. They tell you about news from the stable, such as a new win or a new update, and about activity on your posts."
           ]
         },
         {
@@ -1075,7 +1110,7 @@
           "id": "availability",
           "title": "Availability",
           "paragraphs": [
-            "We try to keep the site available, but we do not promise that it will always work or be free of errors. We may change, suspend or remove any part of the site at any time."
+            "We try to keep the site and the app available, but we do not promise that they will always work or be free of errors. We may change, suspend or remove any part of them at any time. You may need to update the app to keep using it."
           ]
         },
         {
@@ -1089,7 +1124,7 @@
           "id": "changes",
           "title": "Changes to these terms",
           "paragraphs": [
-            "We may update these terms. The date at the top of this page shows when they were last changed. If you keep using the site after a change, you accept the new version."
+            "We may update these terms. The date at the top of this page shows when they were last changed. If you keep using the site or the app after a change, you accept the new version."
           ]
         },
         {
@@ -1100,7 +1135,9 @@
             "If you have a complaint, please write to us first at info@al-leithracing.com so that we can try to put it right."
           ]
         }
-      ]
+      ],
+      "updated": "Last updated 20 December 2026",
+      "modified": "2026-12-20"
     },
     "privacy": {
       "metaTitle": "Privacy Policy",
