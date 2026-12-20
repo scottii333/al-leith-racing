@@ -13,9 +13,13 @@ export const REFUSALS = {
 // The answer says only why, never the address itself, so no password can end up in a terminal log.
 export function devSeedRefusal(env: {
   NODE_ENV?: string;
+  APP_ENV?: string;
   DATABASE_URL?: string;
 }): string | undefined {
   if (env.NODE_ENV !== 'development') return REFUSALS.notDevelopment;
+  // A computer that says it is preview or production is a mistake worth stopping, even with a local database.
+  if (env.APP_ENV && env.APP_ENV !== 'development')
+    return REFUSALS.notDevelopment;
   let url: URL;
   try {
     url = new URL(env.DATABASE_URL ?? '');

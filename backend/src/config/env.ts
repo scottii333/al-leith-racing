@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { appEnvSchema, checkAppEnv } from './app-env.js';
 import {
   checkDatabaseTls,
   databaseShape,
@@ -10,6 +11,8 @@ export const envSchema = z
   .object({
     // No default: a deployed server that forgets it must not start as "development" and show /docs.
     NODE_ENV: z.enum(['development', 'test', 'production']),
+    // Which place this is: development, preview (testers) or production (live). Sample data and test accounts are allowed only in the first two (decision 0100).
+    APP_ENV: appEnvSchema.optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     ...databaseShape,
     // Websites allowed to call from a browser, comma-separated (https only); empty means none.
@@ -53,6 +56,7 @@ export const envSchema = z
       .optional(),
   })
   .superRefine(checkDatabaseTls)
+  .superRefine(checkAppEnv)
   // "development" and "test" skip the production guards and open /docs, so a server on a real database must never say either (OWASP API8, API9).
   .refine(
     (env) => env.NODE_ENV === 'production' || isLocalDatabase(env.DATABASE_URL),

@@ -157,6 +157,8 @@ export class ApiStack extends AlrStack {
       portMappings: [{ containerPort: SERVER_PORT, protocol: Protocol.TCP }],
       environment: {
         NODE_ENV: 'production',
+        // Tells the server which place it is, so sample data and test accounts are refused in production (decision 0100).
+        APP_ENV: config.name,
         PORT: String(SERVER_PORT),
         DATABASE_SSL: 'true',
         // One server in front (API Gateway); the real visitor address is the one it adds.

@@ -12,6 +12,8 @@
 | **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
 
+**Who uses which system:** testers (TestFlight, Google Play testing) use the preview app and the preview system; the stores' own reviewers use the production app with two review accounts. Details, the texts to paste in the stores and how the systems are kept apart: [store-review-access.md](./store-review-access.md). Sample data for testers is made by one command that refuses to run outside preview ([decision 0100](./decisions/0100-sample-data-only-in-preview.md), [backend deploy.md](../../backend/docs/deploy.md#sample-data-for-testers-preview-only)).
+
 What is set up in the development account, setting by setting: [aws-setup.md](./aws-setup.md). Each AWS account has its own keys and data and a monthly budget alarm. Development never holds production keys. Cognito has no official local copy, which is why development uses its own AWS account.
 
 ## The three builds of the app

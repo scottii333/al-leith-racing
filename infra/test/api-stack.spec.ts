@@ -68,6 +68,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(names).toEqual(
       expect.arrayContaining([
         'NODE_ENV',
+        'APP_ENV',
         'DATABASE_SSL',
         'TRUSTED_PROXIES',
         'COGNITO_USER_POOL_ID',
@@ -85,6 +86,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(container.Environment).toEqual(
       expect.arrayContaining([
         { Name: 'NODE_ENV', Value: 'production' },
+        { Name: 'APP_ENV', Value: place },
         { Name: 'DATABASE_SSL', Value: 'true' },
         { Name: 'TRUSTED_PROXIES', Value: '1' },
       ]),

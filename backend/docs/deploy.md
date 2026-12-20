@@ -11,6 +11,7 @@ Every environment sets the same names; only the values differ. The full list wit
 | Setting | Development (this computer) | Preview (testers) | Production (live) |
 |---|---|---|---|
 | `NODE_ENV` | `development` | `production` (so `/docs` stays off) | `production` |
+| `APP_ENV` | unset or `development` | `preview` | `production` |
 | `DATABASE_URL` | practice database in Docker | preview RDS, secret | production RDS, secret |
 | `DATABASE_SSL` | unset | `true` | `true` |
 | `TRUSTED_PROXIES` | `0` | `1` | `1` (more if a load balancer is added) |
@@ -84,7 +85,54 @@ aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
 # then read the task's exit code: 0 continues the release, anything else stops it
 ```
 
-The seed commands (`db:seed:content`, `db:seed:dev`) open the database without TLS, which RDS refuses, so they cannot run on AWS yet; they need to use `databaseConnectionFromProcess` first. The first system admin is made the same way (same definition, a different command override), once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`.
+The first system admin is made the same way (same definition, a different command override), once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands use the same encrypted link, so they run on AWS too (next section).
+
+## Which command runs where
+
+**In plain words:** every one-off command is a small program of the same image. Some are needed in the live system, some must never run there. The server and the commands know the place from `APP_ENV` ([decision 0100](../../mobile/docs/decisions/0100-sample-data-only-in-preview.md)); a deployed server without it does not start.
+
+| Command (an ECS task command, started with `node`) | Development | Preview | Production | What it does |
+|---|---|---|---|---|
+| `dist/database/migrate.command.js` | yes | yes | yes | Builds and updates the tables. Makes no member |
+| `dist/profiles/first-admin.command.js` | yes | yes | yes | The first system admin, once per database. Refuses while one exists |
+| `dist/database/content-seed/content-seed.command.js` | yes | yes | yes | The first public content: real facts, no member |
+| `dist/updates/dev-test-updates.command.js` | yes, only with a database on this computer | refuses | refuses | Fake updates for the practice database |
+| `dist/database/preview-seed/preview-seed.command.js` (`npm run seed:preview`) | refuses (a computer is not preview) | yes | refuses, with its own message | Sample members, horses, races, wins and updates |
+
+All of them connect the way the server does: encrypted, with the database's certificate checked.
+
+## Sample data for testers (preview only)
+
+**In plain words:** testers use the preview app against the preview environment, which has its own AWS account and database. `seed:preview` fills that database with made-up content so every screen shows something. It creates no sign-in accounts: the owner invites tester accounts like real people.
+
+What it adds (all names start with "Sample", e-mails end in `@example.test`, a domain reserved for tests):
+
+| Kind | What |
+|---|---|
+| Members | Two trainers and two owners, active, who cannot sign in (their account id is not a real Cognito id). No system admin |
+| Horses | Four, two for each sample trainer, with breed, colour, parents and year |
+| Races | One or two upcoming per horse (4 to 25 days ahead of the day it runs). A rerun moves ones already past to the future |
+| Wins | One past win per horse, in the trainers' own record |
+| Updates | Six video updates of the first sample trainer (free stock clips, which play in preview but not in production), with likes, two comments and "seen" marks from the sample owners only |
+
+The owner runs it as a one-off task, like the migration (names are placeholders for what `infra/` creates):
+
+```sh
+aws ecs run-task --cluster <cluster> --task-definition <api task> \
+  --launch-type FARGATE --network-configuration <same as the server> \
+  --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/preview-seed/preview-seed.command.js"]}]}'
+```
+
+**Order in a new preview environment (owner steps; every AWS click is the owner's):**
+
+1. Run the migration task.
+2. Create the first admin: in the preview Cognito pool add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the preview app and choose the password.
+3. Run the `content-seed` task (the public facts the Home screen needs).
+4. Run the `preview-seed` task.
+5. Invite testers from the app: Account, Admin, Members, Invite. An owner account sees all the sample content; a trainer account starts empty and adds its own horses.
+
+Each step is safe to repeat. Checked on 2026-12-20 on this computer, with the built commands: with `APP_ENV` unset, `development` or `production` the command prints why and exits 1 without opening the database; with `preview` it adds the sample data, and a second run adds nothing; `first-admin` still works afterwards. Tests: `test/preview-seed.e2e-spec.ts` and `src/database/preview-seed/preview-seed.safety.spec.ts`.
+
 ## Only the gateway may reach the server (the origin secret)
 
 The server's task sits in the AWS network where only API Gateway's security group may reach it, but one wrong setting there would open it to the internet. So the server also checks a shared secret, a second lock (OWASP API8 and API9).

@@ -1,0 +1,113 @@
+# Store review and tester access
+
+**In plain words:** this page says who uses which copy of the system, and exactly what to type into App Store Connect and Google Play so the store reviewers can open the members' area. The short version: **people who test the app before it is released use the preview app and the preview system, with made-up data. The stores' own reviewers test the real app, because that is the file they approve, so they use the production system with two accounts made only for them.** Nothing from preview ever reaches production.
+
+**State (2026-12-20):** written ahead of the first build. The preview and production systems are not deployed yet ([aws-setup.md](./aws-setup.md)), so the accounts below are created on the day each system exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
+
+## Who uses what
+
+| Who | App they install | System it talks to | Data | How they sign in |
+|---|---|---|---|---|
+| The team, daily work | Development build (`com.alleithracing.app`) | Our server on this computer and the development AWS account | Fake | The three development accounts ([local-accounts.md](./local-accounts.md)) |
+| Testers: TestFlight (internal and external) and Google Play internal and closed testing | **Al Leith Preview** (`com.alleithracing.app.preview`), EAS profile `preview` | The **preview** AWS account (`api-preview.al-leithracing.com`) | Made-up sample data (below), plus whatever testers add | Accounts the owner invites in the preview system |
+| Apple App Review and Google Play review of the **store listing** | **Al Leith Racing** (`com.alleithracing.app`), EAS profile `production`, the exact file that will ship | The **production** AWS account (`api.al-leithracing.com`) | The real public content, and the review accounts' own content | Two review accounts the owner invites in production |
+| Real members, after release | Al Leith Racing from the stores | Production | Real | Accounts the system admin invites |
+
+**Why reviewers cannot use preview.** Both stores review the file that will be released, and Apple's rule 2.1 asks us to "turn on your back-end service" for it. A store build that quietly switches to another server for reviewers is rejected or flagged, so we never build one (decision 0093 turned that option down). The production app therefore talks only to production, and the review accounts live there.
+
+**Check against the deploy plan (2026-12-20).** This agrees with the plan's decision D1 and section 4.1, with the three builds in [environments.md](./environments.md) and with `eas.json`. Two corrections to older wording were made: the preview app is called "Al Leith Preview" on the phone (the plan said "ALR Preview"), and TestFlight's external testers are reviewed by Apple against the **preview** app with a **preview** account, not the production review account ([releasing.md](./releasing.md), part 6).
+
+## What a review account may see
+
+The review accounts are an **owner** and a **trainer**, never the system admin, so a reviewer cannot change the stable's data or other people's accounts.
+
+- Make them **before launch**, while production holds only the stable's public facts. Then the owner account sees nothing private: the only updates, horses and races are those the review trainer account posts on purpose (a few clearly named samples, free stock video or a plain photo, no real person's face or data).
+- An owner account sees **every** trainer's updates, races and horses by design. So after launch, **do not give a store reviewer the owner account for a later update without checking what real members have posted**. If that is a worry, the answer is a small server change: mark review accounts so a review owner sees only content from review accounts (the deploy plan calls it R2). It is not built; say so before the first update after launch.
+- Keep them: the stores check again on every update. Never delete them.
+
+## How the owner makes a review account (production)
+
+The owner makes every AWS click and every store entry; Claude never does ([root `CLAUDE.md`](../../CLAUDE.md)).
+
+1. Install the first **production** build (from TestFlight internal testing or Play internal testing, which need no store review) and sign in as the production system admin, made with `npm run admin:first` ([backend deploy.md](../../backend/docs/deploy.md)).
+2. Account, Admin, Members, Invite. Name **Review Owner**, role **Owner**, an e-mail address the company controls (a plus-address such as `<company mailbox>+review-owner@<domain>` works). Repeat for **Review Trainer**, role **Trainer**. The invitation e-mail holds a temporary password that lasts **7 days**.
+3. On a phone, sign in with the temporary password and **choose the real password** (the Set your password screen). The account then shows as "Confirmed" in Cognito. A temporary password left unused would expire and get the app rejected. Choose a long password of your own; no one-time codes are asked anywhere (multi-factor sign-in is off, and Face ID is optional after signing in).
+4. Agree to the community rules on the first sign-in, as every member does.
+5. Sign in as **Review Trainer**: add two sample horses ("Review Horse One", "Review Horse Two") and post one short video update on each and one race. Sign in as **Review Owner** and check they appear. Keep the posts plain and non-sensitive.
+6. Put both passwords in the company password manager. Never in the repository, chat or documents.
+
+## What to paste in the stores
+
+Replace the text in angle brackets. Keep it in English; both stores read English.
+
+### Apple: App Store Connect, the version, App Review Information
+
+- **Sign-in required:** on.
+- **User name:** the Review Owner e-mail. **Password:** its password.
+- **Notes:**
+
+> Al Leith Racing is the app of a racing stable in the United Arab Emirates. The Home, Team, Wins and Search screens are public and need no sign-in. The members' area (Updates, Races, Horses, Account) is private: there is no sign-up, the stable's administrator invites each person.
+>
+> To see the members' area, tap Sign in and use the account above (role: owner). It sees the updates, races and horses of all trainers. A second account, with the trainer role, is below; a trainer posts video updates and adds their own horses and races.
+> Trainer account: <Review Trainer e-mail> / <password>
+>
+> No one-time code or second step is asked. The server is on for the whole review. The accounts hold only sample content made for this review.
+> Members can report a post, a comment or a person; the stable's administrator reviews reports and removes content or access. Settings has Delete account, which deletes the account at once. If you try it, tell us in the review message and we will invite the account again.
+> Contact: <name>, <phone>, <e-mail>.
+
+### Google: Play Console, App content, App access
+
+- Choose **All or some functionality is restricted**, then **Add instructions** (up to five sets). Add:
+  1. **Name:** Review Owner. **Username:** its e-mail. **Password:** its password. **Any other information:** `Tap Sign in and enter the e-mail and password. Role: owner (sees every trainer's updates, races and horses). No one-time code is needed.`
+  2. **Name:** Review Trainer, its e-mail and password, and: `Role: trainer (posts video updates, adds own horses and races).`
+  3. A third set for the automatic pre-launch report, a separate trainer-or-owner account made the same way (the report may sign in often), if you want it kept apart.
+- Say in the first set's notes: `The Home, Team, Wins and Search screens are public. The members' area is invite-only, so these accounts are provided.`
+- Sign-in details must work at all times, from any country, with no expiry (Google's rule, [releasing.md](./releasing.md)). The live firewall must not block countries.
+
+### TestFlight external testers and Play internal or closed testing: the **preview** app
+
+- In App Store Connect, the **Al Leith Preview** app record, Test Information: sign-in required, a preview owner account and a preview trainer account made as below, and a note saying the app is a test copy with made-up data.
+- In Google Play, the preview app's testers list is by e-mail. Each tester needs their own invited account in the preview system.
+
+## How the owner prepares preview (testers)
+
+Once the preview system is deployed (steps with the commands: [backend deploy.md](../../backend/docs/deploy.md#sample-data-for-testers-preview-only)):
+
+1. Run the migration, make the first system admin and sign in once to choose its password.
+2. Run the public content task and the **preview sample data** task. The sample data is four made-up members who cannot sign in (so no test account exists by accident), four horses, races, past wins and six video updates. It makes no sign-in account on purpose.
+3. In the preview app, as the admin: Account, Admin, Members, Invite one account per tester (role owner to see all the sample content; trainer to try posting). Give each tester their e-mail and tell them to sign in within 7 days and choose a password.
+4. For TestFlight external review, invite a **Preview Review Owner** and **Preview Review Trainer** the same way and paste them into Test Information.
+
+## Changing a review password after a review
+
+Apple warns that credentials that "expire or change before your review starts" can reject a submission. So:
+
+1. Change a password only **after** the store has finished reviewing (approved or rejected), never while a submission is waiting.
+2. Sign in to the production app as the review account, Settings, Change password (the current one, then a new one of at least 12 characters twice). Our server never sees either password.
+3. Put the new password in the company password manager, then in App Store Connect and Play Console **before the next submission**.
+4. If a reviewer deleted the account, the system admin invites the same e-mail again (Members, Invite), and steps 3 to 5 of "How the owner makes a review account" are repeated.
+5. If a password was shared by mistake, change it at once and check the admin record (Account, Admin, Record) for what the account did.
+
+## What keeps the two systems apart
+
+| Layer | Preview | Production | What it means |
+|---|---|---|---|
+| AWS account | Own account | Own account | Keys, roles, bills and permissions cannot cross. Nothing in one account can reach the other's database |
+| Database (RDS) | Own, in the preview account | Own, in the production account | A preview server has no password for the production database and cannot reach it |
+| Sign-in pool (Cognito) | Own pool and app client | Own pool and app client | A tester's pass is signed by another pool: the production server accepts only its own pool and client, so it turns a preview pass away |
+| File storage (S3) | Own bucket | Own bucket | Photos and videos stay apart |
+| Server address | `api-preview.al-leithracing.com` | `api.al-leithracing.com` | The app is built for one address |
+| Server setting | `APP_ENV=preview` | `APP_ENV=production` | A deployed server without it does not start; sample data is refused outside preview (decision 0100) |
+| The app | Own name, ID, link scheme and update channel | Store app | Preview sits beside the store app on a phone and is never released as it |
+| Build guard | Stops a preview build whose address or pool is production's or is not named preview | Stops a production build whose address or pool is development's, preview's, a computer or a non-https one | A test build cannot be sent to a store by mistake: the build fails in seconds with a list of what is wrong ([environments.md](./environments.md)) |
+
+The guard knows the exact preview and production pool IDs and addresses only after each system exists: the day it does, they are added to `KNOWN` in `app.config.ts` ([decision 0093](./decisions/0093-app-builds-per-environment.md)). Until then it checks their shape.
+
+## Checklist before each store submission
+
+- [ ] The production system is up, and both review accounts sign in on a phone with the production build.
+- [ ] Both show "Confirmed" in Cognito; the passwords in the password manager match the stores.
+- [ ] The review trainer's sample posts are there; nothing real or private is visible to the review owner.
+- [ ] The notes and sign-in details above are pasted in both stores, with a working contact.
+- [ ] The firewall does not block countries.
+- [ ] The preview app's Test Information holds the preview accounts, not the production ones.

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, like, ne, sql } from 'drizzle-orm';
 import type { Database, Transaction } from '../database/database.js';
 import {
   horses,
@@ -36,9 +36,11 @@ export type DevSeedResult =
   | { done: false; reason: 'no-trainer' | 'many-trainers' };
 
 // Each clip is used once (video_key is unique), so a clip already in the database means its update is there too.
+// `reactorEmails` (a SQL pattern such as "%@example.test") limits who likes, comments and views to the sample accounts, so real members are never given a reaction.
 export async function seedDevTestUpdates(
   db: Database | Transaction,
   trainerName: string = DEV_TRAINER_NAME,
+  reactorEmails?: string,
 ): Promise<DevSeedResult> {
   return db.transaction(async (tx) => {
     // Two runs at the same moment wait for each other, so both cannot see the same clip as missing.
@@ -112,7 +114,7 @@ export async function seedDevTestUpdates(
       newIds.push(update!.id);
     }
 
-    const counts = await addReactions(tx, newIds);
+    const counts = await addReactions(tx, newIds, reactorEmails);
     return {
       done: true,
       horseAdded,
@@ -137,7 +139,11 @@ async function addTestHorse(tx: Transaction, trainerId: string) {
 }
 
 // Only owners and the admin, because R5 counts only them in "Seen by"; only on new updates, so a rerun adds nothing.
-async function addReactions(tx: Transaction, updateIds: string[]) {
+async function addReactions(
+  tx: Transaction,
+  updateIds: string[],
+  reactorEmails?: string,
+) {
   const none = { likes: 0, comments: 0, views: 0 };
   if (updateIds.length === 0) return none;
   const people = await tx
@@ -147,6 +153,7 @@ async function addReactions(tx: Transaction, updateIds: string[]) {
       and(
         inArray(profiles.role, ['owner', 'system_admin']),
         ne(profiles.status, 'removed'),
+        reactorEmails ? like(profiles.email, reactorEmails) : undefined,
       ),
     )
     .orderBy(asc(profiles.id));
