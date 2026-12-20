@@ -104,6 +104,48 @@ describe('deleteOwnAccount', () => {
   });
 });
 
+describe('a retry after the answer was lost', () => {
+  const lostAnswer = () => {
+    globalThis.fetch = jest.fn(() =>
+      Promise.reject(new Error('offline')),
+    ) as unknown as typeof fetch;
+  };
+
+  it('counts a 401 as deleted, and leaves, because the old pass is refused once the account is gone', async () => {
+    lostAnswer();
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('network');
+    expect(leave).not.toHaveBeenCalled();
+    mockCallApi.mockResolvedValue({ ok: false, problem: 'signed-out' });
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('deleted');
+    expect(leave).toHaveBeenCalledTimes(1);
+    expect(mockProof.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts a 401 on the removal itself as deleted too', async () => {
+    lostAnswer();
+    await deleteOwnAccount('x', leave);
+    serverAnswers(401);
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('deleted');
+    expect(leave).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not read a plain 401 as deleted when no removal was lost', async () => {
+    mockCallApi.mockResolvedValue({ ok: false, problem: 'signed-out' });
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('signed-out');
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it('forgets a lost answer after ten minutes', async () => {
+    lostAnswer();
+    await deleteOwnAccount('x', leave);
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60_000);
+    mockCallApi.mockResolvedValue({ ok: false, problem: 'signed-out' });
+    await expect(deleteOwnAccount('x', leave)).resolves.toBe('signed-out');
+    expect(leave).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+});
+
 describe('deleteAnswerFor', () => {
   it.each<[ApiAnswer, string]>([
     [{ ok: true, data: null }, 'deleted'],
