@@ -47,6 +47,7 @@ export type SeedWin = {
   marginAr: string | null;
   fieldSize: number | null;
   prizeAed: number | null;
+  odds: string | null;
   reportEn: string | null;
   reportAr: string | null;
   photoAltEn: string | null;
@@ -415,6 +416,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'طول وربع',
     fieldSize: null,
     prizeAed: null,
+    odds: '4/6',
     reportEn: "Made all. Her first win in Al Leith Racing Club's colours.",
     reportAr:
       'تصدّرت من البداية للنهاية. أول فوز لها بألوان نادي Al Leith Racing.',
@@ -453,6 +455,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'رأس',
     fieldSize: 8,
     prizeAed: 43200,
+    odds: '12/1',
     reportEn: null,
     reportAr: null,
     photoAltEn:
@@ -490,6 +493,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn: 'His first run for Karl Burke.',
     reportAr: 'أول مشاركة له مع المدرّب كارل بيرك.',
     photoAltEn:
@@ -527,6 +531,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: 300000,
+    odds: null,
     reportEn: null,
     reportAr: null,
     photoAltEn:
@@ -564,6 +569,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn: null,
     reportAr: null,
     photoAltEn:
@@ -601,6 +607,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: 114000,
+    odds: '18/1',
     reportEn: 'Opening night of the Dubai Racing Carnival.',
     reportAr: 'الليلة الافتتاحية لكرنفال دبي للسباقات.',
     photoAltEn:
@@ -638,6 +645,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: '3¼ أطوال',
     fieldSize: null,
     prizeAed: 114000,
+    odds: '17/2',
     reportEn: 'At the Dubai Racing Carnival.',
     reportAr: 'خلال كرنفال دبي للسباقات.',
     photoAltEn:
@@ -675,6 +683,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: 105000,
+    odds: '18/1',
     reportEn: 'First local win. Came from the back to lead in the final 50m.',
     reportAr: 'أول فوز محلي. انطلق من المؤخرة ليتصدّر في آخر 50 مترًا.',
     photoAltEn:
@@ -712,6 +721,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'ستة أطوال ونصف',
     fieldSize: 14,
     prizeAed: 43200,
+    odds: null,
     reportEn: 'Won on debut.',
     reportAr: 'فاز في أول مشاركة له.',
     photoAltEn:
@@ -749,6 +759,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'طول وربع',
     fieldSize: null,
     prizeAed: null,
+    odds: '9/1',
     reportEn: 'A Class 2 heritage handicap.',
     reportAr: 'هاندكاب التراث من الفئة الثانية.',
     photoAltEn:
@@ -786,6 +797,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'طول وثلاثة أرباع',
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn:
       'The 14th leg of the 33rd UAE President Cup for Purebred Arabians.',
     reportAr:
@@ -825,6 +837,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'رقبة',
     fieldSize: null,
     prizeAed: null,
+    odds: '12/1',
     reportEn: "Jockey Jack Nicholls's first Group win.",
     reportAr: 'أول فوز في سباقات المجموعات للفارس جاك نيكولز.',
     photoAltEn:
@@ -862,6 +875,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: '3 أطوال',
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn: 'Took the lead 150m out.',
     reportAr: 'تصدّر قبل 150 مترًا من النهاية.',
     photoAltEn:
@@ -899,6 +913,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'أنف',
     fieldSize: null,
     prizeAed: null,
+    odds: '8/1',
     reportEn:
       "Earned a place in the Breeders' Cup Turf Sprint. Jockey Jack Nicholls's first Group 1.",
     reportAr:
@@ -938,6 +953,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'ثلاثة أرباع الطول',
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn: 'For 3-year-old Purebred Arabian colts and geldings.',
     reportAr: 'للمهور والخصيان من الخيول العربية الأصيلة بعمر ثلاث سنوات.',
     photoAltEn:
@@ -976,6 +992,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'رقبة',
     fieldSize: null,
     prizeAed: null,
+    odds: null,
     reportEn: 'Her first win, at her tenth start, in a maiden for 3-year-olds.',
     reportAr:
       'فوزها الأول، في مشاركتها العاشرة، في سباق مبتدئين للخيول بعمر ثلاث سنوات.',
@@ -1016,6 +1033,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: 99000,
+    odds: null,
     reportEn:
       'Won on his first start, in a maiden for 2-year-olds. Bred in the USA by Caliburn Farm.',
     reportAr:
@@ -1057,6 +1075,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: '3.29 طول',
     fieldSize: 14,
     prizeAed: 39600,
+    odds: null,
     reportEn: 'His first win, at his second start, in a maiden.',
     reportAr: 'فوزه الأول، في مشاركته الثانية، في سباق مبتدئين.',
     photoAltEn:
@@ -1094,6 +1113,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: 'طولان وربع',
     fieldSize: 9,
     prizeAed: null,
+    odds: '11/10 favourite',
     reportEn: 'Won on his first start, in a novice race for 2-year-olds.',
     reportAr: 'فاز في مشاركته الأولى، في سباق مبتدئين للخيول بعمر سنتين.',
     photoAltEn:
@@ -1131,6 +1151,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: '0.74 طول',
     fieldSize: 5,
     prizeAed: 43200,
+    odds: null,
     reportEn: 'Won on his first start, in a maiden.',
     reportAr: 'فاز في مشاركته الأولى، في سباق مبتدئين.',
     photoAltEn:
@@ -1168,6 +1189,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: null,
     fieldSize: null,
     prizeAed: 99000,
+    odds: null,
     reportEn: 'Race 1, a maiden for 2-year-olds. Bred in the USA.',
     reportAr:
       'الشوط الأول، سباق مبتدئين للخيول بعمر سنتين. من إنتاج الولايات المتحدة.',
@@ -1206,6 +1228,7 @@ export const SEED_WINS: SeedWin[] = [
     marginAr: '2.57 طول',
     fieldSize: 16,
     prizeAed: 300000,
+    odds: null,
     reportEn:
       "His second UAE Breeders' Cup in a row, in a race for UAE-bred Purebred Arabians.",
     reportAr:

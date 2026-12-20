@@ -17,6 +17,7 @@ type Snapshot = {
     slug: string;
     raceDate: string;
     raceNameEn: string;
+    odds: string | null;
     horseId: string;
     trainerIds: string[];
   }[];
@@ -80,6 +81,7 @@ describe('the content seed against the app snapshot', () => {
       const seed = SEED_WINS.find((w) => w.slug === mine.slug);
       expect(seed?.raceDate).toBe(mine.raceDate);
       expect(seed?.raceNameEn).toBe(mine.raceNameEn);
+      expect(seed?.odds).toBe(mine.odds);
       expect(seed?.horseSlug).toBe(horseSlug.get(mine.horseId));
       expect(seed?.trainerSlugs).toEqual(
         mine.trainerIds.map((id) => trainerSlug.get(id)),
