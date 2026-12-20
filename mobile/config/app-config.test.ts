@@ -13,15 +13,37 @@ const live: BuildSettings = {
   userPoolId: 'me-central-1_AbC123xyz',
   clientId: 'abc123def456',
 };
-const preview: BuildSettings = { ...live, apiUrl: 'https://api.preview.al-leithracing.com' };
+const preview: BuildSettings = {
+  apiUrl: 'https://api-preview.al-leithracing.com',
+  userPoolId: 'eu-north-1_PrEvIeW01',
+  clientId: 'abc123def456',
+};
 
 describe('buildProblems', () => {
   it('accepts a production build with a public https address and a UAE pool', () => {
     expect(buildProblems('production', live)).toEqual([]);
   });
 
-  it('accepts a preview build with a preview address', () => {
+  it('accepts a preview build with a preview address and a Stockholm pool', () => {
     expect(buildProblems('preview', preview)).toEqual([]);
+    expect(
+      buildProblems('preview', { ...preview, apiUrl: 'https://api.preview.al-leithracing.com' }),
+    ).toEqual([]);
+  });
+
+  it('stops a preview build whose pool is not in Stockholm', () => {
+    const problems = buildProblems('preview', { ...preview, userPoolId: 'me-central-1_AbC123xyz' });
+    expect(problems.join(' ')).toContain('runs in eu-north-1');
+  });
+
+  it('stops a preview build that points at the development pool', () => {
+    const problems = buildProblems('preview', { ...preview, userPoolId: 'eu-north-1_iZByxbCxz' });
+    expect(problems.join(' ')).toContain('belongs to development');
+  });
+
+  it('stops a production build whose pool is in Stockholm', () => {
+    const problems = buildProblems('production', { ...live, userPoolId: 'eu-north-1_PrEvIeW01' });
+    expect(problems.join(' ')).toContain('runs in me-central-1');
   });
 
   it('stops a production build that points at the development pool', () => {
@@ -43,7 +65,12 @@ describe('buildProblems', () => {
   });
 
   it('stops a production build that names a non-live environment', () => {
-    for (const host of ['api.preview.al-leithracing.com', 'dev.al-leithracing.com']) {
+    for (const host of [
+      'api.preview.al-leithracing.com',
+      'api-preview.al-leithracing.com',
+      'api-dev.al-leithracing.com',
+      'dev.al-leithracing.com',
+    ]) {
       expect(buildProblems('production', { ...live, apiUrl: `https://${host}` })[0]).toContain(
         'non-live',
       );

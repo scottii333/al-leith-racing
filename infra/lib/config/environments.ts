@@ -9,7 +9,7 @@ export type EnvironmentName = (typeof ENVIRONMENT_NAMES)[number];
 
 // What differs between the places, apart from where they are. Plan: mobile/docs/decisions/0035-aws-only.md.
 export interface EnvironmentSettings {
-  /** Starting region when none is given; the dev account stays in Stockholm until the move (decision 0054). */
+  /** Starting region when none is given. Development and preview stay in Stockholm, production is in the UAE (decisions 0054, 0104). */
   defaultRegion: string;
   /** A second copy of the database in another zone, for a failure of one data centre. */
   databaseMultiZone: boolean;
@@ -64,7 +64,7 @@ export const ENVIRONMENT_SETTINGS: Record<
     apiDomain: 'api-dev.al-leithracing.com',
   },
   preview: {
-    defaultRegion: 'me-central-1',
+    defaultRegion: 'eu-north-1',
     databaseMultiZone: false,
     databaseSize: 'micro',
     databaseStorageGb: { start: 20, max: 100 },

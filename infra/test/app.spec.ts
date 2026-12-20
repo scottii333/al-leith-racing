@@ -27,7 +27,7 @@ describe('buildApp', () => {
     for (const stack of assembly.stacks) {
       expect(stack.environment).toMatchObject({
         account: '123456789012',
-        region: 'me-central-1',
+        region: 'eu-north-1',
       });
     }
   });

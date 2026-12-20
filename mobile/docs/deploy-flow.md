@@ -9,7 +9,7 @@
 | Place | AWS account | Who uses it | Data |
 |---|---|---|---|
 | Development | "Al Leith Racing Development" (hand-made) | The owner and Claude, daily | Fake data. The server and database run on this computer. |
-| Preview | Its own account, UAE | Testers on TestFlight and Google Play testing | Fake and demo data only |
+| Preview | Its own project, Stockholm for now ([decision 0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Testers on TestFlight and Google Play testing | Fake and demo data only |
 | Production | Its own account, UAE | Everyone, from the stores | Real data |
 
 Each place has its own AWS account, so its own keys, database, sign-in pool, photo bucket and bill. A tester signs in to the preview pool; the production server only accepts passes from the production pool, so a tester pass is refused there. The preview app is a separate app on the phone (`com.alleithracing.app.preview`, named "Al Leith Preview") that only knows the preview server ([decision 0093](./decisions/0093-app-builds-per-environment.md)).
@@ -29,6 +29,7 @@ Each place has its own AWS account, so its own keys, database, sign-in pool, pho
 
 Each step is small, and the owner says "done" before the next one.
 
+0. **Make the preview project first, on the credits (decision 0104).** In AWS Settings: Project, Create project, "Al Leith Racing Preview" (it lands in Stockholm), then a monthly cost budget with several alarms. Do this **before** step 1, because after activation AWS allows only member accounts. Steps 2 to 8 below then run for preview in Stockholm (`AWS_REGION` `eu-north-1`); production waits for step 1.
 1. **Decide and press "Activate advanced features"** in AWS Settings ([issue #134](./decisions/0054-aws-development-in-stockholm.md)). It is one decision for both apps, cannot be undone and ends the Free plan. It unlocks the UAE region and the separate preview and production accounts.
 2. **Create the two accounts** ("Al Leith Preview", "Al Leith Production"), turn on two-step sign-in, and make a **budget alarm** in each before anything else.
 3. **Bootstrap the AWS tool once per account** (`npx cdk bootstrap`), from the owner's terminal.
@@ -36,7 +37,7 @@ Each step is small, and the owner says "done" before the next one.
 5. **Create the first system admin** in the preview pool (as on 2026-12-14), and the one-off database setup. In preview only, then run the public content task and the sample data task (`seed:preview`, which refuses to run anywhere else, [decision 0100](./decisions/0100-sample-data-only-in-preview.md), [steps](../../backend/docs/deploy.md#sample-data-for-testers-preview-only)). Production gets the public content task but never sample data.
 6. **Tell GitHub about the preview place** (Settings, Environments, no keys anywhere):
    - Create the Environment `preview`. Under "Deployment branches" allow only `main`.
-   - In it, add three **variables** (not secrets): `AWS_REGION` (`me-central-1`), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and, when the server has its address, `API_HEALTH_URL` (the server's `/health` address, so the deploy checks it answers).
+   - In it, add three **variables** (not secrets): `AWS_REGION` (`eu-north-1` for preview, `me-central-1` for production), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and, when the server has its address, `API_HEALTH_URL` (the server's `/health` address, so the deploy checks it answers).
    - In Settings, Secrets and variables, Actions, Variables (the repository ones), add `PREVIEW_DEPLOY_ENABLED` = `true`. This is the switch: delete it or set it to anything else and preview deploys stop.
 7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
 8. **Build the preview app** (`eas build --profile preview`, after the owner's yes) and send it to TestFlight and the Google Play internal testing track for testers.
