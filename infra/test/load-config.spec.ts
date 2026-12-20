@@ -18,7 +18,7 @@ describe('loadConfig', () => {
     expect(config).toMatchObject({
       name: 'preview',
       account: DUMMY_ACCOUNT,
-      region: 'me-central-1',
+      region: 'eu-north-1',
       keepDataOnDelete: false,
     });
   });
@@ -56,6 +56,15 @@ describe('loadConfig', () => {
         keepDataOnDelete: false,
       });
     }
+  });
+
+  it('puts production in the UAE and development and preview in Stockholm', () => {
+    const region = (env: string) =>
+      loadConfig(sources({ env, account: DUMMY_ACCOUNT })).region;
+
+    expect(region('production')).toBe('me-central-1');
+    expect(region('preview')).toBe('eu-north-1');
+    expect(region('development')).toBe('eu-north-1');
   });
 
   it('keeps the development account in Stockholm until the move', () => {

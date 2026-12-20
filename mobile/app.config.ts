@@ -13,8 +13,12 @@ export type BuildSettings = {
   clientId: string | undefined;
 };
 
-/** UAE: where preview and production run (decision 0035). Development stays in Stockholm (0054). */
-const DEPLOYED_REGION = 'me-central-1';
+/** Production runs in the UAE (decision 0035). Preview and development stay in Stockholm until the live setup (decisions 0054, 0104). */
+const REGION_OF: Record<AppVariant, string> = {
+  development: 'eu-north-1',
+  preview: 'eu-north-1',
+  production: 'me-central-1',
+};
 
 /**
  * The addresses we already know for each kind of build, so one can never be built with another's.
@@ -41,14 +45,15 @@ function addressProblems(variant: AppVariant, apiUrl: string | undefined): strin
   const host = hostOf(apiUrl);
   if (!host) return ['EXPO_PUBLIC_API_URL must be an https address.'];
   const problems: string[] = [];
-  const labels = host.split('.');
+  // Split on dots and dashes, so both api.preview.example.com and api-preview.example.com name their environment.
+  const words = host.split(/[.-]/);
   if (PRIVATE_HOST.test(host)) {
     problems.push(`EXPO_PUBLIC_API_URL points at ${host}, which is not a public server.`);
   }
-  if (variant === 'production' && labels.some((label) => NOT_LIVE_WORDS.includes(label))) {
+  if (variant === 'production' && words.some((word) => NOT_LIVE_WORDS.includes(word))) {
     problems.push(`A production build must not use ${host}: it names a non-live environment.`);
   }
-  if (variant === 'preview' && !labels.includes('preview')) {
+  if (variant === 'preview' && !words.includes('preview')) {
     problems.push(`A preview build must use a preview address, not ${host}.`);
   }
   const own = KNOWN[variant].apiHosts;
@@ -66,8 +71,8 @@ function poolProblems(variant: AppVariant, userPoolId: string, clientId: string 
   const problems: string[] = [];
   const region = POOL_ID.exec(userPoolId)?.[1];
   if (!region) problems.push('EXPO_PUBLIC_COGNITO_USER_POOL_ID is not a Cognito pool ID.');
-  else if (region !== DEPLOYED_REGION) {
-    problems.push(`The pool is in ${region}, but ${variant} runs in ${DEPLOYED_REGION}.`);
+  else if (region !== REGION_OF[variant]) {
+    problems.push(`The pool is in ${region}, but ${variant} runs in ${REGION_OF[variant]}.`);
   }
   if (!clientId || !/^[a-z0-9]+$/.test(clientId)) {
     problems.push('EXPO_PUBLIC_COGNITO_CLIENT_ID is missing or not a Cognito client ID.');

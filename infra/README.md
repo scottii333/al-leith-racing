@@ -9,7 +9,7 @@
 | Place | AWS account | Region | What it is for |
 |---|---|---|---|
 | `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) until the move | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only for the later move to the UAE and is not deployed. |
-| `preview` | its own new account | UAE (`me-central-1`) | Testers on TestFlight and Google Play testing. Fake and demo data only. |
+| `preview` | its own new project | Stockholm (`eu-north-1`) on the credits, [decision 0104](../mobile/docs/decisions/0104-preview-in-stockholm-on-the-credits.md) | Testers on TestFlight and Google Play testing. Fake and demo data only. |
 | `production` | its own new account | UAE (`me-central-1`) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
 
 Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
