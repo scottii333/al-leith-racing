@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import {
+  addressWithPassword,
   databaseConnection,
   databaseConnectionFromProcess,
 } from './connection.js';
@@ -60,5 +61,19 @@ describe('databaseConnectionFromProcess', () => {
     expect(() => databaseConnectionFromProcess({ DATABASE_URL: url })).toThrow(
       /DATABASE_SSL/,
     );
+  });
+
+  it('puts a separately given password into the address, encoded', () => {
+    expect(
+      databaseConnection({
+        DATABASE_URL: 'postgres://alr_app@localhost:5433/alr',
+        DATABASE_PASSWORD: 'p@ss/word',
+        DATABASE_SSL: false,
+      }).connectionString,
+    ).toBe('postgres://alr_app:p%40ss%2Fword@localhost:5433/alr');
+  });
+
+  it('leaves the address as it is when no separate password is given', () => {
+    expect(addressWithPassword(url)).toBe(url);
   });
 });

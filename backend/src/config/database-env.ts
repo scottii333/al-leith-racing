@@ -9,6 +9,8 @@ export function isLocalDatabase(url: string) {
 // The database settings alone, so a one-off task (migrations) needs no Cognito settings.
 export const databaseShape = {
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // The password kept apart from the address, so on AWS the address is a plain setting and only the password comes from Secrets Manager. The address then carries the user name and no password.
+  DATABASE_PASSWORD: z.string().min(1).optional(),
   // Encrypts the link to the database and checks who answers. Required for any database that is not on this computer.
   DATABASE_SSL: z.stringbool().default(false),
   // The certificates to trust; empty means the Amazon RDS bundle kept in certs/ (the RDS rule, decision 0035).
@@ -23,6 +25,12 @@ export function checkDatabaseTls(
   context: z.RefinementCtx,
 ) {
   const url = new URL(env.DATABASE_URL);
+  if (env.DATABASE_PASSWORD !== undefined && url.password !== '')
+    context.addIssue({
+      code: 'custom',
+      path: ['DATABASE_PASSWORD'],
+      message: 'the password is in the address already; give it only once',
+    });
   // The pg library lets a "?sslmode=disable" in the address beat our setting, so TLS is set only by DATABASE_SSL.
   if ([...url.searchParams.keys()].some((key) => /^(ssl|uselibpq)/i.test(key)))
     context.addIssue({

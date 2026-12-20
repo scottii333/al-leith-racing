@@ -32,6 +32,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | Command | What it does |
 |---|---|
 | `npm run check` | Types, code rules, formatting and the fast tests. Run before every commit. |
+| `TEST_AS_APP_ROLE=1 npm run test:e2e` | The same, with the database built as AWS builds it and every file run as the restricted server user (decision 0101). Run it before a change to the database. |
 | `npm run test:e2e` | Starts the whole server on a throwaway test database and calls every address, and checks that the database refuses bad data. Needs `npm run db:up`. |
 | `npm run build` then `npm run start:prod` | Builds and runs the server the way AWS will. |
 | `docker build -t alr-api backend` (from the repository root) | Packs the server as the container image AWS will run. Not pushed anywhere; see [docs/deploy.md](./docs/deploy.md). |
