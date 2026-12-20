@@ -34,6 +34,8 @@ Decided 2026-12-11: a **public listing** on both stores. Anyone can download the
 | Quick fixes | EAS Update (over the air), `expo-updates` in the app ([decision 0052](./decisions/0052-over-the-air-updates.md)) | Words, images and screen code only. Never for new phone features. |
 | Developer version of the app | `expo-dev-client`, `npx expo run:ios` (on this Mac) or `eas build --profile development` | Only when a trigger in [decision 0011](./decisions/0011-expo-go-until-needed.md) happens. Until then, Expo Go. |
 
+**No automatic app builds.** GitHub Actions deploys the server ([deploy-flow.md](./deploy-flow.md)) but never runs `eas build`, `eas submit` or `eas update`: each of those still waits for the owner's yes.
+
 ## Rules for builds, submissions and quick fixes
 
 Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They apply to anyone working on the app, including Claude through the terminal or the Expo connector (which has the Developer role in the Expo organization):

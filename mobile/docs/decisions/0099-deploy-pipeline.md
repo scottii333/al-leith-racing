@@ -1,0 +1,43 @@
+# 0099 — GitHub deploys the server with a short-lived pass, never with stored keys; the owner still deploys the AWS setup
+
+**State:** Accepted (lead's choice under the owner's standing instruction, 2026-12-20)   **Date:** 2026-12-20
+
+**In plain words:** GitHub can put a new version of our server on AWS, but it can do nothing else there. It proves who it is with a token that lives minutes, AWS gives it a pass that lasts at most one hour, and the pass only fits one repository, one workflow, the `main` branch and one place (preview or production). Changing the AWS setup itself (`cdk deploy`) stays with the owner. Production also waits for the owner's approval in GitHub.
+
+## What we decided
+
+- **GitHub OIDC, no stored keys** (root rule, [decision 0035](./0035-aws-only.md)). Each account gets an identity provider for `token.actions.githubusercontent.com` and one role, `alr-<place>-github-deploy`, in the `pipeline` stack. The sign-in follows [GitHub's OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) and [AWS's condition keys for OIDC](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#condition-keys-wif).
+- **The trust is exact, with no wildcard.** The role is assumed only when all four hold: the audience is `sts.amazonaws.com`; the subject is `repo:scottii333/al-leith-racing:environment:<place>`; the repository's GitHub id is ours (a deleted and re-created repository of the same name would not match); and the workflow is `deploy-backend.yml` on `refs/heads/main`. The session lasts at most 1 hour.
+- **What the role may do** (all limited to the names of its own place, `alr-<place>-...`): log in to and push images to the server's image store; read and add a numbered copy of the server's task definition (AWS cannot narrow these two to one name, nothing more); run the one-off migrate task on its own cluster; update and watch its own service; hand the server's own roles to ECS tasks and to nothing else; in production only, copy the database (`alr-production-predeploy-...`) before a migration. It has no CloudFormation, no secrets, no IAM changes, no admin policy.
+- **`cdk deploy` stays an owner action.** A role that can run CloudFormation can create or delete anything in the account, so it would be an administrator reachable from GitHub. Making infrastructure changes by hand-run `cdk deploy` after reading `cdk diff` is slower and is what the owner chose to learn from (root `CLAUDE.md`).
+- **The image is the only thing CI changes.** The deploy copies the live task definition, changes the image, registers it, runs the migration with it, and moves the service. Everything else about the server stays as the owner deployed it.
+- **Preview deploys itself, production never does.** Preview on a push to `main`, once the repository variable `PREVIEW_DEPLOY_ENABLED` is `true`. Production only by a manual run, behind the GitHub Environment `production` with the owner as required reviewer and `PRODUCTION_DEPLOY_ENABLED`. Both Environments allow only `main`. A run for an older commit is allowed only when that commit is on `main`.
+- **Actions are pinned by their commit id**, not a version tag, so a moved tag cannot change what runs. Versions checked on each action's releases on 2026-12-20: `actions/checkout` v7.0.1 (2026-07-20), `aws-actions/configure-aws-credentials` v6.3.3 (2026-12-15), `aws-actions/amazon-ecr-login` v2.2.1 (2026-12-11). Dependabot proposes updates to them.
+- **No automatic app builds.** `eas build`, `eas submit` and `eas update` keep needing the owner's yes ([releasing.md](../releasing.md)).
+
+## Pros (what we gain)
+
+- No AWS key exists to leak or rotate. A stolen GitHub token is worthless to AWS after minutes.
+- A mistake or a takeover of GitHub can at worst deploy another build of our server, and production still waits for the owner.
+- The deploy is the same every time, runs the migration first and stops when it fails, and keeps a database copy before every production migration.
+- Preview and production are different accounts with different roles: preview's pass is useless in production.
+
+## Cons and risks (what it costs)
+
+- **Drift from `cdk deploy`:** the image moves outside CloudFormation. A later `cdk deploy` of the `api` stack would put back the image written in the stack, unless the stack reads the current one. The `api` stack must therefore not pin an image tag that CI replaces (see the notes in `infra/README.md`).
+- The role names must match what the `api` stack makes (`alr-<place>-api` for the image store, cluster, service and task family; roles named `alr-<place>-api-...`). A test pins the names on this side; the `api` stack uses the same helper (`deployNames`).
+- Two statements use `*` because AWS offers no narrower target: the login token for the image store, and reading or registering a task definition. cdk-nag reports the wildcards; the one suppression names this decision.
+- GitHub's repository id is written in `infra/lib/config/deploy-names.ts`. If the repository is moved to another owner or re-created, trust fails (safely) until the id and name are updated and the stack is deployed again.
+- The workflow reads the migration result from the task's exit code; the reason is in the task's CloudWatch log, which the role cannot read. The owner looks it up in the console.
+
+## Other options we turned down, and why
+
+- **A stored AWS key in GitHub secrets:** works until someone copies it; against the root rule.
+- **A CI role that runs `cdk deploy`:** faster, but an administrator reachable from GitHub, and the owner wants to press each infrastructure change.
+- **One role for preview and production:** a single mistake would reach live data; they are separate accounts on purpose.
+- **Trusting any branch or any workflow of the repository:** a pull request branch could then get AWS access.
+- **A separate read-only role:** nothing in CI needs one yet; the deploy role's reads are part of its own work. Add one when a check of the live place runs on a schedule.
+
+## Reconsider when
+
+A second developer joins (add reviewers and branch rules), the server moves off ECS, or the owner wants infrastructure deploys from CI (then only with a role limited to one stack, a protected Environment and `cdk diff` shown first).

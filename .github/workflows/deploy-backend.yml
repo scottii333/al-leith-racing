@@ -1,0 +1,212 @@
+# In plain words: this puts a new version of our server (backend/) on AWS. It sends the server image to the
+# place's image store, runs the database migration as a one-off task, then moves the running server to the new
+# image and waits until it is healthy. It does nothing until the owner sets the GitHub settings listed in
+# mobile/docs/deploy-flow.md, and it never changes the AWS setup itself (that is `cdk deploy`, run by the owner).
+# Phone app builds are NOT started here: they stay a manual step with the owner's go (mobile/docs/releasing.md).
+name: Deploy backend
+
+on:
+  # Preview deploys itself after a change to the server reaches main, but only when the owner has switched it on.
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "!backend/**/*.md"
+      - ".github/workflows/deploy-backend.yml"
+  # Production is only ever started by hand, and then waits for the owner's approval (GitHub Environment "production").
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Where to deploy"
+        type: choice
+        options: [preview, production]
+        default: preview
+      commit:
+        description: "Commit on main to deploy (full 40-character id). Empty means the newest commit on main."
+        type: string
+        default: ""
+
+# Nothing is writable by default; only the deploy job below may ask AWS for a pass.
+permissions:
+  contents: read
+
+# One deploy per place at a time, and a running deploy is never cancelled halfway through a migration.
+concurrency:
+  group: deploy-backend-${{ inputs.environment || 'preview' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      environment: ${{ steps.plan.outputs.environment }}
+    steps:
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REQUESTED: ${{ inputs.environment }}
+          PREVIEW_ENABLED: ${{ vars.PREVIEW_DEPLOY_ENABLED }}
+          PRODUCTION_ENABLED: ${{ vars.PRODUCTION_DEPLOY_ENABLED }}
+        run: |
+          environment=preview
+          if [ "$EVENT" = "workflow_dispatch" ]; then environment="$REQUESTED"; fi
+
+          enabled=false
+          if [ "$environment" = "preview" ] && [ "$PREVIEW_ENABLED" = "true" ]; then enabled=true; fi
+          if [ "$environment" = "production" ] && [ "$PRODUCTION_ENABLED" = "true" ]; then enabled=true; fi
+
+          run=false
+          if [ "$REF" = "refs/heads/main" ] && [ "$enabled" = "true" ]; then run=true; fi
+
+          echo "environment=$environment" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ "$run" = "true" ]; then
+            echo "Deploying to $environment." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nothing deployed to $environment: it is not switched on (repository variable) or this is not main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    name: Deploy to ${{ needs.plan.outputs.environment }}
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The GitHub Environment holds this place's settings and, for production, the owner's approval.
+    environment: ${{ needs.plan.outputs.environment }}
+    permissions:
+      contents: read
+      # Only this job may ask AWS for a short-lived pass (OIDC); no AWS key is stored anywhere.
+      id-token: write
+    env:
+      PLACE: ${{ needs.plan.outputs.environment }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+      REQUESTED_COMMIT: ${{ inputs.commit }}
+    steps:
+      - name: Check the settings are there
+        run: |
+          missing=""
+          [ -n "$AWS_REGION" ] || missing="$missing AWS_REGION"
+          [ -n "$ROLE_ARN" ] || missing="$missing AWS_DEPLOY_ROLE_ARN"
+          if [ -n "$missing" ]; then
+            echo "::error::The GitHub Environment '$PLACE' is missing:$missing. See mobile/docs/deploy-flow.md."
+            exit 1
+          fi
+          case "$REQUESTED_COMMIT" in
+            "" | [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
+            *) echo "::error::The commit must be a hexadecimal commit id."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Only code that went through a reviewed pull request can be deployed: it must already be on main.
+      - name: Check the commit is on main
+        run: |
+          git merge-base --is-ancestor HEAD origin/main \
+            || { echo "::error::This commit is not on main, so it is not deployed."; exit 1; }
+          echo "IMAGE_TAG=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-duration-seconds: 3600
+
+      - name: Set the names of this place
+        run: |
+          {
+            echo "REPOSITORY=alr-$PLACE-api"
+            echo "CLUSTER=alr-$PLACE-api"
+            echo "SERVICE=alr-$PLACE-api"
+            echo "FAMILY=alr-$PLACE-api"
+            echo "DATABASE=alr-$PLACE-database"
+          } >> "$GITHUB_ENV"
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+
+      # A run repeated for the same commit finds its image already there and does not rebuild it.
+      - name: Build and push the server image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          image="$REGISTRY/$REPOSITORY:$IMAGE_TAG"
+          if aws ecr describe-images --repository-name "$REPOSITORY" --image-ids imageTag="$IMAGE_TAG" > /dev/null 2>&1; then
+            echo "The image for this commit is already in the store."
+          else
+            docker build --tag "$image" backend
+            docker push "$image"
+          fi
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      # The server's own settings stay as the owner deployed them; only the image changes.
+      - name: Make a new version of the server definition
+        run: |
+          current=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
+            --query 'services[0].taskDefinition' --output text)
+          aws ecs describe-task-definition --task-definition "$current" --query 'taskDefinition' > current.json
+          jq --arg image "$IMAGE" '
+            .containerDefinitions[0].image = $image
+            | {family, taskRoleArn, executionRoleArn, networkMode, containerDefinitions, volumes,
+               placementConstraints, requiresCompatibilities, cpu, memory, runtimePlatform,
+               ephemeralStorage, pidMode, ipcMode}
+            | with_entries(select(.value != null))' current.json > next.json
+          arn=$(aws ecs register-task-definition --cli-input-json file://next.json \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+          echo "TASK_DEFINITION=$arn" >> "$GITHUB_ENV"
+          echo "CONTAINER=$(jq -r '.containerDefinitions[0].name' next.json)" >> "$GITHUB_ENV"
+
+      # A copy of the real database first, so a bad migration can be undone. Preview holds fake data and skips it.
+      - name: Copy the database before the migration (production only)
+        if: env.PLACE == 'production'
+        run: |
+          snapshot="alr-production-predeploy-${IMAGE_TAG:0:12}-$(date -u +%Y%m%d%H%M%S)"
+          aws rds create-db-snapshot --db-instance-identifier "$DATABASE" --db-snapshot-identifier "$snapshot" > /dev/null
+          aws rds wait db-snapshot-available --db-snapshot-identifier "$snapshot"
+          echo "Database copy: $snapshot" >> "$GITHUB_STEP_SUMMARY"
+
+      # The same image and settings as the server, with one command: apply the database change files. A failure stops the deploy.
+      - name: Run the database migration
+        run: |
+          network=$(aws ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" \
+            --query 'services[0].networkConfiguration' --output json)
+          overrides=$(jq -cn --arg name "$CONTAINER" \
+            '{containerOverrides: [{name: $name, command: ["node", "dist/database/migrate.command.js"]}]}')
+          task=$(aws ecs run-task --cluster "$CLUSTER" --launch-type FARGATE \
+            --task-definition "$TASK_DEFINITION" --network-configuration "$network" \
+            --overrides "$overrides" --query 'tasks[0].taskArn' --output text)
+          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          if [ "$code" != "0" ]; then
+            echo "::error::The migration failed (exit code $code). The server was not changed. Read the task's log in CloudWatch."
+            exit 1
+          fi
+
+      - name: Move the server to the new image and wait until it is steady
+        run: |
+          aws ecs update-service --cluster "$CLUSTER" --service "$SERVICE" \
+            --task-definition "$TASK_DEFINITION" > /dev/null
+          aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"
+
+      - name: Check the server answers
+        if: env.HEALTH_URL != ''
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors --max-time 15 "$HEALTH_URL" > /dev/null
+
+      - name: Write the summary
+        run: |
+          {
+            echo "### Deployed to $PLACE"
+            echo "- Commit: \`$IMAGE_TAG\`"
+            echo "- Server definition: \`${TASK_DEFINITION##*/}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

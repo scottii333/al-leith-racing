@@ -1,10 +1,148 @@
+import { CfnOutput, Duration, Stack } from 'aws-cdk-lib';
+import {
+  CfnOIDCProvider,
+  FederatedPrincipal,
+  PolicyDocument,
+  PolicyStatement,
+  Role,
+} from 'aws-cdk-lib/aws-iam';
 import type { Construct } from 'constructs';
+import { deployNames, GITHUB } from '../config/deploy-names.js';
+import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 
-// Empty on purpose: the GitHub sign-in roles (OIDC, no stored keys) are added in their own pull request.
+const ISSUER = 'token.actions.githubusercontent.com';
+
+// GitHub Actions gets one short-lived role per place and nothing else: it can send the server image, run the migrate task and move the service to it. Changing AWS itself (cdk deploy) stays with the owner, so no role here can create or delete infrastructure.
 export class PipelineStack extends AlrStack {
+  public readonly deployRole: Role;
+
   constructor(scope: Construct, props: AlrStackProps) {
     super(scope, 'pipeline', props);
-    this.acknowledgeEmpty();
+    const { config } = this;
+    const names = deployNames(config);
+    const { account, region } = Stack.of(this);
+
+    const provider = new CfnOIDCProvider(this, 'GitHubProvider', {
+      url: `https://${ISSUER}`,
+      clientIdList: ['sts.amazonaws.com'],
+    });
+
+    // Only a run of the one deploy workflow, on main, of this exact repository, inside this place's GitHub Environment.
+    this.deployRole = new Role(this, 'DeployRole', {
+      roleName: names.roleName,
+      description: `GitHub Actions deploys the server to ${config.name}`,
+      maxSessionDuration: Duration.hours(1),
+      assumedBy: new FederatedPrincipal(
+        provider.attrArn,
+        {
+          StringEquals: {
+            [`${ISSUER}:aud`]: 'sts.amazonaws.com',
+            [`${ISSUER}:sub`]: `repo:${GITHUB.repository}:environment:${names.githubEnvironment}`,
+            [`${ISSUER}:repository_id`]: GITHUB.repositoryId,
+            [`${ISSUER}:job_workflow_ref`]: `${GITHUB.repository}/${GITHUB.deployWorkflow}@${GITHUB.branch}`,
+          },
+        },
+        'sts:AssumeRoleWithWebIdentity',
+      ),
+      inlinePolicies: {
+        deploy: new PolicyDocument({
+          statements: this.deployStatements(names, account, region),
+        }),
+      },
+    });
+
+    suppress(this.deployRole, {
+      id: 'AwsSolutions-IAM5',
+      reason:
+        'Each wildcard is a name prefix of this place or an AWS call that cannot be limited to one resource (login token, task definition registration); the reasons are in decision 0098.',
+    });
+
+    new CfnOutput(this, 'DeployRoleArn', { value: this.deployRole.roleArn });
+  }
+
+  private deployStatements(
+    names: ReturnType<typeof deployNames>,
+    account: string,
+    region: string,
+  ): PolicyStatement[] {
+    const ecr = `arn:aws:ecr:${region}:${account}:repository/${names.repository}`;
+    const cluster = `arn:aws:ecs:${region}:${account}:cluster/${names.cluster}`;
+    const service = `arn:aws:ecs:${region}:${account}:service/${names.cluster}/${names.service}`;
+    const statements = [
+      // AWS offers no narrower target for the login token.
+      new PolicyStatement({
+        sid: 'EcrLogin',
+        actions: ['ecr:GetAuthorizationToken'],
+        resources: ['*'],
+      }),
+      new PolicyStatement({
+        sid: 'EcrPushToOurRepositoryOnly',
+        actions: [
+          'ecr:BatchCheckLayerAvailability',
+          'ecr:InitiateLayerUpload',
+          'ecr:UploadLayerPart',
+          'ecr:CompleteLayerUpload',
+          'ecr:PutImage',
+          'ecr:DescribeImages',
+        ],
+        resources: [ecr],
+      }),
+      // AWS cannot limit these two to one family; they only read or add a numbered copy of a definition.
+      new PolicyStatement({
+        sid: 'TaskDefinitionReadAndNewCopy',
+        actions: ['ecs:DescribeTaskDefinition', 'ecs:RegisterTaskDefinition'],
+        resources: ['*'],
+      }),
+      new PolicyStatement({
+        sid: 'ServiceOfThisPlaceOnly',
+        actions: ['ecs:DescribeServices', 'ecs:UpdateService'],
+        resources: [service],
+      }),
+      new PolicyStatement({
+        sid: 'MigrateTaskOfThisPlaceOnly',
+        actions: ['ecs:RunTask'],
+        resources: [
+          `arn:aws:ecs:${region}:${account}:task-definition/${names.taskFamily}:*`,
+        ],
+        conditions: { ArnEquals: { 'ecs:cluster': cluster } },
+      }),
+      new PolicyStatement({
+        sid: 'WatchTasksOfThisPlace',
+        actions: ['ecs:DescribeTasks'],
+        resources: [`arn:aws:ecs:${region}:${account}:task/${names.cluster}/*`],
+      }),
+      // Handing the server's own roles to ECS is the only IAM power, and only to ECS tasks.
+      new PolicyStatement({
+        sid: 'HandServerRolesToEcsOnly',
+        actions: ['iam:PassRole'],
+        resources: [`arn:aws:iam::${account}:role/${names.taskRolePrefix}*`],
+        conditions: {
+          StringEquals: { 'iam:PassedToService': 'ecs-tasks.amazonaws.com' },
+        },
+      }),
+    ];
+
+    // A copy of the live database before every migration: only where the data is real.
+    if (this.config.keepDataOnDelete) {
+      statements.push(
+        new PolicyStatement({
+          sid: 'SnapshotBeforeMigration',
+          actions: ['rds:CreateDBSnapshot'],
+          resources: [
+            `arn:aws:rds:${region}:${account}:db:${names.database}`,
+            `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
+          ],
+        }),
+        new PolicyStatement({
+          sid: 'WatchSnapshots',
+          actions: ['rds:DescribeDBSnapshots'],
+          resources: [
+            `arn:aws:rds:${region}:${account}:snapshot:${names.snapshotPrefix}*`,
+          ],
+        }),
+      );
+    }
+    return statements;
   }
 }
