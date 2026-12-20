@@ -74,6 +74,7 @@ export class ApiAlarms extends Construct {
 
     this.databaseAlarms(props);
     this.cognitoAlarm(props);
+    this.storageAlarm(props);
     if (props.service) this.serverAlarms(props.service);
     if (props.gateway) this.gatewayAlarms(props.gateway);
   }
@@ -144,6 +145,25 @@ export class ApiAlarms extends Construct {
     this.alarm(
       'CognitoStepFailed',
       'Cognito did not disable or sign out a removed member: do it by hand in the user pool.',
+      filter.metric({ period: Duration.minutes(5), statistic: 'Sum' }),
+      1,
+      { periods: 1 },
+    );
+  }
+
+  // The server writes this line when it could not erase a deleted member's files from S3 (account-deletion.service.ts); an admin must remove them by hand.
+  private storageAlarm({ serverLogs }: ApiAlarmsProps) {
+    const filter = new MetricFilter(this, 'StorageStepFailedFilter', {
+      logGroup: serverLogs,
+      filterPattern: FilterPattern.literal('"Storage did not delete"'),
+      metricNamespace: 'AlrApi',
+      metricName: 'StorageStepFailed',
+      metricValue: '1',
+      defaultValue: 0,
+    });
+    this.alarm(
+      'StorageStepFailed',
+      'The files of a deleted member were not erased from the media bucket: the log line lists the keys, remove them by hand.',
       filter.metric({ period: Duration.minutes(5), statistic: 'Sum' }),
       1,
       { periods: 1 },

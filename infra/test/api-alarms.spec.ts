@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
@@ -36,6 +38,7 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
         'DatabaseLowDisk',
         'DatabaseLowMemory',
         'CognitoStepFailed',
+        'StorageStepFailed',
         'NoServerRunning',
         'ServerCpuHigh',
         'ServerMemoryHigh',
@@ -73,6 +76,36 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
         }),
       ],
     });
+  });
+
+  it("counts the log line the server writes when a deleted member's files stay in S3", () => {
+    template.hasResourceProperties('AWS::Logs::MetricFilter', {
+      FilterPattern: '"Storage did not delete"',
+      MetricTransformations: [
+        Match.objectLike({
+          MetricName: 'StorageStepFailed',
+          MetricNamespace: 'AlrApi',
+        }),
+      ],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+      AlarmName: `alr-${place}-StorageStepFailed`,
+      Threshold: 1,
+    });
+  });
+
+  it('watches the exact words the account deletion logs', () => {
+    const code = readFileSync(
+      fileURLToPath(
+        new URL(
+          '../../backend/src/profiles/account-deletion.service.ts',
+          import.meta.url,
+        ),
+      ),
+      'utf8',
+    );
+    expect(code).toContain('Storage did not delete');
+    expect(code).toContain('Cognito did not delete');
   });
 
   it('warns about a nearly full disk by the disk the place starts with', () => {

@@ -99,7 +99,7 @@ Exceptions (`AwsSolutions-APIG4`, "no authorizer on the route", on the catch-all
 
 ## Part 3: alarms
 
-One SNS topic per place, `alr-<place>-alarms`, with nine alarms (CloudWatch charges 0.10 a month each, about 1 in all, plus 0.30 for the one custom number):
+One SNS topic per place, `alr-<place>-alarms`, with ten alarms (CloudWatch charges 0.10 a month each, about 1 in all, plus 0.30 for each of the two custom numbers):
 
 | Alarm | Fires when | Why |
 |---|---|---|
@@ -109,6 +109,7 @@ One SNS topic per place, `alr-<place>-alarms`, with nine alarms (CloudWatch char
 | `GatewaySlow` | The slowest 5 percent of calls take over 3 seconds for 15 minutes | Users feel it before anything fails |
 | `DatabaseBusy`, `DatabaseLowMemory`, `DatabaseLowDisk` | CPU above 80 percent, memory under 100 MB, or under 10 percent of the starting disk free, for 15 minutes | Move up a size, or look for a slow query |
 | `CognitoStepFailed` | The server wrote "Cognito did not ..." (it could not disable or sign out a removed member) | An admin must do it by hand in the user pool; the server's database check already refuses the person |
+| `StorageStepFailed` | The server wrote "Storage did not delete ..." (a deleted member's files stayed in S3; added 2026-12-20, security review) | An admin removes the files named in that log line by hand; the member's account is already gone, so the files are only left-over data |
 
 - **Mail:** the address is given at deploy time (`-c alarmEmail=<address>`), never written in the code. Without it the topic exists and the owner subscribes in the console. Either way the owner must confirm the subscription from the mail AWS sends.
 - **The topic** only accepts calls over TLS, and only CloudWatch alarms of this place and account may publish to it. It is not encrypted with our own key: it carries alarm names and numbers, and CloudWatch cannot use the AWS-made SNS key (one cdk-nag exception, `AwsSolutions-SNS2`, with this reason).
