@@ -208,7 +208,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 
 | Setting | What it is |
 |---|---|
-| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake. `development` is also refused when `DATABASE_URL` is not on this computer (localhost), so a real server cannot show `/docs` by choosing it |
+| `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake. `development` and `test` are also refused when `DATABASE_URL` is not on this computer (localhost), so a real server cannot show `/docs` or skip the production guards (origin secret, proxy count) by choosing either |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password (the password written URL-encoded). It must not carry TLS choices such as `?sslmode=`: the server refuses them |
 | `DATABASE_SSL` | `true` encrypts the link to the database and checks who answers. Default `false`, allowed only for a database on this computer: **any other address needs `true`** or the server does not start |

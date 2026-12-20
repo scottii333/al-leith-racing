@@ -53,13 +53,13 @@ export const envSchema = z
       .optional(),
   })
   .superRefine(checkDatabaseTls)
-  // /docs lists every address outside production, so a server on a real database must never say "development" (OWASP API9).
+  // "development" and "test" skip the production guards and open /docs, so a server on a real database must never say either (OWASP API8, API9).
   .refine(
-    (env) =>
-      env.NODE_ENV !== 'development' || isLocalDatabase(env.DATABASE_URL),
+    (env) => env.NODE_ENV === 'production' || isLocalDatabase(env.DATABASE_URL),
     {
       path: ['NODE_ENV'],
-      message: 'development is only for a database on this computer',
+      message:
+        'development and test are only for a database on this computer; a deployed server says production',
     },
   )
   // Production is always behind API Gateway, so 0 or a forgotten setting would put every visitor in one rate-limit bucket (OWASP API4).
