@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State:** development sign-in (Cognito) is set up and checked, and the system admin account is invited, 2026-12-14. Our server's permission to manage member accounts (a policy and a role in IAM) was added 2026-12-15. Nothing else exists in AWS yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State (2026-12-20):** the development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events), push messages (SNS) and email through SES are not set up. The sections about preview and production describe code that is written but not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
