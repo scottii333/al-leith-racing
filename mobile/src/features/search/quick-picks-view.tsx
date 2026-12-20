@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { useTranslation } from '@/i18n';
-import { getTeam } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
+import { useContent } from '@/lib/content/use-content';
 
 import { QuickPickChip } from './quick-pick-chip';
 import { getQuickPicks, type QuickPick } from './quick-picks';
@@ -13,14 +13,12 @@ type QuickPicksViewProps = { onPick: (words: string) => void };
 /** What Search shows before typing: horses, trainers and places to tap (option A, approved 2026-12-15). */
 export function QuickPicksView({ onPick }: QuickPicksViewProps) {
   const { t } = useTranslation();
-  const picks = useMemo(
-    () =>
-      getQuickPicks(getAllWins(), getTeam(), {
-        venue: (win) => t(`wins.${win.key}.venue`),
-        trainerName: (member) => t(`team.members.${member.key}.name`),
-      }),
-    [t],
-  );
+  const { wins, team } = usePublicContent();
+  const { content } = useContent();
+  const picks = useMemo(() => {
+    const english = new Map(content.wins.map((win) => [win.slug, win.racecourseEn]));
+    return getQuickPicks(wins, team, (win) => english.get(win.key));
+  }, [content, wins, team]);
 
   return (
     <View className="gap-lg">

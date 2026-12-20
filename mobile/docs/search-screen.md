@@ -6,7 +6,7 @@
 
 1. **Before typing:** "Search" is said once, as the hint inside the search bar (the header shows only the Back button). Below it, three sections of chips, each at most 6:
    - **Horses:** the horses with the most wins first; the same number of wins puts the newest win first. Each chip has a small round photo of that newest win.
-   - **Trainers:** in the Team page's order, each with a portrait. A trainer with no portrait yet is left out.
+   - **Trainers:** in the Team page's order (the UAE trainers, then France, then the UK), each with a portrait. A trainer with no portrait yet is left out.
    - **Places:** the racecourses where the horses won, each once, the most wins first, with a pin. A UAE racecourse (Meydan, Abu Dhabi, Jebel Ali, Al Ain, Sharjah) gets a solid pin in its own colour from the Races tab (`venue-*` in [design-system.md](./design-system.md)); other places keep a plain grey pin (owner's choice, 2026-12-16).
 
    Tapping a chip puts its words in the search bar, puts the keyboard away and shows the results, as if they had been typed. Clearing the search (or Cancel) brings the picks back.
@@ -27,7 +27,7 @@ Trainers come first in the results: there are few of them, and someone typing a 
 | Wins | Horse, race name, place, race type (for example "Handicap · UAE") |
 | Trainers | Name, role and country (for example "Trainer · UK"), the horse they are known for |
 
-The words come from the app's own data and translation files, so Arabic searches work on the Arabic words. Everything is on the phone: no internet is needed and nothing is sent anywhere.
+The words come from the public content (`usePublicContent`, see [data-flow.md](./data-flow.md) section 9), in the app's language, so Arabic searches work on the Arabic words. The copy of the content inside the app is used until our server answers, so Search works with no internet and nothing typed is ever sent anywhere.
 
 ## Flow (what a tap does)
 
@@ -51,7 +51,7 @@ flowchart LR
 | The screen | `src/features/search/search-screen.tsx` | Search bar, chips, the grid of cards, the messages, and what a tap opens |
 | Finding and filtering (with tests) | `src/features/search/search-results.ts` | Which wins and trainers match, the chip counts. Tested in `search-results.test.ts` |
 | The chips | `src/features/search/search-chips.tsx` | All, Wins, Team |
-| Quick picks (with tests) | `src/features/search/quick-picks.ts` | Which horses, trainers and places show before typing, in what order, at most 6 each. Tested in `quick-picks.test.ts` |
+| Quick picks (with tests) | `src/features/search/quick-picks.ts` | Which horses, trainers and places show before typing, in what order, at most 6 each; a UAE racecourse is recognised by its English name. Tested in `quick-picks.test.ts` |
 | The quick picks on screen | `src/features/search/quick-picks-view.tsx`, `quick-pick-chip.tsx` | The three sections, and one chip: a filled pill with a round photo or a pin |
 | One card | `src/features/search/result-card.tsx` | The photo card for a win or a trainer |
 | Matching words | `src/lib/search-match.ts` | "Every word typed appears somewhere", ignoring capitals and accents (also used by the Trainers, Horses and Races searches) |

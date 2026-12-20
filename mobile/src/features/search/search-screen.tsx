@@ -8,9 +8,8 @@ import { useOpenWin } from '@/components/wins/open-win';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTheme } from '@/hooks/use-theme';
+import { usePublicContent } from '@/features/public-content/use-public-content';
 import { useTranslation } from '@/i18n';
-import { getTeam } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
 
 import { QuickPicksView } from './quick-picks-view';
 import { ResultCard } from './result-card';
@@ -36,22 +35,15 @@ export function SearchScreen() {
   const [filter, setFilter] = useState<SearchFilter>('all');
   const { padding, columns, cardWidth } = useResultGrid();
 
+  const { wins, team } = usePublicContent();
+
   const results = useMemo(
     () =>
-      findResults(query, getAllWins(), getTeam(), {
-        win: (win) => [
-          win.horse,
-          t(`wins.${win.key}.venue`),
-          t(`wins.${win.key}.race`),
-          t(`wins.${win.key}.category`),
-        ],
-        member: (member) => [
-          t(`team.members.${member.key}.name`),
-          t(`team.members.${member.key}.role`),
-          member.knownFor,
-        ],
+      findResults(query, wins, team, {
+        win: (win) => [win.horse, win.venue, win.race, win.category],
+        member: (member) => [member.name, member.role, member.knownFor ?? ''],
       }),
-    [query, t],
+    [query, wins, team],
   );
   const shown = filterResults(results, filter);
   const open = useOpenResult();

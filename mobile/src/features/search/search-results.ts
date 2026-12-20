@@ -1,17 +1,17 @@
-import type { TeamMember } from '@/lib/data/team';
-import type { Win } from '@/lib/data/wins';
+import type { PublicTrainer, PublicWin } from '@/features/public-content/public-views';
 import { matchesQuery } from '@/lib/search-match';
 
 /** One card in the Search results: a win or a trainer. */
-export type SearchResult = { kind: 'win'; win: Win } | { kind: 'trainer'; member: TeamMember };
+export type SearchResult =
+  { kind: 'win'; win: PublicWin } | { kind: 'trainer'; member: PublicTrainer };
 
 /** The chips above the results: everything, only wins, or only the team. */
 export type SearchFilter = 'all' | 'win' | 'trainer';
 
 /** The words each item can be found by, already translated by the caller. */
 export type SearchTexts = {
-  win: (win: Win) => readonly string[];
-  member: (member: TeamMember) => readonly string[];
+  win: (win: PublicWin) => readonly string[];
+  member: (member: PublicTrainer) => readonly string[];
 };
 
 /**
@@ -20,8 +20,8 @@ export type SearchTexts = {
  */
 export function findResults(
   query: string,
-  wins: readonly Win[],
-  team: readonly TeamMember[],
+  wins: readonly PublicWin[],
+  team: readonly PublicTrainer[],
   texts: SearchTexts,
 ): SearchResult[] {
   if (query.trim().length === 0) return [];
