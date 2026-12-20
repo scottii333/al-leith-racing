@@ -60,7 +60,7 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 **Good to know for daily work:**
 
 - Signing in during development **needs the internet**, because Cognito lives in the development AWS account.
-- The full AWS setup (API Gateway front door, Fargate server, RDS PostgreSQL database) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
+- The full AWS setup (API Gateway front door, Fargate server, RDS PostgreSQL database; the network and database are already written as code in `infra/`, decision 0094) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
 
 ## Keeping development almost free
 

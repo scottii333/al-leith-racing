@@ -272,6 +272,19 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 **Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/`, which includes tests of every lock in all three places.
 
+### The database as code (written 2026-12-20, decision 0094, not deployed yet)
+
+The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 database per place: private, encrypted with our own key, TLS only, backups (development 1 day, preview 7, production 14), and for production a second copy, deletion protection and kept on delete. AWS makes the master password into Secrets Manager (`alr/<place>/database/master`); nobody reads or prints it.
+
+**What the owner does later**, after the network is deployed:
+
+1. Read the plan: `npx cdk diff -c env=preview alr-preview-data`.
+2. Deploy: `npx cdk deploy -c env=preview alr-preview-data` (the database takes about 10 minutes to start).
+3. Tell Claude "done". Claude checks read-only: `aws rds describe-db-instances` (version 18, not public, encrypted, backup days, Multi-AZ), `aws secretsmanager describe-secret` (only the description, never the value) and `aws ec2 describe-security-groups` (one rule in, port 5432, from the server's door).
+4. Apply the migrations from the server's migration step (a later pull request), never by hand.
+
+Cost per month: preview about 18, production about 126 with db.t4g.medium and a second copy (cheaper sizes in decision 0094). Choose the production size before the first production deploy.
+
 ## How to check it (read-only)
 
 ```
