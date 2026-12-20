@@ -1,4 +1,3 @@
-// Made by scripts/content-snapshot.mjs: do not edit by hand.
 // The keys screens used before the public content came from our server, and the address each one has now.
 
 export const LEGACY_WIN_SLUGS: Readonly<Record<string, string>> = {

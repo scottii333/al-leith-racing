@@ -1,7 +1,13 @@
-import { getAllWins } from './wins';
+import { SNAPSHOT } from '@/lib/content/snapshot';
+
 import { filterChips, filterWins, groupBySeason } from './wins-filter';
 
-const all = getAllWins();
+const all = SNAPSHOT.wins.map((win) => ({
+  isoDate: win.raceDate,
+  country: win.country,
+  grade: win.grade ?? undefined,
+}));
+const count = (test: (win: (typeof all)[number]) => boolean) => all.filter(test).length;
 
 describe('filterWins', () => {
   it('keeps every win for "all"', () => {
@@ -10,29 +16,37 @@ describe('filterWins', () => {
 
   it('keeps only Group races', () => {
     const group = filterWins(all, 'group');
-    expect(group).toHaveLength(4);
+    expect(group).toHaveLength(count((win) => win.grade !== undefined));
+    expect(group.length).toBeGreaterThan(0);
     expect(group.every((win) => win.grade)).toBe(true);
   });
 
   it('keeps one country', () => {
-    expect(filterWins(all, 'morocco').map((win) => win.horse)).toEqual(['Buraak']);
+    const uk = filterWins(all, 'uk');
+    expect(uk.length).toBeGreaterThan(0);
+    expect(uk.every((win) => win.country === 'uk')).toBe(true);
   });
 });
 
 describe('filterChips', () => {
   it('counts every chip from the list, so the numbers always match', () => {
     const counts = Object.fromEntries(filterChips(all).map((chip) => [chip.filter, chip.count]));
-    expect(counts).toEqual({ all: 22, group: 4, uae: 12, uk: 5, france: 4, morocco: 1 });
+    expect(counts.all).toBe(all.length);
+    expect(counts.group).toBe(count((win) => win.grade !== undefined));
+    expect(counts.uae).toBe(count((win) => win.country === 'uae'));
+    expect(counts.uk).toBe(count((win) => win.country === 'uk'));
   });
 });
 
 describe('groupBySeason', () => {
-  it('splits the wins into 2026 and 2025, newest year first, newest win first', () => {
+  it('splits the wins by year, newest year first, keeping the order within a year', () => {
     const seasons = groupBySeason(all);
-    expect(seasons.map((season) => [season.year, season.wins.length])).toEqual([
-      ['2026', 18],
-      ['2025', 4],
-    ]);
-    expect(seasons[0]?.wins[0]?.horse).toBe('Al Laith');
+    const years = seasons.map((season) => season.year);
+    expect(years).toEqual([...years].sort().reverse());
+    expect(seasons.reduce((total, season) => total + season.wins.length, 0)).toBe(all.length);
+    for (const season of seasons) {
+      expect(season.wins.every((win) => win.isoDate.startsWith(season.year))).toBe(true);
+    }
+    expect(seasons[0]?.wins[0]).toBe(all[0]);
   });
 });

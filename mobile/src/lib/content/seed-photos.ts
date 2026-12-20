@@ -1,7 +1,6 @@
 import type { ImageSource } from 'expo-image';
 
-// Made by scripts/content-snapshot.mjs from the pictures in src/assets: do not edit by hand.
-// Image paths must be written out: `@/` does not work in `require`.
+// The photos that ship in the app, by address; paths are written out because `@/` does not work in `require`.
 export type SeedPhotos = { photo: ImageSource; thumb?: ImageSource; newsPhoto?: ImageSource };
 
 export const SEED_TRAINER_PHOTOS: Readonly<Record<string, SeedPhotos>> = {

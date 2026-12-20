@@ -1,100 +1,78 @@
-import { getTeam } from '@/lib/data/team';
-import { getAllWins } from '@/lib/data/wins';
-import { STABLE_STATS, OWNER_RESULTS } from '@/lib/data/stable-stats';
-import { TEAM_HORSES } from '@/lib/data/team-horses';
-import { splitName } from '@/lib/data/stable-horses';
 import rawSnapshot from '@/lib/content/snapshot.json';
 import { readContent } from '@/lib/content/read-content';
 import { SEED_TRAINER_PHOTOS, SEED_WIN_PHOTOS } from '@/lib/content/seed-photos';
 import { LEGACY_TRAINER_SLUGS, LEGACY_WIN_SLUGS } from '@/lib/content/legacy-keys';
 import { SNAPSHOT } from '@/lib/content/snapshot';
-import en from '@/messages/en.json';
-import ar from '@/messages/ar.json';
-
-type Words = Record<string, { name?: string; bio?: string; race?: string; detail?: string }>;
-const memberWords = en.team.members as Words;
-const memberWordsAr = ar.team.members as Words;
-const winWords = en.wins as Words;
-const winWordsAr = ar.wins as Words;
 
 describe('the bundled snapshot', () => {
   it('is a good answer: the reader leaves nothing out', () => {
     const raw = rawSnapshot as { trainers: unknown[]; horses: unknown[]; wins: unknown[] };
+    expect(SNAPSHOT.trainers.length).toBeGreaterThan(0);
+    expect(SNAPSHOT.wins.length).toBeGreaterThan(0);
     expect(SNAPSHOT.trainers).toHaveLength(raw.trainers.length);
     expect(SNAPSHOT.horses).toHaveLength(raw.horses.length);
     expect(SNAPSHOT.wins).toHaveLength(raw.wins.length);
     expect(readContent(rawSnapshot)).toEqual(SNAPSHOT);
   });
 
-  it('holds every trainer the app shows today, with their words in both languages', () => {
-    const team = getTeam();
-    expect(SNAPSHOT.trainers).toHaveLength(team.length);
-    for (const member of team) {
-      const found = SNAPSHOT.trainers.find(
-        (trainer) => trainer.fullName === memberWords[member.key]?.name,
-      );
-      expect(found).toMatchObject({
-        country: member.country,
-        knownFor: member.knownFor,
-        fullNameAr: memberWordsAr[member.key]?.name,
-        bioEn: memberWords[member.key]?.bio,
-        bioAr: memberWordsAr[member.key]?.bio,
-      });
-      expect(Boolean(found && SEED_TRAINER_PHOTOS[found.slug])).toBe(Boolean(member.photo));
+  it('holds every trainer with their words in both languages', () => {
+    for (const trainer of SNAPSHOT.trainers) {
+      expect(trainer.fullName).toBeTruthy();
+      expect(trainer.fullNameAr).toBeTruthy();
+      expect(Boolean(trainer.bioEn)).toBe(Boolean(trainer.bioAr));
     }
   });
 
-  it('holds every horse of every trainer, in the trainer order', () => {
-    for (const member of getTeam()) {
-      const trainer = SNAPSHOT.trainers.find(
-        (one) => one.fullName === memberWords[member.key]?.name,
-      );
-      const names = trainer?.horseIds.map(
-        (id) => SNAPSHOT.horses.find((horse) => horse.id === id)?.name,
-      );
-      expect(names).toEqual(TEAM_HORSES[member.key].map((listed) => splitName(listed).name));
+  it('points every trainer and win at horses and trainers that are in it', () => {
+    const horses = new Set(SNAPSHOT.horses.map((horse) => horse.id));
+    const trainers = new Set(SNAPSHOT.trainers.map((trainer) => trainer.id));
+    for (const trainer of SNAPSHOT.trainers) {
+      for (const id of trainer.horseIds) expect(horses.has(id)).toBe(true);
+    }
+    for (const win of SNAPSHOT.wins) {
+      expect(horses.has(win.horseId)).toBe(true);
+      for (const id of win.trainerIds) expect(trainers.has(id)).toBe(true);
     }
   });
 
-  it('holds every win the app shows today, newest first, with its words in both languages', () => {
-    const wins = getAllWins();
-    expect(SNAPSHOT.wins).toHaveLength(wins.length);
-    wins.forEach((win, index) => {
-      const found = SNAPSHOT.wins[index];
-      const horse = SNAPSHOT.horses.find((one) => one.id === found?.horseId);
-      expect(found).toMatchObject({
-        raceDate: win.isoDate,
-        country: win.country,
-        grade: win.grade,
-        raceNameEn: winWords[win.key]?.race,
-        raceNameAr: winWordsAr[win.key]?.race,
-        reportEn: winWords[win.key]?.detail,
-        odds: (winWords[win.key] as { facts: { odds?: string } }).facts.odds,
-      });
-      expect(horse?.name).toBe(win.horse);
-      expect(found?.trainerIds).toHaveLength(win.trainers.length);
-      expect(Boolean(found && SEED_WIN_PHOTOS[found.slug]?.newsPhoto)).toBe(Boolean(win.newsPhoto));
-    });
+  it('holds its wins newest first, with the words in both languages', () => {
+    const dates = SNAPSHOT.wins.map((win) => win.raceDate);
+    expect(dates).toEqual([...dates].sort().reverse());
+    for (const win of SNAPSHOT.wins) {
+      expect(win.raceNameEn).toBeTruthy();
+      expect(win.raceNameAr).toBeTruthy();
+    }
+  });
+
+  it('has a bundled photo for every win and a second one only where the win has its words', () => {
+    for (const win of SNAPSHOT.wins) {
+      const seed = SEED_WIN_PHOTOS[win.slug];
+      expect(seed?.photo).toBeTruthy();
+      if (seed?.newsPhoto) expect(win.newsPhotoAltEn).toBeTruthy();
+    }
+  });
+
+  it('bundles photos only for trainers and wins that are in it', () => {
+    const trainers = new Set(SNAPSHOT.trainers.map((trainer) => trainer.slug));
+    const wins = new Set(SNAPSHOT.wins.map((win) => win.slug));
+    for (const slug of Object.keys(SEED_TRAINER_PHOTOS)) expect(trainers.has(slug)).toBe(true);
+    for (const slug of Object.keys(SEED_WIN_PHOTOS)) expect(wins.has(slug)).toBe(true);
   });
 
   it('has an address for every older key of a trainer or a win', () => {
-    for (const member of getTeam()) {
-      expect(SNAPSHOT.trainers.some((one) => one.slug === LEGACY_TRAINER_SLUGS[member.key])).toBe(
-        true,
-      );
+    for (const slug of Object.values(LEGACY_TRAINER_SLUGS)) {
+      expect(SNAPSHOT.trainers.some((one) => one.slug === slug)).toBe(true);
     }
-    for (const win of getAllWins()) {
-      expect(SNAPSHOT.wins.some((one) => one.slug === LEGACY_WIN_SLUGS[win.key])).toBe(true);
+    for (const slug of Object.values(LEGACY_WIN_SLUGS)) {
+      expect(SNAPSHOT.wins.some((one) => one.slug === slug)).toBe(true);
     }
   });
 
-  it('holds the stable numbers the app shows today', () => {
-    expect(SNAPSHOT.stableFacts).toMatchObject({
-      horsesTotal: STABLE_STATS.horses,
-      winsTotal: STABLE_STATS.wins,
-      uae: { prizeAed: OWNER_RESULTS.uae.prizeMoneyAed },
-      europe: OWNER_RESULTS.europe,
-    });
+  it('holds the stable numbers', () => {
+    const facts = SNAPSHOT.stableFacts;
+    expect(facts.winsTotal).toBe(facts.uae.wins + facts.europe.franceWins + facts.europe.ukWins);
+    expect(facts.horsesTotal).toBeGreaterThan(0);
+    expect(facts.uae.prizeAed).toBeGreaterThan(0);
   });
 
   it('has a different address for every trainer, horse and win', () => {

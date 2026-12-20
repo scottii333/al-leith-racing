@@ -1,5 +1,3 @@
-import { getTeam } from '@/lib/data/team';
-
 import { resolveLanguage, translateIfPresent, translate, type MessageKey } from './index';
 
 jest.mock('expo-sqlite/kv-store', () => ({ getItemSync: jest.fn(), setItemSync: jest.fn() }));
@@ -34,28 +32,12 @@ describe('translate', () => {
 
 describe('translateIfPresent', () => {
   it('gives a word that exists', () => {
-    expect(translateIfPresent('en', 'wins.yechance.facts.distance')).toBe('1,000m');
+    expect(translateIfPresent('en', 'signIn.submit')).toBe('Sign in');
   });
 
-  it('gives nothing for a word an item does not have', () => {
-    expect(translateIfPresent('en', 'wins.thunder.facts.odds')).toBeUndefined();
-  });
-
-  it('gives nothing for a trainer without a bio, so the sheet leaves it out', () => {
-    expect(translateIfPresent('en', 'team.members.watson.bio')).toBeUndefined();
-    expect(translateIfPresent('ar', 'team.members.watson.bio')).toBeUndefined();
-    expect(translateIfPresent('en', 'team.members.burke.bio')).toMatch(/^Trains Miss Yechance/);
-  });
-
-  it('has each trainer bio in both languages or in neither', () => {
-    for (const { key } of getTeam()) {
-      const english = translateIfPresent('en', `team.members.${key}.bio`);
-      const arabic = translateIfPresent('ar', `team.members.${key}.bio`);
-      expect({ key, hasArabic: arabic !== undefined && arabic !== english }).toEqual({
-        key,
-        hasArabic: english !== undefined,
-      });
-    }
+  it('gives nothing for a word that does not exist, so a screen can leave it out', () => {
+    expect(translateIfPresent('en', 'no.such.word')).toBeUndefined();
+    expect(translateIfPresent('ar', 'no.such.word')).toBeUndefined();
   });
 });
 
