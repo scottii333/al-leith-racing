@@ -19,7 +19,6 @@ describe('loadConfig', () => {
       name: 'preview',
       account: DUMMY_ACCOUNT,
       region: 'me-central-1',
-      edgeProtection: false,
       keepDataOnDelete: false,
     });
   });
@@ -48,13 +47,11 @@ describe('loadConfig', () => {
       loadConfig(sources({ env: name, account: DUMMY_ACCOUNT }));
 
     expect(settings('production')).toMatchObject({
-      edgeProtection: true,
       databaseMultiZone: true,
       keepDataOnDelete: true,
     });
     for (const name of ['development', 'preview']) {
       expect(settings(name)).toMatchObject({
-        edgeProtection: false,
         databaseMultiZone: false,
         keepDataOnDelete: false,
       });

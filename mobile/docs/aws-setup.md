@@ -311,7 +311,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Secrets | `alr/<place>/api/database-url`, `alr/<place>/api/origin-secret` | The first is made by CloudFormation from the generated database password; the second by Secrets Manager. Nobody types or reads them |
 | Logs | `/alr/<place>/api`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
 | Alarms | Topic `alr-<place>-alarms`, nine alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
-| Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production |
+| Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the four open addresses (`/health`, `/ready`, `/content`, `POST /devices`) |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
 
@@ -325,6 +325,8 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 7. **Our own address (when the domain is ready, deploy plan A5):** in ACM (same region) request a certificate for `api-preview.al-leithracing.com` (production: `api.al-leithracing.com`), validate it with the DNS record ACM shows, then `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<the certificate's ARN>`. Add a DNS record for the name pointing at the output `ApiDomainTarget`. From then on the AWS-made address answers nothing, and the app's `EXPO_PUBLIC_API_URL` and the GitHub variable `API_HEALTH_URL` use our own address. Always pass the same `apiCertificateArn` in later deploys of this stack.
 8. **Alarm mail:** deploy with `-c alarmEmail=<the mailbox>` (always pass it again in later deploys of this stack). AWS sends a mail to confirm the subscription: open it and press the link. Test once: in CloudWatch, Alarms, pick `alr-preview-NoServerRunning` or set an alarm to the state ALARM by hand and see the mail arrive (deploy plan A13). The budget alarm of this account (plan A4) is made in the console before anything else; it is not in the code.
 9. First system admin: create the person in the Cognito pool, then run the definition once with the command `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...` (same `run-task` as step 4, details in `backend/docs/deploy.md`).
+
+**The origin secret can be read with `apigateway:GET`.** CloudFormation writes the secret's value into the gateway's connection settings, so any login or tool allowed `apigateway:GET` (also inside `ReadOnlyAccess`, `ViewOnlyAccess` or an admin policy) can read it without `secretsmanager:GetSecretValue`. Keep that action away from the read-only logins you give to tools, Claude and helpers: give them a custom read-only policy without it, or deny it. The owner's own login may have it. How to change the secret (owner steps) is in `infra/README.md`, section "The origin secret".
 
 **Cost per month (UAE prices, 2026-12-20):** this stack about 17 in preview and about 33 in production; with the database about 35 and about 103. The choice to run in the public rooms (80 a month cheaper than private rooms with endpoints) is in decision 0098.
 
