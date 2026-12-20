@@ -273,4 +273,39 @@ describe('envSchema', () => {
         ).toBe(true);
     });
   });
+
+  it('starts without a translation key, and treats a blank one as missing', () => {
+    const base = {
+      ...cognito,
+      NODE_ENV: 'development',
+      DATABASE_URL: url,
+    };
+    const none = envSchema.parse(base);
+    expect(none.OPENAI_API_KEY).toBeUndefined();
+    const blank = envSchema.parse({
+      ...base,
+      OPENAI_API_KEY: '',
+      OPENAI_TRANSLATION_MODEL: '',
+    });
+    expect(blank.OPENAI_API_KEY).toBeUndefined();
+    expect(blank.OPENAI_TRANSLATION_MODEL).toBeUndefined();
+    const set = envSchema.parse({
+      ...base,
+      OPENAI_API_KEY: 'sk-abc',
+      OPENAI_TRANSLATION_MODEL: 'gpt-6.1-terra',
+    });
+    expect(set.OPENAI_API_KEY).toBe('sk-abc');
+    expect(set.OPENAI_TRANSLATION_MODEL).toBe('gpt-6.1-terra');
+  });
+
+  it('refuses a model name with odd characters', () => {
+    expect(
+      envSchema.safeParse({
+        ...cognito,
+        NODE_ENV: 'development',
+        DATABASE_URL: url,
+        OPENAI_TRANSLATION_MODEL: 'a b/../c',
+      }).success,
+    ).toBe(false);
+  });
 });

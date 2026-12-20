@@ -23,6 +23,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { RaceDaysModule } from './race-days/race-days.module.js';
 import { RaceEntriesModule } from './race-entries/race-entries.module.js';
 import { ReportsModule } from './reports/reports.module.js';
+import { TranslationModule } from './translation/translation.module.js';
 import { UpdatesModule } from './updates/updates.module.js';
 
 // Sign-in must come before permissions: the permission check reads the member that sign-in found.
@@ -51,6 +52,7 @@ import { UpdatesModule } from './updates/updates.module.js';
     ProfilesModule,
     AuditModule,
     ContentTrainersModule,
+    TranslationModule,
   ],
   // Every @Body, @Query and @Param schema is checked here, in the app and in the tests alike.
   // Every unexpected error is logged here too, so a failed save never writes its values to the log.
