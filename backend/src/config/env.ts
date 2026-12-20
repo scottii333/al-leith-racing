@@ -39,7 +39,7 @@ export const envSchema = z
       .min(100)
       .max(60_000)
       .default(3000),
-    // A secret that API Gateway adds to every call (header x-origin-secret); a call without it never reaches a feature. Kept in SSM, read when the task starts. Empty means no check, which only a computer with no gateway may do.
+    // A secret that API Gateway adds to every call (header x-origin-secret); a call without it never reaches a feature. Kept in AWS Secrets Manager, read when the task starts. Empty means no check, which only a computer with no gateway may do.
     ORIGIN_SECRET: z.string().min(32).max(256).optional(),
     // Cognito's account list and our app's id in it, to check sign-in passes. Public values, not secrets.
     COGNITO_USER_POOL_ID: z

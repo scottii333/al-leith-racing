@@ -85,6 +85,17 @@ describe('Horses (e2e)', () => {
       sex: 'filly',
       trainers: [{ id: s.accounts.one.id }],
     });
+    // Account deletion erases every update on a horse the member added, which is only safe while no other trainer can train it (decision 0097).
+    const trainers = await db
+      .select({ trainerId: horseTrainers.trainerId })
+      .from(horseTrainers)
+      .where(eq(horseTrainers.horseId, res.body.id));
+    const [row] = await db
+      .select({ addedBy: horses.addedBy })
+      .from(horses)
+      .where(eq(horses.id, res.body.id));
+    expect(trainers).toEqual([{ trainerId: s.accounts.one.id }]);
+    expect(row!.addedBy).toBe(s.accounts.one.id);
   });
 
   it('refuses a name already in the stable, whatever the capitals (R9)', () =>
