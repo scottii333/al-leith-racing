@@ -373,7 +373,7 @@ export class ApiStack extends AlrStack {
     suppress(this.originSecret, {
       id: 'AwsSolutions-SMG4',
       reason:
-        'The same value sits in API Gateway; rotating it needs a release of both, so the owner changes it by hand (backend/docs/deploy.md).',
+        'The same value sits in API Gateway and in the server, so a change needs a gateway deploy and a server restart together; the owner does it by hand with the steps in infra/README.md.',
     });
     suppress(this.node.findChild('DatabaseUrl'), {
       id: 'AwsSolutions-SMG4',

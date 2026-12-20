@@ -39,7 +39,7 @@ Every kind of thing has one home, so a path can be guessed before searching. The
 - **Who may do what is decided here**, from the rules in `mobile/docs/spec.md` and the table in `mobile/docs/database.md`, section 4. The app's choice of what to show is never trusted.
 - **Scope every query by its owner** (`where id = ? and trainer_id = ?`), so a row that is not the caller's is simply not found (OWASP API1).
 - **Insert, then catch the unique error** (answer 409), never "check first, then insert".
-- **No secret in code or in a committed file.** `.env` is only for this computer; deployed settings come from SSM Parameter Store. Logs mask passwords and sign-in passes.
+- **No secret in code or in a committed file.** `.env` is only for this computer; deployed settings come from AWS Secrets Manager. Logs mask passwords and sign-in passes.
 - **Sign-in, data and key changes** are tested in the same change and pass `/security-review` before merge.
 
 ## Daily work

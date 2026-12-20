@@ -11,8 +11,6 @@ export type EnvironmentName = (typeof ENVIRONMENT_NAMES)[number];
 export interface EnvironmentSettings {
   /** Starting region when none is given; the dev account stays in Stockholm until the move (decision 0054). */
   defaultRegion: string;
-  /** Production only: CloudFront and the web firewall in front of the API. */
-  edgeProtection: boolean;
   /** A second copy of the database in another zone, for a failure of one data centre. */
   databaseMultiZone: boolean;
   /** Size of the database server (AWS "t4g" family): the main cost lever. */
@@ -29,7 +27,13 @@ export interface EnvironmentSettings {
   /** How many server copies run: the fewest (always on) and the most (when busy). */
   serverTasks: { min: number; max: number };
   /** The most calls a second API Gateway passes on (and a short burst above it), for everyone together. The server also limits each person. */
-  gatewayThrottle: { ratePerSecond: number; burst: number };
+  gatewayThrottle: {
+    ratePerSecond: number;
+    burst: number;
+    /** Own cap for the addresses open without sign-in that people really use (the public content, a phone registering). */
+    publicPerSecond: number;
+    publicBurst: number;
+  };
   /** Days the server logs are kept. */
   logRetentionDays: number;
   /** The address the phone app calls. Our own domain, never an AWS-made one. */
@@ -42,7 +46,6 @@ export const ENVIRONMENT_SETTINGS: Record<
 > = {
   development: {
     defaultRegion: 'eu-north-1',
-    edgeProtection: false,
     databaseMultiZone: false,
     databaseSize: 'micro',
     databaseStorageGb: { start: 20, max: 100 },
@@ -51,13 +54,17 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 1, max: 2 },
-    gatewayThrottle: { ratePerSecond: 20, burst: 40 },
+    gatewayThrottle: {
+      ratePerSecond: 20,
+      burst: 40,
+      publicPerSecond: 5,
+      publicBurst: 10,
+    },
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
   },
   preview: {
     defaultRegion: 'me-central-1',
-    edgeProtection: false,
     databaseMultiZone: false,
     databaseSize: 'micro',
     databaseStorageGb: { start: 20, max: 100 },
@@ -66,13 +73,17 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 1, max: 2 },
-    gatewayThrottle: { ratePerSecond: 20, burst: 40 },
+    gatewayThrottle: {
+      ratePerSecond: 20,
+      burst: 40,
+      publicPerSecond: 5,
+      publicBurst: 10,
+    },
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
   },
   production: {
     defaultRegion: 'me-central-1',
-    edgeProtection: true,
     databaseMultiZone: true,
     databaseSize: 'small',
     databaseStorageGb: { start: 50, max: 200 },
@@ -81,7 +92,12 @@ export const ENVIRONMENT_SETTINGS: Record<
     serverCpu: 256,
     serverMemoryMiB: 512,
     serverTasks: { min: 2, max: 4 },
-    gatewayThrottle: { ratePerSecond: 100, burst: 200 },
+    gatewayThrottle: {
+      ratePerSecond: 100,
+      burst: 200,
+      publicPerSecond: 40,
+      publicBurst: 80,
+    },
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },

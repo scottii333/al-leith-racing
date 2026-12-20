@@ -26,11 +26,61 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
       IpAddressType: 'dualstack',
     });
     template.resourceCountIs('AWS::ApiGatewayV2::Api', 1);
-    const routes = Object.values(
+    template.resourceCountIs('AWS::ApiGatewayV2::Integration', 1);
+  });
+
+  it('names the open addresses one by one and sends everything else to the catch-all', () => {
+    const keys = Object.values(
       template.findResources('AWS::ApiGatewayV2::Route'),
+    )
+      .map((route) => route.Properties.RouteKey as string)
+      .sort();
+    expect(keys).toEqual([
+      '$default',
+      'GET /content',
+      'GET /health',
+      'GET /ready',
+      'POST /devices',
+    ]);
+  });
+
+  it('gives each open address its own cap, the database check the lowest', () => {
+    const [stage] = Object.values(
+      template.findResources('AWS::ApiGatewayV2::Stage'),
     );
-    expect(routes).toHaveLength(1);
-    expect(routes[0]?.Properties.RouteKey).toBe('$default');
+    const caps = stage?.Properties.RouteSettings;
+    const open = {
+      development: { rate: 5, burst: 10 },
+      preview: { rate: 5, burst: 10 },
+      production: { rate: 40, burst: 80 },
+    }[place];
+    expect(caps).toEqual({
+      'GET /health': { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 4 },
+      'GET /ready': { ThrottlingRateLimit: 1, ThrottlingBurstLimit: 2 },
+      'GET /content': {
+        ThrottlingRateLimit: open.rate,
+        ThrottlingBurstLimit: open.burst,
+      },
+      'POST /devices': {
+        ThrottlingRateLimit: open.rate,
+        ThrottlingBurstLimit: open.burst,
+      },
+    });
+    for (const cap of Object.values(caps) as {
+      ThrottlingRateLimit: number;
+    }[]) {
+      expect(cap.ThrottlingRateLimit).toBeLessThan(THROTTLE[place].rate);
+    }
+  });
+
+  it('creates the stage only after every named address exists', () => {
+    const [stage] = Object.values(
+      template.findResources('AWS::ApiGatewayV2::Stage'),
+    );
+    const depends = JSON.stringify(stage?.DependsOn);
+    for (const id of ['Health', 'Ready', 'Content', 'Devices']) {
+      expect(depends).toContain(id);
+    }
   });
 
   it('reaches the server only through a private connection, found by its private name', () => {
@@ -118,6 +168,33 @@ describe.each(ENVIRONMENT_NAMES)('api gateway of %s', (place) => {
     template.hasResourceProperties('AWS::ApiGatewayV2::Api', {
       DisableExecuteApiEndpoint: false,
     });
+  });
+});
+
+describe('api gateway: origin secret rotation round', () => {
+  it('changes nothing in the integration unless a round number is given', () => {
+    const [integration] = Object.values(
+      apiTemplate({}).findResources('AWS::ApiGatewayV2::Integration'),
+    );
+    expect(integration?.Properties.Description).toBeUndefined();
+  });
+
+  it('writes the round into the integration so CloudFormation reads the secret again', () => {
+    const [integration] = Object.values(
+      apiTemplate({ originSecretRound: '2' }).findResources(
+        'AWS::ApiGatewayV2::Integration',
+      ),
+    );
+    expect(integration?.Properties.Description).toBe('origin secret round 2');
+    expect(JSON.stringify(integration?.Properties.RequestParameters)).toContain(
+      '{{resolve:secretsmanager:',
+    );
+  });
+
+  it('refuses a round that is not a whole number', () => {
+    expect(() => apiTemplate({ originSecretRound: 'x; drop' })).toThrow(
+      /whole number/,
+    );
   });
 });
 

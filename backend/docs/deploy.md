@@ -6,7 +6,7 @@
 
 ## Settings in each environment
 
-Every environment sets the same names; only the values differ. The full list with meanings is in [architecture.md](./architecture.md#settings); the environments themselves are in [mobile/docs/environments.md](../../mobile/docs/environments.md). Settings that are secrets live in SSM Parameter Store (SecureString) of that environment's own AWS account and are given to the task when it starts.
+Every environment sets the same names; only the values differ. The full list with meanings is in [architecture.md](./architecture.md#settings); the environments themselves are in [mobile/docs/environments.md](../../mobile/docs/environments.md). Settings that are secrets live in AWS Secrets Manager of that environment's own AWS account and are given to the task when it starts.
 
 | Setting | Development (this computer) | Preview (testers) | Production (live) |
 |---|---|---|---|
@@ -32,7 +32,7 @@ The `Dockerfile` in `backend/` makes one image that runs on ECS Fargate. The sam
 | Listens on `0.0.0.0`, port 3000 (`PORT` changes it) | API Gateway reaches the container from outside it |
 | `HEALTHCHECK` asks `/health` (never touches the database) | A database problem does not get a healthy server restarted. ECS uses the same address in the task definition. `/ready` is for the load check, not the restart check |
 | `NODE_ENV=production` is set in the image | A forgotten setting can only make the server stricter: production refuses to start without `TRUSTED_PROXIES` |
-| No secret in the image: `.dockerignore` keeps `.env` out | Every secret comes from SSM Parameter Store when the task starts (root `CLAUDE.md`, Security) |
+| No secret in the image: `.dockerignore` keeps `.env` out | Every secret comes from Secrets Manager when the task starts (root `CLAUDE.md`, Security) |
 | `certs/` (the Amazon RDS certificates) and `drizzle/` are copied in | The server can check the database's certificate, and the migration task runs from the image |
 
 Try it on this computer (never push it):
@@ -52,7 +52,7 @@ The link between the server and RDS is encrypted and checked (OWASP ASVS 12.3, A
 
 | Setting | Value on AWS | Meaning |
 |---|---|---|
-| `DATABASE_URL` | `postgres://user:password@<rds endpoint>:5432/alr`, kept in SSM Parameter Store as a SecureString. The password is URL-encoded, and the host must be the real RDS endpoint name, because the certificate is checked against it | Never put `?sslmode=` in it: the pg library would let it beat our setting, so the server refuses it |
+| `DATABASE_URL` | `postgres://user:password@<rds endpoint>:5432/alr`, kept in Secrets Manager (made by the `api` stack from the generated database password). The password is URL-encoded, and the host must be the real RDS endpoint name, because the certificate is checked against it | Never put `?sslmode=` in it: the pg library would let it beat our setting, so the server refuses it |
 | `DATABASE_SSL` | `true` | Required for any database that is not on this computer: without it the server does not start |
 
 What "checked" means: the server trusts only the Amazon RDS certificates kept in `backend/certs/rds-global-bundle.pem` (114 public certificates, no key, including `me-central-1` and `eu-north-1`), turns certificate checking on and never off, and needs TLS 1.2 or newer. `DATABASE_SSL_CA_FILE` can name another file, for a test database with its own certificate.
@@ -91,10 +91,10 @@ The server's task sits in the AWS network where only API Gateway's security grou
 
 | Part | What happens |
 |---|---|
-| Setting | `ORIGIN_SECRET`, 32 characters or more, from SSM Parameter Store (a SecureString). **Production refuses to start without it.** On this computer it stays unset, so nothing changes for daily work |
+| Setting | `ORIGIN_SECRET`, 32 characters or more, from Secrets Manager (`alr/<place>/api/origin-secret`). **Production refuses to start without it.** On this computer it stays unset, so nothing changes for daily work |
 | The gateway side (`infra/`, built, decision 0098) | API Gateway (CloudFront in front of it later, in production) adds the header `x-origin-secret` with the same value to every call. The value is never written in code or in git |
 | The server side | `src/common/origin-secret.ts`, the first thing after the security headers: a call without the right header gets `403 {"statusCode":403,"message":"Forbidden"}`, with nothing to tell a wrong guess from a missing one. Compared as digests with a constant-time check, so the time taken tells nothing |
 | The one exception | `/health` asked from inside the container itself (the Docker and ECS health check, which never pass the gateway). From outside, `/health` needs the secret like every other address |
-| Changing it | One secret at a time: change the SSM value, restart the service and update the gateway in the same release. A few calls may get 403 in between |
+| Changing it | Owner steps in [infra/README.md](../../infra/README.md#the-origin-secret-who-can-read-it-and-how-to-change-it): new value in Secrets Manager, deploy the gateway, restart the service. A few calls may get 403 in between. Note that `apigateway:GET` also shows the value, so that action stays off read-only tools |
 
 The secret is no replacement for sign-in: every address still checks the member's Cognito pass.

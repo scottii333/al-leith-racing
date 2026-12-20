@@ -2,8 +2,11 @@ import { RemovalPolicy } from 'aws-cdk-lib';
 import { AccessLogFormat } from 'aws-cdk-lib/aws-apigateway';
 import {
   ApiMapping,
+  CfnIntegration,
+  CfnStage,
   DomainName,
   HttpApi,
+  HttpMethod,
   HttpRoute,
   HttpRouteKey,
   HttpStage,
@@ -32,6 +35,47 @@ import type { EnvironmentConfig } from '../config/load-config.js';
 
 export const ORIGIN_SECRET_HEADER = 'x-origin-secret';
 
+/** Every address a person can reach without signing in, each with its own small cap (calls a second, then a short burst). The rest of the server needs a sign-in and shares the stage's cap. */
+export interface PublicRoute {
+  id: string;
+  method: HttpMethod;
+  path: string;
+  rate: (config: EnvironmentConfig) => number;
+  burst: (config: EnvironmentConfig) => number;
+}
+export const PUBLIC_ROUTES: readonly PublicRoute[] = [
+  // The deploy asks it once; nothing else needs it from outside.
+  {
+    id: 'Health',
+    method: HttpMethod.GET,
+    path: '/health',
+    rate: () => 2,
+    burst: () => 4,
+  },
+  // It runs a database query, so it gets the tightest cap.
+  {
+    id: 'Ready',
+    method: HttpMethod.GET,
+    path: '/ready',
+    rate: () => 1,
+    burst: () => 2,
+  },
+  {
+    id: 'Content',
+    method: HttpMethod.GET,
+    path: '/content',
+    rate: (c) => c.gatewayThrottle.publicPerSecond,
+    burst: (c) => c.gatewayThrottle.publicBurst,
+  },
+  {
+    id: 'Devices',
+    method: HttpMethod.POST,
+    path: '/devices',
+    rate: (c) => c.gatewayThrottle.publicPerSecond,
+    burst: (c) => c.gatewayThrottle.publicBurst,
+  },
+];
+
 export interface ApiGatewayProps {
   config: EnvironmentConfig;
   vpc: IVpc;
@@ -44,7 +88,7 @@ export interface ApiGatewayProps {
   certificateArn?: string;
 }
 
-// The front door: API Gateway (HTTP API) passes every call through a private connection to the server and adds the origin secret on the way. Plan: mobile/docs/decisions/0098-server-as-code.md.
+// The front door: API Gateway (HTTP API) passes every call through a private connection to the server (the open addresses have their own caps) and adds the origin secret on the way. Plan: mobile/docs/decisions/0098-server-as-code.md.
 export class ApiGateway extends Construct {
   readonly api: HttpApi;
   readonly stage: HttpStage;
@@ -86,26 +130,40 @@ export class ApiGateway extends Construct {
     });
 
     // The server answers 403 to a call without this header (backend/docs/deploy.md). The value is read by CloudFormation while deploying, never by us.
+    const integration = new HttpServiceDiscoveryIntegration(
+      'Server',
+      service.cloudMapService!,
+      {
+        vpcLink,
+        parameterMapping: new ParameterMapping().overwriteHeader(
+          ORIGIN_SECRET_HEADER,
+          MappingValue.custom(props.originSecret.secretValue.unsafeUnwrap()),
+        ),
+      },
+    );
     const everything = new HttpRoute(this, 'Everything', {
       httpApi: this.api,
       routeKey: HttpRouteKey.DEFAULT,
-      integration: new HttpServiceDiscoveryIntegration(
-        'Server',
-        service.cloudMapService!,
-        {
-          vpcLink,
-          parameterMapping: new ParameterMapping().overwriteHeader(
-            ORIGIN_SECRET_HEADER,
-            MappingValue.custom(props.originSecret.secretValue.unsafeUnwrap()),
-          ),
-        },
-      ),
+      integration,
     });
-
     suppress(everything, {
       id: 'AwsSolutions-APIG4',
       reason:
-        'The server checks the Cognito pass on every private address itself and leaves the public content open on purpose; a gateway check would block the public pages.',
+        'The server checks the Cognito pass on every private address itself; a gateway check would block the public pages listed next to it.',
+    });
+    // The open addresses are named one by one so each can have its own cap; everything else falls to the route above.
+    const publicRoutes = PUBLIC_ROUTES.map((open) => {
+      const route = new HttpRoute(this, open.id, {
+        httpApi: this.api,
+        routeKey: HttpRouteKey.with(open.path, open.method),
+        integration,
+      });
+      suppress(route, {
+        id: 'AwsSolutions-APIG4',
+        reason:
+          'This address is open to visitors on purpose (public content, a health answer, or a phone that is not signed in yet); it has its own low cap here and a limit per person in the server.',
+      });
+      return route;
     });
 
     const accessLogs = new LogGroup(this, 'AccessLogs', {
@@ -141,7 +199,41 @@ export class ApiGateway extends Construct {
       },
     });
 
+    this.markSecretRound();
+
+    // A cap on one address needs that route to exist first.
+    for (const route of publicRoutes) this.stage.node.addDependency(route);
+    (this.stage.node.defaultChild as CfnStage).routeSettings =
+      Object.fromEntries(
+        // CloudFormation's own spelling for this map: the first letter is a capital.
+        PUBLIC_ROUTES.map((open) => [
+          `${open.method} ${open.path}`,
+          {
+            ThrottlingRateLimit: open.rate(config),
+            ThrottlingBurstLimit: open.burst(config),
+          },
+        ]),
+      );
+
     if (certificateArn !== undefined) this.addOwnAddress(props, certificateArn);
+  }
+
+  // CloudFormation reads the secret again only when the integration changes, so a new round number forces it (rotation steps: infra/README.md).
+  private markSecretRound() {
+    const round = this.node.tryGetContext('originSecretRound') as
+      string | undefined;
+    if (round === undefined) return;
+    if (!/^[0-9]{1,6}$/.test(round)) {
+      throw new Error(
+        'originSecretRound must be a whole number, for example 2',
+      );
+    }
+    const integration = this.node
+      .findAll()
+      .find(
+        (child): child is CfnIntegration => child instanceof CfnIntegration,
+      );
+    integration!.description = `origin secret round ${round}`;
   }
 
   // Our own address, never an AWS-made one, so the front door can change without a new app in the stores (decision 0035).

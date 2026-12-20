@@ -132,7 +132,7 @@ A worktree is a second copy of the repository on its own branch, so two pieces o
 - Settings that start with `EXPO_PUBLIC_` are public. Only the API address and the Cognito pool and app client IDs go there. Preview and production values live in the matching EAS environment, never in a file in the repository. See [security.md](./security.md).
 - Every database change is a numbered instruction file (a "migration"): Drizzle files in `backend/drizzle/`. It runs on the practice database on this computer first, then preview, then production. Nobody edits live tables by hand.
 - Development has sample data, so the app is fully usable with no real person involved.
-- On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in the app.
+- On AWS, secrets (the database password and signing keys) are kept in AWS's secret storage (Secrets Manager), never in files in the repository and never in the app.
 - **Our API's address** (`EXPO_PUBLIC_API_URL`, built 2026-12-15, `readApiUrl` in `src/lib/config.ts`): preview and production set it, https only. In development, leave it empty: the app uses the computer Metro runs on, port 3000, so it keeps working after a change of Wi-Fi and on a real phone on the same Wi-Fi. Run the API with `npm run start:dev` in `backend/`.
 
 ## Using a real phone with our API on this computer

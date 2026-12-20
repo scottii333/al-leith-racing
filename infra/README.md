@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) until the move | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only for the later move to the UAE and is not deployed. |
 | `preview` | its own new account | UAE (`me-central-1`) | Testers on TestFlight and Google Play testing. Fake and demo data only. |
-| `production` | its own new account | UAE (`me-central-1`) | The live app. CloudFront, a web firewall, a second database copy and deletion protection. |
+| `production` | its own new account | UAE (`me-central-1`) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
 
 Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
 
@@ -82,7 +82,7 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 - **Where it runs:** the public rooms with a public address, because there is no NAT Gateway; its door has no inbound rule from the internet, only from API Gateway's connection.
 - **The migration:** a run of the same task definition with the command `node dist/database/migrate.command.js` (what `deploy-backend.yml` does). The first system admin is the same with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands do not work on AWS yet (they connect without TLS).
 - **First deploy:** `cdk deploy alr-<place>-api -c withServer=false` (no service yet), the owner pushes a first image tagged `bootstrap` and runs the migration by hand, then `cdk deploy alr-<place>-api` makes the service and the copies start; from then on the deploy workflow does the images. Steps for the owner: `mobile/docs/aws-setup.md`.
-- **API Gateway (part 2, `lib/stacks/api-gateway.ts`):** one HTTP API (IPv4 and IPv6) with a single catch-all route, a private connection (VPC link) with its own door (nothing in, out only to the server on port 3000), the origin secret added as the header `x-origin-secret` from Secrets Manager, a cap of 20 calls a second in preview (100 in production), and an access log `/alr/<place>/api-gateway` with no headers or bodies. With `-c apiCertificateArn=<ACM certificate>` it also serves our own address (`apiDomain` in the config) and switches the AWS-made one off; the owner points the DNS name at the output `ApiDomainTarget`. **AWS WAF cannot be attached to an HTTP API**, so the production firewall comes with CloudFront later (decision 0098). Outputs: `ApiUrl` (the AWS-made address, for testing).
+- **API Gateway (part 2, `lib/stacks/api-gateway.ts`):** one HTTP API (IPv4 and IPv6) with a catch-all route for everything that needs a sign-in, plus four named routes for the addresses open to everyone (`GET /health`, `GET /ready`, `GET /content`, `POST /devices`), each with its own small cap (`/ready` 1 a second because it asks the database, `/health` 2, the other two 5 in preview and 40 in production, in `gatewayThrottle` of the config), a private connection (VPC link) with its own door (nothing in, out only to the server on port 3000), the origin secret added as the header `x-origin-secret` from Secrets Manager, a cap of 20 calls a second in preview (100 in production), and an access log `/alr/<place>/api-gateway` with no headers or bodies. With `-c apiCertificateArn=<ACM certificate>` it also serves our own address (`apiDomain` in the config) and switches the AWS-made one off; the owner points the DNS name at the output `ApiDomainTarget`. **AWS WAF cannot be attached to an HTTP API**, so the production firewall comes with CloudFront later (decision 0098, see "Not built yet"). Outputs: `ApiUrl` (the AWS-made address, for testing).
 - **Alarms (part 3, `lib/stacks/api-alarms.ts`):** the topic `alr-<place>-alarms` and nine alarms: no server copy reporting, server CPU and memory, gateway 5xx and slow calls, database CPU, memory and disk, and the server's log line "Cognito did not ..." (a removed member whose access Cognito did not end). Mail goes to the address given with `-c alarmEmail=<address>` (not in the code); the owner confirms the subscription mail. About 1 a month. No budget in code: the owner makes it by hand first (decision 0098).
 - **Outputs:** the image store address, cluster, service, task family, the public room ids and the server's door id (all public values).
 
@@ -95,6 +95,27 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 API Gateway adds 1.22 per million calls and a log group (cents); the nine alarms about 1 a month.
 
 With the database: preview about 35, production about 103 before API Gateway (cents) and the production firewall (later).
+
+## Not built yet: CloudFront and the web firewall
+
+The root rules promise a web firewall (WAF) on production. It is **not built**: AWS WAF cannot be attached to an HTTP API, so it needs CloudFront in front of the gateway (a web ACL in US East with AWS's common rules and a rate rule for each address, then the origin secret is added there too, and the server's `TRUSTED_PROXIES` becomes 2). It is the next pull request for production and must be done before real traffic. The setting `edgeProtection` that used to say "production gets it" was removed on 2026-12-20, because nothing read it and a switch that silently does nothing hides the gap. Until then production has the gateway's caps (one for everyone, a smaller one for each open address) and the server's own limit for each person.
+
+## The origin secret: who can read it, and how to change it
+
+The gateway adds the secret `alr/<place>/api/origin-secret` as the header `x-origin-secret` to every call, and the server refuses a call without it. CloudFormation writes the value into the gateway's connection settings while deploying, so **anyone allowed `apigateway:GET` on the API can read it** (`aws apigatewayv2 get-integration`), even though they never get `secretsmanager:GetSecretValue`. Rules that follow:
+
+- Never give `apigateway:GET` (nor `AmazonAPIGatewayAdministrator`, `ReadOnlyAccess` or `ViewOnlyAccess`, which include it) to a role or tool that must not see secrets: the AI tools' read-only profile, a monitoring tool, a helper. Use a custom read-only policy that leaves it out, or deny it on `arn:aws:apigateway:*::/apis/*/integrations/*`.
+- The first lock is the server's security group (only the gateway's private connection may come in); the secret is the second lock. If the group's rule ever changes, the secret is the only lock left, so the test of that rule must stay.
+- The cdk-nag exception `AwsSolutions-SMG4` (no automatic rotation) stays because rotation is a manual job with a short downtime, written below, not because rotation is unneeded.
+
+**Changing the secret (owner steps, no automation; do it in a quiet hour, and also after anyone who could read the API's settings leaves).** Expect the app to get a few `403` answers between steps 3 and 4. For `<place>` use `preview` or `production`:
+
+1. Put a new random value into the secret, without printing it: `aws secretsmanager put-secret-value --secret-id alr/<place>/api/origin-secret --secret-string "$(aws secretsmanager get-random-password --password-length 48 --exclude-punctuation --query RandomPassword --output text)"`.
+2. Read the diff: `npx cdk diff -c env=<place> alr-<place>-api -c originSecretRound=<n>` where `<n>` is a whole number one higher than last time (the first rotation uses `2`). The diff should show only the gateway connection's description changing. CloudFormation reads a secret again only when the resource changes, and the round number is that change.
+3. `npx cdk deploy -c env=<place> alr-<place>-api -c originSecretRound=<n>` (keep passing the same `apiCertificateArn` and `alarmEmail` as before). The gateway now sends the new value.
+4. Restart the server so it reads the new value: `aws ecs update-service --cluster alr-<place>-api --service alr-<place>-api --force-new-deployment`, then `aws ecs wait services-stable ...` with the same names.
+5. Check: `curl <ApiUrl>content` answers 200. Write the date and the round number in the PR or issue where you track it, and use the next number next time.
+6. If calls keep failing with 403 after step 4, deploy again with the same round number plus one: it makes CloudFormation read the secret again.
 
 ## Choices, with pros and cons
 
@@ -114,4 +135,4 @@ With the database: preview about 35, production about 103 before API Gateway (ce
 
 ## Next
 
-The `api` stack still lacks, for production, CloudFront with the firewall. The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The `api` stack still lacks, for production, CloudFront with the firewall (see "Not built yet"). The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

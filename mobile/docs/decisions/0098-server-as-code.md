@@ -86,12 +86,12 @@ API Gateway adds 1.22 per million requests (cents for us). CloudFront and the we
 | Kind | API Gateway **HTTP API** (not the REST kind), dual-stack (IPv4 and IPv6), one catch-all route `$default` | Cheapest (1.22 per million calls in the UAE, nothing per hour) and enough: every address of our server is passed on unchanged. |
 | Path to the server | A VPC link (a private connection) in the public rooms, with its own door: nothing in, out only to the server on port 3000. The server's door gets exactly one inbound rule: from that connection's door | This is the one rule the server door has; a test fails if any rule from the internet appears. |
 | Finding the server | The private name from part 1 (Cloud Map, address and port) | The task's address changes at every start. |
-| Origin secret | API Gateway overwrites the header `x-origin-secret` on every call with the secret's value, which CloudFormation reads from Secrets Manager while deploying | Nobody types or reads it; the server refuses any call without it. The value is visible to a person who may read the API's settings, so only the owner has that. |
-| Limits | A cap for everyone together: preview 20 calls a second (burst 40), production 100 (burst 200). Our server also limits each person | Cheap protection against a flood; it cannot tell one visitor from another, so production's per-address limit (the firewall) comes with CloudFront. |
+| Origin secret | API Gateway overwrites the header `x-origin-secret` on every call with the secret's value, which CloudFormation reads from Secrets Manager while deploying | Nobody types or reads it; the server refuses any call without it. The value is visible to anyone allowed `apigateway:GET` on the API (they can read the connection's settings), so that action is kept off read-only roles and tools; how to change it is in `infra/README.md`. |
+| Limits | A cap for everyone together: preview 20 calls a second (burst 40), production 100 (burst 200). The addresses open to everyone are named routes with their own caps: `GET /ready` 1 a second (it asks the database), `GET /health` 2, `GET /content` and `POST /devices` 5 in preview and 40 in production; everything else falls to the catch-all route. Our server also limits each person | Cheap protection against a flood: one visitor can no longer use up the whole cap with the public addresses. It still cannot tell one visitor from another, so production's per-address limit (the firewall) comes with CloudFront. |
 | Access log | `/alr/<place>/api-gateway`, kept 14, 30 or 90 days; request id, address, time, method, route, status, size, delay. No headers, query strings or bodies | Troubleshooting and probing without passes or personal data in the log. |
 | Own address | Optional: `cdk deploy -c apiCertificateArn=<ACM certificate>` makes `api-preview.al-leithracing.com` or `api.al-leithracing.com` (TLS 1.2 or newer, dual-stack) and switches the AWS-made address off. The owner then points the DNS name at the output `ApiDomainTarget` | The app must call our own address, never an AWS-made one (decision 0035). The certificate and DNS are the owner's steps (deploy plan A5). |
 
-One exception (`AwsSolutions-APIG4`, "no authorizer on the route"): the server checks the Cognito pass on every private address and leaves the public content open on purpose, so a gateway check would block the public pages.
+Exceptions (`AwsSolutions-APIG4`, "no authorizer on the route", on the catch-all and on each of the four open routes): the server checks the Cognito pass on every private address and leaves these four open on purpose, so a gateway check would block the public pages.
 
 **AWS WAF cannot be attached to an HTTP API** (AWS's WAF guide covers REST APIs only). Production's firewall therefore comes with CloudFront in front, as decision 0035 planned (a web ACL in US East, N. Virginia, with AWS's managed common rules and a per-address rate rule), in a later pull request; until then production has the gateway's cap and the server's own limits. A REST API with a network load balancer would take a regional firewall but costs about 16 a month more and changes the shape of everything in this record. When CloudFront is added in front, `TRUSTED_PROXIES` becomes 2 in the server's settings, because two servers add their address.
 
@@ -116,7 +116,7 @@ One SNS topic per place, `alr-<place>-alarms`, with nine alarms (CloudWatch char
 
 ## Not yet built
 
-- CloudFront and the production firewall (see part 2).
+- CloudFront and the production firewall (see part 2). The config setting `edgeProtection` was removed on 2026-12-20: nothing read it, and a setting that does nothing hides the gap. It returns together with the code that uses it.
 
 ## Reconsider when
 

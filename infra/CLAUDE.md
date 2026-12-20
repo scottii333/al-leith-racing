@@ -35,7 +35,8 @@ The AWS CDK app that describes everything we run on AWS (network, database, sign
 ## Rules
 
 - **No real account number, secret or key in the repository, ever.** The account comes from `ALR_ACCOUNT_ID` or `-c account=...`, the region from `ALR_REGION` or `-c region=...`, the place from `ALR_ENV` or `-c env=...`. CI uses AWS's documented example number `123456789012`. `cdk.context.json` is ignored by git because it can hold looked-up account facts.
-- **Secrets are never created or read here.** A password or key lives in SSM Parameter Store or Secrets Manager and the code refers to it by name. A stack never prints a secret in an output.
+- **Secrets are never created or read here.** A password or key lives in Secrets Manager (what this code uses) or SSM Parameter Store and the code refers to it by name. A stack never prints a secret in an output.
+- **The origin secret is readable with `apigateway:GET`** (CloudFormation writes it into the gateway's connection). Never grant that action to a read-only role or tool; the steps to change the secret are in `README.md`.
 - **Least privilege.** Every role and policy lists the exact actions and the exact resources. `*` is a reason to stop and ask.
 - **No NAT Gateway** unless the owner decides it (cost, decision 0035). Cost of every new resource goes in the pull request, in plain words.
 - **Data is kept.** A database or bucket in `production` has deletion protection on and a retention policy; `config.keepDataOnDelete` is the one switch for it.
