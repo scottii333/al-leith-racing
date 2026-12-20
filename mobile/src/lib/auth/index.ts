@@ -24,6 +24,7 @@ import {
   type NewPasswordAnswer,
 } from '@/lib/auth/cognito';
 import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
+import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-account';
 import { sessionFromProfile } from '@/lib/auth/profile';
 import {
   endSession,
@@ -155,6 +156,17 @@ export async function setNewPassword(password: string): Promise<NewPasswordResul
 export const changePassword = (current: string, next: string): Promise<ChangePasswordAnswer> =>
   changePasswordWithCognito(current, next);
 
+/** Deletes the account of the person signed in, after their password is typed again (decision 0097). */
+export const deleteAccount = (
+  password: string,
+  /** Runs once the account is gone, just before the phone signs out, so the screen can leave first. */
+  leaving: () => void,
+): Promise<DeleteAccountAnswer> =>
+  deleteOwnAccount(password, async () => {
+    leaving();
+    await signOut();
+  });
+
 /** Signs out on this phone and cancels the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
   round += 1;
@@ -246,7 +258,7 @@ export async function restoreSignIn(): Promise<void> {
   }
 }
 
-export type { ChangePasswordAnswer, TurnOnResult, UnlockResult };
+export type { ChangePasswordAnswer, DeleteAccountAnswer, TurnOnResult, UnlockResult };
 
 /** True when this phone opens the app with Face ID or a fingerprint. */
 export const biometricUnlockIsOn = () => isBiometricUnlockOn(SecureStore);
