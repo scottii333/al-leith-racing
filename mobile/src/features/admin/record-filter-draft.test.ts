@@ -28,6 +28,12 @@ describe('monthNames', () => {
   it('gives twelve names in Arabic too', () => {
     expect(monthNames('ar')).toHaveLength(12);
   });
+
+  it('never holds a digit in either language', () => {
+    for (const language of ['en', 'ar'] as const) {
+      expect(monthNames(language).join('')).not.toMatch(/[0-9\u0660-\u0669]/u);
+    }
+  });
 });
 
 describe('withShow', () => {

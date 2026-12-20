@@ -8,6 +8,7 @@ import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation, type Language } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
+import { intlLocale } from '@/lib/intl-locale';
 
 import { raceExtras } from './race-text';
 
@@ -17,13 +18,11 @@ type RaceOnCard = Pick<
   'key' | 'horse' | 'race' | 'racecourse' | 'date' | 'time' | 'metres' | 'raceClass'
 >;
 
-const locale = (language: Language) => (language === 'ar' ? 'ar' : 'en-GB');
-
 /** "Nov" and "22" for the date tile, read as written (no time zone shift). */
 function dateParts(iso: string, language: Language) {
   const date = new Date(`${iso}T12:00:00Z`);
   const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale(language), { ...options, timeZone: 'UTC' }).format(date);
+    new Intl.DateTimeFormat(intlLocale(language), { ...options, timeZone: 'UTC' }).format(date);
   return {
     month: part({ month: 'short' }),
     day: part({ day: 'numeric' }),

@@ -14,6 +14,29 @@ describe('formatDate', () => {
   });
 });
 
+describe('digits 0-9 in both languages', () => {
+  const arabicDigits = /[\u0660-\u0669\u06F0-\u06F9]/u;
+  const moment = '2026-12-16T14:42:00.000Z';
+
+  it('writes every date and time with Latin digits, in Arabic too', () => {
+    const texts = [
+      formatDate('2026-11-01', 'ar'),
+      formatMoment(moment, 'ar'),
+      formatToday('ar', new Date(2026, 10, 6)),
+      formatDay(moment, 'ar', 'Asia/Dubai'),
+      formatTimeOfDay(moment, 'ar', 'Asia/Dubai'),
+    ];
+    for (const text of texts) {
+      expect(text).not.toMatch(arabicDigits);
+      expect(text).toMatch(/[0-9]/);
+    }
+  });
+
+  it('writes the Gregorian year, not the Hijri one', () => {
+    expect(formatDate('2026-11-01', 'ar')).toContain('2026');
+  });
+});
+
 describe('formatMoment', () => {
   // Newer ICU data puts a narrow no-break space before "pm"; the test reads any space the same.
   const plain = (text: string) => text.replace(/\s/g, ' ');

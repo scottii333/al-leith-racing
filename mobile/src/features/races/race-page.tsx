@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useToday } from '@/hooks/use-today';
 import { useTranslation } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
+import { formatNumber } from '@/lib/format-number';
 
 import { RaceBack } from './race-back';
 import { horsePageHref, trainerProfileHref } from './race-links';
@@ -84,7 +85,7 @@ function RaceTicket({ race }: { race: UpcomingRace }) {
   const soft = withAlpha(theme['on-primary'], 0.8);
   const metres = race.metres
     ? t('races.distance', {
-        metres: new Intl.NumberFormat(language === 'ar' ? 'ar' : 'en-GB').format(race.metres),
+        metres: formatNumber(race.metres, language),
       })
     : undefined;
   const label = [
