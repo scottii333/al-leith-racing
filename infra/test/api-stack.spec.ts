@@ -2,6 +2,10 @@ import type { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { deployNames } from '../lib/config/deploy-names.js';
 import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
+import {
+  ACCOUNT_FOLDERS,
+  PUBLIC_CONTENT_FOLDERS,
+} from '../lib/stacks/api-stack.js';
 import { buildPlace, templateOf } from './helpers.js';
 
 const TASKS = {
@@ -118,7 +122,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     });
   });
 
-  it('lets the server touch only three media folders and four Cognito steps', () => {
+  it('lets the server touch only six media folders (delete in three) and four Cognito steps', () => {
     const statements = statementsOf(template, 'TaskRole');
     const resources = statements.flatMap((statement) =>
       JSON.stringify(statement.Resource),
@@ -131,13 +135,19 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
       }
     }
     expect(resources.join()).not.toContain('"*"');
-    const objectArns = statements
-      .filter((s) => asList(s.Action).includes('s3:PutObject'))
-      .flatMap((s) => s.Resource as string[]);
-    expect(objectArns.sort()).toEqual(
-      ['horses', 'profiles', 'updates'].map(
-        (folder) => `arn:aws:s3:::alr-${place}-media-123456789012/${folder}/*`,
-      ),
+    const arn = (folder: string) =>
+      `arn:aws:s3:::alr-${place}-media-123456789012/${folder}/*`;
+    const arnsFor = (action: string) =>
+      statements
+        .filter((s) => asList(s.Action).includes(action))
+        .flatMap((s) => s.Resource as string[])
+        .sort();
+    expect(arnsFor('s3:PutObject')).toEqual(
+      [...ACCOUNT_FOLDERS, ...PUBLIC_CONTENT_FOLDERS].map(arn).sort(),
+    );
+    expect(arnsFor('s3:GetObject')).toEqual(arnsFor('s3:PutObject'));
+    expect(arnsFor('s3:DeleteObject')).toEqual(
+      ['horses', 'profiles', 'updates'].map(arn),
     );
     const cognito = statements.find((s) =>
       asList(s.Action).some((a) => a.startsWith('cognito-idp:')),

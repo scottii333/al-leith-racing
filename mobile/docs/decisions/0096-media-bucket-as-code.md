@@ -11,7 +11,7 @@
 - **Access logs** go to a second private bucket (`...-media-logs-...`) and are deleted after 90 days. They show who asked for which file, which helps when a link leaks.
 - **No CloudFront for files yet.** Our server hands the phone short-lived S3 links directly (`backend/src/updates/media-storage.ts`: 15 minutes to upload, one hour to watch), so a CloudFront in front would add cost and a second way to sign links for no gain today. It can be added later (CloudFront with Origin Access Control) without changing the bucket's locks.
 - **No CORS:** a phone app is not a browser.
-- **No keys and no users:** the server reaches the bucket with its task role, never an access key. That role (the three folders `updates/`, `horses/`, `profiles/` and nothing else) belongs to the later `api` stack.
+- **No keys and no users:** the server reaches the bucket with its task role, never an access key. That role belongs to the later `api` stack. It may read, write and delete in `updates/`, `horses/` and `profiles/`, and read and write (never delete) in `content/trainers/`, `content/wins/` and `content/wins-news/`, the public photos the admin manages (fixed 2026-12-20: the first version left `content/` out, so every public photo would have failed on AWS). A test reads the backend's folders and fails if the role and the code disagree.
 
 ## Cost, in plain words
 
