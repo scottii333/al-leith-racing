@@ -4,6 +4,7 @@ import {
   turnOffBiometricUnlock,
   markAskedAboutBiometrics,
   turnOnBiometricUnlock,
+  classifyReadError,
   unlockWithBiometrics,
   wasAskedAboutBiometrics,
   type BiometricStoreApi,
@@ -115,6 +116,66 @@ describe('biometric unlock', () => {
     expect(await unlockWithBiometrics(store.api, 'Open', signOut)).toBe('changed');
     expect(steps).toEqual(['pass removed, switch on: true']);
     expect(await isBiometricUnlockOn(store.api)).toBe(false);
+  });
+
+  it('names each kind of failed read', () => {
+    expect(
+      classifyReadError(
+        new Error('Could not authenticate the user: User canceled the authentication. Cancel'),
+      ),
+    ).toBe('cancelled');
+    expect(classifyReadError(new Error('User canceled the operation.'))).toBe('cancelled');
+    expect(classifyReadError(new Error('Timeout. Timed out'))).toBe('cancelled');
+    expect(classifyReadError(new Error('Authentication is already in progress'))).toBe('cancelled');
+    expect(classifyReadError(new Error('Lockout. Too many attempts'))).toBe('locked-out');
+    expect(classifyReadError(new Error('Lockout permanent'))).toBe('locked-out');
+    expect(classifyReadError(new Error('No biometrics enrolled'))).toBe('changed');
+    expect(classifyReadError(new Error('Hardware unavailable'))).toBe('changed');
+    expect(classifyReadError(new Error('Key permanently invalidated'))).toBe('changed');
+    expect(classifyReadError(new Error('Unable to process'))).toBe('failed');
+    expect(classifyReadError('odd')).toBe('failed');
+  });
+
+  it('keeps the lock and the unlock on after a lockout, and does not sign out', async () => {
+    const store = fakeStore();
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
+    const lockedOut: BiometricStoreApi = {
+      ...store.api,
+      getItemAsync: async () => {
+        throw new Error('Could not authenticate the user: Lockout. Too many attempts');
+      },
+    };
+    const signOut = jest.fn(async () => undefined);
+    expect(await unlockWithBiometrics(lockedOut, 'Open', signOut)).toBe('locked-out');
+    expect(signOut).not.toHaveBeenCalled();
+    expect(await isBiometricUnlockOn(store.api)).toBe(true);
+  });
+
+  it('signs out when Android reports the fingerprints changed while it still can read', async () => {
+    const store = fakeStore();
+    await turnOnBiometricUnlock(store.api, 'Turn on', 'p1');
+    const changed: BiometricStoreApi = {
+      ...store.api,
+      getItemAsync: async () => {
+        throw new Error('Key permanently invalidated');
+      },
+    };
+    const signOut = jest.fn(async () => undefined);
+    expect(await unlockWithBiometrics(changed, 'Open', signOut)).toBe('changed');
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the lock and says so on an unknown failure', async () => {
+    const store = fakeStore();
+    const broken: BiometricStoreApi = {
+      ...store.api,
+      getItemAsync: async () => {
+        throw new Error('Vendor error');
+      },
+    };
+    const signOut = jest.fn(async () => undefined);
+    expect(await unlockWithBiometrics(broken, 'Open', signOut)).toBe('failed');
+    expect(signOut).not.toHaveBeenCalled();
   });
 
   it('turns off completely', async () => {

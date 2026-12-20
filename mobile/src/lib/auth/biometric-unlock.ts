@@ -23,7 +23,25 @@ const LOCKED_VALUE = 'unlock';
 const ASKED_KEY = 'biometric-unlock.asked';
 
 export type TurnOnResult = 'on' | 'not-set-up' | 'cancelled';
-export type UnlockResult = 'unlocked' | 'cancelled' | 'changed';
+export type UnlockResult = 'unlocked' | 'cancelled' | 'changed' | 'locked-out' | 'failed';
+
+/**
+ * Tells why a protected read failed, from the message the phone gives (expo-secure-store has no
+ * error codes). Cancels and busy prompts stay quiet; the rest are named so the person is told.
+ */
+export function classifyReadError(error: unknown): Exclude<UnlockResult, 'unlocked'> {
+  const message = (error instanceof Error ? error.message : String(error)).toLowerCase();
+  if (/lockout|too many/.test(message)) return 'locked-out';
+  if (
+    /no biometrics|not enrolled|hardware|invalidated|unsupported|update is required/.test(message)
+  ) {
+    return 'changed';
+  }
+  if (/cancel|timeout|in progress|not in the foreground|interaction is not allowed/.test(message)) {
+    return 'cancelled';
+  }
+  return 'failed';
+}
 
 const protect = (prompt: string): ProtectOptions => ({
   requireAuthentication: true,
@@ -72,8 +90,8 @@ export async function turnOnBiometricUnlock(
 }
 
 /**
- * Asks for Face ID or a fingerprint. A value the phone made unreadable, or a phone with no face or
- * fingerprint left, means the unlock cannot work, so the person is signed out at once and must use the password.
+ * Asks for Face ID or a fingerprint; when the unlock can never work again, the person is signed out and uses the password.
+ * Any other failure keeps the lock.
  */
 export async function unlockWithBiometrics(
   store: BiometricStoreApi,
@@ -83,9 +101,10 @@ export async function unlockWithBiometrics(
   let value: string | null;
   try {
     value = await store.getItemAsync(LOCKED_KEY, protect(prompt));
-  } catch {
+  } catch (error) {
     // A phone with no face or fingerprint left can never unlock, so it must not wait here for ever.
-    if (store.canUseBiometricAuthentication()) return 'cancelled';
+    const failure = store.canUseBiometricAuthentication() ? classifyReadError(error) : 'changed';
+    if (failure !== 'changed') return failure;
     value = null;
   }
   if (value === LOCKED_VALUE) return 'unlocked';
