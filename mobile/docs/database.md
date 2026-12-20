@@ -44,7 +44,7 @@ There are three separate copies of the database: development (fake data), previe
 | Messages | `notifications` | One notification for one person | R10: never about your own post |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
-| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, a member deleting their own account) | R14: a record that cannot be changed (the database refuses any change or delete). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
+| Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, a member deleting their own account) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
 
 ## 3. Table diagrams (ERD)
 

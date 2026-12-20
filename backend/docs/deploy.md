@@ -2,7 +2,7 @@
 
 **In plain words:** this page says how our server is packed up and started on AWS, and what it needs from the AWS setup around it. The AWS setup itself (`infra/`) is built separately and the owner presses every button in AWS ([decision 0035](../../mobile/docs/decisions/0035-aws-only.md)). Nothing here talks to AWS.
 
-**State (2026-12-20):** the container image, the database link and the migrate task are built and tested on this computer. Nothing is pushed or run in AWS yet.
+**State (2026-12-20):** the container image, the database link, the migrate task and the two database users are built and tested on this computer. Nothing is pushed or run in AWS yet.
 
 ## Settings in each environment
 
@@ -12,7 +12,8 @@ Every environment sets the same names; only the values differ. The full list wit
 |---|---|---|---|
 | `NODE_ENV` | `development` | `production` (so `/docs` stays off) | `production` |
 | `APP_ENV` | unset or `development` | `preview` | `production` |
-| `DATABASE_URL` | practice database in Docker | preview RDS, secret | production RDS, secret |
+| `DATABASE_URL` | practice database in Docker, with its password | the server user and the RDS address, no password (a plain setting) | the same |
+| `DATABASE_PASSWORD` | unset | the server user's password, from Secrets Manager | the same |
 | `DATABASE_SSL` | unset | `true` | `true` |
 | `TRUSTED_PROXIES` | `0` | `1` | `1` (more if a load balancer is added) |
 | `ORIGIN_SECRET` | unset | secret, own value | secret, own value |
@@ -68,9 +69,10 @@ The change files in `drizzle/` are applied by a small command inside the same im
 
 | Rule | Why |
 |---|---|
-| Run it as a **one-off ECS task** (same image and same settings as the server, only the command differs) **before** the new server version starts. If it exits with 1, the release stops and the old server keeps running | The database is changed once, by one task, never by each server as it starts |
+| Run it as a **one-off ECS task** (the same image as the server, with its own task definition and secrets, the migration user's) **before** the new server version starts. If it exits with 1, the release stops and the old server keeps running | The database is changed once, by one task, never by each server as it starts |
 | Safe to run again: files that have run are skipped. A lock in the database makes two tasks started together take turns | A double click or a retried pipeline cannot build a table twice |
-| It reads only the database settings (`DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA_FILE`), with the same TLS rules as the server | The task needs no Cognito settings, and it never talks to the database unencrypted |
+| It reads only the database settings (`DATABASE_URL`, `DATABASE_PASSWORD`, `DATABASE_SSL`, `DATABASE_SSL_CA_FILE`, and the four role settings below), with the same TLS rules as the server | The task needs no Cognito settings, and it never talks to the database unencrypted |
+| On AWS it runs as the **migration user** (`alr_owner`), not the server's user, and first uses the master user to make the two users (next section) | The running server then holds no right to build or change anything |
 | Exit code 0 prints `The database is up to date.`; 1 prints `Not migrated:` and the reason. The password is never printed | A pipeline can act on the code; people can read the reason in CloudWatch |
 | Files are forward-only. Never edit one that has run anywhere; write a new file ([CLAUDE.md](../CLAUDE.md)). A release keeps working with the previous release's code for one version (add first, remove in a later release) | Rolling back means starting the previous image, and the database stays as it is |
 | Before each production run, take an RDS snapshot | The only way back from a change that went wrong |
@@ -85,7 +87,34 @@ aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
 # then read the task's exit code: 0 continues the release, anything else stops it
 ```
 
-The first system admin is made the same way (same definition, a different command override), once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands use the same encrypted link, so they run on AWS too (next section).
+The first system admin is made the same way (the migrate task's definition, a different command override), once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands use the same encrypted link and run as the migration user, so they run on AWS too (next section).
+
+## The three database users (least privilege)
+
+**In plain words:** the running server must not be able to change the database's shape or the admin record, so it gets its own user with only row rights. The migrate task makes that user (and the migration user that owns the tables) itself, at every release, so nobody types SQL. Why and what was turned down: [decision 0101](../../mobile/docs/decisions/0101-two-database-users.md).
+
+| User | Made by | Used by | May |
+|---|---|---|---|
+| `alr_admin` (master) | RDS, with a generated password in Secrets Manager | only the first step of the migrate task | make users and give them rights. Never used by the server |
+| `alr_owner` (migration user) | the migrate task | the migrate task and the commands run in it (first admin, content seed, preview seed) | own every table, run the change files, create schemas. It has no other power (no superuser, no new users) |
+| `alr_app` (server user) | the migrate task | the running server | `SELECT`, `INSERT`, `UPDATE`, `DELETE` on the tables and `USAGE` on the counters. On `app.audit_log` only `SELECT` and `INSERT`. No `TRUNCATE`, no `CREATE`, no ownership, no grants |
+
+Settings of the migrate task (the first four only when the master user is given; they go together, and the task refuses to run with only some):
+
+| Setting | What it is |
+|---|---|
+| `DATABASE_ADMIN_USER`, `DATABASE_ADMIN_PASSWORD` | The master user, read from the secret RDS made |
+| `DATABASE_APP_USER` | The server user's name (default `alr_app`) |
+| `DATABASE_APP_PASSWORD` | The server user's password, from its own secret. At least 20 characters |
+| `DATABASE_URL` and `DATABASE_PASSWORD` | The migration user's name and the database's address, and the migration user's password (from its own secret) |
+
+The order in the one task (`src/database/migrate.command.ts`): (1) as the master user, make or update the two users and give them the doors they need (`roles.ts`); (2) as the migration user, set default rights so every new table is open to the server user, apply the change files, then give the server user the four row rights on everything that exists and take the update and delete rights off the admin record (`app-access.ts`, `migrate.ts`). All of it can run again with the same result, under the same lock as the change files. A role with extra powers (superuser, create roles or databases, replication) stops the release.
+
+Changing a password: put the new value in its secret and run the release; step 1 sets it on the user. For the master password, change it in RDS and in its secret together (infra README).
+
+Not touched: any table that an earlier setup made under the master user. Nothing is deployed yet, so none exists; if one ever did, the owner would have to hand its tables to the migration user first (`ALTER TABLE ... OWNER TO`).
+
+On this computer none of this runs: the practice database has one user that does everything, so daily work is unchanged. The tests prove the rule: `test/database-roles.e2e-spec.ts`, and `TEST_AS_APP_ROLE=1 npm run test:e2e` runs the whole suite as the server user.
 
 ## Which command runs where
 

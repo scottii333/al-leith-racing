@@ -11,9 +11,22 @@ const RDS_BUNDLE = fileURLToPath(
   new URL('../../certs/rds-global-bundle.pem', import.meta.url),
 );
 
+// The address with the separately given password put in (URL-encoded by the URL class).
+export function addressWithPassword(url: string, password?: string) {
+  if (password === undefined) return url;
+  const address = new URL(url);
+  address.password = password;
+  return address.href;
+}
+
 // The one place that decides how to reach the database; the server and every one-off task use it.
 export function databaseConnection(settings: DatabaseSettings): PoolConfig {
-  const connection: PoolConfig = { connectionString: settings.DATABASE_URL };
+  const connection: PoolConfig = {
+    connectionString: addressWithPassword(
+      settings.DATABASE_URL,
+      settings.DATABASE_PASSWORD,
+    ),
+  };
   if (settings.DATABASE_SSL)
     // Verification stays on: an encrypted link to the wrong server is no protection.
     connection.ssl = {

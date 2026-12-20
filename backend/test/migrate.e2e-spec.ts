@@ -32,7 +32,8 @@ const files = () =>
     return Number(result.rows[0]!.count);
   });
 
-describe('the migrate task', () => {
+// Makes databases, which the restricted server user may not (TEST_AS_APP_ROLE).
+describe.skipIf(process.env.TEST_AS_APP_ROLE)('the migrate task', () => {
   beforeAll(async () => {
     await onThisServer(SHARED, async (client) => {
       await client.query(`drop database if exists ${NAME} with (force)`);

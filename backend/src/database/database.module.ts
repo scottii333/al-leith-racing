@@ -16,6 +16,9 @@ import { databaseConnection } from './connection.js';
         connection: {
           ...databaseConnection({
             DATABASE_URL: config.get('DATABASE_URL', { infer: true }),
+            DATABASE_PASSWORD: config.get('DATABASE_PASSWORD', {
+              infer: true,
+            }),
             DATABASE_SSL: config.get('DATABASE_SSL', { infer: true }),
             DATABASE_SSL_CA_FILE: config.get('DATABASE_SSL_CA_FILE', {
               infer: true,

@@ -39,6 +39,24 @@ describe('envSchema', () => {
     );
   });
 
+  it('takes the password apart from the address, but never twice', () => {
+    const base = { ...cognito, NODE_ENV: 'development' };
+    expect(
+      envSchema.safeParse({
+        ...base,
+        DATABASE_URL: 'postgres://alr_app@localhost:5433/alr',
+        DATABASE_PASSWORD: 'secret-from-aws',
+      }).success,
+    ).toBe(true);
+    expect(
+      envSchema.safeParse({
+        ...base,
+        DATABASE_URL: url,
+        DATABASE_PASSWORD: 'secret-from-aws',
+      }).success,
+    ).toBe(false);
+  });
+
   it('refuses an address that is not PostgreSQL', () => {
     expect(
       envSchema.safeParse({
