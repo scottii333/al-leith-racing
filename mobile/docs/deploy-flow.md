@@ -46,6 +46,38 @@ Each step is small, and the owner says "done" before the next one.
 12. **Reset the development data** ([issue #377](./decisions/0054-aws-development-in-stockholm.md)) and confirm no development address is in the preview or production Expo settings.
 13. **Build and submit the store app** (`eas build --profile production`, `eas submit`), each after the owner's yes.
 
+## GitHub settings that guard the deploy (owner checklist)
+
+The deploy role can run any code a deploy workflow run tells it to, with the production database address and the server's permissions, and the trust rule only checks that the run is `deploy-backend.yml` on `main` in the right Environment ([decision 0099](./decisions/0099-deploy-pipeline.md)). So the real lock is who can change `main` and who can approve a production run, and those are GitHub settings, not code. Nobody but the owner can set them (Settings of the repository). Tick each one when done; Claude re-checks them read-only (`gh api repos/scottii333/al-leith-racing/environments`, `.../branches/main/protection`, `.../rulesets`, `.../actions/permissions`).
+
+State checked read-only on 2026-12-20: environments `Preview` and `Production` exist with **no reviewers and no branch limit** (they look like the ones Vercel made, and the case of the names differs from the workflow's `preview` and `production`); `main` has **no protection**; workflow default permission is read-only and Actions cannot approve pull requests (good); secret scanning and push protection are on (good); "require actions pinned to a commit" is off.
+
+**1. The Environment `production` (Settings, Environments)**
+- [ ] Name written exactly `production` (lowercase). The AWS trust rule compares the name letter for letter, so before the first run check the name GitHub puts in the sign-in token: a wrong case makes AWS refuse the deploy (safe, but confusing). If Vercel's `Production` must stay, make a separate lowercase one.
+- [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
+- [ ] "Deployment branches and tags": "Selected branches", only `main`.
+- [ ] "Allow administrators to bypass" off.
+- [ ] Variables only (`AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `API_HEALTH_URL`); no secret of any kind is stored in an Environment.
+- [ ] The repository variable `PRODUCTION_DEPLOY_ENABLED` stays unset until go-live.
+
+**2. The Environment `preview`**
+- [ ] Lowercase name, "Selected branches" = `main` only. It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
+
+**3. Rules for the `main` branch (Settings, Rules, Rulesets, or Branches)**
+- [ ] Require a pull request before merging, and the checks `check` (Mobile check, Backend check and Infra check) green; require the branch to be up to date.
+- [ ] Block force pushes and deleting `main`.
+- [ ] Require review from Code Owners (the file `.github/CODEOWNERS` names the owner for `.github/workflows/`, `backend/Dockerfile`, `backend/package.json`, `backend/package-lock.json`, `infra/`, `.github/CODEOWNERS` and `.github/dependabot.yml`). **One-person caveat:** GitHub does not let someone approve their own pull request, so with this rule on and the owner as the only developer, every pull request would block. Either turn this rule on the day a second developer joins, or add the owner to the rule's bypass list. Until then the green checks and the owner's own reading of the pull request are the control, and the file already names who must review.
+- [ ] No bypass for administrators except the owner, if the bypass list is used.
+
+**4. Actions settings (Settings, Actions, General)**
+- [ ] "Workflow permissions": read only; "Allow GitHub Actions to create and approve pull requests" off (both already so).
+- [ ] "Require actions to be pinned to a full-length commit SHA" on. Every workflow already pins by commit id, so this only stops a future mistake.
+- [ ] "Approval for running workflows from outside collaborators": require approval for all.
+
+**5. The owner's account**
+- [ ] Two-step sign-in on GitHub with a security key or an authenticator app; a stolen GitHub login is the most direct way into the deploy role.
+- [ ] Secret scanning, push protection and Dependabot alerts stay on (already on).
+
 ## What the workflow does, in plain words
 
 1. Checks the settings exist and that the commit is already on `main` (so only reviewed code can be deployed).

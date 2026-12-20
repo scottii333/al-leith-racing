@@ -54,7 +54,7 @@ A rule is only switched off through `suppress(construct, { id, reason })` in `li
 
 ## The deploy pipeline
 
-GitHub Actions reaches AWS only through the `pipeline` stack's OIDC role (decision 0099): no stored key, trust limited to this repository, `deploy-backend.yml` on `main` and the place's GitHub Environment, one hour at most. **Never give that role CloudFormation, IAM, secrets or a `*` action**: `cdk deploy` stays an owner action. The names it may touch come from `lib/config/deploy-names.ts`; the `api` stack must use the same helper. Workflows pin every action by its commit id, grant `id-token: write` only to the deploy job, and are checked with `actionlint`.
+GitHub Actions reaches AWS only through the `pipeline` stack's OIDC role (decision 0099): no stored key, trust limited to this repository, `deploy-backend.yml` on `main` and the place's GitHub Environment, one hour at most. **Never give that role CloudFormation, IAM, secrets or a `*` action**: `cdk deploy` stays an owner action. The names it may touch come from `lib/config/deploy-names.ts`; the `api` stack must use the same helper. Workflows pin every action by its commit id (the check workflows too), grant `id-token: write` only to the deploy job, and are checked with `actionlint`. The GitHub settings that guard the role (reviewers, protected `main`, `.github/CODEOWNERS`) are in `mobile/docs/deploy-flow.md`.
 
 ## Daily work
 
