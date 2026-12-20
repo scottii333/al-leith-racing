@@ -1104,9 +1104,9 @@
     },
     "privacy": {
       "metaTitle": "Privacy Policy",
-      "metaDescription": "How Al Leith Racing handles personal information from this website: what we collect, why, who handles it, how long we keep it, and your rights.",
+      "metaDescription": "How Al Leith Racing handles personal information from this website and the Al Leith Racing app: what we collect, why, who handles it, how long we keep it, and your rights.",
       "heading": "Privacy Policy",
-      "intro": "This policy explains what personal information Al Leith Racing collects through this website, why we collect it, who handles it, and the choices you have.",
+      "intro": "This policy explains what personal information Al Leith Racing collects through this website and the Al Leith Racing app, why we collect it, who handles it, and the choices you have.",
       "sections": [
         {
           "id": "who",
@@ -1172,7 +1172,52 @@
           "id": "security",
           "title": "Keeping it safe",
           "paragraphs": [
-            "We use reasonable measures to protect personal information: an encrypted connection to the site, checking and limiting what the contact form accepts, and keeping our email service key on the server, never in your browser. No method of sending or storing information is completely secure."
+            "We use reasonable measures to protect personal information: an encrypted connection to the site and to the app, checking and limiting what the contact form and the app send us, and keeping our email service key on the server, never in your browser or on your phone. No method of sending or storing information is completely secure."
+          ]
+        },
+        {
+          "id": "app",
+          "title": "The Al Leith Racing app",
+          "paragraphs": [
+            "Anyone can read the app's public pages (the team, horses, wins and race days) without an account, and we keep nothing about them on our server. The members' area is only for people the stable invites: there is no sign-up. Passwords and sign-in codes are held by Amazon Cognito, our sign-in service, not by our server. For a member we keep:"
+          ],
+          "items": [
+            "their full name and email address, the role we gave them (owner, trainer or system admin) and an optional profile photo;",
+            "the time they agreed to the community rules, and the last time they looked at updates;",
+            "what they post: videos or photos with a description, comments, replies and likes;",
+            "for a trainer, their horses and race entries;",
+            "the reports they send about content or people, and the notifications we send them;",
+            "if they turn on notifications, the notification address of their phone, with its type and language."
+          ]
+        },
+        {
+          "id": "app-phone",
+          "title": "What the app uses on your phone",
+          "paragraphs": [
+            "The app has no advertising and no tracking across other apps or sites. It asks for only what it needs:"
+          ],
+          "items": [
+            "Face ID or fingerprint, only if you turn it on, to open the app without typing your password. It stays on your phone and we never receive it.",
+            "Your photos, only when you pick a profile photo or a video to post. The app does not use your camera, location, microphone or contacts.",
+            "Notifications, only if you say yes. You can turn them off in your phone's settings.",
+            "A random install code, with crash and speed figures, sent to Expo, the service that delivers our app updates. They are not linked to your name and are not used for tracking."
+          ]
+        },
+        {
+          "id": "app-keeping",
+          "title": "Where the app's information is kept",
+          "paragraphs": [
+            "It is kept on servers of Amazon Web Services: the database, the file storage, sign-in, logs and email. Apple and Google deliver notifications to their phones.",
+            "We keep an account's information until the account is deleted. A photo or video that is removed or replaced is dropped from storage after 30 days. Database backups are kept for 14 days and are never used to bring back one person's data. Server logs are kept for 90 days."
+          ]
+        },
+        {
+          "id": "app-delete",
+          "title": "Deleting your account",
+          "paragraphs": [
+            "A member can delete their own account in the app: Settings, then “Delete my account”. It takes effect at once. Someone who cannot open the app can ask by writing to info@al-leithracing.com; we check that it is really them first.",
+            "We delete the sign-in; the name, email and photo; the updates, comments, replies and likes the member made, with their files; their views; for a trainer, their horses and race entries; and their notifications and notification address.",
+            "What stays: the stable's public records (wins, results, race days and the Team page), which never belonged to an account; a short note that an account was deleted and when, with no name or email; and backups, until they expire. A deleted account cannot be brought back. The stable can invite the person again as a new account."
           ]
         },
         {
@@ -1200,7 +1245,7 @@
           "id": "children",
           "title": "Children",
           "paragraphs": [
-            "The site is not aimed at children and we do not knowingly collect their personal information. If you think a child has sent us information, contact us and we will delete it."
+            "The site and the app are not aimed at children and we do not knowingly collect their personal information. If you think a child has sent us information, contact us and we will delete it."
           ]
         },
         {
@@ -1217,7 +1262,9 @@
             "We may update this policy. The date at the top of this page shows when it was last changed."
           ]
         }
-      ]
+      ],
+      "updated": "Last updated 20 December 2026",
+      "modified": "2026-12-20"
     },
     "cookies": {
       "metaTitle": "Cookies Policy",
