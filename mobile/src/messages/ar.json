@@ -600,7 +600,10 @@
     "count": "{count} من {max}",
     "photo": "صورة",
     "postFailed": "تعذّر النشر. حاول مرة أخرى.",
-    "posted": "تم نشر التحديث"
+    "posted": "تم نشر التحديث",
+    "leaveTitle": "المغادرة أثناء النشر؟",
+    "keepWaiting": "متابعة الانتظار",
+    "leave": "مغادرة"
   },
   "editUpdate": {
     "menuEdit": "تعديل التحديث",

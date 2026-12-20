@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ErrorText } from '@/components/ui/error-text';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { PopupHost } from '@/components/ui/popup-host';
 import { SheetHeader } from '@/components/ui/sheet-header';
+import { SheetModal } from '@/components/ui/sheet-modal';
 import { spacing } from '@/constants/theme';
 import { AddHorseForm } from '@/features/horses/add-horse-sheet';
 import { HorsePicker } from '@/features/horses/horse-picker';
@@ -49,35 +50,27 @@ export function AddRaceSheet({ visible, horses, horseLoad, onClose, editing }: A
   // Android's Back (and the swipe down) leaves the new horse first, then the horse list, then the form.
   const back = adding ? () => setAdding(false) : picking ? () => setPicking(false) : cancel;
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={back}
-    >
-      {/* Its own safe area, so the bottom gap is the home bar only, not the tab bar the sheet covers. */}
-      <SafeAreaProvider>
-        {adding ? (
-          <AddHorseForm horses={horses} onClose={() => setAdding(false)} />
-        ) : (
-          <SheetBody
-            horses={pictured}
-            horseLoad={horseLoad}
-            form={form}
-            set={set}
-            problems={problems}
-            line={line}
-            save={save}
-            cancel={cancel}
-            picking={picking}
-            setPicking={setPicking}
-            addHorse={() => setAdding(true)}
-            editing={editing !== undefined}
-            changed={changed}
-          />
-        )}
-      </SafeAreaProvider>
-    </Modal>
+    <SheetModal visible={visible} onRequestClose={back}>
+      {adding ? (
+        <AddHorseForm horses={horses} onClose={() => setAdding(false)} />
+      ) : (
+        <SheetBody
+          horses={pictured}
+          horseLoad={horseLoad}
+          form={form}
+          set={set}
+          problems={problems}
+          line={line}
+          save={save}
+          cancel={cancel}
+          picking={picking}
+          setPicking={setPicking}
+          addHorse={() => setAdding(true)}
+          editing={editing !== undefined}
+          changed={changed}
+        />
+      )}
+    </SheetModal>
   );
 }
 

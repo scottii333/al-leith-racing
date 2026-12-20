@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type ReactNode, useEffect } from 'react';
+import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/lib/session';
 
@@ -18,10 +18,35 @@ export function LockCover() {
     if (covered && !session) setAppCovered(false);
   }, [covered, session]);
 
-  if (!covered || !session) return null;
+  const showing = covered && !!session;
+  // Back must not reach the page under the cover, and must not leave the app from the unlock screen.
+  useEffect(() => {
+    if (!showing) return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => back.remove();
+  }, [showing]);
+
+  if (!showing) return null;
   return (
     <View style={StyleSheet.absoluteFill} className="bg-surface" accessibilityViewIsModal>
       <UnlockScreen />
+    </View>
+  );
+}
+
+/**
+ * The app's pages, hidden from screen readers while the cover is up. `accessibilityViewIsModal`
+ * works on iPhone only, so on Android TalkBack would otherwise still reach the page underneath.
+ */
+export function HiddenWhenCovered({ children }: { children: ReactNode }) {
+  const covered = useAppCovered();
+  return (
+    <View
+      className="flex-1"
+      accessibilityElementsHidden={covered}
+      importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+    >
+      {children}
     </View>
   );
 }
