@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { count, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
@@ -89,11 +91,13 @@ describe('The first public content (e2e)', () => {
     await db
       .update(wins)
       .set({ reportEn: 'Edited by the admin', reportAr: 'عدّله المدير' })
-      .where(eq(wins.slug, 'rakaan'));
+      .where(
+        eq(wins.slug, 'rakaan-2yo-maiden-stakes-daaeem-incentive-race-2025'),
+      );
     await db
       .update(trainers)
       .set({ fullNameAr: 'اسم جديد' })
-      .where(eq(trainers.slug, 'burke'));
+      .where(eq(trainers.slug, 'karl-burke'));
 
     expect(await seedContent(db)).toEqual({
       horses: 0,
@@ -102,7 +106,12 @@ describe('The first public content (e2e)', () => {
       stableFacts: false,
     });
     expect(await totals(db)).toEqual(before);
-    const [win] = await db.select().from(wins).where(eq(wins.slug, 'rakaan'));
+    const [win] = await db
+      .select()
+      .from(wins)
+      .where(
+        eq(wins.slug, 'rakaan-2yo-maiden-stakes-daaeem-incentive-race-2025'),
+      );
     expect(win!.reportEn).toBe('Edited by the admin');
   });
 
@@ -111,12 +120,12 @@ describe('The first public content (e2e)', () => {
     await db
       .update(trainers)
       .set({ fullNameAr: 'اسم جديد' })
-      .where(eq(trainers.slug, 'burke'));
+      .where(eq(trainers.slug, 'karl-burke'));
     await seedContent(db, { overwrite: true });
     const [burke] = await db
       .select()
       .from(trainers)
-      .where(eq(trainers.slug, 'burke'));
+      .where(eq(trainers.slug, 'karl-burke'));
     expect(burke!.fullNameAr).toBe('كارل بيرك');
     expect(await totals(db)).toMatchObject({
       trainers: SEED_TRAINERS.length,
@@ -137,6 +146,37 @@ describe('The first public content (e2e)', () => {
     expect((await db.select().from(stableFacts))[0]!.stables).toBe(14);
   });
 
+  it('the migration turns the first short slugs into the full ones once, and a second run changes nothing', async () => {
+    await seedContent(db);
+    await client.query(
+      `update content.trainers set slug = 'burke' where slug = 'karl-burke'`,
+    );
+    await client.query(
+      `update content.wins set slug = 'shadow' where slug = 'al-leith-shadow-arn-2026'`,
+    );
+    const sql = readFileSync(
+      join(
+        'drizzle',
+        readdirSync('drizzle').find((d) =>
+          d.endsWith('_content_slugs_match_the_app'),
+        )!,
+        'migration.sql',
+      ),
+      'utf8',
+    );
+    for (let run = 0; run < 2; run += 1)
+      for (const statement of sql.split('--> statement-breakpoint'))
+        await client.query(statement);
+    const slugs = async (table: string) =>
+      (await client.query(`select slug from content.${table}`)).rows.map(
+        (r) => r.slug as string,
+      );
+    expect(await slugs('trainers')).toContain('karl-burke');
+    expect(await slugs('trainers')).not.toContain('burke');
+    expect(await slugs('wins')).toContain('al-leith-shadow-arn-2026');
+    expect(await slugs('wins')).not.toContain('shadow');
+  });
+
   it('puts the three wins with a second photo description in place, and the going where the record had more than the surface', async () => {
     await seedContent(db);
     const rows = await db.select().from(wins);
@@ -145,9 +185,20 @@ describe('The first public content (e2e)', () => {
         .filter((w) => w.newsPhotoAltEn)
         .map((w) => w.slug)
         .sort(),
-    ).toEqual(['karama', 'majd', 'spareo']);
-    expect(rows.find((w) => w.slug === 'al-laith-2026')?.fieldSize).toBe(16);
-    expect(rows.find((w) => w.slug === 'buraak')).toMatchObject({
+    ).toEqual([
+      'karama-al-leith-prix-du-clos-guiot-2026',
+      'majd-al-leith-azizi-riviera-2026',
+      'spareo-prix-mushrae-2026',
+    ]);
+    expect(
+      rows.find(
+        (w) =>
+          w.slug === 'al-laith-uae-breeders-cup-for-arabian-purebreds-2026',
+      )?.fieldSize,
+    ).toBe(16);
+    expect(
+      rows.find((w) => w.slug === 'buraak-uae-president-cup-2026'),
+    ).toMatchObject({
       surface: 'dirt',
       goingEn: 'Sand',
       goingAr: 'رمل',

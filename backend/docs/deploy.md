@@ -124,7 +124,7 @@ On this computer none of this runs: the practice database has one user that does
 |---|---|---|---|---|
 | `dist/database/migrate.command.js` | yes | yes | yes | Builds and updates the tables. Makes no member |
 | `dist/profiles/first-admin.command.js` | yes | yes | yes | The first system admin, once per database. Refuses while one exists |
-| `dist/database/content-seed/content-seed.command.js` | yes | yes | yes | The first public content: real facts, no member |
+| `dist/database/content-seed/content-seed.command.js` | yes | yes | yes | The first public content: real facts, no member; its slugs equal the app's bundled snapshot ([content-api.md](./content-api.md)) |
 | `dist/updates/dev-test-updates.command.js` | yes, only with a database on this computer | refuses | refuses | Fake updates for the practice database |
 | `dist/database/preview-seed/preview-seed.command.js` (`npm run seed:preview`) | refuses (a computer is not preview) | yes | refuses, with its own message | Sample members, horses, races, wins and updates |
 
