@@ -1,6 +1,5 @@
-import { GlassView } from 'expo-glass-effect';
 import { type ReactNode, useEffect } from 'react';
-import { I18nManager, Pressable, StyleSheet } from 'react-native';
+import { I18nManager, Pressable, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -11,8 +10,6 @@ import Animated, {
 import { popupCardLook } from '@/components/ui/popup-card-look';
 import { POPUP_SPRING, popupFrame, popupOrigin } from '@/components/ui/popup-motion';
 import type { WheelPlacement } from '@/components/ui/wheel-placement';
-import { radius } from '@/constants/theme';
-import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -26,7 +23,7 @@ type PopupSurfaceProps = {
 
 /**
  * The transparent layer that closes the card on a tap outside, and the card itself at its place:
- * Liquid Glass on iOS 26 or newer, a solid card elsewhere, grown out of its box. The caller gives
+ * the same fill and edge as the input boxes, grown out of its box. The caller gives
  * it a full-size parent.
  */
 export function PopupSurface({ place, width, onClose, children }: PopupSurfaceProps) {
@@ -53,8 +50,7 @@ type CardBodyProps = { place: WheelPlacement; width: number; children: ReactNode
 
 /** Mounted once the place is known, so it grows out of its box each time a card opens. */
 function PopupCardBody({ place, width, children }: CardBodyProps) {
-  const glass = useLiquidGlass();
-  const look = popupCardLook(glass, useTheme().foreground);
+  const look = popupCardLook(useTheme().foreground);
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
@@ -82,15 +78,13 @@ function PopupCardBody({ place, width, children }: CardBodyProps) {
         grow,
       ]}
     >
-      {glass ? (
-        <GlassView
-          glassEffectStyle="regular"
-          colorScheme="auto"
-          pointerEvents="none"
-          style={[StyleSheet.absoluteFill, { borderRadius: radius.popup }]}
-        />
-      ) : null}
       {children}
+      {/* Drawn over the card, not as its own border, so the edge never takes room from the rows. */}
+      <View
+        pointerEvents="none"
+        className={`absolute inset-0 rounded-popup ${look.edgeClass}`}
+        style={{ borderCurve: 'continuous' }}
+      />
     </Animated.View>
   );
 }
