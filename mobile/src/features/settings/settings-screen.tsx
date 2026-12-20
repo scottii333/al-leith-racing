@@ -18,7 +18,6 @@ import { type Session, useSession } from '@/lib/session';
 
 import { SettingsTitle, Version } from './settings-header-footer';
 import { SettingsGroup, SettingsRow, SettingsSwitchRow } from './settings-rows';
-import { TestingTools } from './testing-tools';
 import { useFaceIdSwitch } from './use-face-id-switch';
 import { useSignOut } from './use-sign-out';
 
@@ -108,7 +107,6 @@ export function SettingsScreen({ asTab = false }: SettingsScreenProps) {
         />
       </SettingsGroup>
       <AccountActions />
-      {__DEV__ ? <TestingTools /> : null}
       <Version />
     </Animated.ScrollView>
   );

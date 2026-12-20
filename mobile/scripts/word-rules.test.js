@@ -60,7 +60,6 @@ describe('kindOf', () => {
       'admin.inviteSheet.send',
       'unlock.button',
       'unlock.buttonAndroid',
-      'testNotifications.sendAll',
       'welcome.explore',
       'home.seeAll',
       'members.post.viewComments.other',
@@ -68,12 +67,7 @@ describe('kindOf', () => {
       'tabs.home',
     ])
       expect(kindOf(key, 'Go')).toBe('button');
-    for (const key of [
-      'signIn.email.label',
-      'testNotifications.newPost',
-      'members.seenBy',
-      'members.post.newsAlt',
-    ])
+    for (const key of ['signIn.email.label', 'members.seenBy', 'members.post.newsAlt'])
       expect(kindOf(key, 'Go')).toBe('label');
   });
 });

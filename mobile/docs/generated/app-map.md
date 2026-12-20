@@ -38,7 +38,6 @@ flowchart LR
   n_members_account --> n_members_post__key_
   n_members_account --> n_members_report__key_
   n_members_account --> n_members_settings
-  n_members_account --> n_members_test_notifications
   n_members_admin_content_horse_new["/members/admin-content-horse-new"]
   n_members_admin_content_horse__key_["/members/admin-content-horse/[key]"]
   n_members_admin_content_horses["/members/admin-content-horses"]
@@ -127,9 +126,6 @@ flowchart LR
   n_members_settings --> n_members_delete_account
   n_members_settings --> n_members_edit_profile
   n_members_settings --> n_members_language
-  n_members_settings --> n_members_test_notifications
-  n_members_test_notifications["/members/test-notifications"]
-  n_members_test_notifications --> n_members_settings
   n_members_trainers["/members/trainers"]
   n_members_trainers --> n_members_member__key_
   n_members_new_update["/members/new-update"]
@@ -155,7 +151,7 @@ flowchart LR
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
-| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings` |
 | `/members/admin-content-horse-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse-new.tsx` | — |
 | `/members/admin-content-horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse/[key].tsx` | — |
 | `/members/admin-content-horses` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horses.tsx` | `/members/admin-content-horse-new`, `/members/admin-content-horse/[key]` |
@@ -195,8 +191,7 @@ flowchart LR
 | `/members/races` | `src/app/members/(home,races,trainers,horses,account)/races.tsx` | `/members/race/[id]` |
 | `/members/report/[key]` | `src/app/members/(home,races,trainers,horses,account)/report/[key].tsx` | — |
 | `/members/seen/[key]` | `src/app/members/(home,races,trainers,horses,account)/seen/[key].tsx` | `/members/report/[key]` |
-| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
-| `/members/test-notifications` | `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
+| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/language` |
 | `/members/trainers` | `src/app/members/(home,races,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |
 | `/notifications` | `src/app/notifications.tsx` | — |
@@ -344,9 +339,7 @@ flowchart TD
   nfeatures_notifications["features/notifications"] --> ncomponents_ui["components/ui"]
   nfeatures_notifications["features/notifications"] --> nconstants["constants"]
   nfeatures_notifications["features/notifications"] --> nfeatures_members["features/members"]
-  nfeatures_notifications["features/notifications"] --> nfeatures_public_content["features/public-content"]
   nfeatures_notifications["features/notifications"] --> nfeatures_races["features/races"]
-  nfeatures_notifications["features/notifications"] --> nfeatures_settings["features/settings"]
   nfeatures_notifications["features/notifications"] --> nhooks["hooks"]
   nfeatures_notifications["features/notifications"] --> ni18n["i18n"]
   nfeatures_notifications["features/notifications"] --> nlib["lib"]
