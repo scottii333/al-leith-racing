@@ -71,7 +71,7 @@ env:
     timeout: 10000
 - assertVisible: 'Open ${output.horseName}.*'
 
-# Edit horse: the name and the country (Ireland), then Save; the old name no longer matches the search.
+# Edit horse: the name and the country (Ireland), then Save.
 - tapOn: 'Open ${output.horseName}.*'
 - extendedWaitUntil:
     visible: 'Edit horse'
@@ -81,16 +81,19 @@ env:
     id: 'content-horse-name'
 - eraseText: 40
 - inputText: ${output.newName}
-- tapOn: 'Bred in.*'
-- tapOn: 'Ireland'
+# The keyboard goes first: it moves the card while it opens, and a tap on a row would miss.
+- hideKeyboard
+# The box says "Bred in, Not set"; the word "Bred in" above it is only its label.
+- tapOn: 'Bred in, .*'
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: 'option-IRE'
 - tapOn: 'Save'
 - extendedWaitUntil:
     visible: 'Horse saved'
     timeout: 20000
-- extendedWaitUntil:
-    visible: 'No horse matches your search\.'
-    timeout: 10000
-# The search box now holds the old name, so tap it by that.
+# The search box still holds the old name, which the new name starts with, so tap it by that and retype.
 - tapOn: ${output.horseName}
 - eraseText: 60
 - inputText: ${output.newName}
@@ -98,7 +101,7 @@ env:
     visible: 'Open ${output.newName}.*Ireland.*'
     timeout: 10000
 
-# Hide it: the question first, then "Horse hidden" and the Hidden pill on its row.
+# Hide it: the question first (its button is found under the question's own words, as the row behind has the same name), then "Horse hidden" and the Hidden pill on its row.
 - tapOn: 'Open ${output.newName}.*'
 - extendedWaitUntil:
     visible: 'Hide horse'
@@ -107,8 +110,7 @@ env:
 - assertVisible: 'Hide ${output.newName}\?'
 - tapOn:
     text: 'Hide horse'
-    below:
-      text: 'Hide ${output.newName}\?'
+    below: 'It is no longer shown to anyone\. You can restore it\.'
 - extendedWaitUntil:
     visible: 'Horse hidden'
     timeout: 20000
@@ -125,8 +127,7 @@ env:
 - assertVisible: 'Restore ${output.newName}\?'
 - tapOn:
     text: 'Restore horse'
-    below:
-      text: 'Restore ${output.newName}\?'
+    below: 'It is shown to everyone again\.'
 - extendedWaitUntil:
     visible: 'Horse restored'
     timeout: 20000
@@ -138,8 +139,7 @@ env:
 - tapOn: 'Hide horse'
 - tapOn:
     text: 'Hide horse'
-    below:
-      text: 'Hide ${output.newName}\?'
+    below: 'It is no longer shown to anyone\. You can restore it\.'
 - extendedWaitUntil:
     visible: 'Horse hidden'
     timeout: 20000
