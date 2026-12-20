@@ -1,4 +1,4 @@
-# Face ID or fingerprint switch in Settings (development build only, signed in as Karl Burke).
+# Face ID, Touch ID or fingerprint switch in Settings (development build only, signed in as Karl Burke).
 # Maestro cannot show a face to the simulator, so this flow runs with Face ID NOT set up there:
 # turning the switch on must say so and leave it off (rule R20 in docs/spec.md).
 # The unlock screen itself is checked by hand with the simulator's Face ID menu (docs/sign-in.md).
@@ -17,27 +17,27 @@ env:
       EMAIL: appdev+trainer@midline-investment.com
 
 # Signed in just now, and no face is set up here, so the question "Use Face ID next time?" must not show.
-- assertNotVisible: 'Use (Face ID|fingerprint or face) next time\?'
+- assertNotVisible: 'Use (Face ID|Touch ID|fingerprint( or face)?|face unlock) next time\?'
 - tapOn: 'Account'
 # A trainer opens Settings from the gear; for owners and the admin, Account already is Settings.
 - tapOn:
     text: 'Settings'
     optional: true
 - extendedWaitUntil:
-    visible: 'Sign in with (Face ID|fingerprint or face)'
+    visible: 'Sign in with (Face ID|Touch ID|fingerprint( or face)?|face unlock)'
     timeout: 5000
 # The phone ignores taps while Settings slides in.
 - waitForAnimationToEnd:
     timeout: 2000
 # The words and the switch share a name; the switch is the one to the right of the words.
 - tapOn:
-    text: 'Sign in with (Face ID|fingerprint or face)'
-    rightOf: 'Sign in with (Face ID|fingerprint or face)'
+    text: 'Sign in with (Face ID|Touch ID|fingerprint( or face)?|face unlock)'
+    rightOf: 'Sign in with (Face ID|Touch ID|fingerprint( or face)?|face unlock)'
 - extendedWaitUntil:
-    visible: 'Set up Face ID or a fingerprint in Settings first.'
+    visible: 'Set up (Face ID|Touch ID|fingerprint( or face)?|face unlock) in Settings first\.'
     timeout: 5000
 - tapOn: 'OK'
 - assertVisible:
-    text: 'Sign in with (Face ID|fingerprint or face)'
-    rightOf: 'Sign in with (Face ID|fingerprint or face)'
+    text: 'Sign in with (Face ID|Touch ID|fingerprint( or face)?|face unlock)'
+    rightOf: 'Sign in with (Face ID|Touch ID|fingerprint( or face)?|face unlock)'
     checked: false
