@@ -68,6 +68,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run comments:check && npm run words:check && npm test && npm run docs:check",
     "comments:check": "node scripts/check-comments.mjs",
     "words:check": "node scripts/check-words.mjs",
+    "words:review": "node --env-file=../backend/.env scripts/review-words.mjs",
     "content:snapshot": "node scripts/content-snapshot.mjs",
     "docs:generate": "node scripts/generate-docs.mjs",
     "docs:check": "node scripts/generate-docs.mjs --check",

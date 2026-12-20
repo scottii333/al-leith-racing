@@ -45,3 +45,6 @@ coverage/
 
 # docs website
 docs/.vitepress/cache/
+
+# words:review reports (docs/words-review.md)
+.words-review/

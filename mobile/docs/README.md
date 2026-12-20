@@ -73,7 +73,7 @@ Two kinds of diagrams, both kept current by rule:
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
 | The public bottom menu and the members' Android menu, their shrink and hold-and-slide | `src/components/navigation/` | [navigation.md](./navigation.md) |
 | Apple's own tab bar for both bottom menus on newer iPhones (our Swift code; a change needs a new build) | `modules/glass-tab-bar/` | [navigation.md](./navigation.md), [decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md) |
-| The words in English and Arabic | `src/messages/` | [translations.md](./translations.md) |
+| The words in English and Arabic | `src/messages/` | [translations.md](./translations.md), review tool: [words-review.md](./words-review.md) |
 | Settings files (not features) | Config files | [config-files.md](./config-files.md) |
 
 ## How the project is organised
@@ -115,6 +115,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `npm run start` | Start the dev server, then press `i` (iPhone simulator) or `a` (Android) to open our development build |
 | `npx expo run:ios` | Build and install the development build. Only the first time, after adding a library with native code, or after changing native settings in `app.json`. After an `app.json` change, run `npx expo prebuild --platform ios` first: once the `ios/` folder exists, `run:ios` does not rewrite it, so the new setting would be missing (seen 2026-12-05 with the Face ID message) |
 | `npm run check` | Types, lint rules, formatting, comment length (`npm run comments:check`), short words said once (`npm run words:check`), the automatic tests and "is the generated map current". Run before saying "done". |
+| `npm run words:review` | Manual only, needs the OpenAI key: asks an AI whether the Arabic words match the English and writes a report to `.words-review/` ([words-review.md](./words-review.md)). Never part of `npm run check` |
 | `npm test` | Only the automatic logic tests |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
 | `npm run docs` | Open the documentation website with diagrams |
