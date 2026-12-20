@@ -2,6 +2,8 @@
 
 **State:** Accepted (lead's choice under the owner's standing instruction, 2026-12-20)   **Date:** 2026-12-20
 
+**Updated 2026-12-20 by [0101](./0101-two-database-users.md):** the one-off task the role may run is now the migration's own definition, `alr-<place>-migrate`, not a run of the server's. The role may still hand to ECS only roles named `alr-<place>-api-...`, which includes the migration's two.
+
 **In plain words:** GitHub can put a new version of our server on AWS, but it can do nothing else there. It proves who it is with a token that lives minutes, AWS gives it a pass that lasts at most one hour, and the pass only fits one repository, one workflow, the `main` branch and one place (preview or production). Changing the AWS setup itself (`cdk deploy`) stays with the owner. Production also waits for the owner's approval in GitHub.
 
 ## What we decided

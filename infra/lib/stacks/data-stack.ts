@@ -35,9 +35,18 @@ const SIZES = {
   medium: InstanceSize.MEDIUM,
 } as const;
 
+/** The three database users (decision 0101). The master is made by RDS; the other two are made by the migrate task. */
+export const DATABASE_USERS = {
+  master: 'alr_admin',
+  owner: 'alr_owner',
+  server: 'alr_app',
+} as const;
+
 // The PostgreSQL database: private, encrypted, backed up, TLS only. Plan: mobile/docs/decisions/0094-network-and-database-as-code.md.
 export class DataStack extends AlrStack {
   readonly database: DatabaseInstance;
+  /** Encrypts the database and every database password (the api stack's two user passwords too). */
+  readonly key: Key;
 
   constructor(scope: Construct, props: DataStackProps) {
     super(scope, 'data', props);
@@ -50,12 +59,12 @@ export class DataStack extends AlrStack {
     });
     const instanceId = `alr-${config.name}-database`;
 
-    const key = new Key(this, 'DatabaseKey', {
+    const key = (this.key = new Key(this, 'DatabaseKey', {
       description: `Encrypts the ${config.name} database and its password`,
       enableKeyRotation: true,
       removalPolicy: removal,
       pendingWindow: Duration.days(keep ? 30 : 7),
-    });
+    }));
 
     // Postgres 15 and later already refuse plain connections; saying so here keeps it true if the default ever changes.
     const parameters = new ParameterGroup(this, 'Parameters', {
@@ -81,7 +90,7 @@ export class DataStack extends AlrStack {
       ),
       databaseName: 'alr',
       // AWS makes the password and keeps it in Secrets Manager; nobody reads or types it.
-      credentials: Credentials.fromGeneratedSecret('alr_admin', {
+      credentials: Credentials.fromGeneratedSecret(DATABASE_USERS.master, {
         secretName: `alr/${config.name}/database/master`,
         encryptionKey: key,
         // Letters, digits and - . _ only, so the password can sit inside the server's database address without escaping.

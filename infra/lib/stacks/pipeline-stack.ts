@@ -100,10 +100,11 @@ export class PipelineStack extends AlrStack {
         resources: [service],
       }),
       new PolicyStatement({
+        // Only the migrate family can be run one-off; the running server's own definition cannot (decision 0101).
         sid: 'MigrateTaskOfThisPlaceOnly',
         actions: ['ecs:RunTask'],
         resources: [
-          `arn:aws:ecs:${region}:${account}:task-definition/${names.taskFamily}:*`,
+          `arn:aws:ecs:${region}:${account}:task-definition/${names.migrateFamily}:*`,
         ],
         conditions: { ArnEquals: { 'ecs:cluster': cluster } },
       }),
@@ -112,7 +113,7 @@ export class PipelineStack extends AlrStack {
         actions: ['ecs:DescribeTasks'],
         resources: [`arn:aws:ecs:${region}:${account}:task/${names.cluster}/*`],
       }),
-      // Handing the server's own roles to ECS is the only IAM power, and only to ECS tasks.
+      // Handing the server's and the migrate task's roles (all named alr-<place>-api-...) to ECS is the only IAM power, and only to ECS tasks.
       new PolicyStatement({
         sid: 'HandServerRolesToEcsOnly',
         actions: ['iam:PassRole'],

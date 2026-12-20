@@ -2,6 +2,8 @@
 
 **State:** Accepted. All three parts are built, 2026-12-20: part 1 (the server itself), part 2 (API Gateway in front) and part 3 (alarms). Nothing is deployed.   **Date:** 2026-12-20
 
+**Updated 2026-12-20 by [0101](./0101-two-database-users.md):** the database address secret (`database-url`) is gone: the server gets its own database user's address as a plain setting (no password) and its password as a secret, and the migration has its own task definition `alr-<place>-migrate` with its own roles. Where a row below says otherwise, 0101 wins.
+
 **In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection , and the server also checks a secret header.
 
 ## What we decided
@@ -64,9 +66,8 @@ API Gateway adds 1.22 per million requests (cents for us). CloudFront and the we
 
 - **The server has an internet address.** Mitigations are listed above; this is the main risk of choice A.
 - **The image lives outside CloudFormation.** After a `cdk deploy` that changes the server's definition (size, a setting), run the deploy workflow once more for the same commit; until then the service runs the first (`bootstrap`) image.
-- **The database address secret copies the database password.** If the owner rotates the database password by hand, the address secret must be updated in the same step (rotation is manual for now, decision 0094).
+- ~~The database address secret copies the database password.~~ Gone with decision 0101: nothing is copied any more.
 - **The first deploy has several steps** (`mobile/docs/aws-setup.md`) because an image has to exist before the server can start.
-- The seed commands (`db:seed:content`, `db:seed:dev`) connect to the database without TLS, which RDS refuses; only the migration and first-admin commands use the TLS connection (`backend/src/database/connection.ts`). Seeding on AWS needs a small backend change first.
 - Fargate's default limits in the UAE are low (6 cores); fine for 2 to 4 small copies.
 
 ## Other options we turned down, and why
@@ -77,7 +78,7 @@ API Gateway adds 1.22 per million requests (cents for us). CloudFront and the we
 - **Separate database parts in the server's settings** (host, user, password): cleaner, but needs a backend change; the composed address secret needs none. Worth doing if the secret copy ever becomes a problem.
 - **Container Insights** (per-task metrics): bills every metric; plain CPU and memory metrics are free. Suppressed with a reason next to the cluster.
 - **ARM (Graviton) now:** see the size row.
-- **A second task definition for the migration:** it would need keeping in step with the server's; the override on the same one is what the deploy workflow does.
+- **A second task definition for the migration:** first turned down (one definition, nothing to keep in step); built after all in decision 0101, because the migration now needs the owner's and the master's passwords, which the running server must not hold.
 
 ## Part 2: the front door (API Gateway)
 

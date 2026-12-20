@@ -25,6 +25,7 @@ export function buildApp(config: EnvironmentConfig, app: App = new App()): App {
     vpc: network.vpc,
     apiSecurityGroup: network.apiSecurityGroup,
     database: data.database,
+    databaseKeyArn: data.key.keyArn,
     userPool: auth.userPool,
     userPoolClient: auth.userPoolClient,
     mediaBucket: media.bucket,
