@@ -97,7 +97,7 @@ export class ProfilesController {
     return this.profiles.clearPhoto(member);
   }
 
-  // Only the member's own account, and only right after typing the password again (decision 0095); 204 even when it was already gone.
+  // Only the member's own account, and only right after typing the password again (decision 0097). A second try gets 401, because the account is gone; the app reads that as deleted.
   @Delete('me')
   @Can.Anyone()
   @HttpCode(204)
