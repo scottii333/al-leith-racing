@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State (2026-12-20):** the development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events), push messages (SNS) and email through SES are not set up. The sections about preview and production describe code that is written but not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State (2026-12-20):** the preview account exists with its monthly budget and sign-in profile (section "The preview account"); nothing is deployed in it yet. The development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events), push messages (SNS) and email through SES are not set up. The sections about preview and production describe code that is written but not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
@@ -221,6 +221,42 @@ What should come back:
 - The permission simulator is not used: in this account it answers "denied by the organization" even for allowed actions (decision 0085), so only the real calls above count.
 
 **Then:** the first real horse or member photo upload from the simulator proves the whole path, done with the owner's go when the app screens exist.
+
+## The preview account (made 2026-12-20, decision 0104)
+
+The preview place has its own AWS project, separate from development and from production, so test data and costs never mix. Steps 1 to 3 below were clicked by the owner and checked read-only by another Claude session; the facts here are as that session reported them.
+
+| | |
+|---|---|
+| Project | "Al Leith Racing Preview" (created in the AWS project settings, 1 member) |
+| Account number | `692739177829` (not a secret) |
+| Region | Europe (Stockholm), `eu-north-1`, paid from the AWS credits ([decision 0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) |
+| Sign-in on this computer | `aws login --profile al-leith-racing-preview` (role `AccountFullAccessRole`) |
+
+### Step 1: the project
+
+The owner created the project in the AWS settings page. Why a separate project: the preview app and its fake data must never share an account with production or development.
+
+### Step 2: the monthly budget `alr-preview-monthly`
+
+- A cost budget, monthly, recurring, fixed at **35 USD**, from December 2026, for all services. No actions are attached, so it only warns and never stops anything.
+- Four email alerts to the project's email address: at **30%**, **60%** and **100%** of the real spend, and at **100%** of the forecast.
+- Why not the zero-spend budget used in development: preview will hold a database and a server, so a zero-spend budget would complain from the first day. Why 35 USD: the estimate in decision 0104.
+- The owner confirmed the alert email address.
+
+### Step 3: the sign-in profile on this computer
+
+The owner made the profile `al-leith-racing-preview` with `aws login`, region `eu-north-1`.
+
+- **Before every command, run `aws sts get-caller-identity --profile al-leith-racing-preview` and check the account number is `692739177829`.** The wrong account is the biggest risk when three accounts exist.
+- Set `ALR_ACCOUNT_ID` to that number for the infra commands of this place.
+
+### What was checked (read-only, 2026-12-20)
+
+- `aws sts get-caller-identity` shows account `692739177829`.
+- `describe-budgets` and `describe-notifications` match the list in step 2.
+
+**Next:** `cdk bootstrap` (the owner runs it), then the domain name and its certificate, then the stacks in the order of [deploy-flow.md](./deploy-flow.md).
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 
