@@ -4,7 +4,7 @@ Rules for `infra/`. The root `CLAUDE.md` applies too; security rules only ever g
 
 ## What this is
 
-The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** the network, auth and media stacks are built; the other three stacks are still empty scaffolds. Nothing costs money yet. Each stack gets its resources in its own small pull request.
+The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** the network, data, auth and media stacks are built; the other two (api, pipeline) are still empty scaffolds. Nothing costs money yet. Each stack gets its resources in its own small pull request.
 
 ## Who changes AWS
 
@@ -28,6 +28,7 @@ The AWS CDK app that describes everything we run on AWS (network, database, sign
 - `lib/aspects/`: rules that apply to every resource: the standard tags and the security checks.
 - `lib/app.ts`: puts the stacks and the rules together. Tests build the app from here.
 - `test/`: `*.spec.ts`.
+- The data stack reads the network's rooms and database door through `DataStackProps` (see `lib/app.ts`). Everything that differs per place (size, disk, backup days, second copy) is in `lib/config/environments.ts`.
 - Tests build one place with `templateOf(place, part)` from `test/helpers.ts` and assert on the template (no NAT, no public database door, encryption, backups).
 - A resource goes in the stack that owns its part. A setting that differs between places goes in `lib/config/environments.ts`, never in an `if` on a name inside a stack.
 

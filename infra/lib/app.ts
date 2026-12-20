@@ -12,8 +12,12 @@ import { PipelineStack } from './stacks/pipeline-stack.js';
 // One app builds the stacks of one place; the place comes from the config, never from a file.
 export function buildApp(config: EnvironmentConfig, app: App = new App()): App {
   const props = { config };
-  new NetworkStack(app, props);
-  new DataStack(app, props);
+  const network = new NetworkStack(app, props);
+  new DataStack(app, {
+    ...props,
+    vpc: network.vpc,
+    databaseSecurityGroup: network.databaseSecurityGroup,
+  });
   new AuthStack(app, props);
   new MediaStack(app, props);
   new ApiStack(app, props);

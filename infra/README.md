@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** the network, auth and media stacks are built (see below); the other three stacks (data, api, pipeline) are still empty. Nothing is deployed yet, and the network itself costs nothing. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the other two (api, pipeline) are still empty. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
 
 ## The three places
 
@@ -49,6 +49,18 @@ Files reach the phone by short-lived S3 links from our server, so there is no Cl
 
 A private network with two zones. Each zone has a public room (for the server, later) and an isolated room (for the database) with no route to the internet. There is no NAT Gateway (about 33 US dollars a month each); the free S3 shortcut is the only endpoint. Two doors (security groups): the server's door may only go out to HTTPS and to the database; the database's door lets in only the server, on port 5432, and lets nothing out. Refused traffic is logged. Cost: about 0, under 1 a month for the log. Why and the options we turned down: `mobile/docs/decisions/0094-network-and-database-as-code.md`.
 
+## The data stack (`alr-<place>-data`)
+
+One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 7, production 14. Production only: a second copy in the other zone, deletion protection and kept on delete.
+
+| Place | Server size | Cost a month (UAE prices, 2026-12-18) |
+|---|---|---|
+| development (not deployed) | db.t4g.micro, 20 GB | about 18 |
+| preview | db.t4g.micro, 20 GB | about 18 |
+| production | db.t4g.medium with a second copy, 50 GB | about 126 |
+
+Cheaper production sizes and the reasoning: decision 0094. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
+
 ## Choices, with pros and cons
 
 | Choice | Good | Cost |
@@ -58,6 +70,7 @@ A private network with two zones. Each zone has a public room (for the server, l
 | Vitest, not Jest | Same as `backend/`; runs TypeScript directly | CDK's own examples use Jest, so a few online snippets need a small change |
 | `tsx` runs the app, no build step | No compiled files to keep in sync | A fresh synth starts a second slower than compiled code (not noticeable) |
 | No NAT Gateway, no interface endpoints (decision 0094) | Saves about 33 US dollars a month per place and about 7 per endpoint per zone | The server sits in a public room and is protected by its security group and a secret header, so those must be tested |
+| Secrets Manager for the database password | AWS fills and reads it itself; nobody sees it | About 0.40 a month more than SSM; no automatic rotation yet |
 | Empty stacks first | The checks, the names and the pipeline are proven before anything costs money | Empty stacks cannot be deployed yet; they say so in the code |
 
 ## Versions (checked 2026-12-20 on the npm registry)
@@ -66,4 +79,4 @@ A private network with two zones. Each zone has a public room (for the server, l
 
 ## Next
 
-The pull requests that fill the stacks: data (the database), the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The pull requests that fill the stacks: the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
