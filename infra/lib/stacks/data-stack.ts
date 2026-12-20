@@ -84,6 +84,8 @@ export class DataStack extends AlrStack {
       credentials: Credentials.fromGeneratedSecret('alr_admin', {
         secretName: `alr/${config.name}/database/master`,
         encryptionKey: key,
+        // Letters, digits and - . _ only, so the password can sit inside the server's database address without escaping.
+        excludeCharacters: ' %+~`#$&*()|[]{}:;<>?!\'/@"\\^=,',
       }),
       vpc: props.vpc,
       vpcSubnets: { subnetType: SubnetType.PRIVATE_ISOLATED },

@@ -9,6 +9,10 @@ import type { Construct } from 'constructs';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 
+// One place for the name, so the server's permissions can name the bucket exactly without reading it from another stack.
+export const mediaBucketName = (place: string, account: string) =>
+  `alr-${place}-media-${account}`;
+
 // Same shape as the hand-made development bucket (mobile/docs/aws-setup.md, section "S3"), plus versioning and access logs.
 export class MediaStack extends AlrStack {
   readonly bucket: Bucket;
@@ -49,7 +53,7 @@ export class MediaStack extends AlrStack {
 
     this.bucket = new Bucket(this, 'Media', {
       ...locked,
-      bucketName: `alr-${name}-media-${account}`,
+      bucketName: mediaBucketName(name, account),
       versioned: keepDataOnDelete,
       serverAccessLogsBucket: this.logsBucket,
       serverAccessLogsPrefix: 'media/',

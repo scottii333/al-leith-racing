@@ -23,6 +23,11 @@ export interface EnvironmentSettings {
   databaseBackupDays: number;
   /** A stopped or deleted stack keeps its database and files instead of losing them. */
   keepDataOnDelete: boolean;
+  /** Size of one server copy: Fargate CPU units (256 = a quarter of a core) and memory in MiB. */
+  serverCpu: 256 | 512 | 1024;
+  serverMemoryMiB: 512 | 1024 | 2048;
+  /** How many server copies run: the fewest (always on) and the most (when busy). */
+  serverTasks: { min: number; max: number };
   /** Days the server logs are kept. */
   logRetentionDays: number;
   /** The address the phone app calls. Our own domain, never an AWS-made one. */
@@ -41,6 +46,9 @@ export const ENVIRONMENT_SETTINGS: Record<
     databaseStorageGb: { start: 20, max: 100 },
     databaseBackupDays: 1,
     keepDataOnDelete: false,
+    serverCpu: 256,
+    serverMemoryMiB: 512,
+    serverTasks: { min: 1, max: 2 },
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
   },
@@ -52,6 +60,9 @@ export const ENVIRONMENT_SETTINGS: Record<
     databaseStorageGb: { start: 20, max: 100 },
     databaseBackupDays: 7,
     keepDataOnDelete: false,
+    serverCpu: 256,
+    serverMemoryMiB: 512,
+    serverTasks: { min: 1, max: 2 },
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
   },
@@ -59,10 +70,13 @@ export const ENVIRONMENT_SETTINGS: Record<
     defaultRegion: 'me-central-1',
     edgeProtection: true,
     databaseMultiZone: true,
-    databaseSize: 'medium',
+    databaseSize: 'small',
     databaseStorageGb: { start: 50, max: 200 },
     databaseBackupDays: 14,
     keepDataOnDelete: true,
+    serverCpu: 256,
+    serverMemoryMiB: 512,
+    serverTasks: { min: 2, max: 4 },
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },
