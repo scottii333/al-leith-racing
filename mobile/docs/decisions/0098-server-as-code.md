@@ -1,8 +1,8 @@
 # 0098 — Our server is written as code: a small Fargate container, in the public rooms with its own door, no NAT Gateway and no private-link endpoints
 
-**State:** Accepted for part 1 (the server itself, 2026-12-20). Part 2 (API Gateway in front) and part 3 (alarms) follow in their own pull requests and are added to this record. Nothing is deployed.   **Date:** 2026-12-20
+**State:** Accepted. Part 1 (the server itself) and part 2 (API Gateway in front) are built, 2026-12-20; part 3 (alarms) follows in its own pull request and is added to this record. Nothing is deployed.   **Date:** 2026-12-20
 
-**In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection (added in part 2), and the server also checks a secret header.
+**In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection , and the server also checks a secret header.
 
 ## What we decided
 
@@ -29,7 +29,7 @@ The task has to pull its image from ECR, write logs to CloudWatch, read two secr
 
 | Choice | Monthly cost (UAE prices, AWS price list 2026-12-20) | Security |
 |---|---|---|
-| **A. The task runs in the public rooms with its own public address (chosen)** | A public address costs 0.005 an hour, **3.65 per copy**: 3.65 in preview, 7.30 in production | The address alone gives nothing: the server's door (security group) has **no inbound rule from the internet at all**. Only API Gateway's private connection may come in (added in part 2), and the server checks a secret header on top. Outbound is limited to HTTPS and the database. A test fails if an inbound rule from `0.0.0.0/0` ever appears. |
+| **A. The task runs in the public rooms with its own public address (chosen)** | A public address costs 0.005 an hour, **3.65 per copy**: 3.65 in preview, 7.30 in production | The address alone gives nothing: the server's door (security group) has **no inbound rule from the internet at all**. Only API Gateway's private connection may come in , and the server checks a secret header on top. Outbound is limited to HTTPS and the database. A test fails if an inbound rule from `0.0.0.0/0` ever appears. |
 | B. The task runs in private rooms, with private-link endpoints for ECR (two), CloudWatch Logs, Secrets Manager and Cognito | 5 endpoints at 0.0121 an hour in each of 2 zones is **about 88**, plus traffic, plus a new set of private rooms | The server has no address on the internet at all. A mistake in the door could not expose it. |
 
 **Chosen: A.** B is about 80 US dollars a month more in production than A, which is as much as the whole rest of the server (about 33). A mistake that exposes the task needs two failures at once (the door and the origin secret), and both are covered by tests and by the rule that every change is read in a pull request before the owner deploys. The lead's earlier preference for private rooms in production was weighed against this cost and not followed; the change is small if the club grows (new private rooms in the network stack, five endpoints, `assignPublicIp` off), and it is the first thing to reconsider if a security review asks for it. This also follows decision [0094](./0094-network-and-database-as-code.md), which already chose public rooms for the server.
@@ -79,10 +79,28 @@ API Gateway adds 1.22 per million requests (cents for us). CloudFront and the we
 - **ARM (Graviton) now:** see the size row.
 - **A second task definition for the migration:** it would need keeping in step with the server's; the override on the same one is what the deploy workflow does.
 
-## Not in part 1 (next pull requests)
+## Part 2: the front door (API Gateway)
 
-- Part 2: API Gateway (HTTP API) with the private connection, the `x-origin-secret` header, throttling, access logs, and the optional own address. **AWS WAF cannot be attached to an HTTP API** (AWS's WAF guide lists REST APIs only), so the production firewall comes with CloudFront in front, as decision 0035 planned (a web ACL in US East, N. Virginia), not as a regional web ACL on the API.
-- Part 3: alarms.
+| Part | Choice | Why |
+|---|---|---|
+| Kind | API Gateway **HTTP API** (not the REST kind), dual-stack (IPv4 and IPv6), one catch-all route `$default` | Cheapest (1.22 per million calls in the UAE, nothing per hour) and enough: every address of our server is passed on unchanged. |
+| Path to the server | A VPC link (a private connection) in the public rooms, with its own door: nothing in, out only to the server on port 3000. The server's door gets exactly one inbound rule: from that connection's door | This is the one rule the server door has; a test fails if any rule from the internet appears. |
+| Finding the server | The private name from part 1 (Cloud Map, address and port) | The task's address changes at every start. |
+| Origin secret | API Gateway overwrites the header `x-origin-secret` on every call with the secret's value, which CloudFormation reads from Secrets Manager while deploying | Nobody types or reads it; the server refuses any call without it. The value is visible to a person who may read the API's settings, so only the owner has that. |
+| Limits | A cap for everyone together: preview 20 calls a second (burst 40), production 100 (burst 200). Our server also limits each person | Cheap protection against a flood; it cannot tell one visitor from another, so production's per-address limit (the firewall) comes with CloudFront. |
+| Access log | `/alr/<place>/api-gateway`, kept 14, 30 or 90 days; request id, address, time, method, route, status, size, delay. No headers, query strings or bodies | Troubleshooting and probing without passes or personal data in the log. |
+| Own address | Optional: `cdk deploy -c apiCertificateArn=<ACM certificate>` makes `api-preview.al-leithracing.com` or `api.al-leithracing.com` (TLS 1.2 or newer, dual-stack) and switches the AWS-made address off. The owner then points the DNS name at the output `ApiDomainTarget` | The app must call our own address, never an AWS-made one (decision 0035). The certificate and DNS are the owner's steps (deploy plan A5). |
+
+One exception (`AwsSolutions-APIG4`, "no authorizer on the route"): the server checks the Cognito pass on every private address and leaves the public content open on purpose, so a gateway check would block the public pages.
+
+**AWS WAF cannot be attached to an HTTP API** (AWS's WAF guide covers REST APIs only). Production's firewall therefore comes with CloudFront in front, as decision 0035 planned (a web ACL in US East, N. Virginia, with AWS's managed common rules and a per-address rate rule), in a later pull request; until then production has the gateway's cap and the server's own limits. A REST API with a network load balancer would take a regional firewall but costs about 16 a month more and changes the shape of everything in this record. When CloudFront is added in front, `TRUSTED_PROXIES` becomes 2 in the server's settings, because two servers add their address.
+
+**Cost of part 2:** about 0 (1.22 per million calls; a log group under 1 a month; the VPC link has no hourly charge).
+
+## Not yet built
+
+- Part 3: alarms (server errors, no healthy copy, gateway errors, a budget).
+- CloudFront and the production firewall (see above).
 
 ## Reconsider when
 

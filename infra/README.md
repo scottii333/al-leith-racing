@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions (part 1), and API Gateway and alarms come next. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 and 2); the alarms come next. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
 
 ## The three places
 
@@ -73,15 +73,16 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 
 ## The api stack (`alr-<place>-api`), part 1: the server
 
-**In plain words:** the server as a small always-on container on AWS Fargate, with its image store, logs, two secrets and the exact permissions it needs. API Gateway in front of it and the alarms are the next pull requests. Why, the cost, and the choice to run in the public rooms with no NAT Gateway: `mobile/docs/decisions/0098-server-as-code.md`.
+**In plain words:** the server as a small always-on container on AWS Fargate, with its image store, logs, two secrets and the exact permissions it needs. API Gateway in front of it is part 2 (below); the alarms are the next pull request. Why, the cost, and the choice to run in the public rooms with no NAT Gateway: `mobile/docs/decisions/0098-server-as-code.md`.
 
 - **What it makes:** the image store (`alr-<place>-api`, tags cannot be reused, scanned on push, last 30 kept); an ECS cluster and service of the same name; one task definition (x86, 0.25 core, 512 MB, the server as the only container, with its own health check, the first image `bootstrap`); a log group `/alr/<place>/api`; a private name (Cloud Map) the gateway will find it by; two secrets, `alr/<place>/api/database-url` (made by CloudFormation from the generated database password, never typed) and `alr/<place>/api/origin-secret` (made by Secrets Manager); and the two roles `alr-<place>-api-task` and `alr-<place>-api-execution`.
 - **Copies:** preview and development 1 to 2, production 2 to 4, one more when the CPU stays above 60 percent (`serverTasks` in `lib/config/environments.ts`). A failed new version rolls back by itself.
 - **What the server may do (the task role):** read, write and delete files in `updates/`, `horses/` and `profiles/` of the media bucket and list those three prefixes; create, delete, disable and sign out a member in its own Cognito pool. No database, key or secret permission. The start-up role may only pull this image, write to this log group and read the two secrets.
 - **Settings it gets:** `NODE_ENV=production`, `DATABASE_SSL=true`, `TRUSTED_PROXIES=1`, the region, the pool and client ids, the bucket name (public values); `DATABASE_URL` and `ORIGIN_SECRET` come from the two secrets, never from plain settings.
-- **Where it runs:** the public rooms with a public address, because there is no NAT Gateway; its door has no inbound rule from the internet (API Gateway's connection is let in by part 2).
+- **Where it runs:** the public rooms with a public address, because there is no NAT Gateway; its door has no inbound rule from the internet, only from API Gateway's connection.
 - **The migration:** a run of the same task definition with the command `node dist/database/migrate.command.js` (what `deploy-backend.yml` does). The first system admin is the same with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`. The seed commands do not work on AWS yet (they connect without TLS).
 - **First deploy:** `cdk deploy alr-<place>-api -c withServer=false` (no service yet), the owner pushes a first image tagged `bootstrap` and runs the migration by hand, then `cdk deploy alr-<place>-api` makes the service and the copies start; from then on the deploy workflow does the images. Steps for the owner: `mobile/docs/aws-setup.md`.
+- **API Gateway (part 2, `lib/stacks/api-gateway.ts`):** one HTTP API (IPv4 and IPv6) with a single catch-all route, a private connection (VPC link) with its own door (nothing in, out only to the server on port 3000), the origin secret added as the header `x-origin-secret` from Secrets Manager, a cap of 20 calls a second in preview (100 in production), and an access log `/alr/<place>/api-gateway` with no headers or bodies. With `-c apiCertificateArn=<ACM certificate>` it also serves our own address (`apiDomain` in the config) and switches the AWS-made one off; the owner points the DNS name at the output `ApiDomainTarget`. **AWS WAF cannot be attached to an HTTP API**, so the production firewall comes with CloudFront later (decision 0098). Outputs: `ApiUrl` (the AWS-made address, for testing).
 - **Outputs:** the image store address, cluster, service, task family, the public room ids and the server's door id (all public values).
 
 | Place | Cost a month (UAE prices, 2026-12-20) |
@@ -89,6 +90,8 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 | development (not deployed) | about 17 |
 | preview, 1 copy | about 17 |
 | production, 2 copies | about 33 |
+
+API Gateway adds 1.22 per million calls and a log group (cents).
 
 With the database: preview about 35, production about 103 before API Gateway (cents) and the production firewall (later).
 
@@ -110,4 +113,4 @@ With the database: preview about 35, production about 103 before API Gateway (ce
 
 ## Next
 
-The `api` stack still lacks API Gateway and the alarms (next pull requests). The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The `api` stack still lacks its alarms (next pull request) and, for production, CloudFront with the firewall. The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

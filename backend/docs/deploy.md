@@ -92,7 +92,7 @@ The server's task sits in the AWS network where only API Gateway's security grou
 | Part | What happens |
 |---|---|
 | Setting | `ORIGIN_SECRET`, 32 characters or more, from SSM Parameter Store (a SecureString). **Production refuses to start without it.** On this computer it stays unset, so nothing changes for daily work |
-| The gateway side (`infra/`) | API Gateway (or CloudFront in front of it, in production) adds the header `x-origin-secret` with the same value to every call. The value is never written in code or in git |
+| The gateway side (`infra/`, built, decision 0098) | API Gateway (CloudFront in front of it later, in production) adds the header `x-origin-secret` with the same value to every call. The value is never written in code or in git |
 | The server side | `src/common/origin-secret.ts`, the first thing after the security headers: a call without the right header gets `403 {"statusCode":403,"message":"Forbidden"}`, with nothing to tell a wrong guess from a missing one. Compared as digests with a constant-time check, so the time taken tells nothing |
 | The one exception | `/health` asked from inside the container itself (the Docker and ECS health check, which never pass the gateway). From outside, `/health` needs the secret like every other address |
 | Changing it | One secret at a time: change the SSM value, restart the service and update the gateway in the same release. A few calls may get 403 in between |
