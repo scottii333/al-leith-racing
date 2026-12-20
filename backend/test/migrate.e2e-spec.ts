@@ -1,8 +1,9 @@
 import { Client } from 'pg';
 import { runMigrations } from '../src/database/migrate.js';
 
-// Its own empty database, so this never touches the one the other tests share.
-const NAME = 'alr_migrate_e2e';
+// Its own empty database beside the shared one, named after it so two runs at once do not collide.
+const SHARED = process.env.TEST_DATABASE ?? 'alr_e2e';
+const NAME = `${SHARED}_migrate`;
 
 function addressOf(database: string) {
   const url = new URL(process.env.DATABASE_URL!);
@@ -33,13 +34,13 @@ const files = () =>
 
 describe('the migrate task', () => {
   beforeAll(async () => {
-    await onThisServer('alr_e2e', async (client) => {
+    await onThisServer(SHARED, async (client) => {
       await client.query(`drop database if exists ${NAME} with (force)`);
       await client.query(`create database ${NAME}`);
     });
   });
   afterAll(() =>
-    onThisServer('alr_e2e', (client) =>
+    onThisServer(SHARED, (client) =>
       client.query(`drop database if exists ${NAME} with (force)`),
     ),
   );
@@ -62,7 +63,7 @@ describe('the migrate task', () => {
 
   it('two tasks started together both finish and apply each file once', async () => {
     const other = `${NAME}_twice`;
-    await onThisServer('alr_e2e', (client) =>
+    await onThisServer(SHARED, (client) =>
       client.query(`create database ${other}`),
     );
     try {
@@ -78,7 +79,7 @@ describe('the migrate task', () => {
         expect(Number(result.rows[0]!.count)).toBe(await files());
       });
     } finally {
-      await onThisServer('alr_e2e', (client) =>
+      await onThisServer(SHARED, (client) =>
         client.query(`drop database if exists ${other} with (force)`),
       );
     }

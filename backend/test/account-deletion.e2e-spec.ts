@@ -289,7 +289,15 @@ describe('A member deletes their own account (e2e, R21)', () => {
         .from(horseTrainers)
         .where(eq(horseTrainers.trainerId, one)),
     ).toEqual([]);
-    expect(await db.select().from(horseWins)).toEqual([]);
+    expect(
+      await db.select().from(horseWins).where(eq(horseWins.addedBy, one)),
+    ).toEqual([]);
+    expect(
+      await db
+        .select()
+        .from(horseWins)
+        .where(eq(horseWins.horseId, s.horseOne.id)),
+    ).toEqual([]);
     // The other trainer's horse and the public wins stay.
     expect(
       await db.select().from(horses).where(eq(horses.id, s.horseTwo.id)),
