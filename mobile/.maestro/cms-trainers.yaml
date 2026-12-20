@@ -39,7 +39,7 @@ env:
 - extendedWaitUntil:
     visible: 'Edit trainer'
     timeout: 5000
-- assertVisible: 'Hide trainer'
+- assertVisible: 'Name · English'
 - tapOn:
     text: 'Name · Arabic'
     index: 1
@@ -70,25 +70,34 @@ env:
 # Hide asks first, then the list shows "Hidden"; bring back asks first too. Nothing is left changed.
 - tapOn: 'Open Karl Burke.*'
 - extendedWaitUntil:
-    visible: 'Hide trainer'
+    visible: 'Edit trainer'
     timeout: 5000
+- scrollUntilVisible:
+    element: 'Hide trainer'
+    speed: 95
+    timeout: 60000
 - tapOn: 'Hide trainer'
 - assertVisible: 'Hide Karl Burke?'
-- tapOn: 'Hide'
+- tapOn:
+    text: 'Hide'
+    below: 'People can no longer see this trainer\. You can restore it later\.'
 - extendedWaitUntil:
     visible: 'Trainer hidden'
     timeout: 10000
-- assertVisible: 'Hidden'
+- extendedWaitUntil:
+    visible: 'Open Karl Burke.*Hidden.*'
+    timeout: 10000
 - tapOn: 'Open Karl Burke.*'
 - extendedWaitUntil:
-    visible: 'Restore'
+    visible: 'Edit trainer'
     timeout: 5000
+- scrollUntilVisible:
+    element: 'Restore'
 - tapOn: 'Restore'
 - assertVisible: 'Restore Karl Burke?'
 - tapOn:
     text: 'Restore'
-    below:
-      text: 'Restore Karl Burke\?'
+    below: 'People can see this trainer again\.'
 - extendedWaitUntil:
     visible: 'Trainer restored'
     timeout: 10000

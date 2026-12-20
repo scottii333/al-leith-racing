@@ -38,14 +38,16 @@ env:
     visible: 'No win matches your search\.'
     timeout: 5000
 - eraseText: 10
-- hideKeyboard
 
 # Add win: Save is off until something is typed; with only a race name the boxes in red say what is missing.
 - tapOn: 'Add'
 - extendedWaitUntil:
     visible: 'Add win'
     timeout: 5000
-- tapOn: 'Race . English'
+# The label and the box carry the same words, so the second match is the box.
+- tapOn:
+    text: 'Race . English'
+    index: 1
 - inputText: 'Maestro Stakes'
 - tapOn: 'Add'
 - assertVisible: 'Check the boxes in red\.'
@@ -74,12 +76,14 @@ env:
     timeout: 5000
 - scrollUntilVisible:
     element: 'Hide win'
+    speed: 95
+    timeout: 60000
 - tapOn: 'Hide win'
 - assertVisible: 'Hide this win\?'
+# The row at the bottom and the question's button share the words "Hide win"; the button is the upper one.
 - tapOn:
     text: 'Hide win'
-    below:
-      text: 'Hide this win\?'
+    index: 0
 - extendedWaitUntil:
     visible: 'Win hidden'
     timeout: 20000
@@ -94,12 +98,11 @@ env:
     timeout: 5000
 - scrollUntilVisible:
     element: 'Bring back win'
+    speed: 95
+    timeout: 60000
 - tapOn: 'Bring back win'
 - assertVisible: 'Bring back this win\?'
-- tapOn:
-    text: 'Bring back'
-    below:
-      text: 'Bring back this win\?'
+- tapOn: 'Bring back'
 - extendedWaitUntil:
     visible: 'Win brought back'
     timeout: 20000
