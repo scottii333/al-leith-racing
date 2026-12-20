@@ -54,7 +54,7 @@ Without these, every invite answers 503 "Inviting is not available right now" an
 | `src/database/` | The link to PostgreSQL (Drizzle) and the tables (`schema/`, one file per group: people, stable, updates, messages). |
 | `src/health/` | `/health` and `/ready`, which AWS uses to keep the server running and to send it requests. |
 | `src/auth/` | Who is asking: the Cognito pass check and the member it belongs to. |
-| `src/horses/`, `src/horse-wins/`, `src/race-entries/`, `src/updates/`, `src/wins/`, `src/race-days/`, `src/notifications/`, `src/devices/`, `src/trainers/`, `src/profiles/` | One folder per feature: address, rules, queries, input checks, permissions. |
+| `src/horses/`, `src/horse-wins/`, `src/race-entries/`, `src/updates/`, `src/race-days/`, `src/notifications/`, `src/devices/`, `src/profiles/` | One folder per feature: address, rules, queries, input checks, permissions. |
 | `src/audit/`, `src/common/` | The admin record, and small helpers two features share. |
 | `drizzle/` | The database change files, oldest first. Never edited after they have run. |
 | `test/` | Tests of the whole server. |

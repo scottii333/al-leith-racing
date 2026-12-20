@@ -16,13 +16,13 @@ describe('Only the gateway may reach the server (e2e)', () => {
   it('refuses every address without the secret, even the public ones, with a bare 403', async () => {
     const app = await startWith(SECRET);
     try {
-      for (const path of ['/wins', '/team', '/ready', '/horses']) {
+      for (const path of ['/content', '/team', '/ready', '/horses']) {
         const answer = await request(app.getHttpServer()).get(path);
         expect(answer.status).toBe(403);
         expect(answer.body).toEqual({ statusCode: 403, message: 'Forbidden' });
       }
       await request(app.getHttpServer())
-        .get('/wins')
+        .get('/content')
         .set('x-origin-secret', 'not-the-secret'.padEnd(40, 'y'))
         .expect(403);
     } finally {

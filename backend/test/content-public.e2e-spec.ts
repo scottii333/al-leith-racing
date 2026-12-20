@@ -156,6 +156,17 @@ describe('The public content and the stable numbers (e2e)', () => {
     expect((res.body as Json).stableFacts).toEqual(FACTS);
   });
 
+  it('no longer has the older public addresses for wins and trainers', async () => {
+    for (const path of [
+      '/wins',
+      `/wins/${win.slug}`,
+      '/trainers',
+      '/trainers/anyone',
+    ]) {
+      await request(server()).get(path).expect(404);
+    }
+  });
+
   it('sends every key the app reader expects, and empty ones as null', async () => {
     // The app's bundled copy of the answer is the other half of the contract; an empty key is left out there, so the keys of all its rows are put together.
     const bundled = JSON.parse(

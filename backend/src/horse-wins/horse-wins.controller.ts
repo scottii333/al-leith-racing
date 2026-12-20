@@ -27,7 +27,7 @@ import { HorseWinsService } from './horse-wins.service.js';
 
 const uuid = { schema: z.uuid() };
 
-// A trainer's own record of a horse's wins (decision 0088). It is not the public `/wins`, and never feeds it.
+// A trainer's own record of a horse's wins (decision 0088). It never feeds the public wins.
 // Who may write which win is checked in the service, once the win is found; everything here is for signed-in members.
 @Controller()
 @Can.Anyone()
