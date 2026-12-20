@@ -1,9 +1,7 @@
 import type { ImageSource } from 'expo-image';
 
-import type { TeamKey } from '@/lib/data/team';
+import type { Grade } from '@/lib/content/types';
 import { photoCacheKey } from '@/lib/photo-url';
-import { TEAM_HORSES } from '@/lib/data/team-horses';
-import { getAllWins, gradeRank, type Win } from '@/lib/data/wins';
 
 /** Where a horse was bred: the code written after its name in the owner's list, such as "(IRE)". */
 export type BredIn = 'AE' | 'CHI' | 'FR' | 'GB' | 'IRE' | 'USA';
@@ -24,6 +22,18 @@ type HorseDetails = {
   foaled?: number;
 };
 
+/** What a horse's Record needs to know about one of its wins. */
+export type HorseWin = {
+  /** The address of the race report. */
+  key: string;
+  /** `YYYY-MM-DD`. */
+  isoDate: string;
+  grade?: Grade;
+  /** The race's name, in the app's language. */
+  race: string;
+  photo?: ImageSource;
+};
+
 /** One of the stable's horses, with the trainers who have it and its wins on record. */
 export type StableHorse = {
   /** Our server's id, on a horse from our server. It grows with time (UUIDv7), so it also orders by newest. */
@@ -33,10 +43,11 @@ export type StableHorse = {
   /** The name without the country code, as race results write it. */
   name: string;
   bredIn?: BredIn;
-  trainers: TeamKey[];
+  /** The addresses of the Team page trainers who have it (a listed horse). */
+  trainers: string[];
   details: HorseDetails;
   /** Newest first. */
-  wins: Win[];
+  wins: HorseWin[];
   /**
    * The trainers' accounts, on a horse from our server (decision 0063). A listed horse names Team
    * page trainers in `trainers` instead.
@@ -66,63 +77,13 @@ export function horseKey(name: string): string {
   );
 }
 
-/**
- * Every horse in the owner's lists, once each. A horse shared by two trainers is listed under
- * both in the lists, so the trainers are joined here.
- */
-export function buildStableHorses(
-  lists: Readonly<Record<TeamKey, readonly string[]>>,
-  wins: readonly Win[],
-): StableHorse[] {
-  const byKey = new Map<string, StableHorse>();
-  for (const [trainer, listed] of Object.entries(lists) as [TeamKey, readonly string[]][]) {
-    for (const entry of listed) addHorse(byKey, entry, trainer, wins);
-  }
-  return [...byKey.values()];
-}
-
-/** Adds one horse from a list, or adds the trainer to a horse already seen in another list. */
-function addHorse(
-  byKey: Map<string, StableHorse>,
-  entry: string,
-  trainer: TeamKey,
-  wins: readonly Win[],
-): void {
-  const { name, bredIn } = splitName(entry);
-  const key = horseKey(name);
-  const known = byKey.get(key);
-  if (!known) {
-    const horseWins = wins.filter((win) => win.horse === name);
-    byKey.set(key, { key, name, bredIn, trainers: [trainer], details: {}, wins: horseWins });
-  } else if (!known.trainers.includes(trainer)) {
-    known.trainers.push(trainer);
-  }
-}
-
-// The stable's listed horses, for owners and the admin. A trainer's own come from our server (`src/lib/api/horses.ts`).
-const allHorses: readonly StableHorse[] = buildStableHorses(TEAM_HORSES, getAllWins());
-
-/** Every horse of the stable. */
-export function getStableHorses(): readonly StableHorse[] {
-  return allHorses;
-}
-
 /** The horses one trainer has, by their Team page key or account id. */
-export function stableHorsesOf(trainer: string, horses = allHorses): StableHorse[] {
+export function stableHorsesOf(trainer: string, horses: readonly StableHorse[]): StableHorse[] {
   return horses.filter(
     (horse) =>
       horse.trainers.some((key) => key === trainer) ||
       horse.accounts?.some((account) => account.id === trainer),
   );
-}
-
-/**
- * One horse by its key, or nothing. The key comes from a link (untrusted), so only a key that is
- * really in the list finds a horse.
- */
-export function getHorse(key: string | string[] | undefined): StableHorse | undefined {
-  if (typeof key !== 'string') return undefined;
-  return allHorses.find((horse) => horse.key === key);
 }
 
 /**
@@ -134,11 +95,16 @@ export function horsePhoto(horse: StableHorse): ImageSource | undefined {
   return horse.wins[0]?.photo;
 }
 
-export type HorseRecord = { wins: number; groupWins: number; best?: Win };
+export type HorseRecord = { wins: number; groupWins: number; best?: HorseWin };
+
+const GRADE_RANK: Record<Grade, number> = { G1: 3, G2: 2, G3: 1 };
+
+/** A higher number means a bigger race. A win in no Group race is 0. */
+const gradeRank = (win: HorseWin) => (win.grade ? GRADE_RANK[win.grade] : 0);
 
 /** Wins, Group wins and the biggest win (the highest Group level, the newest if two match). */
 export function horseRecord(horse: StableHorse): HorseRecord {
-  let best: Win | undefined;
+  let best: HorseWin | undefined;
   for (const win of horse.wins) {
     if (!best || gradeRank(win) > gradeRank(best)) best = win;
   }
