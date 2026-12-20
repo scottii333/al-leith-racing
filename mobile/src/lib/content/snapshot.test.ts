@@ -59,6 +59,13 @@ describe('the bundled snapshot', () => {
     for (const slug of Object.keys(SEED_WIN_PHOTOS)) expect(wins.has(slug)).toBe(true);
   });
 
+  it('finds the bundled photo of every trainer by address, except the one trainer who has none', () => {
+    const without = SNAPSHOT.trainers
+      .filter((trainer) => !SEED_TRAINER_PHOTOS[trainer.slug])
+      .map((trainer) => trainer.slug);
+    expect(without).toEqual(['ahmed-al-mehairbi']);
+  });
+
   it('has an address for every older key of a trainer or a win', () => {
     for (const slug of Object.values(LEGACY_TRAINER_SLUGS)) {
       expect(SNAPSHOT.trainers.some((one) => one.slug === slug)).toBe(true);
