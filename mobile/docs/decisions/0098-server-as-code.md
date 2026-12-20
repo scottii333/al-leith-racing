@@ -1,6 +1,6 @@
 # 0098 — Our server is written as code: a small Fargate container, in the public rooms with its own door, no NAT Gateway and no private-link endpoints
 
-**State:** Accepted. Part 1 (the server itself) and part 2 (API Gateway in front) are built, 2026-12-20; part 3 (alarms) follows in its own pull request and is added to this record. Nothing is deployed.   **Date:** 2026-12-20
+**State:** Accepted. All three parts are built, 2026-12-20: part 1 (the server itself), part 2 (API Gateway in front) and part 3 (alarms). Nothing is deployed.   **Date:** 2026-12-20
 
 **In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection , and the server also checks a secret header.
 
@@ -97,10 +97,26 @@ One exception (`AwsSolutions-APIG4`, "no authorizer on the route"): the server c
 
 **Cost of part 2:** about 0 (1.22 per million calls; a log group under 1 a month; the VPC link has no hourly charge).
 
+## Part 3: alarms
+
+One SNS topic per place, `alr-<place>-alarms`, with nine alarms (CloudWatch charges 0.10 a month each, about 1 in all, plus 0.30 for the one custom number):
+
+| Alarm | Fires when | Why |
+|---|---|---|
+| `NoServerRunning` | No server copy has reported its CPU for 5 minutes in a row | ECS sends the number every minute while a copy runs; the plain metrics have no "running count" (that needs Container Insights, which bills every metric) |
+| `ServerCpuHigh`, `ServerMemoryHigh` | Above 85 percent for 15 minutes | The copies are at their most or too small |
+| `GatewayServerErrors` | 5 or more server errors (5xx) in 5 minutes | Something is broken; also fires when no copy answers |
+| `GatewaySlow` | The slowest 5 percent of calls take over 3 seconds for 15 minutes | Users feel it before anything fails |
+| `DatabaseBusy`, `DatabaseLowMemory`, `DatabaseLowDisk` | CPU above 80 percent, memory under 100 MB, or under 10 percent of the starting disk free, for 15 minutes | Move up a size, or look for a slow query |
+| `CognitoStepFailed` | The server wrote "Cognito did not ..." (it could not disable or sign out a removed member) | An admin must do it by hand in the user pool; the server's database check already refuses the person |
+
+- **Mail:** the address is given at deploy time (`-c alarmEmail=<address>`), never written in the code. Without it the topic exists and the owner subscribes in the console. Either way the owner must confirm the subscription from the mail AWS sends.
+- **The topic** only accepts calls over TLS, and only CloudWatch alarms of this place and account may publish to it. It is not encrypted with our own key: it carries alarm names and numbers, and CloudWatch cannot use the AWS-made SNS key (one cdk-nag exception, `AwsSolutions-SNS2`, with this reason).
+- **No budget in code.** A budget alarm per account is the owner's first step before anything is created (deploy plan A4); the budget service's support in the UAE region as code is unverified, and the first two budgets are free by hand.
+
 ## Not yet built
 
-- Part 3: alarms (server errors, no healthy copy, gateway errors, a budget).
-- CloudFront and the production firewall (see above).
+- CloudFront and the production firewall (see part 2).
 
 ## Reconsider when
 

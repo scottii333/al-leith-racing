@@ -282,6 +282,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     );
 
     expect(printed.sort()).toEqual([
+      'AlarmTopicArn',
       'ApiUrl',
       'ClusterName',
       'PublicSubnetIds',
