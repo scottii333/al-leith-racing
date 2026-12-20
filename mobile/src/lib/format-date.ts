@@ -1,8 +1,9 @@
 import type { Language } from '@/i18n';
+import { intlLocale } from '@/lib/intl-locale';
 
 /** "1 Nov 2026" in English, the Arabic form in Arabic. The date is read as written, with no time zone shift. */
 export function formatDate(isoDate: string, language: Language): string {
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -15,7 +16,7 @@ export function formatDate(isoDate: string, language: Language): string {
  * The two parts are joined here, since phones differ on the word between them ("at" or a comma).
  */
 export function formatMoment(moment: string, language: Language): string {
-  const locale = language === 'ar' ? 'ar' : 'en-GB';
+  const locale = intlLocale(language);
   const at = new Date(moment);
   const day = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
@@ -32,7 +33,7 @@ export function formatMoment(moment: string, language: Language): string {
 
 /** Today as "Friday 6 November" (or the Arabic form), for the small label above Home's title. */
 export function formatToday(language: Language, today: Date = new Date()): string {
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(language), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -41,7 +42,7 @@ export function formatToday(language: Language, today: Date = new Date()): strin
 
 /** "16 December 2026" in the phone's own time zone, for the title over one day's entries. */
 export function formatDay(moment: string, language: Language, timeZone?: string): string {
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(language), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -51,7 +52,7 @@ export function formatDay(moment: string, language: Language, timeZone?: string)
 
 /** "6:42 pm" in the phone's own time zone, 12-hour like `formatMoment`. */
 export function formatTimeOfDay(moment: string, language: Language, timeZone?: string): string {
-  return new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(language), {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,

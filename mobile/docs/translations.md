@@ -20,6 +20,10 @@ No word is typed inside a screen or piece. The exception is the brand name "Al L
 
 The words are grouped by screen: `home.…`, `signIn.…`. A screen asks for a word by name, for example `signIn.email.label`.
 
+## Digits and dates
+
+Numbers and dates use the digits 0-9 in English and in Arabic, and Arabic dates use the Gregorian calendar ([decision 0106](./decisions/0106-latin-digits-in-both-languages.md)). Every number or date is formatted through `src/lib/format-number.ts`, `src/lib/format-date.ts` or `src/lib/intl-locale.ts`, never with a locale typed in a screen.
+
 ## A safety net
 
 The Arabic file is checked against the English one by the code checker. If a word is added to one file and forgotten in the other, the check fails (it prints an error) instead of the app showing a blank. Run `npm run check` after any wording change.

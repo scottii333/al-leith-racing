@@ -1,14 +1,13 @@
 import type { Language } from '@/i18n';
 import type { UpcomingRace } from '@/lib/api/races';
 import type { RaceDay } from '@/lib/data/race-days';
-
-const locale = (language: Language) => (language === 'ar' ? 'ar' : 'en-GB');
+import { intlLocale } from '@/lib/intl-locale';
 
 /** "Thu 12 Nov" for the day cards, or "Thursday 12 November 2026" for the day's heading. */
 export function raceDayDate(day: Pick<RaceDay, 'date'>, language: Language, long = false): string {
   const date = new Date(`${day.date}T12:00:00Z`);
   const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale(language), { ...options, timeZone: 'UTC' }).format(date);
+    new Intl.DateTimeFormat(intlLocale(language), { ...options, timeZone: 'UTC' }).format(date);
   if (!long) return part({ weekday: 'short', day: 'numeric', month: 'short' });
   // The weekday and the date are joined by a space, as on the website (no comma).
   return `${part({ weekday: 'long' })} ${part({ day: 'numeric', month: 'long', year: 'numeric' })}`;
@@ -39,7 +38,7 @@ export function raceExtras(
   language: Language,
 ): string {
   const metres = race.metres
-    ? distance(new Intl.NumberFormat(locale(language)).format(race.metres))
+    ? distance(new Intl.NumberFormat(intlLocale(language)).format(race.metres))
     : undefined;
   return [metres, race.time, race.raceClass].filter(Boolean).join(' · ');
 }

@@ -9,6 +9,7 @@ import {
   tidyFilter,
 } from '@/lib/api/record-filter';
 import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
+import { intlLocale } from '@/lib/intl-locale';
 
 /** The record starts in 2026, so no earlier year can hold an entry. */
 const FIRST_RECORD_YEAR = 2026;
@@ -19,7 +20,7 @@ export const recordYears = (currentYear: number): number[] =>
 
 /** January to December in the phone's language, for the month box. */
 export function monthNames(language: Language): string[] {
-  const format = new Intl.DateTimeFormat(language === 'ar' ? 'ar' : 'en-GB', {
+  const format = new Intl.DateTimeFormat(intlLocale(language), {
     month: 'long',
     timeZone: 'UTC',
   });
