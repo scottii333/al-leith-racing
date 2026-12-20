@@ -2,7 +2,7 @@
 
 **In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Nothing here is switched on yet: the accounts, the servers and the GitHub settings below do not exist until the owner makes them, one small step at a time.
 
-**State (2026-12-20):** the workflow that deploys the server is written and does nothing until the owner sets the GitHub settings in step 6. The AWS setup (`infra/`) has the network, database, sign-in, files and the GitHub sign-in roles as code. The server itself (the `api` stack) is being written. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
+**State (2026-12-20):** the workflow that deploys the server is written and does nothing until the owner sets the GitHub settings in step 6. The AWS setup (`infra/`) has the network, database, sign-in, files and the GitHub sign-in roles as code. The server itself (the `api` stack) has its container, secrets and permissions as code; API Gateway and alarms come next ([decision 0098](./decisions/0098-server-as-code.md)). Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
 
 ## The three places, and why they never mix
 

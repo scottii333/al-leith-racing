@@ -5,7 +5,7 @@ const BACKUP_DAYS = { development: 1, preview: 7, production: 14 };
 const SIZE = {
   development: 'db.t4g.micro',
   preview: 'db.t4g.micro',
-  production: 'db.t4g.medium',
+  production: 'db.t4g.small',
 };
 
 describe.each(ENVIRONMENT_NAMES)('data stack of %s', (place) => {
@@ -80,6 +80,20 @@ describe.each(ENVIRONMENT_NAMES)('data stack of %s', (place) => {
       template.findResources('AWS::SecretsManager::Secret'),
     )[0];
     expect(secret?.DeletionPolicy).toBe(production ? 'Retain' : 'Delete');
+  });
+
+  it('makes a password of letters, digits and - . _ only, safe inside a web address', () => {
+    const secret = Object.values(
+      template.findResources('AWS::SecretsManager::Secret'),
+    )[0];
+    const excluded: string =
+      secret?.Properties.GenerateSecretString.ExcludeCharacters;
+    for (const char of ['@', '/', ':', '%', '#', '?', '^', '=', ',', '+']) {
+      expect(excluded).toContain(char);
+    }
+    for (const char of ['-', '.', '_']) {
+      expect(excluded).not.toContain(char);
+    }
   });
 
   it('keeps the key and the logs in production only', () => {

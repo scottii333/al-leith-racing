@@ -13,14 +13,22 @@ import { PipelineStack } from './stacks/pipeline-stack.js';
 export function buildApp(config: EnvironmentConfig, app: App = new App()): App {
   const props = { config };
   const network = new NetworkStack(app, props);
-  new DataStack(app, {
+  const data = new DataStack(app, {
     ...props,
     vpc: network.vpc,
     databaseSecurityGroup: network.databaseSecurityGroup,
   });
-  new AuthStack(app, props);
-  new MediaStack(app, props);
-  new ApiStack(app, props);
+  const auth = new AuthStack(app, props);
+  const media = new MediaStack(app, props);
+  new ApiStack(app, {
+    ...props,
+    vpc: network.vpc,
+    apiSecurityGroup: network.apiSecurityGroup,
+    database: data.database,
+    userPool: auth.userPool,
+    userPoolClient: auth.userPoolClient,
+    mediaBucket: media.bucket,
+  });
   new PipelineStack(app, props);
 
   applyStandardTags(app, config);

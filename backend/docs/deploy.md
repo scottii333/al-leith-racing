@@ -74,7 +74,7 @@ The change files in `drizzle/` are applied by a small command inside the same im
 | Files are forward-only. Never edit one that has run anywhere; write a new file ([CLAUDE.md](../CLAUDE.md)). A release keeps working with the previous release's code for one version (add first, remove in a later release) | Rolling back means starting the previous image, and the database stays as it is |
 | Before each production run, take an RDS snapshot | The only way back from a change that went wrong |
 
-Shape of the run (the owner or the release pipeline runs it, never an AI tool; names are placeholders for what `infra/` will create):
+Shape of the run (the release pipeline runs it, or the owner; never an AI tool). The real names are in `infra/` (decision 0098): cluster and task definition family `alr-<place>-api`, the container is called `api`, and the network settings are the service's own (public rooms, the server's door, a public address):
 
 ```sh
 aws ecs run-task --cluster <cluster> --task-definition <api task> \
@@ -84,7 +84,7 @@ aws ecs wait tasks-stopped --cluster <cluster> --tasks <task arn>
 # then read the task's exit code: 0 continues the release, anything else stops it
 ```
 
-The first system admin is made the same way, once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`.
+The seed commands (`db:seed:content`, `db:seed:dev`) open the database without TLS, which RDS refuses, so they cannot run on AWS yet; they need to use `databaseConnectionFromProcess` first. The first system admin is made the same way (same definition, a different command override), once per database, with `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...`.
 ## Only the gateway may reach the server (the origin secret)
 
 The server's task sits in the AWS network where only API Gateway's security group may reach it, but one wrong setting there would open it to the internet. So the server also checks a shared secret, a second lock (OWASP API8 and API9).
