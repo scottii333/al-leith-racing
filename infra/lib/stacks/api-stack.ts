@@ -42,6 +42,7 @@ import type { EnvironmentConfig } from '../config/load-config.js';
 import { deployNames } from '../config/deploy-names.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
+import { ApiAlarms } from './api-alarms.js';
 import { ApiGateway } from './api-gateway.js';
 import { mediaBucketName } from './media-stack.js';
 
@@ -172,9 +173,10 @@ export class ApiStack extends AlrStack {
       vpc: props.vpc,
     });
 
+    let gateway: ApiGateway | undefined;
     if (withServer) {
       this.service = this.addService(serverTask, props);
-      const gateway = new ApiGateway(this, 'Gateway', {
+      gateway = new ApiGateway(this, 'Gateway', {
         config,
         vpc: props.vpc,
         serverSecurityGroup: props.apiSecurityGroup,
@@ -190,6 +192,16 @@ export class ApiStack extends AlrStack {
           value: gateway.domainTarget,
         });
     }
+
+    const alarms = new ApiAlarms(this, 'Alarms', {
+      config,
+      database: props.database,
+      serverLogs: logGroup,
+      service: this.service,
+      gateway,
+      email: this.node.tryGetContext('alarmEmail') as string | undefined,
+    });
+    new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
     this.excuseSmallPlaces(serverTask);
     this.printAddresses(props);
