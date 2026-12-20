@@ -2,7 +2,7 @@ import { GlassView } from 'expo-glass-effect';
 import { useEffect } from 'react';
 import { BackHandler, Pressable, Text, useWindowDimensions, View } from 'react-native';
 
-import { radius, size } from '@/constants/theme';
+import { radius, size, spacing } from '@/constants/theme';
 import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 
 const LARGE_TEXT = 1.3;
@@ -49,8 +49,8 @@ export function ConfirmDialog({
         {title}
       </Text>
       <View className={`gap-sm ${stacked ? 'flex-col-reverse' : 'flex-row'}`}>
-        <DialogButton label={cancelLabel} onPress={onCancel} />
-        <DialogButton label={confirmLabel} onPress={onConfirm} bold />
+        <DialogButton label={cancelLabel} onPress={onCancel} glass={glass} />
+        <DialogButton label={confirmLabel} onPress={onConfirm} glass={glass} bold />
       </View>
     </View>
   );
@@ -82,20 +82,45 @@ export function ConfirmDialog({
 function DialogButton({
   label,
   onPress,
+  glass,
   bold = false,
 }: {
   label: string;
   onPress: () => void;
+  glass: boolean;
   bold?: boolean;
 }) {
+  const words = (
+    <Text className={`text-body text-foreground ${bold ? 'font-semibold' : ''}`}>{label}</Text>
+  );
+  // On glass the pill is glass too, so card and buttons look like one piece; elsewhere it is solid.
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="min-h-control flex-1 items-center justify-center rounded-full bg-tint px-sm active:opacity-70"
+      className="flex-1 active:opacity-70"
     >
-      <Text className={`text-body text-foreground ${bold ? 'font-semibold' : ''}`}>{label}</Text>
+      {glass ? (
+        <GlassView
+          glassEffectStyle="regular"
+          colorScheme="auto"
+          pointerEvents="none"
+          style={{
+            minHeight: size.control,
+            borderRadius: size.control / 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: spacing.sm,
+          }}
+        >
+          {words}
+        </GlassView>
+      ) : (
+        <View className="min-h-control items-center justify-center rounded-full bg-tint px-sm">
+          {words}
+        </View>
+      )}
     </Pressable>
   );
 }
