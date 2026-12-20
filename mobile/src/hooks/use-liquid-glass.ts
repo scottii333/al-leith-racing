@@ -2,6 +2,16 @@ import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-ef
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
+/** The one rule for glass: iPhone, a system that has it (iOS 26 or newer), and "Reduce Transparency" off. */
+export function canDrawGlass(reduceTransparency: boolean): boolean {
+  return (
+    Platform.OS === 'ios' &&
+    isLiquidGlassAvailable() &&
+    isGlassEffectAPIAvailable() &&
+    !reduceTransparency
+  );
+}
+
 /**
  * True when the phone can draw real Liquid Glass: an iPhone with iOS 26 or newer, and
  * "Reduce Transparency" is off. Everywhere else (Android, older iPhones) it is false,
@@ -27,10 +37,5 @@ export function useLiquidGlass(): boolean {
     };
   }, []);
 
-  return (
-    Platform.OS === 'ios' &&
-    isLiquidGlassAvailable() &&
-    isGlassEffectAPIAvailable() &&
-    !reduceTransparency
-  );
+  return canDrawGlass(reduceTransparency);
 }

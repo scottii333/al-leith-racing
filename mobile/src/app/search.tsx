@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
-import { Platform } from 'react-native';
 
 import { SearchScreen } from '@/features/search/search-screen';
+import { useLiquidGlass } from '@/hooks/use-liquid-glass';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -9,17 +9,18 @@ import { useTranslation } from '@/i18n';
 export default function SearchRoute() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const glass = useLiquidGlass();
 
   return (
     <>
-      {/* iPhone draws the page under a see-through header and moves it clear by itself; Android's header is solid. */}
+      {/* iOS 26 or newer draws the page under a see-through glass header and moves it clear by itself; every other phone gets a solid header. */}
       <Stack.Screen
         options={{
           title: t('tabs.search'),
           // No words in the header: the search bar's hint is the one "Search" (option A, 2026-12-15).
           headerTitle: '',
-          headerTransparent: Platform.OS === 'ios',
-          headerStyle: Platform.OS === 'ios' ? undefined : { backgroundColor: theme.background },
+          headerTransparent: glass,
+          headerStyle: glass ? undefined : { backgroundColor: theme.background },
           headerTintColor: theme.foreground,
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.background },

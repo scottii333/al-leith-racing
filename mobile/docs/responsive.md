@@ -22,7 +22,7 @@ Android draws the app edge to edge, under the status bar and under the keyboard,
 - **Sheets keep clear of the tab bar.** On Android the tab bar stays over a sheet opened from a tab, so the comment box and the last rows of Likes and Seen by sit above it (`src/hooks/use-tab-bar-space.ts`, 80dp, Material 3), except while the keyboard covers it. Before the fix the comment box was hidden and nobody on Android could comment.
 - **The clock follows the page.** Dark clock and battery on light pages, white on dark mode, photos and the navy profile top, on both phones. Every screen sets it with the `StatusBar` component (`FocusedStatusBar` for a screen that can sit hidden behind another), never with the navigator's `statusBarStyle` option: Android kept that white clock after Sign in closed, so the members' pages had a nearly invisible clock (fixed 2026-11-14).
 - **Close a sheet with the Back button** on Android; swiping down is the iPhone way.
-- **See-through headers are iPhone only.** On Android the Search header is solid and the page starts below it. Before the fix the result chips sat over the search box.
+- **See-through headers are for iOS 26 or newer only.** On older iPhones and on Android the Search header is solid and the page starts below it. Before the fix the result chips sat over the search box.
 - **Search opens its search box at once** on both phones (on Android it is otherwise folded into a header icon; iPhone focuses it when the page has slid in).
 - **Name things the way each phone does:** "Face ID" on iPhone, "fingerprint or face" on Android.
 - **Boxes with a label and a value get one spoken name** ("Racecourse, Marseille"). iPhone joins them by itself; Android's TalkBack does not.

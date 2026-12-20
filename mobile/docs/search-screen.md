@@ -47,7 +47,7 @@ flowchart LR
 
 | Part | File | Job |
 |---|---|---|
-| The route and its header | `src/app/search.tsx` | Shows the screen and sets its header (see-through on iPhone, solid on Android), so the system can draw its search bar |
+| The route and its header | `src/app/search.tsx` | Shows the screen and sets its header (see-through glass on iPhone with iOS 26 or newer, solid on older iPhones and on Android), so the system can draw its search bar |
 | The screen | `src/features/search/search-screen.tsx` | Search bar, chips, the grid of cards, the messages, and what a tap opens |
 | Finding and filtering (with tests) | `src/features/search/search-results.ts` | Which wins and trainers match, the chip counts. Tested in `search-results.test.ts` |
 | The chips | `src/features/search/search-chips.tsx` | All, Wins, Team |
