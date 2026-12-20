@@ -33,6 +33,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [store-review-access.md](./store-review-access.md) | Which system testers and store reviewers use, the sign-in texts to paste in both stores, and how the systems are kept apart |
+| [privacy-facts.md](./privacy-facts.md) | What the app collects, why, where and for how long: the facts behind the Privacy page and the store privacy forms |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 
 ## See it as a website (diagrams included, local only)
