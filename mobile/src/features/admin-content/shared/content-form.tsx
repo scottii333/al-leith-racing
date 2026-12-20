@@ -12,6 +12,8 @@ type ContentFormProps = {
   title: string;
   kind: ContentKind;
   dirty: boolean;
+  /** The words on the action button: "Save" by default, "Add" on a form that adds. */
+  action?: string;
   /** True while a box has a problem, so Save stays off even though something changed. */
   saveOff?: boolean;
   form: ReturnType<typeof useContentSave>;
@@ -28,6 +30,7 @@ export function ContentForm({
   title,
   kind,
   dirty,
+  action,
   saveOff = false,
   form,
   onReload,
@@ -39,7 +42,7 @@ export function ContentForm({
       title={title}
       cancel={t('admin.cancel')}
       onCancel={form.cancel}
-      action={t('admin.save')}
+      action={action ?? t('admin.save')}
       onAction={form.submit}
       actionOff={!dirty || saveOff}
     >
