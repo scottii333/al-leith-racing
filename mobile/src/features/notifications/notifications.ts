@@ -6,8 +6,8 @@ import { type Language, type MessageKey, translate } from '@/i18n';
 import type { ServerNotice } from '@/lib/api/notifications';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamMember } from '@/lib/data/team';
-import type { Win } from '@/lib/data/wins';
+
+import { type NoticeWin, newWinWords } from './win-notice';
 
 /**
  * One line of the app's own notifications: visitors' wins, and the test screen's samples. Members'
@@ -17,9 +17,12 @@ export type Notice =
   | { key: string; kind: 'raceDay'; day: RaceDay }
   | { key: string; kind: 'horseAdded'; horse: StableHorse }
   | { key: string; kind: 'newPost'; post: FeedPost }
-  | { key: string; kind: 'newWin'; win: Win }
-  | { key: string; kind: 'postLiked'; post: FeedPost; by: TeamMember }
-  | { key: string; kind: 'newComment'; post: FeedPost; by: TeamMember };
+  | { key: string; kind: 'newWin'; win: NoticeWin }
+  | { key: string; kind: 'postLiked'; post: FeedPost; by: NoticeActor }
+  | { key: string; kind: 'newComment'; post: FeedPost; by: NoticeActor };
+
+/** Who liked or commented, in the test screen's samples: a name is all the words need. */
+export type NoticeActor = { name: string };
 
 type ClubNotice = Extract<Notice, { kind: 'raceDay' | 'horseAdded' | 'newWin' }>;
 type PostNotice = Extract<Notice, { kind: 'newPost' | 'postLiked' | 'newComment' }>;
@@ -31,8 +34,8 @@ export type NoticeWords = { who: string; text: string; href: Extract<Href, strin
  * Notifications for visitors: only the stable's wins, which are public, so members' posts and
  * horses never appear. Pass the wins newest first.
  */
-export function buildVisitorNotices(wins: readonly Win[]): Notice[] {
-  return wins.map((win): Notice => ({ key: `win-${win.key}`, kind: 'newWin', win }));
+export function buildVisitorNotices(wins: readonly NoticeWin[]): Notice[] {
+  return wins.map((win): Notice => ({ key: `win-${win.slug}`, kind: 'newWin', win }));
 }
 
 /**
@@ -66,25 +69,15 @@ function clubWords(notice: ClubNotice, language: Language): NoticeWords {
         href: `/members/horse/${notice.horse.key}`,
       };
     case 'newWin':
-      return {
-        who,
-        text: t('notifications.newWin', {
-          race: t(`wins.${notice.win.key}.race`),
-          venue: t(`wins.${notice.win.key}.venue`),
-          horse: notice.win.horse,
-        }),
-        href: `/win/${notice.win.key}`,
-      };
+      // Visitors and the test screen only name wins the app holds, so the report always opens.
+      return newWinWords(notice.win, language, () => true);
   }
 }
 
 /** A trainer's update, or someone liking or commenting on yours. */
 function postWords(notice: PostNotice, language: Language): NoticeWords {
   const { post } = notice;
-  const who =
-    notice.kind === 'newPost'
-      ? post.author.name
-      : translate(language, `team.members.${notice.by.key}.name`);
+  const who = notice.kind === 'newPost' ? post.author.name : notice.by.name;
   const say = (key: 'newPost' | 'postLiked' | 'newComment') =>
     post.horse
       ? translate(language, `notifications.${key}`, { horse: post.horse })

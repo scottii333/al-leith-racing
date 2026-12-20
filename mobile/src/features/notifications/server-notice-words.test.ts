@@ -1,10 +1,11 @@
 import type { ServerNotice } from '@/lib/api/notifications';
-import { getLatestWins } from '@/lib/data/wins';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 
 import { tabOfList } from './notice-tab';
 import { reportHref, serverNoticeWords } from './server-notice-words';
 
 const base = { id: 'n1', unread: true } as const;
+const holdsWin = (slug: string) => SNAPSHOT.wins.some((win) => win.slug === slug);
 
 describe('serverNoticeWords', () => {
   it('names who posted and the horse, and opens Updates without the update id', () => {
@@ -14,7 +15,7 @@ describe('serverNoticeWords', () => {
       actorName: 'Karl Burke',
       horseName: 'Miss Yechance',
     };
-    expect(serverNoticeWords(notice, 'en')).toEqual({
+    expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Karl Burke',
       text: 'posted an update about Miss Yechance.',
       href: '/members/home',
@@ -27,7 +28,7 @@ describe('serverNoticeWords', () => {
     ['newComment', 'commented on your update.'],
   ] as const)('does not name a horse when the update has none (%s)', (kind, text) => {
     const notice: ServerNotice = { ...base, kind, actorName: 'Karl Burke' };
-    expect(serverNoticeWords(notice, 'en').text).toBe(text);
+    expect(serverNoticeWords(notice, 'en', holdsWin).text).toBe(text);
   });
 
   it.each(['newPost', 'postLiked', 'newComment'] as const)(
@@ -40,10 +41,10 @@ describe('serverNoticeWords', () => {
         horseName: 'Miss Yechance',
         updateId: '01900000-0000-7000-8000-0000000000a1',
       };
-      expect(serverNoticeWords(notice, 'en').href).toBe(
+      expect(serverNoticeWords(notice, 'en', holdsWin).href).toBe(
         '/members/post/01900000-0000-7000-8000-0000000000a1',
       );
-      expect(serverNoticeWords({ ...notice, updateId: undefined }, 'en').href).toBe(
+      expect(serverNoticeWords({ ...notice, updateId: undefined }, 'en', holdsWin).href).toBe(
         '/members/home',
       );
     },
@@ -51,9 +52,9 @@ describe('serverNoticeWords', () => {
 
   it('says a like and a comment in Arabic', () => {
     const liked: ServerNotice = { ...base, kind: 'postLiked', actorName: 'خديجة', horseName: 'X' };
-    expect(serverNoticeWords(liked, 'ar').text).toBe('أبدى إعجابه بتحديثك عن X.');
+    expect(serverNoticeWords(liked, 'ar', holdsWin).text).toBe('أبدى إعجابه بتحديثك عن X.');
     const comment: ServerNotice = { ...liked, kind: 'newComment' };
-    expect(serverNoticeWords(comment, 'ar').text).toBe('علّق على تحديثك عن X.');
+    expect(serverNoticeWords(comment, 'ar', holdsWin).text).toBe('علّق على تحديثك عن X.');
   });
 
   it('says who replied to a comment, in both languages, and opens the update', () => {
@@ -63,13 +64,15 @@ describe('serverNoticeWords', () => {
       actorName: 'Karl Burke',
       updateId: '01900000-0000-7000-8000-0000000000a1',
     };
-    expect(serverNoticeWords(reply, 'en')).toEqual({
+    expect(serverNoticeWords(reply, 'en', holdsWin)).toEqual({
       who: 'Karl Burke',
       text: 'replied in the comments.',
       href: '/members/post/01900000-0000-7000-8000-0000000000a1',
     });
-    expect(serverNoticeWords(reply, 'ar').text).toBe('ردّ في التعليقات.');
-    expect(serverNoticeWords({ ...reply, updateId: undefined }, 'en').href).toBe('/members/home');
+    expect(serverNoticeWords(reply, 'ar', holdsWin).text).toBe('ردّ في التعليقات.');
+    expect(serverNoticeWords({ ...reply, updateId: undefined }, 'en', holdsWin).href).toBe(
+      '/members/home',
+    );
   });
 
   it('names the trainer who added a horse, and opens that horse', () => {
@@ -80,19 +83,19 @@ describe('serverNoticeWords', () => {
       horseName: 'Al Mubhir',
       horseSlug: 'al-mubhir',
     };
-    expect(serverNoticeWords(notice, 'en')).toEqual({
+    expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Karl Burke',
       text: 'added Al Mubhir.',
       href: '/members/horse/al-mubhir',
     });
-    expect(serverNoticeWords(notice, 'ar').text).toBe('أضاف Al Mubhir.');
+    expect(serverNoticeWords(notice, 'ar', holdsWin).text).toBe('أضاف Al Mubhir.');
   });
 
   it('opens Horses when a new horse has no link, and keeps a link to one page', () => {
     const notice: ServerNotice = { ...base, kind: 'horseAdded', horseName: 'Al Mubhir' };
-    expect(serverNoticeWords(notice, 'en').href).toBe('/members/(horses)/horses');
+    expect(serverNoticeWords(notice, 'en', holdsWin).href).toBe('/members/(horses)/horses');
     const odd: ServerNotice = { ...notice, horseSlug: '../races' };
-    expect(serverNoticeWords(odd, 'en').href).toBe('/members/horse/..%2Fraces');
+    expect(serverNoticeWords(odd, 'en', holdsWin).href).toBe('/members/horse/..%2Fraces');
   });
 
   it('names the trainer, horse, race, racecourse and day of a new race, and opens Races without its id', () => {
@@ -107,11 +110,11 @@ describe('serverNoticeWords', () => {
         horse: 'Sample Star',
       },
     };
-    const words = serverNoticeWords(notice, 'en');
+    const words = serverNoticeWords(notice, 'en', holdsWin);
     expect(words.who).toBe('Karl Burke');
     expect(words.text).toMatch(/^entered Sample Star in Test Stakes at Meydan, .*23.*\.$/);
     expect(words.href).toBe('/members/(races)/races');
-    expect(serverNoticeWords(notice, 'ar').text).toContain('Test Stakes');
+    expect(serverNoticeWords(notice, 'ar', holdsWin).text).toContain('Test Stakes');
   });
 
   it('opens the new race itself when its id is known', () => {
@@ -127,7 +130,7 @@ describe('serverNoticeWords', () => {
         id: '01900000-0000-7000-8000-000000000001',
       },
     };
-    expect(serverNoticeWords(notice, 'en').href).toBe(
+    expect(serverNoticeWords(notice, 'en', holdsWin).href).toBe(
       '/members/race/01900000-0000-7000-8000-000000000001',
     );
   });
@@ -143,12 +146,12 @@ describe('serverNoticeWords', () => {
       actorName: 'Khadija',
       report: { id: '01900000-0000-7000-8000-0000000000b1', kind },
     };
-    expect(serverNoticeWords(notice, 'en')).toEqual({
+    expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Khadija',
       text: en,
       href: '/members/admin-report/01900000-0000-7000-8000-0000000000b1',
     });
-    expect(serverNoticeWords(notice, 'ar').text).toBe(ar);
+    expect(serverNoticeWords(notice, 'ar', holdsWin).text).toBe(ar);
   });
 
   it('opens the Account tab as a whole without the report id, so Back is not needed', () => {
@@ -156,28 +159,28 @@ describe('serverNoticeWords', () => {
   });
 
   it('opens a win the app holds, in the reader’s language', () => {
-    const known = getLatestWins(1)[0]!;
+    const known = SNAPSHOT.wins[0]!;
     const win = {
       raceEn: 'The Cup',
       raceAr: 'الكأس',
       venueEn: 'Meydan',
       venueAr: 'ميدان',
       horse: 'Miss Yechance',
-      slug: known.key,
+      slug: known.slug,
     };
     const notice: ServerNotice = { ...base, kind: 'newWin', win };
-    expect(serverNoticeWords(notice, 'en')).toEqual({
+    expect(serverNoticeWords(notice, 'en', holdsWin)).toEqual({
       who: 'Al Leith Racing',
       text: 'won the The Cup at Meydan with Miss Yechance.',
-      href: `/win/${known.key}`,
+      href: `/win/${known.slug}`,
     });
-    expect(serverNoticeWords(notice, 'ar').text).toContain('الكأس');
+    expect(serverNoticeWords(notice, 'ar', holdsWin).text).toContain('الكأس');
   });
 
   it('opens Updates for a win the app does not hold yet', () => {
     const win = { raceEn: 'A', raceAr: 'A', venueEn: 'B', venueAr: 'B', horse: 'C', slug: 'new' };
     const notice: ServerNotice = { ...base, kind: 'newWin', win };
-    expect(serverNoticeWords(notice, 'en').href).toBe('/members/home');
+    expect(serverNoticeWords(notice, 'en', holdsWin).href).toBe('/members/home');
   });
 
   it('names the racecourse of a race day and opens Races', () => {
@@ -186,7 +189,7 @@ describe('serverNoticeWords', () => {
       kind: 'raceDay',
       raceDay: { date: '2026-12-20', venue: 'meydan' },
     };
-    const words = serverNoticeWords(notice, 'en');
+    const words = serverNoticeWords(notice, 'en', holdsWin);
     expect(words.text).toContain('Meydan');
     expect(words.text).toContain('20');
     expect(words.href).toBe('/members/(races)/races');

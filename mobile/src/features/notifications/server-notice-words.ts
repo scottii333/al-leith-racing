@@ -1,12 +1,19 @@
 import { raceDayDate } from '@/features/races/race-text';
 import { type Language, type MessageKey, translate, translateIfPresent } from '@/i18n';
 import type { ServerNotice, ServerNoticeKind } from '@/lib/api/notifications';
-import { getWin } from '@/lib/data/wins';
 
 import type { NoticeWords } from './notifications';
+import { newWinWords } from './win-notice';
 
 type Say = (key: MessageKey, values?: Record<string, string>) => string;
-type Words = (notice: ServerNotice, say: Say, language: Language) => NoticeWords;
+/** Whether the app's public content holds a win, so its notification can open the report. */
+type HoldsWin = (slug: string) => boolean;
+type Words = (
+  notice: ServerNotice,
+  say: Say,
+  language: Language,
+  holdsWin: HoldsWin,
+) => NoticeWords;
 
 // The update's own page; without its id, Updates. Notifications sits in the Updates tab, so a push keeps Back.
 const updateHref = ({ updateId }: ServerNotice): NoticeWords['href'] =>
@@ -36,21 +43,10 @@ const horseWords: Words = (notice, say) => ({
     : '/members/(horses)/horses',
 });
 
-const winWords: Words = ({ win }, say, language) => {
-  const who = say('notifications.club');
-  if (!win) return { who, text: '', href: '/members/home' };
-  const arabic = language === 'ar';
-  return {
-    who,
-    text: say('notifications.newWin', {
-      race: arabic ? win.raceAr : win.raceEn,
-      venue: arabic ? win.venueAr : win.venueEn,
-      horse: win.horse,
-    }),
-    // A win the app already holds opens its report; a newer one opens Updates.
-    href: getWin(win.slug) ? `/win/${win.slug}` : '/members/home',
-  };
-};
+const winWords: Words = ({ win }, say, language, holdsWin) =>
+  win
+    ? newWinWords(win, language, holdsWin)
+    : { who: say('notifications.club'), text: '', href: '/members/home' };
 
 // Lists are named with their tab: a plain /members/races would open Races inside Updates, without Back.
 const raceDayWords: Words = ({ raceDay }, say, language) => {
@@ -108,7 +104,11 @@ const WORDS: Record<ServerNoticeKind, Words> = {
 };
 
 /** The words of a notification from our server and the page it opens. */
-export function serverNoticeWords(notice: ServerNotice, language: Language): NoticeWords {
+export function serverNoticeWords(
+  notice: ServerNotice,
+  language: Language,
+  holdsWin: HoldsWin,
+): NoticeWords {
   const say: Say = (key, values) => translate(language, key, values);
-  return WORDS[notice.kind](notice, say, language);
+  return WORDS[notice.kind](notice, say, language, holdsWin);
 }

@@ -1,7 +1,7 @@
 import type { FeedPost } from '@/features/members/feed-post';
-import { translate } from '@/i18n';
+import { translate, translateIfPresent } from '@/i18n';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
-import { getTeam } from '@/lib/data/team';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 import { getLatestWins } from '@/lib/data/wins';
 
 import {
@@ -11,6 +11,7 @@ import {
   noticeWords,
   withArrivals,
 } from './notifications';
+import { noticeWinsOf } from './win-notice';
 
 const post: FeedPost = {
   key: '01900000-0000-7000-8000-0000000000a1',
@@ -23,7 +24,7 @@ const post: FeedPost = {
 };
 
 describe('noticeWords', () => {
-  const by = getTeam()[0]!;
+  const by = { name: 'Doug Watson' };
 
   it("names the trainer's account and the horse, and opens the update", () => {
     const words = noticeWords({ key: 'p', kind: 'newPost', post }, 'en');
@@ -34,7 +35,7 @@ describe('noticeWords', () => {
 
   it('says who liked your update and opens the likes', () => {
     const words = noticeWords({ key: 'l', kind: 'postLiked', post, by }, 'en');
-    expect(words.who).toBe(translate('en', `team.members.${by.key}.name`));
+    expect(words.who).toBe('Doug Watson');
     expect(words.text).toBe(`liked your update about ${post.horse}.`);
     expect(words.href).toBe(`/members/likes/${post.key}`);
   });
@@ -54,7 +55,7 @@ describe('noticeWords', () => {
 });
 
 describe('buildVisitorNotices', () => {
-  const wins = getLatestWins(5);
+  const wins = noticeWinsOf(SNAPSHOT).slice(0, 5);
   const notices = buildVisitorNotices(wins);
 
   it('shows only wins, so members-only posts and horses never reach visitors', () => {
@@ -69,6 +70,23 @@ describe('buildVisitorNotices', () => {
   it('gives every notice its own key', () => {
     const keys = notices.map((notice) => notice.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it.each(['en', 'ar'] as const)('says each win as it did before, in %s', (language) => {
+    const before = getLatestWins(5);
+    notices.forEach((notice, index) => {
+      const old = before[index]!;
+      const key = `wins.${old.key}`;
+      expect(noticeWords(notice, language)).toEqual({
+        who: translate(language, 'notifications.club'),
+        text: translate(language, 'notifications.newWin', {
+          race: translateIfPresent(language, `${key}.race`) ?? '',
+          venue: translateIfPresent(language, `${key}.venue`) ?? '',
+          horse: old.horse,
+        }),
+        href: expect.stringMatching(/^\/win\/[a-z0-9-]+$/),
+      });
+    });
   });
 });
 
