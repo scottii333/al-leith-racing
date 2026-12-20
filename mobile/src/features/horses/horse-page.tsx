@@ -7,6 +7,7 @@ import { arrowBack } from '@/components/ui/arrow-icons';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { DISPLAY_MAX_SCALE, palette, size, spacing, withAlpha } from '@/constants/theme';
+import { useTrainerName } from '@/features/public-content/listed-horses';
 import { useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import type { PullDown } from '@/hooks/use-pull-refresh';
@@ -86,7 +87,7 @@ function HorseHero({ horse, height }: { horse: StableHorse; height: number }) {
   const insets = useSafeAreaInsets();
   const { paddingLeft, paddingRight } = useSafePadding({ side: spacing.md });
   const fade = `linear-gradient(to bottom, ${withAlpha(scrim, 0.45)} 0%, ${withAlpha(scrim, 0)} 22%, ${withAlpha(theme.background, 0)} 40%, ${theme.background} 90%)`;
-  const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
+  const trainer = trainerNames(horse, useTrainerName());
 
   return (
     <View style={{ height }} className="bg-tint">

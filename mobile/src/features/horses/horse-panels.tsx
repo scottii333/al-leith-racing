@@ -5,12 +5,12 @@ import { Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { Icon } from '@/components/ui/icon';
+import { useTrainerName } from '@/features/public-content/listed-horses';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { isHorseBreed, isHorseSex } from '@/lib/data/horse-input';
-import { horseRecord, type StableHorse } from '@/lib/data/stable-horses';
-import type { Win } from '@/lib/data/wins';
+import { type HorseWin, horseRecord, type StableHorse } from '@/lib/data/stable-horses';
 
 import { horseFacts } from './horse-facts';
 
@@ -18,7 +18,7 @@ import { horseFacts } from './horse-facts';
 export function HorseOverview({ horse }: { horse: StableHorse }) {
   const { t } = useTranslation();
   const facts = horseFacts(horse, {
-    trainer: (key) => t(`team.members.${key}.name`),
+    trainer: useTrainerName(),
     bredIn: (code) => t(`horses.countries.${code}`),
     sex: (value) => (isHorseSex(value) ? t(`horses.sexes.${value}`) : value),
     breed: (value) => (isHorseBreed(value) ? t(`horses.breeds.${value}`) : value),
@@ -99,12 +99,12 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 /** One win; tapping it opens its race report. */
-function WinRow({ win }: { win: Win }) {
+function WinRow({ win }: { win: HorseWin }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const grade = win.grade ? `${t(`report.grades.${win.grade}`)} · ` : '';
   const line = t('horses.winLine', {
-    race: t(`wins.${win.key}.race`),
+    race: win.race,
     year: win.isoDate.slice(0, 4),
   });
 

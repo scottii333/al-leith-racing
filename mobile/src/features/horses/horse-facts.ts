@@ -1,5 +1,4 @@
 import type { BredIn, StableHorse } from '@/lib/data/stable-horses';
-import type { TeamKey } from '@/lib/data/team';
 
 type HorseFactKey = 'age' | 'sex' | 'breed' | 'sire' | 'dam' | 'bredIn' | 'trainer';
 
@@ -8,7 +7,7 @@ export type HorseFact = { key: HorseFactKey; value?: string };
 
 /** The words the screen translates (a trainer's name, a country, a sex), and this year for the age. */
 export type FactNames = {
-  trainer: (key: TeamKey) => string;
+  trainer: (slug: string) => string;
   bredIn: (code: BredIn) => string;
   /** "colt" becomes "Colt" (or the Arabic word); other words show as they are. */
   sex?: (value: string) => string;
@@ -46,7 +45,7 @@ function ageOf(horse: StableHorse, year: number | undefined): number | undefined
 /** "Antonio Cintra, Julio Olascoaga": the accounts' names on a horse from our server, else the Team page names. */
 export function trainerNames(
   horse: Pick<StableHorse, 'trainers' | 'accounts'>,
-  nameOf: (key: TeamKey) => string,
+  nameOf: (slug: string) => string,
 ): string {
   const names = horse.accounts?.map((account) => account.name) ?? horse.trainers.map(nameOf);
   return names.join(', ');

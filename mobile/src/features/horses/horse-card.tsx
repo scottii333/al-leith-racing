@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { palette, radius, withAlpha } from '@/constants/theme';
+import { useTrainerName } from '@/features/public-content/listed-horses';
 import { guardLinkPress } from '@/hooks/use-open-screen';
 import { useTranslation } from '@/i18n';
 import type { StableHorse } from '@/lib/data/stable-horses';
@@ -58,8 +59,7 @@ export function HorseCard({ horse, height }: HorseCardProps) {
 
 /** Name and trainer, always on a solid cream pill (so the name reads on any photo or the swirl). */
 function CardBar({ horse }: { horse: StableHorse }) {
-  const { t } = useTranslation();
-  const trainer = trainerNames(horse, (key) => t(`team.members.${key}.name`));
+  const trainer = trainerNames(horse, useTrainerName());
 
   return (
     <View className="flex-row items-center gap-compact px-md py-compact" style={PILL}>

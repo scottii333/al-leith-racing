@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { useFeedPosts } from '@/features/members/feed-post';
+import { useListedHorses } from '@/features/public-content/listed-horses';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
 import { useContent } from '@/lib/content/use-content';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
-import { getStableHorses } from '@/lib/data/stable-horses';
 import {
   askNotificationPermission,
   type LocalNotice,
@@ -31,6 +31,7 @@ function useTestNotices(): Notice[] {
   // The newest update from our server; with none loaded, the update kinds are left out.
   const { posts } = useFeedPosts();
   const { content } = useContent();
+  const listed = useListedHorses();
   return useMemo(() => {
     const upcoming = getUpcomingRaceDays(todayIso());
     // After the last listed race day, the most recent one still shows what the words look like.
@@ -38,11 +39,11 @@ function useTestNotices(): Notice[] {
     return buildTestNotices({
       wins: noticeWinsOf(content).slice(0, 1),
       raceDays,
-      horses: getStableHorses(),
+      horses: listed,
       posts: posts ?? [],
       team: content.trainers.map((trainer) => ({ name: trainer.fullName })),
     });
-  }, [posts, content]);
+  }, [posts, content, listed]);
 }
 
 /** Asks for permission, then shows the notices `gap` seconds apart (at once when `gap` is 0). */
