@@ -41,7 +41,7 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
 
   it('answers no browser from another website while no website is listed', async () => {
     const res = await request(server())
-      .get('/wins')
+      .get('/content')
       .set('Origin', 'https://elsewhere.example');
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
@@ -93,7 +93,7 @@ describe('Rate limits, security headers and the address list (e2e)', () => {
     expect(Object.keys(res.body.paths)).toEqual(
       expect.arrayContaining([
         '/horses',
-        '/wins',
+        '/content',
         '/members/{id}/name',
         '/audit-log',
       ]),

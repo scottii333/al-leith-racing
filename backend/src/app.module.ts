@@ -16,7 +16,6 @@ import { ContentWinsModule } from './content/wins/content-wins.module.js';
 import { ContentTrainersModule } from './content/trainers/trainers-admin.module.js';
 import { DevicesModule } from './devices/devices.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
-import { TrainersModule } from './trainers/trainers.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HorsesModule } from './horses/horses.module.js';
 import { HorseWinsModule } from './horse-wins/horse-wins.module.js';
@@ -25,7 +24,6 @@ import { RaceDaysModule } from './race-days/race-days.module.js';
 import { RaceEntriesModule } from './race-entries/race-entries.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { UpdatesModule } from './updates/updates.module.js';
-import { WinsModule } from './wins/wins.module.js';
 
 // Sign-in must come before permissions: the permission check reads the member that sign-in found.
 // Together they close every address by default; health checks open themselves with @Public().
@@ -42,13 +40,11 @@ import { WinsModule } from './wins/wins.module.js';
     HorseWinsModule,
     RaceEntriesModule,
     UpdatesModule,
-    WinsModule,
     ContentWinsModule,
     RaceDaysModule,
     NotificationsModule,
     ReportsModule,
     DevicesModule,
-    TrainersModule,
     PublicContentModule,
     StableFactsModule,
     ContentHorsesModule,

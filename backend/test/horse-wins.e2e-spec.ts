@@ -296,15 +296,11 @@ describe("A trainer's wins of their horses (e2e, decision 0088)", () => {
       .expect(409);
   });
 
-  it('never feeds the public wins: they are not in GET /wins, and their ids do nothing to the public win address', async () => {
+  it('never feeds the public wins: their ids do nothing to the admin’s public win routes', async () => {
     const publicBefore = await db.select({ n: count() }).from(wins);
     const { id } = await added(11);
-    const list = await request(server()).get('/wins').expect(200);
-    expect(JSON.stringify(list.body)).not.toContain('Test race');
-    await request(server()).get(`/wins/${id}`).expect(404);
-    // The admin's public Remove cannot reach a trainer's win either.
     await request(server())
-      .delete(`/wins/${id}`)
+      .delete(`/admin/content/wins/${id}`)
       .set(as(s.token.admin))
       .expect(404);
     const [stillThere] = await db
