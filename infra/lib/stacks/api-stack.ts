@@ -48,8 +48,19 @@ import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
 export const FIRST_IMAGE_TAG = 'bootstrap';
-/** The folders of the media bucket the server may touch; nothing else in it (decision 0096). */
-export const MEDIA_FOLDERS = ['updates', 'horses', 'profiles'] as const;
+/** Members' own folders: the server may also delete here, for account deletion (decision 0096). */
+export const ACCOUNT_FOLDERS = ['updates', 'horses', 'profiles'] as const;
+/** The public team and wins photos the admin manages: read and write only, never delete (decision 0096). */
+export const PUBLIC_CONTENT_FOLDERS = [
+  'content/trainers',
+  'content/wins',
+  'content/wins-news',
+] as const;
+/** The folders of the media bucket the server may touch; nothing else in it. */
+export const MEDIA_FOLDERS = [
+  ...ACCOUNT_FOLDERS,
+  ...PUBLIC_CONTENT_FOLDERS,
+] as const;
 // The same check as the Docker file's own: ECS ignores a health check that is only written in the image.
 const HEALTH_COMMAND = [
   'node',
@@ -292,15 +303,25 @@ export class ApiStack extends AlrStack {
     });
   }
 
-  // Exactly what the server code calls: signed links on three folders, and four Cognito admin steps on its own pool.
+  // Exactly what the server code calls: signed links on six folders (delete only in the three account folders), and four Cognito admin steps on its own pool.
   private grantServerAccess(task: FargateTaskDefinition, props: ApiStackProps) {
     const { mediaBucket, userPool } = props;
     const folders = MEDIA_FOLDERS.map((folder) => `${folder}/*`);
+    const objectArns = (list: readonly string[]) =>
+      list.map((folder) => mediaObjectArn(this.config, `${folder}/*`));
     task.taskRole.addToPrincipalPolicy(
       new PolicyStatement({
         effect: Effect.ALLOW,
         actions: ['s3:GetObject', 's3:PutObject', 's3:DeleteObject'],
-        resources: folders.map((folder) => mediaObjectArn(this.config, folder)),
+        resources: objectArns(ACCOUNT_FOLDERS),
+      }),
+    );
+    // The admin's public photos are never deleted by the server, so the role cannot delete them either.
+    task.taskRole.addToPrincipalPolicy(
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['s3:GetObject', 's3:PutObject'],
+        resources: objectArns(PUBLIC_CONTENT_FOLDERS),
       }),
     );
     // Without it S3 answers 403 for a file that is not there, and the app shows a server error (aws-setup.md, "Why ListBucket").

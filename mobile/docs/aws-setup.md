@@ -307,7 +307,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 |---|---|---|
 | Image store | `alr-<place>-api` | Tags cannot be reused, scanned on every push, last 30 kept |
 | Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; preview 1 to 2 copies, production 2 to 4; a bad version rolls back by itself |
-| Roles | `alr-<place>-api-task`, `alr-<place>-api-execution` | The task role: three media folders and four Cognito steps. The execution role: pull the image, write logs, read the two secrets |
+| Roles | `alr-<place>-api-task`, `alr-<place>-api-execution` | The task role: six media folders (delete only in three) and four Cognito steps. The execution role: pull the image, write logs, read the two secrets |
 | Secrets | `alr/<place>/api/database-url`, `alr/<place>/api/origin-secret` | The first is made by CloudFormation from the generated database password; the second by Secrets Manager. Nobody types or reads them |
 | Logs | `/alr/<place>/api`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
 | Alarms | Topic `alr-<place>-alarms`, nine alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
@@ -344,3 +344,5 @@ aws sts get-caller-identity --profile alr-dev-api
 Red "403 Forbidden" or "AccessDenied" notes about SNS or SMS on the Authentication methods page are expected: the development login has no SMS permission, and we do not use SMS.
 
 **Done and checked 2026-12-19 (read-only):** the policy `alr-dev-api-media` is now version v3 with the three folders in both places, the role `alr-dev-api-local` still has both policies, and `head-object` answered 404 for `horses/` and `profiles/` and 403 for `other/`.
+
+**Update 2026-12-20 (owner step, only if you want public photos in development):** the deployed set (preview, production) now also lets the server read and write, but not delete, `content/trainers/*`, `content/wins/*` and `content/wins-news/*`. The hand-made development policy `alr-dev-api-media` still has the first three folders only, so a photo the admin adds for the public team or wins fails in development. When you want it, add one statement with `s3:GetObject` and `s3:PutObject` on those three folders and the three matching prefixes in the `s3:ListBucket` statement, then tell Claude "done" for a read-only check (`head-object` on `content/trainers/none/none.jpg` should answer 404, and on `other/none.jpg` 403).
