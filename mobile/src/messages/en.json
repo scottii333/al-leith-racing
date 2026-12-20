@@ -624,7 +624,10 @@
     "otherAccount": "Use another account",
     "prompt": "Open Al Leith Racing",
     "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
-    "ok": "OK"
+    "ok": "OK",
+    "lockedOut": "Too many tries. Try again later.",
+    "usePassword": "Use password",
+    "failed": "Could not unlock. Try again."
   },
   "settings": {
     "title": "Settings",

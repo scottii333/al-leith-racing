@@ -52,14 +52,22 @@ function useUnlock() {
       // Even an unexpected failure frees the button, so the person can try again.
       setBusy(false);
     }
-    // A cancel keeps the lock; after a change the person is already signed out, so there is nothing to lock.
-    if (result !== 'cancelled') setAppLocked(false);
+    // Only a good unlock or a change opens the screen; after a change the person is already signed out.
+    if (result === 'unlocked' || result === 'changed') setAppLocked(false);
     if (result === 'changed') {
       Alert.alert(t('unlock.changed'), undefined, [
         { text: t('unlock.ok'), onPress: () => openScreen('/sign-in') },
       ]);
+    } else if (result === 'locked-out') {
+      // Too many wrong tries: the password is the way in until the phone lets the face or finger work again.
+      Alert.alert(t('unlock.lockedOut'), undefined, [
+        { text: t('unlock.ok'), style: 'cancel' },
+        { text: t('unlock.usePassword'), onPress: () => void signInWithPassword() },
+      ]);
+    } else if (result === 'failed') {
+      Alert.alert(t('unlock.failed'), undefined, [{ text: t('unlock.ok') }]);
     }
-  }, [t, openScreen]);
+  }, [t, openScreen, signInWithPassword]);
 
   // Signing out twice, or opening Sign in twice, would happen on a double tap.
   const usePassword = usePressOnce(signInWithPassword);
