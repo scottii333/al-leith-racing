@@ -1,0 +1,9 @@
+# The people who must review a change to the files that decide what the deploy role can run on AWS.
+# GitHub only enforces this when branch protection has "Require review from Code Owners" on (mobile/docs/deploy-flow.md, "GitHub settings that guard the deploy").
+/.github/workflows/ @scottii333
+/.github/CODEOWNERS @scottii333
+/.github/dependabot.yml @scottii333
+/backend/Dockerfile @scottii333
+/backend/package.json @scottii333
+/backend/package-lock.json @scottii333
+/infra/ @scottii333
