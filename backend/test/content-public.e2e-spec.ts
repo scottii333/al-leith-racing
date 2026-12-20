@@ -167,8 +167,6 @@ describe('The public content and the stable numbers (e2e)', () => {
     const keys = (value: unknown) => Object.keys(value as Json).sort();
     const allKeys = (list: Json[]) =>
       [...new Set(list.flatMap((item) => keys(item)))].sort();
-    // `odds` is a win's optional text that the app's reader takes in slice A2, so the bundled copy has none yet.
-    const withoutOdds = (list: string[]) => list.filter((k) => k !== 'odds');
     const res = await body();
     expect(keys(res)).toEqual(keys(bundled));
     expect(keys(find(res.trainers, s.teamOne.slug))).toEqual(
@@ -177,7 +175,7 @@ describe('The public content and the stable numbers (e2e)', () => {
     expect(keys((res.horses as Json[])[0])).toEqual(
       allKeys(bundled.horses as Json[]),
     );
-    expect(withoutOdds(keys(find(res.wins, 'pubcontent-win')))).toEqual(
+    expect(keys(find(res.wins, 'pubcontent-win'))).toEqual(
       allKeys(bundled.wins as Json[]),
     );
     expect(keys(find(res.wins, 'pubcontent-win'))).toContain('odds');
