@@ -1,4 +1,7 @@
-import { getHorse, type StableHorse } from '@/lib/data/stable-horses';
+import { buildListedHorses } from '@/features/public-content/listed-horses';
+import { buildPublicViews } from '@/features/public-content/public-views';
+import { SNAPSHOT } from '@/lib/content/snapshot';
+import type { StableHorse } from '@/lib/data/stable-horses';
 
 import { horseFacts, trainerNames } from './horse-facts';
 
@@ -6,7 +9,9 @@ const names = {
   trainer: (key: string) => `Name of ${key}`,
   bredIn: (code: string) => `Country ${code}`,
 };
-const vercors = getHorse('vercors');
+const vercors = buildListedHorses(SNAPSHOT, buildPublicViews(SNAPSHOT, 'en').wins).find(
+  (horse) => horse.key === 'vercors',
+);
 if (!vercors) throw new Error('Vercors is missing');
 
 describe('horseFacts', () => {
@@ -28,7 +33,7 @@ describe('horseFacts', () => {
     const facts = horseFacts(vercors, names);
     expect(facts.find((fact) => fact.key === 'bredIn')?.value).toBe('Country IRE');
     expect(facts.find((fact) => fact.key === 'trainer')?.value).toBe(
-      'Name of cintra, Name of olascoaga',
+      'Name of antonio-cintra, Name of julio-olascoaga',
     );
   });
 
@@ -51,7 +56,7 @@ describe('horseFacts', () => {
       ['sire', 'A'],
       ['dam', 'B'],
       ['bredIn', undefined],
-      ['trainer', 'Name of cintra, Name of olascoaga'],
+      ['trainer', 'Name of antonio-cintra, Name of julio-olascoaga'],
     ]);
   });
 
@@ -59,7 +64,7 @@ describe('horseFacts', () => {
     const added: StableHorse = {
       key: 'sample-star',
       name: 'Sample Star',
-      trainers: ['burke'],
+      trainers: ['karl-burke'],
       details: { sex: 'colt', foaled: 2023 },
       wins: [],
     };
@@ -84,13 +89,13 @@ describe('horseFacts', () => {
       ['sire', undefined],
       ['dam', 'B'],
       ['bredIn', undefined],
-      ['trainer', 'Name of cintra, Name of olascoaga'],
+      ['trainer', 'Name of antonio-cintra, Name of julio-olascoaga'],
     ]);
   });
 
   it('joins the Team page names of a listed horse with commas', () => {
-    expect(trainerNames({ trainers: ['burke', 'cintra'] }, names.trainer)).toBe(
-      'Name of burke, Name of cintra',
+    expect(trainerNames({ trainers: ['karl-burke', 'antonio-cintra'] }, names.trainer)).toBe(
+      'Name of karl-burke, Name of antonio-cintra',
     );
   });
 

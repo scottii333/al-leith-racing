@@ -7,11 +7,11 @@ import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { size, spacing } from '@/constants/theme';
 import { reloadTogether, usePullRefresh } from '@/hooks/use-pull-refresh';
+import { useListedHorses } from '@/features/public-content/listed-horses';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { toStableHorse, useHorses } from '@/lib/api/horses';
 import { useRefreshHorseWins } from '@/lib/api/refresh-lists';
-import { getHorse } from '@/lib/data/stable-horses';
 import { mayView, ownsAsTrainer, seesAllTrainers, useSession } from '@/lib/session';
 
 import { HorsePage } from './horse-page';
@@ -44,7 +44,8 @@ function NotFound() {
 /** A horse of the stable's list, for owners and the admin. The key comes from a link, so it is checked. */
 function useListedHorse(horseKey: string | undefined, listed: boolean) {
   const session = useSession();
-  const found = listed ? getHorse(horseKey) : undefined;
+  const horses = useListedHorses();
+  const found = listed ? horses.find((horse) => horse.key === horseKey) : undefined;
   return found && mayView(session, found.trainers) ? found : undefined;
 }
 

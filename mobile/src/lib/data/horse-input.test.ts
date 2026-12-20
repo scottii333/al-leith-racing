@@ -9,9 +9,17 @@ import {
   PARENT_MAX,
   tidyText,
 } from './horse-input';
-import { getStableHorses } from './stable-horses';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 
-const existing = getStableHorses();
+import type { StableHorse } from './stable-horses';
+
+const existing: StableHorse[] = SNAPSHOT.horses.map((horse) => ({
+  key: horse.slug,
+  name: horse.name,
+  trainers: [],
+  details: {},
+  wins: [],
+}));
 
 describe('checkHorse', () => {
   it('makes a horse from a clean name', () => {
