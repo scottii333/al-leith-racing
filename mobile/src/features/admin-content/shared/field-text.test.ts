@@ -1,4 +1,4 @@
-import { countLetters, DIRECTION_OF } from './field-text';
+import { countLetters, countLettersByPattern, DIRECTION_OF } from './field-text';
 
 describe('countLetters', () => {
   it('counts what a person sees, not the codes', () => {
@@ -8,6 +8,18 @@ describe('countLetters', () => {
     expect(countLetters('e\u0301')).toBe(1);
     expect(countLetters('🐎')).toBe(1);
     expect(countLetters('')).toBe(0);
+  });
+});
+
+describe('countLettersByPattern', () => {
+  it('counts the same without Intl.Segmenter', () => {
+    expect(countLettersByPattern('Karl Burke')).toBe(10);
+    expect(countLettersByPattern('كارل بيرك')).toBe(9);
+    expect(countLettersByPattern('e\u0301')).toBe(1);
+    expect(countLettersByPattern('🐎')).toBe(1);
+    expect(countLettersByPattern('👨\u200D👩\u200D👧')).toBe(1);
+    expect(countLettersByPattern('🇦🇪')).toBe(1);
+    expect(countLettersByPattern('')).toBe(0);
   });
 });
 

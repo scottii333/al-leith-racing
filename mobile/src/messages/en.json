@@ -713,6 +713,18 @@
     "showLabel": "Show password",
     "hideLabel": "Hide password"
   },
+  "deleteAccount": {
+    "title": "Delete account",
+    "final": "This cannot be undone.",
+    "goes": "Your profile, updates, comments and likes are deleted.",
+    "goesTrainer": "Your horses and races are deleted too.",
+    "confirm": "Delete account",
+    "missing": "Enter your password.",
+    "wrongPassword": "The password is not right.",
+    "cantDelete": "Account not deleted",
+    "lastAdmin": "You are the only system admin. Hand over to another one first.",
+    "deleted": "Account deleted"
+  },
   "trainerRaces": {
     "title": "Your races",
     "empty": "No races yet.",
@@ -1131,6 +1143,7 @@
       "asRole": "{name} as {role}",
       "renamed": "{who} corrected the name of {name}",
       "removed": "{who} removed access of {name}",
+      "accountDeleted": "An account was deleted",
       "closedReport": "{who} closed a report: {action}",
       "closedReportPlain": "{who} closed a report",
       "raceDayRemoved": "{who} removed a race day: {venue}",

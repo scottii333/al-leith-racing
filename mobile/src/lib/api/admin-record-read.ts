@@ -19,6 +19,7 @@ const RECORD_ACTIONS = [
   'create',
   'update',
   'reorder',
+  'delete_account',
 ] as const;
 type RecordAction = (typeof RECORD_ACTIONS)[number];
 

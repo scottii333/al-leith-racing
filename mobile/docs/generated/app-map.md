@@ -31,6 +31,7 @@ flowchart LR
   n_members_account --> n_members_admin_reports
   n_members_account --> n_members_change_password
   n_members_account --> n_members_contact
+  n_members_account --> n_members_delete_account
   n_members_account --> n_members_edit_profile
   n_members_account --> n_members_horse__key_
   n_members_account --> n_members_language
@@ -74,6 +75,8 @@ flowchart LR
   n_members_comments__key_ --> n_members_report__key_
   n_members_community["/members/community"]
   n_members_contact["/members/contact"]
+  n_members_delete_account["/members/delete-account"]
+  n_members_delete_account --> n_home
   n_members_edit_profile["/members/edit-profile"]
   n_members_edit_update__key_["/members/edit-update/[key]"]
   n_members_edit_update__key_ --> n_members_home
@@ -121,6 +124,7 @@ flowchart LR
   n_members_settings --> n_members_admin_reports
   n_members_settings --> n_members_change_password
   n_members_settings --> n_members_contact
+  n_members_settings --> n_members_delete_account
   n_members_settings --> n_members_edit_profile
   n_members_settings --> n_members_language
   n_members_settings --> n_members_test_notifications
@@ -151,7 +155,7 @@ flowchart LR
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
 | `/` | `src/app/index.tsx` | `/home`, `/sign-in` |
-| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
+| `/members/account` | `src/app/members/(home,races,trainers,horses,account)/account.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/horse/[key]`, `/members/language`, `/members/post/[key]`, `/members/report/[key]`, `/members/settings`, `/members/test-notifications` |
 | `/members/admin-content-horse-new` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse-new.tsx` | — |
 | `/members/admin-content-horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horse/[key].tsx` | — |
 | `/members/admin-content-horses` | `src/app/members/(home,races,trainers,horses,account)/admin-content-horses.tsx` | `/members/admin-content-horse-new`, `/members/admin-content-horse/[key]` |
@@ -175,6 +179,7 @@ flowchart LR
 | `/members/comments/[key]` | `src/app/members/(home,races,trainers,horses,account)/comments/[key].tsx` | `/members/report/[key]` |
 | `/members/community` | `src/app/members/(home,races,trainers,horses,account)/community.tsx` | — |
 | `/members/contact` | `src/app/members/(home,races,trainers,horses,account)/contact.tsx` | — |
+| `/members/delete-account` | `src/app/members/(home,races,trainers,horses,account)/delete-account.tsx` | `/home` |
 | `/members/edit-profile` | `src/app/members/(home,races,trainers,horses,account)/edit-profile.tsx` | — |
 | `/members/edit-update/[key]` | `src/app/members/(home,races,trainers,horses,account)/edit-update/[key].tsx` | `/members/home` |
 | `/members/home` | `src/app/members/(home,races,trainers,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/report/[key]`, `/members/seen/[key]` |
@@ -190,7 +195,7 @@ flowchart LR
 | `/members/races` | `src/app/members/(home,races,trainers,horses,account)/races.tsx` | `/members/race/[id]` |
 | `/members/report/[key]` | `src/app/members/(home,races,trainers,horses,account)/report/[key].tsx` | — |
 | `/members/seen/[key]` | `src/app/members/(home,races,trainers,horses,account)/seen/[key].tsx` | `/members/report/[key]` |
-| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
+| `/members/settings` | `src/app/members/(home,races,trainers,horses,account)/settings.tsx` | `/home`, `/members/admin-content`, `/members/admin-members`, `/members/admin-record`, `/members/admin-reports`, `/members/change-password`, `/members/contact`, `/members/delete-account`, `/members/edit-profile`, `/members/language`, `/members/test-notifications` |
 | `/members/test-notifications` | `src/app/members/(home,races,trainers,horses,account)/test-notifications.tsx` | `/members/settings` |
 | `/members/trainers` | `src/app/members/(home,races,trainers,horses,account)/trainers.tsx` | `/members/member/[key]` |
 | `/members/new-update` | `src/app/members/new-update.tsx` | — |

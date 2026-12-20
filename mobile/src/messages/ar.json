@@ -713,6 +713,18 @@
     "showLabel": "إظهار كلمة المرور",
     "hideLabel": "إخفاء كلمة المرور"
   },
+  "deleteAccount": {
+    "title": "حذف الحساب",
+    "final": "لا يمكن التراجع عن هذا.",
+    "goes": "يتم حذف ملفك الشخصي وتحديثاتك وتعليقاتك وإعجاباتك.",
+    "goesTrainer": "تُحذف خيولك وسباقاتك أيضًا.",
+    "confirm": "حذف الحساب",
+    "missing": "أدخل كلمة المرور.",
+    "wrongPassword": "كلمة المرور غير صحيحة.",
+    "cantDelete": "لم يُحذف الحساب",
+    "lastAdmin": "أنت مدير النظام الوحيد. سلّم المهام إلى مدير آخر أولًا.",
+    "deleted": "تم حذف الحساب"
+  },
   "trainerRaces": {
     "title": "سباقاتك",
     "empty": "لا توجد سباقات بعد.",
@@ -1131,6 +1143,7 @@
       "asRole": "{name} بصفة {role}",
       "renamed": "صحّح {who} اسم {name}",
       "removed": "أزال {who} وصول {name}",
+      "accountDeleted": "تم حذف حساب",
       "closedReport": "أغلق {who} بلاغًا: {action}",
       "closedReportPlain": "أغلق {who} بلاغًا",
       "raceDayRemoved": "أزال {who} يوم سباق: {venue}",

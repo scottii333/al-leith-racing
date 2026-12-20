@@ -1,0 +1,77 @@
+# The deploy flow: how a change reaches testers and the stores
+
+**In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Nothing here is switched on yet: the accounts, the servers and the GitHub settings below do not exist until the owner makes them, one small step at a time.
+
+**State (2026-12-20):** the workflow that deploys the server is written and does nothing until the owner sets the GitHub settings in step 6. The AWS setup (`infra/`) has the network, database, sign-in, files and the GitHub sign-in roles as code. The server itself (the `api` stack) is being written. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
+
+## The three places, and why they never mix
+
+| Place | AWS account | Who uses it | Data |
+|---|---|---|---|
+| Development | "Al Leith Racing Development" (hand-made) | The owner and Claude, daily | Fake data. The server and database run on this computer. |
+| Preview | Its own account, UAE | Testers on TestFlight and Google Play testing | Fake and demo data only |
+| Production | Its own account, UAE | Everyone, from the stores | Real data |
+
+Each place has its own AWS account, so its own keys, database, sign-in pool, photo bucket and bill. A tester signs in to the preview pool; the production server only accepts passes from the production pool, so a tester pass is refused there. The preview app is a separate app on the phone (`com.alleithracing.app.preview`, named "Al Leith Preview") that only knows the preview server ([decision 0093](./decisions/0093-app-builds-per-environment.md)).
+
+## Who presses what
+
+| What | Who | How |
+|---|---|---|
+| Make or change anything in AWS (`cdk bootstrap`, `cdk deploy`, console clicks) | The owner, from their own terminal or the AWS console | Claude explains each step and then checks with read-only commands |
+| Put a new version of the server on AWS | GitHub Actions, the workflow `deploy-backend.yml` | Preview: by itself after a change to `backend/` reaches `main`, once switched on. Production: only by hand, and only after the owner approves it in GitHub |
+| Build the app and send it to TestFlight, Google Play or the stores | The owner says yes to each one, then `eas build` and `eas submit` run | Never automatic. No workflow starts an app build ([releasing.md](./releasing.md)) |
+| Quick fixes to words, images and screens | `eas update` after the owner's yes | Same rule |
+
+**Why the deploy workflow cannot change AWS itself:** the role GitHub gets can send the server image, run the database migration and move the server to the new image. It cannot create or delete anything else (no network, no database, no sign-in pool, no keys, no CloudFormation). If the GitHub account were ever taken over, the worst it could do is put another version of our server on, and for production that still waits for the owner's approval. `cdk deploy` stays with the owner for that reason.
+
+## The order, from nothing to live
+
+Each step is small, and the owner says "done" before the next one.
+
+1. **Decide and press "Activate advanced features"** in AWS Settings ([issue #134](./decisions/0054-aws-development-in-stockholm.md)). It is one decision for both apps, cannot be undone and ends the Free plan. It unlocks the UAE region and the separate preview and production accounts.
+2. **Create the two accounts** ("Al Leith Preview", "Al Leith Production"), turn on two-step sign-in, and make a **budget alarm** in each before anything else.
+3. **Bootstrap the AWS tool once per account** (`npx cdk bootstrap`), from the owner's terminal.
+4. **Deploy the stacks in this order**, preview first, each with `cdk diff` read first and `cdk deploy` run by the owner: `network`, `data`, `auth`, `media`, `api`, `pipeline`. The `pipeline` stack makes the GitHub sign-in provider and the deploy role; its output `DeployRoleArn` is a public address, not a secret. Claude checks each stack read-only afterwards.
+5. **Create the first system admin** in the preview pool (as on 2026-12-14), and the one-off database setup.
+6. **Tell GitHub about the preview place** (Settings, Environments, no keys anywhere):
+   - Create the Environment `preview`. Under "Deployment branches" allow only `main`.
+   - In it, add three **variables** (not secrets): `AWS_REGION` (`me-central-1`), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and, when the server has its address, `API_HEALTH_URL` (the server's `/health` address, so the deploy checks it answers).
+   - In Settings, Secrets and variables, Actions, Variables (the repository ones), add `PREVIEW_DEPLOY_ENABLED` = `true`. This is the switch: delete it or set it to anything else and preview deploys stop.
+7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
+8. **Build the preview app** (`eas build --profile preview`, after the owner's yes) and send it to TestFlight and the Google Play internal testing track for testers.
+9. **Repeat steps 3 to 5 for production** once preview has passed the full phone check. Before the first production deploy choose the database size and Multi-AZ ([decision 0094](./decisions/0094-network-and-database-as-code.md)).
+10. **Protect production in GitHub.** Create the Environment `production`: "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
+11. **Deploy production by hand** (Run workflow, production, and, to ship exactly what was tested in preview, that commit's full id). The run waits for the owner's approval in GitHub, copies the live database first (a snapshot named `alr-production-predeploy-...`), runs the migration, then moves the server. If the migration fails, the server is not touched.
+12. **Reset the development data** ([issue #377](./decisions/0054-aws-development-in-stockholm.md)) and confirm no development address is in the preview or production Expo settings.
+13. **Build and submit the store app** (`eas build --profile production`, `eas submit`), each after the owner's yes.
+
+## What the workflow does, in plain words
+
+1. Checks the settings exist and that the commit is already on `main` (so only reviewed code can be deployed).
+2. Gets a pass from AWS that lasts at most one hour. GitHub proves who it is with a short-lived token; AWS accepts it only for this repository, this workflow, the `main` branch and this place's GitHub Environment.
+3. Builds the server image from `backend/` and sends it to the place's image store, tagged with the commit id. A repeat run for the same commit reuses the image.
+4. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
+5. Production only: copies the database.
+6. Runs the migration as a one-off task with the same image, and stops if it fails.
+7. Moves the server to the new image and waits until AWS says it is steady, then asks the `/health` address once if one is set.
+
+Rolling back: deploy the previous good commit the same way. A database change is never undone by a rollback, so each migration must keep the previous version of the server working for one release (add first, remove later).
+
+## Testers and reviewers: which environment they use
+
+| Who | Gets | Environment | Why |
+|---|---|---|---|
+| Internal and external testers (TestFlight, Google Play internal and closed testing) | The **preview** app | Preview | A separate app, server and database with demo data: nothing they do touches live data. Their invitations come from the preview admin. |
+| Apple App Review and Google Play review of the store app | The **store** app with two review accounts (an owner and a trainer, never an admin) | **Production** | Both stores test the exact app that ships, and it talks to the production server. Switching servers only for reviewers is not allowed. So the review accounts live in the production pool. |
+| The owner and Claude | The development build | Development | Fake data on this computer |
+
+How review stays safe, decided 2026-12-20 (the lead's choice under the owner's standing instruction, plan section 4.1): the reviewers are checked **before launch**, when production holds only the stable's public facts and a few clearly labelled sample entries made by the review trainer. After launch the two accounts stay, are named "Review Owner" and "Review Trainer" so they stand out in the admin record, and their passwords sit in the company password manager, never in the repository. Their passwords are set permanent (a new account's temporary password ends after 7 days). A review owner can read what every owner can read; if real members make that too open, the next step is a flag that shows review accounts only their own content.
+
+## Phone app releases
+
+EAS builds are started by hand, after the owner's yes, and this stays so: no workflow builds or submits the app. The server deploy above never touches the phone app, and an app build never touches the server. Order for a first store release: preview server live, phone check on preview, production server live and empty, review accounts and sample entries, store build, submit, launch, real members invited ([releasing.md](./releasing.md)).
+
+## Checks that run before any of this
+
+`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request. The deploy workflow adds no tests of its own: it only deploys what is already on a green `main`. A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest`).

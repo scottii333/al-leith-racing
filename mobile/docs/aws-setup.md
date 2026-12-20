@@ -285,6 +285,20 @@ The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 databas
 
 Cost per month: preview about 18, production about 126 with db.t4g.medium and a second copy (cheaper sizes in decision 0094). Choose the production size before the first production deploy.
 
+## Preview and production: how GitHub deploys the server (written 2026-12-20, decision 0099, not deployed yet)
+
+**In plain words:** the `pipeline` stack makes, in each account, the GitHub sign-in provider and one role, `alr-<place>-github-deploy`. GitHub Actions uses it to push the server image, run the database migration and move the server to the new image. It cannot change anything else in AWS. No AWS key is stored in GitHub. The full order of the deploy is in [deploy-flow.md](./deploy-flow.md).
+
+**What the owner will do later** (each step small; Claude guides and checks read-only):
+
+1. After the `network`, `data`, `auth`, `media` and `api` stacks of a place are deployed, run `npx cdk diff` and `npx cdk deploy alr-<place>-pipeline` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+2. Copy the output `DeployRoleArn` (a public address, not a secret).
+3. In GitHub, repository Settings, Environments: create `preview` (and later `production`). In each: deployment branches = `main` only; variables `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN` and optionally `API_HEALTH_URL`. For `production` also "Required reviewers" = the owner.
+4. In Settings, Secrets and variables, Actions, Variables: `PREVIEW_DEPLOY_ENABLED` = `true` to switch preview deploys on, and later `PRODUCTION_DEPLOY_ENABLED` = `true`.
+5. Tell Claude "done". Claude checks read-only: `aws iam get-role --role-name alr-<place>-github-deploy` (the trust has exactly the four conditions, one hour), `aws iam list-role-policies` and `get-role-policy` (only the listed actions), `aws iam list-open-id-connect-providers`.
+
+Cost: 0. Each account has its own role and each Environment its own variables, so nothing crosses from preview to production.
+
 ## How to check it (read-only)
 
 ```
