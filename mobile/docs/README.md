@@ -30,6 +30,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
 | [aws-setup.md](./aws-setup.md) | Before changing or checking anything in AWS: every setting made by hand, and why |
 | [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
+| [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 

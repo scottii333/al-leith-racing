@@ -40,6 +40,10 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 2. Say yes to each build one by one (the rules in [releasing.md](./releasing.md)). Claude never starts a build or a submit.
 3. Quick fixes: `APP_VARIANT=preview npx eas-cli update --channel preview --environment preview` (and the same with `production`). The variable in front makes the update match its builds' runtime version.
 
+### How the servers get deployed
+
+The server is put on preview and production by GitHub Actions through a short-lived AWS role (no stored keys), as explained in [deploy-flow.md](./deploy-flow.md) and [decision 0099](./decisions/0099-deploy-pipeline.md). Preview deploys after a change to `backend/` reaches `main`, once the owner sets `PREVIEW_DEPLOY_ENABLED`. Production only by a manual run that waits for the owner's approval. The AWS setup itself (`cdk deploy`) and every app build stay with the owner.
+
 ## Development: what runs where
 
 **In plain words:** the parts that cost money every hour (the server and the database) run on this computer for free. Only the parts that are charged per use run in the development AWS account, where light practice use costs almost nothing.
