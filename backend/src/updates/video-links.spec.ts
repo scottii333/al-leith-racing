@@ -9,41 +9,64 @@ import { NoMediaStorage } from './media-storage.js';
 import { signedLink, VideoLinks } from './video-links.js';
 
 const clip = SAMPLE_CLIPS[0];
+const place = (
+  NODE_ENV: Env['NODE_ENV'],
+  APP_ENV?: Env['APP_ENV'],
+): Pick<Env, 'NODE_ENV' | 'APP_ENV'> => ({ NODE_ENV, APP_ENV });
 
 describe('signedLink', () => {
   it('gives the Mixkit clip and its still for a test clip outside production', () => {
-    expect(signedLink(sampleVideoKey(clip.clip), 'development')).toBe(clip.url);
-    expect(signedLink(samplePosterKey(clip.clip), 'development')).toBe(
+    expect(signedLink(sampleVideoKey(clip.clip), place('development'))).toBe(
+      clip.url,
+    );
+    expect(signedLink(samplePosterKey(clip.clip), place('development'))).toBe(
       clip.posterUrl,
     );
-    expect(signedLink(sampleVideoKey(clip.clip), 'test')).toBe(clip.url);
+    expect(signedLink(sampleVideoKey(clip.clip), place('test'))).toBe(clip.url);
   });
 
   it('never plays a test clip in production', () => {
-    expect(signedLink(sampleVideoKey(clip.clip), 'production')).toBeNull();
-    expect(signedLink(samplePosterKey(clip.clip), 'production')).toBeNull();
+    const live = place('production', 'production');
+    expect(signedLink(sampleVideoKey(clip.clip), live)).toBeNull();
+    expect(signedLink(samplePosterKey(clip.clip), live)).toBeNull();
+  });
+
+  it('plays a test clip in preview, which is deployed but not live', () => {
+    expect(
+      signedLink(sampleVideoKey(clip.clip), place('production', 'preview')),
+    ).toBe(clip.url);
+  });
+
+  it('plays nothing when a deployed server forgot to say which place it is', () => {
+    expect(
+      signedLink(sampleVideoKey(clip.clip), place('production')),
+    ).toBeNull();
   });
 
   it('gives nothing for an unknown or made-up test clip', () => {
-    expect(signedLink('sample:no-such-clip.mp4', 'development')).toBeNull();
-    expect(signedLink('sample:../x', 'development')).toBeNull();
-    expect(signedLink(`sample:${clip.clip}`, 'development')).toBeNull();
     expect(
-      signedLink(`sample:${clip.clip}.mp4/../x`, 'development'),
+      signedLink('sample:no-such-clip.mp4', place('development')),
+    ).toBeNull();
+    expect(signedLink('sample:../x', place('development'))).toBeNull();
+    expect(signedLink(`sample:${clip.clip}`, place('development'))).toBeNull();
+    expect(
+      signedLink(`sample:${clip.clip}.mp4/../x`, place('development')),
     ).toBeNull();
   });
 
   it('gives nothing yet for a real upload or a missing still', () => {
-    expect(signedLink('updates/abc/1.mp4', 'development')).toBeNull();
-    expect(signedLink(clip.url, 'development')).toBeNull();
-    expect(signedLink(null, 'development')).toBeNull();
+    expect(signedLink('updates/abc/1.mp4', place('development'))).toBeNull();
+    expect(signedLink(clip.url, place('development'))).toBeNull();
+    expect(signedLink(null, place('development'))).toBeNull();
   });
 });
 
 describe('VideoLinks', () => {
-  const links = (nodeEnv: Env['NODE_ENV']) =>
+  const links = (nodeEnv: Env['NODE_ENV'], appEnv?: Env['APP_ENV']) =>
     new VideoLinks(
-      { get: () => nodeEnv } as unknown as ConfigService<Env, true>,
+      {
+        get: (key: string) => (key === 'NODE_ENV' ? nodeEnv : appEnv),
+      } as unknown as ConfigService<Env, true>,
       new NoMediaStorage(),
     );
 
@@ -52,7 +75,10 @@ describe('VideoLinks', () => {
       clip.url,
     );
     expect(
-      links('production').signedLink(sampleVideoKey(clip.clip)),
+      links('production', 'production').signedLink(sampleVideoKey(clip.clip)),
     ).toBeNull();
+    expect(
+      links('production', 'preview').signedLink(sampleVideoKey(clip.clip)),
+    ).toBe(clip.url);
   });
 });

@@ -124,6 +124,7 @@ describe('envSchema', () => {
     const base = {
       ...cognito,
       NODE_ENV: 'production',
+      APP_ENV: 'production',
       DATABASE_URL: url,
       ORIGIN_SECRET: 'x'.repeat(32),
     };
@@ -147,6 +148,7 @@ describe('envSchema', () => {
     const base = {
       ...cognito,
       NODE_ENV: 'production',
+      APP_ENV: 'production',
       TRUSTED_PROXIES: '1',
       ORIGIN_SECRET: 'x'.repeat(32),
       DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
@@ -175,6 +177,7 @@ describe('envSchema', () => {
     const base = {
       ...cognito,
       NODE_ENV: 'production',
+      APP_ENV: 'production',
       DATABASE_URL: url,
       TRUSTED_PROXIES: '1',
     };
@@ -195,5 +198,61 @@ describe('envSchema', () => {
         DATABASE_URL: url,
       }).ORIGIN_SECRET,
     ).toBeUndefined();
+  });
+
+  describe('APP_ENV, the place a server belongs to', () => {
+    const deployed = {
+      ...cognito,
+      NODE_ENV: 'production',
+      TRUSTED_PROXIES: '1',
+      ORIGIN_SECRET: 'x'.repeat(32),
+      DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
+      DATABASE_SSL: 'true',
+    };
+
+    it.each(['preview', 'production'])(
+      'lets a deployed server be %s',
+      (name) => {
+        expect(envSchema.parse({ ...deployed, APP_ENV: name }).APP_ENV).toBe(
+          name,
+        );
+      },
+    );
+
+    it.each([undefined, '', 'Preview', 'staging', 'live'])(
+      'stops a deployed server whose APP_ENV is %j, so it can never guess where it is',
+      (name) => {
+        expect(
+          envSchema.safeParse({ ...deployed, APP_ENV: name }).success,
+        ).toBe(false);
+      },
+    );
+
+    it.each(['preview', 'production'])(
+      'stops a computer or a test run that says it is %s',
+      (name) => {
+        for (const nodeEnv of ['development', 'test'])
+          expect(
+            envSchema.safeParse({
+              ...cognito,
+              NODE_ENV: nodeEnv,
+              DATABASE_URL: url,
+              APP_ENV: name,
+            }).success,
+          ).toBe(false);
+      },
+    );
+
+    it('lets a computer say development or nothing', () => {
+      for (const name of [undefined, 'development'])
+        expect(
+          envSchema.safeParse({
+            ...cognito,
+            NODE_ENV: 'development',
+            DATABASE_URL: url,
+            APP_ENV: name,
+          }).success,
+        ).toBe(true);
+    });
   });
 });

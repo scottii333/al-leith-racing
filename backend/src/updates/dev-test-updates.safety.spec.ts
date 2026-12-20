@@ -23,6 +23,29 @@ describe('devSeedRefusal', () => {
     );
   });
 
+  it.each(['preview', 'production', 'Preview'])(
+    'refuses a computer that says APP_ENV=%j',
+    (appEnv) => {
+      expect(
+        devSeedRefusal({
+          NODE_ENV: 'development',
+          APP_ENV: appEnv,
+          DATABASE_URL: local,
+        }),
+      ).toBe(REFUSALS.notDevelopment);
+    },
+  );
+
+  it('allows APP_ENV=development on this computer', () => {
+    expect(
+      devSeedRefusal({
+        NODE_ENV: 'development',
+        APP_ENV: 'development',
+        DATABASE_URL: local,
+      }),
+    ).toBeUndefined();
+  });
+
   it.each([
     [
       'an AWS database',

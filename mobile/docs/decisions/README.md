@@ -102,6 +102,7 @@
 | [0097](./0097-how-an-account-is-deleted.md) | How a member's own account is deleted: the app makes them type the password again through Cognito, our server checks it was typed in the last 5 minutes, erases their data in one database step, then deletes the Cognito account and their files; the last system admin is refused | Accepted (server and app built) |
 | [0098](./0098-server-as-code.md) | Our server is written as code: a small x86 Fargate container with a placeholder image, in the public rooms behind its own door, no NAT Gateway and no private-link endpoints (about 80 a month saved); production database db.t4g.small with a second copy | Accepted (part 1) |
 | [0099](./0099-deploy-pipeline.md) | GitHub deploys the server with a one-hour AWS pass (OIDC, no stored keys) limited to this repository, one workflow, `main` and the place's own role; `cdk deploy` and app builds stay with the owner | Accepted |
+| [0100](./0100-sample-data-only-in-preview.md) | Sample data and test accounts live only in preview: every server says which place it is (`APP_ENV`), and the one command that makes sample members, horses, races and updates refuses to run anywhere else; it never makes a sign-in account | Accepted |
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 
 ## Template for a new decision

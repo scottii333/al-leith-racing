@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { databaseConnectionFromProcess } from '../database/connection.js';
 import {
   DEV_TRAINER_NAME,
   seedDevTestUpdates,
@@ -18,7 +19,7 @@ async function main() {
     console.error(refusal);
     return 1;
   }
-  const db = drizzle(process.env.DATABASE_URL!);
+  const db = drizzle({ connection: databaseConnectionFromProcess() });
   try {
     const result = await seedDevTestUpdates(db);
     if (!result.done) {

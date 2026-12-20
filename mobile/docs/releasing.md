@@ -112,6 +112,7 @@ The owner clicks each of these, Claude guides and waits for "done" (nothing is c
 - **Two review accounts in the live sign-in (Cognito):** one owner and one trainer, because each role sees different screens. **Never the system admin**: reviewers must not be able to change live data.
 - **We set their passwords first,** so Cognito shows them as "Confirmed". The invitation password expires after 7 days and would get the app rejected.
 - **No one-time codes:** multi-factor sign-in is off, and Face ID is optional after signing in.
+- **Which system:** the store's reviewers test the production app, so these accounts are in production; testers use the preview app and its own accounts ([store-review-access.md](./store-review-access.md), which also has the texts to paste and how to change a password after a review).
 - **Where they go:** Apple, App Store Connect, App Review Information (owner), with the trainer account in Notes. Google, Play Console, App content, Sign-in details (up to five sets), plus a separate account for the pre-launch report.
 - **Kept safe:** the passwords live in the company's password manager, never in the repository. When one changes, update it in both stores before the next submission.
 
@@ -163,7 +164,7 @@ All in English and Arabic, facts only (see "Store listing" below).
 ### 6. Testers before the review
 
 - Every tester needs an account invited by the system admin: there is no sign-up.
-- iPhone: the team tests through TestFlight. Testers outside the team need Apple's beta review first, with the same review account.
+- iPhone: the team tests through TestFlight with the **preview** app. Testers outside the team need Apple's beta review first, with a **preview** review account (not the production one). Who uses which system, and the texts to paste in both stores: [store-review-access.md](./store-review-access.md).
 - Android: internal testing, up to 100 chosen testers ([tracks](https://support.google.com/googleplay/android-developer/answer/9859348)).
 
 ### 7. Release and after

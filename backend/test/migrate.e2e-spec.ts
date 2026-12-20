@@ -55,6 +55,11 @@ describe('the migrate task', () => {
         "select to_regclass('app.profiles') as found",
       );
       expect(profiles.rows[0].found).not.toBeNull();
+      // Migrations only build tables: no member, sample or real, comes with them, in any place.
+      const members = await client.query(
+        'select count(*) as n from app.profiles',
+      );
+      expect(Number(members.rows[0].n)).toBe(0);
     });
 
     await runMigrations(connection, './drizzle');

@@ -62,6 +62,7 @@ flowchart TD
 | `messages.ts` | `audit_log`, `notifications`, `devices`, `reports` | Built |
 | `columns.ts` | The columns every table shares: id, created and removed times | Built |
 | `index.ts` | Lists the group files for Drizzle Kit | Built |
+| `../preview-seed/` | The sample data for preview only: `preview-seed.data.ts` (the made-up members, horses, races), `preview-seed.repository.ts` (adds only what is missing), `preview-seed.safety.ts` (the `APP_ENV` check), `preview-seed.run.ts` and the command `npm run seed:preview`. Reuses `src/updates/dev-test-updates.repository.ts` for the sample updates | Built |
 | `../content-seed/` | The first public content, made from the app's own lists: `content-seed.data.ts` (the data), `content-seed.repository.ts` (adds only what is missing; `--overwrite` sets the words back) and the command `npm run db:seed:content` | Built |
 
 **An outside service** (Cognito today; S3, SNS and SES later) sits behind an abstract class in the feature that uses it, like `src/profiles/member-accounts.ts`: the service calls it, the module picks the real one, and the tests swap in a stand-in, so no test reaches AWS. Each call has a time limit, because AWS's library waits for ever by default. When a database save and an outside call must succeed together, the repository takes the outside step as a last action inside its transaction (`beforeCommit`), so a failure undoes the save.
@@ -208,6 +209,7 @@ The server reads its settings from environment variables (the Twelve-Factor rule
 
 | Setting | What it is |
 |---|---|
+| `APP_ENV` | Which place this is: `development`, `preview` or `production` ([decision 0100](../../mobile/docs/decisions/0100-sample-data-only-in-preview.md)). **A deployed server (`NODE_ENV=production`) refuses to start without it**; a computer or test run may only say `development` or nothing. Sample data and test accounts are allowed only where it says `preview` (`npm run seed:preview`), and sample video clips play everywhere except `production` |
 | `NODE_ENV` | `development`, `test` or `production`. Required, with no default: a deployed server without it does not start, so `/docs` never shows by mistake. `development` and `test` are also refused when `DATABASE_URL` is not on this computer (localhost), so a real server cannot show `/docs` or skip the production guards (origin secret, proxy count) by choosing either |
 | `PORT` | The port the server listens on (3000) |
 | `DATABASE_URL` | Where the database is, with its user and password (the password written URL-encoded). It must not carry TLS choices such as `?sslmode=`: the server refuses them |
