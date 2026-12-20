@@ -1,24 +1,27 @@
-import type { Win } from '@/lib/data/wins';
-
 import {
-  buildStableHorses,
-  getHorse,
+  type HorseWin,
   horseKey,
   horsePhoto,
   horseRecord,
   splitName,
+  type StableHorse,
   stableHorsesOf,
 } from './stable-horses';
 
-const win = (horse: string, grade?: Win['grade'], isoDate = '2026-01-01'): Win => ({
-  key: 'vercors',
-  horse,
+const win = (grade?: HorseWin['grade'], isoDate = '2026-01-01'): HorseWin => ({
+  key: `race-${isoDate}`,
   isoDate,
-  country: 'uae',
   grade,
-  trainers: [],
-  photo: { uri: `${horse}-${isoDate}` },
-  thumb: { uri: `${horse}-${isoDate}-thumb` },
+  race: 'A race',
+  photo: { uri: `photo-${isoDate}` },
+});
+
+const horse = (wins: HorseWin[], trainers: string[] = ['karl-burke']): StableHorse => ({
+  key: 'test',
+  name: 'Test',
+  trainers,
+  details: {},
+  wins,
 });
 
 describe('stable horses', () => {
@@ -40,26 +43,6 @@ describe('stable horses', () => {
     expect(horseKey('Éé')).toBe('ee');
   });
 
-  it('lists a horse shared by two trainers once, with both trainers', () => {
-    const horses = buildStableHorses(
-      { cintra: ['Vercors (IRE)'], olascoaga: ['Vercors (IRE)', 'Lamar (USA)'] } as never,
-      [win('Vercors')],
-    );
-    expect(horses.map((horse) => horse.name)).toEqual(['Vercors', 'Lamar']);
-    expect(horses[0]?.trainers).toEqual(['cintra', 'olascoaga']);
-    expect(horses[0]?.wins).toHaveLength(1);
-    expect(horses[1]?.wins).toHaveLength(0);
-  });
-
-  it("gives Karl Burke his four horses from the owner's list", () => {
-    expect(stableHorsesOf('burke').map((horse) => horse.name)).toEqual([
-      'Ezz Al Leith',
-      'Shoumokh Al Leith',
-      'Zaeer Al Leith',
-      'Miss Yechance',
-    ]);
-  });
-
   it('finds a horse from our server by the account that trains it, never by a Team page key', () => {
     const fromServer = {
       key: 'sample-star',
@@ -71,38 +54,34 @@ describe('stable horses', () => {
     };
     expect(stableHorsesOf('account-1', [fromServer])).toEqual([fromServer]);
     expect(stableHorsesOf('account-2', [fromServer])).toEqual([]);
-    expect(stableHorsesOf('burke', [fromServer])).toEqual([]);
+    expect(stableHorsesOf('karl-burke', [fromServer])).toEqual([]);
   });
 
-  it('finds a horse only by a real key (keys come from links)', () => {
-    expect(getHorse('miss-yechance')?.name).toBe('Miss Yechance');
-    expect(getHorse('not-a-horse')).toBeUndefined();
-    expect(getHorse(['miss-yechance'])).toBeUndefined();
-    expect(getHorse(undefined)).toBeUndefined();
+  it('finds the horses of a Team page trainer by the trainer’s address', () => {
+    const mine = horse([], ['karl-burke', 'doug-watson']);
+    expect(stableHorsesOf('karl-burke', [mine, horse([], ['doug-watson'])])).toEqual([mine]);
   });
 
-  it("counts Miss Yechance's record from the wins list, with the Prix de l'Abbaye as her best", () => {
-    const yechance = getHorse('miss-yechance');
-    if (!yechance) throw new Error('Miss Yechance is missing');
-    const record = horseRecord(yechance);
-    expect(record.wins).toBe(5);
+  it('has no photo and no best win for a horse without wins', () => {
+    expect(horsePhoto(horse([]))).toBeUndefined();
+    expect(horseRecord(horse([]))).toEqual({ wins: 0, groupWins: 0, best: undefined });
+  });
+
+  it('counts the wins and the Group wins, with the biggest Group level as the best', () => {
+    const record = horseRecord(horse([win('G3'), win('G1', '2026-03-01'), win()]));
+    expect(record.wins).toBe(3);
     expect(record.groupWins).toBe(2);
     expect(record.best?.grade).toBe('G1');
   });
 
-  it('has no photo and no best win for a horse without wins', () => {
-    const shoumokh = getHorse('shoumokh-al-leith');
-    if (!shoumokh) throw new Error('Shoumokh Al Leith is missing');
-    expect(horsePhoto(shoumokh)).toBeUndefined();
-    expect(horseRecord(shoumokh)).toEqual({ wins: 0, groupWins: 0, best: undefined });
+  it('shows the newest win photo when the trainer set none', () => {
+    expect(horsePhoto(horse([win(undefined, '2026-05-01'), win()]))).toEqual({
+      uri: 'photo-2026-05-01',
+    });
   });
 
   it('picks the newest of two equal Group wins as the best', () => {
-    const [horse] = buildStableHorses({ burke: ['Test'] } as never, [
-      win('Test', 'G3', '2026-05-01'),
-      win('Test', 'G3', '2026-01-01'),
-    ]);
-    if (!horse) throw new Error('missing');
-    expect(horseRecord(horse).best?.isoDate).toBe('2026-05-01');
+    const record = horseRecord(horse([win('G3', '2026-05-01'), win('G3', '2026-01-01')]));
+    expect(record.best?.isoDate).toBe('2026-05-01');
   });
 });

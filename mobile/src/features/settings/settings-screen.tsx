@@ -23,8 +23,8 @@ import { useFaceIdSwitch } from './use-face-id-switch';
 import { useSignOut } from './use-sign-out';
 
 /**
- * Settings: sign-in, the app, help, Sign out, and the version at the bottom. There is no Delete
- * account, because the system admin creates and removes accounts.
+ * Settings: sign-in, the app, help, Sign out, Delete account (decision 0097), and the version at
+ * the bottom.
  */
 type SettingsScreenProps = {
   /** True when it is the Account tab itself (owners and the admin, decision 0038): no Back. */
@@ -144,19 +144,30 @@ function ProfileCard({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Sign out, after asking first. */
+/** Sign out, after asking first, and Delete account on its own below it, so one is never tapped for the other. */
 function AccountActions() {
   const { t } = useTranslation();
+  const openScreen = useOpenScreen();
   const signOut = useSignOut();
   return (
-    <SettingsGroup>
-      <SettingsRow
-        label={t('settings.signOut')}
-        icon="sign-out"
-        kind="action"
-        danger
-        onPress={signOut}
-      />
-    </SettingsGroup>
+    <>
+      <SettingsGroup>
+        <SettingsRow
+          label={t('settings.signOut')}
+          icon="sign-out"
+          kind="action"
+          danger
+          onPress={signOut}
+        />
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingsRow
+          label={t('deleteAccount.title')}
+          icon="trash"
+          danger
+          onPress={() => openScreen('/members/delete-account')}
+        />
+      </SettingsGroup>
+    </>
   );
 }

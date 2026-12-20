@@ -1,6 +1,7 @@
 import type { FeedPost } from '@/features/members/feed-post';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
-import { getStableHorses } from '@/lib/data/stable-horses';
+import { buildPublicViews } from '@/features/public-content/public-views';
+import { buildListedHorses } from '@/features/public-content/listed-horses';
 import { SNAPSHOT } from '@/lib/content/snapshot';
 import { inAppPath } from '@/lib/notifications/in-app-path';
 
@@ -21,7 +22,7 @@ const post: FeedPost = {
 const sources = {
   wins: noticeWinsOf(SNAPSHOT).slice(0, 1),
   raceDays: getUpcomingRaceDays(''),
-  horses: getStableHorses(),
+  horses: buildListedHorses(SNAPSHOT, buildPublicViews(SNAPSHOT, 'en').wins),
   posts: [post],
   team: [{ name: 'Doug Watson' }],
 };

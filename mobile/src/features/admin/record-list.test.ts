@@ -108,6 +108,7 @@ describe('recordSentence', () => {
       'create',
       'update',
       'reorder',
+      'delete_account',
       'other',
     ];
     const tables: RecordEntry['table'][] = [

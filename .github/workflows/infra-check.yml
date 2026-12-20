@@ -1,5 +1,5 @@
 # In plain words: every push to main and every pull request that touches the AWS setup
-# (`infra/`, or the two sign-in emails it reads) runs the same checks as `npm run check` on this computer, then builds the
+# (`infra/`, the deploy workflow, or the two sign-in emails it reads) runs the same checks as `npm run check` on this computer, then builds the
 # CloudFormation files for all three places with made-up account numbers and the AWS
 # security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
 # A red X on GitHub means something is broken and must be fixed before merging.
@@ -15,12 +15,14 @@ on:
       - "!infra/**/*.md"
       - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
+      - ".github/workflows/deploy-backend.yml"
   pull_request:
     paths:
       - "infra/**"
       - "!infra/**/*.md"
       - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
+      - ".github/workflows/deploy-backend.yml"
 
 # Only read access to the code: this job cannot change the repository, and there is
 # no `id-token` permission, so it cannot get AWS access either.
@@ -49,6 +51,10 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: infra/package-lock.json
+      # Reads every workflow file for mistakes (wrong names, unsafe quoting) without running anything. The tool is pinned by version and digest.
+      - name: Check the workflow files
+        working-directory: .
+        run: docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
       - run: npm ci
       - run: npm run check
       # Builds development, preview and production, so a wrong setting or a broken security rule fails here.

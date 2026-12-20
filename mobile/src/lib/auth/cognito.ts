@@ -33,6 +33,21 @@ export function getAuth(): CognitoAuth | undefined {
   return auth;
 }
 
+/**
+ * A second Cognito connection that keeps its pass only in memory, so signing in with it again
+ * (to prove the password) never replaces or cancels the pass the phone keeps.
+ */
+export function getProofAuth(): CognitoAuth | undefined {
+  if (!cognitoConfig) return undefined;
+  const kept = new Map<string, string>();
+  const tokenStorage = {
+    getItem: (key: string) => Promise.resolve(kept.get(key) ?? null),
+    setItem: (key: string, value: string) => Promise.resolve(void kept.set(key, value)),
+    removeItem: (key: string) => Promise.resolve(void kept.delete(key)),
+  };
+  return new CognitoAuth({ ...cognitoConfig, tokenStorage }, undefined, false);
+}
+
 /** Cognito's name for the error, or nothing when the error came from inside the app instead. */
 export function cognitoErrorName(error: unknown): string | undefined {
   return error instanceof CognitoAuthError ? error.name : undefined;

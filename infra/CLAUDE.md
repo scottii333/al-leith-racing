@@ -4,7 +4,7 @@ Rules for `infra/`. The root `CLAUDE.md` applies too; security rules only ever g
 
 ## What this is
 
-The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** the network, data, auth and media stacks are built; the other two (api, pipeline) are still empty scaffolds. Nothing costs money yet. Each stack gets its resources in its own small pull request.
+The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** the network, data, auth, media and pipeline stacks are built; the api stack is still an empty scaffold. Nothing costs money yet. Each stack gets its resources in its own small pull request.
 
 ## Who changes AWS
 
@@ -52,6 +52,10 @@ A rule is only switched off through `suppress(construct, { id, reason })` in `li
 4. The pull request lists every new exception under its own heading, so the owner reads each one. `/security-review` is run before merging.
 
 The scaffold's own exception is the empty stack check (`acknowledgeEmpty()` in `lib/stacks/alr-stack.ts`); each stack deletes that call when it gets its first resource.
+
+## The deploy pipeline
+
+GitHub Actions reaches AWS only through the `pipeline` stack's OIDC role (decision 0099): no stored key, trust limited to this repository, `deploy-backend.yml` on `main` and the place's GitHub Environment, one hour at most. **Never give that role CloudFormation, IAM, secrets or a `*` action**: `cdk deploy` stays an owner action. The names it may touch come from `lib/config/deploy-names.ts`; the `api` stack must use the same helper. Workflows pin every action by its commit id, grant `id-token: write` only to the deploy job, and are checked with `actionlint`.
 
 ## Daily work
 
