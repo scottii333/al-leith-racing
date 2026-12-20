@@ -118,7 +118,12 @@ describe('envSchema', () => {
   });
 
   it('stops a production server that forgot TRUSTED_PROXIES or set it to 0, so visitors are never lumped into one rate-limit bucket', () => {
-    const base = { ...cognito, NODE_ENV: 'production', DATABASE_URL: url };
+    const base = {
+      ...cognito,
+      NODE_ENV: 'production',
+      DATABASE_URL: url,
+      ORIGIN_SECRET: 'x'.repeat(32),
+    };
     for (const proxies of [undefined, '', '0'])
       expect(
         envSchema.safeParse({ ...base, TRUSTED_PROXIES: proxies }).success,
@@ -140,6 +145,7 @@ describe('envSchema', () => {
       ...cognito,
       NODE_ENV: 'production',
       TRUSTED_PROXIES: '1',
+      ORIGIN_SECRET: 'x'.repeat(32),
       DATABASE_URL: 'postgres://u:p@db.example.com:5432/alr',
     };
     expect(envSchema.safeParse(base).success).toBe(false);
@@ -160,5 +166,31 @@ describe('envSchema', () => {
           DATABASE_URL: `postgres://u:p@db.example.com/alr?${query}`,
         }).success,
       ).toBe(false);
+  });
+
+  it('stops a production server without ORIGIN_SECRET, or with a short one', () => {
+    const base = {
+      ...cognito,
+      NODE_ENV: 'production',
+      DATABASE_URL: url,
+      TRUSTED_PROXIES: '1',
+    };
+    expect(envSchema.safeParse(base).success).toBe(false);
+    expect(
+      envSchema.safeParse({ ...base, ORIGIN_SECRET: 'short' }).success,
+    ).toBe(false);
+    expect(
+      envSchema.parse({ ...base, ORIGIN_SECRET: 'x'.repeat(32) }).ORIGIN_SECRET,
+    ).toBe('x'.repeat(32));
+  });
+
+  it('needs no ORIGIN_SECRET on this computer or in tests, where no gateway exists', () => {
+    expect(
+      envSchema.parse({
+        ...cognito,
+        NODE_ENV: 'development',
+        DATABASE_URL: url,
+      }).ORIGIN_SECRET,
+    ).toBeUndefined();
   });
 });

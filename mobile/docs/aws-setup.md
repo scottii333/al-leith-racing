@@ -233,6 +233,44 @@ The preview and production accounts do not exist yet, so nothing is clicked for 
 3. Tell Claude "done". Claude then checks read-only (`aws ec2 describe-vpcs`, `describe-subnets`, `describe-nat-gateways`) that there are four rooms, no NAT Gateway and one S3 shortcut.
 
 Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
+## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095, not deployed yet)
+
+**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. Nothing in AWS changed: this is only code, checked by tests and by AWS's security rules on every build. The owner will deploy it later, once per place, after the new accounts exist and "Activate advanced features" is pressed (decision 0054).
+
+What it will make, per place (`preview`, `production`; `development` stays hand-made):
+
+| Part | Name | Notes |
+|---|---|---|
+| Sign-in pool | `alr-<place>-members` | Same settings as the table "User pool" above. Production: deletion protection on and the pool is kept if the stack is deleted. |
+| App client | `al-leith-racing-mobile-<place>` | SRP only, no secret, 15-minute pass, 30-day rotating refresh pass. |
+
+**What the owner will do later (each one small step, Claude guides and checks read-only):**
+
+1. In the new account, run `npx cdk bootstrap` once (it creates the tool's own helper bucket and roles), then `npx cdk diff` and `npx cdk deploy alr-<place>-auth` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+2. Read the stack outputs (`UserPoolId`, `UserPoolClientId`). They are public values, not secrets: they go into the EAS settings of that place (`EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`) and the server's settings (`COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`).
+3. Invite the first system admin in the console (Cognito, Users, Create user, email invitation, mark the email verified), as on 2026-12-14. Every later member is invited from the app.
+4. Production email sender: Cognito's own sender allows about 50 emails a day. SES does not exist in the UAE region, and AWS allows a UAE pool to send through SES only in Frankfurt (`eu-central-1`) or London. So the owner verifies `al-leithracing.com` (DKIM) and asks for production access in SES **Frankfurt**, and the identity's sending policy must trust `cognito-idp.me-central-1.amazonaws.com`. Then a small setting that points the pool at that address is added in its own pull request. Names and email addresses in invites then pass through Frankfurt: the privacy policy says so.
+5. The server's permission for the pool (the same shape as `alr-dev-api-cognito-members`) belongs to the later `api` stack, not to this one.
+
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0095.
+
+## Preview and production: the media bucket as code (written 2026-12-20, decision 0096, not deployed yet)
+
+**In plain words:** the private photo and video bucket the owner made by hand is now also written in `infra/` (the `media` stack), with the same locks, plus old-copy keeping in production and access logs. Nothing in AWS changed. Our server keeps handing the phone short-lived S3 links, so no CloudFront is made.
+
+| Part | Name | Notes |
+|---|---|---|
+| Media bucket | `alr-<place>-media-<account number>` | Same as the hand-made one: all public access blocked, encrypted by S3, files owned by the account only, half-sent uploads removed after 1 day. New: plain HTTP and TLS older than 1.2 refused. Production also keeps old versions 30 days and keeps the bucket if the stack is deleted. |
+| Log bucket | `alr-<place>-media-logs-<account number>` | Who asked for which file; private, deleted after 90 days. |
+
+**What the owner will do later** (after the account exists and `cdk bootstrap` was run, each step small; Claude guides and checks read-only):
+
+1. `npx cdk diff` then `npx cdk deploy alr-<place>-media` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
+2. Read the output `MediaBucketName`: it goes into the server's `MEDIA_BUCKET` setting for that place (a public value, not a secret).
+3. The server's permission for the bucket (the same two statements as the hand-made policy `alr-dev-api-media`: `updates/*`, `horses/*`, `profiles/*`) belongs to the later `api` stack.
+4. Emptying a preview bucket before deleting its stack is the owner's step too: a bucket with files is never deleted by accident.
+
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/`, which includes tests of every lock in all three places.
 
 ### The database as code (written 2026-12-20, decision 0094, not deployed yet)
 

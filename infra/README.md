@@ -2,7 +2,7 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** the network and data (database) stacks are built (see below); the other four (auth, media, api, pipeline) are still empty. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the other two (api, pipeline) are still empty. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
 
 ## The three places
 
@@ -29,12 +29,21 @@ Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digit
 
 `cdk deploy`, `cdk bootstrap` and `cdk destroy` are run by the owner only, from their own terminal, after reading `cdk diff`.
 
+## What is in the stacks so far
+
+| Stack | What it makes | Cost |
+|---|---|---|
+| `auth` | The Cognito sign-in pool and the phone app's client, a copy of the hand-made development ones: email sign-in, no sign-up (the system admin invites), 12-character password, SRP only, 15-minute pass, 30-day refresh pass that rotates, the two invite and code emails from `mobile/docs/emails/`. Production has deletion protection. Prints the pool id, client id and pool ARN. | Free up to 10,000 active people a month |
+| `media` | A private S3 bucket (`alr-<place>-media-<account>`) for update, horse and member photos and videos: no public access, S3 encryption, HTTPS only, half-sent uploads removed after one day; production keeps old versions 30 days and keeps the bucket if the stack goes. Plus a log bucket (`...-media-logs-...`) that deletes logs after 90 days. Prints the bucket name and ARN. | Pennies per GB a month; cents for logs |
+
+Files reach the phone by short-lived S3 links from our server, so there is no CloudFront for files yet (decision 0096). Emails use Cognito's own sender (about 50 a day) until the SES address exists: SES is not in the UAE region, so it will be set up in Frankfurt (decision 0095). Why and the differences from the hand-made pool: `mobile/docs/decisions/0095-sign-in-pool-as-code.md`.
+
 ## What each part checks
 
 - **Tags:** every resource gets `Project`, `Environment` and `ManagedBy`, so the bill shows which place it belongs to.
 - **Security rules (cdk-nag, AWS Solutions pack):** every build fails when a resource breaks a rule, for example a bucket without TLS. An exception needs a reason of at least 30 characters, next to the resource, listed in the pull request (see `CLAUDE.md`).
 - **Deletion protection:** all `production` stacks cannot be deleted by accident.
-- **Tests:** the loader refuses a wrong place, account or region; the app builds six stacks per place in the right account and region; the security rules really fail the build and an exception without a reason is refused.
+- **Tests:** the loader refuses a wrong place, account or region; the app builds six stacks per place in the right account and region; the security rules really fail the build and an exception without a reason is refused; the sign-in pool and the bucket keep every lock (no sign-up, SRP only, no client secret, no public access, HTTPS only) in all three places.
 
 ## The network stack (`alr-<place>-network`)
 
@@ -70,4 +79,4 @@ Cheaper production sizes and the reasoning: decision 0094. Server size, disk, ba
 
 ## Next
 
-The pull requests that fill the stacks: auth and media, the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The pull requests that fill the stacks: the server (`api`), then the GitHub sign-in roles and the deploy workflows. Each one updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

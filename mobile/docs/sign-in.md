@@ -180,7 +180,7 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 |---|---|---|
 | The route | `src/app/sign-in.tsx` | Shows the screen and closes it. Nothing else. How it opens (full screen, slides up) is set in `src/app/_layout.tsx`. |
 | The layout | `src/features/sign-in/sign-in-screen.tsx` | Photo, logo, Close, heading and the card; the white clock while Sign in shows |
-| The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description, adds the dark fade, and writes "horse · place · date" |
+| The photo and its line | `src/features/sign-in/sign-in-photo.tsx` | Picks the latest win's photo and description from the public content (the newest win our server sent, else the copy inside the app), adds the dark fade, and writes "horse · place · date" |
 | Set your password | `src/app/set-password.tsx`, `src/features/sign-in/set-password-form.tsx` | The new password twice, the length rule, Save and sign in, and the "time ran out" card |
 | Community rules | `src/features/community-rules/community-rules-screen.tsx`, `community-rules.ts`; shown by `src/app/members/_layout.tsx` | The 6 rules, I agree and Sign out, before the members' area; the rules' version sent to our server |
 | The form | `src/features/sign-in/sign-in-form.tsx` | The two boxes, "Forgot password?", the button and the keyboard behaviour |

@@ -36,6 +36,8 @@ export default function MembersTabStack({ segment }: { segment: string }) {
       <Stack.Screen name="admin-content-trainers-order" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-horse-new" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-horse/[key]" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-win-new" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="admin-content-win/[key]" options={{ presentation: 'modal' }} />
       <Stack.Screen name="admin-content-stable" options={{ presentation: 'modal' }} />
       {/* Comments and likes slide up as a sheet over the post, as on Instagram. */}
       <Stack.Screen name="comments/[key]" options={POST_SHEET} />

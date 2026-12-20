@@ -48,8 +48,8 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 |---|---|---|---|---|
 | Database | **PostgreSQL in Docker** (`npm run db:up` in `backend/`) | This computer | Free | Built |
 | Who may do what (the rules) | **Our NestJS server**, run with `npm run start:dev` in `backend/` | This computer | Free | Built |
-| Sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month | Built |
-| Photos and videos | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files | Planned |
+| Sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month | Built by hand in development; written as code for preview and production ([0095](./decisions/0095-sign-in-pool-as-code.md)) |
+| Photos and videos | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files | Built by hand in development; written as code for preview and production ([0096](./decisions/0096-media-bucket-as-code.md)) |
 | Live updates | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use | Planned |
 | Push notifications | **Amazon SNS**; until then, local test notifications ([0046](./decisions/0046-local-test-notifications.md)) | Development AWS account | Free up to one million notifications a month | Planned |
 | Emails (invites, password reset) | **Cognito's own emails** today; **Amazon SES** later (sandbox: sends only to checked addresses) | Development AWS account | Charged per email, cents with practice use | Cognito emails built, SES planned |

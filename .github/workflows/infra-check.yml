@@ -1,5 +1,5 @@
 # In plain words: every push to main and every pull request that touches the AWS setup
-# (`infra/`) runs the same checks as `npm run check` on this computer, then builds the
+# (`infra/`, or the two sign-in emails it reads) runs the same checks as `npm run check` on this computer, then builds the
 # CloudFormation files for all three places with made-up account numbers and the AWS
 # security rules (cdk-nag). It never signs in to AWS and cannot create anything there.
 # A red X on GitHub means something is broken and must be fixed before merging.
@@ -13,11 +13,13 @@ on:
     paths:
       - "infra/**"
       - "!infra/**/*.md"
+      - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
   pull_request:
     paths:
       - "infra/**"
       - "!infra/**/*.md"
+      - "mobile/docs/emails/**"
       - ".github/workflows/infra-check.yml"
 
 # Only read access to the code: this job cannot change the repository, and there is

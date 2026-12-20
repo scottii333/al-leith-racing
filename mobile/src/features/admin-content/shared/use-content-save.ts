@@ -17,8 +17,8 @@ type UseContentSave = {
    * problem of its own, which the screen already shows under that box.
    */
   save: () => Promise<ContentWrite | undefined>;
-  /** What the toast says after a good save; "Horse saved" style by default, "Horse added" for an Add form. */
-  saved?: MessageKey;
+  /** What the toast says after a good save; "Horse saved" style by default, "Horse added" for an Add form. A function is asked once the save has ended. */
+  saved?: MessageKey | (() => MessageKey);
 };
 
 /**
@@ -52,7 +52,8 @@ export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
     const result = await save();
     if (!result) return;
     if (!result.ok) return setProblem(result.problem);
-    finish(saved ?? `adminContent.saved.${kind}`);
+    const words = typeof saved === 'function' ? saved() : saved;
+    finish(words ?? `adminContent.saved.${kind}`);
   };
 
   return {

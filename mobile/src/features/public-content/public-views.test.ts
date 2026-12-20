@@ -147,3 +147,14 @@ describe('what the server can change', () => {
     expect(wins[0]?.photo).toBeUndefined();
   });
 });
+
+describe('the photo behind Sign in and Unlock', () => {
+  it.each(LANGUAGES)('is the newest win, as before, in %s', (language) => {
+    const [latest] = buildPublicViews(SNAPSHOT, language).wins;
+    const [before] = getAllWins();
+    expect(latest?.key).toBe(findWin(buildPublicViews(SNAPSHOT, language).wins, before?.key)?.key);
+    expect(latest?.venue).toBe(word(language, `wins.${before?.key}.venue`));
+    expect(latest?.horse).toBe(before?.horse);
+    expect(Boolean(latest?.newsPhoto)).toBe(Boolean(before?.newsPhoto));
+  });
+});
