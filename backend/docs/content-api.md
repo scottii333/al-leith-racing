@@ -220,7 +220,7 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 
 **What each write does (all in one database transaction with its admin-record line, section 10):**
 
-- **Create** makes the item at version 1, makes its `slug` (section 7) and, for a trainer, puts it last in its country. A new **win** also writes `newWin` notifications and push to every member (R10), exactly as `POST /wins` does today; an edit, hide or restore never notifies.
+- **Create** makes the item at version 1, makes its `slug` (section 7) and, for a trainer, puts it last in its country. A new **win** also writes `newWin` notifications and push to every member (R10), exactly as the older `POST /wins` did; an edit, hide or restore never notifies.
 - **Edit (`PATCH`)** replaces every editable field of the item. `expectedVersion` must equal the stored `version`, else **409 `version_conflict`** and nothing is saved. The slug never changes. A trainer whose `country` changes goes last in the new country and the old country closes up its gaps.
 - **Hide (`DELETE`)** sets `deleted_at`, bumps `version` and `updated_at`, and takes the item out of `GET /content`. A hidden trainer's slot is closed up (the trainers after it in that country move one up). **Refused with 409 `horse_in_use`** for a horse that a shown win uses. A hidden trainer or horse is also left out of the `trainerIds`, `horseIds` and answers of the others.
 - **Restore** clears `deleted_at`. A trainer comes back last in its country. Refused with **409 `name_taken`** when a shown item now has the same name (section 7), and with **409 `horse_hidden`** for a win whose horse is hidden (restore the horse first).

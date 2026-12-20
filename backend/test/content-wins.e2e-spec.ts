@@ -7,6 +7,7 @@ import {
   auditLog,
   contentHorses,
   notifications,
+  stableFacts,
   wins,
 } from '../src/database/schema/index.js';
 import { as, createTestApp } from './support/test-app.js';
@@ -23,6 +24,12 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
   let storage: FakeMediaStorage;
   let s: Awaited<ReturnType<typeof seedStable>>;
   const server = () => app.getHttpServer();
+  const publicSlugs = async () =>
+    (
+      (await request(server()).get('/content').expect(200)).body.wins as {
+        slug: string;
+      }[]
+    ).map((win) => win.slug);
 
   const win = (fields: Record<string, unknown> = {}) => ({
     horseId: s.publicHorse.id,
@@ -106,6 +113,22 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
   beforeAll(async () => {
     ({ app, db, storage } = await createTestApp());
     s = await seedStable(db, 'cmswins');
+    // The public answer needs the stable numbers before it answers at all.
+    await db.delete(stableFacts);
+    await db.insert(stableFacts).values({
+      horsesTotal: 1,
+      stables: 1,
+      countries: 1,
+      winsTotal: 0,
+      uaeWins: 0,
+      uaeRuns: 0,
+      uaePlacings: 0,
+      uaePrizeAed: 0,
+      franceWins: 0,
+      ukWins: 0,
+      europePlacings: 0,
+      asOf: '2026-12-12',
+    });
   });
   afterAll(() => app.close());
 
@@ -363,7 +386,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         .delete(`${BASE}/${id}`)
         .set(as(s.token.admin))
         .expect(204);
-      await request(server()).get(`/wins/${slug}`).expect(404);
+      expect(await publicSlugs()).not.toContain(slug);
       await request(server())
         .post(`${BASE}/${id}/restore`)
         .set(as(s.token.admin))
@@ -372,7 +395,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         .post(`${BASE}/${id}/restore`)
         .set(as(s.token.admin))
         .expect(204);
-      await request(server()).get(`/wins/${slug}`).expect(200);
+      expect(await publicSlugs()).toContain(slug);
       expect((await audit(id)).map((line) => line.action)).toEqual([
         'create',
         'hide',

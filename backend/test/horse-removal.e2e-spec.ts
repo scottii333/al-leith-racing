@@ -158,13 +158,12 @@ describe('Removing a horse hides it and its races, and keeps its updates (e2e)',
       .set(as(s.token.one))
       .expect(204);
 
-    const win = await request(server())
-      .get('/wins/hrem-famous-winner-win')
-      .expect(200);
-    expect(win.body.horse).toEqual({
-      slug: 'famous-winner',
-      name: 'Famous Winner',
-    });
+    const [publicWin] = await db
+      .select({ slug: contentHorses.slug, name: contentHorses.name })
+      .from(wins)
+      .innerJoin(contentHorses, eq(wins.horseId, contentHorses.id))
+      .where(eq(wins.slug, 'hrem-famous-winner-win'));
+    expect(publicWin).toEqual({ slug: 'famous-winner', name: 'Famous Winner' });
     await request(server())
       .get(`/horses/${horse.slug}`)
       .set(as(s.token.owner))
