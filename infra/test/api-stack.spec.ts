@@ -1,5 +1,6 @@
 import type { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
+import { deployNames } from '../lib/config/deploy-names.js';
 import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
 import { buildPlace, templateOf } from './helpers.js';
 
@@ -41,14 +42,14 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
       }),
     )[0]!.Properties;
 
-  it('runs the server on Fargate ARM, a quarter of a core and 512 MB', () => {
+  it('runs the server on Fargate x86, a quarter of a core and 512 MB', () => {
     expect(taskDefinition('api')).toMatchObject({
       Cpu: '256',
       Memory: '512',
       NetworkMode: 'awsvpc',
       RequiresCompatibilities: ['FARGATE'],
       RuntimePlatform: {
-        CpuArchitecture: 'ARM64',
+        CpuArchitecture: 'X86_64',
         OperatingSystemFamily: 'LINUX',
       },
     });
@@ -118,7 +119,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
   });
 
   it('lets the server touch only three media folders and four Cognito steps', () => {
-    const statements = statementsOf(template, 'ServerTaskTaskRole');
+    const statements = statementsOf(template, 'TaskRole');
     const resources = statements.flatMap((statement) =>
       JSON.stringify(statement.Resource),
     );
@@ -151,13 +152,13 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
   });
 
   it('gives the task role no database, key or secret permission', () => {
-    const text = JSON.stringify(statementsOf(template, 'ServerTaskTaskRole'));
+    const text = JSON.stringify(statementsOf(template, 'TaskRole'));
 
     expect(text).not.toMatch(/secretsmanager|kms:|rds|ssm:/);
   });
 
   it('lets the start-up role read only its own two secrets and pull its own image', () => {
-    const statements = statementsOf(template, 'ServerTaskExecutionRole');
+    const statements = statementsOf(template, 'ExecutionRole');
     const open = statements.filter(
       (statement) => JSON.stringify(statement.Resource) === '"*"',
     );
@@ -228,17 +229,42 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     template.resourceCountIs('AWS::ServiceDiscovery::PrivateDnsNamespace', 1);
   });
 
-  it('has a one-off task for database changes with no permission of its own', () => {
-    const [container] = taskDefinition('api-oneoff').ContainerDefinitions;
+  it('uses the names the deploy role is allowed to touch', () => {
+    const names = deployNames({ name: place });
 
-    expect(container.Command).toEqual([
-      'node',
-      'dist/database/migrate.command.js',
+    template.hasResourceProperties('AWS::ECR::Repository', {
+      RepositoryName: names.repository,
+    });
+    template.hasResourceProperties('AWS::ECS::Cluster', {
+      ClusterName: names.cluster,
+    });
+    template.hasResourceProperties('AWS::ECS::Service', {
+      ServiceName: names.service,
+    });
+    expect(taskDefinition('api').Family).toBe(names.taskFamily);
+    const roleNames = Object.values(template.findResources('AWS::IAM::Role'))
+      .map((role) => role.Properties.RoleName)
+      .sort();
+    expect(roleNames).toEqual([
+      `${names.taskRolePrefix}execution`,
+      `${names.taskRolePrefix}task`,
     ]);
-    expect(
-      container.Secrets.map((item: { Name: string }) => item.Name),
-    ).toEqual(['DATABASE_URL']);
-    expect(statementsOf(template, 'OneOffTaskTaskRole')).toEqual([]);
+  });
+
+  it('has the server as the first and only container, so the deploy can swap its image and run the migration on it', () => {
+    const containers = taskDefinition('api').ContainerDefinitions;
+
+    expect(containers).toHaveLength(1);
+    expect(containers[0].Name).toBe('api');
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 1);
+  });
+
+  it('holds only the first image, the deploy workflow puts every other one in', () => {
+    const image = JSON.stringify(
+      taskDefinition('api').ContainerDefinitions[0].Image,
+    );
+
+    expect(image).toContain(':bootstrap');
   });
 
   it('keeps the logs as long as the place says, and in production after deletion', () => {
@@ -255,36 +281,26 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
   it('prints what the owner needs to push an image and run a task', () => {
     expect(Object.keys(template.toJSON().Outputs).sort()).toEqual([
       'ClusterName',
-      'OneOffTaskDefinition',
       'PublicSubnetIds',
       'RepositoryUri',
       'ServerSecurityGroupId',
       'ServiceName',
+      'TaskDefinitionFamily',
     ]);
   });
 });
 
 describe('api stack: first deploy with no server yet', () => {
-  const stack = buildPlace('preview', { serverTasks: 0 }).app.node.findChild(
-    'alr-preview-api',
-  ) as Stack;
+  const stack = buildPlace('preview', {
+    withServer: 'false',
+  }).app.node.findChild('alr-preview-api') as Stack;
   const template = Template.fromStack(stack);
 
-  it('creates the repository and the service with zero copies and no scaling', () => {
+  it('makes the image store, the task definition and the secrets, but no service, no copies, no scaling', () => {
     template.resourceCountIs('AWS::ECR::Repository', 1);
-    template.hasResourceProperties('AWS::ECS::Service', { DesiredCount: 0 });
+    template.resourceCountIs('AWS::ECS::TaskDefinition', 1);
+    template.resourceCountIs('AWS::SecretsManager::Secret', 2);
+    template.resourceCountIs('AWS::ECS::Service', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
-  });
-});
-
-describe('api stack: the image tag', () => {
-  it('comes from the deploy command', () => {
-    const stack = buildPlace('preview', {
-      imageTag: 'abc123',
-    }).app.node.findChild('alr-preview-api') as Stack;
-
-    expect(JSON.stringify(Template.fromStack(stack).toJSON())).toContain(
-      ':abc123',
-    );
   });
 });

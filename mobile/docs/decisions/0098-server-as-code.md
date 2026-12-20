@@ -1,0 +1,89 @@
+# 0098 — Our server is written as code: a small Fargate container, in the public rooms with its own door, no NAT Gateway and no private-link endpoints
+
+**State:** Accepted for part 1 (the server itself, 2026-12-20). Part 2 (API Gateway in front) and part 3 (alarms) follow in their own pull requests and are added to this record. Nothing is deployed.   **Date:** 2026-12-20
+
+**In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection (added in part 2), and the server also checks a secret header.
+
+## What we decided
+
+| Part | Choice | Why |
+|---|---|---|
+| Image store | One ECR repository per place, `alr-<place>-api`, tags that cannot be reused, scan on every push, only the last 30 images kept | A running version can never be replaced silently by pushing the same tag again; old images do not pile up. |
+| Where it runs | One ECS cluster `alr-<place>-api` with one service of the same name; the server is the first and only container | The names come from `deployNames()` so the GitHub deploy role can be limited to them ([0099](./0099-deploy-pipeline.md)). |
+| Size | 0.25 core and 512 MB per copy, on **x86** (Intel/AMD). Preview 1 to 2 copies, production 2 to 4, one more copy when the CPU stays above 60 percent | The GitHub runner builds an amd64 image, so the task must be x86. ARM would save about 20 percent (about 2 US dollars a month per copy) but needs the workflow to build for arm64 (an ARM runner). The image already supports it (the base image is multi-platform); moving later is one word in `api-stack.ts` plus the workflow. |
+| Image in the stack | The task definition holds one fixed tag, `bootstrap`: a first image the owner pushes by hand. After that the deploy workflow copies the live definition, swaps the image, and moves the service | A `cdk deploy` that does not change the server's settings leaves the running image alone ([0099](./0099-deploy-pipeline.md), "Drift"). If a settings change ever does put `bootstrap` back, it is a working (older) image, not a broken one, and one more run of the deploy workflow puts the newest back. |
+| Database address | A second secret, `alr/<place>/api/database-url`, that CloudFormation fills from the generated database password and the database's address while deploying. ECS hands it to the server as `DATABASE_URL` when a task starts | The server (`backend/`) reads one address, not separate parts. Nobody types, reads or prints the password. The database password is made of letters, digits and `- . _` only (a data-stack change), so it can sit inside a web address without escaping. |
+| Origin secret | A secret made by Secrets Manager itself, `alr/<place>/api/origin-secret`, given to the server as `ORIGIN_SECRET` (part 2 gives the same value to API Gateway, which adds it as the header `x-origin-secret`) | A second lock: the server answers 403 to anyone who did not come through the gateway (`backend/docs/deploy.md`). |
+| Permissions of the running server (the "task role") | Media bucket: read, write and delete files only in `updates/`, `horses/` and `profiles/`, and list only those three prefixes. Cognito: create, delete, disable and sign out a member, only in this place's pool. Nothing else (no database, key or secret permission) | These are exactly the calls the server code makes (`media-storage.ts`, `member-accounts.ts`). |
+| Permissions at start-up (the "execution role") | Pull the image from this repository, write logs to this log group, read the two secrets above | This is the role ECS uses to start the task; the server's own code never reads a secret. |
+| Database changes | No second task definition: the migration runs as a run of the server's own definition with another start command (`node dist/database/migrate.command.js`), the way the deploy workflow does it | One definition, one set of settings; nothing to keep in step. |
+| Live scaling | CPU target 60 percent, copies added after 1 minute and removed after 5 | Cheap and enough for a members-only app. |
+| Safe deploys | A failed new version rolls back by itself (deployment circuit breaker); never fewer healthy copies than wanted while changing | A bad image never takes the server down. |
+| How API Gateway finds it | A private name (AWS Cloud Map) with the task's address and port, registered by ECS | API Gateway's private connection looks the server up by this name. About 0.60 a month. |
+| Logs | CloudWatch log group `/alr/<place>/api`, kept 14, 30 or 90 days; production keeps it if the stack is deleted | Same as the other stacks. |
+| First deploy | `cdk deploy ... -c withServer=false` makes the image store, roles, secrets and task definition but no service. The owner pushes a first image tagged `bootstrap`, runs the database migration by hand from the definition, then `cdk deploy` again (without the switch) makes the service | A service whose image does not exist cannot become healthy, so CloudFormation would roll the whole stack back. Making the service only after the image exists avoids that, and avoids changing a running service later just to start it. |
+
+## How the server reaches AWS with no NAT Gateway (the question of private rooms)
+
+The task has to pull its image from ECR, write logs to CloudWatch, read two secrets from Secrets Manager and call Cognito. With no NAT Gateway there are two ways to do it:
+
+| Choice | Monthly cost (UAE prices, AWS price list 2026-12-20) | Security |
+|---|---|---|
+| **A. The task runs in the public rooms with its own public address (chosen)** | A public address costs 0.005 an hour, **3.65 per copy**: 3.65 in preview, 7.30 in production | The address alone gives nothing: the server's door (security group) has **no inbound rule from the internet at all**. Only API Gateway's private connection may come in (added in part 2), and the server checks a secret header on top. Outbound is limited to HTTPS and the database. A test fails if an inbound rule from `0.0.0.0/0` ever appears. |
+| B. The task runs in private rooms, with private-link endpoints for ECR (two), CloudWatch Logs, Secrets Manager and Cognito | 5 endpoints at 0.0121 an hour in each of 2 zones is **about 88**, plus traffic, plus a new set of private rooms | The server has no address on the internet at all. A mistake in the door could not expose it. |
+
+**Chosen: A.** B is about 80 US dollars a month more in production than A, which is as much as the whole rest of the server (about 33). A mistake that exposes the task needs two failures at once (the door and the origin secret), and both are covered by tests and by the rule that every change is read in a pull request before the owner deploys. The lead's earlier preference for private rooms in production was weighed against this cost and not followed; the change is small if the club grows (new private rooms in the network stack, five endpoints, `assignPublicIp` off), and it is the first thing to reconsider if a security review asks for it. This also follows decision [0094](./0094-network-and-database-as-code.md), which already chose public rooms for the server.
+
+## Cost, in plain words (US dollars a month, from AWS's own price list for the UAE, 2026-12-20)
+
+| Part | Preview | Production |
+|---|---|---|
+| Server copies (Fargate x86, 0.25 core and 0.5 GB: 11.72 each; 1 copy and 2 copies) | 11.72 | 23.44 |
+| Public addresses (3.65 each) | 3.65 | 7.30 |
+| Two secrets (0.40 each) | 0.80 | 0.80 |
+| Private name (hosted zone 0.50, 0.10 per copy) | 0.60 | 0.70 |
+| Logs, images | under 1 | under 1 |
+| **This stack** | **about 17** | **about 33** |
+| The database (decision 0094; production now db.t4g.small with a second copy) | about 18 | about 70 |
+| **Total so far** | **about 35** | **about 103** |
+
+API Gateway adds 1.22 per million requests (cents for us). CloudFront and the web firewall for production come later (see "Not in part 1"). Each extra copy when busy costs about 15. The earlier planning figure of 42 to 58 for production assumed a smaller database and no second copy (decision 0035).
+
+## Production database size (the lead's choice, 2026-12-20)
+
+`databaseSize` for production moves from `medium` to **`small`** (db.t4g.small with a second copy in the other zone: about 70 instead of about 126). Two gigabytes of memory is enough for tens of members; one word in `lib/config/environments.ts` moves it up again (the server restarts for a few minutes). Also in the data stack: the generated password avoids characters that need escaping in a web address (see the table above); not deployed yet, so nothing is replaced.
+
+## Pros (what we gain)
+
+- The same server in every place, reviewed in a pull request, with a deploy that cannot change anything but its image.
+- The server can touch exactly three folders of one bucket and four Cognito steps of one pool, and nothing else.
+- No secret in the code, in a setting, or in a log; the server's password address is made by CloudFormation.
+- Cheap: no load balancer, no NAT Gateway, no endpoints.
+
+## Cons and risks (what it costs)
+
+- **The server has an internet address.** Mitigations are listed above; this is the main risk of choice A.
+- **The image lives outside CloudFormation.** After a `cdk deploy` that changes the server's definition (size, a setting), run the deploy workflow once more for the same commit; until then the service runs the first (`bootstrap`) image.
+- **The database address secret copies the database password.** If the owner rotates the database password by hand, the address secret must be updated in the same step (rotation is manual for now, decision 0094).
+- **The first deploy has several steps** (`mobile/docs/aws-setup.md`) because an image has to exist before the server can start.
+- The seed commands (`db:seed:content`, `db:seed:dev`) connect to the database without TLS, which RDS refuses; only the migration and first-admin commands use the TLS connection (`backend/src/database/connection.ts`). Seeding on AWS needs a small backend change first.
+- Fargate's default limits in the UAE are low (6 cores); fine for 2 to 4 small copies.
+
+## Other options we turned down, and why
+
+- **Private rooms plus five endpoints (B above):** about 80 a month more for a protection we already have twice over.
+- **A NAT Gateway:** about 33 a month per place ([0094](./0094-network-and-database-as-code.md)).
+- **A load balancer instead of API Gateway:** about 16 a month plus traffic; API Gateway is enough ([0035](./0035-aws-only.md)).
+- **Separate database parts in the server's settings** (host, user, password): cleaner, but needs a backend change; the composed address secret needs none. Worth doing if the secret copy ever becomes a problem.
+- **Container Insights** (per-task metrics): bills every metric; plain CPU and memory metrics are free. Suppressed with a reason next to the cluster.
+- **ARM (Graviton) now:** see the size row.
+- **A second task definition for the migration:** it would need keeping in step with the server's; the override on the same one is what the deploy workflow does.
+
+## Not in part 1 (next pull requests)
+
+- Part 2: API Gateway (HTTP API) with the private connection, the `x-origin-secret` header, throttling, access logs, and the optional own address. **AWS WAF cannot be attached to an HTTP API** (AWS's WAF guide lists REST APIs only), so the production firewall comes with CloudFront in front, as decision 0035 planned (a web ACL in US East, N. Virginia), not as a regional web ACL on the API.
+- Part 3: alarms.
+
+## Reconsider when
+
+The club or its risk grows enough that a private server is worth about 80 a month; the image or the migration takes more than 512 MB or 30 seconds; the deploy workflow is moved to ARM runners; or a backend change lets the server read its database settings in parts.

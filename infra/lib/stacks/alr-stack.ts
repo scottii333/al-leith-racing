@@ -1,4 +1,4 @@
-import { Stack, Validations, type StackProps } from 'aws-cdk-lib';
+import { Stack, type StackProps } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
 
@@ -18,14 +18,5 @@ export class AlrStack extends Stack {
       terminationProtection: config.keepDataOnDelete,
     });
     this.config = config;
-  }
-
-  // A stack with nothing in it fails CloudFormation's own check. Each scaffold stack calls this until it has resources, then drops the call.
-  protected acknowledgeEmpty(): void {
-    Validations.of(this).acknowledge({
-      id: 'CloudFormation-Validate::F0001',
-      reason:
-        'Scaffold only: this stack gets its resources in a later pull request.',
-    });
   }
 }

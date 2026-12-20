@@ -22,7 +22,12 @@ import {
   Protocol,
   Secret as TaskSecret,
 } from 'aws-cdk-lib/aws-ecs';
-import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import {
+  Effect,
+  PolicyStatement,
+  Role,
+  ServicePrincipal,
+} from 'aws-cdk-lib/aws-iam';
 import { LogGroup, type RetentionDays } from 'aws-cdk-lib/aws-logs';
 import type { DatabaseInstance } from 'aws-cdk-lib/aws-rds';
 import type { IBucket } from 'aws-cdk-lib/aws-s3';
@@ -34,11 +39,13 @@ import {
 } from 'aws-cdk-lib/aws-servicediscovery';
 import type { Construct } from 'constructs';
 import type { EnvironmentConfig } from '../config/load-config.js';
+import { deployNames } from '../config/deploy-names.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 import { mediaBucketName } from './media-stack.js';
 
 export const SERVER_PORT = 3000;
+export const FIRST_IMAGE_TAG = 'bootstrap';
 /** The folders of the media bucket the server may touch; nothing else in it (decision 0096). */
 export const MEDIA_FOLDERS = ['updates', 'horses', 'profiles'] as const;
 // The same check as the Docker file's own: ECS ignores a health check that is only written in the image.
@@ -65,25 +72,24 @@ export interface ApiStackProps extends AlrStackProps {
 export class ApiStack extends AlrStack {
   readonly repository: Repository;
   readonly cluster: Cluster;
-  readonly service: FargateService;
+  /** Missing only on the first deploy (-c withServer=false). */
+  readonly service?: FargateService;
   readonly originSecret: Secret;
 
   constructor(scope: Construct, props: ApiStackProps) {
     super(scope, 'api', props);
     const { config } = this;
+    const names = deployNames(config);
     const removal = config.keepDataOnDelete
       ? RemovalPolicy.RETAIN
       : RemovalPolicy.DESTROY;
 
-    // The tag comes from the deploy command (-c imageTag=<git sha>); tags cannot be reused, so a running image is never replaced silently.
-    const imageTag = String(this.node.tryGetContext('imageTag') ?? 'initial');
-    // The first deploy uses -c serverTasks=0: the repository must exist and hold an image before a server can start.
-    const tasksOverride = this.node.tryGetContext('serverTasks');
-    const noServerYet =
-      tasksOverride !== undefined && Number(tasksOverride) === 0;
+    // The first deploy uses -c withServer=false: the image store must hold a first image before a service can start from it.
+    const withServer =
+      String(this.node.tryGetContext('withServer')) !== 'false';
 
     this.repository = new Repository(this, 'Repository', {
-      repositoryName: `alr-${config.name}-api`,
+      repositoryName: names.repository,
       imageScanOnPush: true,
       imageTagMutability: TagMutability.IMMUTABLE,
       lifecycleRules: [
@@ -109,17 +115,26 @@ export class ApiStack extends AlrStack {
       removalPolicy: removal,
     });
 
-    const image = ContainerImage.fromEcrRepository(this.repository, imageTag);
+    // The owner pushes this first image by hand; after that the deploy workflow puts each new image in a new copy of the definition (decision 0099).
+    const image = ContainerImage.fromEcrRepository(
+      this.repository,
+      FIRST_IMAGE_TAG,
+    );
     const platform = {
-      cpuArchitecture: CpuArchitecture.ARM64,
+      cpuArchitecture: CpuArchitecture.X86_64,
       operatingSystemFamily: OperatingSystemFamily.LINUX,
     };
 
     const serverTask = new FargateTaskDefinition(this, 'ServerTask', {
-      family: `alr-${config.name}-api`,
+      family: names.taskFamily,
       cpu: config.serverCpu,
       memoryLimitMiB: config.serverMemoryMiB,
       runtimePlatform: platform,
+      taskRole: this.namedRole('TaskRole', `${names.taskRolePrefix}task`),
+      executionRole: this.namedRole(
+        'ExecutionRole',
+        `${names.taskRolePrefix}execution`,
+      ),
     });
     this.grantServerAccess(serverTask, props);
     serverTask.addContainer('api', {
@@ -152,21 +167,30 @@ export class ApiStack extends AlrStack {
     });
 
     this.cluster = new Cluster(this, 'Cluster', {
-      clusterName: `alr-${config.name}`,
+      clusterName: names.cluster,
       vpc: props.vpc,
     });
 
+    if (withServer) this.service = this.addService(serverTask, props);
+
+    this.excuseSmallPlaces(serverTask);
+    this.printAddresses(props);
+  }
+
+  // The service starts copies, so it comes only once an image exists (see withServer in the constructor).
+  private addService(serverTask: FargateTaskDefinition, props: ApiStackProps) {
+    const { config } = this;
+    const names = deployNames(config);
     // The private name API Gateway's connection finds the server by; its hosted zone costs about half a dollar a month.
     const namespace = new PrivateDnsNamespace(this, 'Namespace', {
       name: `alr-${config.name}.internal`,
       vpc: props.vpc,
     });
 
-    this.service = new FargateService(this, 'Service', {
-      serviceName: `alr-${config.name}-api`,
+    const service = new FargateService(this, 'Service', {
+      serviceName: names.service,
       cluster: this.cluster,
       taskDefinition: serverTask,
-      desiredCount: noServerYet ? 0 : undefined,
       // No NAT Gateway, so the task needs its own address to reach AWS; its door lets in only API Gateway's connection (decision 0094).
       assignPublicIp: true,
       vpcSubnets: { subnetType: SubnetType.PUBLIC },
@@ -183,37 +207,25 @@ export class ApiStack extends AlrStack {
         dnsTtl: Duration.seconds(10),
       },
     });
-    if (!noServerYet) {
-      this.service
-        .autoScaleTaskCount({
-          minCapacity: config.serverTasks.min,
-          maxCapacity: config.serverTasks.max,
-        })
-        .scaleOnCpuUtilization('Cpu', {
-          targetUtilizationPercent: 60,
-          scaleInCooldown: Duration.minutes(5),
-          scaleOutCooldown: Duration.minutes(1),
-        });
-    }
+    service
+      .autoScaleTaskCount({
+        minCapacity: config.serverTasks.min,
+        maxCapacity: config.serverTasks.max,
+      })
+      .scaleOnCpuUtilization('Cpu', {
+        targetUtilizationPercent: 60,
+        scaleInCooldown: Duration.minutes(5),
+        scaleOutCooldown: Duration.minutes(1),
+      });
+    return service;
+  }
 
-    // Same image, another start command: the owner or the release runs it with `aws ecs run-task` (backend/docs/deploy.md).
-    const oneOffTask = new FargateTaskDefinition(this, 'OneOffTask', {
-      family: `alr-${config.name}-api-oneoff`,
-      cpu: 512,
-      memoryLimitMiB: 1024,
-      runtimePlatform: platform,
+  // Fixed names, so the deploy role can be allowed to hand exactly these two roles to ECS and no others.
+  private namedRole(id: string, roleName: string) {
+    return new Role(this, id, {
+      roleName,
+      assumedBy: new ServicePrincipal('ecs-tasks.amazonaws.com'),
     });
-    oneOffTask.addContainer('api', {
-      image,
-      command: ['node', 'dist/database/migrate.command.js'],
-      logging: this.logs(logGroup, 'oneoff'),
-      essential: true,
-      environment: { NODE_ENV: 'production', DATABASE_SSL: 'true' },
-      secrets: { DATABASE_URL: TaskSecret.fromSecretsManager(databaseUrl) },
-    });
-
-    this.excuseSmallPlaces(serverTask, oneOffTask);
-    this.printAddresses(oneOffTask, props);
   }
 
   private logs(logGroup: LogGroup, prefix: string) {
@@ -285,22 +297,17 @@ export class ApiStack extends AlrStack {
   }
 
   // Each exception sits next to its resource and says why it is safe (infra/CLAUDE.md).
-  private excuseSmallPlaces(
-    serverTask: FargateTaskDefinition,
-    oneOffTask: FargateTaskDefinition,
-  ) {
-    for (const task of [serverTask, oneOffTask]) {
-      suppress(task, {
-        id: 'AwsSolutions-ECS2',
-        reason:
-          'The listed settings are public names and switches, never secrets; the database address and the origin secret come from Secrets Manager.',
-      });
-      suppress(task.executionRole!.node.findChild('DefaultPolicy'), {
-        id: 'AwsSolutions-IAM5[Resource::*]',
-        reason:
-          'ECR hands out its pull token only for all repositories (GetAuthorizationToken has no narrower resource); the image pull itself is limited to our one repository.',
-      });
-    }
+  private excuseSmallPlaces(serverTask: FargateTaskDefinition) {
+    suppress(serverTask, {
+      id: 'AwsSolutions-ECS2',
+      reason:
+        'The listed settings are public names and switches, never secrets; the database address and the origin secret come from Secrets Manager.',
+    });
+    suppress(serverTask.executionRole!.node.findChild('DefaultPolicy'), {
+      id: 'AwsSolutions-IAM5[Resource::*]',
+      reason:
+        'ECR hands out its pull token only for all repositories (GetAuthorizationToken has no narrower resource); the image pull itself is limited to our one repository.',
+    });
     for (const folder of MEDIA_FOLDERS) {
       suppress(serverTask.taskRole.node.findChild('DefaultPolicy'), {
         id: `AwsSolutions-IAM5[Resource::${mediaObjectArn(this.config, `${folder}/*`)}]`,
@@ -324,16 +331,17 @@ export class ApiStack extends AlrStack {
     });
   }
 
-  private printAddresses(
-    oneOffTask: FargateTaskDefinition,
-    props: ApiStackProps,
-  ) {
+  private printAddresses(props: ApiStackProps) {
     new CfnOutput(this, 'RepositoryUri', {
       value: this.repository.repositoryUri,
     });
     new CfnOutput(this, 'ClusterName', { value: this.cluster.clusterName });
-    new CfnOutput(this, 'ServiceName', { value: this.service.serviceName });
-    new CfnOutput(this, 'OneOffTaskDefinition', { value: oneOffTask.family });
+    new CfnOutput(this, 'ServiceName', {
+      value: deployNames(this.config).service,
+    });
+    new CfnOutput(this, 'TaskDefinitionFamily', {
+      value: deployNames(this.config).taskFamily,
+    });
     new CfnOutput(this, 'PublicSubnetIds', {
       value: Fn.join(
         ',',

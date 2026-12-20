@@ -283,7 +283,7 @@ The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 databas
 3. Tell Claude "done". Claude checks read-only: `aws rds describe-db-instances` (version 18, not public, encrypted, backup days, Multi-AZ), `aws secretsmanager describe-secret` (only the description, never the value) and `aws ec2 describe-security-groups` (one rule in, port 5432, from the server's door).
 4. Apply the migrations from the server's migration step (a later pull request), never by hand.
 
-Cost per month: preview about 18, production about 126 with db.t4g.medium and a second copy (cheaper sizes in decision 0094). Choose the production size before the first production deploy.
+Cost per month: preview about 18, production about 70 with db.t4g.small and a second copy (the lead's choice of 2026-12-20, decision 0098; db.t4g.medium would be about 126). The size is one word in `lib/config/environments.ts`.
 
 ## Preview and production: how GitHub deploys the server (written 2026-12-20, decision 0099, not deployed yet)
 
@@ -298,6 +298,32 @@ Cost per month: preview about 18, production about 126 with db.t4g.medium and a 
 5. Tell Claude "done". Claude checks read-only: `aws iam get-role --role-name alr-<place>-github-deploy` (the trust has exactly the four conditions, one hour), `aws iam list-role-policies` and `get-role-policy` (only the listed actions), `aws iam list-open-id-connect-providers`.
 
 Cost: 0. Each account has its own role and each Environment its own variables, so nothing crosses from preview to production.
+
+## Preview and production: the server as code (written 2026-12-20, decision 0098, not deployed yet)
+
+**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, two secrets and the exact permissions it needs. Nothing in AWS changed. API Gateway in front of it and the alarms come in the next pull requests.
+
+| Part | Name | Notes |
+|---|---|---|
+| Image store | `alr-<place>-api` | Tags cannot be reused, scanned on every push, last 30 kept |
+| Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; preview 1 to 2 copies, production 2 to 4; a bad version rolls back by itself |
+| Roles | `alr-<place>-api-task`, `alr-<place>-api-execution` | The task role: three media folders and four Cognito steps. The execution role: pull the image, write logs, read the two secrets |
+| Secrets | `alr/<place>/api/database-url`, `alr/<place>/api/origin-secret` | The first is made by CloudFormation from the generated database password; the second by Secrets Manager. Nobody types or reads them |
+| Logs | `/alr/<place>/api` | Kept 14, 30 or 90 days |
+
+**What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
+
+1. `npx cdk diff -c env=preview alr-preview-api`, read it, then `npx cdk deploy -c env=preview alr-preview-api -c withServer=false`. The `-c withServer=false` makes the image store, roles, secrets and the task definition, but no service yet, because no image exists to start from. Cost until the server runs: about 1.40 a month (two secrets).
+2. Tell Claude "done". Claude checks read-only: `aws ecr describe-repositories`, `aws iam get-role` for the two roles, `aws ecs describe-task-definition` (x86, 256 CPU, 512 MB), `aws secretsmanager describe-secret` (the description only, never the value).
+3. **First image, by hand, once.** From the repository folder, with your own AWS login: log in to the image store (`aws ecr get-login-password --region me-central-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.me-central-1.amazonaws.com`), then `docker build --platform linux/amd64 -t <RepositoryUri output>:bootstrap backend` and `docker push` the same name. The tag `bootstrap` is the one the task definition names.
+4. **Migrate once, by hand:** `aws ecs run-task --cluster alr-preview-api --launch-type FARGATE --task-definition alr-preview-api --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds output>],securityGroups=[<ServerSecurityGroupId output>],assignPublicIp=ENABLED}" --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/migrate.command.js"]}]}'`, then read the task's log in CloudWatch (`/alr/preview/api`, stream `api/...`): `The database is up to date.` means done.
+5. `npx cdk deploy -c env=preview alr-preview-api` (without the switch): the service and its copies start (cost about 17 a month in preview). Claude checks `aws ecs describe-services` read-only: running 1, steady.
+6. Set the GitHub settings of `mobile/docs/deploy-flow.md` and run the **Deploy backend** workflow by hand. From then on it puts each new image on, runs the migration first, and the `bootstrap` image is never used again. After a `cdk deploy` that changes the server's definition (size, a setting), run the workflow once more for the same commit.
+7. First system admin: create the person in the Cognito pool, then run the definition once with the command `node dist/profiles/first-admin.command.js --email ... --name ... --cognito-id ...` (same `run-task` as step 4, details in `backend/docs/deploy.md`).
+
+**Cost per month (UAE prices, 2026-12-20):** this stack about 17 in preview and about 33 in production; with the database about 35 and about 103. The choice to run in the public rooms (80 a month cheaper than private rooms with endpoints) is in decision 0098.
+
+**Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/`: tests for names, secrets, permissions, the door and scaling in all three places.
 
 ## How to check it (read-only)
 
