@@ -2,7 +2,7 @@
 
 **In plain words:** this page lists, in one place, what the app and our server keep about people, why, where, and for how long. It is the source for three things that must say the same: the public Privacy page (issue [#133](https://github.com/scottii333/al-leith-racing/issues/133)), Apple's App Privacy answers and Google's Data safety form ([releasing.md](./releasing.md), "Privacy answers"). It is facts only: where a fact is not decided or not built yet, the line says so. It is not legal advice; a lawyer reads the final policy.
 
-**State (2026-12-20):** first list, written from the code and the docs. The website's current Privacy page covers the website only (contact form, theme, language, cookie answer) and says nothing about the app.
+**State (2026-12-20):** first list, written from the code and the docs. The website's Privacy Policy and Terms cover the website and the app since 2026-12-20 ([#519](https://github.com/scottii333/al-leith-racing/pull/519), [#521](https://github.com/scottii333/al-leith-racing/pull/521)); they are written from this page, so change them together. The owner's answers of 2026-12-20: the privacy contact is info@al-leithracing.com, the policy states no age limit, and "seen by" is to be removed from the app ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); the policy does not mention it.
 
 ## People
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | Updates (a trainer's video or photo, with a description and a feeling) | The file in our storage, a poster picture, the length, the time, edits | Trainers and owners as the rules say ([spec.md](./spec.md)) |
 | Comments, replies and likes | The words, the time, "edited" | Same |
-| Who has seen an update | The person and the last time seen | The trainer sees the owners' names ([decision 0034](./decisions/0034-seen-by.md)). Members must be told in the policy |
+| Who has seen an update | The person and the last time seen | **To be removed** ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); until then the trainer sees the owners' names ([decision 0034](./decisions/0034-seen-by.md)). The policy does not mention it, so remove it before release |
 | Horses and race entries | A trainer's own horses and races | Members, and public when marked public |
 | Reports | The reason, who reported, the state, the action taken | The system admin only |
 | Notifications | A line for each event, and whether it was read | The person it is for |
@@ -58,7 +58,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 | Expo | App updates and speed numbers (random install ID only) |
 | Apple and Google | Delivering notifications to their phones; store accounts |
 
-**To confirm before the policy is final:** the AWS region of each part in production (email cannot be sent from the UAE region, see [aws-setup.md](./aws-setup.md)), the contact address for privacy questions (the website's policy uses info@al-leithracing.com), the age rule (the app is invitation-only for adults in the stable; Apple and Google still ask the target age group) and whether "seen by" stays.
+**Still to confirm before the policy is final:** the AWS region of each part in production (email cannot be sent from the UAE region, see [aws-setup.md](./aws-setup.md)); whether real push is in the first release ([releasing.md](./releasing.md) says it is not; the policy's "only if you say yes" line is removed if so); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
 
 ## How to change it
 
