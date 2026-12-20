@@ -37,7 +37,7 @@ export const auditLog = app.table(
   (t) => [
     check(
       'audit_log_action',
-      sql`${t.action} in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report', 'create', 'update', 'reorder')`,
+      sql`${t.action} in ('invite', 'rename', 'change_role', 'remove', 'hide', 'restore', 'close_report', 'create', 'update', 'reorder', 'delete_account')`,
     ),
     index('audit_log_actor_id_idx').on(t.actorId),
     index('audit_log_target_idx').on(t.targetTable, t.targetId),

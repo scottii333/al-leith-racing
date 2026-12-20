@@ -9,6 +9,7 @@ export class FakeMemberAccounts extends MemberAccounts {
   failSending = false;
   failDeleting = false;
   failEnding = false;
+  readonly deleted: string[] = [];
   readonly disabled: string[] = [];
   readonly signedOut: string[] = [];
 
@@ -37,6 +38,7 @@ export class FakeMemberAccounts extends MemberAccounts {
         new ServiceUnavailableException('Inviting is not available right now'),
       );
     this.accounts.delete(cognitoId);
+    this.deleted.push(cognitoId);
     return Promise.resolve();
   }
 

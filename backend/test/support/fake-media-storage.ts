@@ -37,4 +37,16 @@ export class FakeMediaStorage extends MediaStorage {
   downloadLink(key: string) {
     return Promise.resolve(`https://storage.test/${key}?view`);
   }
+
+  failDeleting = false;
+  readonly deleted: string[] = [];
+
+  deleteMany(keys: string[]) {
+    if (this.failDeleting) return Promise.reject(new Error('Storage is down'));
+    for (const key of keys) {
+      this.files.delete(key);
+      this.deleted.push(key);
+    }
+    return Promise.resolve();
+  }
 }

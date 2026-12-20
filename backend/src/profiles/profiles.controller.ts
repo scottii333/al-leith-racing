@@ -14,7 +14,7 @@ import { CurrentUser } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import type { Member } from '../auth/member.js';
+import type { Member, SignedInMember } from '../auth/member.js';
 import {
   attachPhotoSchema,
   photoUploadSchema,
@@ -22,7 +22,7 @@ import {
   type PhotoUpload,
 } from '../photos/photos.schemas.js';
 import { AdminPolicy } from '../common/admin.policy.js';
-import { POSTING_LIMIT } from '../common/rate-limit.js';
+import { ACCOUNT_DELETE_LIMIT, POSTING_LIMIT } from '../common/rate-limit.js';
 import {
   acceptRulesSchema,
   accountsPageSchema,
@@ -33,6 +33,7 @@ import {
   type Invite,
   type Rename,
 } from './profiles.schemas.js';
+import { AccountDeletion } from './account-deletion.service.js';
 import { RulesAgreed } from './rules-agreed.guard.js';
 import { ProfilesService } from './profiles.service.js';
 
@@ -41,7 +42,10 @@ const idParam = { schema: z.uuid() };
 // "me" is every member's own account; "members" are the admin's tools (R13, R14, mobile/docs/admin.md).
 @Controller()
 export class ProfilesController {
-  constructor(private readonly profiles: ProfilesService) {}
+  constructor(
+    private readonly profiles: ProfilesService,
+    private readonly deletion: AccountDeletion,
+  ) {}
 
   @Get('me')
   @Can.Anyone()
@@ -91,6 +95,15 @@ export class ProfilesController {
   @HttpCode(204)
   clearPhoto(@CurrentUser() member: Member) {
     return this.profiles.clearPhoto(member);
+  }
+
+  // Only the member's own account, and only right after typing the password again (decision 0095); 204 even when it was already gone.
+  @Delete('me')
+  @Can.Anyone()
+  @HttpCode(204)
+  @Throttle(ACCOUNT_DELETE_LIMIT)
+  deleteOwn(@CurrentUser() member: SignedInMember) {
+    return this.deletion.deleteOwn(member);
   }
 
   @Get('members')

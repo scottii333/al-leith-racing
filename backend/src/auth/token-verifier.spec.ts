@@ -61,7 +61,9 @@ describe('CognitoPassCheck', () => {
   });
 
   it('accepts an access pass from our pool for our app, and gives its account id', async () => {
-    await expect(check().verify(pass())).resolves.toBe('cognito-user-1');
+    await expect(check().verify(pass())).resolves.toMatchObject({
+      cognitoId: 'cognito-user-1',
+    });
   });
 
   it.each([

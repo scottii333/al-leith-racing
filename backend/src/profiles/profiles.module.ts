@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { AdminPolicy } from '../common/admin.policy.js';
 import { PhotosModule } from '../photos/photos.module.js';
 import type { Env } from '../config/env.js';
+import { AccountDeletion } from './account-deletion.service.js';
+import { AccountDeletionRepository } from './account-deletion.repository.js';
 import { CognitoMemberAccounts, MemberAccounts } from './member-accounts.js';
 import { ProfilePolicy } from './profiles.policy.js';
 import { ProfilesController } from './profiles.controller.js';
@@ -16,6 +18,8 @@ import { TrainerAccountsController } from './trainer-accounts.controller.js';
   providers: [
     ProfilesService,
     ProfilesRepository,
+    AccountDeletion,
+    AccountDeletionRepository,
     ProfilePolicy,
     AdminPolicy,
     {

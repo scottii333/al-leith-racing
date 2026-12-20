@@ -6,6 +6,9 @@ import type { Member } from '../auth/member.js';
 // OWASP API4 and API6. Posting (comments, horses, races, phones) gets this tighter limit per address.
 export const POSTING_LIMIT = { default: { limit: 20, ttl: 60_000 } };
 
+// Deleting an account is final, so a few tries a minute is plenty.
+export const ACCOUNT_DELETE_LIMIT = { default: { limit: 3, ttl: 60_000 } };
+
 // Liking and unliking are quick taps, so they get a little more room than posting.
 export const LIKE_LIMIT = { default: { limit: 30, ttl: 60_000 } };
 

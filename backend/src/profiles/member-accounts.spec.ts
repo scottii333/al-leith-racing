@@ -91,6 +91,22 @@ describe('Cognito member accounts', () => {
     expect(command.input).toEqual({ UserPoolId: POOL, Username: SUB });
   });
 
+  it('counts a Cognito account that is already gone as deleted, so a second try after a lost answer succeeds', async () => {
+    const { accounts } = setUp(() =>
+      Promise.reject(named('UserNotFoundException')),
+    );
+    await expect(accounts.delete(SUB)).resolves.toBeUndefined();
+  });
+
+  it('does not count a refusal to delete as deleted', async () => {
+    const { accounts } = setUp(() =>
+      Promise.reject(named('NotAuthorizedException')),
+    );
+    await expect(accounts.delete(SUB)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
   it('answers 409 when Cognito already has the email', async () => {
     const { accounts } = setUp(() =>
       Promise.reject(named('UsernameExistsException')),

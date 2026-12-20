@@ -1,4 +1,5 @@
 import {
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
@@ -28,6 +29,8 @@ export abstract class MediaStorage {
   // The first bytes of the stored file, to check what it really is and not only what the uploader declared.
   abstract peek(key: string): Promise<Uint8Array>;
   abstract downloadLink(key: string): Promise<string>;
+  // Erases the files for good (account deletion, R21); a name that is already gone is not an error.
+  abstract deleteMany(keys: string[]): Promise<void>;
 }
 
 // Short on purpose: a link only has to last as long as one upload or one viewing.
@@ -93,7 +96,27 @@ export class S3MediaStorage extends MediaStorage {
       { expiresIn: DOWNLOAD_LINK_SECONDS },
     );
   }
+
+  async deleteMany(keys: string[]) {
+    for (let i = 0; i < keys.length; i += DELETE_BATCH) {
+      const answer = await this.client.send(
+        new DeleteObjectsCommand({
+          Bucket: this.bucket,
+          Delete: {
+            Objects: keys.slice(i, i + DELETE_BATCH).map((Key) => ({ Key })),
+            Quiet: true,
+          },
+        }),
+      );
+      // Quiet mode lists only the names that failed, so a refused one is not mistaken for done.
+      if (answer.Errors?.length)
+        throw new Error(`${answer.Errors.length} files were not deleted`);
+    }
+  }
 }
+
+// S3 takes at most this many names in one delete call.
+const DELETE_BATCH = 1000;
 
 // Used when no bucket is set (a computer without the development storage): posting says so, the rest works.
 export class NoMediaStorage extends MediaStorage {
@@ -108,6 +131,10 @@ export class NoMediaStorage extends MediaStorage {
   }
   downloadLink(): Promise<string> {
     return this.unavailable();
+  }
+  // Without a bucket there are no files, so there is nothing to erase.
+  deleteMany(): Promise<void> {
+    return Promise.resolve();
   }
   private unavailable(): Promise<never> {
     return Promise.reject(

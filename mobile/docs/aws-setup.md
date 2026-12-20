@@ -254,7 +254,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 **Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0095.
 
-## Preview and production: the media bucket as code (written 2026-12-20, decision 0096, not deployed yet)
+## Preview and production: the media bucket as code (written 2026-12-20, decision 0097, not deployed yet)
 
 **In plain words:** the private photo and video bucket the owner made by hand is now also written in `infra/` (the `media` stack), with the same locks, plus old-copy keeping in production and access logs. Nothing in AWS changed. Our server keeps handing the phone short-lived S3 links, so no CloudFront is made.
 

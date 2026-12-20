@@ -73,3 +73,33 @@ describe('S3MediaStorage.peek', () => {
     });
   });
 });
+
+describe('S3MediaStorage.deleteMany', () => {
+  it('sends the names in batches of at most 1000 and stays quiet when all went', async () => {
+    const send = vi.fn(() => Promise.resolve({}));
+    const storage = new S3MediaStorage('alr-test-media', {
+      send,
+    } as unknown as S3Client);
+    const keys = Array.from({ length: 2500 }, (_, i) => `updates/a/${i}.mp4`);
+    await storage.deleteMany(keys);
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('sends nothing for no files', async () => {
+    const send = vi.fn(() => Promise.resolve({}));
+    const storage = new S3MediaStorage('alr-test-media', {
+      send,
+    } as unknown as S3Client);
+    await storage.deleteMany([]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('fails when S3 says a file was not deleted, so it is not counted as done', async () => {
+    const storage = new S3MediaStorage('alr-test-media', {
+      send: () => Promise.resolve({ Errors: [{ Key: 'updates/a/b.mp4' }] }),
+    } as unknown as S3Client);
+    await expect(storage.deleteMany(['updates/a/b.mp4'])).rejects.toThrow(
+      '1 files were not deleted',
+    );
+  });
+});

@@ -22,12 +22,12 @@ export class BearerTokenProvider extends AuthenticationProvider<SignedInMember> 
   async authenticate(context: ExecutionContext) {
     const header = this.header(context, 'authorization');
     if (!header?.startsWith('Bearer ')) return null;
-    const cognitoId = await this.verifier.verify(
+    const { cognitoId, authTime } = await this.verifier.verify(
       header.slice('Bearer '.length),
     );
     const member = await this.members.findMember(cognitoId);
     if (!member) throw new AuthenticationError('Invalid or expired sign-in');
-    return { user: member };
+    return { user: { ...member, authTime } };
   }
 
   challenge() {
