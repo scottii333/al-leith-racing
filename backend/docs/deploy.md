@@ -19,6 +19,7 @@ Every environment sets the same names; only the values differ. The full list wit
 | `ORIGIN_SECRET` | unset | secret, own value | secret, own value |
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | development pool | preview pool | production pool |
 | `MEDIA_BUCKET` | development bucket | preview bucket | production bucket |
+| `OPENAI_API_KEY` | optional, in `backend/.env` | secret, from Secrets Manager (when translating goes live) | secret, own value |
 
 Preview and production are two AWS accounts with different pools, so a preview pass is refused by the production server, and no secret is shared.
 

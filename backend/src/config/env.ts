@@ -54,6 +54,20 @@ export const envSchema = z
       .string()
       .regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/)
       .optional(),
+    // The translation key lives only on the server (AWS Secrets Manager when deployed). Without it the server starts and translating says "not configured" (decision 0105).
+    OPENAI_API_KEY: z
+      .string()
+      .trim()
+      .max(300)
+      .optional()
+      .transform((value) => value || undefined),
+    // Which OpenAI model translates; the code has a default, so this is only set to change it.
+    OPENAI_TRANSLATION_MODEL: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9._-]{1,64}$/)
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
   })
   .superRefine(checkDatabaseTls)
   .superRefine(checkAppEnv)
