@@ -109,6 +109,7 @@ const REPORT_ACTION_WORDS = {
 function accountLine(entry: RecordEntry): MessageKey | undefined {
   if (entry.action === 'invite') return 'adminRecord.lines.invited';
   if (entry.action === 'rename') return 'adminRecord.lines.renamed';
+  if (entry.action === 'delete_account') return 'adminRecord.lines.accountDeleted';
   return entry.action === 'remove' ? 'adminRecord.lines.removed' : undefined;
 }
 
@@ -203,6 +204,7 @@ const ICONS: Record<RecordEntry['action'], IconName> = {
   create: 'plus-circle',
   update: 'pencil',
   reorder: 'reorder',
+  delete_account: 'user-minus',
   other: 'gear',
 };
 

@@ -8,10 +8,10 @@ type ButtonProps = {
   /** May return a promise: the button then shows a spinner and ignores taps until it ends. */
   onPress?: () => unknown;
   /**
-   * `primary` is the one main action on a screen; `secondary` is an outline only; `onPhoto` is light
-   * on a dark photo.
+   * `primary` is the one main action on a screen; `secondary` is an outline only; `danger` is red, for
+   * a final deletion; `onPhoto` is light on a dark photo.
    */
-  variant?: 'primary' | 'secondary' | 'onPhoto';
+  variant?: 'primary' | 'secondary' | 'danger' | 'onPhoto';
   /** Shows a spinner and ignores taps. Screen readers still hear the title. */
   loading?: boolean;
   disabled?: boolean;
@@ -21,6 +21,7 @@ type ButtonProps = {
 const LOOK = {
   primary: { box: 'border-primary bg-primary', text: 'text-on-primary', spinner: 'on-primary' },
   secondary: { box: 'border-primary bg-transparent', text: 'text-primary', spinner: 'primary' },
+  danger: { box: 'border-error bg-error', text: 'text-on-primary', spinner: 'on-primary' },
   // The same light button in both themes, because the photo's fade under it is dark in both.
   onPhoto: {
     box: 'border-hero-button bg-hero-button',

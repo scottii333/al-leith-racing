@@ -14,6 +14,7 @@ const TAB_OF_PAGE: Record<string, string> = {
   language: '(account)',
   contact: '(account)',
   'change-password': '(account)',
+  'delete-account': '(account)',
   'edit-profile': '(account)',
   'admin-members': '(account)',
   'admin-member': '(account)',

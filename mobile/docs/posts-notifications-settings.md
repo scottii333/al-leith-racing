@@ -86,12 +86,13 @@ For owners and the admin (since 2026-11-14, [decision 0038](./decisions/0038-acc
 | Contact us | WhatsApp, email and Instagram, the same as the website (`src/lib/data/contact.ts`). Each row shows only the number, address or handle |
 | Privacy policy, Terms of use | Open the website's pages in the app's language |
 | Sign out | Asks first, then returns to the public app |
+| Delete account (red, in its own group under Sign out) | Opens Delete account: a card that says "This cannot be undone." and what goes ("Your profile, updates, comments and likes are deleted.", and for a trainer "Your horses and races are deleted too."), a Password box with Show/Hide, and a red Delete account button. The password is typed again and checked by Cognito on a second connection that keeps its pass only in memory, so the pass kept on the phone is never replaced (`src/lib/auth/delete-account.ts`, [decision 0097](./decisions/0097-how-an-account-is-deleted.md)); our server never sees it. A wrong password shows "The password is not right." under the box and deletes nothing. The fresh pass goes to `DELETE /me`, which accepts a password typed in the last 5 minutes. On success the phone goes to the public Home with the toast "Account deleted", signed out, Face ID off and every saved copy of the member's lists gone. The only system admin gets an alert ("You are the only system admin. Hand over to another one first."); too many tries, no internet, an ended sign-in and a server problem each get their usual alert. Back is held while it works, and a second tap is dropped |
 | For testing › Test notifications (development builds only) | Opens Test notifications (above) |
 | At the bottom | The logo and "Version 1.0.0", read from the app's own settings |
 
 Since 2026-12-15 the rows carry no explanation lines (the owner's choice: short words, [conventions.md](./conventions.md) rule 9). Gone are "No need to type your password" under Face ID, the line under Test notifications, the note under Language, and the opening lines of Contact us and Change password.
 
-There are no passkeys, no "Blocked members" list and no Delete account (the owner's choice). The system admin creates and removes accounts, and members cannot sign up in the app, so the App Store's account-deletion rule (5.1.1) does not apply; a member who wants their account removed asks through Contact us. Members do not block each other: Report on a trainer's profile goes to the system admin, and the admin removing an abusive member covers the App Store's rule 1.2 (owner's choice, issue #206).
+There are no passkeys and no "Blocked members" list (the owner's choice). Members cannot sign up in the app, but Delete account is built anyway (2026-12-20, [decision 0066](./decisions/0066-account-deletion.md)), so the App Store's rule (5.1.1(v)) and Google Play's are met without anyone asking for it. Members do not block each other: Report on a trainer's profile goes to the system admin, and the admin removing an abusive member covers the App Store's rule 1.2 (owner's choice, issue #206).
 
 ## Flow (what a tap does)
 
@@ -129,6 +130,8 @@ flowchart LR
   language -->|"Back, also after the reload"| settings
   settings --> contact["Contact us"]
   settings -->|"Sign out"| public["Public Home"]
+  settings -->|"Delete account (built 2026-12-20)"| deleteAccount["Delete account: password again"]
+  deleteAccount -->|"deleted"| public
   settings -->|"Test notifications (development builds only)"| test["Test notifications"]
   test -->|"one kind, or Send all"| phone["Lock screen or banner (on this phone only)"]
   phone -->|"tap"| check{"A page of this app?"}
@@ -140,7 +143,7 @@ flowchart LR
 
 | Part | File |
 |---|---|
-| Routes (inside the Home, Races, Trainers, Horses and Account stacks) | `src/app/members/(home,races,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `language.tsx`, `contact.tsx` |
+| Routes (inside the Home, Races, Trainers, Horses and Account stacks) | `src/app/members/(home,races,trainers,horses,account)/post/[key].tsx`, `comments/[key].tsx`, `likes/[key].tsx`, `seen/[key].tsx`, `notifications.tsx`, `new-post.tsx`, `settings.tsx`, `change-password.tsx`, `delete-account.tsx`, `language.tsx`, `contact.tsx` |
 | Post page, the footer under a post, comments, likes, Seen by, the comments store (with tests) | `src/features/post/` |
 | Liking and unliking on our server, the like shown at once and put back on a failure (with tests) | `src/lib/api/likes.ts` |
 | Who watched each update: sending a Play and reading the list from our server (with tests) | `src/lib/api/update-views.ts` |
