@@ -60,6 +60,7 @@ export function ForgotEmailForm(props: EmailProps) {
   return (
     <View className="gap-md">
       <TextField
+        direction="ltr"
         label={t('signIn.email.label')}
         placeholder={t('signIn.email.placeholder')}
         value={email}
@@ -113,6 +114,7 @@ export function ForgotCodeForm(props: CodeProps) {
   return (
     <View className="gap-md">
       <TextField
+        direction="ltr"
         label={t('forgotPassword.code')}
         placeholder={t('forgotPassword.codePlaceholder')}
         value={code}

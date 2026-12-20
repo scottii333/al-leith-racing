@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { CountryFlag } from '@/components/ui/country-flag';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -24,9 +25,9 @@ export function OurStory() {
           style={{ height: size.storyPhoto }}
         />
         <View className="gap-sm p-edge">
-          <Text className="text-eyebrow uppercase tracking-wider text-muted">
+          <Eyebrow spacing="wider" className="text-eyebrow text-muted">
             {t('home.story.eyebrow')}
-          </Text>
+          </Eyebrow>
           <Text accessibilityRole="header" className="font-display text-section text-foreground">
             {t('home.story.heading')}
           </Text>

@@ -1,8 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
 import { FADE_OVER_PHOTO } from '@/features/home/photo-fade';
@@ -58,12 +59,9 @@ export function WelcomeScreen() {
         >
           <View className="flex-row items-center gap-md">
             <BrandMark />
-            <Text
-              accessibilityRole="header"
-              className="flex-1 text-caption uppercase tracking-widest text-hero-text"
-            >
+            <Eyebrow accessibilityRole="header" className="flex-1 text-caption text-hero-text">
               {t('welcome.brandLine')}
-            </Text>
+            </Eyebrow>
           </View>
 
           <View className="w-full gap-lg">

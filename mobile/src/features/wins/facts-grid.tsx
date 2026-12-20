@@ -1,5 +1,6 @@
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import type { ReportFact } from '@/features/wins/report-facts';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 
@@ -16,7 +17,9 @@ export function FactsGrid({ facts }: { facts: ReportFact[] }) {
       {facts.map((fact, index) => {
         const body = (
           <>
-            <Text className="text-eyebrow uppercase tracking-wider text-muted">{fact.label}</Text>
+            <Eyebrow spacing="wider" className="text-eyebrow text-muted">
+              {fact.label}
+            </Eyebrow>
             <Text className={`text-label ${fact.trainerKey ? 'text-primary' : 'text-foreground'}`}>
               {fact.value}
             </Text>

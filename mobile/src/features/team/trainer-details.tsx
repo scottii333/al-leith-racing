@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { radius, size } from '@/constants/theme';
 import { TrainerPhoto } from '@/features/team/trainer-photo';
 import { useTranslation } from '@/i18n';
@@ -23,9 +24,9 @@ export function TrainerDetails({ member, width }: TrainerDetailsProps) {
       </View>
       {bio ? <Text className="text-body text-foreground">{bio}</Text> : null}
       <View className="gap-compact">
-        <Text className="text-eyebrow uppercase tracking-wider text-muted">
+        <Eyebrow spacing="wider" className="text-eyebrow text-muted">
           {`${t('team.horsesWith', { name })} · ${horses.length}`}
-        </Text>
+        </Eyebrow>
         <View className="flex-row flex-wrap gap-sm">
           {horses.map((horse) => (
             <View

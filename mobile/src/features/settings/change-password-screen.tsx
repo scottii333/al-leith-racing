@@ -81,6 +81,7 @@ function PasswordFields({
   return (
     <>
       <TextField
+        direction="ltr"
         label={t('password.current')}
         value={current}
         onChangeText={setters.current}
@@ -97,6 +98,7 @@ function PasswordFields({
         }
       />
       <TextField
+        direction="ltr"
         label={t('password.new')}
         value={next}
         onChangeText={setters.next}
@@ -115,6 +117,7 @@ function PasswordFields({
         }
       />
       <TextField
+        direction="ltr"
         label={t('password.repeat')}
         value={repeat}
         onChangeText={setters.repeat}

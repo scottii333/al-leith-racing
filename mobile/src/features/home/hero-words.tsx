@@ -1,6 +1,7 @@
 import { Text } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion } from 'react-native-reanimated';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import type { HeroSlide } from '@/features/home/hero-slides';
 import { useTranslation } from '@/i18n';
 
@@ -19,9 +20,7 @@ export function HeroWords({ slide }: { slide: HeroSlide }) {
       exiting={FadeOut.duration(FADE_OUT_MS).reduceMotion(ReduceMotion.System)}
       className="gap-sm"
     >
-      <Text className="text-label uppercase tracking-widest text-hero-text">
-        {t(slide.eyebrow)}
-      </Text>
+      <Eyebrow className="text-label text-hero-text">{t(slide.eyebrow)}</Eyebrow>
       <Text className="text-display text-hero-text">{t(slide.title)}</Text>
       <Text className="text-body text-hero-text">{t(slide.description)}</Text>
     </Animated.View>

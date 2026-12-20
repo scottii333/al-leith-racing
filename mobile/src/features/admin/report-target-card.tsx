@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -106,7 +107,7 @@ function Headed({ kind, eyebrow, title, children }: HeadedProps) {
     <View className="flex-row items-center gap-md">
       <TargetTile kind={kind} />
       <View className="flex-1 gap-thin">
-        <Text className="text-eyebrow uppercase tracking-widest text-muted">{eyebrow}</Text>
+        <Eyebrow className="text-eyebrow text-muted">{eyebrow}</Eyebrow>
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={TITLE_MAX_SCALE}

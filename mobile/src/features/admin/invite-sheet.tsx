@@ -56,6 +56,7 @@ export function InviteSheet() {
         error={error('nameMissing', 'nameInitials', 'nameLetters', 'nameLong')}
       />
       <TextField
+        direction="ltr"
         label={t('admin.fields.email')}
         value={form.email}
         onChangeText={(email) => set({ email })}

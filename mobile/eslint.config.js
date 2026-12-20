@@ -5,11 +5,14 @@ const expoConfig = require('eslint-config-expo/flat');
 // into automatic checks.
 const RTL_CLASSES = '(^|\\s)-?(ml|mr|pl|pr|left|right)-|(^|\\s)text-(left|right)(\\s|$)';
 const ARBITRARY_CLASS = '(^|\\s)[a-z-]+-\\[';
+const LETTER_SPACING = '(^|\\s)tracking-';
 const HEX_COLOUR = '^#[0-9a-fA-F]{3,8}$';
 
 const message = {
   rtl: 'Use start/end classes (ms-, me-, ps-, pe-, start-, end-, text-start) so Arabic mirrors.',
   arbitrary: 'No arbitrary Tailwind values. Add a token to src/constants/tokens.json instead.',
+  spacing:
+    'Use <Eyebrow> (src/components/ui/eyebrow.tsx) for spaced capitals: letter spacing breaks joined Arabic letters.',
   hex: 'No hex colours in code. Colours live in src/constants/tokens.json.',
   open: 'Open a page with useOpenScreen() (add { navigate: true } for a page already in the app) so a quick double tap opens it once (decision 0078).',
   link: 'Give every <Link> onPress={guardLinkPress} so a quick double tap opens the page once (decision 0078).',
@@ -20,6 +23,8 @@ const forbiddenSyntax = [
   { selector: `TemplateElement[value.raw=/${RTL_CLASSES}/]`, message: message.rtl },
   { selector: `Literal[value=/${ARBITRARY_CLASS}/]`, message: message.arbitrary },
   { selector: `TemplateElement[value.raw=/${ARBITRARY_CLASS}/]`, message: message.arbitrary },
+  { selector: `Literal[value=/${LETTER_SPACING}/]`, message: message.spacing },
+  { selector: `TemplateElement[value.raw=/${LETTER_SPACING}/]`, message: message.spacing },
   { selector: `Literal[value=/${HEX_COLOUR}/]`, message: message.hex },
   {
     selector:

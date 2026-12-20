@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { caretForward } from '@/components/ui/arrow-icons';
 import { Icon } from '@/components/ui/icon';
 import { size } from '@/constants/theme';
@@ -60,12 +61,9 @@ export function TeamSection({ country, onOpen }: TeamSectionProps) {
   return (
     <View className="gap-sm">
       <View className="flex-row justify-between px-xs">
-        <Text
-          accessibilityRole="header"
-          className="text-eyebrow uppercase tracking-wider text-muted"
-        >
+        <Eyebrow spacing="wider" accessibilityRole="header" className="text-eyebrow text-muted">
           {t(`team.countries.${country}`)}
-        </Text>
+        </Eyebrow>
         <Text className="text-caption text-muted">{members.length}</Text>
       </View>
       <View className="overflow-hidden rounded-xl border border-hairline bg-surface">

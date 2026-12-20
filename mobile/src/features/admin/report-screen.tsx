@@ -2,6 +2,7 @@ import { type ReactNode, useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
@@ -106,7 +107,7 @@ function ReportFacts({ report }: { report: AdminReport }) {
 function Fact({ label, children }: { label: string; children: string }) {
   return (
     <View accessible accessibilityLabel={`${label}, ${children}`} className="gap-hair">
-      <Text className="text-eyebrow uppercase tracking-widest text-muted">{label}</Text>
+      <Eyebrow className="text-eyebrow text-muted">{label}</Eyebrow>
       <Text selectable className="text-body text-foreground">
         {children}
       </Text>

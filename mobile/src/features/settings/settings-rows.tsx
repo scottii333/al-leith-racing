@@ -1,6 +1,7 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import { I18nManager, Pressable, Switch, Text, View } from 'react-native';
 
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { CountBadge } from '@/components/ui/count-badge';
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -17,12 +18,9 @@ export function SettingsGroup({ title, footnote, children }: GroupProps) {
   return (
     <View className="gap-xs">
       {title ? (
-        <Text
-          accessibilityRole="header"
-          className="px-xs text-eyebrow uppercase tracking-widest text-muted"
-        >
+        <Eyebrow accessibilityRole="header" className="px-xs text-eyebrow text-muted">
           {title}
-        </Text>
+        </Eyebrow>
       ) : null}
       <View className="overflow-hidden rounded-card border border-hairline bg-surface">
         {rows.map((row, index) => (

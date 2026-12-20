@@ -55,6 +55,7 @@ export function SignInForm({ onSubmit, busy = false, error, onForgot, onEdit }: 
   return (
     <View className="gap-md">
       <TextField
+        direction="ltr"
         label={t('signIn.email.label')}
         placeholder={t('signIn.email.placeholder')}
         value={email}
@@ -73,6 +74,7 @@ export function SignInForm({ onSubmit, busy = false, error, onForgot, onEdit }: 
         onSubmitEditing={() => passwordRef.current?.focus()}
       />
       <TextField
+        direction="ltr"
         ref={passwordRef}
         label={t('signIn.password.label')}
         value={password}

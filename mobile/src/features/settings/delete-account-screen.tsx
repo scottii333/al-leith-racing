@@ -49,6 +49,7 @@ export function DeleteAccountScreen() {
         />
         <Consequences trainer={session?.role === 'trainer'} />
         <TextField
+          direction="ltr"
           label={t('signIn.password.label')}
           value={form.password}
           onChangeText={form.change}
