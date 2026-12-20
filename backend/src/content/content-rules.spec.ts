@@ -37,6 +37,12 @@ describe('englishText and arabicText', () => {
       '\u2069',
       '\u2028',
       '\uFEFF',
+      '\u200B',
+      '\u2060',
+      '\u00AD',
+      '\u200E',
+      '\u061C',
+      '\uFE01',
     ]) {
       expect(english.safeParse(`Cup${hidden}x`).success, hidden).toBe(false);
     }
@@ -91,6 +97,18 @@ describe('full names', () => {
     expect(englishFullName.safeParse('Karl <b>').success).toBe(false);
     expect(englishFullName.safeParse('كارل بيرك').success).toBe(false);
     expect(arabicFullName.safeParse('Karl Burke').success).toBe(false);
+  });
+});
+
+describe('hidden characters in names', () => {
+  it('are refused so two names cannot look the same', () => {
+    expect(englishFullName.safeParse('Karl\u200B Burke').success).toBe(false);
+    expect(englishFullName.safeParse('Karl\u3164 Burke').success).toBe(false);
+    expect(arabicFullName.safeParse('كارل\u2060 بيرك').success).toBe(false);
+  });
+
+  it('keep real Arabic names', () => {
+    expect(arabicFullName.safeParse('عبد الله الليث').success).toBe(true);
   });
 });
 

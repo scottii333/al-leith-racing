@@ -1,10 +1,9 @@
 import { z } from 'zod';
+import { hasHiddenCharacters } from '../common/invisible-text.js';
 import { fullNameSchema } from '../profiles/profiles.schemas.js';
 
 // Public words are shown to everyone, so the same plain-text rules apply to every field (decision 0063).
 
-// Hidden characters that make text read differently from how it is stored ("Trojan source"), plus line and paragraph separators.
-const HIDDEN_CHARACTERS = /[\u202A-\u202E\u2066-\u2069\u2028\u2029\uFEFF]/;
 const CONTROL_ONE_LINE = /\p{Cc}/u;
 const CONTROL_MULTILINE = /[^\P{Cc}\n\r\t]/u;
 const HTML_TAG = /<\s*[a-z!/?]/i;
@@ -28,7 +27,7 @@ export function plainText({ max, multiline = false }: TextOptions) {
         .string()
         .min(1, 'Required')
         .max(max)
-        .refine((text) => !HIDDEN_CHARACTERS.test(text), 'Not allowed here')
+        .refine((text) => !hasHiddenCharacters(text), 'Not allowed here')
         .refine(
           (text) =>
             !(multiline ? CONTROL_MULTILINE : CONTROL_ONE_LINE).test(text),

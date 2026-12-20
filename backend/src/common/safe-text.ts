@@ -1,12 +1,10 @@
 import { z } from 'zod';
+import { hasHiddenCharacters } from './invisible-text.js';
 
-// NUL, other control characters, line/paragraph separators and the bidi overrides and isolates
-// (U+202A-202E, U+2066-2069), which can fake the direction of text shown to other members.
-const ONE_LINE_BAD =
-  /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
+// NUL and the other control characters. Hidden and direction-changing characters are checked by hasHiddenCharacters.
+const ONE_LINE_BAD = /[\u0000-\u001f\u007f-\u009f]/u;
 // A text with paragraphs keeps its new lines and nothing else of the control range.
-const MULTILINE_BAD =
-  /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
+const MULTILINE_BAD = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/u;
 
 // With the u flag a surrogate matches only when it has no partner, which the database cannot store.
 const LONE_SURROGATE = /[\ud800-\udfff]/u;
@@ -21,7 +19,10 @@ export function safeText(max: number, options: SafeTextOptions = {}) {
     .string()
     .overwrite((text) => text.normalize('NFC').replace(/\r\n?/g, '\n').trim())
     .refine(
-      (text) => !LONE_SURROGATE.test(text) && !bad.test(text),
+      (text) =>
+        !LONE_SURROGATE.test(text) &&
+        !bad.test(text) &&
+        !hasHiddenCharacters(text),
       'Text has characters that are not allowed',
     )
     .min(options.min ?? 1)
