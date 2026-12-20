@@ -9,8 +9,8 @@ import {
   refreshesHorses,
   toStableHorse,
 } from '@/lib/api/horses';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 import { horsePhoto } from '@/lib/data/stable-horses';
-import { getAllWins } from '@/lib/data/wins';
 
 const row = {
   id: '01900000-0000-7000-8000-000000000001',
@@ -83,11 +83,11 @@ describe('toStableHorse', () => {
 });
 
 describe('toStableHorse and the public wins list', () => {
-  const [win] = getAllWins();
+  const winner = SNAPSHOT.horses.find((one) => one.id === SNAPSHOT.wins[0]?.horseId);
 
   it('gives a trainer-added horse no public wins, even when its name is a famous winner', () => {
-    if (!win) throw new Error('The wins list should not be empty');
-    const horse = readHorse({ ...row, name: `  ${win.horse.toLowerCase()} ` });
+    if (!winner) throw new Error('The wins list should not be empty');
+    const horse = readHorse({ ...row, name: `  ${winner.name.toLowerCase()} ` });
     if (!horse) throw new Error('The sample row should read as a horse');
     const card = toStableHorse(horse);
     expect(card.wins).toEqual([]);

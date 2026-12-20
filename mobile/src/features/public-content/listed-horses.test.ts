@@ -1,11 +1,8 @@
 import { buildListedHorses } from '@/features/public-content/listed-horses';
 import { buildPublicViews } from '@/features/public-content/public-views';
-import { type Language, translateIfPresent } from '@/i18n';
-import { LEGACY_TRAINER_SLUGS, LEGACY_WIN_SLUGS } from '@/lib/content/legacy-keys';
+import type { Language } from '@/i18n';
 import { SNAPSHOT } from '@/lib/content/snapshot';
-import { horseRecord, splitName } from '@/lib/data/stable-horses';
-import { TEAM_HORSES } from '@/lib/data/team-horses';
-import { getAllWins } from '@/lib/data/wins';
+import { horseRecord } from '@/lib/data/stable-horses';
 
 const listed = (language: Language) =>
   buildListedHorses(SNAPSHOT, buildPublicViews(SNAPSHOT, language).wins);
@@ -14,23 +11,22 @@ describe('the listed horses of the stable', () => {
   const horses = listed('en');
   const find = (key: string) => horses.find((horse) => horse.key === key);
 
-  it('lists every horse of the owner’s lists once, as before', () => {
-    const before = new Set(
-      Object.values(TEAM_HORSES)
-        .flat()
-        .map((entry) => splitName(entry).name),
+  it('lists every horse of a trainer once', () => {
+    const named = new Set(SNAPSHOT.trainers.flatMap((trainer) => trainer.horseIds));
+    const names = new Set(
+      SNAPSHOT.horses.filter((horse) => named.has(horse.id)).map((horse) => horse.name),
     );
-    expect(new Set(horses.map((horse) => horse.name))).toEqual(before);
+    expect(new Set(horses.map((horse) => horse.name))).toEqual(names);
     expect(new Set(horses.map((horse) => horse.key)).size).toBe(horses.length);
   });
 
   it('keeps each horse’s trainers, under the trainers’ addresses', () => {
-    const lists = TEAM_HORSES as Record<string, readonly string[]>;
     for (const horse of horses) {
-      const before = Object.entries(lists)
-        .filter(([, names]) => names.some((entry) => splitName(entry).name === horse.name))
-        .map(([key]) => LEGACY_TRAINER_SLUGS[key] ?? key);
-      expect([...horse.trainers].sort()).toEqual([...before].sort());
+      const id = SNAPSHOT.horses.find((one) => one.slug === horse.key)?.id;
+      const expected = SNAPSHOT.trainers
+        .filter((trainer) => trainer.horseIds.includes(id ?? ''))
+        .map((trainer) => trainer.slug);
+      expect([...horse.trainers].sort()).toEqual([...expected].sort());
     }
   });
 
@@ -38,12 +34,11 @@ describe('the listed horses of the stable', () => {
     'gives each horse the wins it won, newest first, in %s',
     (language) => {
       for (const horse of listed(language)) {
-        const before = getAllWins().filter((win) => win.horse === horse.name);
-        expect(horse.wins.map((win) => win.key)).toEqual(
-          before.map((win) => LEGACY_WIN_SLUGS[win.key] ?? win.key),
-        );
+        const id = SNAPSHOT.horses.find((one) => one.slug === horse.key)?.id;
+        const won = SNAPSHOT.wins.filter((win) => win.horseId === id);
+        expect(horse.wins.map((win) => win.key)).toEqual(won.map((win) => win.slug));
         expect(horse.wins.map((win) => win.race)).toEqual(
-          before.map((win) => translateIfPresent(language, `wins.${win.key}.race`)),
+          won.map((win) => (language === 'ar' ? win.raceNameAr : win.raceNameEn)),
         );
       }
     },

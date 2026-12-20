@@ -22,7 +22,7 @@
 
 ## Safety
 
-The key in the address comes from a link, so it is untrusted. `getWin` in `src/lib/data/wins.ts` only accepts a key that is really in the list; anything else shows "This race could not be found."
+The key in the address comes from a link, so it is untrusted. `findWin` in `src/features/public-content/select-public.ts` only accepts a key that is really in the public content; anything else shows "This race could not be found."
 
 ## Flow
 
