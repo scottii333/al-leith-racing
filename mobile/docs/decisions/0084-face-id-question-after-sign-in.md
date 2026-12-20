@@ -44,3 +44,6 @@
 ## Reconsider when
 
 Many people say Not now and later ask for it in Settings, or the owner wants a second reminder.
+
+## Update 2026-12-20
+On iOS 26 or newer the two pill buttons are Liquid Glass too, so the card and its buttons read as one piece (the owner's choice, after seeing both in a preview). Elsewhere, and with Reduce Transparency on, they stay the solid `tint` pills. The popup cards under input boxes are not glass any more ([0103](./0103-popup-cards-match-the-input-boxes.md)); this question is.
