@@ -2,20 +2,19 @@ import type { FeedPost } from '@/features/members/feed-post';
 import type { Language } from '@/i18n';
 import type { RaceDay } from '@/lib/data/race-days';
 import type { StableHorse } from '@/lib/data/stable-horses';
-import type { TeamMember } from '@/lib/data/team';
-import type { Win } from '@/lib/data/wins';
 import type { LocalNotice } from '@/lib/notifications';
 
-import { type Notice, noticeWords } from './notifications';
+import { type Notice, type NoticeActor, noticeWords } from './notifications';
+import type { NoticeWin } from './win-notice';
 
 type TestSources = {
   /** Newest first. */
-  wins: readonly Win[];
+  wins: readonly NoticeWin[];
   /** Soonest first. */
   raceDays: readonly RaceDay[];
   horses: readonly StableHorse[];
   posts: readonly FeedPost[];
-  team: readonly TeamMember[];
+  team: readonly NoticeActor[];
 };
 
 /**

@@ -1,12 +1,12 @@
 import type { FeedPost } from '@/features/members/feed-post';
 import { getUpcomingRaceDays } from '@/lib/data/race-days';
 import { getStableHorses } from '@/lib/data/stable-horses';
-import { getTeam } from '@/lib/data/team';
-import { getLatestWins } from '@/lib/data/wins';
+import { SNAPSHOT } from '@/lib/content/snapshot';
 import { inAppPath } from '@/lib/notifications/in-app-path';
 
 import { noticeWords } from './notifications';
 import { buildTestNotices, toLocalNotice } from './test-notices';
+import { noticeWinsOf } from './win-notice';
 
 const post: FeedPost = {
   key: '01900000-0000-7000-8000-0000000000a1',
@@ -19,11 +19,11 @@ const post: FeedPost = {
 };
 
 const sources = {
-  wins: getLatestWins(1),
+  wins: noticeWinsOf(SNAPSHOT).slice(0, 1),
   raceDays: getUpcomingRaceDays(''),
   horses: getStableHorses(),
   posts: [post],
-  team: getTeam(),
+  team: [{ name: 'Doug Watson' }],
 };
 
 describe('buildTestNotices', () => {
@@ -43,7 +43,7 @@ describe('buildTestNotices', () => {
   it('has the like and the comment come from a Team page trainer, never the update’s account', () => {
     for (const notice of notices) {
       if (notice.kind === 'postLiked' || notice.kind === 'newComment') {
-        expect(notice.by.key).not.toBe(notice.post.author.id);
+        expect(notice.by.name).not.toBe(notice.post.author.name);
       }
     }
   });

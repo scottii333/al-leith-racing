@@ -6,7 +6,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSlowWait } from '@/hooks/use-slow-wait';
 import { useTranslation } from '@/i18n';
 import { type ServerNotice, useNotices } from '@/lib/api/notifications';
-import { getLatestWins } from '@/lib/data/wins';
+import { useContent } from '@/lib/content/use-content';
 
 import { ActorAvatar, ClubAvatar } from './notice-avatar';
 import { NoticeList } from './notice-list';
@@ -21,6 +21,7 @@ import {
 } from './notifications';
 import { serverNoticeWords } from './server-notice-words';
 import { useMarkRead } from './use-mark-read';
+import { noticeWinsOf } from './win-notice';
 
 // A visitor's newest few wins start as unread; visitors have no account to keep what they have seen.
 const UNREAD_AT_START = 3;
@@ -37,7 +38,11 @@ export function NotificationsScreen({ visitor = false }: { visitor?: boolean }) 
 
 function VisitorNotifications() {
   const { language } = useTranslation();
-  const notices = useMemo(() => buildVisitorNotices(getLatestWins(VISITOR_WINS)), []);
+  const { content } = useContent();
+  const notices = useMemo(
+    () => buildVisitorNotices(noticeWinsOf(content).slice(0, VISITOR_WINS)),
+    [content],
+  );
   const [read, setRead] = useState<ReadonlySet<string>>(
     () => new Set(notices.slice(UNREAD_AT_START).map((notice) => notice.key)),
   );
@@ -91,6 +96,11 @@ function MemberNotifications() {
  */
 function MemberList({ notices, server, openedAt }: MemberListProps) {
   const { language } = useTranslation();
+  const { content } = useContent();
+  const holdsWin = useMemo(() => {
+    const slugs = new Set(content.wins.map((win) => win.slug));
+    return (slug: string) => slugs.has(slug);
+  }, [content]);
   const pull = usePullRefresh(server.reload, server.failed);
   const [shown, setShown] = useState(() => firstShown(notices));
   const grown = withArrivals(shown, notices);
@@ -105,7 +115,7 @@ function MemberList({ notices, server, openedAt }: MemberListProps) {
   });
 
   const lines = notices.map((notice): Line => {
-    const { who, text, href } = serverNoticeWords(notice, language);
+    const { who, text, href } = serverNoticeWords(notice, language, holdsWin);
     return {
       key: notice.id,
       who,

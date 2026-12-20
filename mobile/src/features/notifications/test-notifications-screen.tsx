@@ -8,10 +8,9 @@ import { useFeedPosts } from '@/features/members/feed-post';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useTranslation } from '@/i18n';
+import { useContent } from '@/lib/content/use-content';
 import { getUpcomingRaceDays, todayIso } from '@/lib/data/race-days';
 import { getStableHorses } from '@/lib/data/stable-horses';
-import { getTeam } from '@/lib/data/team';
-import { getLatestWins } from '@/lib/data/wins';
 import {
   askNotificationPermission,
   type LocalNotice,
@@ -20,6 +19,7 @@ import {
 
 import type { Notice } from './notifications';
 import { buildTestNotices, toLocalNotice } from './test-notices';
+import { noticeWinsOf } from './win-notice';
 
 /** Seconds between notifications with "Send all", so the phone can be locked in between. */
 const GAP_SECONDS = 5;
@@ -30,18 +30,19 @@ const preview = ({ title, body }: LocalNotice) => `${title}\n${body}`;
 function useTestNotices(): Notice[] {
   // The newest update from our server; with none loaded, the update kinds are left out.
   const { posts } = useFeedPosts();
+  const { content } = useContent();
   return useMemo(() => {
     const upcoming = getUpcomingRaceDays(todayIso());
     // After the last listed race day, the most recent one still shows what the words look like.
     const raceDays = upcoming.length ? upcoming : getUpcomingRaceDays('').reverse();
     return buildTestNotices({
-      wins: getLatestWins(1),
+      wins: noticeWinsOf(content).slice(0, 1),
       raceDays,
       horses: getStableHorses(),
       posts: posts ?? [],
-      team: getTeam(),
+      team: content.trainers.map((trainer) => ({ name: trainer.fullName })),
     });
-  }, [posts]);
+  }, [posts, content]);
 }
 
 /** Asks for permission, then shows the notices `gap` seconds apart (at once when `gap` is 0). */
