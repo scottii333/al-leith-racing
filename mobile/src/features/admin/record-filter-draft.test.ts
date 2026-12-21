@@ -13,8 +13,9 @@ import {
 describe('recordYears', () => {
   const at = (year: number) => `${year}-06-15T12:00:00.000Z`;
 
-  it('is this year alone while the record has no entries', () => {
+  it('is this year alone in 2026 while the record has no entries, and runs from 2026 later', () => {
     expect(recordYears([], 2026)).toEqual([2026]);
+    expect(recordYears([], 2027)).toEqual([2026, 2027]);
   });
 
   it('starts at the oldest entry and ends this year, oldest first', () => {
@@ -27,8 +28,13 @@ describe('recordYears', () => {
     );
   });
 
-  it('offers no year before the oldest entry', () => {
+  it('offers no year before the oldest entry or before 2026', () => {
     expect(recordYears([at(2026)], 2026)).toEqual([2026]);
+    expect(recordYears([at(2028)], 2028)).toEqual([2026, 2027, 2028]);
+  });
+
+  it('keeps 2026 when only the newest entries are loaded', () => {
+    expect(recordYears([at(2027), at(2027)], 2027)).toEqual([2026, 2027]);
   });
 
   it('follows the new year without a change', () => {
@@ -39,8 +45,8 @@ describe('recordYears', () => {
     expect(recordYears([at(2028), at(2026)], 2026)).toEqual([2026, 2027, 2028]);
   });
 
-  it('starts at a future entry when every entry is in the future', () => {
-    expect(recordYears([at(2028)], 2026)).toEqual([2028]);
+  it('still starts at 2026 when every entry is in the future', () => {
+    expect(recordYears([at(2028)], 2026)).toEqual([2026, 2027, 2028]);
   });
 
   it('keeps the chosen year even when the entries do not reach it', () => {
