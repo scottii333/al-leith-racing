@@ -9,8 +9,37 @@
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
 | **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`, EAS `development` profile) |
-| **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, fake or cleaned data | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
+| **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)) | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
+
+## What each environment holds today
+
+**In plain words:** one table to compare the three places, with the reason for each difference. Kept up to date when a part is deployed. Sources: development from [aws-setup.md](./aws-setup.md) (2026-12-20); preview checked read-only in the account on 2026-12-21; production is only code and plans.
+
+Legend: **done** = exists and works, **code** = written in `infra/` but not deployed, **no** = does not exist and has no code, **n/a** = not needed there.
+
+| Part | Development | Preview (Stockholm, `eu-north-1`) | Production (UAE, `me-central-1`) | Why they differ |
+|---|---|---|---|---|
+| AWS account | done: "Al Leith Racing Development" | done: "Al Leith Racing Preview", account `692739177829` | no account yet | One account per place, so one cannot reach another's data. Production waits for "Activate advanced features", which cannot be undone and ends the Free plan |
+| How it was made | done, by hand in the console | code (CDK), the owner deploys | code (CDK), same files | Hand-made in development so the owner learns AWS; CDK in the other two so they are made the same way every time |
+| Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no | Development costs nothing; preview will hold a database and a server |
+| Domain and certificate | n/a | done: certificate for `api-preview.al-leithracing.com` issued 2026-12-21 | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
+| Network (VPC) | n/a | code: `cdk diff` read on 2026-12-21, not deployed | code | In development the API and database run in Docker on the Mac |
+| Database | done: PostgreSQL in Docker, fake data | code: RDS PostgreSQL 18, 1 day of backups | code: RDS `db.t4g.small`, second copy, deletion protection, 7 days of backups | Real data needs backups and a second copy |
+| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | code | code | A pool per place so an account of one never works in another |
+| Photos and videos (S3) | done: private bucket, hand-made | code | code | Files stay apart per place |
+| API server | done: runs on this computer | code: ECS Fargate | code: ECS Fargate | A deployed place needs a server that runs all day |
+| Gateway in front of the server | n/a | code: API Gateway with an origin secret | code | Protects the server; in development nothing is public |
+| Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
+| Push messages (SNS) | no | no | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); no SNS and no Apple or Firebase key yet |
+| Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
+| Data inside | done: fake sample data | done: none, only the public content and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
+| App build | done: `com.alleithracing.app`, development build | code: `com.alleithracing.app.preview`, no build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
+| Deploy from GitHub | n/a | code: deploy role and workflow, not switched on | code: needs the owner's approval each time | Only production needs a reviewer |
+| CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
+| Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
+
+**Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"), so whether RDS and Fargate are accepted shows at the first deploy of the `data` and `api` stacks. Preview already asks for 1 day of database backups, the Free plan's likely limit.
 
 **Who uses which system:** testers (TestFlight, Google Play testing) use the preview app and the preview system; the stores' own reviewers use the production app with two review accounts. Details, the texts to paste in the stores and how the systems are kept apart: [store-review-access.md](./store-review-access.md). Preview has no sample data: testers start with the public content and an empty members' area ([decision 0108](./decisions/0108-preview-has-no-sample-data.md), which updates [0100](./decisions/0100-sample-data-only-in-preview.md)).
 
