@@ -11,9 +11,50 @@ import {
 } from './record-filter-draft';
 
 describe('recordYears', () => {
-  it('runs from 2026 to this year, oldest first', () => {
-    expect(recordYears(2028)).toEqual([2026, 2027, 2028]);
-    expect(recordYears(2026)).toEqual([2026]);
+  const at = (year: number) => `${year}-06-15T12:00:00.000Z`;
+
+  it('is this year alone while the record has no entries', () => {
+    expect(recordYears([], 2026)).toEqual([2026]);
+  });
+
+  it('starts at the oldest entry and ends this year, oldest first', () => {
+    expect(recordYears([at(2027), at(2025)], 2028)).toEqual([2025, 2026, 2027, 2028]);
+  });
+
+  it('does not depend on the order of the entries', () => {
+    expect(recordYears([at(2025), at(2027)], 2027)).toEqual(
+      recordYears([at(2027), at(2025)], 2027),
+    );
+  });
+
+  it('offers no year before the oldest entry', () => {
+    expect(recordYears([at(2026)], 2026)).toEqual([2026]);
+  });
+
+  it('follows the new year without a change', () => {
+    expect(recordYears([at(2026)], 2027)).toEqual([2026, 2027]);
+  });
+
+  it('reaches an entry dated after this year when the clock was set back', () => {
+    expect(recordYears([at(2028), at(2026)], 2026)).toEqual([2026, 2027, 2028]);
+  });
+
+  it('starts at a future entry when every entry is in the future', () => {
+    expect(recordYears([at(2028)], 2026)).toEqual([2028]);
+  });
+
+  it('keeps the chosen year even when the entries do not reach it', () => {
+    expect(recordYears([at(2026)], 2026, 2024)).toEqual([2024, 2025, 2026]);
+    expect(recordYears([at(2026)], 2026, 2028)).toEqual([2026, 2027, 2028]);
+    expect(recordYears([], 2026, 2025)).toEqual([2025, 2026]);
+  });
+
+  it('leaves the list alone when the chosen year is already in it', () => {
+    expect(recordYears([at(2025)], 2027, 2026)).toEqual([2025, 2026, 2027]);
+  });
+
+  it('skips a moment that is not a date', () => {
+    expect(recordYears(['not a date', at(2025)], 2026)).toEqual([2025, 2026]);
   });
 });
 
