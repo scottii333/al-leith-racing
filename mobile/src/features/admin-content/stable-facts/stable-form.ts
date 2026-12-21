@@ -107,12 +107,44 @@ export function formProblems(form: StableForm): { key: FigureKey; problem: Figur
   });
 }
 
+/** The figures that differ from what was loaded, in the order the tiles are drawn. */
+export function changedKeys(form: StableForm, facts: StableFigures): FigureKey[] {
+  const loaded = formFrom(facts);
+  return FIGURES.filter(({ key }) => form.digits[key] !== loaded.digits[key]).map(({ key }) => key);
+}
+
 /** True once any figure or the day differs from what was loaded. */
 export function isChanged(form: StableForm, facts: StableFigures): boolean {
-  const loaded = formFrom(facts);
-  return (
-    form.asOf !== loaded.asOf || FIGURES.some(({ key }) => form.digits[key] !== loaded.digits[key])
-  );
+  return form.asOf !== facts.asOf || changedKeys(form, facts).length > 0;
+}
+
+/** The words after a figure's number. A figure with a unit has the longest number, so it fills a whole line. */
+export const UNIT_OF: Partial<Record<FigureKey, MessageKey>> = {
+  uaePrizeAed: 'adminContent.stable.aed',
+};
+
+/** One line of tiles: two figures side by side, or a lone one that fills the line or leaves a gap. */
+export type TileRow = { keys: FigureKey[]; spacer: boolean };
+
+/** Lays a group's figures out two to a line; a wide figure takes its own line. */
+export function rowsOf(keys: readonly FigureKey[]): TileRow[] {
+  const rows: TileRow[] = [];
+  let open: FigureKey[] = [];
+  const close = () => {
+    if (open.length > 0) rows.push({ keys: open, spacer: open.length === 1 });
+    open = [];
+  };
+  for (const key of keys) {
+    if (UNIT_OF[key]) {
+      close();
+      rows.push({ keys: [key], spacer: false });
+    } else {
+      open.push(key);
+      if (open.length === 2) close();
+    }
+  }
+  close();
+  return rows;
 }
 
 /** The figures to send. Only call it when `formProblems` found none. */

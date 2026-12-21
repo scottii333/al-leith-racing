@@ -1,6 +1,7 @@
 import type { StableFigures } from '@/lib/api/admin-content-stable';
 
 import {
+  changedKeys,
   dayFrom,
   digitsOf,
   figureProblem,
@@ -11,6 +12,7 @@ import {
   isChanged,
   isoDayOf,
   maxDigits,
+  rowsOf,
   uaeToday,
 } from './stable-form';
 
@@ -105,5 +107,53 @@ describe('the day', () => {
     // 23:30 UTC on the 19th is already 03:30 on the 20th in Dubai.
     expect(isoDayOf(uaeToday(new Date('2026-12-19T23:30:00Z')))).toBe('2026-12-20');
     expect(isoDayOf(uaeToday(new Date('2026-12-20T10:00:00Z')))).toBe('2026-12-20');
+  });
+});
+
+describe('the changed figures', () => {
+  const form = formFrom(LOADED);
+
+  it('names none when nothing was typed', () => {
+    expect(changedKeys(form, LOADED)).toEqual([]);
+  });
+
+  it('names each figure that differs, in tile order, and ignores the day', () => {
+    const typed = {
+      ...form,
+      asOf: '2026-12-13',
+      digits: { ...form.digits, uaePrizeAed: '1', horsesTotal: '104' },
+    };
+    expect(changedKeys(typed, LOADED)).toEqual(['horsesTotal', 'uaePrizeAed']);
+  });
+
+  it('forgets a figure typed back to what it was', () => {
+    const typed = { ...form, digits: { ...form.digits, stables: '15' } };
+    expect(changedKeys({ ...typed, digits: { ...typed.digits, stables: '14' } }, LOADED)).toEqual(
+      [],
+    );
+  });
+});
+
+describe('the tile rows', () => {
+  it('puts four figures in two lines of two', () => {
+    expect(rowsOf(['horsesTotal', 'stables', 'countries', 'winsTotal'])).toEqual([
+      { keys: ['horsesTotal', 'stables'], spacer: false },
+      { keys: ['countries', 'winsTotal'], spacer: false },
+    ]);
+  });
+
+  it('leaves a gap beside the last of an odd group', () => {
+    expect(rowsOf(['franceWins', 'ukWins', 'europePlacings'])).toEqual([
+      { keys: ['franceWins', 'ukWins'], spacer: false },
+      { keys: ['europePlacings'], spacer: true },
+    ]);
+  });
+
+  it('gives the prize money, which has a unit, a whole line', () => {
+    expect(rowsOf(['uaeWins', 'uaeRuns', 'uaePlacings', 'uaePrizeAed'])).toEqual([
+      { keys: ['uaeWins', 'uaeRuns'], spacer: false },
+      { keys: ['uaePlacings'], spacer: true },
+      { keys: ['uaePrizeAed'], spacer: false },
+    ]);
   });
 });

@@ -30,6 +30,15 @@ export const inputText: TextStyle = {
   textAlignVertical: 'center',
 };
 
+/** The big figure in a tile of the stable numbers: digits of equal width, so the thousands marks line up between tiles. */
+export const figureText: TextStyle = {
+  fontSize: tokens.typography.figure.size,
+  fontWeight: '600',
+  fontVariant: ['tabular-nums'],
+  includeFontPadding: false,
+  textAlignVertical: 'center',
+};
+
 /** Text style for typing boxes with several lines: the words start at the top. */
 export const multilineInputText: TextStyle = {
   includeFontPadding: false,

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { DateField } from '@/components/ui/date-field';
 import { ErrorText } from '@/components/ui/error-text';
-import { SettingsGroup } from '@/features/settings/settings-rows';
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { useTranslation } from '@/i18n';
 import {
   STABLE_FACTS_PATH,
@@ -14,8 +14,9 @@ import { useContentWrite } from '@/lib/api/admin-content-write';
 
 import { ContentForm } from '../shared/content-form';
 import { useContentSave } from '../shared/use-content-save';
-import { StableFigureRow } from './stable-figure-row';
+import { StableFigureGroup } from './stable-figure-group';
 import {
+  changedKeys,
   dayFrom,
   digitsOf,
   type FigureKey,
@@ -25,7 +26,6 @@ import {
   GROUPS,
   isChanged,
   isoDayOf,
-  LABEL_OF,
   maxOf,
   uaeToday,
 } from './stable-form';
@@ -47,6 +47,8 @@ export function StableEditor({ facts, reload }: StableEditorProps) {
   const [form, setForm] = useState(() => formFrom(facts));
   const problems = formProblems(form);
   const dirty = isChanged(form, facts);
+  const changed = changedKeys(form, facts);
+  const invalid = problems.map((problem) => problem.key);
 
   const saving = useContentSave({
     kind: 'stable',
@@ -80,31 +82,29 @@ export function StableEditor({ facts, reload }: StableEditorProps) {
     >
       <ErrorText text={note} />
       {GROUPS.map((group) => (
-        <SettingsGroup key={group.title} title={t(group.title)}>
-          {group.keys.map((key) => (
-            <StableFigureRow
-              key={key}
-              testID={`stable-${key}`}
-              label={t(LABEL_OF[key])}
-              digits={form.digits[key]}
-              onChangeText={type(key)}
-              invalid={problems.some((problem) => problem.key === key)}
-            />
-          ))}
-        </SettingsGroup>
+        <StableFigureGroup
+          key={group.title}
+          title={t(group.title)}
+          keys={group.keys}
+          form={form}
+          changed={changed}
+          invalid={invalid}
+          onType={type}
+        />
       ))}
-      <SettingsGroup title={t('adminContent.stable.groups.asOf')}>
-        <View className="px-md py-xs">
-          <DateField
-            label={t('adminContent.stable.date')}
-            mode="date"
-            value={dayFrom(form.asOf)}
-            maximumDate={uaeToday()}
-            placeholder={t('adminContent.stable.datePlaceholder')}
-            onChange={(day) => setForm((now) => ({ ...now, asOf: isoDayOf(day) }))}
-          />
-        </View>
-      </SettingsGroup>
+      <View className="gap-sm">
+        <Eyebrow accessibilityRole="header" className="px-xs text-eyebrow text-muted">
+          {t('adminContent.stable.groups.asOf')}
+        </Eyebrow>
+        <DateField
+          label={t('adminContent.stable.date')}
+          mode="date"
+          value={dayFrom(form.asOf)}
+          maximumDate={uaeToday()}
+          placeholder={t('adminContent.stable.datePlaceholder')}
+          onChange={(day) => setForm((now) => ({ ...now, asOf: isoDayOf(day) }))}
+        />
+      </View>
     </ContentForm>
   );
 }
