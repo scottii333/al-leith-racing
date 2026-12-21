@@ -8,7 +8,7 @@ import { CONTENT_KEY } from '@/lib/content/use-content';
 type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 
 /**
- * The reasons our server refuses a content change on purpose, by the `errorCode` of its 409 and 400
+ * The reasons our server refuses a content change on purpose, by the `errorCode` of its 409, 400 and 503
  * (contract: backend/docs/content-api.md, section 9). Each has its own short words.
  */
 export const CONTENT_REFUSALS = [
@@ -20,6 +20,8 @@ export const CONTENT_REFUSALS = [
   'alt_required',
   'limit_reached',
   'reference_not_found',
+  'translation_not_configured',
+  'translation_failed',
 ] as const;
 export type ContentRefusal = (typeof CONTENT_REFUSALS)[number];
 

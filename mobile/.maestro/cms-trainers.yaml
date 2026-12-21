@@ -39,14 +39,13 @@ env:
 - extendedWaitUntil:
     visible: 'Edit trainer'
     timeout: 5000
-- assertVisible: 'Name · English'
-- tapOn:
-    text: 'Name · Arabic'
-    index: 1
+- assertVisible: 'Name'
+- assertNotVisible: 'Name · Arabic'
+- tapOn: 'Karl Burke'
 - eraseText: 40
-- inputText: 'Karl Burke'
+- inputText: 'K Burke'
 - tapOn: 'Save'
-- assertVisible: 'Write the name in Arabic letters.'
+- assertVisible: 'Please write the full name, not initials.'
 
 # Cancel with a change asks first; Discard leaves with nothing saved.
 - tapOn: 'Cancel'

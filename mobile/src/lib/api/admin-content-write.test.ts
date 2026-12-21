@@ -29,6 +29,8 @@ describe('contentProblemFor', () => {
     'alt_required',
     'limit_reached',
     'reference_not_found',
+    'translation_not_configured',
+    'translation_failed',
   ])('keeps the rule %s as its own reason', (code) => {
     expect(contentProblemFor({ ok: false, problem: 'conflict', code })).toBe(code);
   });

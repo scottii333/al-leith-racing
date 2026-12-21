@@ -14,26 +14,20 @@ const at = (id: string, tail = '') => `${BASE}/${encodeURIComponent(id)}${tail}`
 /** The boxes of a trainer as they are saved: trimmed, and left out when empty. */
 export type TrainerFields = {
   fullName: string;
-  fullNameAr: string;
   country: TrainerCountry;
   knownFor?: string;
   bioEn?: string;
-  bioAr?: string;
   photoAltEn?: string;
-  photoAltAr?: string;
 };
 
-/** The body our server takes (contract section 5): every box, an empty one as `null`, nothing else. */
+/** The body our server takes (contract section 5): English boxes only, an empty one as `null`; the server writes the Arabic. */
 export function trainerBody(fields: TrainerFields) {
   return {
     fullName: fields.fullName,
-    fullNameAr: fields.fullNameAr,
     country: fields.country,
     knownFor: fields.knownFor ?? null,
     bioEn: fields.bioEn ?? null,
-    bioAr: fields.bioAr ?? null,
     photoAltEn: fields.photoAltEn ?? null,
-    photoAltAr: fields.photoAltAr ?? null,
   };
 }
 

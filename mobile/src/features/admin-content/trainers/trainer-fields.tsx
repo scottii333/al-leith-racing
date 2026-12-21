@@ -4,7 +4,6 @@ import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
 import { TRAINER_COUNTRIES } from '@/lib/api/admin-content-trainers';
 
-import { BilingualField } from '../shared/bilingual-field';
 import { ContentField } from '../shared/content-field';
 import { oneLine, type TrainerForm } from './trainer-form';
 import { BIO_MAX, KNOWN_FOR_MAX, type TrainerBox, type TrainerProblems } from './trainer-input';
@@ -28,22 +27,13 @@ export function TrainerFields({ form, problems, onChange }: FieldsProps) {
       <ContentField
         label={t('adminContent.trainers.name')}
         language="en"
+        showLanguage={false}
         value={form.fullName}
         onChangeText={(fullName) => onChange({ fullName })}
         placeholder={t('adminContent.trainers.placeholders.name')}
         autoCapitalize="words"
         autoCorrect={false}
         error={words('fullName')}
-      />
-      <ContentField
-        label={t('adminContent.trainers.name')}
-        language="ar"
-        value={form.fullNameAr}
-        onChangeText={(fullNameAr) => onChange({ fullNameAr })}
-        placeholder={t('adminContent.trainers.placeholders.nameAr')}
-        autoCapitalize="none"
-        autoCorrect={false}
-        error={words('fullNameAr')}
       />
       <SelectField
         tone="form"
@@ -64,22 +54,17 @@ export function TrainerFields({ form, problems, onChange }: FieldsProps) {
         autoCorrect={false}
         error={words('knownFor')}
       />
-      <BilingualField
+      <ContentField
         label={t('adminContent.trainers.bio')}
+        language="en"
+        showLanguage={false}
         limit={BIO_MAX}
         multiline
-        english={{
-          value: form.bioEn,
-          onChangeText: (bioEn) => onChange({ bioEn: oneLine(bioEn) }),
-          placeholder: t('adminContent.trainers.placeholders.bioEn'),
-          error: words('bioEn'),
-        }}
-        arabic={{
-          value: form.bioAr,
-          onChangeText: (bioAr) => onChange({ bioAr: oneLine(bioAr) }),
-          placeholder: t('adminContent.trainers.placeholders.bioAr'),
-          error: words('bioAr'),
-        }}
+        value={form.bioEn}
+        onChangeText={(bioEn) => onChange({ bioEn: oneLine(bioEn) })}
+        placeholder={t('adminContent.trainers.placeholders.bioEn')}
+        autoCapitalize="sentences"
+        error={words('bioEn')}
       />
     </>
   );

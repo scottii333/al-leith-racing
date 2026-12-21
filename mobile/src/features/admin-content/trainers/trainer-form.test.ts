@@ -24,20 +24,17 @@ const TRAINER: ContentTrainer = {
 
 describe('formOf and fieldsOf', () => {
   it('fills the boxes from a trainer, an empty one as empty text', () => {
-    expect(formOf(TRAINER)).toMatchObject({ bioEn: '', photoAltAr: '', horseIds: ['h1', 'h2'] });
+    expect(formOf(TRAINER)).toMatchObject({ bioEn: '', photoAltEn: '', horseIds: ['h1', 'h2'] });
   });
 
   it('gives the boxes as saved: trimmed, and left out when empty', () => {
     const form = { ...formOf(TRAINER), fullName: '  Karl   Burke ', knownFor: '   ' };
     expect(fieldsOf(form)).toEqual({
       fullName: 'Karl Burke',
-      fullNameAr: 'كارل بيرك',
       country: 'uk',
       knownFor: undefined,
       bioEn: undefined,
-      bioAr: undefined,
       photoAltEn: undefined,
-      photoAltAr: undefined,
     });
   });
 

@@ -13,6 +13,8 @@ export type ContentFieldProps = Pick<
   /** What the box holds, such as "Name"; the language is added to it. */
   label: string;
   language: FieldLanguage;
+  /** False for a box that has no twin in the other language, so its label is just the name. */
+  showLanguage?: boolean;
   /** Said after the label in a lighter colour, such as "Optional". */
   note?: string;
   /** The most letters the box takes; it shows "88 / 240" under the box and stops typing there. */
@@ -25,12 +27,18 @@ export type ContentFieldProps = Pick<
  * One box of a content form, held to one language: "Name · English" types left to right and "Name ·
  * Arabic" right to left, in either app language, as the canvas draws them (decision 0092).
  */
-export function ContentField({ label, language, limit, value = '', ...rest }: ContentFieldProps) {
+export function ContentField({
+  label,
+  language,
+  showLanguage = true,
+  limit,
+  value = '',
+  ...rest
+}: ContentFieldProps) {
   const { t } = useTranslation();
-  const named = t('adminContent.fieldLabel', {
-    label,
-    language: t(`adminContent.languages.${language}`),
-  });
+  const named = showLanguage
+    ? t('adminContent.fieldLabel', { label, language: t(`adminContent.languages.${language}`) })
+    : label;
   return (
     <View className="gap-xs">
       <TextField
