@@ -2,7 +2,7 @@
 
 **In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Nothing here is switched on yet: the accounts, the servers and the GitHub settings below do not exist until the owner makes them, one small step at a time.
 
-**State (2026-12-20):** the workflow that deploys the server is written and does nothing until the owner sets the GitHub settings in step 6. The AWS setup (`infra/`) has the network, database, sign-in, files and the GitHub sign-in roles as code. The server itself (the `api` stack) has its container, secrets and permissions as code; API Gateway and alarms come next ([decision 0098](./decisions/0098-server-as-code.md)). Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
+**State (2026-12-21):** preview is switched on and has deployed once by GitHub (image, migration, service, health check all passed; the three tries are in [aws-setup.md](./aws-setup.md), step 17). Production is not set up yet. The AWS setup (`infra/`) has the network, database, sign-in, files, server and the GitHub sign-in role as code. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
 
 ## The three places, and why they never mix
 
@@ -36,7 +36,7 @@ Each step is small, and the owner says "done" before the next one.
 4. **Deploy the stacks in this order**, preview first, each with `cdk diff` read first and `cdk deploy` run by the owner: `network`, `data`, `auth`, `media`, `api`, `pipeline`. The `pipeline` stack makes the GitHub sign-in provider and the deploy role; its output `DeployRoleArn` is a public address, not a secret. Claude checks each stack read-only afterwards.
 5. **Create the first system admin** in the preview pool (as on 2026-12-14), and the one-off database setup. Then run the public content task. Preview and production both get the public content and no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md), which updates [0100](./decisions/0100-sample-data-only-in-preview.md)); the steps are in [backend deploy.md](../../backend/docs/deploy.md#order-in-a-new-environment).
 6. **Tell GitHub about the preview place** (Settings, Environments, no keys anywhere):
-   - Create the Environment `preview`. Under "Deployment branches" allow only `main`.
+   - Use the Environment `Preview` that already exists (GitHub ignores letter case in Environment names, so a lowercase `preview` cannot be made next to Vercel's). It was left without a branch limit on purpose, so Vercel is not affected.
    - In it, add three **variables** (not secrets): `AWS_REGION` (`eu-north-1` for preview, `me-central-1` for production), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and, when the server has its address, `API_HEALTH_URL` (the server's `/health` address, so the deploy checks it answers).
    - In Settings, Secrets and variables, Actions, Variables (the repository ones), add `PREVIEW_DEPLOY_ENABLED` = `true`. This is the switch: delete it or set it to anything else and preview deploys stop.
 7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
@@ -54,7 +54,7 @@ The deploy role can run any code a deploy workflow run tells it to, with the pro
 State checked read-only on 2026-12-20: environments `Preview` and `Production` exist with **no reviewers and no branch limit** (they look like the ones Vercel made, and the case of the names differs from the workflow's `preview` and `production`); `main` has **no protection**; workflow default permission is read-only and Actions cannot approve pull requests (good); secret scanning and push protection are on (good); "require actions pinned to a commit" is off.
 
 **1. The Environment `production` (Settings, Environments)**
-- [ ] Name written exactly `production` (lowercase). The AWS trust rule compares the name letter for letter, so before the first run check the name GitHub puts in the sign-in token: a wrong case makes AWS refuse the deploy (safe, but confusing). If Vercel's `Production` must stay, make a separate lowercase one.
+- [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
 - [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
 - [ ] "Deployment branches and tags": "Selected branches", only `main`.
 - [ ] "Allow administrators to bypass" off.
@@ -62,7 +62,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 - [ ] The repository variable `PRODUCTION_DEPLOY_ENABLED` stays unset until go-live.
 
 **2. The Environment `preview`**
-- [ ] Lowercase name, "Selected branches" = `main` only. It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
+- [x] The existing `Preview` is used as it is (no branch limit, so Vercel is not affected). It has no reviewer on purpose: preview deploys itself on every push to `main`, which is why the next block matters even more.
 
 **3. Rules for the `main` branch (Settings, Rules, Rulesets, or Branches)**
 - [ ] Require a pull request before merging, and the checks `check` (Mobile check, Backend check and Infra check) green; require the branch to be up to date.

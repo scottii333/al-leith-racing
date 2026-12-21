@@ -44,3 +44,8 @@
 ## Reconsider when
 
 A second developer joins (add reviewers and branch rules), the server moves off ECS, or the owner wants infrastructure deploys from CI (then only with a role limited to one stack, a protected Environment and `cdk diff` shown first).
+
+## What the first real run taught (2026-12-21)
+
+- GitHub treats Environment names without regard to letter case, so preview uses the Environment `Preview` that Vercel made; production needs a name Vercel does not use.
+- The role's ECR statement needs `ecr:BatchGetImage` as well, because `docker push` reads the manifest at the end (pull request #545). It is still limited to the one repository.
