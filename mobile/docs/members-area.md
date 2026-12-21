@@ -25,7 +25,7 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 
 The design the owner chose ("option B", 2026-11-07, previews: https://claude.ai/artifact/Vqa9Yb2iLy4DSiT7ppCvxx):
 
-1. **Header:** the stable's logo and name and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
+1. **Header:** the stable's logo and name, **Public pages** (a globe, since 2026-12-21, issue #583: opens the public Home on top, and its Account tab or Back returns) and **Notifications** (the bell). New update moved to the menu's + (trainers only, 2026-11-14). See [posts-notifications-settings.md](./posts-notifications-settings.md).
 2. **Trainers (owners and the admin):** every trainer account from our server (`GET /trainer-accounts`, since 2026-12-16) as cards with their photo (or the Al Leith logo) and full name, that swipe sideways, and "See all N", which switches to the Trainers tab (2026-11-14). Hidden when there is no trainer account. See [horses-and-profiles.md](./horses-and-profiles.md).
 3. **The feed:** the club's internal updates. Each post shows:
    - who posted it: the trainer's account as photo (or the Al Leith logo) and full name, then "Trainer · 16 Dec 2026, 6:42 pm" (the day and time it was posted, 12-hour, in the phone's own time zone and language, so a member in the UK sees their own local time); tapping it opens their profile, and " · edited" after the time once the trainer has changed the update, for everyone (built 2026-12-19, rule R25); on a trainer's own update a "…" opens Edit update and Remove update (feed only, built 2026-12-19, rules R25 and R26),

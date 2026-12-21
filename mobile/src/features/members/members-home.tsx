@@ -20,6 +20,7 @@ import { useTranslation } from '@/i18n';
 import type { FeedPost } from './feed-post';
 import { PostCard } from './post-card';
 import { PostCardPlaceholders } from './post-card-placeholder';
+import { PublicPagesButton } from './public-pages-button';
 import { UpdatesFilterBar, UpdatesFilterSheet } from './updates-filter';
 import { useMarkUpdatesSeen } from './use-mark-updates-seen';
 import { useOwnerFeed } from './use-owner-feed';
@@ -191,6 +192,7 @@ function MembersHeader({ edge }: { edge: number }) {
       >
         {t('home.title')}
       </Text>
+      <PublicPagesButton />
       <NotificationBell />
     </View>
   );

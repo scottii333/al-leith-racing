@@ -1,12 +1,15 @@
+import { useNavigation, useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
 import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-tab-bar';
 import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
 import { type TabPicture, tabIcons } from '@/constants/tab-icons';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { leavePublicPages } from '@/features/members/leave-public-pages';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
+import { useSession } from '@/lib/session';
 
 /**
  * The public menu on both phones: one capsule drawn by the app, icons only (each still named for
@@ -23,6 +26,10 @@ const PICTURES: Record<string, TabPicture> = {
 export default function TabsLayout() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
+  const router = useRouter();
+  const rootStack = useNavigation().getParent();
+  // A signed-in person who opened the public pages from Updates gets Account here, not Sign in (issue 583).
+  const signedIn = useSession() !== undefined;
   const scheme = useScheme();
 
   return (
@@ -54,17 +61,19 @@ export default function TabsLayout() {
             tabBarIcon: capsuleIcon(tabIcons.wins),
           }}
         />
-        {/* The tap opens the full-screen Sign in instead, so the tab people were on stays chosen. */}
+        {/* The tap opens Sign in (or, when signed in, the members' area) instead, so the tab people were on stays chosen. */}
         <Tabs.Screen
           name="sign-in-tab"
           options={{
-            tabBarAccessibilityLabel: t('tabs.signIn'),
+            tabBarAccessibilityLabel: signedIn ? t('members.tabs.account') : t('tabs.signIn'),
             tabBarIcon: capsuleIcon(tabIcons.account),
           }}
           listeners={{
             tabPress: (event) => {
               event.preventDefault();
-              openScreen('/sign-in');
+              // A quick double tap must not close the members' page under the public ones too.
+              if (!signedIn) openScreen('/sign-in');
+              else if (claimAppOpen()) leavePublicPages({ rootStack, replace: router.replace });
             },
           }}
         />

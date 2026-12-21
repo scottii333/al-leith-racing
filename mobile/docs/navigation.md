@@ -9,13 +9,15 @@
 | Home | `/home` | `src/app/(tabs)/home.tsx` | Latest result, latest wins, numbers, team, our story. See [home-screen.md](./home-screen.md). |
 | Team | `/team` | `src/app/(tabs)/team.tsx` | The trainers by country; a trainer opens a sheet. See [team-screen.md](./team-screen.md). |
 | Wins | `/achievements` | `src/app/(tabs)/achievements.tsx` | Results at a glance, filters, every win by season. Renamed from "Achievements" on 2026-11-06 (approved design); the address stays `/achievements`, as on the website. See [wins-screen.md](./wins-screen.md). |
-| Sign in | (opens `/sign-in`) | `src/app/(tabs)/sign-in-tab.tsx` | Never shown: the menu catches its tap (`preventDefault`) and opens the full-screen [Sign in](./sign-in.md), so the tab people were on stays chosen (the same way as the trainers' +). Person icon (`user-circle`). |
+| Sign in | (opens `/sign-in`) | `src/app/(tabs)/sign-in-tab.tsx` | Never shown: the menu catches its tap (`preventDefault`) and opens the full-screen [Sign in](./sign-in.md), so the tab people were on stays chosen (the same way as the trainers' +). Person icon (`user-circle`). **While signed in (since 2026-12-21, [#583](https://github.com/scottii333/al-leith-racing/issues/583)) it is named Account, and a tap goes back to the members' area** (to the tab the person left; Updates if nothing is under) instead of opening Sign in (`leavePublicPages`, `src/features/members/leave-public-pages.ts`). |
 
 Horses, Calendar and News are not tabs. They will be pages opened from Home (for example from cards or sections), like on the website. The bar itself is `src/app/(tabs)/_layout.tsx`. The temporary pages use one shared piece, `src/components/ui/screen-placeholder.tsx`. Each real screen replaces its temporary page when it is designed.
 
 ## The top of Home
 
 The header (`src/features/home/home-header.tsx`) has today's date, the name, a **bell** (Notifications) and a **Search** button beside it (since 2026-12-15). Search opens its own page over Home (`src/app/search.tsx`), with the keyboard ready; Back returns to Home. Team and Wins have no buttons at the top any more, because Sign in is in the menu.
+
+**Public pages for a signed-in person (since 2026-12-21, [#583](https://github.com/scottii333/al-leith-racing/issues/583), owner's choice):** the members' Updates header (trainer, owner and admin) has a globe button, **Public pages**, beside the bell. It opens this Home on top of the members' area (`PublicPagesButton`, `src/features/members/public-pages-button.tsx`); the menu's last tab then says Account and returns, and Back does too. The bell on this Home still opens the public list. Closing the app and opening it again lands in the members' area as before. Maestro: `.maestro/public-pages.yaml`.
 
 The round buttons are glass on iPhone with iOS 26 or newer, and plain white circles with a soft shadow elsewhere (`src/components/ui/glass-pill.tsx`). In Arabic the header mirrors.
 
@@ -60,6 +62,7 @@ How it works:
 | Race report `/win/<key>` | The page it came from (Home, Wins, Search, a horse) | Home; Updates when signed in | The Welcome screen |
 | Notifications (visitor) `/notifications` | Home | Home | The Welcome screen |
 | A trainer's sheet `/trainer/<key>` | Team, the report or Search it came from | Team | The Welcome screen |
+| Public Home `/home`, opened from the globe on Updates (signed in, since 2026-12-21) | Back, or the menu's Account tab, to the members' tab the person left | Updates | (new page) |
 | Search `/search` | Home | The Welcome screen (nothing links to Search today; the same known limit as Sign in) | Was a tab |
 | Sign in `/sign-in` | The page it came from | The Welcome screen (unchanged: the start of the public app) | Same |
 | A horse `/members/horse/<key>` | The list, profile or notification it came from | The Horses list, in Horses | The Updates list, in Updates |
@@ -77,6 +80,8 @@ How it works:
 | A page that is not found (horse, race report, update, profile, trainer, account, report) | The page it came from | The page under it in its tab; Home or Team when nothing is | No Back at all |
 | An account's page `/members/admin-member/<id>` (admin) | The page it came from: Members, or the report's Open profile | Members, in Account | Members, even from a report |
 | Add race, Add horse, Filter sheets, the horse list in Add race | Close the sheet (the horse list returns to the form) | — | Android Back closed the whole Add race form from the horse list |
+
+**Known limit (2026-12-21):** a tapped notification while the public pages are open from the globe opens its page on top of them, so Back goes to the public pages first. Issue #585.
 
 **One known limit.** For a public page opened by a link (race report, visitor Notifications, a trainer's sheet), the Back button goes to Home or Team, but the phone's own gesture (Android Back, the iPhone edge swipe, or swiping the trainer's sheet down) still shows the Welcome screen, the page under it. That is the start of the public app, not another tab, and it leads to Home in one slide.
 
