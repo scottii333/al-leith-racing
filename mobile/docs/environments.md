@@ -28,8 +28,8 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
 | Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, no accounts yet | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | done: deployed 2026-12-21, private bucket and log bucket | code | Files stay apart per place |
-| API server | done: runs on this computer | code: ECS Fargate | code: ECS Fargate | A deployed place needs a server that runs all day |
-| Gateway in front of the server | n/a | code: API Gateway with an origin secret | code | Protects the server; in development nothing is public |
+| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200, the database is reached), first image `bootstrap` by hand | code: ECS Fargate | A deployed place needs a server that runs all day |
+| Gateway in front of the server | n/a | done: API Gateway with an origin secret, on the address AWS made (our own address waits for the DNS record) | code | Protects the server; in development nothing is public |
 | Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
 | Push messages (SNS) | no | no | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); no SNS and no Apple or Firebase key yet |
 | Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
@@ -39,7 +39,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
 | Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
 
-**Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). RDS is accepted (the database deployed). Whether Fargate is accepted shows at the `api` deploy.
+**Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). RDS is accepted (the database deployed). Fargate is accepted too: the migration task and the server ran on 2026-12-21.
 
 **Who uses which system:** testers (TestFlight, Google Play testing) use the preview app and the preview system; the stores' own reviewers use the production app with two review accounts. Details, the texts to paste in the stores and how the systems are kept apart: [store-review-access.md](./store-review-access.md). Preview has no sample data: testers start with the public content and an empty members' area ([decision 0108](./decisions/0108-preview-has-no-sample-data.md), which updates [0100](./decisions/0100-sample-data-only-in-preview.md)).
 
