@@ -103,14 +103,14 @@ Why a role and not an access key: a stored key works until someone deletes it, s
 | Name | `alr-dev-api-cognito-members` | Says who uses it (the dev API) and for what (member accounts) |
 | Type | Customer managed (our own) | AWS's ready-made Cognito policies allow far more than we need |
 | Allowed actions | `AdminCreateUser` (invite), `AdminGetUser` (look up), `AdminDisableUser` (block), `AdminDeleteUser` (delete, also to undo a failed invite), `AdminUserGlobalSignOut` (sign out everywhere when someone is removed) | Only what the admin tools need (least privilege) |
-| Where | Only the dev user pool: `arn:aws:cognito-idp:eu-north-1:627368817173:userpool/eu-north-1_iZByxbCxz` | It cannot touch any other pool or any other AWS service |
+| Where | Only the dev user pool: `arn:aws:cognito-idp:eu-north-1:<dev account number>:userpool/eu-north-1_iZByxbCxz` | It cannot touch any other pool or any other AWS service |
 
 ### Step 2: the role (who may borrow the policy)
 
 | Setting | Value | Why |
 |---|---|---|
 | Name | `alr-dev-api-local` | The dev API, running on the developer computer |
-| Trusted entity | This AWS account (`627368817173`, shown by AWS as `:root`, which means "this account", not the root user) | Only logins inside our own account that are allowed to use roles, such as the owner's `aws login`. Nobody outside. |
+| Trusted entity | This AWS account (`<dev account number>`, shown by AWS as `:root`, which means "this account", not the root user) | Only logins inside our own account that are allowed to use roles, such as the owner's `aws login`. Nobody outside. |
 | Extra conditions | None (no external ID, no MFA) | Those guard against other companies' accounts; there are none here |
 | Permissions | `alr-dev-api-cognito-members` only | Nothing else attached, and no hidden policy inside the role (checked) |
 | Pass length | 1 hour (the default) | The server asks for a new one by itself |
@@ -121,7 +121,7 @@ Four lines at the end of `~/.aws/config` (a settings file on the computer, not i
 
 ```
 [profile alr-dev-api]
-role_arn = arn:aws:iam::627368817173:role/alr-dev-api-local
+role_arn = arn:aws:iam::<dev account number>:role/alr-dev-api-local
 source_profile = al-leith-racing-dev
 region = eu-north-1
 ```
@@ -137,7 +137,7 @@ Checked 2026-12-15, read-only: the profile borrows the role (`assumed-role/alr-d
 Made by the owner in the AWS console, one click at a time, and checked read-only by Claude.
 
 ### Step 1: the bucket
-- **Name:** `alr-dev-media-627368817173` (the account number makes the name ours alone; bucket names are unique worldwide). Region Europe (Stockholm) `eu-north-1`, general purpose, global namespace.
+- **Name:** `alr-dev-media-<dev account number>` (the account number makes the name ours alone; bucket names are unique worldwide). Region Europe (Stockholm) `eu-north-1`, general purpose, global namespace.
 - **Block all public access:** on, all four settings. **Objects owned by this account only** (ACLs off). **Versioning:** off. **Encryption:** SSE-S3 with Bucket Key. No tags. Cost: pennies per GB each month; nothing at the start.
 - Checked 2026-12-19 (`get-bucket-location`, `get-public-access-block`, `get-bucket-encryption`, `get-bucket-ownership-controls`): all as above.
 
@@ -145,14 +145,14 @@ Made by the owner in the AWS console, one click at a time, and checked read-only
 - A lifecycle rule `abort-incomplete-uploads` for the whole bucket: half-sent uploads (lost signal, app closed) are deleted after 1 day, so no one pays for pieces nobody can see. Checked with `get-bucket-lifecycle-configuration`.
 
 ### Step 3: the server's permission for the bucket
-- Policy `alr-dev-api-media` (version v2, 2026-12-19): two statements. `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `arn:aws:s3:::alr-dev-media-627368817173/updates/*` only, and `s3:ListBucket` on the bucket itself, only for the prefix `updates/*`. Attached to the role `alr-dev-api-local` next to `alr-dev-api-cognito-members`.
+- Policy `alr-dev-api-media` (version v2, 2026-12-19): two statements. `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` on `arn:aws:s3:::alr-dev-media-<dev account number>/updates/*` only, and `s3:ListBucket` on the bucket itself, only for the prefix `updates/*`. Attached to the role `alr-dev-api-local` next to `alr-dev-api-cognito-members`.
 - Checked 2026-12-19: the role has both policies, and the policy text is exactly the above.
 - **Why ListBucket:** without it S3 answers 403 (not 404) for a file that is not there, so our server could not tell "did not arrive" from "not allowed" and the app got a server error. With it, a missing file is a clean 404 and our server says "A file did not arrive. Try again.". Made by the owner in the console on 2026-12-19 (IAM, Policies, `alr-dev-api-media`, Edit, JSON).
 - **Proven 2026-12-19:** a real upload from the simulator wrote 3 files (a video and 2 photos) under `updates/<trainer id>/`, and the organization's rules did not block it (the policy simulator had said they might). Checked read-only with the role `alr-dev-api`: `head-object` of a missing file gives 404, of a real file gives its type, and listing another prefix (`other/`) is refused.
 
 ## Allow the media policy to use horses/ and profiles/ (done 2026-12-19, decision 0089)
 
-**In plain words:** the private media box (the S3 bucket `alr-dev-media-627368817173`, decision 0085) has one folder our server may use today: `updates/`. Horse photos and members' photos go in two new folders, `horses/` and `profiles/`. Until the owner adds them to the server's permission, the real upload of these photos is refused by AWS ("access denied"); the tests are not affected, because they use a pretend storage. **Claude does not do this step.** The owner clicks it in the console, and Claude only checks afterwards, read-only.
+**In plain words:** the private media box (the S3 bucket `alr-dev-media-<dev account number>`, decision 0085) has one folder our server may use today: `updates/`. Horse photos and members' photos go in two new folders, `horses/` and `profiles/`. Until the owner adds them to the server's permission, the real upload of these photos is refused by AWS ("access denied"); the tests are not affected, because they use a pretend storage. **Claude does not do this step.** The owner clicks it in the console, and Claude only checks afterwards, read-only.
 
 **Why:** our server's role (`alr-dev-api-local`) can only use what its policy `alr-dev-api-media` lists. It lists the folder `updates/` and nothing else, on purpose (least privilege). A folder not on the list is simply not reachable.
 
@@ -160,7 +160,7 @@ Made by the owner in the AWS console, one click at a time, and checked read-only
 
 ### Steps in the AWS console (the owner)
 
-1. Sign in to the AWS console as before (the development account `627368817173`, the same login you used for the other steps). IAM is not tied to a region, so any region is fine.
+1. Sign in to the AWS console as before (the development account `<dev account number>`, the same login you used for the other steps). IAM is not tied to a region, so any region is fine.
 2. In the search bar at the top type `IAM` and open it. In the left menu click **Policies**.
 3. In the search box type `alr-dev-api-media`. Click the policy's name (not its checkbox).
 4. Open the **Permissions** tab, then click **Edit** (top right of the policy text). A page called "Edit policy" opens with two buttons, **Visual** and **JSON**. Click **JSON**.
@@ -174,15 +174,15 @@ Made by the owner in the AWS console, one click at a time, and checked read-only
       "Effect": "Allow",
       "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
       "Resource": [
-        "arn:aws:s3:::alr-dev-media-627368817173/updates/*",
-        "arn:aws:s3:::alr-dev-media-627368817173/horses/*",
-        "arn:aws:s3:::alr-dev-media-627368817173/profiles/*"
+        "arn:aws:s3:::alr-dev-media-<dev account number>/updates/*",
+        "arn:aws:s3:::alr-dev-media-<dev account number>/horses/*",
+        "arn:aws:s3:::alr-dev-media-<dev account number>/profiles/*"
       ]
     },
     {
       "Effect": "Allow",
       "Action": "s3:ListBucket",
-      "Resource": "arn:aws:s3:::alr-dev-media-627368817173",
+      "Resource": "arn:aws:s3:::alr-dev-media-<dev account number>",
       "Condition": {
         "StringLike": {
           "s3:prefix": ["updates/*", "horses/*", "profiles/*"]
@@ -208,9 +208,9 @@ What each part means:
 aws iam list-policies --scope Local --query "Policies[?PolicyName=='alr-dev-api-media'].[Arn,DefaultVersionId]" --profile al-leith-racing-dev
 aws iam get-policy-version --policy-arn <the Arn above> --version-id <the DefaultVersionId above> --profile al-leith-racing-dev
 aws iam list-attached-role-policies --role-name alr-dev-api-local --profile al-leith-racing-dev
-aws s3api head-object --bucket alr-dev-media-627368817173 --key horses/none/none.jpg --profile alr-dev-api
-aws s3api head-object --bucket alr-dev-media-627368817173 --key profiles/none/none.jpg --profile alr-dev-api
-aws s3api head-object --bucket alr-dev-media-627368817173 --key other/none.jpg --profile alr-dev-api
+aws s3api head-object --bucket alr-dev-media-<dev account number> --key horses/none/none.jpg --profile alr-dev-api
+aws s3api head-object --bucket alr-dev-media-<dev account number> --key profiles/none/none.jpg --profile alr-dev-api
+aws s3api head-object --bucket alr-dev-media-<dev account number> --key other/none.jpg --profile alr-dev-api
 ```
 
 What should come back:
