@@ -6,7 +6,6 @@ import {
   View,
   type TextInputInstance,
   type TextInputProps,
-  type TextStyle,
 } from 'react-native';
 
 import { ErrorText } from '@/components/ui/error-text';
@@ -36,17 +35,11 @@ type TextFieldProps = Omit<TextInputProps, 'style' | 'className' | 'secureTextEn
   passwordToggle?: PasswordToggle;
   /** Keeps a locked box at full strength, as the canvas draws Change password while it saves. */
   keepFullStrength?: boolean;
-  /** Types and aligns the words one way whatever the app's language, for a box that always holds English or Arabic. */
+  /** Holds the box to one side whatever the app's language, for a box that always holds English or Arabic. */
   direction?: 'ltr' | 'rtl';
   /** Lets the screen move the cursor into this box. */
   ref?: Ref<TextInputInstance>;
 };
-
-/** The way a box's words run when it is held to one language: its own start side, whatever the screen's. */
-function directionStyle(direction: 'ltr' | 'rtl' | undefined): TextStyle | undefined {
-  if (!direction) return undefined;
-  return { writingDirection: direction, textAlign: direction === 'rtl' ? 'right' : 'left' };
-}
 
 function isDimmed(editable: boolean | undefined, keepFullStrength: boolean | undefined) {
   return editable === false && !keepFullStrength;
@@ -76,6 +69,27 @@ export function TextField({
     radius,
   };
 
+  const input = (
+    <TextInput
+      {...inputProps}
+      ref={ref}
+      accessibilityLabel={note ? `${label} ${note}` : label}
+      accessibilityHint={error}
+      placeholderTextColor={theme.muted}
+      secureTextEntry={passwordToggle ? hidden : false}
+      className="flex-1 py-sm text-foreground"
+      style={inputProps.multiline ? multilineInputText : inputText}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+    />
+  );
+
   return (
     <View className="gap-xs">
       <Text className="text-label text-foreground">
@@ -87,24 +101,14 @@ export function TextField({
         className={`flex-row ${inputProps.multiline ? 'items-start' : 'items-center'} ${fieldBoxClass(box)}`}
         style={fieldBoxStyle(box, theme)}
       >
-        <TextInput
-          {...inputProps}
-          ref={ref}
-          accessibilityLabel={note ? `${label} ${note}` : label}
-          accessibilityHint={error}
-          placeholderTextColor={theme.muted}
-          secureTextEntry={passwordToggle ? hidden : false}
-          className="flex-1 py-sm text-foreground"
-          style={[inputProps.multiline ? multilineInputText : inputText, directionStyle(direction)]}
-          onFocus={(event) => {
-            setFocused(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setFocused(false);
-            onBlur?.(event);
-          }}
-        />
+        {/* The layout direction holds the side; any text alignment makes iPhone wrap long words and hide them (issue 571). */}
+        {direction ? (
+          <View className="flex-1" style={{ direction }}>
+            {input}
+          </View>
+        ) : (
+          input
+        )}
 
         {passwordToggle ? (
           <Pressable

@@ -99,6 +99,7 @@ Fixed 2026-11-14 after words were cut at the top and bottom on an iPhone. The sa
 - **One-line boxes** use `inputText` from `src/constants/theme.ts`: only the body text size, with no fixed line height. A fixed line height inside a one-line iPhone typing box pushes the words down and cuts their tops or bottoms, worst with Arabic letters and larger text. The words sit in the middle of the box.
 - **Several-line boxes** (comment, description) keep the body line height, which works there, and use `multilineInputText` so the words start at the top.
 - **Android:** both styles switch off the extra space Android adds above and below letters (`includeFontPadding: false`), so the words sit in the middle like on iPhone.
+- **One side for English-only boxes (the `direction` setting):** the email and password boxes stay left to right in Arabic through the layout direction of a wrapper. Never use text alignment or writing direction on a typing box: with larger text an iPhone then wraps a long email at its hyphen and hides the rest, and a long password can look empty ([issue #571](https://github.com/scottii333/al-leith-racing/issues/571), fixed 2026-12-21). A test in `scripts/text-field-source.test.js` guards this.
 
 ## Taps that open a page — `src/hooks/use-open-screen.ts`
 
