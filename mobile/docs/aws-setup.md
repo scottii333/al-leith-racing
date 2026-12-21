@@ -386,6 +386,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - The owner made the app record in App Store Connect (Apps, New App): iOS only, name **Al Leith Preview**, language English (U.S.), the bundle ID `com.alleithracing.app.preview`, SKU `alleithracing-preview`, full access. Company name: MIDLINE INVESTMENT L.L.C. The name only shows to TestFlight testers. The bundle ID cannot be changed later.
 - The record's page "iOS App Version 1.0, Prepare for Submission" and the China mainland notices are for the public App Store. They are not needed for TestFlight and are left alone.
 - Next: `eas submit` sends build 4 to TestFlight (the owner says yes to it first), then the temporary Admin key is revoked.
+- **Lesson (first try, 2026-12-21):** `eas submit` ignored the `EXPO_ASC_*` variables used by the build and asked for the Apple ID password, which fails in this tool (same error as in step 21). Nothing was sent. For submit the key must be named in `eas.json` (variables `ASC_API_KEY_PATH`, `ASC_API_KEY_ID`, `ASC_API_KEY_ISSUER_ID`), which the next pull request adds.
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 

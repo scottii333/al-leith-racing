@@ -28,10 +28,20 @@
   },
   "submit": {
     "preview": {
-      "android": { "track": "internal" }
+      "android": { "track": "internal" },
+      "ios": {
+        "ascApiKeyPath": "$ASC_API_KEY_PATH",
+        "ascApiKeyId": "$ASC_API_KEY_ID",
+        "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
+      }
     },
     "production": {
-      "android": { "track": "internal" }
+      "android": { "track": "internal" },
+      "ios": {
+        "ascApiKeyPath": "$ASC_API_KEY_PATH",
+        "ascApiKeyId": "$ASC_API_KEY_ID",
+        "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
+      }
     }
   }
 }
