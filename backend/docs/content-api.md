@@ -178,14 +178,14 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 `POST` and `PATCH /admin/content/trainers`
 ```json
 {
-  "fullName": "Karl Burke", "fullNameAr": "كارل بيرك",
+  "fullName": "Karl Burke",
   "country": "uk", "knownFor": "Miss Yechance",
-  "bioEn": "...", "bioAr": "...",
-  "photoAltEn": "...", "photoAltAr": "...",
+  "bioEn": "...",
+  "photoAltEn": "...",
   "expectedVersion": 3
 }
 ```
-`knownFor`, `bioEn`/`bioAr`, `photoAltEn`/`photoAltAr` are optional. `expectedVersion` is only for `PATCH`.
+`knownFor`, `bioEn` and `photoAltEn` are optional. `expectedVersion` is only for `PATCH`. **English only since 2026-12-21 ([decision 0105](../../mobile/docs/decisions/0105-ai-translation-on-the-server.md)):** a trainer request with `fullNameAr`, `bioAr` or `photoAltAr` is refused (400). The server translates the English into those three and stores both; an edit translates only the boxes whose English changed. If translation is not set up the answer is 503 `translation_not_configured`, and if the service fails or answers something unusable 503 `translation_failed`; nothing is saved in either case.
 
 `POST` and `PATCH /admin/content/horses`
 ```json
@@ -238,11 +238,11 @@ The server (zod, `.strict()`) and the database (check constraints with the same 
 | Field | Rule |
 |---|---|
 | `fullName` | required, 2 to 80, English written in Latin letters (accents allowed); letters, spaces, hyphens and apostrophes only; no one-letter word and no dot, so initials cannot be saved (R13; reuse the rule of `member-input` / `profiles`) |
-| `fullNameAr` | required, 2 to 80, Arabic letters, spaces, hyphens and apostrophes; this is the written Arabic form of the name |
+| `fullNameAr` | not sent: the server writes it (Arabic letters, 2 to 80) from `fullName` |
 | `country` | `uae`, `uk` or `france` |
 | `knownFor` | optional, 1 to 30, a horse's name: letters (accents allowed), spaces, `'`, `.` and `-` only |
-| `bioEn`, `bioAr` | optional, both or neither, 1 to 240 each, one line (no new line) |
-| `photoAltEn`, `photoAltAr` | optional, both or neither, 1 to 300 each. **Required before a photo can be attached** (see 8) and cannot be cleared while a photo is there (400) |
+| `bioEn` | optional, 1 to 240, one line (no new line); `bioAr` is made by the server |
+| `photoAltEn` | optional, 1 to 300; `photoAltAr` is made by the server. **Required before a photo can be attached** (see 8) and cannot be cleared while a photo is there (400) |
 | `position` | not sent by the app; 1..n inside the country among shown trainers, no gaps, unique among shown rows (partial unique index) |
 
 ### Horses
@@ -342,6 +342,8 @@ Code: `PhotoFolder` in `src/photos/photo-rules.ts` gains `content/trainers`, `co
 | 413 | none | body over 64 KB |
 | 429 | none | too many requests |
 | 503 | none | photo storage is not set up (as for the other photo addresses) |
+| 503 | `translation_not_configured` | a trainer was added or edited while the server has no translation key; nothing is saved |
+| 503 | `translation_failed` | the translation service failed, timed out or answered something unusable; nothing is saved |
 
 The app turns `version_conflict` into "Someone changed this. Reload." and the others into one short line in the save-problem words; it never shows `message`.
 

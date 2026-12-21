@@ -1,9 +1,8 @@
 import type { TrainerRow } from './trainers-admin.repository.js';
-import type { CreateTrainer } from './trainers-admin.schemas.js';
+import type { TranslatedTrainer } from './trainers-admin.schemas.js';
 
 // A box left out is the same as an empty one.
-type Words = Pick<CreateTrainer, 'fullName' | 'fullNameAr' | 'country'> &
-  Partial<CreateTrainer>;
+type Words = TranslatedTrainer;
 
 // The words an edit can change, in the order the admin record names them.
 export const EDITABLE = [

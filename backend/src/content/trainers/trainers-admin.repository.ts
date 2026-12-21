@@ -22,7 +22,7 @@ import {
 } from '../../database/schema/index.js';
 import { slugBase, uniqueSlug } from '../slug.js';
 import type {
-  CreateTrainer,
+  TranslatedTrainer,
   TrainerCountry,
 } from './trainers-admin.schemas.js';
 
@@ -152,7 +152,7 @@ export class ContentTrainersRepository {
   async create(
     tx: Transaction,
     member: Member,
-    input: CreateTrainer,
+    input: TranslatedTrainer,
   ): Promise<string> {
     const place = (await this.lastPlace(tx, input.country)) + 1;
     const [row] = await tx

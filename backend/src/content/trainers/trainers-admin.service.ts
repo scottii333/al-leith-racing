@@ -10,9 +10,11 @@ import {
   UNIQUE_VIOLATION,
 } from '../../database/errors.js';
 import { PhotoFiles } from '../../photos/photo-files.js';
+import { Translator } from '../../translation/translator.js';
 import type { PhotoUpload } from '../../photos/photos.schemas.js';
 import { contentConflict, referenceNotFound } from '../content-errors.js';
 import { changedFields, editableValues, trainerItem } from './trainer-item.js';
+import { translatedTrainer } from './trainer-translation.js';
 import {
   ContentTrainersRepository,
   type TrainerRow,
@@ -38,6 +40,7 @@ export class ContentTrainersService {
   constructor(
     private readonly trainers: ContentTrainersRepository,
     private readonly photos: PhotoFiles,
+    private readonly translator: Translator,
   ) {}
 
   async list() {
@@ -56,18 +59,23 @@ export class ContentTrainersService {
   }
 
   async create(member: Member, input: CreateTrainer) {
+    const words = await translatedTrainer(this.translator, input);
     const id = await this.write(() =>
       this.trainers.inLock(async (tx) => {
         if ((await this.trainers.totalTrainers(tx)) >= MAX_TRAINERS)
           throw contentConflict('limit_reached', 'There are too many trainers');
-        return this.trainers.create(tx, member, input);
+        return this.trainers.create(tx, member, words);
       }),
     );
     return this.get(id);
   }
 
   async edit(member: Member, id: string, input: EditTrainer) {
-    const { expectedVersion, ...words } = input;
+    const { expectedVersion, ...english } = input;
+    const current = await this.trainers.findById(id);
+    if (!current) throw missing();
+    if (current.version !== expectedVersion) throw versionConflict();
+    const words = await translatedTrainer(this.translator, english, current);
     await this.write(() =>
       this.trainers.inLock(async (tx) => {
         const row = await this.trainers.find(tx, id);

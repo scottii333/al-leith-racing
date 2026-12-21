@@ -10,6 +10,7 @@ import {
   trainers,
 } from '../src/database/schema/index.js';
 import type { FakeMediaStorage } from './support/fake-media-storage.js';
+import type { FakeTranslator } from './support/fake-translator.js';
 import { as, createTestApp } from './support/test-app.js';
 import { seedStable } from './support/seed.js';
 
@@ -34,13 +35,13 @@ describe('Admin content: trainers (e2e)', () => {
   let app: INestApplication<App>;
   let db: Database;
   let storage: FakeMediaStorage;
+  let translator: FakeTranslator;
   let s: Awaited<ReturnType<typeof seedStable>>;
   const server = () => app.getHttpServer();
   const admin = () => as(s.token.admin);
 
   const trainer = (fields: Record<string, unknown> = {}) => ({
     fullName: 'Ctr Karl Burke',
-    fullNameAr: 'كارل بيرك',
     country: 'france',
     ...fields,
   });
@@ -67,7 +68,7 @@ describe('Admin content: trainers (e2e)', () => {
     (await add({ fullName: name, country }).expect(201)).body as Item;
 
   beforeAll(async () => {
-    ({ app, db, storage } = await createTestApp());
+    ({ app, db, storage, translator } = await createTestApp());
     s = await seedStable(db, 'ctr');
     const more = await db
       .insert(profiles)
@@ -167,6 +168,45 @@ describe('Admin content: trainers (e2e)', () => {
     });
   });
 
+  describe('the Arabic is made by the server (decision 0105)', () => {
+    it('refuses to add, saving nothing, while translation is not set up (503 translation_not_configured)', async () => {
+      const before = (await list()).length;
+      translator.failWith = 'not_configured';
+      try {
+        const res = await add({ fullName: 'Ctr No Translator' }).expect(503);
+        expect(res.body).toMatchObject({
+          statusCode: 503,
+          errorCode: 'translation_not_configured',
+        });
+      } finally {
+        translator.failWith = undefined;
+      }
+      expect((await list()).length).toBe(before);
+    });
+
+    it('says translation failed (503) and saves nothing when the service fails', async () => {
+      const before = (await list()).length;
+      translator.failWith = 'timeout';
+      try {
+        const res = await add({ fullName: 'Ctr Slow Translator' }).expect(503);
+        expect(res.body).toMatchObject({ errorCode: 'translation_failed' });
+      } finally {
+        translator.failWith = undefined;
+      }
+      expect((await list()).length).toBe(before);
+    });
+
+    it('does not translate again when an edit leaves the words as they are', async () => {
+      const t = await make('Ctr Same Words');
+      translator.calls.length = 0;
+      await edit(t.id, {
+        ...trainer({ fullName: t.fullName, country: t.country }),
+        expectedVersion: t.version,
+      }).expect(200);
+      expect(translator.calls).toEqual([]);
+    });
+  });
+
   describe('adding', () => {
     it('adds a trainer last in the country, from the name, with every key and no words on the record', async () => {
       const before = await shown('france');
@@ -174,7 +214,6 @@ describe('Admin content: trainers (e2e)', () => {
         {
           knownFor: 'Miss Yechance',
           bioEn: 'Trains in Yorkshire.',
-          bioAr: 'يدرّب في يوركشاير.',
         },
         s.token.admin,
       ).expect(201);
@@ -183,11 +222,11 @@ describe('Admin content: trainers (e2e)', () => {
         id: expect.any(String),
         slug: 'ctr-karl-burke',
         fullName: 'Ctr Karl Burke',
-        fullNameAr: 'كارل بيرك',
+        fullNameAr: 'ببب بببب ببببب',
         country: 'france',
         knownFor: 'Miss Yechance',
         bioEn: 'Trains in Yorkshire.',
-        bioAr: 'يدرّب في يوركشاير.',
+        bioAr: 'بببببب بب ببببببببب.',
         photoAltEn: null,
         photoAltAr: null,
         photoUrl: null,
@@ -229,17 +268,16 @@ describe('Admin content: trainers (e2e)', () => {
       const bad: Record<string, unknown>[] = [
         { fullName: 'C B' },
         { fullName: 'كارل بيرك' },
-        { fullNameAr: 'Karl Burke' },
+        { fullNameAr: 'كارل بيرك' },
         { fullName: '' },
         { country: 'morocco' },
         { knownFor: '' },
         { knownFor: 'x'.repeat(31) },
-        { bioEn: 'Only English' },
         { bioAr: 'عربي فقط' },
-        { bioEn: 'a'.repeat(241), bioAr: 'ب'.repeat(241) },
-        { bioEn: 'Hidden\u202Eorder', bioAr: 'ب' },
-        { bioEn: '<b>bold</b>', bioAr: 'ب' },
-        { photoAltEn: 'Only English' },
+        { photoAltAr: 'مدرب' },
+        { bioEn: 'a'.repeat(241) },
+        { bioEn: 'Hidden\u202Eorder' },
+        { bioEn: '<b>bold</b>' },
         { slug: 'made-up' },
         { position: 1 },
         { version: 9 },
@@ -315,7 +353,6 @@ describe('Admin content: trainers (e2e)', () => {
           fullName: 'Ctr Renamed Person',
           knownFor: 'Secret Word Horse',
           bioEn: 'A private-looking bio.',
-          bioAr: 'سيرة قصيرة.',
         }),
         expectedVersion: t.version,
       }).expect(200);
@@ -329,7 +366,7 @@ describe('Admin content: trainers (e2e)', () => {
       const last = lines.at(-1)!;
       expect(last).toMatchObject({ action: 'update', targetTable: 'trainers' });
       expect(last.details).toEqual({
-        fields: ['fullName', 'knownFor', 'bioEn', 'bioAr'],
+        fields: ['fullName', 'fullNameAr', 'knownFor', 'bioEn', 'bioAr'],
       });
       expect(JSON.stringify(lines)).not.toMatch(/Renamed|Secret|private|سيرة/);
     });
@@ -696,7 +733,6 @@ describe('Admin content: trainers (e2e)', () => {
         ...trainer({
           fullName: 'Ctr Photo Person',
           photoAltEn: 'A trainer in a coat',
-          photoAltAr: 'مدرب في معطف',
         }),
         expectedVersion: version,
       }).expect(200);
