@@ -64,6 +64,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 `development` (developer version), `preview` (testers) and `production` (the stores). Each profile sets `APP_VARIANT`, listens to the update channel of the same name and reads its settings from the EAS environment of the same name, so a build never mixes them. What differs per build, and the guard that stops a wrong one: [environments.md](./environments.md) and [decision 0093](./decisions/0093-app-builds-per-environment.md).
 
 - **Preview is its own app** (`com.alleithracing.app.preview`, "Al Leith Preview"), built as a store build so it goes to TestFlight and Google Play internal testing. It is never released to the public.
+- **Build command** (needed on this computer, 2026-12-21): `npx eas-cli@latest env:exec <environment> "APP_VARIANT=<environment> npx eas-cli@latest build --profile <environment> --platform ios"`. The build guard also runs on this computer and needs the environment's variables and `APP_VARIANT`; the same applies to `eas submit`. Details and the Apple key used: [aws-setup.md](./aws-setup.md), steps 20 and 21.
 - **Build numbers** are kept by EAS (`appVersionSource: remote`) and go up by one with each store build (`autoIncrement`, preview and production), so two uploads never clash.
 - **Update channels:** each build type listens to the channel of the same name (`development`, `preview`, `production`), so a quick fix sent to testers never reaches the stores' users.
 - **Submit:** `preview` and `production` both upload to Google Play's **internal testing** track, never straight to the public: the owner moves a release up in the Play Console. The App Store Connect app number (`ascAppId`) is added to each submit profile when the owner has created the app record.
@@ -74,7 +75,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 
 The owner clicks each of these, Claude guides and waits for "done" (nothing is created by Claude):
 
-1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications stays off: push is not in the first release), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key.
+1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications stays off: push is not in the first release), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key. Done 2026-12-21 for preview ([aws-setup.md](./aws-setup.md), steps 21 and 22).
 2. **Google Play Console:** create a second app with the package `com.alleithracing.app.preview`, and register both package names under "Android developer verification". Upload the first build of each app by hand (Google's API cannot create the first release).
 3. **Expo:** the environments and their four public variables ([environments.md](./environments.md)).
 

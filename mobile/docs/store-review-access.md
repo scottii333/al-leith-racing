@@ -1,15 +1,15 @@
 # Store review and tester access
 
-**In plain words:** this page says who uses which copy of the system, and exactly what to type into App Store Connect and Google Play so the store reviewers can open the members' area. The short version: **people who test the app before it is released use the preview app and the preview system, with made-up data. The stores' own reviewers test the real app, because that is the file they approve, so they use the production system with two accounts made only for them.** Nothing from preview ever reaches production.
+**In plain words:** this page says who uses which copy of the system, and exactly what to type into App Store Connect and Google Play so the store reviewers can open the members' area. The short version: **people who test the app before it is released use the preview app and the preview system, which has the public content and no made-up data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)). The stores' own reviewers test the real app, because that is the file they approve, so they use the production system with two accounts made only for them.** Nothing from preview ever reaches production.
 
-**State (2026-12-20):** written ahead of the first build. The preview and production systems are not deployed yet ([aws-setup.md](./aws-setup.md)), so the accounts below are created on the day each system exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
+**State (2026-12-21):** the preview system is deployed and has its first system admin and the public content; its first iOS build is made and goes to TestFlight next ([aws-setup.md](./aws-setup.md)). The production system is not deployed yet, so its review accounts are created on the day it exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
 
 ## Who uses what
 
 | Who | App they install | System it talks to | Data | How they sign in |
 |---|---|---|---|---|
 | The team, daily work | Development build (`com.alleithracing.app`) | Our server on this computer and the development AWS account | Fake | The three development accounts ([local-accounts.md](./local-accounts.md)) |
-| Testers: TestFlight (internal and external) and Google Play internal and closed testing | **Al Leith Preview** (`com.alleithracing.app.preview`), EAS profile `preview` | The **preview** AWS account (`api-preview.al-leithracing.com`) | Made-up sample data (below), plus whatever testers add | Accounts the owner invites in the preview system |
+| Testers: TestFlight (internal and external) and Google Play internal and closed testing | **Al Leith Preview** (`com.alleithracing.app.preview`), EAS profile `preview` | The **preview** AWS account (`api-preview.al-leithracing.com`) | The public content only, plus whatever testers add ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)) | Accounts the owner invites in the preview system |
 | Apple App Review and Google Play review of the **store listing** | **Al Leith Racing** (`com.alleithracing.app`), EAS profile `production`, the exact file that will ship | The **production** AWS account (`api.al-leithracing.com`) | The real public content, and the review accounts' own content | Two review accounts the owner invites in production |
 | Real members, after release | Al Leith Racing from the stores | Production | Real | Accounts the system admin invites |
 
@@ -66,7 +66,7 @@ Replace the text in angle brackets. Keep it in English; both stores read English
 
 ### TestFlight external testers and Play internal or closed testing: the **preview** app
 
-- In App Store Connect, the **Al Leith Preview** app record, Test Information: sign-in required, a preview owner account and a preview trainer account made as below, and a note saying the app is a test copy with made-up data.
+- In App Store Connect, the **Al Leith Preview** app record, Test Information: sign-in required, a preview owner account and a preview trainer account made as below, and a note saying the app is a test copy that holds only what the testers add.
 - In Google Play, the preview app's testers list is by e-mail. Each tester needs their own invited account in the preview system.
 
 ## How the owner prepares preview (testers)
@@ -97,7 +97,7 @@ Apple warns that credentials that "expire or change before your review starts" c
 | Sign-in pool (Cognito) | Own pool and app client | Own pool and app client | A tester's pass is signed by another pool: the production server accepts only its own pool and client, so it turns a preview pass away |
 | File storage (S3) | Own bucket | Own bucket | Photos and videos stay apart |
 | Server address | `api-preview.al-leithracing.com` | `api.al-leithracing.com` | The app is built for one address |
-| Server setting | `APP_ENV=preview` | `APP_ENV=production` | A deployed server without it does not start; sample data is refused outside preview (decision 0100) |
+| Server setting | `APP_ENV=preview` | `APP_ENV=production` | A deployed server without it does not start; the place name stays checked on every server (decision 0100, updated by 0108) |
 | The app | Own name, ID, link scheme and update channel | Store app | Preview sits beside the store app on a phone and is never released as it |
 | Build guard | Stops a preview build whose address or pool is production's or is not named preview | Stops a production build whose address or pool is development's, preview's, a computer or a non-https one | A test build cannot be sent to a store by mistake: the build fails in seconds with a list of what is wrong ([environments.md](./environments.md)) |
 
