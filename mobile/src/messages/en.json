@@ -1318,7 +1318,7 @@
       "horseInUse": "A shown win uses this horse. Hide that win first.",
       "horseHidden": "This win's horse is hidden. Restore the horse first.",
       "orderMismatch": "The team changed. Reload, then reorder.",
-      "altRequired": "Describe the photo in both languages first.",
+      "altRequired": "Describe the photo first.",
       "limitReached": "The limit is reached. Remove one first.",
       "referenceNotFound": "A horse or trainer is no longer shown. Reload.",
       "translationNotConfigured": "Translation is not set up yet.",
@@ -1399,7 +1399,6 @@
       "tryAgain": "Try again",
       "errors": {
         "required": "Required.",
-        "both": "Fill both languages.",
         "english": "Use English letters.",
         "time": "Write it like 1:43.27 or 55.08.",
         "number": "Write a number in range.",

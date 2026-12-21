@@ -44,9 +44,10 @@ env:
 - extendedWaitUntil:
     visible: 'Add win'
     timeout: 5000
-# The label and the box carry the same words, so the second match is the box.
+# The form asks for English only (decision 0105); the label and the box carry the same words, so the second match is the box.
+- assertNotVisible: 'Race . Arabic'
 - tapOn:
-    text: 'Race . English'
+    text: 'Race'
     index: 1
 - inputText: 'Maestro Stakes'
 - tapOn: 'Add'

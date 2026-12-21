@@ -14,7 +14,7 @@ import { WinPhoto } from './win-photo';
 import {
   DetailsSection,
   PeopleSection,
-  Pair,
+  TextBox,
   ReportSection,
   ResultSection,
   SectionTitle,
@@ -32,7 +32,7 @@ type WinEditorProps = {
 
 /**
  * The win editor, and Add win when no win is given: the details, result, people and report in
- * English and Arabic, and the photo. Checked here first and again by our server, which also
+ * English (the server writes the Arabic), and the photo. Checked here first and again by our server, which also
  * refuses a change someone else made first.
  */
 export function WinEditor({ win, data, reload }: WinEditorProps) {
@@ -107,15 +107,15 @@ function PhotoSection({ editor, sections }: { editor: Editor; sections: WinSecti
         />
       )}
       {base || editor.picked ? (
-        <Pair {...sections} pair="photoAlt" label={t('adminContent.wins.photoAlt')} multiline />
+        <TextBox {...sections} text="photoAlt" label={t('adminContent.wins.photoAlt')} multiline />
       ) : null}
       {base?.newsPhotoUrl ? (
         <>
           <SectionTitle>{t('adminContent.wins.newsPhoto')}</SectionTitle>
           <SavedPhoto editor={editor} win={base} slot="news-photo" />
-          <Pair
+          <TextBox
             {...sections}
-            pair="newsPhotoAlt"
+            text="newsPhotoAlt"
             label={t('adminContent.wins.photoAlt')}
             multiline
           />

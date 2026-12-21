@@ -10,7 +10,7 @@ import { useTranslation } from '@/i18n';
 import type { AdminChoice } from '@/lib/api/admin-content-wins';
 import { SURFACES, WIN_COUNTRIES, GRADES } from '@/lib/content/types';
 
-import { BilingualField } from '../shared/bilingual-field';
+import { ContentField } from '../shared/content-field';
 import {
   dateOfDay,
   dayOfDate,
@@ -19,7 +19,7 @@ import {
   WIN_LIMITS,
   type WinErrors,
   type WinForm,
-  type WinPair,
+  type WinText,
   type WinTextField,
 } from './win-form';
 import { WinTrainersField } from './win-trainers-field';
@@ -42,25 +42,25 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** The English box, then the Arabic one, of a pair the form holds, with their own problems under them. */
-export function Pair(
-  props: WinSectionProps & { pair: WinPair; label: string; multiline?: boolean },
+/** One English box of the form, with its own problem under it. */
+export function TextBox(
+  props: WinSectionProps & { text: WinText; label: string; multiline?: boolean },
 ) {
   const { t } = useTranslation();
-  const { form, errors, set, pair, label, multiline } = props;
-  const en: WinTextField = `${pair}En`;
-  const ar: WinTextField = `${pair}Ar`;
-  const words = (field: WinTextField) => {
-    const problem = errors[field];
-    return problem ? t(`adminContent.wins.errors.${problem}`) : undefined;
-  };
+  const { form, errors, set, text, label, multiline } = props;
+  const field: WinTextField = `${text}En`;
+  const problem = errors[field];
   return (
-    <BilingualField
+    <ContentField
       label={label}
-      limit={WIN_LIMITS[pair]}
+      language="en"
+      showLanguage={false}
+      limit={WIN_LIMITS[text]}
       multiline={multiline}
-      english={{ value: form[en], onChangeText: (text) => set(en, text), error: words(en) }}
-      arabic={{ value: form[ar], onChangeText: (text) => set(ar, text), error: words(ar) }}
+      value={form[field]}
+      onChangeText={(value) => set(field, value)}
+      autoCapitalize="sentences"
+      error={problem ? t(`adminContent.wins.errors.${problem}`) : undefined}
     />
   );
 }
@@ -119,14 +119,14 @@ export function DetailsSection(props: WinSectionProps) {
         onChange={(id) => set('country', id ?? '')}
       />
       <ErrorLine text={problem('country')} />
-      <Pair {...props} pair="raceName" label={t('adminContent.wins.race')} />
-      <Pair {...props} pair="racecourse" label={t('adminContent.wins.racecourse')} />
-      <Pair {...props} pair="category" label={t('adminContent.wins.category')} />
+      <TextBox {...props} text="raceName" label={t('adminContent.wins.race')} />
+      <TextBox {...props} text="racecourse" label={t('adminContent.wins.racecourse')} />
+      <TextBox {...props} text="category" label={t('adminContent.wins.category')} />
     </>
   );
 }
 
-/** What a box with no pair needs: its words, the typing rules and its problem. */
+/** What a short box needs: its words, the typing rules and its problem. */
 function Single(
   props: WinSectionProps & { field: keyof typeof SINGLE_LIMITS; label: string; hint?: string },
 ) {
@@ -158,7 +158,7 @@ export function ResultSection(props: WinSectionProps) {
   return (
     <>
       <SectionTitle>{t('adminContent.wins.result')}</SectionTitle>
-      <Pair {...props} pair="distance" label={t('adminContent.wins.distance')} />
+      <TextBox {...props} text="distance" label={t('adminContent.wins.distance')} />
       <SelectField
         tone="form"
         label={t('adminContent.wins.surface')}
@@ -168,8 +168,8 @@ export function ResultSection(props: WinSectionProps) {
         value={form.surface || undefined}
         onChange={(id) => set('surface', id ?? '')}
       />
-      <Pair {...props} pair="going" label={t('adminContent.wins.going')} />
-      <Pair {...props} pair="margin" label={t('adminContent.wins.margin')} />
+      <TextBox {...props} text="going" label={t('adminContent.wins.going')} />
+      <TextBox {...props} text="margin" label={t('adminContent.wins.margin')} />
       <ShortPair>
         <Single {...props} field="winningTime" label={t('adminContent.wins.time')} hint="1:43.27" />
         <Single {...props} field="odds" label={t('adminContent.wins.odds')} hint="9/1" />
@@ -189,20 +189,20 @@ export function PeopleSection(props: WinSectionProps) {
   return (
     <>
       <SectionTitle>{t('adminContent.wins.people')}</SectionTitle>
-      <Pair {...props} pair="jockey" label={t('adminContent.wins.jockey')} />
+      <TextBox {...props} text="jockey" label={t('adminContent.wins.jockey')} />
       <WinTrainersField trainers={trainers} chosen={form.trainerIds} onChange={setTrainers} />
-      <Pair {...props} pair="otherTrainer" label={t('adminContent.wins.otherTrainer')} />
+      <TextBox {...props} text="otherTrainer" label={t('adminContent.wins.otherTrainer')} />
     </>
   );
 }
 
-/** The race report in both languages. */
+/** The race report. */
 export function ReportSection(props: WinSectionProps) {
   const { t } = useTranslation();
   return (
     <>
       <SectionTitle>{t('adminContent.wins.report')}</SectionTitle>
-      <Pair {...props} pair="report" label={t('adminContent.wins.report')} multiline />
+      <TextBox {...props} text="report" label={t('adminContent.wins.report')} multiline />
     </>
   );
 }
