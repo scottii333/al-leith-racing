@@ -229,7 +229,7 @@ The preview place has its own AWS project, separate from development and from pr
 | | |
 |---|---|
 | Project | "Al Leith Racing Preview" (created in the AWS project settings, 1 member) |
-| Account number | `692739177829` (not a secret) |
+| Account number | 12 digits, kept only in the owner's AWS profile and the AWS console, never in the repository (infra/CLAUDE.md) |
 | Region | Europe (Stockholm), `eu-north-1`, paid from the AWS credits ([decision 0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) |
 | Sign-in on this computer | `aws login --profile al-leith-racing-preview` (role `AccountFullAccessRole`) |
 
@@ -248,17 +248,17 @@ The owner created the project in the AWS settings page. Why a separate project: 
 
 The owner made the profile `al-leith-racing-preview` with `aws login`, region `eu-north-1`.
 
-- **Before every command, run `aws sts get-caller-identity --profile al-leith-racing-preview` and check the account number is `692739177829`.** The wrong account is the biggest risk when three accounts exist.
+- **Before every command, run `aws sts get-caller-identity --profile al-leith-racing-preview` and check that the account number is the preview one (the owner knows it; Claude is told it in the chat).** The wrong account is the biggest risk when three accounts exist.
 - Set `ALR_ACCOUNT_ID` to that number for the infra commands of this place.
 
 ### What was checked (read-only, 2026-12-20)
 
-- `aws sts get-caller-identity` shows account `692739177829`.
+- `aws sts get-caller-identity` shows the preview account.
 - `describe-budgets` and `describe-notifications` match the list in step 2.
 
 ### Step 4: `cdk bootstrap` (done by the owner, 2026-12-20)
 
-- Run from `infra/` in the owner's terminal: `ALR_ENV=preview ALR_ACCOUNT_ID=692739177829 npx cdk bootstrap aws://692739177829/eu-north-1 --profile al-leith-racing-preview`. The `ALR_ENV=preview` part is required, and every later `cdk` command for this place needs it too.
+- Run from `infra/` in the owner's terminal: `ALR_ENV=preview ALR_ACCOUNT_ID=<account number> npx cdk bootstrap aws://<account number>/eu-north-1 --profile al-leith-racing-preview`. The `ALR_ENV=preview` part is required, and every later `cdk` command for this place needs it too.
 - The owner reported the stack `CDKToolkit` as `CREATE_COMPLETE`. Not yet checked read-only by Claude.
 
 ### Step 5: the certificate for `api-preview.al-leithracing.com` (issued 2026-12-21)
@@ -270,10 +270,26 @@ The owner made the profile `al-leith-racing-preview` with `aws login`, region `e
 
 ### Step 6: the `network` stack (deployed 2026-12-21)
 
-- The owner ran `cdk diff alr-preview-network` and Claude read it: only additions, in account `692739177829` and `eu-north-1`; a VPC with two public and two isolated database subnets, an internet gateway, the free S3 shortcut, flow logs, two security groups (the server may go out on 443 and to the database on 5432; the database accepts only the server) and no NAT Gateway. Before the deploy, a read-only check found only the default VPC and no NAT Gateway.
+- The owner ran `cdk diff alr-preview-network` and Claude read it: only additions, in the preview account and `eu-north-1`; a VPC with two public and two isolated database subnets, an internet gateway, the free S3 shortcut, flow logs, two security groups (the server may go out on 443 and to the database on 5432; the database accepts only the server) and no NAT Gateway. Before the deploy, a read-only check found only the default VPC and no NAT Gateway.
 - **Deployed by the owner on 2026-12-21** (`cdk deploy alr-preview-network`, 65 seconds). Claude then checked read-only: stack `CREATE_COMPLETE`; VPC `10.20.0.0/16`; two public subnets and two database subnets in `eu-north-1a` and `eu-north-1b`, only the public ones hand out public addresses; no NAT Gateway and no Elastic IP; the S3 shortcut `available`; the default security group has no rules; the server group has no inbound rule and two outbound rules, the database group accepts only the server group on 5432; flow log `ACTIVE` (rejected traffic only).
 
-**Next:** the stacks in the order of [deploy-flow.md](./deploy-flow.md): `network`, `data`, `auth`, `media`, then `api` with `-c withServer=false`. A Free-plan account may refuse some settings (for example database backups over one day: set `databaseBackupDays: 1`); that would show at the first `cdk diff` or deploy. Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
+### Step 7: the `data` stack, the database (deployed 2026-12-21)
+
+- **First try failed, harmlessly:** the Free plan refused 7 days of backups ("The specified backup retention period exceeds the maximum available to free tier customers"). AWS rolled everything back and nothing stayed behind except the old encryption key, which is pending deletion. Preview now asks for 1 day ([#539](https://github.com/scottii333/al-leith-racing/pull/539), decision 0094).
+- **Second try deployed by the owner** (stack `alr-preview-data`, about 11 minutes). Claude checked read-only: status `available`; PostgreSQL 18.3 on `db.t4g.micro`; 20 GB gp3 that can grow to 100 GB; encrypted with our own key (rotation on); not public; no second copy; 1 day of backups; deletion protection off (preview is rebuilt from code); logs `postgresql` and `upgrade` exported; `rds.force_ssl` is `1`; the only way in is the server's security group on port 5432. The password is in Secrets Manager (`alr/preview/database/master`, encrypted with that key); nobody read it.
+- So the Free plan accepts RDS. Whether it accepts Fargate shows at the `api` deploy.
+
+### Step 8: the `auth` stack, sign-in (deployed 2026-12-21)
+
+- Deployed by the owner (12 seconds). Pool `eu-north-1_bQJeWzA9g`, app client `1aepfm7pe15jto5k326lmsiepi`. Both are public values: the app build needs them (`EXPO_PUBLIC_COGNITO_*`).
+- Checked read-only: only the admin creates accounts; e-mail is the user name and is verified; at least 12 characters and no other password rule; temporary password valid 7 days; no second step (MFA off); the app client has no secret and allows only SRP sign-in; access and ID tokens 15 minutes, refresh token 30 days; "user not found" is hidden; mail still sent by Cognito's default sender until SES is set up. No user exists yet: the first admin comes later (deploy-flow step 5).
+
+### Step 9: the `media` stack, photos and videos (deployed 2026-12-21)
+
+- Deployed by the owner (38 seconds). Two buckets named `alr-preview-media-<account number>` and `alr-preview-media-logs-<account number>`.
+- Checked read-only on both: every kind of public access blocked; encrypted (AES256); bucket owner enforced; no versioning in preview; unfinished uploads removed after 1 day; the log bucket keeps logs 90 days; the media bucket writes its access log to the log bucket under `media/`. The CDK helper bucket is the only other bucket.
+
+**Next:** the `api` stack, first with `-c withServer=false`, then the first image, the migration task and the second deploy ([steps below](#preview-and-production-the-server-as-code-written-2026-12-20-decision-0098-not-deployed-yet)). Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 
