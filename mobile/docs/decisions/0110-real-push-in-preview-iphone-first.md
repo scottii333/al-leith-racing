@@ -1,0 +1,59 @@
+# 0110 — Real push in Preview: iPhone first, in small steps, from the code that already saves the notifications
+
+**State:** Proposed (the owner said yes on 2026-12-21 to building it in Preview; step 1 waits for the owner's go)   **Date:** 2026-12-21   **Updates:** [0102](./0102-real-push-notifications-iphone-first.md) (the first try moves from development to Preview)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0104](./0104-preview-in-stockholm-on-the-credits.md), [0108](./0108-preview-has-no-sample-data.md)
+
+**In plain words:** when someone comments, replies, or a win is added, the person's phone should light up on the lock screen, even with the app closed. The Preview app is a copy of the live one, so we build and try it there, on the owner's own iPhone, with the two test accounts (a trainer posts, the owner's phone buzzes). Android comes after the iPhone works.
+
+## What already exists (checked in the code, 2026-12-21)
+
+- **The server already saves a notification** for the events in rule R10 (updates, comments and replies, race entries, wins, race days, horses, reports). The Notifications screen in the app reads that list.
+- **The server already has `POST /devices` and `POST /devices/unregister`**, which check the shape of an Apple or Google phone address and keep it with the person's language.
+- **The app already opens the right page when a notification is tapped** (`src/lib/notifications`).
+
+## What is missing
+
+- Nothing sends. The infrastructure has no push setup (only the alarm topic).
+- The app never asks the phone for a push address, so `POST /devices` is never called.
+- The Preview App ID `com.alleithracing.app.preview` has Push Notifications turned off, and its build has no push entitlement.
+
+## What we decided: five steps, each its own small pull request
+
+1. **Apple (the owner).** Turn on Push Notifications for the Preview App ID. Use the team's **existing** Apple push key (`.p8`, shared with Midline Hub): never create, replace or revoke it. The owner finds the file; Apple keeps at most two push keys per team, so a lost file is a question to ask first, not a thing to remake.
+2. **Infrastructure (code in `infra/`, the owner reviews and applies the usual way).** One SNS "platform application" for Apple in the Preview account (Stockholm), the key value kept only in AWS secret storage, and the API's role allowed to create endpoints and publish, nothing wider. Claude checks it read-only.
+3. **Server.** Registering a phone makes its SNS endpoint; saving a notification sends a push to that person's phones, in the person's language, short and plain. A failed send never fails the comment, like or win: the saved notification stays the true record. A dead address is removed. Tests with a fake sender.
+4. **App.** After the first sign-in (not before) the app asks for the push permission, sends the phone's address to `POST /devices`, and removes it on sign out. Words in both languages. A new **native** setting, so it needs a new Preview build.
+5. **Owner's iPhone check.** New Preview build on TestFlight; the trainer posts or comments, the owner's lock screen shows it, a tap opens the right page. Then the docs: Privacy Policy (English and Arabic), `privacy-facts.md` and the store privacy forms say the app keeps a push address, and `releasing.md` is updated.
+
+## Pros
+
+- The whole path (save, send, deliver, tap, open) is proven on a real phone before any store build.
+- No third party besides Apple and AWS, as in [0035](./0035-aws-only.md).
+- Preview is built like live, so the same code and setup go live later.
+
+## Cons and risks
+
+- A new Preview build is needed (one of the 15 iPhone builds a month on the free Expo plan, shared with Midline Hub).
+- Push says what happened but is not guaranteed: Apple may delay or drop it. The Notifications list stays the record.
+- A small SNS cost from the free credits; the price is **not yet checked** (see below).
+- The Privacy Policy and store forms must change before any store review.
+
+## Not yet checked (to do from the maker's own pages before the step that needs it)
+
+- Which side of Apple's push service a TestFlight build uses with SNS (production or test), and that SNS takes the `.p8` key for it.
+- The price of mobile push on AWS.
+- For the later Android step: that SNS accepts Google's current FCM key type.
+
+## Questions for the owner
+
+1. Does the owner have the Midline Hub push key file (`.p8`)?
+2. Which events should send a push at first: every event that already makes a notification, or only comments and replies, and new wins?
+
+## Other options we turned down, and why
+
+- **Expo's push service:** a second provider next to AWS, against [0035](./0035-aws-only.md).
+- **Android in the same step:** doubles the setup before the first path is proven.
+- **Trying it in development first (decision 0102 as written):** the development server runs only on the owner's computer; Preview is a copy of live and is where testers will use it.
+
+## Reconsider when
+
+Apple's key or the Hub's key cannot be found, or SNS turns out not to take what step 2 needs.
