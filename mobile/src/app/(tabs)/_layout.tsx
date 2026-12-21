@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 
@@ -6,7 +6,7 @@ import { capsuleIcon, FloatingTabBar } from '@/components/navigation/floating-ta
 import { TabBarShrinkProvider } from '@/components/navigation/tab-bar-shrink';
 import { type TabPicture, tabIcons } from '@/constants/tab-icons';
 import { leavePublicPages } from '@/features/members/leave-public-pages';
-import { useOpenScreen } from '@/hooks/use-open-screen';
+import { claimAppOpen, useOpenScreen } from '@/hooks/use-open-screen';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { useSession } from '@/lib/session';
@@ -27,6 +27,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
   const router = useRouter();
+  const rootStack = useNavigation().getParent();
   // A signed-in person who opened the public pages from Updates gets Account here, not Sign in (issue 583).
   const signedIn = useSession() !== undefined;
   const scheme = useScheme();
@@ -70,8 +71,9 @@ export default function TabsLayout() {
           listeners={{
             tabPress: (event) => {
               event.preventDefault();
-              if (signedIn) leavePublicPages(router);
-              else openScreen('/sign-in');
+              // A quick double tap must not close the members' page under the public ones too.
+              if (!signedIn) openScreen('/sign-in');
+              else if (claimAppOpen()) leavePublicPages({ rootStack, replace: router.replace });
             },
           }}
         />

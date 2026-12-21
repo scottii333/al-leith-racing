@@ -21,6 +21,8 @@ env:
     timeout: 10000
 - assertNotVisible: 'Sign in'
 - takeScreenshot: public-pages-signed-in
+# From Team, not Home: Account must close the public pages, not only switch to Home.
+- tapOn: 'Team'
 - tapOn: 'Account'
 # Back in the members' area, on the tab that was left.
 - extendedWaitUntil:

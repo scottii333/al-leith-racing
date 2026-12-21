@@ -65,6 +65,11 @@ export function useOpenScreen() {
   return useMemo(() => appOpener(router), [router]);
 }
 
+/** Takes the app-wide open lock for a way out that is not a push, such as closing the public pages. */
+export function claimAppOpen(): boolean {
+  return claimOpen();
+}
+
 /** The same guard for a `<Link>`: given as its `onPress`, it stops the Link while the lock holds. */
 export function guardLinkPress(event: { preventDefault: () => void }): void {
   if (!claimOpen()) event.preventDefault();
