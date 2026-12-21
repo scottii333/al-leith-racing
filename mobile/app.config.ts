@@ -26,7 +26,10 @@ const REGION_OF: Record<AppVariant, string> = {
  */
 const KNOWN: Record<AppVariant, { userPoolIds: string[]; apiHosts: string[] }> = {
   development: { userPoolIds: ['eu-north-1_iZByxbCxz'], apiHosts: [] },
-  preview: { userPoolIds: [], apiHosts: [] },
+  preview: {
+    userPoolIds: ['eu-north-1_bQJeWzA9g'],
+    apiHosts: ['api-preview.al-leithracing.com'],
+  },
   production: { userPoolIds: [], apiHosts: [] },
 };
 
@@ -58,7 +61,7 @@ function addressProblems(variant: AppVariant, apiUrl: string | undefined): strin
   }
   const own = KNOWN[variant].apiHosts;
   if (own.length > 0 && !own.includes(host)) {
-    problems.push(`${host} is not a known ${variant} address (config/build-guard.ts).`);
+    problems.push(`${host} is not a known ${variant} address (KNOWN in app.config.ts).`);
   }
   const other = (Object.keys(KNOWN) as AppVariant[]).find(
     (name) => name !== variant && KNOWN[name].apiHosts.includes(host),
@@ -79,7 +82,7 @@ function poolProblems(variant: AppVariant, userPoolId: string, clientId: string 
   }
   const own = KNOWN[variant].userPoolIds;
   if (own.length > 0 && !own.includes(userPoolId)) {
-    problems.push(`${userPoolId} is not a known ${variant} pool (config/build-guard.ts).`);
+    problems.push(`${userPoolId} is not a known ${variant} pool (KNOWN in app.config.ts).`);
   }
   const other = (Object.keys(KNOWN) as AppVariant[]).find(
     (name) => name !== variant && KNOWN[name].userPoolIds.includes(userPoolId),

@@ -101,7 +101,7 @@ Apple warns that credentials that "expire or change before your review starts" c
 | The app | Own name, ID, link scheme and update channel | Store app | Preview sits beside the store app on a phone and is never released as it |
 | Build guard | Stops a preview build whose address or pool is production's or is not named preview | Stops a production build whose address or pool is development's, preview's, a computer or a non-https one | A test build cannot be sent to a store by mistake: the build fails in seconds with a list of what is wrong ([environments.md](./environments.md)) |
 
-The guard knows the exact preview and production pool IDs and addresses only after each system exists: the day it does, they are added to `KNOWN` in `app.config.ts` ([decision 0093](./decisions/0093-app-builds-per-environment.md)). Until then it checks their shape.
+The guard knows the exact pool IDs and addresses only after each system exists: the day it does, they are added to `KNOWN` in `app.config.ts` ([decision 0093](./decisions/0093-app-builds-per-environment.md)). Preview's are in since 2026-12-21; until production exists, its build is only checked by shape.
 
 ## Checklist before each store submission
 
