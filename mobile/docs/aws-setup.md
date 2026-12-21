@@ -329,7 +329,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Rule for Claude:** the origin secret is written into the gateway's settings, where anyone with `apigateway:GET` can read it. So Claude runs no `aws apigatewayv2` or `apigateway` command with the owner's login. The gateway is tested with `curl`; everything else is read through ECS, EC2, CloudFormation and the logs. A read-only login for Claude that lacks that action is still to be made.
 - Cost from now on: about 17 USD a month in preview (the estimate in the decision, not yet seen on the bill).
 
-**Next:** steps 14 to 17 below, then the first administrator and `content-seed`. Preview gets no sample data.
+**Next:** steps 14 to 19 below. What remains for preview is the app: the preview pool and address in the app's settings, then the first preview build.
 
 ### Step 14: the own address and the alarm email (deployed 2026-12-21)
 
@@ -355,6 +355,17 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Try 2 failed after the layers were sent**: `403 Forbidden` on the manifest check at the end of `docker push`. The role lacked `ecr:BatchGetImage`. Added in pull request #545 (own repository only) and a second `pipeline` deploy by the owner.
 - **Try 3 succeeded.** Read-only afterwards: the image tagged with the commit's full id is in the repository (next to `bootstrap`); the workflow's own migrate task (`alr-preview-migrate:2`) ended with exit code 0; the service runs task definition `alr-preview-api:2` with that image, rollout `COMPLETED`, 1 of 1 running; `/health` and `/ready` answer 200 with the database up.
 - Lesson: when AWS refuses a deploy role, read the token's real `sub` first (GitHub settings above), then CloudTrail only shows `AccessDenied`, never the reason.
+
+### Step 18: the first system admin of preview (2026-12-21)
+
+- The owner made the user in the console (pool `alr-preview-members`, Users, Create user): email invitation, email marked as verified, generated temporary password. It is the same mailbox as development, `appdev@midline-investment.com`, but another pool, so another account with its own password. Its state is `FORCE_CHANGE_PASSWORD`: the temporary password is used once, in the preview app, to choose its own.
+- The owner then ran the `first-admin` task by hand: `aws ecs run-task` on the task definition `alr-preview-migrate`, with the command `node dist/profiles/first-admin.command.js --email ... --name "Angel Scott De Leon" --cognito-id <the user's sub>`. Exit code 0; the log says `Created the system admin profile ...`. The profile and the Cognito user are now linked.
+- The preview app does not exist yet, so nobody has signed in to preview. That comes with the first preview build.
+
+### Step 19: the public content (2026-12-21)
+
+- The owner ran the task `content-seed` the same way (`node dist/database/content-seed/content-seed.command.js`). Exit code 0; log: `Added 14 trainers, 55 horses, 22 wins and the stable numbers.` No sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
+- Claude checked: `https://api-preview.al-leithracing.com/content` now answers 200 with the trainers (before: 503 `content_not_ready`). Running it again adds nothing.
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 
