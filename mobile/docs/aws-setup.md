@@ -289,6 +289,22 @@ The owner made the profile `al-leith-racing-preview` with `aws login`, region `e
 - Deployed by the owner (38 seconds). Two buckets named `alr-preview-media-<account number>` and `alr-preview-media-logs-<account number>`.
 - Checked read-only on both: every kind of public access blocked; encrypted (AES256); bucket owner enforced; no versioning in preview; unfinished uploads removed after 1 day; the log bucket keeps logs 90 days; the media bucket writes its access log to the log bucket under `media/`. The CDK helper bucket is the only other bucket.
 
+### Where the outputs of the preview stacks are (so nobody has to scroll a terminal)
+
+The values a deploy prints can be read again any time, read-only: `aws cloudformation describe-stacks --stack-name <stack> --region eu-north-1 --profile al-leith-racing-preview --query 'Stacks[0].Outputs'`. They are identifiers, not secrets, so the owner and Claude keep them in the chat and in private notes, not in the repository.
+
+| Stack | Outputs (names) | Used for |
+|---|---|---|
+| `alr-preview-network` | VPC, two public subnets, two database subnets, server security group, database security group | The `api` stack's `PublicSubnetIds` and `ServerSecurityGroupId` outputs feed the migration task |
+| `alr-preview-data` | database address and port, database name, encryption key, the master password's secret | The server and the migration task read them; the password is never printed |
+| `alr-preview-auth` | `UserPoolId`, `UserPoolClientId`, `UserPoolArn` | The `EXPO_PUBLIC_COGNITO_*` settings of the preview app build (public values) |
+| `alr-preview-media` | `MediaBucketName`, `MediaBucketArn` | The server's file permissions and the file links |
+| `alr-preview-api` (after its deploy) | `RepositoryUri`, `ClusterName`, `ServiceName`, `TaskDefinitionFamily`, `PublicSubnetIds`, `ServerSecurityGroupId`, `AlarmTopicArn` (later `ApiUrl`, `ApiDomainTarget`) | The first image, the migration task and the DNS record |
+
+**What went wrong on 2026-12-21 and how it was solved:** (1) the Free plan refused a 7-day database backup, so preview uses 1 day (#539); (2) a failed first deploy leaves the stack in `ROLLBACK_COMPLETE`, and the next `cdk deploy` removes it by itself; (3) the owner's terminal is already inside `infra/`, so a `cd infra` line only prints an error and is harmless; (4) the AWS profile name is `al-leith-racing-preview`.
+
+**Read before the `api` deploy (2026-12-21):** the `api` diff is safe: it adds the image store, two log groups, three secrets (two database user passwords and the origin secret), the roles and the two task definitions, the cluster, the alarm topic with five alarms; no service and no gateway yet. It also removes one unused output of the `network` stack (no stack imports it). Alarm mail stays unsubscribed until `-c alarmEmail=` is given.
+
 **Next:** the `api` stack, first with `-c withServer=false`, then the first image, the migration task and the second deploy ([steps below](#preview-and-production-the-server-as-code-written-2026-12-20-decision-0098-not-deployed-yet)). Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
