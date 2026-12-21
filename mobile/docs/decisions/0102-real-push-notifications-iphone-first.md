@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner, 2026-12-20)   **Date:** 2026-12-20   **Replaces:** [0046](./0046-local-test-notifications.md)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0100](./0100-sample-data-only-in-preview.md)
 
+**Updated 2026-12-21:** the first try moves from development to Preview, with the steps in [decision 0110](./0110-real-push-in-preview-iphone-first.md).
+
 **Built in:** nothing yet. This page is the plan; each step below is its own small pull request.
 
 **In plain words:** until now the app could only show notifications that the phone made for itself, from a Test notifications page in Settings. The owner now has paid Apple and Google developer accounts, so we make **real** notifications: when someone likes or comments, or a win is added, our server tells Amazon (SNS), Amazon tells Apple, and Apple wakes the owner's iPhone. We try it in development, on the owner's own iPhone, before preview and production exist. When it works, the Test notifications page is no longer needed and is deleted from the app, the docs and the design canvas.
