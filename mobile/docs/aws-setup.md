@@ -360,12 +360,32 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 
 - The owner made the user in the console (pool `alr-preview-members`, Users, Create user): email invitation, email marked as verified, generated temporary password. It is the same mailbox as development, `appdev@midline-investment.com`, but another pool, so another account with its own password. Its state is `FORCE_CHANGE_PASSWORD`: the temporary password is used once, in the preview app, to choose its own.
 - The owner then ran the `first-admin` task by hand: `aws ecs run-task` on the task definition `alr-preview-migrate`, with the command `node dist/profiles/first-admin.command.js --email ... --name "Angel Scott De Leon" --cognito-id <the user's sub>`. Exit code 0; the log says `Created the system admin profile ...`. The profile and the Cognito user are now linked.
-- The preview app does not exist yet, so nobody has signed in to preview. That comes with the first preview build.
+- Nobody has signed in to preview yet. The first preview build exists since step 21 and goes to TestFlight next (step 22).
 
 ### Step 19: the public content (2026-12-21)
 
 - The owner ran the task `content-seed` the same way (`node dist/database/content-seed/content-seed.command.js`). Exit code 0; log: `Added 14 trainers, 55 horses, 22 wins and the stable numbers.` No sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 - Claude checked: `https://api-preview.al-leithracing.com/content` now answers 200 with the trainers (before: 503 `content_not_ready`). Running it again adds nothing.
+
+### Step 20: the Expo variables of preview (2026-12-21)
+
+- The owner ran `npx eas-cli@latest env:set` three times for the environment `preview` (visibility plain text, because all three are public values): `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_USER_POOL_ID` and `EXPO_PUBLIC_COGNITO_CLIENT_ID`. `APP_VARIANT` is not stored there: the build profile in `eas.json` sets it. The command `eas env:create` is deprecated.
+- Claude checked with `eas env:list preview`: the three names and values are there, and the build guard accepts them (it refuses a wrong pool or address, [environments.md](./environments.md)).
+
+### Step 21: Apple access and the first preview build (2026-12-21)
+
+- **Apple sign-in through the EAS tool failed twice** (a "wrong username and password" answer, then a Node error right after sign-in). So the owner made a **Team API key** in App Store Connect (Users and Access, Integrations, Team Keys), with the role Admin, because creating the certificate and the app ID needs it. The file is kept on the owner's Mac in a private folder outside the repository (readable by the owner only). Claude never opened it. It is a **temporary key**: it is revoked right after the first upload to TestFlight (step 22).
+- **The build command** (from `mobile/`, with the five Apple variables set in front: `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`, `EXPO_APPLE_TEAM_ID`, `EXPO_APPLE_TEAM_TYPE`):
+  `npx eas-cli@latest env:exec preview "APP_VARIANT=preview npx eas-cli@latest build --profile preview --platform ios"`
+  The wrapper is needed because the build guard in `app.config.ts` also runs on the owner's computer before the cloud build. Without it the computer has neither the Expo variables nor the profile's `APP_VARIANT`, and the guard stops the build ("expo config exited with an error", then "a development build must not use the preview server"). That is the guard working, not a bug.
+- **What EAS made on the Apple side:** the app ID `com.alleithracing.app.preview`, a new Apple Distribution certificate (valid to 2027-12-21; EAS found none it could use, and nothing was revoked, so the shared certificate rule in [releasing.md](./releasing.md) still holds) and a provisioning profile. Push notifications were declined (push is not in the first release).
+- **Result:** the iOS preview build finished the same day in about 7 minutes (version 1.0.0, build number 4). The first sign-in test on a phone comes after TestFlight.
+
+### Step 22: the App Store Connect record and TestFlight (2026-12-21)
+
+- The owner made the app record in App Store Connect (Apps, New App): iOS only, name **Al Leith Preview**, language English (U.S.), the bundle ID `com.alleithracing.app.preview`, SKU `alleithracing-preview`, full access. Company name: MIDLINE INVESTMENT L.L.C. The name only shows to TestFlight testers. The bundle ID cannot be changed later.
+- The record's page "iOS App Version 1.0, Prepare for Submission" and the China mainland notices are for the public App Store. They are not needed for TestFlight and are left alone.
+- Next: `eas submit` sends build 4 to TestFlight (the owner says yes to it first), then the temporary Admin key is revoked.
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 

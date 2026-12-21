@@ -67,8 +67,8 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 
 ### Owner steps in Expo (once per environment)
 
-1. On [expo.dev](https://expo.dev), project `al-leith-racing`, Environment variables: create the environments `development`, `preview` and `production` if they are missing. In each, add four variables with visibility "Plain text" (public values, never a secret): `APP_VARIANT` (the environment's own name), `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID`. Development leaves the API address empty.
-2. Say yes to each build one by one (the rules in [releasing.md](./releasing.md)). Claude never starts a build or a submit.
+1. On [expo.dev](https://expo.dev), project `al-leith-racing`, Environment variables: create the environments `development`, `preview` and `production` if they are missing. In each, add three variables with visibility "Plain text" (public values, never a secret): `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_COGNITO_USER_POOL_ID`, `EXPO_PUBLIC_COGNITO_CLIENT_ID` (command: `eas env:set`). `APP_VARIANT` comes from the build profile in `eas.json`. Development leaves the API address empty. Preview is done (2026-12-21).
+2. Say yes to each build one by one (the rules in [releasing.md](./releasing.md)). Claude never starts a build or a submit. On this computer, run builds and submits inside `eas env:exec <environment> "APP_VARIANT=<environment> ..."` so the build guard sees the same values as the cloud build.
 3. Quick fixes: `APP_VARIANT=preview npx eas-cli update --channel preview --environment preview` (and the same with `production`). The variable in front makes the update match its builds' runtime version.
 
 ### How the servers get deployed
