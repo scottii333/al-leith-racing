@@ -11,12 +11,27 @@ import {
 import { REPORTED_KINDS, type ReportedKind } from '@/lib/api/admin-record-read';
 import { intlLocale } from '@/lib/intl-locale';
 
-/** The record starts in 2026, so no earlier year can hold an entry. */
-const FIRST_RECORD_YEAR = 2026;
+/** The year a moment falls in on the phone's own calendar, as the server counts a date; nothing for a bad moment. */
+function momentYear(moment: string): number | undefined {
+  const year = new Date(moment).getFullYear();
+  return Number.isNaN(year) ? undefined : year;
+}
 
-/** The year choices, oldest first, up to this year. */
-export const recordYears = (currentYear: number): number[] =>
-  yearChoices(FIRST_RECORD_YEAR, currentYear);
+/**
+ * The year choices, oldest first: from the year of the oldest entry loaded so far to this year (or
+ * a later entry's year if the clock was set back), and always the year already chosen. With no
+ * entries it is this year alone, so no year with nothing in it is ever offered.
+ */
+export function recordYears(
+  moments: readonly string[],
+  currentYear: number,
+  chosen?: number,
+): number[] {
+  const years = moments.map(momentYear).filter((year): year is number => year !== undefined);
+  const first = years.length > 0 ? Math.min(...years) : currentYear;
+  const last = Math.max(currentYear, ...years);
+  return yearChoices(Math.min(first, chosen ?? first), Math.max(last, chosen ?? last));
+}
 
 /** January to December in the phone's language, for the month box. */
 export function monthNames(language: Language): string[] {

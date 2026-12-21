@@ -6,7 +6,7 @@ import { FilterSheet } from '@/features/trainer-filter/filter-sheet';
 import { SheetSection } from '@/features/trainer-filter/filter-rows';
 import { pluralForm } from '@/features/races/race-text';
 import { useTranslation } from '@/i18n';
-import { useRecordCount } from '@/lib/api/admin-record';
+import { useAdminRecord, useRecordCount } from '@/lib/api/admin-record';
 import { NO_FILTER, type RecordFilter, tidyFilter } from '@/lib/api/record-filter';
 
 import {
@@ -59,11 +59,25 @@ function useShowEntries(draft: RecordFilter): string {
   });
 }
 
+/** The Year wheel's choices, read from the whole record so choosing a year never hides older ones. */
+function useRecordYears(chosen: number | undefined): number[] {
+  const loaded = useAdminRecord(NO_FILTER).entries;
+  return useMemo(
+    () =>
+      recordYears(
+        (loaded ?? []).map((entry) => entry.createdAt),
+        new Date().getFullYear(),
+        chosen,
+      ),
+    [loaded, chosen],
+  );
+}
+
 type SectionsProps = { draft: RecordFilter; setDraft: (draft: RecordFilter) => void };
 
 function Sections({ draft, setDraft }: SectionsProps) {
   const { t, language } = useTranslation();
-  const years = useMemo(() => recordYears(new Date().getFullYear()), []);
+  const years = useRecordYears(draft.year);
   const months = useMemo(() => monthNames(language), [language]);
   const shows: SelectOption[] = SHOW_CHOICES.map((id) => ({
     id,
