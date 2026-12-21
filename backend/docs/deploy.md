@@ -127,13 +127,24 @@ On this computer none of this runs: the practice database has one user that does
 | `dist/profiles/first-admin.command.js` | yes | yes | yes | The first system admin, once per database. Refuses while one exists |
 | `dist/database/content-seed/content-seed.command.js` | yes | yes | yes | The first public content: real facts, no member; its slugs equal the app's bundled snapshot ([content-api.md](./content-api.md)) |
 | `dist/updates/dev-test-updates.command.js` | yes, only with a database on this computer | refuses | refuses | Fake updates for the practice database |
-| `dist/database/preview-seed/preview-seed.command.js` (`npm run seed:preview`) | refuses (a computer is not preview) | yes | refuses, with its own message | Sample members, horses, races, wins and updates |
+| `dist/database/preview-seed/preview-seed.command.js` (`npm run seed:preview`) | refuses (a computer is not preview) | yes, but not run (decision 0108) | refuses, with its own message | Sample members, horses, races, wins and updates |
 
 All of them connect the way the server does: encrypted, with the database's certificate checked.
 
-## Sample data for testers (preview only)
+## Order in a new environment
 
-**In plain words:** testers use the preview app against the preview environment, which has its own AWS account and database. `seed:preview` fills that database with made-up content so every screen shows something. It creates no sign-in accounts: the owner invites tester accounts like real people.
+**In plain words:** preview and production start the same way, with the real public content and no made-up data ([decision 0108](../../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). Every AWS click is the owner's.
+
+1. Run the migration task.
+2. Create the first admin: in the Cognito pool of the place add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the app and choose the password.
+3. Run the `content-seed` task (the public facts the Home screen needs).
+4. Invite the testers (preview) or the review accounts (production) from the app: Account, Admin, Members, Invite. In preview the members' area starts empty: a trainer adds their own horses, races and updates, and an owner then sees them.
+
+Each step is safe to repeat.
+
+## The sample data command (not run in any deployed place)
+
+**In plain words:** `seed:preview` can fill a preview database with made-up content. The owner decided on 2026-12-21 not to use it ([decision 0108](../../mobile/docs/decisions/0108-preview-has-no-sample-data.md)), so no task runs it. The command and its tests stay in the code until the owner decides to delete them. It creates no sign-in accounts.
 
 What it adds (all names start with "Sample", e-mails end in `@example.test`, a domain reserved for tests):
 
@@ -152,14 +163,6 @@ aws ecs run-task --cluster <cluster> --task-definition <api task> \
   --launch-type FARGATE --network-configuration <same as the server> \
   --overrides '{"containerOverrides":[{"name":"api","command":["node","dist/database/preview-seed/preview-seed.command.js"]}]}'
 ```
-
-**Order in a new preview environment (owner steps; every AWS click is the owner's):**
-
-1. Run the migration task.
-2. Create the first admin: in the preview Cognito pool add the user (invite by e-mail), copy its "sub", then run the `first-admin` task with `--email`, `--name` and `--cognito-id`. Sign in once in the preview app and choose the password.
-3. Run the `content-seed` task (the public facts the Home screen needs).
-4. Run the `preview-seed` task.
-5. Invite testers from the app: Account, Admin, Members, Invite. An owner account sees all the sample content; a trainer account starts empty and adds its own horses.
 
 Each step is safe to repeat. Checked on 2026-12-20 on this computer, with the built commands: with `APP_ENV` unset, `development` or `production` the command prints why and exits 1 without opening the database; with `preview` it adds the sample data, and a second run adds nothing; `first-admin` still works afterwards. Tests: `test/preview-seed.e2e-spec.ts` and `src/database/preview-seed/preview-seed.safety.spec.ts`.
 

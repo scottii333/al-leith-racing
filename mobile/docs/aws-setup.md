@@ -256,7 +256,18 @@ The owner made the profile `al-leith-racing-preview` with `aws login`, region `e
 - `aws sts get-caller-identity` shows account `692739177829`.
 - `describe-budgets` and `describe-notifications` match the list in step 2.
 
-**Next:** `cdk bootstrap` (the owner runs it), then the domain name and its certificate, then the stacks in the order of [deploy-flow.md](./deploy-flow.md).
+### Step 4: `cdk bootstrap` (done by the owner, 2026-12-20)
+
+- Run from `infra/` in the owner's terminal: `ALR_ENV=preview ALR_ACCOUNT_ID=692739177829 npx cdk bootstrap aws://692739177829/eu-north-1 --profile al-leith-racing-preview`. The `ALR_ENV=preview` part is required, and every later `cdk` command for this place needs it too.
+- The owner reported the stack `CDKToolkit` as `CREATE_COMPLETE`. Not yet checked read-only by Claude.
+
+### Step 5: the certificate for `api-preview.al-leithracing.com` (asked for 2026-12-20, waiting)
+
+- The owner asked ACM, in `eu-north-1`, for a certificate for `api-preview.al-leithracing.com`. Its status was `PENDING_VALIDATION`; the certificate's ARN ends in `815de0e6-31b0-4135-a6bd-c84bac9149c5` and its validation record is shown by `aws acm describe-certificate`.
+- **The owner's next click:** add that validation CNAME at the domain's DNS host (Namecheap: Advanced DNS, or the hosting's Zone Editor; not Vercel). In the Host field put only the part before `.al-leithracing.com`.
+- Then Claude checks read-only that the status is `ISSUED`.
+
+**Next:** the stacks in the order of [deploy-flow.md](./deploy-flow.md): `network`, `data`, `auth`, `media`, then `api` with `-c withServer=false`. A Free-plan account may refuse some settings (for example database backups over one day: set `databaseBackupDays: 1`); that would show at the first `cdk diff` or deploy. Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 

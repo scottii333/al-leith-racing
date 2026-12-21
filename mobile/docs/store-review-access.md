@@ -71,11 +71,11 @@ Replace the text in angle brackets. Keep it in English; both stores read English
 
 ## How the owner prepares preview (testers)
 
-Once the preview system is deployed (steps with the commands: [backend deploy.md](../../backend/docs/deploy.md#sample-data-for-testers-preview-only)):
+Once the preview system is deployed (steps with the commands: [backend deploy.md](../../backend/docs/deploy.md#order-in-a-new-environment)):
 
 1. Run the migration, make the first system admin and sign in once to choose its password.
-2. Run the public content task and the **preview sample data** task. The sample data is four made-up members who cannot sign in (so no test account exists by accident), four horses, races, past wins and six video updates. It makes no sign-in account on purpose.
-3. In the preview app, as the admin: Account, Admin, Members, Invite one account per tester (role owner to see all the sample content; trainer to try posting). Give each tester their e-mail and tell them to sign in within 7 days and choose a password.
+2. Run the public content task. Preview has **no sample data** ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)), so the members' area starts empty.
+3. In the preview app, as the admin: Account, Admin, Members, Invite one account per tester (a trainer adds the first horses, races and updates; an owner then sees them). Give each tester their e-mail and tell them to sign in within 7 days and choose a password.
 4. For TestFlight external review, invite a **Preview Review Owner** and **Preview Review Trainer** the same way and paste them into Test Information.
 
 ## Changing a review password after a review

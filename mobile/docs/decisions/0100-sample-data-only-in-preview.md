@@ -1,6 +1,6 @@
 # 0100 — Sample data and test accounts live only in preview; a server always knows which place it is
 
-**State:** Accepted (lead's choice under the owner's standing instruction, 2026-12-20)   **Date:** 2026-12-20
+**State:** Accepted (lead's choice under the owner's standing instruction, 2026-12-20)   **Date:** 2026-12-20   **Updated by:** [0108](./0108-preview-has-no-sample-data.md) (preview does not run the sample data task; the place check below still holds)
 
 **In plain words:** testers get their own copy of the system (the preview environment) with made-up horses, races and updates, so every screen has something to show. The live system never gets any of that. To make this hard to get wrong, every server and every one-off task now has to say which place it is (`APP_ENV`), and the command that makes the sample data refuses to run anywhere except preview.
 

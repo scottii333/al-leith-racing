@@ -27,7 +27,7 @@ Needs Node.js 26. Run these inside `infra/`.
 
 Where the values come from: `-c env=<place>` or `ALR_ENV`; `-c account=<12 digits>` or `ALR_ACCOUNT_ID`; `-c region=<region>` or `ALR_REGION` (each place has a default region). A missing or wrong value stops the build with a plain message.
 
-`cdk deploy`, `cdk bootstrap` and `cdk destroy` are run by the owner only, from their own terminal, after reading `cdk diff`.
+`cdk deploy`, `cdk bootstrap` and `cdk destroy` are run by the owner only, from their own terminal, after reading `cdk diff`. Every `cdk` command for preview needs `ALR_ENV=preview` and the account number, for example `ALR_ENV=preview ALR_ACCOUNT_ID=<account number> npx cdk bootstrap aws://<account number>/eu-north-1 --profile al-leith-racing-preview`.
 
 ## What is in the stacks so far
 
