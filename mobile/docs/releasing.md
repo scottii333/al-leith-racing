@@ -48,6 +48,17 @@ Agreed with the owner on 2026-12-12. Midline Hub follows the same rules. They ap
 
 Not used: Xcode Cloud. EAS builds both phones, and GitHub Actions runs the checks (owner, 2026-12-11).
 
+### What the free Expo plan allows (read on [expo.dev/pricing](https://expo.dev/pricing), 2026-12-21)
+
+**In plain words:** a small number of cloud builds each month, and no bill if they run out.
+
+- **15 iPhone builds and 15 Android builds a month**, counted separately. The count starts again on the first day of each month. The count is for the whole Expo organization, so **Midline Hub's builds use the same quota**. The real number left is on [expo.dev/settings/billing](https://expo.dev/settings/billing), under Usage.
+- **No extra charge on the Free plan.** When the quota is used up, new builds wait for the next month. Choices then: the Starter plan ($19 a month, with $45 of build credit) or a build on this Mac.
+- A build waits in a low-priority queue (90 minutes or more at busy times) and stops after 45 minutes.
+- **Not counted:** `eas submit` to TestFlight or Google Play, quick fixes (`eas update`, 1,000 active users a month on Free), and development builds made on this Mac.
+- **So a new build only when it is needed:** a library with native code is added, or a native setting in `app.json` or `app.config.ts` changes. Changes to screens, words and images go as a quick fix to the matching channel (decision [0052](./decisions/0052-over-the-air-updates.md)).
+- First build of the Preview app: 2026-12-21, iPhone, build number 4.
+
 ## Try it on your own iPhone
 
 A development build installed straight from this Mac. It does not use Expo's monthly cloud builds. It works for about 7 days, and then it is installed again the same way. Testers on other phones get the app through TestFlight or Google Play internal testing instead, once our server is online.
