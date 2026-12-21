@@ -1,6 +1,6 @@
 # Welcome screen
 
-**In plain words:** the first screen people see after the app opens. Full-screen photos of Al Leith Racing change by themselves, with a short headline and one button, "Explore Al Leith Racing", that opens the app. It uses the same three photos and the same words as the website's front page. Why it is built this way, with pros and cons: [decisions/0015-welcome-screen.md](./decisions/0015-welcome-screen.md).
+**In plain words:** the first screen people see after the app opens. Full-screen photos of Al Leith Racing change by themselves, with a small label, a short headline and one button, "Explore Al Leith Racing", that opens the app. It uses the same three photos and headlines as the website's front page; the longer sentence under each headline is not shown (owner's choice, 2026-12-21). Why it is built this way, with pros and cons: [decisions/0015-welcome-screen.md](./decisions/0015-welcome-screen.md).
 
 ## Before it: the launch (about 2 seconds)
 
@@ -17,9 +17,9 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 
 - A photo that fills the screen, with a dark fade at the top and bottom so white words can be read on any photo.
 - The stable's logo and name at the top. The logo has black parts, so it sits on a light tile, as on the website. On iPhone with iOS 26 or newer the tile is Liquid Glass; elsewhere it is solid cream.
-- Then, lower down,  a small label, a big headline and one sentence. They change with each photo.
+- Then, lower down,  a small label and a big headline. They change with each photo. There is no sentence under the headline.
 - Three small dots show which photo is on.
-- **Larger text:** the logo, the label, the headline and the sentence scroll when they do not fit. The slide to start below them never scrolls away, so it is always on screen. The words in its track grow at most 1.3 times; a screen reader still reads them whole. Checked at the largest accessibility text size on the iPhone 17 Pro Max and the iPhone 17e, 2026-12-18 (issue #159).
+- **Larger text:** the logo, the label and the headline scroll when they do not fit. The slide to start below them never scrolls away, so it is always on screen. The words in its track grow at most 1.3 times; a screen reader still reads them whole. Checked at the largest accessibility text size on the iPhone 17 Pro Max and the iPhone 17e, 2026-12-18 (issue #159).
 - **Slide to start** at the bottom: a black track with a round cream handle showing a horse (an arrow on Android, whose icon set has no horse) and the words "Explore Al Leith Racing". **It only starts by sliding** (owner's choice, 2026-11-12): dragging the handle most of the way (70%), or a quick flick past a third, opens the Home tab; letting go earlier springs it back. The handle follows the finger on the UI thread (Gesture Handler and Reanimated), so it stays smooth on slower phones. **A tap does not start it:** the handle nudges forward and back to show that it slides. Screen readers still start it with their own double-tap. Note: people who can neither drag nor use a screen reader cannot start it (WCAG 2.2 criterion 2.5.7); the owner accepted this again on 2026-12-18 ([decision 0080](./decisions/0080-welcome-starts-by-sliding-only.md)). In Arabic the handle slides the other way. On Home, the Back arrow in the top corner brings the person back here.
 
 ## How it moves
@@ -37,7 +37,7 @@ Chosen by the owner on 2026-11-07 (option A, previews: https://claude.ai/artifac
 | One photo that fades and zooms | `src/features/home/hero-photo.tsx` |
 | The logo tile (glass or solid) | `src/features/home/brand-mark.tsx` (the logo file is a copy of the website's, in `src/assets/brand/`) |
 | Slide to start (drag or flick; a tap nudges it) | `src/features/home/slide-to-start.tsx` |
-| The list of the three photos and their words | `src/features/home/hero-slides.ts` |
+| The list of the three photos and their label and headline | `src/features/home/hero-slides.ts` |
 | The timer that picks the photo (with tests) | `src/features/home/slide-show.ts` |
 | The photos (copies from the website, made smaller) | `src/assets/hero/` |
 | The address `/` | `src/app/index.tsx` |
@@ -61,7 +61,7 @@ flowchart LR
 
 | To... | Do this |
 |---|---|
-| Change a headline or sentence | Edit `welcome.slides.*` in `src/messages/en.json` and `ar.json` |
+| Change a label or headline | Edit `welcome.slides.*` in `src/messages/en.json` and `ar.json` |
 | Change or add a photo | Put the file in `src/assets/hero/` (a tall version), then edit `hero-slides.ts` |
 | Change how long each photo stays | Edit `SLIDE_DURATION_MS` in `slide-show.ts` |
 | Change the launch's timing | Edit `TIMING` in `src/features/launch/launch-motion.ts` (the test checks it stays within 2 seconds) |
