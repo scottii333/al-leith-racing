@@ -20,11 +20,9 @@ type UseWinPhoto = {
   onSaved: (win: AdminWin) => void;
 };
 
-/** Both languages of the photo's description, as our server already holds them. */
+/** The photo's English description, as our server already holds it. */
 function hasAlt(win: AdminWin, slot: WinPhotoSlot): boolean {
-  return slot === 'photo'
-    ? Boolean(win.photoAltEn && win.photoAltAr)
-    : Boolean(win.newsPhotoAltEn && win.newsPhotoAltAr);
+  return slot === 'photo' ? Boolean(win.photoAltEn) : Boolean(win.newsPhotoAltEn);
 }
 
 /**

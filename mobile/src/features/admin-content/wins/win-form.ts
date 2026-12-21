@@ -21,8 +21,8 @@ export const WIN_LIMITS = {
 /** The most characters a single box takes: the time, the odds and the two numbers. */
 export const SINGLE_LIMITS = { winningTime: 8, odds: 20, fieldSize: 2, prizeAed: 10 } as const;
 
-/** The boxes that hold a pair of words, English and Arabic: both are given or neither (rule R16). */
-export const WIN_PAIRS = [
+/** The boxes that hold words, in English only: the server writes the Arabic (decision 0105). */
+export const WIN_TEXTS = [
   'raceName',
   'racecourse',
   'category',
@@ -35,7 +35,7 @@ export const WIN_PAIRS = [
   'photoAlt',
   'newsPhotoAlt',
 ] as const;
-export type WinPair = (typeof WIN_PAIRS)[number];
+export type WinText = (typeof WIN_TEXTS)[number];
 
 const SINGLE = [
   'horseId',
@@ -50,7 +50,7 @@ const SINGLE = [
 ] as const;
 export type WinSingle = (typeof SINGLE)[number];
 
-export type WinTextField = WinSingle | `${WinPair}En` | `${WinPair}Ar`;
+export type WinTextField = WinSingle | `${WinText}En`;
 
 /** Everything the editor holds, as typed: text for every box, the trainers chosen, and where the photo is centred. */
 export type WinForm = Record<WinTextField, string> & {
@@ -60,7 +60,7 @@ export type WinForm = Record<WinTextField, string> & {
 
 const TEXT_FIELDS: readonly WinTextField[] = [
   ...SINGLE,
-  ...WIN_PAIRS.flatMap((pair) => [`${pair}En` as const, `${pair}Ar` as const]),
+  ...WIN_TEXTS.map((text) => `${text}En` as const),
 ];
 
 /** A form with nothing in it, for Add win. */
@@ -92,7 +92,7 @@ export function winChanged(now: WinForm, before: WinForm): boolean {
   );
 }
 
-/** What our server takes (contract section 5): every box, an empty one as null, the numbers as numbers. */
+/** What our server takes (contract section 5): every box in English, an empty one as null, the numbers as numbers. */
 export function winBody(form: WinForm): Record<string, unknown> {
   const body: Record<string, unknown> = {
     trainerIds: form.trainerIds,
@@ -109,7 +109,7 @@ export function winBody(form: WinForm): Record<string, unknown> {
   return body;
 }
 
-export type WinError = 'required' | 'both' | 'english' | 'time' | 'number' | 'trainerOrOther';
+export type WinError = 'required' | 'english' | 'time' | 'number' | 'trainerOrOther';
 export type WinErrors = Partial<Record<WinTextField, WinError>>;
 
 const REQUIRED: readonly WinTextField[] = [
@@ -117,11 +117,8 @@ const REQUIRED: readonly WinTextField[] = [
   'raceDate',
   'country',
   'raceNameEn',
-  'raceNameAr',
   'racecourseEn',
-  'racecourseAr',
   'categoryEn',
-  'categoryAr',
 ];
 const TIME = /^([0-9]:)?[0-5]?[0-9]\.[0-9]{1,2}$/;
 const LATIN = /\p{Script=Latin}/u;
@@ -147,20 +144,19 @@ const filled = (form: WinForm, field: WinTextField) => form[field].trim() !== ''
 
 function missingBoxes(form: WinForm, needs: WinNeeds): WinErrors {
   const needed: WinTextField[] = [...REQUIRED];
-  if (needs.report) needed.push('reportEn', 'reportAr');
-  if (needs.photoAlt) needed.push('photoAltEn', 'photoAltAr');
+  if (needs.report) needed.push('reportEn');
+  if (needs.photoAlt) needed.push('photoAltEn');
   return Object.fromEntries(
     needed.filter((field) => !filled(form, field)).map((field) => [field, 'required']),
   );
 }
 
-/** A pair given in one language only, and an English box with no English letter in it. */
-function pairProblems(form: WinForm): WinErrors {
+/** A box with words in it but no English letter. */
+function englishProblems(form: WinForm): WinErrors {
   const errors: WinErrors = {};
-  for (const pair of WIN_PAIRS) {
-    const [en, ar] = [`${pair}En` as const, `${pair}Ar` as const];
-    if (filled(form, en) !== filled(form, ar)) errors[filled(form, en) ? ar : en] = 'both';
-    else if (filled(form, en) && !LATIN.test(form[en])) errors[en] = 'english';
+  for (const text of WIN_TEXTS) {
+    const en = `${text}En` as const;
+    if (filled(form, en) && !LATIN.test(form[en])) errors[en] = 'english';
   }
   return errors;
 }
@@ -182,7 +178,7 @@ function singleProblems(form: WinForm): WinErrors {
  * server checks all of it again.
  */
 export function checkWin(form: WinForm, needs: WinNeeds): WinErrors {
-  return { ...singleProblems(form), ...pairProblems(form), ...missingBoxes(form, needs) };
+  return { ...singleProblems(form), ...englishProblems(form), ...missingBoxes(form, needs) };
 }
 
 /** True when any box has a problem. */

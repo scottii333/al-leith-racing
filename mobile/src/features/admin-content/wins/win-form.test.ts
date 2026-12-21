@@ -28,13 +28,9 @@ function filled(): WinForm {
     raceDate: '2026-12-12',
     country: 'uae',
     raceNameEn: 'Prix',
-    raceNameAr: 'جائزة',
     racecourseEn: 'Meydan',
-    racecourseAr: 'ميدان',
     categoryEn: 'Group 1',
-    categoryAr: 'المجموعة الأولى',
     reportEn: 'Won.',
-    reportAr: 'فاز.',
   };
 }
 
@@ -63,6 +59,10 @@ describe('formOfWin and winBody', () => {
     });
   });
 
+  it('has no Arabic box in the form to fill', () => {
+    expect(Object.keys(emptyWinForm()).some((key) => key.endsWith('Ar'))).toBe(false);
+  });
+
   it('sends an empty or blank box as null and trims the words', () => {
     const body = winBody({ ...filled(), raceNameEn: '  Prix  ', goingEn: '   ', prizeAed: '' });
     expect(body).toMatchObject({ raceNameEn: 'Prix', goingEn: null, prizeAed: null });
@@ -76,7 +76,7 @@ describe('formOfWin and winBody', () => {
     expect(digitsOf('9a9,0')).toBe('990');
   });
 
-  it('never sends a key our server does not take', () => {
+  it('never sends a key our server does not take, and never an Arabic one', () => {
     expect(Object.keys(winBody(filled())).sort()).toEqual(
       [
         'horseId',
@@ -102,7 +102,7 @@ describe('formOfWin and winBody', () => {
           'report',
           'photoAlt',
           'newsPhotoAlt',
-        ].flatMap((pair) => [`${pair}En`, `${pair}Ar`]),
+        ].map((text) => `${text}En`),
       ].sort(),
     );
   });
@@ -124,16 +124,12 @@ describe('checkWin', () => {
     const errors = checkWin(emptyWinForm(), NEW);
     expect(Object.keys(errors).sort()).toEqual(
       [
-        'categoryAr',
         'categoryEn',
         'country',
         'horseId',
         'raceDate',
-        'raceNameAr',
         'raceNameEn',
-        'racecourseAr',
         'racecourseEn',
-        'reportAr',
         'reportEn',
       ].sort(),
     );
@@ -141,20 +137,18 @@ describe('checkWin', () => {
   });
 
   it('does not ask for a report from a win that never had one', () => {
-    const form = { ...filled(), reportEn: '', reportAr: '' };
+    const form = { ...filled(), reportEn: '' };
     expect(hasErrors(checkWin(form, { report: false, photoAlt: false }))).toBe(false);
     expect(checkWin(form, NEW).reportEn).toBe('required');
   });
 
-  it('asks for the photo description in both languages when a photo waits', () => {
+  it('asks for the photo description when a photo waits', () => {
     expect(checkWin(filled(), { report: true, photoAlt: true }).photoAltEn).toBe('required');
   });
 
-  it('wants a pair in both languages and English in English letters', () => {
+  it('wants English letters in every box and never asks for Arabic', () => {
     const errors = checkWin({ ...filled(), jockeyEn: 'Dan', raceNameEn: 'سباق' }, NEW);
-    expect(errors.jockeyAr).toBe('both');
-    expect(errors.raceNameEn).toBe('english');
-    expect(checkWin({ ...filled(), jockeyAr: 'دان' }, NEW).jockeyEn).toBe('both');
+    expect(errors).toEqual({ raceNameEn: 'english' });
   });
 
   it('checks the time, the numbers and trainer against another trainer', () => {
@@ -166,7 +160,6 @@ describe('checkWin', () => {
         prizeAed: '3000000000',
         trainerIds: ['t'],
         otherTrainerEn: 'Jo Bloggs',
-        otherTrainerAr: 'جو',
       },
       NEW,
     );
