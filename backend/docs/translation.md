@@ -2,7 +2,7 @@
 
 **In plain words:** when a trainer or the admin saves English text, the server turns it into Arabic once and stores both. The app's language switch only shows the stored text, so it never calls OpenAI. Why: [decision 0105](../../mobile/docs/decisions/0105-ai-translation-on-the-server.md).
 
-**State (2026-12-20):** the translator is built and wired into `AppModule`, but no address uses it yet.
+**State (2026-12-21):** the trainer routes use it: adding or editing a trainer takes English only and the server stores the Arabic of the name, the bio and the photo description (`src/content/arabic-of.ts`, `src/content/trainers/trainer-translation.ts`). Wins, horses and the other forms follow, one at a time (issue #576). Person, horse and racecourse names are written in Arabic letters; numbers stay as written.
 
 ## How a later feature uses it
 
@@ -25,6 +25,7 @@ Import `TranslationModule`, inject `Translator`, and call `translateToArabic(tex
 |---|---|
 | `src/translation/translator.ts` | The `Translator` door, `TranslationError`, and `NoTranslator` (no key) |
 | `src/translation/openai-translator.ts` | The OpenAI Responses API call, its rules, limits and retries |
+| `src/content/arabic-of.ts` | Asks the translator, checks each answer has Arabic letters and fits its box, and turns a failure into 503 `translation_not_configured` or `translation_failed` |
 | `src/translation/translation.module.ts` | Picks the real or the empty translator from the settings |
 | `src/translation/openai-translator.spec.ts` | Tests with a fake `fetch`; the real OpenAI is never called |
 

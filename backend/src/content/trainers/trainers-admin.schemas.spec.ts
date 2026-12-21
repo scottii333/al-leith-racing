@@ -7,14 +7,13 @@ import {
 
 const trainer = (fields: Record<string, unknown> = {}) => ({
   fullName: 'Karl Burke',
-  fullNameAr: 'كارل بيرك',
   country: 'uk',
   ...fields,
 });
 const ID = '0193a1f2-6c1e-7a3b-8d11-2f6b7c9e0a41';
 
 describe('A trainer written by the admin (content-api.md, section 6)', () => {
-  it('takes the two names and the country, and leaves the rest empty', () => {
+  it('takes the name and the country, and leaves the rest empty', () => {
     const parsed = createTrainerSchema.parse(trainer());
     expect(parsed.fullName).toBe('Karl Burke');
     expect(parsed.knownFor).toBeUndefined();
@@ -31,10 +30,9 @@ describe('A trainer written by the admin (content-api.md, section 6)', () => {
       ).toBe(false);
   });
 
-  it('keeps the name in its own script and refuses initials', () => {
+  it('keeps the name in English letters and refuses initials', () => {
     const refused = [
       { fullName: 'كارل بيرك' },
-      { fullNameAr: 'Karl Burke' },
       { fullName: 'K Burke' },
       { fullName: 'Karl B.' },
       { fullName: 'K' },
@@ -72,54 +70,35 @@ describe('A trainer written by the admin (content-api.md, section 6)', () => {
     ).toBe(false);
   });
 
-  it('keeps each pair in both languages or in neither (R16)', () => {
+  it('takes English only and refuses the Arabic boxes the server now fills (decision 0105)', () => {
+    for (const extra of [
+      { fullNameAr: 'كارل بيرك' },
+      { bioAr: 'يدرّب في يوركشاير.' },
+      { photoAltAr: 'مدرب' },
+    ])
+      expect(createTrainerSchema.safeParse(trainer(extra)).success).toBe(false);
     expect(
       createTrainerSchema.safeParse(trainer({ bioEn: 'Trains in Yorkshire.' }))
         .success,
-    ).toBe(false);
-    expect(
-      createTrainerSchema.safeParse(trainer({ bioAr: 'يدرّب في يوركشاير.' }))
-        .success,
-    ).toBe(false);
-    expect(
-      createTrainerSchema.safeParse(
-        trainer({ bioEn: 'Trains in Yorkshire.', bioAr: 'يدرّب في يوركشاير.' }),
-      ).success,
     ).toBe(true);
-    expect(
-      createTrainerSchema.safeParse(trainer({ photoAltEn: 'A trainer' }))
-        .success,
-    ).toBe(false);
   });
 
-  it('puts English in English boxes and Arabic in Arabic boxes', () => {
+  it('puts English in English boxes', () => {
     expect(
-      createTrainerSchema.safeParse(trainer({ bioEn: 'يدرّب', bioAr: 'يدرّب' }))
-        .success,
-    ).toBe(false);
-    expect(
-      createTrainerSchema.safeParse(
-        trainer({ bioEn: 'Trains', bioAr: 'Trains' }),
-      ).success,
+      createTrainerSchema.safeParse(trainer({ bioEn: 'يدرّب' })).success,
     ).toBe(false);
   });
 
   it('stops at the limits of the database', () => {
     const long = (n: number, c = 'a') => c.repeat(n);
     expect(
-      createTrainerSchema.safeParse(
-        trainer({ bioEn: long(241), bioAr: long(241, 'ب') }),
-      ).success,
+      createTrainerSchema.safeParse(trainer({ bioEn: long(241) })).success,
     ).toBe(false);
     expect(
-      createTrainerSchema.safeParse(
-        trainer({ bioEn: long(240), bioAr: long(240, 'ب') }),
-      ).success,
+      createTrainerSchema.safeParse(trainer({ bioEn: long(240) })).success,
     ).toBe(true);
     expect(
-      createTrainerSchema.safeParse(
-        trainer({ photoAltEn: long(301), photoAltAr: long(301, 'ب') }),
-      ).success,
+      createTrainerSchema.safeParse(trainer({ photoAltEn: long(301) })).success,
     ).toBe(false);
   });
 
@@ -131,8 +110,7 @@ describe('A trainer written by the admin (content-api.md, section 6)', () => {
       'See www.example.com',
     ])
       expect(
-        createTrainerSchema.safeParse(trainer({ bioEn: bio, bioAr: 'يدرّب' }))
-          .success,
+        createTrainerSchema.safeParse(trainer({ bioEn: bio })).success,
       ).toBe(false);
   });
 
