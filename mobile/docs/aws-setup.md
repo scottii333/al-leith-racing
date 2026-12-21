@@ -268,9 +268,10 @@ The owner made the profile `al-leith-racing-preview` with `aws login`, region `e
 - **Done 2026-12-21:** the owner added the CNAME in cPanel's Zone Editor (the zone of `al-leithracing.com` there is the live one: its name servers are `dns1` and `dns2.namecheaphosting.com`). Namecheap took about 20 minutes to publish it. Claude checked read-only: the status is `ISSUED`, valid until 2027-07-07, not in use yet. **Keep the CNAME**: ACM renews the certificate by it.
 - Also checked read-only on 2026-12-21: the Free plan is `ACTIVE`, about 120 USD of credits, ending 2027-05-09.
 
-### Step 6: the `network` stack (diff read 2026-12-21)
+### Step 6: the `network` stack (deployed 2026-12-21)
 
 - The owner ran `cdk diff alr-preview-network` and Claude read it: only additions, in account `692739177829` and `eu-north-1`; a VPC with two public and two isolated database subnets, an internet gateway, the free S3 shortcut, flow logs, two security groups (the server may go out on 443 and to the database on 5432; the database accepts only the server) and no NAT Gateway. Before the deploy, a read-only check found only the default VPC and no NAT Gateway.
+- **Deployed by the owner on 2026-12-21** (`cdk deploy alr-preview-network`, 65 seconds). Claude then checked read-only: stack `CREATE_COMPLETE`; VPC `10.20.0.0/16`; two public subnets and two database subnets in `eu-north-1a` and `eu-north-1b`, only the public ones hand out public addresses; no NAT Gateway and no Elastic IP; the S3 shortcut `available`; the default security group has no rules; the server group has no inbound rule and two outbound rules, the database group accepts only the server group on 5432; flow log `ACTIVE` (rejected traffic only).
 
 **Next:** the stacks in the order of [deploy-flow.md](./deploy-flow.md): `network`, `data`, `auth`, `media`, then `api` with `-c withServer=false`. A Free-plan account may refuse some settings (for example database backups over one day: set `databaseBackupDays: 1`); that would show at the first `cdk diff` or deploy. Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 
