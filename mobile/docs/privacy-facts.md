@@ -46,7 +46,7 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 
 ## Deleting an account
 
-- In the app: Settings, "Delete my account", with the password. Done at once. Built 2026-12-20 on the server and in the app, not tried on a phone yet.
+- In the app: Settings, "Delete account", with the password. Done at once. Built 2026-12-20 on the server and in the app, not tried on a phone yet.
 - Without the app: a request page on the website. **Not built yet** ([#205](https://github.com/scottii333/al-leith-racing/issues/205)); Google asks for this web link.
 - What is deleted and what stays: the two tables in decision 0066.
 

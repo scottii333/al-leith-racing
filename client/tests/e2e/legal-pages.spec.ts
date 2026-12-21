@@ -362,7 +362,7 @@ test.describe("/en/privacy covers the app", () => {
       await expect(main.locator(`section#${id}`)).toHaveCount(1);
     }
     const text = await body(page);
-    expect(text).toContain("Delete my account");
+    expect(text).toContain("Delete account");
     expect(text).toContain("14 days");
     expect(text).toContain("Amazon Cognito");
     expect(text).not.toMatch(/seen by/i);
