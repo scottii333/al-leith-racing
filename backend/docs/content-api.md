@@ -195,18 +195,17 @@ An admin item is the public item plus three keys, and a list holds hidden ones t
 `POST` and `PATCH /admin/content/wins`
 ```json
 {
-  "horseId": "uuid", "trainerIds": ["uuid"], "otherTrainerEn": null, "otherTrainerAr": null,
+  "horseId": "uuid", "trainerIds": ["uuid"], "otherTrainerEn": null,
   "raceDate": "2026-11-20", "country": "uae", "grade": null, "surface": "dirt",
-  "goingEn": null, "goingAr": null, "winningTime": null, "odds": null,
-  "raceNameEn": "...", "raceNameAr": "...", "racecourseEn": "...", "racecourseAr": "...",
-  "categoryEn": "...", "categoryAr": "...", "distanceEn": null, "distanceAr": null,
-  "jockeyEn": null, "jockeyAr": null, "marginEn": null, "marginAr": null,
-  "fieldSize": null, "prizeAed": null, "reportEn": "...", "reportAr": "...",
-  "photoAltEn": null, "photoAltAr": null, "photoFocusX": null,
-  "newsPhotoAltEn": null, "newsPhotoAltAr": null,
+  "goingEn": null, "winningTime": null, "odds": null,
+  "raceNameEn": "...", "racecourseEn": "...", "categoryEn": "...",
+  "distanceEn": null, "jockeyEn": null, "marginEn": null,
+  "fieldSize": null, "prizeAed": null, "reportEn": "...",
+  "photoAltEn": null, "photoFocusX": null, "newsPhotoAltEn": null,
   "expectedVersion": 2
 }
 ```
+**English only since 2026-12-21 ([decision 0105](../../mobile/docs/decisions/0105-ai-translation-on-the-server.md)):** a win request with any `*Ar` key (`otherTrainerAr`, `goingAr`, `raceNameAr`, `racecourseAr`, `categoryAr`, `distanceAr`, `jockeyAr`, `marginAr`, `reportAr`, `photoAltAr`, `newsPhotoAltAr`) is refused (400). The answers still carry those keys, so the app must not send them back. The server translates every filled English box in one call before it saves, outside the database lock; an edit translates only the boxes whose English changed, an unchanged box keeps its stored Arabic and a cleared box clears its Arabic. Names are written in Arabic letters. The longest box set is 3,240 characters in 11 texts, always inside the translator's limits (20 texts, 5,000 each, 12,000 in all). If translation is not set up the answer is 503 `translation_not_configured`, and if the service fails or answers something unusable (no Arabic letters, or longer than the box allows) 503 `translation_failed`; nothing is saved in either case.
 
 `PUT /admin/content/stable-facts`
 ```json
@@ -258,28 +257,28 @@ The server (zod, `.strict()`) and the database (check constraints with the same 
 |---|---|
 | `horseId` | required, a shown horse (400 `reference_not_found` otherwise) |
 | `trainerIds` | 0 to 5 shown trainers, each once, saved in `position` order whatever order is sent |
-| `otherTrainerEn`, `otherTrainerAr` | optional, both or neither, 1 to 80, the full-name rule of trainers. **Not allowed together with a non-empty `trainerIds`** (400) |
+| `otherTrainerEn` | optional, 1 to 80, the full-name rule of trainers; `otherTrainerAr` is made by the server. **Not allowed together with a non-empty `trainerIds`** (400) |
 | `raceDate` | required, `YYYY-MM-DD`, from `2000-01-01`, not after today in the UAE (`uaeToday`) |
 | `country` | `uae`, `uk`, `france` or `morocco` |
 | `grade` | optional `G1`, `G2` or `G3` |
 | `surface` | optional `turf`, `dirt` or `all_weather` |
-| `goingEn`, `goingAr` | optional, both or neither, 1 to 40, the going as the record gives it ("good-soft", "standard") |
+| `goingEn` | optional, 1 to 40 (`goingAr` is made by the server), the going as the record gives it ("good-soft", "standard") |
 | `winningTime` | optional, `^([0-9]:)?[0-5]?[0-9]\.[0-9]{1,2}$`, as racing writes it (`1:12.90`, `1:26.2`, `55.08`) |
 | `odds` | optional, 1 to 20, the betting odds as the race record gives them (`12/1`, `11/10 favourite`); the plain-text rules below, no Latin-letter rule since a fraction has none |
-| `raceNameEn`, `raceNameAr` | required, 1 to 120 |
-| `racecourseEn`, `racecourseAr` | required, 1 to 80 |
-| `categoryEn`, `categoryAr` | required, 1 to 80 |
-| `distanceEn`, `distanceAr` | optional, both or neither, 1 to 40, kept as written ("1,400m", "5 furlongs"), never converted |
-| `jockeyEn`, `jockeyAr` | optional, both or neither, 1 to 80 |
-| `marginEn`, `marginAr` | optional, both or neither, 1 to 40 ("2.57 lengths", "A neck") |
+| `raceNameEn` | required, 1 to 120 |
+| `racecourseEn` | required, 1 to 80 |
+| `categoryEn` | required, 1 to 80 |
+| `distanceEn` | optional, 1 to 40, kept as written ("1,400m", "5 furlongs"), never converted |
+| `jockeyEn` | optional, 1 to 80 |
+| `marginEn` | optional, 1 to 40 ("2.57 lengths", "A neck") |
 | `fieldSize` | optional, whole number 2 to 40 |
 | `prizeAed` | optional, whole number 0 to 2,000,000,000: the winner's share, in dirhams |
-| `reportEn`, `reportAr` | both or neither, 1 to 2,000; new lines allowed, never more than two in a row. **Required when a win is made** (400 `reportEn`), and once a win has a report it cannot be emptied (400); a win that never had one (three have none) can still be saved without it |
-| `photoAltEn`, `photoAltAr` | optional, both or neither, 1 to 300; required before the photo is attached, cannot be cleared while it is there |
+| `reportEn` | optional, 1 to 2,000; new lines allowed, never more than two in a row. **Required when a win is made** (400 `reportEn`), and once a win has a report it cannot be emptied (400); a win that never had one (three have none) can still be saved without it |
+| `photoAltEn` | optional, 1 to 300; required before the photo is attached, cannot be cleared while it is there |
 | `photoFocusX` | optional, whole number 0 to 100 |
-| `newsPhotoAltEn`, `newsPhotoAltAr` | the same rule as `photoAltEn/Ar`, for the second photo |
+| `newsPhotoAltEn` | the same rule as `photoAltEn`, for the second photo |
 
-A win is a duplicate (409 `win_exists`) when a shown win has the same `horseId`, `raceDate` and `raceNameEn` whatever the capitals; the database repeats it as a partial unique index (`wins_duplicate_key`). The `*Ar` boxes follow the plain-text rules but do not need an Arabic letter, since some real Arabic names are written in Latin; the `*En` boxes need a Latin letter.
+A win is a duplicate (409 `win_exists`) when a shown win has the same `horseId`, `raceDate` and `raceNameEn` whatever the capitals; the database repeats it as a partial unique index (`wins_duplicate_key`). The `*Ar` boxes are never sent: the server fills them (each at most as long as the database allows, with an Arabic letter in it), and the `*En` boxes need a Latin letter.
 
 ### Stable numbers
 
@@ -342,7 +341,7 @@ Code: `PhotoFolder` in `src/photos/photo-rules.ts` gains `content/trainers`, `co
 | 413 | none | body over 64 KB |
 | 429 | none | too many requests |
 | 503 | none | photo storage is not set up (as for the other photo addresses) |
-| 503 | `translation_not_configured` | a trainer was added or edited while the server has no translation key; nothing is saved |
+| 503 | `translation_not_configured` | a trainer or a win was added or edited while the server has no translation key; nothing is saved |
 | 503 | `translation_failed` | the translation service failed, timed out or answered something unusable; nothing is saved |
 
 The app turns `version_conflict` into "Someone changed this. Reload." and the others into one short line in the save-problem words; it never shows `message`.

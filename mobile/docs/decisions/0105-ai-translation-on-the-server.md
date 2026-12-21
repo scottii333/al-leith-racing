@@ -1,6 +1,6 @@
 # 0105 — English posts are translated to Arabic once, on the server, by OpenAI
 
-**State:** Accepted (owner, 2026-12-20; in use by the trainer routes since 2026-12-21, wins, horses and the rest follow, issue #576)   **Date:** 2026-12-20   **Related:** [0035](./0035-aws-only.md), [0049](./0049-nestjs-api-setup.md)
+**State:** Accepted (owner, 2026-12-20; in use by the trainer and win routes since 2026-12-21, horses and the rest follow, issue #576)   **Date:** 2026-12-20   **Related:** [0035](./0035-aws-only.md), [0049](./0049-nestjs-api-setup.md)
 
 **In plain words:** trainers and the admin write in English only. When they save, our server asks OpenAI to turn the English into Arabic, and stores both. The language switch in the app only picks which stored text to show; it never calls OpenAI, so reading is free, instant and works offline. The key lives only on our server.
 
@@ -22,7 +22,7 @@
 - **Cost:** about US$0.35 per 1,000 posts with this model (an estimate from the sample run, short posts); it grows with long posts. Spending is capped by the length limits above and should also be capped in the OpenAI account.
 - **Privacy:** the text is sent to OpenAI. By OpenAI's default, API data is not used to train its models, and its abuse-monitoring logs can keep it for up to 30 days. **The Privacy Policy and the App Store and Google Play privacy forms must be updated before this goes live.**
 - **Machine Arabic can be wrong.** A person who reads Arabic should check a sample before launch, and the admin should be able to correct a translation later. This holds most for **names**, which a machine may spell in more than one way: a native Arabic speaker checks every name before it goes live.
-- A new outside service that can be down or slow: saving answers 503 `translation_failed`, or `translation_not_configured` when the server has no key, and saves nothing (built for trainers 2026-12-21). On this computer the key is in `backend/.env`; Preview and production have none until the owner adds it to AWS Secrets Manager.
+- A new outside service that can be down or slow: saving answers 503 `translation_failed`, or `translation_not_configured` when the server has no key, and saves nothing (built for trainers and wins 2026-12-21). On this computer the key is in `backend/.env`; Preview and production have none until the owner adds it to AWS Secrets Manager.
 - The key is a secret to protect and rotate.
 
 ## Other options we turned down, and why
