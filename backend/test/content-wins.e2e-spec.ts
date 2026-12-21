@@ -40,18 +40,15 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
     winningTime: '1:12.90',
     odds: '12/1',
     raceNameEn: 'Test Stakes',
-    raceNameAr: 'سباق تجريبي',
     racecourseEn: 'Meydan',
-    racecourseAr: 'ميدان',
     categoryEn: 'Group 3 · UAE',
-    categoryAr: 'الفئة الثالثة · الإمارات',
     distanceEn: '1,200m',
-    distanceAr: '1200 متر',
     reportEn: 'Won over 1,200m on dirt.',
-    reportAr: 'فاز على مسافة 1200 متر على المضمار الرملي.',
     ...fields,
   });
-  // What the app sends back after reading an item: the editable keys only, plus the version it saw.
+  // What the fake translator writes: every Latin letter becomes an Arabic one.
+  const arabic = (text: string) => text.replace(/[A-Za-z]/g, 'ب');
+  // What the app sends back after reading an item: the English keys only, plus the version it saw.
   const NOT_EDITABLE = [
     'id',
     'slug',
@@ -60,6 +57,17 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
     'updatedAt',
     'photoUrl',
     'newsPhotoUrl',
+    'otherTrainerAr',
+    'goingAr',
+    'raceNameAr',
+    'racecourseAr',
+    'categoryAr',
+    'distanceAr',
+    'jockeyAr',
+    'marginAr',
+    'reportAr',
+    'photoAltAr',
+    'newsPhotoAltAr',
   ];
   const bodyOf = (
     item: Record<string, unknown>,
@@ -141,7 +149,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
       hidden: false,
       version: 1,
       odds: '12/1',
-      raceNameAr: 'سباق تجريبي',
+      raceNameAr: arabic('Test Stakes'),
       horseId: s.publicHorse.id,
       trainerIds: [s.teamOne.id],
       marginEn: null,
@@ -244,7 +252,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
       { raceDate: '1999-12-31' },
       { odds: 'x'.repeat(21) },
       { slug: 'made-up' },
-      { reportEn: null, reportAr: null },
+      { reportEn: null },
     ]) {
       await add(s.token.admin, change).expect(400);
     }
@@ -292,7 +300,6 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         bodyOf(item, {
           raceNameEn: 'Renamed Stakes',
           marginEn: '2.57 lengths',
-          marginAr: '2.57 طول',
           fieldSize: 12,
         }),
       ).expect(200);
@@ -300,13 +307,21 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         slug: first.slug,
         raceNameEn: 'Renamed Stakes',
         marginEn: '2.57 lengths',
+        marginAr: arabic('2.57 lengths'),
+        raceNameAr: arabic('Renamed Stakes'),
         fieldSize: 12,
         version: item.version + 1,
       });
       const last = (await audit(first.id)).at(-1)!;
       expect(last.action).toBe('update');
       expect(last.details).toEqual({
-        fields: ['raceNameEn', 'marginEn', 'marginAr', 'fieldSize'],
+        fields: [
+          'raceNameEn',
+          'marginEn',
+          'fieldSize',
+          'raceNameAr',
+          'marginAr',
+        ],
       });
       expect(JSON.stringify(await audit(first.id))).not.toContain('Renamed');
     });
@@ -340,19 +355,13 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
       expect(res.body.odds).toBeNull();
       await edit(
         first.id,
-        bodyOf(res.body, {
-          otherTrainerEn: 'Peter Crate',
-          otherTrainerAr: 'بيتر كريت',
-        }),
+        bodyOf(res.body, { otherTrainerEn: 'Peter Crate' }),
       ).expect(400);
     });
 
     it('never empties the report of a win that has one, but saves a win that never had one', async () => {
       const item = await read(first.id);
-      await edit(
-        first.id,
-        bodyOf(item, { reportEn: null, reportAr: null }),
-      ).expect(400);
+      await edit(first.id, bodyOf(item, { reportEn: null })).expect(400);
       await db
         .update(wins)
         .set({ reportEn: null, reportAr: null })
@@ -470,9 +479,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         id,
         bodyOf(await read(id), {
           photoAltEn: 'The horse after the line',
-          photoAltAr: 'الحصان بعد خط النهاية',
           newsPhotoAltEn: 'The horse in the winner enclosure',
-          newsPhotoAltAr: 'الحصان في ساحة الفائزين',
           photoFocusX: 40,
         }),
       ).expect(200);
@@ -574,10 +581,7 @@ describe('Content wins, admin routes (e2e, decision 0092)', () => {
         .set(as(s.token.admin))
         .send({ key })
         .expect(200);
-      await edit(
-        id,
-        bodyOf(await read(id), { photoAltEn: null, photoAltAr: null }),
-      ).expect(400);
+      await edit(id, bodyOf(await read(id), { photoAltEn: null })).expect(400);
     });
   });
 

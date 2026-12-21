@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import type { Member } from '../../auth/member.js';
 import { PhotoFiles } from '../../photos/photo-files.js';
+import { Translator } from '../../translation/translator.js';
 import type { PhotoUpload } from '../../photos/photos.schemas.js';
 import type { PhotoFolder } from '../../photos/photo-rules.js';
 import { winConflict } from './content-win-errors.js';
@@ -11,6 +12,7 @@ import {
   type WinRow,
 } from './content-wins.repository.js';
 import type { CreateWinBody, UpdateWinBody } from './content-wins.schemas.js';
+import { translatedWin } from './win-translation.js';
 
 const FOLDER: Record<PhotoField, PhotoFolder> = {
   photo: 'content-wins',
@@ -24,6 +26,7 @@ export class ContentWinsService {
   constructor(
     private readonly wins: ContentWinsRepository,
     private readonly photos: PhotoFiles,
+    private readonly translator: Translator,
   ) {}
 
   async list() {
@@ -39,11 +42,21 @@ export class ContentWinsService {
   }
 
   async create(member: Member, input: CreateWinBody) {
-    return this.show(await this.wins.create(member, input));
+    const words = await translatedWin(this.translator, input);
+    return this.show(await this.wins.create(member, words));
   }
 
   async update(member: Member, id: string, input: UpdateWinBody) {
-    const saved = await this.wins.update(member, this.known(id), input);
+    // Translation waits for the network, so it runs before the save and its lock, and only for the boxes that changed.
+    const { expectedVersion, ...english } = input;
+    const current = await this.existing(id);
+    if (current.version !== expectedVersion)
+      throw winConflict('version_conflict');
+    const words = await translatedWin(this.translator, english, current);
+    const saved = await this.wins.update(member, current.id, {
+      ...words,
+      expectedVersion,
+    });
     if (!saved) throw this.notFound();
     return this.show(saved.id);
   }

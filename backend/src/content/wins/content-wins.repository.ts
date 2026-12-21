@@ -14,11 +14,7 @@ import {
 import { notifyMembers } from '../../notifications/notifications.repository.js';
 import { slugBase, slugCandidate } from '../slug.js';
 import { referenceNotFound, winConflict } from './content-win-errors.js';
-import type {
-  CreateWinBody,
-  UpdateWinBody,
-  WinBody,
-} from './content-wins.schemas.js';
+import type { TranslatedWin } from './content-wins.schemas.js';
 
 // Content is a few dozen rows, so the admin lists hold it all (contract, section 4); the totals cap what a wrong script can add (section 5).
 export const MAX_LISTED = 500;
@@ -38,7 +34,8 @@ const trainerOrder = [
 const sameList = (a: string[], b: string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
 
-type Fields = Omit<WinBody, 'trainerIds'>;
+type Fields = Omit<TranslatedWin, 'trainerIds'>;
+type UpdateWin = TranslatedWin & { expectedVersion: number };
 
 @Injectable()
 export class ContentWinsRepository {
@@ -81,7 +78,7 @@ export class ContentWinsRepository {
   }
 
   // The win, its trainers, its admin-record line and every member's notification are saved together, or not at all.
-  async create(member: Member, input: CreateWinBody): Promise<string> {
+  async create(member: Member, input: TranslatedWin): Promise<string> {
     for (let attempt = 1; ; attempt += 1) {
       try {
         return await this.db.transaction((tx) =>
@@ -101,7 +98,7 @@ export class ContentWinsRepository {
   private async insertWin(
     tx: Transaction,
     member: Member,
-    input: CreateWinBody,
+    input: TranslatedWin,
     attempt: number,
   ): Promise<string> {
     const { trainerIds, ...fields } = input;
@@ -133,7 +130,7 @@ export class ContentWinsRepository {
   async update(
     member: Member,
     id: string,
-    input: UpdateWinBody,
+    input: UpdateWin,
   ): Promise<WinRow | undefined> {
     try {
       return await this.db.transaction(async (tx) => {
