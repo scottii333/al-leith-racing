@@ -18,7 +18,7 @@
 
 | Who | How |
 |---|---|
-| **The member, in the app** | Settings, "Delete my account", at the bottom. The screen lists what will be deleted and what stays, and the member types their password to confirm. Our server deletes the account right away, signs it out on every phone and emails a confirmation. The system admin gets a notice; no approval is needed. |
+| **The member, in the app** | Settings, "Delete account", at the bottom. The screen lists what will be deleted and what stays, and the member types their password to confirm. Our server deletes the account right away, signs it out on every phone and emails a confirmation. The system admin gets a notice; no approval is needed. |
 | **Someone without the app, on the website** | A request form on the website. It reaches the system admin, who checks it is really that person (a code sent to the account's email), deletes the account in the admin tools and emails a confirmation. The page says how long it takes. |
 | **The system admin** | Two different actions. **Block** stops the person from getting in and keeps their data, and can be undone: for an abusive member ([#195](https://github.com/scottii333/al-leith-racing/issues/195), [#206](https://github.com/scottii333/al-leith-racing/issues/206)). **Delete** is permanent: for a request from the website. |
 
