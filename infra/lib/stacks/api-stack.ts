@@ -86,6 +86,7 @@ export class ApiStack extends AlrStack {
   /** Missing only on the first deploy (-c withServer=false). */
   readonly service?: FargateService;
   readonly originSecret: Secret;
+  readonly openAiKey: Secret;
 
   constructor(scope: Construct, props: ApiStackProps) {
     super(scope, 'api', props);
@@ -124,6 +125,14 @@ export class ApiStack extends AlrStack {
       secretName: `alr/${config.name}/api/origin-secret`,
       description:
         'Header value API Gateway adds so the server knows a call came through it',
+      generateSecretString: { passwordLength: 48, excludePunctuation: true },
+      removalPolicy: removal,
+    });
+    // Made with a throwaway value so the server can start; the owner replaces it by hand with the real OpenAI key, which nobody here ever sees (decision 0111).
+    this.openAiKey = new Secret(this, 'OpenAiKey', {
+      secretName: `alr/${config.name}/api/openai-key`,
+      description:
+        'OpenAI key the server uses to write the Arabic of public content; the owner puts the real key here by hand',
       generateSecretString: { passwordLength: 48, excludePunctuation: true },
       removalPolicy: removal,
     });
@@ -177,6 +186,7 @@ export class ApiStack extends AlrStack {
       secrets: {
         DATABASE_PASSWORD: TaskSecret.fromSecretsManager(serverPassword),
         ORIGIN_SECRET: TaskSecret.fromSecretsManager(this.originSecret),
+        OPENAI_API_KEY: TaskSecret.fromSecretsManager(this.openAiKey),
       },
       healthCheck: {
         command: HEALTH_COMMAND,
@@ -459,7 +469,7 @@ export class ApiStack extends AlrStack {
     suppress(serverTask, {
       id: 'AwsSolutions-ECS2',
       reason:
-        'The listed settings are public names and switches, never secrets: the database address holds no password, and the passwords and the origin secret come from Secrets Manager.',
+        'The listed settings are public names and switches, never secrets: the database address holds no password, and the passwords, the origin secret and the OpenAI key come from Secrets Manager.',
     });
     suppress(migrateTask, {
       id: 'AwsSolutions-ECS2',
@@ -489,6 +499,11 @@ export class ApiStack extends AlrStack {
         reason:
           'The migrate task sets the database password from this secret at every release, so changing the secret and releasing is the rotation; the owner does it by hand (backend/docs/deploy.md).',
       });
+    suppress(this.openAiKey, {
+      id: 'AwsSolutions-SMG4',
+      reason:
+        'An OpenAI key cannot be rotated by AWS; the owner replaces it by hand in OpenAI and here, then restarts the server (mobile/docs/aws-setup.md).',
+    });
     suppress(this.originSecret, {
       id: 'AwsSolutions-SMG4',
       reason:

@@ -80,7 +80,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(JSON.stringify(container.Environment)).not.toContain('resolve:');
     expect(
       container.Secrets.map((item: { Name: string }) => item.Name).sort(),
-    ).toEqual(['DATABASE_PASSWORD', 'ORIGIN_SECRET']);
+    ).toEqual(['DATABASE_PASSWORD', 'OPENAI_API_KEY', 'ORIGIN_SECRET']);
     expect(container.Environment).toEqual(
       expect.arrayContaining([
         { Name: 'NODE_ENV', Value: 'production' },
@@ -112,7 +112,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
 
     expect(url).toContain('postgres://alr_app@');
     expect(url).not.toMatch(/alr_app:|alr_owner|alr_admin|resolve:/);
-    template.resourceCountIs('AWS::SecretsManager::Secret', 3);
+    template.resourceCountIs('AWS::SecretsManager::Secret', 4);
     expect(
       Object.values(
         template.findResources('AWS::SecretsManager::Secret', {
@@ -234,6 +234,20 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     });
   });
 
+  it('makes the OpenAI key secret with a throwaway value, under the default key', () => {
+    template.hasResourceProperties('AWS::SecretsManager::Secret', {
+      Name: `alr/${place}/api/openai-key`,
+      GenerateSecretString: { PasswordLength: 48, ExcludePunctuation: true },
+    });
+    const secret = Object.values(
+      template.findResources('AWS::SecretsManager::Secret', {
+        Properties: { Name: `alr/${place}/api/openai-key` },
+      }),
+    )[0]!;
+    expect(secret.Properties.KmsKeyId).toBeUndefined();
+    expect(secret.DeletionPolicy).toBe(production ? 'Retain' : 'Delete');
+  });
+
   it('lets the server touch only six media folders (delete in three) and four Cognito steps', () => {
     const statements = statementsOf(template, 'TaskRole');
     const resources = statements.flatMap((statement) =>
@@ -279,7 +293,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     expect(text).not.toMatch(/secretsmanager|kms:|rds|ssm:/);
   });
 
-  it('lets the start-up role read only its own two secrets (origin and server password) and pull its own image', () => {
+  it('lets the start-up role read only its own three secrets (origin, OpenAI key and server password) and pull its own image', () => {
     const statements = statementsOf(template, 'ExecutionRole');
     const open = statements.filter(
       (statement) => JSON.stringify(statement.Resource) === '"*"',
@@ -291,7 +305,7 @@ describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
     const secretReads = statements.find((s) =>
       asList(s.Action).includes('secretsmanager:GetSecretValue'),
     )!;
-    expect(secretReads.Resource).toHaveLength(2);
+    expect(secretReads.Resource).toHaveLength(3);
   });
 
   it('keeps images with unchangeable tags and scans every push', () => {
@@ -431,7 +445,7 @@ describe('api stack: first deploy with no server yet', () => {
   it('makes the image store, the task definition and the secrets, but no service, no copies, no scaling', () => {
     template.resourceCountIs('AWS::ECR::Repository', 1);
     template.resourceCountIs('AWS::ECS::TaskDefinition', 2);
-    template.resourceCountIs('AWS::SecretsManager::Secret', 3);
+    template.resourceCountIs('AWS::SecretsManager::Secret', 4);
     template.resourceCountIs('AWS::ECS::Service', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
   });
