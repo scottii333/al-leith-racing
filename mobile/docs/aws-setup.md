@@ -261,11 +261,16 @@ The owner made the profile `al-leith-racing-preview` with `aws login`, region `e
 - Run from `infra/` in the owner's terminal: `ALR_ENV=preview ALR_ACCOUNT_ID=692739177829 npx cdk bootstrap aws://692739177829/eu-north-1 --profile al-leith-racing-preview`. The `ALR_ENV=preview` part is required, and every later `cdk` command for this place needs it too.
 - The owner reported the stack `CDKToolkit` as `CREATE_COMPLETE`. Not yet checked read-only by Claude.
 
-### Step 5: the certificate for `api-preview.al-leithracing.com` (asked for 2026-12-20, waiting)
+### Step 5: the certificate for `api-preview.al-leithracing.com` (issued 2026-12-21)
 
 - The owner asked ACM, in `eu-north-1`, for a certificate for `api-preview.al-leithracing.com`. Its status was `PENDING_VALIDATION`; the certificate's ARN ends in `815de0e6-31b0-4135-a6bd-c84bac9149c5` and its validation record is shown by `aws acm describe-certificate`.
 - **The owner's next click:** add that validation CNAME at the domain's DNS host (Namecheap: Advanced DNS, or the hosting's Zone Editor; not Vercel). In the Host field put only the part before `.al-leithracing.com`.
-- Then Claude checks read-only that the status is `ISSUED`.
+- **Done 2026-12-21:** the owner added the CNAME in cPanel's Zone Editor (the zone of `al-leithracing.com` there is the live one: its name servers are `dns1` and `dns2.namecheaphosting.com`). Namecheap took about 20 minutes to publish it. Claude checked read-only: the status is `ISSUED`, valid until 2027-07-07, not in use yet. **Keep the CNAME**: ACM renews the certificate by it.
+- Also checked read-only on 2026-12-21: the Free plan is `ACTIVE`, about 120 USD of credits, ending 2027-05-09.
+
+### Step 6: the `network` stack (diff read 2026-12-21)
+
+- The owner ran `cdk diff alr-preview-network` and Claude read it: only additions, in account `692739177829` and `eu-north-1`; a VPC with two public and two isolated database subnets, an internet gateway, the free S3 shortcut, flow logs, two security groups (the server may go out on 443 and to the database on 5432; the database accepts only the server) and no NAT Gateway. Before the deploy, a read-only check found only the default VPC and no NAT Gateway.
 
 **Next:** the stacks in the order of [deploy-flow.md](./deploy-flow.md): `network`, `data`, `auth`, `media`, then `api` with `-c withServer=false`. A Free-plan account may refuse some settings (for example database backups over one day: set `databaseBackupDays: 1`); that would show at the first `cdk diff` or deploy. Preview gets no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)).
 
