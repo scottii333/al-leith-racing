@@ -7,7 +7,7 @@ import {
   Role,
 } from 'aws-cdk-lib/aws-iam';
 import type { Construct } from 'constructs';
-import { deployNames, GITHUB } from '../config/deploy-names.js';
+import { deployNames, GITHUB, githubSubject } from '../config/deploy-names.js';
 import { suppress } from '../aspects/security-checks.js';
 import { AlrStack, type AlrStackProps } from './alr-stack.js';
 
@@ -38,7 +38,7 @@ export class PipelineStack extends AlrStack {
         {
           StringEquals: {
             [`${ISSUER}:aud`]: 'sts.amazonaws.com',
-            [`${ISSUER}:sub`]: `repo:${GITHUB.repository}:environment:${names.githubEnvironment}`,
+            [`${ISSUER}:sub`]: githubSubject(names.githubEnvironment),
             [`${ISSUER}:repository_id`]: GITHUB.repositoryId,
             [`${ISSUER}:job_workflow_ref`]: `${GITHUB.repository}/${GITHUB.deployWorkflow}@${GITHUB.branch}`,
           },

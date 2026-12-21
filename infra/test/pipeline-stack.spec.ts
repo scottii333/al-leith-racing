@@ -44,7 +44,7 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
       expect(trust[0]!.Condition).toEqual({
         StringEquals: {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-          'token.actions.githubusercontent.com:sub': `repo:scottii333/al-leith-racing:environment:${place}`,
+          'token.actions.githubusercontent.com:sub': `repo:scottii333@145848529/al-leith-racing@1402966785:environment:${place}`,
           'token.actions.githubusercontent.com:repository_id':
             GITHUB.repositoryId,
           'token.actions.githubusercontent.com:job_workflow_ref':
