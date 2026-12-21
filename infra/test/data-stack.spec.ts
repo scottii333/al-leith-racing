@@ -1,7 +1,7 @@
 import { ENVIRONMENT_NAMES } from '../lib/config/environments.js';
 import { templateOf } from './helpers.js';
 
-const BACKUP_DAYS = { development: 1, preview: 7, production: 14 };
+const BACKUP_DAYS = { development: 1, preview: 1, production: 14 };
 const SIZE = {
   development: 'db.t4g.micro',
   preview: 'db.t4g.micro',

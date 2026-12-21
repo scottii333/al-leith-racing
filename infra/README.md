@@ -52,7 +52,7 @@ A private network with two zones. Each zone has a public room (for the server) a
 
 ## The data stack (`alr-<place>-data`)
 
-One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 7, production 14. Production only: a second copy in the other zone, deletion protection and kept on delete.
+One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 1 (the Free plan refuses more, see decision 0094), production 14. Production only: a second copy in the other zone, deletion protection and kept on delete.
 
 | Place | Server size | Cost a month (UAE prices, 2026-12-18) |
 |---|---|---|

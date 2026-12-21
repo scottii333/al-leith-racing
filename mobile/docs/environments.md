@@ -25,7 +25,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no | Development costs nothing; preview will hold a database and a server |
 | Domain and certificate | n/a | done: certificate for `api-preview.al-leithracing.com` issued 2026-12-21 | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
-| Database | done: PostgreSQL in Docker, fake data | code: RDS PostgreSQL 18, 7 days of backups | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
+| Database | done: PostgreSQL in Docker, fake data | code: RDS PostgreSQL 18, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
 | Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | code | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | code | code | Files stay apart per place |
 | API server | done: runs on this computer | code: ECS Fargate | code: ECS Fargate | A deployed place needs a server that runs all day |
@@ -39,7 +39,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
 | Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
 
-**Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"), so whether RDS and Fargate are accepted shows at the first deploy of the `data` and `api` stacks. Preview asks for 7 days of database backups ([0094](./decisions/0094-network-and-database-as-code.md)); if the Free plan refuses that, the `data` deploy will say so and `databaseBackupDays` in `infra/lib/config/environments.ts` is lowered to 1 for preview.
+**Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). Whether RDS and Fargate themselves are accepted shows at their deploys.
 
 **Who uses which system:** testers (TestFlight, Google Play testing) use the preview app and the preview system; the stores' own reviewers use the production app with two review accounts. Details, the texts to paste in the stores and how the systems are kept apart: [store-review-access.md](./store-review-access.md). Preview has no sample data: testers start with the public content and an empty members' area ([decision 0108](./decisions/0108-preview-has-no-sample-data.md), which updates [0100](./decisions/0100-sample-data-only-in-preview.md)).
 

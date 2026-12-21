@@ -68,7 +68,7 @@ export const ENVIRONMENT_SETTINGS: Record<
     databaseMultiZone: false,
     databaseSize: 'micro',
     databaseStorageGb: { start: 20, max: 100 },
-    databaseBackupDays: 7,
+    databaseBackupDays: 1,
     keepDataOnDelete: false,
     serverCpu: 256,
     serverMemoryMiB: 512,
