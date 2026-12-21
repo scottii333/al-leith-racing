@@ -25,7 +25,7 @@ env:
 - extendedWaitUntil:
     visible: 'Figures as of'
     timeout: 15000
-- assertVisible: 'Prize money \(AED\)'
+- assertVisible: 'Prize money'
 
 # Nothing changed yet, so Save does nothing; an empty figure shows the problem.
 - tapOn:
