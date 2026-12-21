@@ -220,7 +220,9 @@ The name of the box always stays above it, never only as a hint inside. Search b
 
 ## Pair — `src/components/ui/pair.tsx`
 
-Two boxes side by side with the same width and 16 between them: Year and Sex, Sire and Dam, Date and Level. It used to live inside the wins form; it is shared now. On the smallest phone each box is about 136 wide, so keep the words in a pair short.
+Two short boxes side by side with the same width and 16 between them: Year and Sex, Sire and Dam, Date and Level, and on the admin's win form Date and Level, Time and Odds, Runners and Prize (issue #575). Each box has its label above and its problem under it. Use it only for boxes with short words (dates, small numbers, a choice such as G1 or None), never for names or long words.
+
+It goes **one per row** when two would not fit, so nothing is cut off. The rule is `fitsTwoToARow` in `pair-fit.ts` (tested in `pair-fit.test.ts`): half of the row, less the box's own space, must hold the widest short words (a chosen date such as "30 Sep 2026", about 92 points at normal text, 108 with an Arabic month) at the phone's text size, plus the grey pill around it. In practice: two to a row from 375 wide at normal text; one per row on a 320 or 360 phone, with larger text on most phones (1.3 times needs about 430 wide), and sooner in Arabic. The numbers are estimates, not measured on a phone. One per row keeps the form's own spacing, because the two boxes are then simply the form's next two rows. A popup opened from a half-width box is as wide as that box (the calendar keeps its own 320 and moves under the box's edge); keep a choice list in a pair short.
 
 ## Year field — `src/components/ui/year-field.tsx`
 
