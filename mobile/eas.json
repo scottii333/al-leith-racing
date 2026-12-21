@@ -30,6 +30,7 @@
     "preview": {
       "android": { "track": "internal" },
       "ios": {
+        "groups": ["Team (Expo)"],
         "ascApiKeyPath": "$ASC_API_KEY_PATH",
         "ascApiKeyId": "$ASC_API_KEY_ID",
         "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
