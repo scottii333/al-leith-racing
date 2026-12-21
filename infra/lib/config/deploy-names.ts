@@ -3,10 +3,17 @@ import type { EnvironmentConfig } from './load-config.js';
 // The GitHub repository that may deploy. The two numbers are GitHub's own ids (public, not secrets): a deleted and re-created repository with the same name gets new ones, so it could not take over the trust.
 export const GITHUB = {
   repository: 'scottii333/al-leith-racing',
+  ownerId: '145848529',
   repositoryId: '1402966785',
   deployWorkflow: '.github/workflows/deploy-backend.yml',
   branch: 'refs/heads/main',
 } as const;
+
+// GitHub puts the two ids into the sign-in subject of this repository (its "immutable subject" setting is on), so the subject must be written the same way.
+export function githubSubject(environment: string): string {
+  const [owner, repo] = GITHUB.repository.split('/');
+  return `repo:${owner}@${GITHUB.ownerId}/${repo}@${GITHUB.repositoryId}:environment:${environment}`;
+}
 
 // The names of the things the deploy workflow touches. The api stack must create them with exactly these names, so the deploy role can be limited to them.
 export function deployNames(config: Pick<EnvironmentConfig, 'name'>) {
