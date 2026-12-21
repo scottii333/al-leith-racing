@@ -15,7 +15,7 @@ const live: BuildSettings = {
 };
 const preview: BuildSettings = {
   apiUrl: 'https://api-preview.al-leithracing.com',
-  userPoolId: 'eu-north-1_PrEvIeW01',
+  userPoolId: 'eu-north-1_bQJeWzA9g',
   clientId: 'abc123def456',
 };
 
@@ -24,11 +24,19 @@ describe('buildProblems', () => {
     expect(buildProblems('production', live)).toEqual([]);
   });
 
-  it('accepts a preview build with a preview address and a Stockholm pool', () => {
+  it('accepts a preview build with the real preview address and pool', () => {
     expect(buildProblems('preview', preview)).toEqual([]);
-    expect(
-      buildProblems('preview', { ...preview, apiUrl: 'https://api.preview.al-leithracing.com' }),
-    ).toEqual([]);
+  });
+
+  it('stops a preview build with a preview-looking address or pool that is not ours', () => {
+    const address = buildProblems('preview', {
+      ...preview,
+      apiUrl: 'https://api.preview.al-leithracing.com',
+    });
+    const pool = buildProblems('preview', { ...preview, userPoolId: 'eu-north-1_PrEvIeW01' });
+
+    expect(address[0]).toContain('is not a known preview address');
+    expect(pool[0]).toContain('is not a known preview pool');
   });
 
   it('stops a preview build whose pool is not in Stockholm', () => {
@@ -42,7 +50,7 @@ describe('buildProblems', () => {
   });
 
   it('stops a production build whose pool is in Stockholm', () => {
-    const problems = buildProblems('production', { ...live, userPoolId: 'eu-north-1_PrEvIeW01' });
+    const problems = buildProblems('production', { ...live, userPoolId: 'eu-north-1_bQJeWzA9g' });
     expect(problems.join(' ')).toContain('runs in me-central-1');
   });
 
@@ -109,6 +117,19 @@ describe('buildProblems', () => {
         clientId: 'x',
       }),
     ).toEqual([]);
+  });
+
+  it('stops a development build that uses the preview server or the preview pool', () => {
+    const problems = buildProblems('development', {
+      apiUrl: preview.apiUrl,
+      userPoolId: preview.userPoolId,
+      clientId: 'x',
+    });
+
+    expect(problems).toEqual([
+      'A development build must not use the preview server.',
+      'A development build must not use the preview sign-in pool.',
+    ]);
   });
 });
 

@@ -24,7 +24,7 @@
 
 - Two app records in each store to look after (the preview one is for testers only).
 - The development build and the store app cannot be on the same phone (same ID).
-- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID and server address are added to `KNOWN` in `app.config.ts`. Until then the guard checks the shape (https, public, right region, right name), not the exact address.
+- The guard knows only the addresses we have written into it: the day each stack exists, its public pool ID and server address are added to `KNOWN` in `app.config.ts`. Until then the guard checks the shape (https, public, right region, right name), not the exact address. Preview's pool and address were added on 2026-12-21; production's are still to come.
 - `eas update` does not set `APP_VARIANT` by itself: the update command carries it (see [environments.md](../environments.md)).
 
 ## Other options we turned down, and why
