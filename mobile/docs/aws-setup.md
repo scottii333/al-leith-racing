@@ -329,7 +329,32 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Rule for Claude:** the origin secret is written into the gateway's settings, where anyone with `apigateway:GET` can read it. So Claude runs no `aws apigatewayv2` or `apigateway` command with the owner's login. The gateway is tested with `curl`; everything else is read through ECS, EC2, CloudFormation and the logs. A read-only login for Claude that lacks that action is still to be made.
 - Cost from now on: about 17 USD a month in preview (the estimate in the decision, not yet seen on the bill).
 
-**Next:** the certificate and the DNS record for `api-preview` (a second `api` deploy with `-c apiCertificateArn=`, plus `-c alarmEmail=` once the mailbox is chosen), the `pipeline` stack, the GitHub settings, the first administrator and `content-seed`. Preview gets no sample data.
+**Next:** steps 14 to 17 below, then the first administrator and `content-seed`. Preview gets no sample data.
+
+### Step 14: the own address and the alarm email (deployed 2026-12-21)
+
+- A second `api` deploy by the owner added the custom domain `api-preview.al-leithracing.com` and the alarm subscription: `-c apiCertificateArn=<the certificate address> -c alarmEmail=appdev@midline-investment.com`. **Every later `api` deploy must repeat both flags**, or the address and the subscription are removed. The address AWS made (`ApiUrl`) now answers 404 on purpose.
+- In the cPanel Zone Editor of `al-leithracing.com` the owner added a CNAME, `api-preview` pointing to the gateway's own address (output of the stack). The certificate's validation record must stay.
+- `https://api-preview.al-leithracing.com/health` and `/ready` answer 200 with a valid certificate (until 2027-07-07). Some resolvers (1.1.1.1, the office router) kept a "does not exist" answer in memory for a while; it clears by itself.
+- The alarm mail goes to a SNS subscription that the owner confirmed from the mailbox. It was tested by setting `alr-preview-GatewaySlow` to ALARM by hand: the mail arrived. **The alarms only send a mail when they go to ALARM**, never when they recover, so no "OK" mail follows.
+
+### Step 15: the `pipeline` stack (deployed 2026-12-21)
+
+- Deployed by the owner (27 seconds): the GitHub sign-in provider `token.actions.githubusercontent.com` and the role `alr-preview-github-deploy`. Output `DeployRoleArn` (a public address) is copied into GitHub.
+
+### Step 16: the GitHub settings (done by the owner, 2026-12-21)
+
+- GitHub treats Environment names **without regard to letter case**. The Environment `Preview` that Vercel made already existed, so a lowercase `preview` cannot be made next to it; the workflow's `environment: preview` uses the existing one. It has no reviewer and no branch limit, on purpose, so Vercel's own use is not affected.
+- Three **variables** in that Environment: `AWS_REGION` (`eu-north-1`), `AWS_DEPLOY_ROLE_ARN` (the `DeployRoleArn` output) and `API_HEALTH_URL` (`https://api-preview.al-leithracing.com/health`).
+- The repository variable `PREVIEW_DEPLOY_ENABLED` = `true`. Since then every push to `main` that changes `backend/` deploys to preview.
+- **For production use a name Vercel does not use** (for example `production-server`), with the owner as required reviewer, because Vercel's `Production` already exists with no rules.
+
+### Step 17: the first deploy by GitHub (worked on the third try, 2026-12-21)
+
+- **Try 1 failed at sign-in** (AWS: "Not authorized to perform sts:AssumeRoleWithWebIdentity"). This repository has GitHub's *immutable subject* turned on, so the token's `sub` carries the owner and repository ids: `repo:scottii333@145848529/al-leith-racing@1402966785:environment:preview`, not `repo:scottii333/al-leith-racing:environment:preview`. Found with `gh api repos/scottii333/al-leith-racing/actions/oidc/customization/sub`. Fixed in pull request #544 and a `pipeline` deploy by the owner. The other three trust conditions are unchanged.
+- **Try 2 failed after the layers were sent**: `403 Forbidden` on the manifest check at the end of `docker push`. The role lacked `ecr:BatchGetImage`. Added in pull request #545 (own repository only) and a second `pipeline` deploy by the owner.
+- **Try 3 succeeded.** Read-only afterwards: the image tagged with the commit's full id is in the repository (next to `bootstrap`); the workflow's own migrate task (`alr-preview-migrate:2`) ended with exit code 0; the service runs task definition `alr-preview-api:2` with that image, rollout `COMPLETED`, 1 of 1 running; `/health` and `/ready` answer 200 with the database up.
+- Lesson: when AWS refuses a deploy role, read the token's real `sub` first (GitHub settings above), then CloudTrail only shows `AccessDenied`, never the reason.
 
 ## The network as code (written 2026-12-20, decision 0094, not deployed yet)
 
@@ -394,7 +419,7 @@ The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 databas
 
 Cost per month: preview about 18, production about 70 with db.t4g.small and a second copy (the lead's choice of 2026-12-20, decision 0098; db.t4g.medium would be about 126). The size is one word in `lib/config/environments.ts`.
 
-## Preview and production: how GitHub deploys the server (written 2026-12-20, decision 0099, not deployed yet)
+## Preview and production: how GitHub deploys the server (written 2026-12-20, decision 0099, preview deployed 2026-12-21)
 
 **In plain words:** the `pipeline` stack makes, in each account, the GitHub sign-in provider and one role, `alr-<place>-github-deploy`. GitHub Actions uses it to push the server image, run the database migration and move the server to the new image. It cannot change anything else in AWS. No AWS key is stored in GitHub. The full order of the deploy is in [deploy-flow.md](./deploy-flow.md).
 

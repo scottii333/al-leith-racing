@@ -35,7 +35,7 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
 | Data inside | done: fake sample data | done: none, only the public content and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
 | App build | done: `com.alleithracing.app`, development build | code: `com.alleithracing.app.preview`, no build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
-| Deploy from GitHub | n/a | code: deploy role and workflow, not switched on | code: needs the owner's approval each time | Only production needs a reviewer |
+| Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: needs the owner's approval each time | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
 | Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
 
@@ -73,7 +73,7 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 
 ### How the servers get deployed
 
-The server is put on preview and production by GitHub Actions through a short-lived AWS role (no stored keys), as explained in [deploy-flow.md](./deploy-flow.md) and [decision 0099](./decisions/0099-deploy-pipeline.md). Preview deploys after a change to `backend/` reaches `main`, once the owner sets `PREVIEW_DEPLOY_ENABLED`. Production only by a manual run that waits for the owner's approval. The AWS setup itself (`cdk deploy`) and every app build stay with the owner.
+The server is put on preview and production by GitHub Actions through a short-lived AWS role (no stored keys), as explained in [deploy-flow.md](./deploy-flow.md) and [decision 0099](./decisions/0099-deploy-pipeline.md). Preview deploys after a change to `backend/` reaches `main`, and since 2026-12-21 the owner's `PREVIEW_DEPLOY_ENABLED` is set. Production only by a manual run that waits for the owner's approval. The AWS setup itself (`cdk deploy`) and every app build stay with the owner.
 
 ## Development: what runs where
 
