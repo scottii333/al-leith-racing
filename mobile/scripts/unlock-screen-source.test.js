@@ -12,4 +12,8 @@ describe('UnlockScreen source', () => {
   it('asks for Face ID from the button', () => {
     expect(source).toMatch(/onPress=\{\(\) => void unlock\(\)\}/);
   });
+
+  it('still shows the button when there is no win to put behind it', () => {
+    expect(source).toMatch(/<UnlockLayout \/>/);
+  });
 });

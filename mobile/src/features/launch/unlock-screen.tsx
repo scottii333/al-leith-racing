@@ -26,7 +26,8 @@ import { unlockName } from './unlock-name';
  */
 export function UnlockScreen() {
   const win = usePublicContent().wins[0];
-  return win ? <UnlockOverPhoto win={win} /> : null;
+  // With no win to show, the screen still has its button, so nobody is left on a blank layer (issue 586).
+  return win ? <UnlockOverPhoto win={win} /> : <UnlockLayout />;
 }
 
 /** Face ID (or fingerprint) asked when the button is pressed, and the password way in, each safe from double taps. */
@@ -75,10 +76,16 @@ function useUnlock() {
 
 /** The latest win's photo, as on Sign in, with the unlock button and the password way in. */
 function UnlockOverPhoto({ win }: { win: PublicWin }) {
+  return <UnlockLayout win={win} caption={usePhotoCaption(win)} />;
+}
+
+type UnlockLayoutProps = { win?: PublicWin; caption?: string };
+
+/** The unlock screen itself; without a win it is the dark cover alone. */
+function UnlockLayout({ win, caption }: UnlockLayoutProps) {
   const { t } = useTranslation();
   const { busy, unlock, usePassword } = useUnlock();
   const { name: biometricName } = useBiometricName();
-  const caption = usePhotoCaption(win);
   const name = unlockName(useSession());
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
   const page = useSafePadding({ bottom: spacing.lg, side: spacing.md });
@@ -86,14 +93,16 @@ function UnlockOverPhoto({ win }: { win: PublicWin }) {
   return (
     <View className="flex-1 bg-hero-scrim">
       <FocusedStatusBar style="light" />
-      <SignInPhoto win={win} />
+      {win ? <SignInPhoto win={win} /> : null}
       <ScrollView
         contentContainerClassName="grow justify-end items-center"
         contentContainerStyle={{ ...page, paddingTop: spacing.lg }}
       >
         <View className="w-full max-w-form gap-lg">
           <View className="gap-sm px-xs">
-            <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
+            {caption ? (
+              <Eyebrow className="opacity-90 text-eyebrow text-hero-text">{caption}</Eyebrow>
+            ) : null}
             <Text accessibilityRole="header" className="font-display text-hero text-hero-text">
               {t('signIn.welcome')}
             </Text>
