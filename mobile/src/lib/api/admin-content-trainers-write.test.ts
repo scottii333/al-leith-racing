@@ -6,7 +6,7 @@ jest.mock('@/lib/api/our-api', () => ({ callApi: jest.fn() }));
 jest.mock('@/lib/content/use-content', () => ({ CONTENT_KEY: ['content'] }));
 
 const ID = '0193a1f2-6c1e-7a3b-8d11-2f6b7c9e0a41';
-const FIELDS = { fullName: 'Karl Burke', fullNameAr: 'كارل بيرك', country: 'uk' } as const;
+const FIELDS = { fullName: 'Karl Burke', country: 'uk' } as const;
 
 function fakeWrite() {
   return jest.fn((_path: string, _request: ApiRequest): Promise<ContentWrite> =>
@@ -15,16 +15,13 @@ function fakeWrite() {
 }
 
 describe('trainerBody', () => {
-  it('sends an empty optional box as null, and nothing that is not a box', () => {
+  it('sends an empty optional box as null, and never an Arabic box', () => {
     expect(trainerBody(FIELDS)).toEqual({
       fullName: 'Karl Burke',
-      fullNameAr: 'كارل بيرك',
       country: 'uk',
       knownFor: null,
       bioEn: null,
-      bioAr: null,
       photoAltEn: null,
-      photoAltAr: null,
     });
   });
 });

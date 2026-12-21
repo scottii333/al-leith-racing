@@ -62,7 +62,6 @@ describe('saveTrainer', () => {
     const form = {
       ...BLANK_FORM,
       fullName: 'Karl Burke',
-      fullNameAr: 'كارل بيرك',
       country: 'uk' as const,
       horseIds: ['h1'],
     };

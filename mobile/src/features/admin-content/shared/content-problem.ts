@@ -15,6 +15,8 @@ const PLAIN_WORDS: Record<SaveProblem | Exclude<ContentRefusal, 'name_taken'>, M
   alt_required: 'adminContent.problems.altRequired',
   limit_reached: 'adminContent.problems.limitReached',
   reference_not_found: 'adminContent.problems.referenceNotFound',
+  translation_not_configured: 'adminContent.problems.translationNotConfigured',
+  translation_failed: 'adminContent.problems.translationFailed',
 };
 
 /** The words for each reason a content change was not kept; a version conflict has its own card, not a line. */

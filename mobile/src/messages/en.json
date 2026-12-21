@@ -1259,10 +1259,8 @@
       "bio": "Bio",
       "placeholders": {
         "name": "Full name",
-        "nameAr": "الاسم بالعربية",
         "knownFor": "Horse name",
-        "bioEn": "Optional",
-        "bioAr": "النبذة بالعربية (اختياري)"
+        "bioEn": "Optional"
       },
       "photo": {
         "label": "Photo",
@@ -1282,13 +1280,11 @@
       "restoredToast": "Trainer restored",
       "errors": {
         "nameEnglish": "Write the name in English letters.",
-        "nameArabic": "Write the name in Arabic letters.",
         "country": "Please choose a country.",
         "knownLetters": "Use letters only.",
-        "letters": "Use the letters of this language.",
+        "letters": "Use English letters.",
         "tooLong": "This is too long.",
-        "both": "Write both languages, or neither.",
-        "photoText": "A photo needs its description in both languages.",
+        "photoText": "A photo needs its description.",
         "characters": "Remove < > and hidden marks."
       }
     },
@@ -1324,7 +1320,9 @@
       "orderMismatch": "The team changed. Reload, then reorder.",
       "altRequired": "Describe the photo in both languages first.",
       "limitReached": "The limit is reached. Remove one first.",
-      "referenceNotFound": "A horse or trainer is no longer shown. Reload."
+      "referenceNotFound": "A horse or trainer is no longer shown. Reload.",
+      "translationNotConfigured": "Translation is not set up yet.",
+      "translationFailed": "Could not translate. Try again."
     },
     "wins": {
       "title": "Wins",

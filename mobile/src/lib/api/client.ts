@@ -6,7 +6,7 @@ export type ApiProblem =
   'no-pass' | 'signed-out' | 'refused' | 'not-found' | 'conflict' | 'network' | 'unavailable';
 
 /**
- * A refusal may carry our server's `errorCode` (a 400 or 409 only), such as `version_conflict`, so a
+ * A refusal may carry our server's `errorCode` (a 400, 409 or 503 only), such as `version_conflict`, so a
  * form can tell "someone changed this" from "this name is taken". It is never the server's message.
  */
 export type ApiAnswer =
@@ -62,9 +62,9 @@ async function problemOf(
 
 const ERROR_CODE = /^[a-z][a-z_]{0,39}$/;
 
-/** The code on our server's 400 or 409, when it has one of the shape it makes; nothing otherwise. */
+/** The code on our server's 400, 409 or 503, when it has one of the shape it makes; nothing otherwise. */
 async function errorCodeOf(response: Response): Promise<string | undefined> {
-  if (response.status !== 400 && response.status !== 409) return undefined;
+  if (![400, 409, 503].includes(response.status)) return undefined;
   try {
     const code = record(await response.json())?.errorCode;
     return typeof code === 'string' && ERROR_CODE.test(code) ? code : undefined;

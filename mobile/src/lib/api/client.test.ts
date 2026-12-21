@@ -54,7 +54,7 @@ describe('createApiClient', () => {
     await expect(get('/me')).resolves.toEqual({ ok: false, problem });
   });
 
-  it('passes on the errorCode of a 400 or 409, so a form can tell the reasons apart', async () => {
+  it('passes on the errorCode of a 400, 409 or 503, so a form can tell the reasons apart', async () => {
     const refused = (status: number, body: unknown) =>
       createApiClient({ baseUrl: BASE, getPass: withPass, fetch: answer(status, body) });
     await expect(refused(409, { errorCode: 'version_conflict' })('/x')).resolves.toEqual({
@@ -66,6 +66,11 @@ describe('createApiClient', () => {
       ok: false,
       problem: 'refused',
       code: 'reference_not_found',
+    });
+    await expect(refused(503, { errorCode: 'translation_failed' })('/x')).resolves.toEqual({
+      ok: false,
+      problem: 'unavailable',
+      code: 'translation_failed',
     });
   });
 

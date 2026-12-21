@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { ContentTrainer } from '@/lib/api/admin-content-trainers';
 
-import { BilingualField } from '../shared/bilingual-field';
+import { ContentField } from '../shared/content-field';
 import { PillButton } from './pill-button';
 import type { TrainerForm } from './trainer-form';
 import type { TrainerProblems } from './trainer-input';
@@ -23,7 +23,7 @@ type SectionProps = {
   onRemove: () => void;
 };
 
-/** The photo with Change and Remove, then its description in both languages (our server keeps a photo only with it). */
+/** The photo with Change and Remove, then its description (our server keeps a photo only with it). */
 export function TrainerPhotoSection({
   trainer,
   state,
@@ -33,8 +33,6 @@ export function TrainerPhotoSection({
   ...actions
 }: SectionProps) {
   const { t } = useTranslation();
-  const words = (box: 'photoAltEn' | 'photoAltAr') =>
-    problems[box] ? t(problems[box]) : undefined;
   return (
     <>
       <View className="gap-xs">
@@ -45,18 +43,14 @@ export function TrainerPhotoSection({
           <PhotoRowBody trainer={trainer} state={state} {...actions} />
         </View>
       </View>
-      <BilingualField
+      <ContentField
         label={t('adminContent.trainers.photo.description')}
-        english={{
-          value: form.photoAltEn,
-          onChangeText: (photoAltEn) => onChange({ photoAltEn }),
-          error: words('photoAltEn'),
-        }}
-        arabic={{
-          value: form.photoAltAr,
-          onChangeText: (photoAltAr) => onChange({ photoAltAr }),
-          error: words('photoAltAr'),
-        }}
+        language="en"
+        showLanguage={false}
+        value={form.photoAltEn}
+        onChangeText={(photoAltEn) => onChange({ photoAltEn })}
+        autoCapitalize="sentences"
+        error={problems.photoAltEn ? t(problems.photoAltEn) : undefined}
       />
     </>
   );
