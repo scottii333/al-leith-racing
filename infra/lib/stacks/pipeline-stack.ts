@@ -76,9 +76,11 @@ export class PipelineStack extends AlrStack {
         actions: ['ecr:GetAuthorizationToken'],
         resources: ['*'],
       }),
+      // BatchGetImage is the read that "docker push" does at the end to see whether the image is already there; it stays on our own repository.
       new PolicyStatement({
         sid: 'EcrPushToOurRepositoryOnly',
         actions: [
+          'ecr:BatchGetImage',
           'ecr:BatchCheckLayerAvailability',
           'ecr:InitiateLayerUpload',
           'ecr:UploadLayerPart',

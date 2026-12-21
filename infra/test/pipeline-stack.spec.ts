@@ -116,6 +116,9 @@ describe('pipeline stack: how GitHub Actions gets into AWS', () => {
     expect(JSON.stringify(byId.EcrPushToOurRepositoryOnly!.Resource)).toContain(
       `repository/${repository}`,
     );
+    expect(byId.EcrPushToOurRepositoryOnly!.Action).toContain(
+      'ecr:BatchGetImage',
+    );
     expect(JSON.stringify(byId.ServiceOfThisPlaceOnly!.Resource)).toContain(
       `service/${cluster}/${service}`,
     );
