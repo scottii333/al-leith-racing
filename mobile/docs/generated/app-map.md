@@ -80,6 +80,7 @@ flowchart LR
   n_members_edit_update__key_["/members/edit-update/[key]"]
   n_members_edit_update__key_ --> n_members_home
   n_members_home["/members/home"]
+  n_members_home --> n_home
   n_members_home --> n_members_comments__key_
   n_members_home --> n_members_likes__key_
   n_members_home --> n_members_member__key_
@@ -178,7 +179,7 @@ flowchart LR
 | `/members/delete-account` | `src/app/members/(home,races,trainers,horses,account)/delete-account.tsx` | `/home` |
 | `/members/edit-profile` | `src/app/members/(home,races,trainers,horses,account)/edit-profile.tsx` | — |
 | `/members/edit-update/[key]` | `src/app/members/(home,races,trainers,horses,account)/edit-update/[key].tsx` | `/members/home` |
-| `/members/home` | `src/app/members/(home,races,trainers,horses,account)/home.tsx` | `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/report/[key]`, `/members/seen/[key]` |
+| `/members/home` | `src/app/members/(home,races,trainers,horses,account)/home.tsx` | `/home`, `/members/comments/[key]`, `/members/likes/[key]`, `/members/member/[key]`, `/members/notifications`, `/members/report/[key]`, `/members/seen/[key]` |
 | `/members/horse/[key]` | `src/app/members/(home,races,trainers,horses,account)/horse/[key].tsx` | `/win/[key]` |
 | `/members/horses` | `src/app/members/(home,races,trainers,horses,account)/horses.tsx` | `/members/horse/[key]` |
 | `/members/language` | `src/app/members/(home,races,trainers,horses,account)/language.tsx` | — |
