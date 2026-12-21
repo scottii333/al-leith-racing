@@ -2,7 +2,7 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State (2026-12-20):** the app can be built as development, preview or production, each with its own name, ID and settings (below), and a production build refuses to start with development settings. The servers for preview and production are not created yet. Development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. Preview and production are planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State (2026-12-21):** the app can be built as development, preview or production, each with its own name, ID and settings (below), and a production build refuses to start with development settings. Development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. **Preview's server runs on AWS** at its own address, deploys itself from GitHub, has its first system admin and the public content; the preview app is not built yet. Production is planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
@@ -23,17 +23,17 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | AWS account | done: "Al Leith Racing Development" | done: "Al Leith Racing Preview", account number kept out of the repository | no account yet | One account per place, so one cannot reach another's data. Production waits for "Activate advanced features", which cannot be undone and ends the Free plan |
 | How it was made | done, by hand in the console | code (CDK), the owner deploys | code (CDK), same files | Hand-made in development so the owner learns AWS; CDK in the other two so they are made the same way every time |
 | Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no | Development costs nothing; preview will hold a database and a server |
-| Domain and certificate | n/a | done: certificate for `api-preview.al-leithracing.com` issued 2026-12-21 | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
+| Domain and certificate | n/a | done: `api-preview.al-leithracing.com` works, with its certificate (2026-12-21) | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
 | Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
-| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, no accounts yet | code | A pool per place so an account of one never works in another |
+| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, one account (the system admin) | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | done: deployed 2026-12-21, private bucket and log bucket | code | Files stay apart per place |
-| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200, the database is reached), first image `bootstrap` by hand | code: ECS Fargate | A deployed place needs a server that runs all day |
-| Gateway in front of the server | n/a | done: API Gateway with an origin secret, on the address AWS made (our own address waits for the DNS record) | code | Protects the server; in development nothing is public |
+| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health`, `/ready` and `/content` answer 200); GitHub put the current image on it | code: ECS Fargate | A deployed place needs a server that runs all day |
+| Gateway in front of the server | n/a | done: API Gateway with an origin secret, on our own address (the address AWS made is off) | code | Protects the server; in development nothing is public |
 | Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
 | Push messages (SNS) | no | no | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); no SNS and no Apple or Firebase key yet |
 | Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
-| Data inside | done: fake sample data | done: none, only the public content and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
+| Data inside | done: fake sample data | done: none, only the public content (14 trainers, 55 horses, 22 wins) and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
 | App build | done: `com.alleithracing.app`, development build | code: `com.alleithracing.app.preview`, no build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
 | Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: needs the owner's approval each time | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
