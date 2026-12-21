@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
@@ -21,15 +21,15 @@ import { setAppLocked } from './app-lock';
 import { unlockName } from './unlock-name';
 
 /**
- * Shown when the app opens with Face ID or fingerprint unlock on: it asks at once, and the
- * password is always there instead (decision 0013).
+ * Shown when the app opens with Face ID or fingerprint unlock on: it asks only when the button is
+ * pressed, and the password is always there instead (decisions 0013 and 0109).
  */
 export function UnlockScreen() {
   const win = usePublicContent().wins[0];
   return win ? <UnlockOverPhoto win={win} /> : null;
 }
 
-/** Face ID (or fingerprint) asked once on arrival, and the password way in, each safe from double taps. */
+/** Face ID (or fingerprint) asked when the button is pressed, and the password way in, each safe from double taps. */
 function useUnlock() {
   const { t } = useTranslation();
   const openScreen = useOpenScreen();
@@ -69,14 +69,6 @@ function useUnlock() {
 
   // Signing out twice, or opening Sign in twice, would happen on a double tap.
   const usePassword = usePressOnce(signInWithPassword);
-
-  // Ask once, straight away, as other apps do; the button is there to try again after a cancel.
-  const asked = useRef(false);
-  useEffect(() => {
-    if (asked.current) return;
-    asked.current = true;
-    void unlock();
-  }, [unlock]);
 
   return { busy, unlock, usePassword };
 }
