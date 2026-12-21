@@ -20,9 +20,12 @@ function momentYear(moment: string): number | undefined {
 // The system started in 2026, so the record holds nothing older; the list never starts later than this.
 const FIRST_RECORD_YEAR = 2026;
 
+// The wheel also offers the next years, so it never ends at this year (the owner's choice, 2026-12-21).
+const YEARS_AHEAD = 4;
+
 /**
  * The year choices, oldest first: from the year of the oldest entry loaded so far, or 2026 when that
- * is later, to this year (or a later entry's year if the clock was set back), and always the year
+ * is later, to four years after this year (or a later entry's year if the clock was set back), and always the year
  * already chosen. Only 20 entries load at a time, so 2026 keeps an older year from going missing.
  */
 export function recordYears(
@@ -31,10 +34,10 @@ export function recordYears(
   chosen?: number,
 ): number[] {
   const years = moments.map(momentYear).filter((year): year is number => year !== undefined);
-  const last = years.reduce((latest, year) => Math.max(latest, year), currentYear);
+  const last = years.reduce((latest, year) => Math.max(latest, year), currentYear + YEARS_AHEAD);
   const first = years.reduce(
     (oldest, year) => Math.min(oldest, year),
-    Math.min(FIRST_RECORD_YEAR, last),
+    Math.min(FIRST_RECORD_YEAR, currentYear),
   );
   return yearChoices(Math.min(first, chosen ?? first), Math.max(last, chosen ?? last));
 }
