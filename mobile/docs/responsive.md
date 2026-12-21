@@ -49,6 +49,7 @@ At the largest accessibility text size, a word must never break in the middle an
 - **Big display titles** (a horse's name, a race report's headline) grow at most 1.3 times (`DISPLAY_MAX_SCALE` in `src/constants/theme.ts`), so they still fit their cover. They also shrink a little more when one word is wider than the screen, with one line per word at most (`wordLines` in `src/lib/word-lines.ts`).
 - **Page titles and names** (Notifications, Home, a trainer's name) shrink, down to half, before anything is cut.
 - **Boxes side by side** become one column from text size 1.5 up (the race report's facts).
+- **Two short form boxes in a row** (`Pair`) become one per row when half the row cannot hold a date at the phone's text size, or sooner in Arabic: `fitsTwoToARow`, see [shared-pieces.md](./shared-pieces.md#pair--srccomponentsuipairtsx).
 - **Cards with a fixed look** (the Team and Wins top cards, the horse picker's name bar, the choice list rows) have a minimum height, so they grow with the text and the photo still fills them. Rows that must stay equal (the time and year wheels, the trainer order list) keep their height and stop their words at 1.2 and 1.3 times instead.
 - **A post's name line** (name, "is feeling", the feeling) wraps: the feeling moves to a second line before the name is ever cut.
 

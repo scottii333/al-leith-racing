@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { DateField } from '@/components/ui/date-field';
+import { Pair as ShortPair } from '@/components/ui/pair';
 import { SelectField } from '@/components/ui/select-field';
 import { TextField } from '@/components/ui/text-field';
 import { useTranslation } from '@/i18n';
@@ -64,7 +65,7 @@ export function Pair(
   );
 }
 
-/** Horse, day, country, level, race, racecourse and category. */
+/** Horse, day and level, country, race, racecourse and category. */
 export function DetailsSection(props: WinSectionProps) {
   const { t } = useTranslation();
   const { form, errors, set, horses } = props;
@@ -89,15 +90,26 @@ export function DetailsSection(props: WinSectionProps) {
         onChange={(id) => set('horseId', id ?? '')}
       />
       <ErrorLine text={problem('horseId')} />
-      <DateField
-        label={t('adminContent.wins.date')}
-        mode="date"
-        value={day}
-        placeholder={t('adminContent.wins.chooseDate')}
-        maximumDate={new Date()}
-        onChange={(date) => set('raceDate', dayOfDate(date))}
-        error={problem('raceDate')}
-      />
+      <ShortPair>
+        <DateField
+          label={t('adminContent.wins.date')}
+          mode="date"
+          value={day}
+          placeholder={t('adminContent.wins.chooseDate')}
+          maximumDate={new Date()}
+          onChange={(date) => set('raceDate', dayOfDate(date))}
+          error={problem('raceDate')}
+        />
+        <SelectField
+          tone="form"
+          label={t('adminContent.wins.level')}
+          placeholder={t('adminContent.wins.none')}
+          noneLabel={t('adminContent.wins.none')}
+          options={GRADES.map((id) => ({ id, label: id }))}
+          value={form.grade || undefined}
+          onChange={(id) => set('grade', id ?? '')}
+        />
+      </ShortPair>
       <SelectField
         tone="form"
         label={t('adminContent.wins.country')}
@@ -107,15 +119,6 @@ export function DetailsSection(props: WinSectionProps) {
         onChange={(id) => set('country', id ?? '')}
       />
       <ErrorLine text={problem('country')} />
-      <SelectField
-        tone="form"
-        label={t('adminContent.wins.level')}
-        placeholder={t('adminContent.wins.none')}
-        noneLabel={t('adminContent.wins.none')}
-        options={GRADES.map((id) => ({ id, label: id }))}
-        value={form.grade || undefined}
-        onChange={(id) => set('grade', id ?? '')}
-      />
       <Pair {...props} pair="raceName" label={t('adminContent.wins.race')} />
       <Pair {...props} pair="racecourse" label={t('adminContent.wins.racecourse')} />
       <Pair {...props} pair="category" label={t('adminContent.wins.category')} />
@@ -148,7 +151,7 @@ function Single(
   );
 }
 
-/** Distance, surface, going, time, margin, odds, runners and prize. */
+/** Distance, surface, going, margin, then time and odds, runners and prize in pairs. */
 export function ResultSection(props: WinSectionProps) {
   const { t } = useTranslation();
   const { form, set } = props;
@@ -166,11 +169,15 @@ export function ResultSection(props: WinSectionProps) {
         onChange={(id) => set('surface', id ?? '')}
       />
       <Pair {...props} pair="going" label={t('adminContent.wins.going')} />
-      <Single {...props} field="winningTime" label={t('adminContent.wins.time')} hint="1:43.27" />
       <Pair {...props} pair="margin" label={t('adminContent.wins.margin')} />
-      <Single {...props} field="odds" label={t('adminContent.wins.odds')} hint="9/1" />
-      <Single {...props} field="fieldSize" label={t('adminContent.wins.runners')} hint="8" />
-      <Single {...props} field="prizeAed" label={t('adminContent.wins.prize')} hint="99000" />
+      <ShortPair>
+        <Single {...props} field="winningTime" label={t('adminContent.wins.time')} hint="1:43.27" />
+        <Single {...props} field="odds" label={t('adminContent.wins.odds')} hint="9/1" />
+      </ShortPair>
+      <ShortPair>
+        <Single {...props} field="fieldSize" label={t('adminContent.wins.runners')} hint="8" />
+        <Single {...props} field="prizeAed" label={t('adminContent.wins.prize')} hint="99000" />
+      </ShortPair>
     </>
   );
 }
