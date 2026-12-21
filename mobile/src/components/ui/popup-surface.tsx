@@ -17,6 +17,8 @@ type PopupSurfaceProps = {
   /** Where the card goes; the layer alone shows until it is known. */
   place: WheelPlacement | undefined;
   width: number;
+  /** The card is only as tall as its content, up to its place's height, and keeps the edge next to its box. */
+  fit?: boolean;
   onClose: () => void;
   children: ReactNode;
 };
@@ -26,7 +28,7 @@ type PopupSurfaceProps = {
  * the same fill and edge as the input boxes, grown out of its box. The caller gives
  * it a full-size parent.
  */
-export function PopupSurface({ place, width, onClose, children }: PopupSurfaceProps) {
+export function PopupSurface({ place, width, fit, onClose, children }: PopupSurfaceProps) {
   const { t } = useTranslation();
   return (
     <>
@@ -38,7 +40,7 @@ export function PopupSurface({ place, width, onClose, children }: PopupSurfacePr
         testID="popup-backdrop"
       />
       {place ? (
-        <PopupCardBody place={place} width={width}>
+        <PopupCardBody place={place} width={width} fit={fit}>
           {children}
         </PopupCardBody>
       ) : null}
@@ -46,10 +48,15 @@ export function PopupSurface({ place, width, onClose, children }: PopupSurfacePr
   );
 }
 
-type CardBodyProps = { place: WheelPlacement; width: number; children: ReactNode };
+type CardBodyProps = {
+  place: WheelPlacement;
+  width: number;
+  fit?: boolean;
+  children: ReactNode;
+};
 
 /** Mounted once the place is known, so it grows out of its box each time a card opens. */
-function PopupCardBody({ place, width, children }: CardBodyProps) {
+function PopupCardBody({ place, width, fit, children }: CardBodyProps) {
   const look = popupCardLook(useTheme().foreground);
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(reduceMotion ? 1 : 0);
@@ -68,9 +75,10 @@ function PopupCardBody({ place, width, children }: CardBodyProps) {
       style={[
         {
           start: place.start,
-          top: place.top,
+          // Above its box the card hangs from its bottom edge, so a short card never leaves a gap.
+          ...(place.above ? { bottom: place.bottom } : { top: place.top }),
           width,
-          height: place.height,
+          ...(fit ? { maxHeight: place.height } : { height: place.height }),
           borderCurve: 'continuous',
           boxShadow: '0 10px 40px rgba(0, 0, 0, 0.18)',
           transformOrigin: popupOrigin(place.above, I18nManager.isRTL),

@@ -18,14 +18,17 @@ export type WheelPlacement = {
   /** The distance from the reading-start edge: the phone mirrors it by itself in Arabic. */
   start: number;
   top: number;
+  /** From the bottom of the layer up to the card's bottom edge; a card above its box hangs from it. */
+  bottom: number;
+  /** The tallest the card may be; a card that fits its content is shorter and keeps its edge. */
   height: number;
   above: boolean;
 };
 
 /**
- * Where the floating year card goes so it never covers the box that opened it (rule: a popup never
- * hides its trigger). It sits under the box, or above it when there is more room there, and is
- * made shorter rather than drawn over the box.
+ * Where the floating card goes so it never covers the box that opened it (rule R30): under the box,
+ * or above when there is more room there. Above, it hangs from `bottom`, so a card shorter than
+ * `cardHeight` still sits `gap` from its box.
  */
 export function wheelPlacement(input: PlacementInput): WheelPlacement {
   const { anchor, screen, topInset, bottomInset, cardHeight, gap, rightToLeft } = input;
@@ -42,6 +45,7 @@ export function wheelPlacement(input: PlacementInput): WheelPlacement {
     // The window reports the box from the physical left; in Arabic `start` counts from the right.
     start: rightToLeft ? screen.width - left - width : left,
     top: above ? anchor.y - gap - height : below,
+    bottom: screen.height - (anchor.y - gap),
     height,
     above,
   };

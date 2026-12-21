@@ -27,7 +27,7 @@ export function CalendarCard({ anchor, value, onChange, onClose, ...range }: Cal
   const screen = useWindowDimensions();
   const width = Math.min(size.calendarWidth, screen.width - spacing.md * 2);
   return (
-    <PopupCard anchor={anchor} width={width} height={size.calendarHeight} onClose={onClose}>
+    <PopupCard fit anchor={anchor} width={width} height={size.calendarHeight} onClose={onClose}>
       <ScrollView>
         <DateTimePicker
           value={value}

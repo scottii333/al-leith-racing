@@ -13,6 +13,8 @@ type PopupCardProps = {
   /** The card's size; it is made shorter, never moved over the box, when there is no room. */
   width: number;
   height: number;
+  /** The card is only as tall as its content, and `height` is the most it may be (the calendar). */
+  fit?: boolean;
   onClose: () => void;
   children: ReactNode;
 };
@@ -40,7 +42,7 @@ function placementInput(props: PopupCardProps, screen: { width: number; height: 
 
 /** Drawn inside the host's own layer, so the box and the card share one set of coordinates. */
 function HostedCard(props: PopupCardProps) {
-  const { width, onClose, children } = props;
+  const { width, fit, onClose, children } = props;
   const host = usePopupHost();
   const insets = useSafeAreaInsets();
   const size = host?.size;
@@ -60,7 +62,7 @@ function HostedCard(props: PopupCardProps) {
       onClose,
       element: (
         <View accessibilityViewIsModal onAccessibilityEscape={onClose} className="absolute inset-0">
-          <PopupSurface place={place} width={width} onClose={onClose}>
+          <PopupSurface place={place} width={width} fit={fit} onClose={onClose}>
             {children}
           </PopupSurface>
         </View>
@@ -73,7 +75,7 @@ function HostedCard(props: PopupCardProps) {
 
 /** A window of its own, for a full-screen page where nothing is offset. */
 function WindowCard(props: PopupCardProps) {
-  const { width, onClose, children } = props;
+  const { width, fit, onClose, children } = props;
   const insets = useSafeAreaInsets();
   const rootRef = useRef<ViewInstance>(null);
   // The window's own size and corner, so a window that sits lower than the screen cannot shift the card.
@@ -105,7 +107,7 @@ function WindowCard(props: PopupCardProps) {
           rootRef.current?.measureInWindow((x, y, w, h) => setFrame({ x, y, width: w, height: h }))
         }
       >
-        <PopupSurface place={place} width={width} onClose={onClose}>
+        <PopupSurface place={place} width={width} fit={fit} onClose={onClose}>
           {children}
         </PopupSurface>
       </View>

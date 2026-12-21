@@ -14,7 +14,13 @@ const BASE = {
 
 describe('wheelPlacement', () => {
   it('puts the card right under the box, as on the canvas', () => {
-    expect(wheelPlacement(BASE)).toEqual({ start: 16, top: 386, height: 204, above: false });
+    expect(wheelPlacement(BASE)).toEqual({
+      start: 16,
+      top: 386,
+      bottom: 874 - 322,
+      height: 204,
+      above: false,
+    });
   });
 
   it('opens above the box when there is no room below', () => {
@@ -22,6 +28,17 @@ describe('wheelPlacement', () => {
     const placed = wheelPlacement(low);
     expect(placed.above).toBe(true);
     expect(placed.top + placed.height).toBe(692);
+  });
+
+  it('hangs an upper card from the gap above its box, however tall the card turns out to be', () => {
+    const low = { ...BASE, anchor: { ...BOX, y: 700 }, cardHeight: 331 };
+    const placed = wheelPlacement(low);
+    expect(placed.above).toBe(true);
+    // A month with five week rows is 44 shorter than the declared card: its bottom edge must still sit 8 above the box.
+    for (const real of [331, 287, 120]) {
+      const cardTop = SCREEN.height - placed.bottom - real;
+      expect(cardTop + real).toBe(700 - 8);
+    }
   });
 
   it('keeps clear of the keyboard or the home bar', () => {
@@ -76,7 +93,7 @@ describe('hostRelative', () => {
     const mine = hostRelative(box, host);
     expect(mine).toEqual({ ...box, y: box.y - sheetTop });
     const placed = wheelPlacement({ ...BASE, anchor: mine, screen: { width: 402, height: 806 } });
-    expect(placed).toEqual({ start: 16, top: 386, height: 204, above: false });
+    expect(placed).toMatchObject({ start: 16, top: 386, height: 204, above: false });
   });
 
   it('leaves a box alone when the host starts at the window corner', () => {
