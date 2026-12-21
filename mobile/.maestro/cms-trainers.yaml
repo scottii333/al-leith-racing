@@ -41,7 +41,7 @@ env:
     timeout: 5000
 - assertVisible: 'Name'
 - assertNotVisible: 'Name · Arabic'
-- tapOn: 'Name'
+- tapOn: 'Karl Burke'
 - eraseText: 40
 - inputText: 'K Burke'
 - tapOn: 'Save'
