@@ -129,19 +129,16 @@
       "racing": {
         "eyebrow": "On the track",
         "title": "Bred to race. Built to win.",
-        "description": "Thoroughbreds conditioned for speed, stamina, and the big days that define a season.",
         "alt": "The jockey, the winning horse and the Al Leith Racing team celebrating in the winners' circle after the Prix de l'Abbaye de Longchamp 2026"
       },
       "trainer": {
         "eyebrow": "In the stables",
         "title": "Patience, craft, and care.",
-        "description": "Every runner begins with the hands that prepare them — daily, quietly, without shortcuts.",
         "alt": "The Al Leith Racing team and guests on the podium at the UAE President Cup in Morocco, the jockey holding the trophy overhead"
       },
       "champion": {
         "eyebrow": "In the winner's circle",
         "title": "Where the work pays off.",
-        "description": "Moments earned in navy silks, shared with the team behind every stride.",
         "alt": "The Al Leith Racing team and a young crowd lifting silver plates at a night trophy presentation in Abu Dhabi"
       }
     }

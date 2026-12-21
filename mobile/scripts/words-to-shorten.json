@@ -20,13 +20,7 @@
   "trainerFilter.showUpdates.zero": ["button: 4 words (at most 3)"],
   "welcome.explore": ["button: 4 words (at most 3)"],
   "welcome.slides.champion.title": ["title: 5 words (at most 4)"],
-  "welcome.slides.racing.description": ["note: 13 words (at most 12)"],
   "welcome.slides.racing.title": ["title: 6 words (at most 4)", "title: 2 sentences (at most 1)"],
-  "welcome.slides.trainer.description": [
-    "note: 13 words (at most 12)",
-    "has a long dash: use a full stop or a comma",
-    "Arabic has a long dash: use a full stop or a comma"
-  ],
   "winsPage.glance.europeText": ["label: 11 words (at most 6)"],
   "winsPage.glance.source": ["label: 7 words (at most 6)"],
   "winsPage.glance.uaeText": ["label: 7 words (at most 6)"]

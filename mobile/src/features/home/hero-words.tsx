@@ -9,7 +9,7 @@ import { useTranslation } from '@/i18n';
 const FADE_IN_MS = 600;
 const FADE_OUT_MS = 300;
 
-/** The small label, headline and sentence for one photo. They fade when the photo changes. */
+/** The small label and headline for one photo. They fade when the photo changes. */
 export function HeroWords({ slide }: { slide: HeroSlide }) {
   const { t } = useTranslation();
 
@@ -22,7 +22,6 @@ export function HeroWords({ slide }: { slide: HeroSlide }) {
     >
       <Eyebrow className="text-label text-hero-text">{t(slide.eyebrow)}</Eyebrow>
       <Text className="text-display text-hero-text">{t(slide.title)}</Text>
-      <Text className="text-body text-hero-text">{t(slide.description)}</Text>
     </Animated.View>
   );
 }
