@@ -112,6 +112,7 @@
 | [0035](./0035-aws-only.md) | AWS only: Cognito, NestJS on ECS Fargate behind API Gateway (lean), RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS push, SES; no Supabase | Accepted, partly built (Cognito sign-in and our API in development; Supabase removed 2026-12-16) |
 | [0107](./0107-biometric-name-from-the-phone.md) | The unlock says Face ID, Touch ID or fingerprint, whichever the phone has, read with `expo-local-authentication`; a native module, so every build must be rebuilt | Accepted |
 | [0108](./0108-preview-has-no-sample-data.md) | Preview has no sample data: it runs the migration, the first admin and the public content only, so testers start with an empty members' area like a real member | Accepted |
+| [0109](./0109-unlock-asks-only-on-tap.md) | The unlock screen waits: the Face ID question appears only after the person presses Unlock with Face ID, on opening and on coming back after a minute | Accepted |
 
 ## Template for a new decision
 
