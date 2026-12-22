@@ -68,6 +68,10 @@ const HEALTH_COMMAND = [
 const mediaObjectArn = (config: EnvironmentConfig, folder: string) =>
   `arn:aws:s3:::${mediaBucketName(config.name, config.account)}/${folder}`;
 
+// SNS names a phone's endpoint after its application: app/APNS/<name> becomes endpoint/APNS/<name>/<random id>.
+const pushEndpointsArn = (applicationArn: string) =>
+  `${applicationArn.replace(':app/', ':endpoint/')}/*`;
+
 export interface ApiStackProps extends AlrStackProps {
   vpc: IVpc;
   apiSecurityGroup: ISecurityGroup;
@@ -159,6 +163,9 @@ export class ApiStack extends AlrStack {
       ),
     });
     this.grantServerAccess(serverTask, props);
+    const pushApplicationArn = this.pushApplicationArn();
+    if (pushApplicationArn !== undefined)
+      this.grantPushAccess(serverTask, pushApplicationArn);
     this.allowDatabaseKey(serverTask, props, [serverPassword.secretArn]);
     serverTask.addContainer('api', {
       image,
@@ -182,6 +189,10 @@ export class ApiStack extends AlrStack {
         COGNITO_USER_POOL_ID: props.userPool.userPoolId,
         COGNITO_CLIENT_ID: props.userPoolClient.userPoolClientId,
         MEDIA_BUCKET: props.mediaBucket.bucketName,
+        // Only set once the owner made the platform application, so the server knows push is available.
+        ...(pushApplicationArn === undefined
+          ? {}
+          : { PUSH_APNS_APPLICATION_ARN: pushApplicationArn }),
       },
       secrets: {
         DATABASE_PASSWORD: TaskSecret.fromSecretsManager(serverPassword),
@@ -237,7 +248,7 @@ export class ApiStack extends AlrStack {
     });
     new CfnOutput(this, 'AlarmTopicArn', { value: alarms.topic.topicArn });
 
-    this.excuseSmallPlaces(serverTask, migrateTask);
+    this.excuseSmallPlaces(serverTask, migrateTask, pushApplicationArn);
     this.printAddresses(props);
   }
 
@@ -417,6 +428,46 @@ export class ApiStack extends AlrStack {
     return task;
   }
 
+  // The owner makes the platform application by hand and passes its address with -c pushApnsApplicationArn=...; it holds the account number, so it is never written in the repository (decision 0110).
+  private pushApplicationArn(): string | undefined {
+    const value = this.node.tryGetContext('pushApnsApplicationArn') as
+      string | undefined;
+    if (value === undefined || value === '') return undefined;
+    const { account, region } = this.config;
+    const pattern = new RegExp(
+      `^arn:aws:sns:${region}:${account}:app/APNS(_SANDBOX)?/[A-Za-z0-9_.-]{1,256}$`,
+    );
+    if (!pattern.test(value))
+      throw new Error(
+        `pushApnsApplicationArn must be an SNS Apple platform application in ${region} of this account, like arn:aws:sns:${region}:<account>:app/APNS/<name>.`,
+      );
+    return value;
+  }
+
+  // Only the steps the server takes for a phone, and only on this one application and its own endpoints (decision 0110).
+  private grantPushAccess(task: FargateTaskDefinition, applicationArn: string) {
+    const endpointsArn = pushEndpointsArn(applicationArn);
+    task.taskRole.addToPrincipalPolicy(
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: ['sns:CreatePlatformEndpoint'],
+        resources: [applicationArn],
+      }),
+    );
+    task.taskRole.addToPrincipalPolicy(
+      new PolicyStatement({
+        effect: Effect.ALLOW,
+        actions: [
+          'sns:GetEndpointAttributes',
+          'sns:SetEndpointAttributes',
+          'sns:DeleteEndpoint',
+          'sns:Publish',
+        ],
+        resources: [endpointsArn],
+      }),
+    );
+  }
+
   // Exactly what the server code calls: signed links on six folders (delete only in the three account folders), and four Cognito admin steps on its own pool.
   private grantServerAccess(task: FargateTaskDefinition, props: ApiStackProps) {
     const { mediaBucket, userPool } = props;
@@ -465,6 +516,7 @@ export class ApiStack extends AlrStack {
   private excuseSmallPlaces(
     serverTask: FargateTaskDefinition,
     migrateTask: FargateTaskDefinition,
+    pushApplicationArn: string | undefined,
   ) {
     suppress(serverTask, {
       id: 'AwsSolutions-ECS2',
@@ -488,6 +540,12 @@ export class ApiStack extends AlrStack {
         reason: `Files are named by their own id inside the ${folder} folder, so the server needs every file there and no other folder.`,
       });
     }
+    if (pushApplicationArn !== undefined)
+      suppress(serverTask.taskRole.node.findChild('DefaultPolicy'), {
+        id: `AwsSolutions-IAM5[Resource::${pushEndpointsArn(pushApplicationArn)}]`,
+        reason:
+          'SNS gives each phone its own endpoint with a random id, so the server needs every endpoint of this one application and no other.',
+      });
     suppress(this.cluster, {
       id: 'AwsSolutions-ECS4',
       reason:

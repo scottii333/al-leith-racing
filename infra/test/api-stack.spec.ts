@@ -35,6 +35,18 @@ function statementsOf(template: Template, roleName: string): Statement[] {
 const asList = (value: string | string[]) =>
   Array.isArray(value) ? value : [value];
 
+// The plain settings of the server's container (not the secrets).
+function taskEnvironment(
+  template: Template,
+): { Name: string; Value: unknown }[] {
+  const task = Object.values(
+    template.findResources('AWS::ECS::TaskDefinition', {
+      Properties: { Family: Match.stringLikeRegexp('-api$') },
+    }),
+  )[0]!;
+  return task.Properties.ContainerDefinitions[0].Environment;
+}
+
 describe.each(ENVIRONMENT_NAMES)('api stack of %s', (place) => {
   const template = templateOf(place, 'api');
   const production = place === 'production';
@@ -448,5 +460,67 @@ describe('api stack: first deploy with no server yet', () => {
     template.resourceCountIs('AWS::SecretsManager::Secret', 4);
     template.resourceCountIs('AWS::ECS::Service', 0);
     template.resourceCountIs('AWS::ApplicationAutoScaling::ScalableTarget', 0);
+  });
+});
+
+describe('api stack: push to phones (decision 0110)', () => {
+  const applicationArn =
+    'arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-preview-ios';
+  const stackWith = (arn?: string) =>
+    Template.fromStack(
+      buildPlace(
+        'preview',
+        arn === undefined ? {} : { pushApnsApplicationArn: arn },
+      ).app.node.findChild('alr-preview-api') as Stack,
+    );
+
+  it('gives the server no push permission and no setting until the owner passes the application', () => {
+    const template = stackWith();
+
+    expect(JSON.stringify(statementsOf(template, 'TaskRole'))).not.toContain(
+      'sns:',
+    );
+    expect(JSON.stringify(taskEnvironment(template))).not.toContain('PUSH_');
+  });
+
+  it('lets the server create endpoints only on that application, and use only the endpoints under it', () => {
+    const statements = statementsOf(stackWith(applicationArn), 'TaskRole');
+    const sns = statements.filter((s) =>
+      asList(s.Action).some((a) => a.startsWith('sns:')),
+    );
+    const create = sns.find((s) =>
+      asList(s.Action).includes('sns:CreatePlatformEndpoint'),
+    )!;
+    const use = sns.find((s) => asList(s.Action).includes('sns:Publish'))!;
+
+    expect(asList(create.Action)).toEqual(['sns:CreatePlatformEndpoint']);
+    expect(create.Resource).toBe(applicationArn);
+    expect(asList(use.Action).sort()).toEqual([
+      'sns:DeleteEndpoint',
+      'sns:GetEndpointAttributes',
+      'sns:Publish',
+      'sns:SetEndpointAttributes',
+    ]);
+    expect(use.Resource).toBe(
+      'arn:aws:sns:eu-north-1:123456789012:endpoint/APNS/alr-preview-ios/*',
+    );
+    expect(sns).toHaveLength(2);
+  });
+
+  it('tells the server which application to use, as a plain setting', () => {
+    expect(taskEnvironment(stackWith(applicationArn))).toContainEqual({
+      Name: 'PUSH_APNS_APPLICATION_ARN',
+      Value: applicationArn,
+    });
+  });
+
+  it.each([
+    'arn:aws:sns:eu-north-1:999999999999:app/APNS/alr-preview-ios',
+    'arn:aws:sns:me-central-1:123456789012:app/APNS/alr-preview-ios',
+    'arn:aws:sns:eu-north-1:123456789012:topic-name',
+    'arn:aws:sns:eu-north-1:123456789012:app/GCM/alr-preview-android',
+    'arn:aws:sns:eu-north-1:123456789012:app/APNS/*',
+  ])('refuses %s', (arn) => {
+    expect(() => stackWith(arn)).toThrow(/pushApnsApplicationArn/);
   });
 });
