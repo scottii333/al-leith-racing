@@ -428,7 +428,6 @@ export class ApiStack extends AlrStack {
     return task;
   }
 
-  // Exactly what the server code calls: signed links on six folders (delete only in the three account folders), and four Cognito admin steps on its own pool.
   // The owner makes the platform application by hand and passes its address with -c pushApnsApplicationArn=...; it holds the account number, so it is never written in the repository (decision 0110).
   private pushApplicationArn(): string | undefined {
     const value = this.node.tryGetContext('pushApnsApplicationArn') as
@@ -469,6 +468,7 @@ export class ApiStack extends AlrStack {
     );
   }
 
+  // Exactly what the server code calls: signed links on six folders (delete only in the three account folders), and four Cognito admin steps on its own pool.
   private grantServerAccess(task: FargateTaskDefinition, props: ApiStackProps) {
     const { mediaBucket, userPool } = props;
     const folders = MEDIA_FOLDERS.map((folder) => `${folder}/*`);
