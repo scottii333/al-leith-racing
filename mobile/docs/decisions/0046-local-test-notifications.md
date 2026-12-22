@@ -1,5 +1,7 @@
 # 0046 — Test notifications on the phone now, real push later
 
+**Update 2026-12-22:** `enableRemoteNotifications` is `true` again (decision [0110](./0110-real-push-in-preview-iphone-first.md), step 4), since the paid Apple account exists.
+
 **Update 2026-12-20:** the Test notifications page was removed at the owner's request, before real push exists; see [0102](./0102-real-push-notifications-iphone-first.md). What follows is what was true until then.
 
 **State:** Accepted (owner, 2026-11-14)   **Date:** 2026-11-14   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md)

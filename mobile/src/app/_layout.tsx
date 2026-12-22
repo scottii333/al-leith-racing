@@ -25,11 +25,15 @@ import { useTranslation } from '@/i18n';
 import { ServerDataProvider } from '@/lib/api/server-data';
 import { usePushRegistration } from '@/features/notifications/use-push-registration';
 import { useNotificationTaps } from '@/lib/notifications';
+import { showPushWhileOpen } from '@/lib/notifications/foreground';
 import { withObserve } from '@/lib/observe';
 import { getSession } from '@/lib/session';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
+
+// A push that arrives while the app is open still shows.
+showPushWhileOpen();
 
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
