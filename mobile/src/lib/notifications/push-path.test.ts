@@ -60,4 +60,23 @@ describe('pushDataOf', () => {
     expect(pushDataOf(data, { type: 'push' })).toBe(data);
     expect(pushDataOf(data, null)).toBe(data);
   });
+
+  it('reads an Android push from the content data, where every value is plain text', () => {
+    const data = { kind: 'newPost', updateId: ID, 'google.message_id': '0:1' };
+    expect(pushDataOf(data, { type: 'push', channelId: 'default' })).toBe(data);
+    expect(pushPath(pushDataOf(data, { type: 'push' }), true)).toBe(`/members/post/${ID}`);
+  });
+
+  it('falls back to the Android message data when the content data has no kind', () => {
+    const remote = { kind: 'raceDay' };
+    const trigger = { type: 'push', remoteMessage: { data: remote } };
+    expect(pushDataOf({}, trigger)).toBe(remote);
+    expect(pushDataOf(undefined, trigger)).toBe(remote);
+  });
+
+  it('keeps the content data when it already has a kind', () => {
+    const data = { kind: 'horseAdded' };
+    const trigger = { type: 'push', remoteMessage: { data: { kind: 'raceDay' } } };
+    expect(pushDataOf(data, trigger)).toBe(data);
+  });
 });

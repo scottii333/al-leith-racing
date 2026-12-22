@@ -13,11 +13,23 @@ function withId(data: Data, name: string, page: string, list: string): string {
   return id ? `${page}/${encodeURIComponent(id)}` : list;
 }
 
-/** A real push keeps its custom keys in the trigger's payload; `content.data` only has the "body" key. */
+const hasKind = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && text(value as Data, 'kind') !== undefined;
+
+/**
+ * An iPhone push keeps its custom keys in the trigger's `payload`. On Android they arrive as plain
+ * text in `content.data`, with `remoteMessage.data` as a second place to look.
+ */
 export function pushDataOf(contentData: unknown, trigger: unknown): unknown {
-  const t = trigger as { type?: unknown; payload?: unknown } | null;
-  return t?.type === 'push' && typeof t.payload === 'object' && t.payload !== null
-    ? t.payload
+  const t = trigger as {
+    type?: unknown;
+    payload?: unknown;
+    remoteMessage?: { data?: unknown };
+  } | null;
+  if (t?.type !== 'push') return contentData;
+  if (typeof t.payload === 'object' && t.payload !== null) return t.payload;
+  return !hasKind(contentData) && hasKind(t.remoteMessage?.data)
+    ? t.remoteMessage?.data
     : contentData;
 }
 
