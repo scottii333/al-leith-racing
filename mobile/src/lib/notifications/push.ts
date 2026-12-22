@@ -6,14 +6,14 @@ import { Platform } from 'react-native';
 import { resolveLanguage } from '@/i18n';
 import { registerPhone, unregisterPhone } from '@/lib/api/devices';
 import { getLanguageChoice } from '@/lib/language-choice';
+import { getSession } from '@/lib/session';
 
 import { type AskedStore, takePushQuestion } from './push-question';
 import {
-  forgetThisPhone,
+  createPhoneRegistrar,
   type PermissionState,
   type PushParts,
   type RegisterResult,
-  registerThisPhone,
 } from './push-registration';
 
 function stateOf(status: Notifications.NotificationPermissionsStatus): PermissionState {
@@ -35,13 +35,18 @@ const livePushParts: PushParts = {
   unregister: unregisterPhone,
 };
 
+const registrar = createPhoneRegistrar(livePushParts);
+
+/** Whose phone this is, so a new person on the same phone is told to our server again. */
+const whoNow = () => getSession()?.userId ?? 'visitor';
+
 /** Tells our server about this iPhone, asking the person first when `mayAsk` and they never answered. */
 export const registerPhoneForPush = (signedIn: boolean, mayAsk: boolean): Promise<RegisterResult> =>
-  registerThisPhone(signedIn, mayAsk, livePushParts);
+  registrar.register(signedIn, whoNow(), mayAsk);
 
 /** Asks our server to forget this iPhone; call it while the person is still signed in. */
 export const forgetPhoneForPush = (signedIn: boolean): Promise<boolean> =>
-  forgetThisPhone(signedIn, livePushParts);
+  registrar.forget(signedIn);
 
 const askedStore: AskedStore = {
   has: (key) => Storage.getItemSync(key) !== null,
@@ -72,8 +77,16 @@ export async function currentPushPermission(): Promise<PermissionState | undefin
   }
 }
 
-/** Runs `listener` when Apple gives this phone a new push address; the result stops listening. */
-export function onPushAddressChange(listener: () => void): () => void {
-  const subscription = Notifications.addPushTokenListener(listener);
+/** Runs `listener` with the new address when Apple gives this phone one; the result stops listening. */
+export function onPushAddressChange(listener: (address: string) => void): () => void {
+  const subscription = Notifications.addPushTokenListener((token) => {
+    if (typeof token.data === 'string') listener(token.data);
+  });
   return () => subscription.remove();
 }
+
+/** Sends a new address that Apple just gave, without asking Apple for it again. */
+export const registerNewPushAddress = (
+  address: string,
+  signedIn: boolean,
+): Promise<RegisterResult> => registrar.addressChanged(address, signedIn, whoNow());

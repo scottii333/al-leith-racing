@@ -5,6 +5,7 @@ import { setBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   forgetPhoneForPush,
   onPushAddressChange,
+  registerNewPushAddress,
   registerPhoneForPush,
 } from '@/lib/notifications/push';
 import { useSession } from '@/lib/session';
@@ -25,7 +26,7 @@ export function usePushRegistration(ready: boolean) {
 
   useEffect(() => {
     if (!ready) return;
-    return onPushAddressChange(() => void registerPhoneForPush(signedIn, false));
+    return onPushAddressChange((address) => void registerNewPushAddress(address, signedIn));
   }, [ready, signedIn]);
 
   useEffect(() => {
