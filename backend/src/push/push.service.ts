@@ -15,8 +15,13 @@ type Outcome = PushResult | 'skipped';
 type Counts = { sent: number; dead: number; failed: number };
 
 // What the app needs to open the right page on a tap: the kind and the ids, never words a person wrote.
-function dataOf(n: PendingNotification): Record<string, string> {
+function dataOf(
+  n: PendingNotification,
+  slugs: ReadonlyMap<string, string>,
+): Record<string, string> {
   const data: Record<string, string> = { kind: n.kind };
+  const slug = n.winId ? slugs.get(n.winId) : undefined;
+  if (slug) data.slug = slug;
   const ids = {
     updateId: n.updateId,
     horseId: n.horseId,
@@ -100,12 +105,21 @@ export class PushService {
     const phones = await this.repository.phonesOf([
       ...new Set(notices.map((n) => n.profileId)),
     ]);
+    const slugs = await this.repository.slugsOfWins(
+      notices.flatMap((n) => (n.winId ? [n.winId] : [])),
+    );
     const retry: string[] = [];
     await inGroups(notices, async (notice) => {
       const own = phones.filter((p) => p.profileId === notice.profileId);
       const outcomes = await Promise.all(
         own.map((phone) =>
-          this.deliver(phone, notice.kind, dataOf(notice), endpointOf, counts),
+          this.deliver(
+            phone,
+            notice.kind,
+            dataOf(notice, slugs),
+            endpointOf,
+            counts,
+          ),
         ),
       );
       if (own.length > 0 && outcomes.every((o) => o === 'failed'))

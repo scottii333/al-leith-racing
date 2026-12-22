@@ -72,6 +72,16 @@ export class PushRepository {
       });
   }
 
+  // A tap on a win's push opens its report page by this link name, so the phone needs it too.
+  async slugsOfWins(ids: string[]): Promise<Map<string, string>> {
+    if (ids.length === 0) return new Map();
+    const rows = await this.db
+      .select({ id: wins.id, slug: wins.slug })
+      .from(wins)
+      .where(inArray(wins.id, ids));
+    return new Map(rows.map((row) => [row.id, row.slug]));
+  }
+
   // Put back for the next try (nothing reached the phone).
   async releaseNotifications(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
