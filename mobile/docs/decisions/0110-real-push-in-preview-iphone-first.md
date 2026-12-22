@@ -18,7 +18,7 @@
 
 ## What we decided: five steps, each its own small pull request
 
-1. **Apple (the owner).** Turn on Push Notifications for the Preview App ID. Use the team's **existing** Apple push key (`.p8`, shared with Midline Hub): never create, replace or revoke it. The owner finds the file; Apple keeps at most two push keys per team, so a lost file is a question to ask first, not a thing to remake.
+1. **Apple (the owner).** Turn on Push Notifications for the Preview App ID, and make an Apple push key (`.p8`). Update 2026-12-21: this decision first said to use an existing key shared with Midline Hub, but none existed (the team's Keys list was empty and the Hub notes say "not made yet"), so the owner made one, "Midline Push", and turned Push on for the Preview App ID the same day. Apple keeps at most two push keys per team and lets the file be downloaded once: never revoke this key, and the owner decides where the file is kept.
 2. **Infrastructure (code in `infra/`, the owner reviews and applies the usual way).** One SNS "platform application" for Apple in the Preview account (Stockholm), the key value kept only in AWS secret storage, and the API's role allowed to create endpoints and publish, nothing wider. Claude checks it read-only.
 3. **Server.** Registering a phone makes its SNS endpoint; saving a notification sends a push to that person's phones, in the person's language, short and plain. A failed send never fails the comment, like or win: the saved notification stays the true record. A dead address is removed. Tests with a fake sender.
 4. **App.** After the first sign-in (not before) the app asks for the push permission, sends the phone's address to `POST /devices`, and removes it on sign out. Words in both languages. A new **native** setting, so it needs a new Preview build.
@@ -45,7 +45,7 @@
 
 ## Questions for the owner
 
-1. Does the owner have the Midline Hub push key file (`.p8`)?
+1. ~~Does the owner have the Midline Hub push key file (`.p8`)?~~ Answered 2026-12-21: no such key existed, so a new one was made (step 1).
 2. Which events should send a push at first: every event that already makes a notification, or only comments and replies, and new wins?
 
 ## Other options we turned down, and why

@@ -14,7 +14,7 @@
 
 ## What each environment holds today
 
-**In plain words:** one table to compare the three places, with the reason for each difference. Kept up to date when a part is deployed. Sources: development from [aws-setup.md](./aws-setup.md) (2026-12-20); preview checked read-only in the account on 2026-12-21; production is only code and plans.
+**In plain words:** one table to compare the three places, with the reason for each difference. Kept up to date when a part is deployed. Sources: development from [aws-setup.md](./aws-setup.md) (2026-12-20); preview checked read-only in the account on 2026-12-21 and updated on 2026-12-22; production is only code and plans.
 
 Legend: **done** = exists and works, **code** = written in `infra/` but not deployed, **no** = does not exist and has no code, **n/a** = not needed there.
 
@@ -26,15 +26,16 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Domain and certificate | n/a | done: `api-preview.al-leithracing.com` works, with its certificate (2026-12-21) | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
 | Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
-| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, one account (the system admin) | code | A pool per place so an account of one never works in another |
+| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, three accounts: the system admin (signed in) and an owner and a trainer, invited and not yet signed in | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | done: deployed 2026-12-21, private bucket and log bucket | code | Files stay apart per place |
-| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health`, `/ready` and `/content` answer 200); GitHub put the current image on it | code: ECS Fargate | A deployed place needs a server that runs all day |
+| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200); GitHub put the current image on it, the last deploy (2026-12-21) passed | code: ECS Fargate | A deployed place needs a server that runs all day |
 | Gateway in front of the server | n/a | done: API Gateway with an origin secret, on our own address (the address AWS made is off) | code | Protects the server; in development nothing is public |
+| Arabic written by the server (OpenAI, [0105](./decisions/0105-ai-translation-on-the-server.md)) | done: the key is in `backend/.env`, works | done: the key is in the secret `alr/preview/api/openai-key` and the server has it ([0111](./decisions/0111-openai-key-in-secrets-manager.md), 2026-12-21); **not tried yet**, it needs the new app build | no | The key is never in the code; each place has its own secret. Development and preview use the same OpenAI key for now, with no monthly limit confirmed |
 | Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
-| Push messages (SNS) | no | no | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); no SNS and no Apple or Firebase key yet |
+| Push messages (SNS) | no | in progress, in five steps ([0110](./decisions/0110-real-push-in-preview-iphone-first.md)): the Apple key is made and Push is on in the preview app's Apple record (2026-12-21); next the SNS platform application (the owner makes it in the console), then the server sends, then the app registers | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); preview is tried first because it is a copy of production |
 | Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
 | Data inside | done: fake sample data | done: none, only the public content (14 trainers, 55 horses, 22 wins) and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
-| App build | done: `com.alleithracing.app`, development build | code: `com.alleithracing.app.preview`, no build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
+| App build | done: `com.alleithracing.app`, development build | done: `com.alleithracing.app.preview`, build 1.0.0 (4) is on TestFlight, made before the fixes of 2026-12-21, so it is out of date | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
 | Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: needs the owner's approval each time | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
 | Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
