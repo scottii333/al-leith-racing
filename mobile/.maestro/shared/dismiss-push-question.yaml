@@ -1,0 +1,13 @@
+# Shared steps: on an iPhone, the first time a person is signed in, the app asks "Get notifications?"
+# before the phone's own question. Say Not now so the flow goes on; nothing happens when it is not shown.
+appId: com.alleithracing.app
+---
+- extendedWaitUntil:
+    visible: 'Get notifications\?'
+    timeout: 2500
+    optional: true
+- runFlow:
+    when:
+      visible: 'Get notifications\?'
+    commands:
+      - tapOn: 'Not now'

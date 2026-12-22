@@ -33,9 +33,10 @@ env:
       - tapOn: 'Not Now'
 # Cognito's password check is slow on the Android emulator, so allow it time.
 - extendedWaitUntil:
-    visible: 'Account|Community rules'
+    visible: 'Account|Community rules|Get notifications\?'
     timeout: 30000
 - runFlow:
     when:
       true: ${STOP_AT_RULES != 'yes'}
     file: agree-to-rules.yaml
+- runFlow: dismiss-push-question.yaml

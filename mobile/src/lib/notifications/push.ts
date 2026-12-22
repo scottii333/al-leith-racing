@@ -1,11 +1,13 @@
 import { getLocales } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
+import Storage from 'expo-sqlite/kv-store';
 import { Platform } from 'react-native';
 
 import { resolveLanguage } from '@/i18n';
 import { registerPhone, unregisterPhone } from '@/lib/api/devices';
 import { getLanguageChoice } from '@/lib/language-choice';
 
+import { type AskedStore, takePushQuestion } from './push-question';
 import {
   forgetThisPhone,
   type PermissionState,
@@ -40,3 +42,28 @@ export const registerPhoneForPush = (signedIn: boolean, mayAsk: boolean): Promis
 /** Asks our server to forget this iPhone; call it while the person is still signed in. */
 export const forgetPhoneForPush = (signedIn: boolean): Promise<boolean> =>
   forgetThisPhone(signedIn, livePushParts);
+
+const askedStore: AskedStore = {
+  has: (key) => Storage.getItemSync(key) !== null,
+  save: (key) => Storage.setItemSync(key, 'yes'),
+};
+
+/** True once per person on this phone, when the app should show its own "Get notifications?" first. */
+export async function takePushQuestionFor(profileId: string): Promise<boolean> {
+  if (!livePushParts.isIphone) return false;
+  try {
+    return takePushQuestion(
+      profileId,
+      { isIphone: true, permission: await livePushParts.permission() },
+      askedStore,
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Runs `listener` when Apple gives this phone a new push address; the result stops listening. */
+export function onPushAddressChange(listener: () => void): () => void {
+  const subscription = Notifications.addPushTokenListener(listener);
+  return () => subscription.remove();
+}

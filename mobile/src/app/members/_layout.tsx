@@ -1,5 +1,6 @@
 import { type Href, Redirect, usePathname, usePreventRemove, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { BackHandler, Platform } from 'react-native';
 
 import { CommunityRulesScreen } from '@/features/community-rules/community-rules-screen';
@@ -7,6 +8,7 @@ import { useAppLocked } from '@/features/launch/app-lock';
 import { linkInTab } from '@/features/launch/link-tab';
 import { isRestoringSignIn, openWhenSignedIn } from '@/features/launch/start-up';
 import { FaceIdQuestion } from '@/features/members/face-id-question';
+import { PushQuestion } from '@/features/members/push-question';
 import { isMembersStart, memberTabs } from '@/features/members/member-tabs';
 import { MembersNavigator } from '@/features/members/members-navigator';
 import { newUpdateHref } from '@/features/new-post/new-update-href';
@@ -30,6 +32,8 @@ function MembersTabs() {
   const openScreen = useOpenScreen();
   const segments = useSegments();
   const pathname = usePathname();
+  // The push question waits for the Face ID question, so two questions never stand on top of each other.
+  const [faceIdDone, setFaceIdDone] = useState(false);
   // Android's Back on Updates closes the app, as on any tab root, instead of showing the public Home or Welcome.
   // Not while the rules show: their Sign out must leave this area, and they handle Back themselves.
   const atStart = session !== undefined && !mustAgreeToRules(session) && isMembersStart(segments);
@@ -56,7 +60,8 @@ function MembersTabs() {
       ) : (
         <>
           {/* Mounted only once the rules are agreed, so the question never shows over them. */}
-          <FaceIdQuestion />
+          <FaceIdQuestion onDone={() => setFaceIdDone(true)} />
+          <PushQuestion ready={faceIdDone} />
           <MembersNavigator
             tabs={tabs}
             onNewUpdate={() => {
