@@ -48,7 +48,7 @@ An icon-only pill is a circle. `GlassPillFace` is the same look without the tap,
 
 ## Count badge — `src/components/ui/count-badge.tsx`
 
-The small red number on the bell and on the members' Updates tab ("option A", issues #263 and #296): white figures on the `badge` colour, on the top end corner of its parent, so it mirrors in Arabic. It is hidden from screen readers: the parent's name carries the number ("Notifications, 3 unread", "Updates, 3 new"). The figures ("99+" above 99) come from `bellNumber` in `src/features/notifications/bell-number.ts`. On Apple's own tab bar, Apple draws the number itself in the same red.
+The small red number on the bell (members' and the public Home's) and on the members' Updates tab ("option A", issues #263 and #296): white figures on the `badge` colour, on the top end corner of its parent, so it mirrors in Arabic. It is hidden from screen readers: the parent's name carries the number ("Notifications, 3 unread", "Updates, 3 new"). The figures ("99+" above 99) come from `bellNumber` in `src/features/notifications/bell-number.ts`. On Apple's own tab bar, Apple draws the number itself in the same red.
 
 ## ScrollHeader — `src/components/ui/scroll-header.tsx`
 

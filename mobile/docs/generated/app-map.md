@@ -303,6 +303,7 @@ flowchart TD
   nfeatures_home["features/home"] --> ncomponents_ui["components/ui"]
   nfeatures_home["features/home"] --> ncomponents_wins["components/wins"]
   nfeatures_home["features/home"] --> nconstants["constants"]
+  nfeatures_home["features/home"] --> nfeatures_notifications["features/notifications"]
   nfeatures_home["features/home"] --> nfeatures_public_content["features/public-content"]
   nfeatures_home["features/home"] --> nhooks["hooks"]
   nfeatures_home["features/home"] --> ni18n["i18n"]
