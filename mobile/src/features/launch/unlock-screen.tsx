@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import type { PublicWin } from '@/features/public-content/public-views';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { SignInPhoto, usePhotoCaption } from '@/features/sign-in/sign-in-photo';
 import { useBiometricName } from '@/hooks/use-biometric-name';
+import { useTheme } from '@/hooks/use-theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -17,8 +18,11 @@ import { useTranslation } from '@/i18n';
 import { signOut, unlockHere } from '@/lib/auth';
 import { useSession } from '@/lib/session';
 
-import { setAppLocked } from './app-lock';
+import { setAppLocked, setSwitchingAccount } from './app-lock';
 import { unlockName } from './unlock-name';
+
+/** How long the Sign in page takes to slide over the unlock screen. */
+const SLIDE_MS = 800;
 
 /**
  * Shown when the app opens with Face ID or fingerprint unlock on: it asks only when the button is
@@ -37,9 +41,16 @@ function useUnlock() {
   const [busy, setBusy] = useState(false);
 
   const signInWithPassword = useCallback(async () => {
-    await signOut();
-    setAppLocked(false);
-    openScreen('/sign-in');
+    // This screen stays up until Sign in is open, so the Welcome page under it never shows.
+    setSwitchingAccount(true);
+    try {
+      await signOut();
+      setAppLocked(false);
+      openScreen('/sign-in');
+    } finally {
+      // After the Sign in page has slid over this one, which takes well under a second.
+      setTimeout(() => setSwitchingAccount(false), SLIDE_MS);
+    }
   }, [openScreen]);
 
   const unlock = useCallback(async () => {
@@ -86,6 +97,7 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
   const { t } = useTranslation();
   const { busy, unlock, usePassword } = useUnlock();
   const { name: biometricName } = useBiometricName();
+  const theme = useTheme();
   const name = unlockName(useSession());
   const topBar = useSafePadding({ top: spacing.md, side: spacing.edge });
   const page = useSafePadding({ bottom: spacing.lg, side: spacing.md });
@@ -116,10 +128,15 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
             />
             <Pressable
               accessibilityRole="button"
+              accessibilityState={{ busy: usePassword.busy }}
               onPress={usePassword.press}
               className="active:opacity-60 min-h-touch items-center justify-center"
             >
-              <Text className="text-label text-primary">{t('unlock.otherAccount')}</Text>
+              {usePassword.busy ? (
+                <ActivityIndicator color={theme.primary} />
+              ) : (
+                <Text className="text-label text-primary">{t('unlock.otherAccount')}</Text>
+              )}
             </Pressable>
           </View>
         </View>

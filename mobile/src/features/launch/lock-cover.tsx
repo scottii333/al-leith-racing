@@ -3,7 +3,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/lib/session';
 
-import { setAppCovered, useAppCovered } from './app-lock';
+import { setAppCovered, showsCover, useAppCovered, useSwitchingAccount } from './app-lock';
 import { UnlockScreen } from './unlock-screen';
 
 /**
@@ -13,12 +13,13 @@ import { UnlockScreen } from './unlock-screen';
 export function LockCover() {
   const covered = useAppCovered();
   const session = useSession();
+  const switching = useSwitchingAccount();
   // A cover left from a person who has since signed out must never meet the next sign-in.
   useEffect(() => {
-    if (covered && !session) setAppCovered(false);
-  }, [covered, session]);
+    if (covered && !session && !switching) setAppCovered(false);
+  }, [covered, session, switching]);
 
-  const showing = covered && !!session;
+  const showing = showsCover({ covered, hasSession: !!session, switching });
   // Back must not reach the page under the cover, and must not leave the app from the unlock screen.
   useEffect(() => {
     if (!showing) return;

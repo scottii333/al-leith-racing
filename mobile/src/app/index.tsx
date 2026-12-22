@@ -1,7 +1,7 @@
 import { Redirect } from 'expo-router';
 
 import { WelcomeScreen } from '@/features/home/welcome-screen';
-import { useAppLocked } from '@/features/launch/app-lock';
+import { showsUnlock, useAppLocked, useSwitchingAccount } from '@/features/launch/app-lock';
 import { getSignedInLanding } from '@/features/launch/start-up';
 import { UnlockScreen } from '@/features/launch/unlock-screen';
 import { ScreenReady } from '@/lib/observe';
@@ -11,7 +11,8 @@ import { useSession } from '@/lib/session';
 export default function Index() {
   const session = useSession();
   const locked = useAppLocked();
-  if (session && locked) {
+  const switching = useSwitchingAccount();
+  if (showsUnlock({ hasSession: !!session, locked, switching })) {
     return (
       <>
         <UnlockScreen />
