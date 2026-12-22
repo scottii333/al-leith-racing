@@ -27,7 +27,7 @@
 
 | What | Why | Note |
 |---|---|---|
-| Push address (the phone's notification code, the platform and the language) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. **Not built yet:** real push is decision [0102](./decisions/0102-real-push-notifications-iphone-first.md) |
+| Push address (the phone's notification code, the platform and the language) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 and on in the next Preview build only ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
 | Face ID or fingerprint | Opens the app without the password | Stays on the phone. We never receive it. Permission text: "Used only to open the app without your password." |
 | Photos | Only when the person picks a profile photo or a video to post | Permission text in `app.json`. No camera, no location, no microphone, no contacts |
 | Random install ID, crash and speed numbers (`expo-updates`, `expo-observe`) | Quick fixes and finding crashes | Not linked to the person, not used for tracking ([releasing.md](./releasing.md), "Privacy answers") |

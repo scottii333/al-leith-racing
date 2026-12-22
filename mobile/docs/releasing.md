@@ -86,7 +86,7 @@ A development build installed straight from this Mac. It does not use Expo's mon
 
 The owner clicks each of these, Claude guides and waits for "done" (nothing is created by Claude):
 
-1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications stays off: push is not in the first release), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key. Done 2026-12-21 for preview ([aws-setup.md](./aws-setup.md), steps 21 and 22).
+1. **Apple:** register the App ID `com.alleithracing.app.preview` (Push Notifications was turned on for it on 2026-12-21 for the push test, decision [0110](./decisions/0110-real-push-in-preview-iphone-first.md); the production App ID stays off until push is in a release), and create a second App Store Connect app, "Al Leith Preview", for TestFlight only. Never revoke the shared distribution certificate or push key. Done 2026-12-21 for preview ([aws-setup.md](./aws-setup.md), steps 21 and 22).
 2. **Google Play Console:** create a second app with the package `com.alleithracing.app.preview`, and register both package names under "Android developer verification". Upload the first build of each app by hand (Google's API cannot create the first release).
 3. **Expo:** the environments and their four public variables ([environments.md](./environments.md)).
 
