@@ -37,7 +37,7 @@
       "android": { "track": "internal" },
       "ios": {
         "groups": ["Team (Expo)"],
-        "ascAppId": "$ASC_APP_ID",
+        "ascAppId": "6850095554",
         "ascApiKeyPath": "$ASC_API_KEY_PATH",
         "ascApiKeyId": "$ASC_API_KEY_ID",
         "ascApiKeyIssuerId": "$ASC_API_KEY_ISSUER_ID"
