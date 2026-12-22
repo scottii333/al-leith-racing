@@ -1,0 +1,167 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "688c62cc-0856-45b0-aa00-8d59503ce68f",
+  "prevIds": [
+    "c745e35c-866f-4046-9b12-b18d00f231c4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "content",
+        "wins",
+        "visitors_pushed_at"
+      ],
+      "writes": [
+        "s|col|content.wins.visitors_pushed_at",
+        "n|col|content.wins.visitors_pushed_at",
+        "e|col|content.wins.visitors_pushed_at"
+      ],
+      "reads": [
+        "n|tbl|content.wins",
+        "n|sch|content"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "notifications",
+        "push_sent_at"
+      ],
+      "writes": [
+        "s|col|app.notifications.push_sent_at",
+        "n|col|app.notifications.push_sent_at",
+        "e|col|app.notifications.push_sent_at"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "content",
+        "wins",
+        "wins_unpushed_idx"
+      ],
+      "writes": [
+        "s|idx|content.wins_unpushed_idx",
+        "n|idx|content.wins_unpushed_idx",
+        "e|idx|content.wins_unpushed_idx",
+        "n|rel|content.wins_unpushed_idx"
+      ],
+      "reads": [
+        "n|tbl|content.wins",
+        "n|sch|content",
+        "n|col|content.wins.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "app",
+        "notifications",
+        "notifications_unpushed_idx"
+      ],
+      "writes": [
+        "s|idx|app.notifications_unpushed_idx",
+        "n|idx|app.notifications_unpushed_idx",
+        "e|idx|app.notifications_unpushed_idx",
+        "n|rel|app.notifications_unpushed_idx"
+      ],
+      "reads": [
+        "n|tbl|app.notifications",
+        "n|sch|app",
+        "n|col|app.notifications.created_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "content",
+        "table": "wins",
+        "name": "visitors_pushed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "push_sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "content",
+        "table": "wins",
+        "name": "wins_unpushed_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"visitors_pushed_at\" is null and \"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "notifications",
+        "name": "notifications_unpushed_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"push_sent_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

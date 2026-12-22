@@ -213,6 +213,8 @@ export const wins = content.table(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
+    // Set when the push to phones with no account was sent (or there was none to send); empty means it is still to be sent (decision 0112).
+    visitorsPushedAt: timestamp('visitors_pushed_at', { withTimezone: true }),
   },
   (t) => [
     check('wins_slug_format', sql`${t.slug} ~ ${SLUG}`),
@@ -302,6 +304,10 @@ export const wins = content.table(
     index('wins_race_date_idx')
       .on(t.raceDate)
       .where(sql`${t.deletedAt} is null`),
+    // The few wins whose push to visitors is still to be sent.
+    index('wins_unpushed_idx')
+      .on(t.createdAt)
+      .where(sql`${t.visitorsPushedAt} is null and ${t.deletedAt} is null`),
   ],
 );
 

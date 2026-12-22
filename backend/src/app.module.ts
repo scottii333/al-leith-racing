@@ -20,6 +20,7 @@ import { HealthModule } from './health/health.module.js';
 import { HorsesModule } from './horses/horses.module.js';
 import { HorseWinsModule } from './horse-wins/horse-wins.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { PushModule } from './push/push.module.js';
 import { RaceDaysModule } from './race-days/race-days.module.js';
 import { RaceEntriesModule } from './race-entries/race-entries.module.js';
 import { ReportsModule } from './reports/reports.module.js';
@@ -44,6 +45,7 @@ import { UpdatesModule } from './updates/updates.module.js';
     ContentWinsModule,
     RaceDaysModule,
     NotificationsModule,
+    PushModule,
     ReportsModule,
     DevicesModule,
     PublicContentModule,

@@ -5,11 +5,14 @@ import { AppModule } from '../../src/app.module.js';
 import { setUpApp } from '../../src/app.setup.js';
 import { TokenVerifier } from '../../src/auth/token-verifier.js';
 import type { Database } from '../../src/database/database.js';
+import { PushSender } from '../../src/push/push-sender.js';
 import { MemberAccounts } from '../../src/profiles/member-accounts.js';
+import { PushService } from '../../src/push/push.service.js';
 import { Translator } from '../../src/translation/translator.js';
 import { MediaStorage } from '../../src/updates/media-storage.js';
 import { FakeMediaStorage } from './fake-media-storage.js';
 import { FakeMemberAccounts } from './fake-member-accounts.js';
+import { FakePushSender } from './fake-push-sender.js';
 import { FakeTranslator } from './fake-translator.js';
 
 // Stands in for Cognito: the pass is the Cognito account id itself. Everything after it
@@ -31,13 +34,16 @@ export async function createTestApp(
   const accounts = new FakeMemberAccounts();
   const storage = new FakeMediaStorage();
   const translator = new FakeTranslator();
+  const push = new FakePushSender();
   const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(MemberAccounts)
     .useValue(accounts)
     .overrideProvider(MediaStorage)
     .useValue(storage)
     .overrideProvider(Translator)
-    .useValue(translator);
+    .useValue(translator)
+    .overrideProvider(PushSender)
+    .useValue(push);
   if (options.signIn)
     builder.overrideProvider(TokenVerifier).useValue(testVerifier);
   const moduleRef = await builder.compile();
@@ -52,6 +58,8 @@ export async function createTestApp(
     accounts,
     storage,
     translator,
+    push,
+    pushService: app.get(PushService),
   };
 }
 
