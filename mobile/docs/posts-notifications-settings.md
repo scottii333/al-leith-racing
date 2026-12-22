@@ -41,7 +41,7 @@
 
 ## Test notifications (removed 2026-12-20)
 
-The development-only Test notifications page (decision 0046) was deleted at the owner's request, before real push exists ([decision 0102](./decisions/0102-real-push-notifications-iphone-first.md)). What stays: tapping a notification opens the matching page, after a check that it is a page of this app (`src/lib/notifications/in-app-path.ts`).
+The development-only Test notifications page (decision 0046) was deleted at the owner's request, before real push exists ([decision 0102](./decisions/0102-real-push-notifications-iphone-first.md)). **Push registration, first part (2026-12-22, decision 0110 step 4):** the app can now tell our server about this iPhone and forget it (`src/lib/api/devices.ts`, `src/lib/notifications/push-registration.ts` and `push.ts`). It is not used by any screen yet: the question to the person, the sign-out step and the tap come in the next pull requests, and remote push stays off in `app.json` until the build step. A phone with no account is sent with no pass (`src/lib/api/visitor-client.ts`) and only gets new wins. What stays: tapping a notification opens the matching page, after a check that it is a page of this app (`src/lib/notifications/in-app-path.ts`).
 
 ## New update (the + in the middle of the bottom menu, trainers only)
 

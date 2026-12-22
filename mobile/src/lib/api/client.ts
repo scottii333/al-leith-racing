@@ -37,7 +37,7 @@ export type ApiClientParts = {
 /** Long enough for a slow phone network, short enough that a stuck call does not spin forever. */
 const TIMEOUT_MS = 15_000;
 
-function problemFor(status: number): ApiProblem {
+export function problemFor(status: number): ApiProblem {
   if (status === 401) return 'signed-out';
   if (status === 404) return 'not-found';
   if (status === 409) return 'conflict';
@@ -111,7 +111,7 @@ type NoAnswer = { ok: false; problem: 'network' };
  * Sends one call and reads its answer, stopping it when it takes too long. No internet, a timeout
  * and an answer that is not JSON all mean the same: try again later.
  */
-async function exchange<T>(
+export async function exchange<T>(
   { send, timeoutMs }: Wire,
   url: string,
   init: RequestInit,
@@ -129,7 +129,7 @@ async function exchange<T>(
 }
 
 /** A path must stay on our API: one without a leading slash could join the address to another host. */
-const staysOnApi = (path: string) => /^\/(?!\/)/.test(path);
+export const staysOnApi = (path: string) => /^\/(?!\/)/.test(path);
 
 /**
  * Calls our API with the person's Cognito pass. The answer is not trusted yet: each caller checks
