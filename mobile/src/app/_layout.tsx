@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { RefreshingPill } from '@/components/ui/refreshing-pill';
 import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
@@ -144,6 +145,7 @@ function RootLayout() {
                 <RootStack />
               </HiddenWhenCovered>
               <ToastHost />
+              <RefreshingPill />
               {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
               <LockCover />
               <LaunchOverlay />

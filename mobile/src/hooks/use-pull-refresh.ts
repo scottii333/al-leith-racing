@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { startRefreshing } from '@/lib/refreshing';
+
 /** What a screen needs for the pull-down: the spinner, what to do on a pull, and the failed note. */
 export type PullDown = {
   pulled: boolean;
@@ -18,6 +20,7 @@ export async function runPull(
   minMs: number = SPINNER_MIN_MS,
 ): Promise<void> {
   setPulled(true);
+  const endRefreshing = startRefreshing();
   const shownLongEnough = new Promise((resolve) => setTimeout(resolve, minMs));
   try {
     await reload();
@@ -26,6 +29,7 @@ export async function runPull(
   }
   await shownLongEnough;
   setPulled(false);
+  endRefreshing();
 }
 
 /** Asks every list of a page again at once, and ends when the slowest has answered, even if one fails. */

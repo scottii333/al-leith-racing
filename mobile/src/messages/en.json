@@ -114,7 +114,8 @@
   "loadProblem": {
     "note": "Check your connection, then try again.",
     "retry": "Try again",
-    "savedNote": "Could not update, pull down to try again."
+    "savedNote": "Could not update, pull down to try again.",
+    "refreshing": "Refreshing…"
   },
   "saveProblem": {
     "signedOut": "Your sign-in has ended. Sign in again, then try again.",
