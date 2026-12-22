@@ -18,6 +18,12 @@
       "channel": "preview",
       "env": { "APP_VARIANT": "preview" }
     },
+    "preview-simulator": {
+      "extends": "preview",
+      "distribution": "internal",
+      "autoIncrement": false,
+      "ios": { "simulator": true }
+    },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
