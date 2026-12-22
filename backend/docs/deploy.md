@@ -20,6 +20,7 @@ Every environment sets the same names; only the values differ. The full list wit
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | development pool | preview pool | production pool |
 | `MEDIA_BUCKET` | development bucket | preview bucket | production bucket |
 | `OPENAI_API_KEY` | optional, in `backend/.env` | secret, from Secrets Manager `alr/<place>/api/openai-key` (decision 0111) | secret, own value |
+| `PUSH_APNS_APPLICATION_ARN` | unset (no push from this computer) | plain setting, set by `cdk deploy -c pushApnsApplicationArn=...` (decision 0110) | plain setting, own application |
 
 Preview and production are two AWS accounts with different pools, so a preview pass is refused by the production server, and no secret is shared.
 
