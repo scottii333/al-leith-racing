@@ -1,10 +1,14 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 
-import { inAppPath } from './in-app-path';
+import { getSession } from '@/lib/session';
+
+import { pushDataOf, pushPath } from './push-path';
 
 function pathOf(response: Notifications.NotificationResponse | null): string | undefined {
-  return inAppPath(response?.notification.request.content.data?.path);
+  if (!response) return undefined;
+  const { content, trigger } = response.notification.request;
+  return pushPath(pushDataOf(content.data, trigger), getSession() !== undefined);
 }
 
 /**
