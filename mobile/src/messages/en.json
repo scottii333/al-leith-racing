@@ -537,6 +537,9 @@
   "notifications": {
     "title": "Notifications",
     "pushQuestion": "Get notifications?",
+    "turnOn": "Turn on notifications",
+    "areOff": "Notifications are off",
+    "openSettings": "Open Settings",
     "back": "Back",
     "new": "New",
     "earlier": "Earlier",
