@@ -130,7 +130,14 @@ export async function seedContent(
     };
     const winRows = await tx
       .insert(wins)
-      .values(SEED_WINS.map((w) => ({ slug: w.slug, ...winWords(w) })))
+      .values(
+        SEED_WINS.map((w) => ({
+          slug: w.slug,
+          // Seeded wins are not news, so phones with no account are not told about them.
+          visitorsPushedAt: new Date(),
+          ...winWords(w),
+        })),
+      )
       .onConflictDoNothing()
       .returning({ id: wins.id, slug: wins.slug });
     added.wins = winRows.length;

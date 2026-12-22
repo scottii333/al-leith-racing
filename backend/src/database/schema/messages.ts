@@ -158,6 +158,8 @@ export const notifications = app.table(
     }),
     createdAt: createdAt(),
     readAt: timestamp('read_at', { withTimezone: true }),
+    // Set when the push for this line was sent (or there was nobody to send it to); empty means it is still to be sent (decision 0112).
+    pushSentAt: timestamp('push_sent_at', { withTimezone: true }),
   },
   (t) => [
     // Each kind points at exactly the thing it is about, and at nothing else.
@@ -185,6 +187,10 @@ export const notifications = app.table(
     index('notifications_unread_idx')
       .on(t.profileId)
       .where(sql`${t.readAt} is null`),
+    // The few lines whose push is still to be sent, found without reading the whole table.
+    index('notifications_unpushed_idx')
+      .on(t.createdAt)
+      .where(sql`${t.pushSentAt} is null`),
     index('notifications_actor_id_idx').on(t.actorId),
     index('notifications_update_id_idx').on(t.updateId),
     index('notifications_horse_id_idx').on(t.horseId),

@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows the database the AWS backend will have: every table, how the tables link, who may read or change each one, and where data travels between the phone and AWS. It is the plan to agree on **before** anything is built.
 
-**State:** Plan agreed (owner's decisions 2026-12-08, section 8). **All 17 tables built on 2026-12-08** in `backend/` as Drizzle migration files, with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Addresses built for every table the app uses: horses, race entries, updates, wins, the race calendar, notifications, phones, the team, accounts with the admin's tools, and the admin record (inviting through Cognito since 2026-12-15); sending push and live notifications comes with AWS. The public facts still live in the app's code until they are copied into the database. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` is deployed, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
+**State:** Plan agreed (owner's decisions 2026-12-08, section 8). **All 17 tables built on 2026-12-08** in `backend/` as Drizzle migration files, with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Addresses built for every table the app uses: horses, race entries, updates, wins, the race calendar, notifications, phones, the team, accounts with the admin's tools, and the admin record (inviting through Cognito since 2026-12-15); sending push is built (2026-12-22, decision 0112); live notifications come with AWS. The public facts still live in the app's code until they are copied into the database. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` is deployed, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
 
 **As pages to view** (in "Al Leith Racing: how the system works", for the owner and developers only): [the database as built, with its data flows](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database) and [this first plan](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database-plan).
 
@@ -41,7 +41,7 @@ There are three separate copies of the database: development (fake data), previe
 | Updates | `update_likes` | One person liking one update | R6: once per person |
 | Updates | `update_comments` | One comment, or one reply to a comment | R6: 1 to 500 characters; a reply is one level only ([decision 0086](./decisions/0086-comment-replies.md), R27) |
 | Updates | `update_views` | One person who watched one update ("Seen by") | R5: owners and the admin only, each person once |
-| Messages | `notifications` | One notification for one person | R10: never about your own post |
+| Messages | `notifications` | One notification for one person | R10: never about your own post. `push_sent_at` says the push was taken for sending ([decision 0112](./decisions/0112-push-sent-mark-and-visitors-new-wins.md)) |
 | Messages | `devices` | One phone that gets push notifications | Visitors' phones too, for new wins only (R10) |
 | Messages | `reports` | One member's report about an update, a comment or an account, for the system admin ([decision 0075](./decisions/0075-reports.md)) | Points at exactly one thing; a known reason (spam, abuse, false, other); an explanation trimmed, 1 to 500 characters, required for "other"; never your own account; one open report per person per thing; open, or closed with who, when and what was done |
 | Messages | `audit_log` | One admin action (invite, name correction, account removal, hiding or bringing back an update, comment, race entry or trainer's win, closing a report, a member deleting their own account) | R14: a record that cannot be changed (the database refuses any change or delete; the server's own database user is not even given the right to try, and cannot remove the triggers, decision 0101). It holds ids, the action and the role of an invite, never a name or email (decision 0066) |
@@ -158,6 +158,7 @@ erDiagram
     int field_size "2 to 40"
     int prize_aed "the winner's share"
     text report_en_ar "may be empty"
+    timestamptz visitors_pushed_at "since 2026-12-22: pushed to phones with no account"
     text photo_key "content/wins/<its id>/<file>"
     text photo_alt_en_ar
     int photo_focus_x "0 to 100"
@@ -316,6 +317,7 @@ erDiagram
     uuid report_id FK "since 2026-12-16"
     timestamptz created_at
     timestamptz read_at
+    timestamptz push_sent_at "since 2026-12-22: taken for sending as a push"
   }
   reports {
     uuid id PK

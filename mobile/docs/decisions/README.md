@@ -115,6 +115,7 @@
 | [0109](./0109-unlock-asks-only-on-tap.md) | The unlock screen waits: the Face ID question appears only after the person presses Unlock with Face ID, on opening and on coming back after a minute | Accepted |
 | [0110](./0110-real-push-in-preview-iphone-first.md) | Real push in Preview, iPhone first, in five small steps (Apple capability, SNS in infra, server sends, app registers, owner's iPhone check); the server already saves the notifications and has `POST /devices` | Proposed |
 | [0111](./0111-openai-key-in-secrets-manager.md) | The OpenAI key lives in one Secrets Manager secret per place (`alr/<place>/api/openai-key`); the code makes it with a throwaway value, the owner puts the real key in by hand | Accepted |
+| [0112](./0112-push-sent-mark-and-visitors-new-wins.md) | A push is sent once, tracked by a "push sent" mark on each notification and on each new public win; all nine kinds go to members, visitors get new wins only | Accepted |
 
 ## Template for a new decision
 
