@@ -60,6 +60,8 @@ describe.each(ENVIRONMENT_NAMES)('alarms of %s', (place) => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', {
       AlarmName: `alr-${place}-NoServerRunning`,
       TreatMissingData: 'breaching',
+      ComparisonOperator: 'LessThanThreshold',
+      Threshold: 0,
       Period: 60,
       EvaluationPeriods: 5,
       DatapointsToAlarm: 5,
