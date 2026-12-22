@@ -61,6 +61,15 @@ export const envSchema = z
       .max(300)
       .optional()
       .transform((value) => value || undefined),
+    // The Apple push application in Amazon SNS (decision 0110), made by hand; it holds Apple's key. A public address, not a secret. Not set means no push is sent.
+    PUSH_APNS_APPLICATION_ARN: z
+      .string()
+      .trim()
+      .regex(
+        /^arn:aws:sns:[a-z]{2}(-[a-z]+)+-\d:\d{12}:app\/APNS(_SANDBOX)?\/[A-Za-z0-9_.-]{1,256}$/,
+      )
+      .optional()
+      .or(z.literal('').transform(() => undefined)),
     // Which OpenAI model translates; the code has a default, so this is only set to change it.
     OPENAI_TRANSLATION_MODEL: z
       .string()

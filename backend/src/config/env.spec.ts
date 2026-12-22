@@ -309,3 +309,46 @@ describe('envSchema', () => {
     ).toBe(false);
   });
 });
+
+describe('PUSH_APNS_APPLICATION_ARN', () => {
+  const base = {
+    ...cognito,
+    NODE_ENV: 'development',
+    DATABASE_URL: url,
+  };
+  const good = 'arn:aws:sns:eu-north-1:123456789012:app/APNS/alr-preview-ios';
+
+  it('is optional, and an empty value means not set', () => {
+    expect(envSchema.parse(base).PUSH_APNS_APPLICATION_ARN).toBeUndefined();
+    expect(
+      envSchema.parse({ ...base, PUSH_APNS_APPLICATION_ARN: '' })
+        .PUSH_APNS_APPLICATION_ARN,
+    ).toBeUndefined();
+  });
+
+  it('takes an Apple push application address, production or sandbox', () => {
+    expect(
+      envSchema.parse({ ...base, PUSH_APNS_APPLICATION_ARN: good })
+        .PUSH_APNS_APPLICATION_ARN,
+    ).toBe(good);
+    expect(
+      envSchema.safeParse({
+        ...base,
+        PUSH_APNS_APPLICATION_ARN: good.replace('/APNS/', '/APNS_SANDBOX/'),
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    'arn:aws:sns:eu-north-1:123456789012:app/GCM/alr-preview-android',
+    'arn:aws:sns:eu-north-1:123456789012:a-topic',
+    'arn:aws:sns:eu-north-1:123456789012:app/APNS/*',
+    'arn:aws:sns:eu-north-1:123:app/APNS/alr-preview-ios',
+    'not an address',
+  ])('stops the server for %s', (value) => {
+    expect(
+      envSchema.safeParse({ ...base, PUSH_APNS_APPLICATION_ARN: value })
+        .success,
+    ).toBe(false);
+  });
+});
