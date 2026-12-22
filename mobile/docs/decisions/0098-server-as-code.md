@@ -112,6 +112,8 @@ One SNS topic per place, `alr-<place>-alarms`, with ten alarms (CloudWatch charg
 | `CognitoStepFailed` | The server wrote "Cognito did not ..." (it could not disable or sign out a removed member) | An admin must do it by hand in the user pool; the server's database check already refuses the person |
 | `StorageStepFailed` | The server wrote "Storage did not delete ..." (a deleted member's files stayed in S3; added 2026-12-20, security review) | An admin removes the files named in that log line by hand; the member's account is already gone, so the files are only left-over data |
 
+**Fix 2026-12-22:** `NoServerRunning` first used the default "at or above 0" test, which is always true when a number arrives, so it stayed in alarm in Preview with a running server and a real outage would have changed nothing (no mail). It now uses "below 0" with missing numbers counted as breaching, so only five silent minutes raise it.
+
 - **Mail:** the address is given at deploy time (`-c alarmEmail=<address>`), never written in the code. Without it the topic exists and the owner subscribes in the console. Either way the owner must confirm the subscription from the mail AWS sends.
 - **The topic** only accepts calls over TLS, and only CloudWatch alarms of this place and account may publish to it. It is not encrypted with our own key: it carries alarm names and numbers, and CloudWatch cannot use the AWS-made SNS key (one cdk-nag exception, `AwsSolutions-SNS2`, with this reason).
 - **No budget in code.** A budget alarm per account is the owner's first step before anything is created (deploy plan A4); the budget service's support in the UAE region as code is unverified, and the first two budgets are free by hand.

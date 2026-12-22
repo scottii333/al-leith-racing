@@ -172,13 +172,17 @@ export class ApiAlarms extends Construct {
 
   private serverAlarms(service: FargateService) {
     const five = Duration.minutes(5);
-    // ECS sends CPU numbers every minute while a copy runs, so five missing minutes in a row mean no copy is running.
+    // CPU is never below 0, so only five missing minutes in a row can raise this; a number that arrives means a copy runs.
     this.alarm(
       'NoServerRunning',
       'No server copy has reported for 5 minutes: the service has nothing running.',
       service.metricCpuUtilization({ period: Duration.minutes(1) }),
       0,
-      { periods: 5, missing: TreatMissingData.BREACHING },
+      {
+        periods: 5,
+        comparison: ComparisonOperator.LESS_THAN_THRESHOLD,
+        missing: TreatMissingData.BREACHING,
+      },
     );
     this.alarm(
       'ServerCpuHigh',
