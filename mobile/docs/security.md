@@ -76,7 +76,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 ### Notifications
 - **No push tokens are collected yet** (2026-11-14). The app does not ask Apple for the push permission; the development-only test page was removed on 2026-12-20 ([decision 0102](./decisions/0102-real-push-notifications-iphone-first.md)).
 - The phone's push address is Apple's own address for this phone, sent only to our API (`POST /devices`), never to a third party, and checked to be Apple-shaped before it is sent. A phone with no account is sent with no pass at all, so no pass can leak through it (`src/lib/api/visitor-client.ts`). Nothing in the address or the push is logged.
-- A tapped notification opens a page only after `src/lib/notifications/in-app-path.ts` checks it is a plain page of this app (never a website). Members' pages still need sign-in.
+- A tapped notification carries only a kind and ids; the app builds the page itself (`src/lib/notifications/push-path.ts`, ids escaped) and `in-app-path.ts` checks it is a plain page of this app (never a website), else the Notifications page opens. Members' pages still need sign-in.
 - When real push comes: the phone's push token goes only to our API after sign-in, is deleted on sign-out, and a notification never carries private details beyond what the lock screen may show.
 
 ### Privacy
