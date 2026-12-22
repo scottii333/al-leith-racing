@@ -213,6 +213,15 @@ describe('Push to phones (e2e, decision 0110 and 0112)', () => {
         data: { kind: 'newWin', winId: res.body.id },
       });
     }
+    // Members and phones with no account both get the link name, so a tap opens the report.
+    const slug = (
+      await db.select().from(wins).where(eq(wins.id, res.body.id))
+    )[0]!.slug;
+    expect(
+      push
+        .pushesTo(member.pushToken)
+        .find((x) => x.message.data.winId === res.body.id)!.message.data.slug,
+    ).toBe(slug);
     const [row] = await db.select().from(wins).where(eq(wins.id, res.body.id));
     expect(row!.visitorsPushedAt).not.toBeNull();
     // Marking a win as pushed is not an edit, so an admin's open edit never conflicts.
