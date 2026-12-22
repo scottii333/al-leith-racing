@@ -536,6 +536,7 @@
   },
   "notifications": {
     "title": "الإشعارات",
+    "pushQuestion": "تفعيل الإشعارات؟",
     "back": "رجوع",
     "new": "جديد",
     "earlier": "سابقًا",

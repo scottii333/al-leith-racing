@@ -23,6 +23,7 @@ import { useOrientationLock } from '@/hooks/use-orientation-lock';
 import { useScheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import { ServerDataProvider } from '@/lib/api/server-data';
+import { usePushRegistration } from '@/features/notifications/use-push-registration';
 import { useNotificationTaps } from '@/lib/notifications';
 import { withObserve } from '@/lib/observe';
 import { getSession } from '@/lib/session';
@@ -114,6 +115,8 @@ function RootLayout() {
 
   // Tapping a notification opens its page (members' pages still check sign-in themselves).
   useNotificationTaps(openTappedPage, ready);
+  // Keeps our server's copy of this iPhone right once the person said yes to push.
+  usePushRegistration(ready);
 
   // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {

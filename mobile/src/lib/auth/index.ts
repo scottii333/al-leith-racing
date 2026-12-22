@@ -26,6 +26,7 @@ import {
 import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
 import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-account';
 import { sessionFromProfile } from '@/lib/auth/profile';
+import { runBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   endSession,
   getSession,
@@ -169,6 +170,8 @@ export const deleteAccount = (
 
 /** Signs out on this phone and cancels the pass. Face ID goes off too, so the next person starts fresh. */
 export async function signOut(): Promise<void> {
+  // While the pass still works, so our server can forget this phone before it hears of a new owner.
+  await runBeforeSignOut();
   round += 1;
   forgetSession();
   // The pass goes before the Face ID switch: if the app is closed in between, it stays locked.

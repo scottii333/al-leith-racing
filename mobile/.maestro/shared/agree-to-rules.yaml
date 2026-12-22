@@ -13,5 +13,5 @@ appId: com.alleithracing.app
           centerElement: true
       - tapOn: 'I agree'
       - extendedWaitUntil:
-          visible: 'Account'
+          visible: 'Account|Get notifications\?'
           timeout: 15000
