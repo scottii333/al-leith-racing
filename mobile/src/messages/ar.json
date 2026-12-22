@@ -537,6 +537,9 @@
   "notifications": {
     "title": "الإشعارات",
     "pushQuestion": "تفعيل الإشعارات؟",
+    "turnOn": "تفعيل الإشعارات",
+    "areOff": "الإشعارات متوقفة",
+    "openSettings": "فتح الإعدادات",
     "back": "رجوع",
     "new": "جديد",
     "earlier": "سابقًا",

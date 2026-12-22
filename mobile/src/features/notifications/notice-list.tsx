@@ -21,9 +21,11 @@ export type NoticeListProps = {
   pull?: PullDown;
   /** Shown in place of the list while it loads or when it could not load. */
   children?: ReactNode;
+  /** Sits under the page title, above the list. */
+  header?: ReactNode;
 };
 
-export function NoticeList({ lines, fallback, onOpen, pull, children }: NoticeListProps) {
+export function NoticeList({ lines, fallback, onOpen, pull, children, header }: NoticeListProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const column = useColumnPadding();
@@ -56,6 +58,7 @@ export function NoticeList({ lines, fallback, onOpen, pull, children }: NoticeLi
             fallback={fallback}
           />
           <PullDownNote pull={pull} />
+          {header}
         </View>
       }
       ListEmptyComponent={

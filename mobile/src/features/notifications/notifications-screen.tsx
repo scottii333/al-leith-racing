@@ -19,6 +19,7 @@ import {
   noticeWords,
   withArrivals,
 } from './notifications';
+import { PushRow } from './push-row';
 import { serverNoticeWords } from './server-notice-words';
 import { useMarkRead } from './use-mark-read';
 import { noticeWinsOf } from './win-notice';
@@ -62,6 +63,7 @@ function VisitorNotifications() {
       lines={lines}
       fallback="/home"
       onOpen={(line) => setRead((before) => new Set(before).add(line.key))}
+      header={<PushRow />}
     />
   );
 }

@@ -62,6 +62,16 @@ export async function takePushQuestionFor(profileId: string): Promise<boolean> {
   }
 }
 
+/** What the phone's permission is now, or nothing when this is not an iPhone. */
+export async function currentPushPermission(): Promise<PermissionState | undefined> {
+  if (!livePushParts.isIphone) return undefined;
+  try {
+    return await livePushParts.permission();
+  } catch {
+    return undefined;
+  }
+}
+
 /** Runs `listener` when Apple gives this phone a new push address; the result stops listening. */
 export function onPushAddressChange(listener: () => void): () => void {
   const subscription = Notifications.addPushTokenListener(listener);
