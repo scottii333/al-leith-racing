@@ -10,6 +10,11 @@ let locked = false;
  * it is, so the person keeps their place and any draft (decision 0013).
  */
 let covered = false;
+/**
+ * True while "Use another account" signs the person out. The unlock screen stays up meanwhile, so
+ * the Welcome page underneath never flashes before Sign in opens.
+ */
+let switching = false;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -47,4 +52,23 @@ export function isAppCovered(): boolean {
 
 export function useAppCovered(): boolean {
   return useSyncExternalStore(subscribe, isAppCovered);
+}
+
+export function setSwitchingAccount(next: boolean) {
+  switching = next;
+  changed();
+}
+
+export function useSwitchingAccount(): boolean {
+  return useSyncExternalStore(subscribe, () => switching);
+}
+
+/** The unlock screen shows for a signed-in person while locked, and on through the switch to another account. */
+export function showsUnlock(parts: { hasSession: boolean; locked: boolean; switching: boolean }) {
+  return parts.switching || (parts.hasSession && parts.locked);
+}
+
+/** The cover over the app shows after a long time away, and stays while the person switches account. */
+export function showsCover(parts: { covered: boolean; hasSession: boolean; switching: boolean }) {
+  return parts.covered && (parts.hasSession || parts.switching);
 }
