@@ -9,7 +9,7 @@
 3. **The round Filter button** beside it (a small number shows how many choices are on: each trainer ticked, plus a sort other than Soonest first). It opens the **Filter and sort** sheet: **Clear all**, **Sort** (Soonest first, Latest first, By trainer A to Z), **Trainer** (tick several; only the trainers who have upcoming races, A to Z, each with their photo or the logo), and **"Show 12 races"** at the bottom, which applies and closes. Ticking every trainer, or none, means every trainer. Swipe down (or Back on Android) closes it unchanged. A trainer account is not the public Team page ([decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md)), so the sheet lists the trainers found in the races, not the team.
 4. **One line under the bar** says what is shown: "12 races · Soonest first", or "3 races · 2 trainers · Latest first". The count shows once our server has answered. With no races, no match or a failed load, the line says only "No races", as the canvas draws it. A ticked trainer whose races are gone is dropped from the choice (and the Filter badge), and trainers are sorted by the app's language. The Horses tab does the same.
 5. **The races**, soonest first to begin with, with the same cards as the trainer sees plus the trainer's full name above the horse. No Add. They fade in where the shapes were. A tap on a card opens [the race's page](#one-race).
-6. **Empty:** a note over the latest win's photo, "No upcoming races yet." when no trainer has added one, or "No race matches your choice." when the search or filter leaves nothing.
+6. **Empty:** the shared empty block, "No upcoming races yet." when no trainer has added one, or "No race matches your choice." when the search or filter leaves nothing.
 
 **Where the races come from (2026-12-15, issue #156):** our server, `GET /race-entries`, in pages of 50 (at most 10 pages). The server decides who sees what: owners and the admin get every trainer's races. The app keeps the answer in memory for 30 seconds before asking again, and wipes it at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
 
@@ -46,7 +46,7 @@ flowchart LR
   sheet -->|"swipe down or Back"| races
 ```
 
-**The website's race days** (`src/lib/data/race-days.json`, a copy of `client/src/lib/race-calendar.ts`) are no longer shown on Races. The Notifications screen still uses them for "the next race days". The calendar screen, its day cards and the month squares were removed on 2026-11-12.
+**The website's race days** (`src/lib/data/race-days.json`, a copy of `client/src/lib/race-calendar.ts`) are no longer shown on Races. No screen shows them today. The calendar screen, its day cards and the month squares were removed on 2026-11-12.
 
 ## A trainer's Races
 
@@ -62,7 +62,7 @@ flowchart LR
    - **If saving fails,** one line at the top of the sheet says why (no connection, sign-in ended, not accepted, or not available right now, which also covers too many tries in a minute) and nothing is lost from the boxes. After no connection or a busy server the list loads again too, since our server may have kept the race. A horse our server does not know as the trainer's own turns the Horse box red ("Choose one of your horses.") and the horse list loads again. An answer that arrives after Cancel changes nothing on the sheet.
    - Until 2026-12-15 Add said "This needs our server, which is being built. Nothing was changed."; before that the race was kept on the phone while the app was open.
    - The sheet measures its own safe area, so on iPhone the space under the last box and under "Use …" is the home bar only. Before 2026-11-14 it also counted the tab bar the sheet covers, leaving a large empty gap (the same fix as the Filter sheet).
-4. With no races yet: the latest win's photo with "No races yet." and one light **Add race** button, the same in light and dark so it stands out on the dark fade (the same photo note as the owner's Races). It shows only once our server has answered, never while waiting or after a failure.
+4. With no races yet: the shared empty block with "No races yet." and an **Add race** button. It shows only once our server has answered, never while waiting or after a failure.
 
 **Where the races come from (2026-12-15, issue #156):** our server, `GET /race-entries`, the same address as the owner's list. The server gives a trainer only their own races, from today on (UAE), soonest first. The app keeps the answer in memory under the trainer's own account, so another person on the same phone never sees it, and wipes it at sign-out ([decision 0067](./decisions/0067-server-data-tanstack-query.md)).
 

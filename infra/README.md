@@ -2,14 +2,14 @@
 
 **In plain words:** this folder is the AWS setup written as code, so the network, database, sign-in, file storage and server can be rebuilt the same way every time instead of being clicked together by hand. It uses the AWS Cloud Development Kit (CDK). The owner presses every deploy button; nothing here runs on its own.
 
-**State (2026-12-20):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Nothing is deployed yet. The real resources arrive one stack at a time, each in its own pull request.
+**State (2026-12-23):** the network, data (database), auth and media stacks are built (see below); the pipeline stack (the GitHub deploy role) is built too; the api stack (the server) has its container, secrets and permissions and API Gateway in front (parts 1 to 3); CloudFront with the production firewall comes later. Preview has all six stacks deployed (since 2026-12-21, record in `mobile/docs/aws-setup.md`); production has nothing and no account yet.
 
 ## The three places
 
 | Place | AWS account | Region | What it is for |
 |---|---|---|---|
 | `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) until the move | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only for the later move to the UAE and is not deployed. |
-| `preview` | its own new project | Stockholm (`eu-north-1`) on the credits, [decision 0104](../mobile/docs/decisions/0104-preview-in-stockholm-on-the-credits.md) | Testers on TestFlight and Google Play testing. Fake and demo data only. |
+| `preview` | its own new project | Stockholm (`eu-north-1`) on the credits, [decision 0104](../mobile/docs/decisions/0104-preview-in-stockholm-on-the-credits.md) | Testers on TestFlight and Google Play testing. No sample data ([decision 0108](../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). |
 | `production` | its own new account | UAE (`me-central-1`) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
 
 Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
@@ -67,7 +67,7 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 **In plain words:** GitHub proves who it is with a token that lives minutes; AWS trades it for a pass that lasts at most one hour. The role only fits this repository, the workflow `.github/workflows/deploy-backend.yml` on `main`, and the GitHub Environment named like the place (`preview` or `production`). There is no stored AWS key and no wildcard in the trust. Why and the options we turned down: `mobile/docs/decisions/0099-deploy-pipeline.md`. The whole deploy order for the owner: `mobile/docs/deploy-flow.md`.
 
 - **What the role may do:** log in to and push to the server's image store, read and register a task definition, run the one-off migrate task, update its own service, hand the server's own roles to ECS (and nothing else), and in production copy the database before a migration. It has no CloudFormation, secrets or IAM changes: `cdk deploy` stays the owner's.
-- **Names the `api` stack must use** (one helper, `deployNames()` in `lib/config/deploy-names.ts`, so the two stacks cannot drift): the image store, ECS cluster, service and task definition family are all `alr-<place>-api`; the roles the server runs as start with `alr-<place>-api-`; the database is `alr-<place>-database`. The server's container is the first one in the task definition. The image is built for the amd64 processor (GitHub's runner), so the task must not ask for ARM. The task definition names only the first image (`bootstrap`), and the pipeline copies the live definition with each new image; so after a `cdk deploy` that changes the server's definition (size, a setting), run the deploy workflow once more for the same commit.
+- **Names the `api` stack must use** (one helper, `deployNames()` in `lib/config/deploy-names.ts`, so the two stacks cannot drift): the image store, ECS cluster, service and task definition family are all `alr-<place>-api`; the roles the server runs as start with `alr-<place>-api-`; the database is `alr-<place>-database`. The server's container is the first one in the task definition. The image is built for the amd64 processor (GitHub's runner), so the task must not ask for ARM. The task definition names only the first image (`bootstrap`), and the pipeline copies the live definition with each new image; so after a `cdk deploy` that changes the server's definition (size, a setting), run the deploy workflow once more for the same commit (until then the server runs the old `bootstrap` image).
 - **What the owner does:** deploy this stack with the others (order in `deploy-flow.md`), copy the `DeployRoleArn` output into the GitHub Environment variable `AWS_DEPLOY_ROLE_ARN` of the same place, and create the Environments.
 - The development place has the same stack so the tests cover it, but nothing is deployed there.
 
@@ -128,7 +128,6 @@ The gateway adds the secret `alr/<place>/api/origin-secret` as the header `x-ori
 | `tsx` runs the app, no build step | No compiled files to keep in sync | A fresh synth starts a second slower than compiled code (not noticeable) |
 | No NAT Gateway, no interface endpoints (decisions 0094 and 0098) | Saves about 33 US dollars a month per place and about 9 per endpoint per zone (about 80 for the five a private server would need) | The server sits in a public room and is protected by its security group and a secret header, so those are tested |
 | Secrets Manager for the database passwords (master, owner, server user) | AWS fills and reads them itself; nobody sees them; the running server holds only its own user's password | About 0.40 a month more per secret than SSM; no automatic rotation yet (changing one is a documented hand step) |
-| Empty stacks first | The checks, the names and the pipeline are proven before anything costs money | Empty stacks cannot be deployed yet; they say so in the code |
 
 ## Versions (checked 2026-12-20 on the npm registry)
 
@@ -136,4 +135,4 @@ The gateway adds the secret `alr/<place>/api/origin-secret` as the header `x-ori
 
 ## Next
 
-The `api` stack still lacks, for production, CloudFront with the firewall (see "Not built yet"). The deploy workflow (`.github/workflows/deploy-backend.yml`) is written and does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.
+The `api` stack still lacks, for production, CloudFront with the firewall (see "Not built yet"). The deploy workflow (`.github/workflows/deploy-backend.yml`) runs for preview (switched on 2026-12-21); for production it does nothing until the owner sets the GitHub variables in `mobile/docs/deploy-flow.md`. Each pull request updates `mobile/docs/aws-setup.md` with what the owner clicks or runs.

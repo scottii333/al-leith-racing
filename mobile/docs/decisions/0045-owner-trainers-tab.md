@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner approved, 2026-11-14)   **Date:** 2026-11-14   **Updates:** [0040](./0040-icon-menus-and-trainer-plus.md)
 
+**Update 2026-12-23:** The members' menu is now the same floating menu as the public one ([0069](./0069-members-menu-floats.md)).
+
 **In plain words:** owners and the system admin now have five items in the bottom menu, like trainers: **Updates · Races · Trainers · Horses · Account**. Trainers sits in the middle, where a trainer has the **+**. It opens the list of every trainer, and a tap on a trainer opens their profile inside the tab. Trainers keep their menu as it was. The Trainers photo row and its "See all" stay on Updates; "See all" now switches to the Trainers tab.
 
 ## What we decided

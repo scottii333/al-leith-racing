@@ -2,6 +2,8 @@
 
 **State:** Accepted (recommended choices, 2026-12-16; the owner said to go ahead and may change any of them before the matching pull request merges). Step 1 built 2026-12-16: our server's edit (`PATCH /horses/<id>`) and who added each horse in the horse answers. Step 2 built 2026-12-18: our server's remove (`DELETE /horses/<id>`) and the system admin's restore (`POST /horses/<id>/restore`), with the database change that makes both possible. Steps 3 and 4 built 2026-12-19: the app's Remove horse and Edit horse, from a "…" on the horse's page for the trainer who added it (issue #285).   **Date:** 2026-12-16   **Update 2026-12-20:** public wins now point at the public horses in `content` (decision 0063), so only a win in the trainer's own Record (decision 0088) keeps a horse's name, and a removed or renamed horse of a trainer never changes a public win.   **Update 2026-12-18:** "another horse with the same name" will mean another horse of the same trainer ([decision 0081](./0081-each-trainers-horses-are-their-own.md), not built).
 
+**Update 2026-12-23:** A removed horse's updates are no longer hidden ([0091](./0091-updates-stay-when-a-horse-is-removed.md)), including where the server steps below say so.
+
 **In plain words:** the trainer who added a horse can fix it (for example a typo in its name) or remove it. Nobody else can: not another trainer, not an owner, not the system admin. A removed horse is hidden, not erased, so the system admin can bring it back. The plan and preview are on the design canvas ([Edit or remove a horse](https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE#page-edithorse)).
 
 ## What we decided

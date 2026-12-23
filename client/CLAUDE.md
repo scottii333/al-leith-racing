@@ -32,7 +32,7 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - WCAG 2.2 AA minimum: visible focus states, sufficient color contrast in both themes, labelled form fields, meaningful `alt` text (decorative images get `alt=""`), logical tab order.
 - ARIA only fills gaps native HTML can't — never replaces a native element that already has the right semantics (e.g. use `<button>`, not `<div role="button">`).
 - Respect `prefers-reduced-motion` for every GSAP/CSS animation — provide a non-animated fallback state, not just a shorter one.
-- Keyboard-operable interactive components (shadcn/Radix gives this by default — don't break it with custom overrides).
+- Keyboard-operable interactive components (shadcn/Base UI gives this by default — don't break it with custom overrides).
 
 ## 4. Separation of Concerns
 
@@ -42,7 +42,7 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - `src/lib` — data access, API clients, query functions. Server Components call these directly; Client Components never call external services directly.
 - `src/lib/animations` — GSAP timelines/hooks, isolated from component markup so a component's JSX stays readable.
 - `src/i18n` — locale config, dictionaries/message catalogs, routing config. Nothing else imports raw translation files directly.
-- `src/styles` / design tokens — colors, spacing, type scale as CSS variables / Tailwind theme config, not hardcoded in components.
+- Design tokens (`src/app/globals.css`) — colors, spacing, type scale as CSS variables / Tailwind theme config, not hardcoded in components.
 - No cross-layer imports upward (a `lib` module never imports from `components`; a `ui` primitive never imports a domain component).
 - **Findability (required):** one predictable place for everything, so any part can be found, updated or upgraded in seconds. A component used by one page lives in `src/components/<page>/`; used by two or more pages it moves to `src/components/shared/` (or a domain folder such as `src/components/calendar/`). Facts and their types live in `src/lib/` next to the data they describe (never in a component file). Every word lives in `messages/{en,ar}.json`. Photos live in `public/images/<purpose>/` (`hero/`, `wins/`, `stable/`, `team/`, `leith-jumping/`) with lower-case, hyphenated names that say what the photo shows. `client/docs/README.md` keeps the folder map and the "Common updates — what to edit" table current — update it in the same change when a file moves or a new kind of content appears.
 
@@ -83,13 +83,13 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 
 ## 9. Components — shadcn/ui
 
-- shadcn/ui (Radix primitives + Tailwind) is the component foundation for every interactive UI element (dialogs, forms, dropdowns, tabs, etc.) — don't hand-roll what shadcn already covers accessibly.
+- shadcn/ui (Base UI primitives + Tailwind) is the component foundation for every interactive UI element (dialogs, forms, dropdowns, tabs, etc.) — don't hand-roll what shadcn already covers accessibly.
 - Generated components live in `src/components/ui` and are customized via the project's Tailwind theme/tokens, not by editing upstream logic unless necessary — and documented when they are.
 - Forms use shadcn's form components + a schema validator (e.g. Zod) for shared client/server validation.
 
 ## 10. Multilingual (English, Arabic)
 
-- Locales: `en` (default) and `ar` (Arabic) — implemented via `next-intl` with a `[locale]` App Router segment (`src/app/[locale]/`), config in `src/i18n/routing.ts`, message catalogs in `messages/{locale}.json`, locale negotiation/redirect via `src/proxy.ts` (Next.js 16's `proxy.ts` convention, formerly `middleware.ts`). `/` redirects to `/en`.
+- Locales: `en` (default) and `ar` (Arabic) — implemented via `next-intl` with a `[locale]` App Router segment (`src/app/[locale]/`), config in `src/i18n/routing.ts`, message catalogs in `messages/{locale}.json`, locale negotiation/redirect via `src/proxy.ts` (Next.js 16's `proxy.ts` convention, formerly `middleware.ts`). `/` shows the English homepage and `/en` moves permanently to `/`.
 - Use `@/i18n/navigation`'s `Link`/`useRouter`/`usePathname` (locale-aware) instead of `next/link`/`next/navigation` directly, so hrefs stay correctly prefixed.
 - Arabic is RTL: `dir="rtl"` set on `<html>` per-locale (computed from `rtlLocales` in `routing.ts`), layouts/components built with logical CSS properties (`margin-inline-start`, not `margin-left`) so mirroring is automatic, not special-cased per component.
 - Every route gets `alternates.languages` hreflang entries across both locales via `generateMetadata` in `[locale]/layout.tsx` — already wired, extend per-page metadata the same way.
@@ -102,13 +102,13 @@ Horse racing website for Al Leith. These rules govern every feature built in thi
 - Every UI change is verified with Playwright end-to-end tests before it's called done — passing `npm run build` and `npm run lint` is not enough. Run `npm run test:e2e` (headless) or `npm run test:e2e:ui` (interactive); config is `playwright.config.ts`, specs live in `tests/e2e/`.
 - New features ship with specs in the same change: a new section, component, or interaction gets tests for its behavior (what the user can see and do), not its implementation. Changed behavior updates the existing spec.
 - The suite builds the production app and serves it on port 3100 (`webServer` in the config), so it never collides with `next dev` on 3000.
-- Two projects: `desktop` (1440×900) runs every spec except `*.mobile.spec.ts`; `mobile` (Pixel 7) runs only `*.mobile.spec.ts`. Mobile-only behavior (hamburger sheet, hidden desktop nav, no horizontal overflow) goes in a `.mobile.spec.ts` file.
+- Four projects: `desktop` (1440×900) runs every spec except `*.mobile.spec.ts`; `mobile` (Pixel 7) runs only `*.mobile.spec.ts`; `desktop-safari` and `desktop-firefox` run only `*.cross.spec.ts`. Mobile-only behavior (hamburger sheet, hidden desktop nav, no horizontal overflow) goes in a `.mobile.spec.ts` file.
 - Cover both locales where behavior differs (RTL direction, translated copy), and cover `reducedMotion: "reduce"` for anything animated.
 - Select by role and accessible name (`getByRole("button", { name: "…" })`), scoped to a landmark when a name repeats (e.g. the logo link exists in both `banner` and `contentinfo`) — if an element can't be found by role, that's usually an accessibility bug to fix in the component, not a reason to fall back to CSS selectors.
 
 ## 12. Lighthouse (required)
 
 - Every UI change also passes `npm run test:lighthouse` (Lighthouse CI, config in `lighthouserc.cjs`) before it's called done, alongside Playwright — it catches real-world performance, accessibility, and SEO issues the e2e suite doesn't (load speed, contrast, missing labels, crawlability).
-- It builds the production app and serves it on port 3200, audited 3× per URL against `/en`, `/ar`, and `/en/about`; add a new URL to `collect.url` when a page's content/layout differs meaningfully from those three.
+- It builds the production app and serves it on port 3200, audited 3× per URL against the addresses in `collect.url` (`/`, `/ar`, the built inner pages and the app page); add a new URL to `collect.url` when a page's content/layout differs meaningfully from those.
 - Accessibility and Best Practices must score ≥0.95. SEO is asserted per-audit (not the bundled score) — see the comment in `lighthouserc.cjs` for why `canonical` is excluded: Lighthouse misflags a correct self-referencing canonical next to hreflang alternates, which is the pattern Google's own docs recommend, so faking that score would mean breaking real SEO to chase a number.
 - Performance is 0.85, not the usual 0.90+: the hero is an interactive client-rendered slideshow, so Lighthouse's throttled mobile run spends real time on hydration before paint (LCP render delay, not TBT/CLS — those are typically perfect). If a change regresses performance further, fix the regression; don't just lower the number again.

@@ -37,17 +37,16 @@ Every real page written without a language (`/contact`, `/achievements`, …, li
 | Homepage | `/` (English) or `/ar` | `src/app/[locale]/page.tsx` | **Has real content** — see [homepage.md](./homepage.md) |
 | About | `/en/about` | `src/app/[locale]/about/page.tsx` | Built — see [about-page.md](./about-page.md) |
 | Team | `/en/team` | `src/app/[locale]/team/page.tsx` | Built — see [team-page.md](./team-page.md) |
+| Leith Jumping | `/en/leith-jumping` | `src/app/[locale]/leith-jumping/page.tsx` | Built — see [leith-jumping-page.md](./leith-jumping-page.md) |
 | Achievements | `/en/achievements` | `src/app/[locale]/achievements/page.tsx` | Built — see [achievements-page.md](./achievements-page.md) |
 | Calendar | `/en/calendar` | `src/app/[locale]/calendar/page.tsx` | The upcoming UAE race days, one day at a time, and a link to every win ([calendar-page.md](./calendar-page.md)) |
 | News | `/en/news` | `src/app/[locale]/news/page.tsx` | A race report for every win ([news-page.md](./news-page.md)) |
-| Contact | `/en/contact` | `src/app/[locale]/contact/page.tsx` | Empty placeholder |
-| Terms & Conditions | `/en/terms` | `src/app/[locale]/terms/page.tsx` | Empty placeholder |
-| Privacy Policy | `/en/privacy` | `src/app/[locale]/privacy/page.tsx` | Empty placeholder |
-| Cookies Policy | `/en/cookies` | `src/app/[locale]/cookies/page.tsx` | Empty placeholder |
+| Contact | `/en/contact` | `src/app/[locale]/contact/page.tsx` | Built — see [contact-page.md](./contact-page.md) |
+| Terms & Conditions | `/en/terms` | `src/app/[locale]/terms/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
+| Privacy Policy | `/en/privacy` | `src/app/[locale]/privacy/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
+| Cookies Policy | `/en/cookies` | `src/app/[locale]/cookies/page.tsx` | Built — see [legal-pages.md](./legal-pages.md) |
 
-Every placeholder page already correctly tells Google what it's called and that it exists in both languages — they're just visually blank (showing nothing but empty space), waiting for real content to be designed and written in. The shared "empty space" piece they all use is explained in [shared-pieces.md](./shared-pieces.md).
-
-The first seven pages are linked from the header menu (see [header.md](./header.md)); the last three (Terms, Privacy, Cookies) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
+The first eight pages are linked from the header menu (see [header.md](./header.md)); the last three (Terms, Privacy, Cookies) are linked from the footer instead (see [footer.md](./footer.md)) — that's a deliberate, common pattern: legal pages don't need to compete for space in the main menu.
 
 ## Other files that live outside the "every page" folder
 

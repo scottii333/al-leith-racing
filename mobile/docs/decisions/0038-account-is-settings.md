@@ -2,6 +2,8 @@
 
 **State:** Accepted (approved by the owner on the UI canvas, 2026-11-14); updated 2026-12-15: a trainer's profile is made from their account   **Date:** 2026-11-14
 
+**Update 2026-12-23:** An account without a photo now shows the Al Leith crest, never initials (owner's rule, `src/components/ui/logo-avatar.tsx`). This replaces the mentions of initials below.
+
 **In plain words:** owners and the system admin have no posts of their own, so a profile page with a cover photo gave them nothing to look at. Their **Account tab is now their settings**, shown straight away, with a card at the top that shows their photo (or initials) and name and opens Edit profile. **Nobody can change a cover photo any more:** every trainer's profile has the same Al Leith brand background. **Edit profile only changes the profile photo**; the name stays read only. Trainers keep their own profile page as Account, with the Settings button; since 2026-12-15 it is made from their account (name, "Trainer", initials), not from the public Team page ([0063](./0063-public-content-and-app-accounts-apart.md); the owner chose this, option B, on the UI canvas page "Trainer signs in with own account"). Designs: UI canvas https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE (Owner Account, Edit profile, Trainer Account, Trainer profile, Admin Account).
 
 ## What we decided

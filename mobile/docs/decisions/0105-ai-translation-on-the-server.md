@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner, 2026-12-20; in use by the trainer and win routes since 2026-12-21, horses and the rest follow, issue #576)   **Date:** 2026-12-20   **Related:** [0035](./0035-aws-only.md), [0049](./0049-nestjs-api-setup.md)
 
+**Update 2026-12-23:** Today only the admin's trainers and public wins are translated. Updates, horses and comments are not yet (issue #576). `mobile/docs/privacy-facts.md` now lists OpenAI; the Privacy Policy text (`client/messages/`) does not mention it yet, although this decision says it must before it goes live.
+
 **In plain words:** trainers and the admin write in English only. When they save, our server asks OpenAI to turn the English into Arabic, and stores both. The language switch in the app only picks which stored text to show; it never calls OpenAI, so reading is free, instant and works offline. The key lives only on our server.
 
 ## What we decided

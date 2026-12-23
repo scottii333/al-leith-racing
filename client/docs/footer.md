@@ -35,4 +35,4 @@ The same goes for TikTok (`tiktok.com/@.al.laith.stables`) and Facebook (`facebo
 
 **Files:** `src/app/[locale]/terms/page.tsx`, `src/app/[locale]/privacy/page.tsx`, `src/app/[locale]/cookies/page.tsx`
 
-Same situation as the other placeholder pages (see [entry-point-and-routing.md](./entry-point-and-routing.md)) — Terms & Conditions, Privacy Policy, and Cookies Policy are real, linked, correctly-titled pages, but nobody has written the actual legal text yet, so they currently show as empty. The real wording for these needs to come from whoever handles the stable's legal/compliance side — this is content no one should guess at or invent.
+All three are built, with their full text; see [legal-pages.md](./legal-pages.md).

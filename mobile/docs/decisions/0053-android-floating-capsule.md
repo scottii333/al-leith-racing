@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choice, 2026-12-12, after the preview on the App UI canvas, page "Android tab bar options (12 Dec)"). Built. The public menu uses the capsule on both phones since [0061](./0061-public-menu-shrinks-on-scroll.md) (2026-12-15).   **Date:** 2026-12-12
 
+**Update 2026-12-23:** The members' menu is now the same floating menu as the public one ([0069](./0069-members-menu-floats.md)).
+
 **In plain words:** on Android the bottom menu is no longer Google's full-width bar. It is a white capsule (deep navy in dark mode) that floats a little above the bottom of the screen, like the iPhone's glass bar. iPhone does not change. Midline Hub, the company's other app, uses the same shape.
 
 ## What we decided

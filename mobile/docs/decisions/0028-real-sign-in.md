@@ -2,6 +2,8 @@
 
 **State:** Accepted (approved by the owner, 2026-11-09). **The Supabase sign-in is replaced by Amazon Cognito ([0035](./0035-aws-only.md))**; the rules here (role in the pass, secure storage, one message for wrong details, no role choice) stay. Supabase stays only on this computer until the switch.   **Date:** 2026-11-09
 
+**Update 2026-12-23:** Sign-in moved to Cognito on 2026-12-15, and Supabase was removed on 2026-12-16.
+
 **In plain words:** Sign in now really checks the email and password, against the practice database on this computer. The database writes the person's role (trainer, owner or system admin), which trainer they are, and their name into the sign-in "pass". The app reads the role from that pass and opens the right view. Nobody chooses their own role: the system admin invites each person and gives the role.
 
 ## What we decided

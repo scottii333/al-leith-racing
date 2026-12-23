@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner, 2026-12-20)   **Date:** 2026-12-20   **Updates:** [0035](./0035-aws-only.md) and [0054](./0054-aws-development-in-stockholm.md) (where preview runs)   **Related:** [0093](./0093-app-builds-per-environment.md), [0100](./0100-sample-data-only-in-preview.md)
 
+**Update 2026-12-23:** Preview now runs on Fargate in this project, so the open point about the Free plan allowing it is settled.
+
 **In plain words:** the owner needs company staff and friends to try the app on iPhone and Android before paying for the live setup. So the **preview** system (fake data, for testers) is built first, in its own AWS project in **Stockholm**, paid by the free credits. The **production** system (real data, the store app) stays in the **UAE** and is made later, after the owner presses "Activate advanced features". Nothing in production changes.
 
 ## What we decided

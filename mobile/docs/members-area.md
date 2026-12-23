@@ -12,9 +12,9 @@ Three roles, approved by the owner on 2026-11-09 ([decision 0027](./decisions/00
 |---|---|---|
 | **Trainer** | Only their own updates (photos and videos), races and horses, which they add themselves, and who watched each update | Updates, Races, Horses, Account and "Seen by" built |
 | **Owner** ("Al Leith Racing Member") | Every trainer's updates, races and horses, with a trainer filter | Updates (search, Filter sheet with Unseen), Races and Horses (search, Filter sheet, sort) built |
-| **System admin** | The same as an owner, plus the admin tools in Account: Members, invites, name corrections, roles, removals and the admin record ([admin.md](./admin.md)). Never adds horses or races | As the owner; admin screens built 2026-12-05, saving needs our server |
+| **System admin** | The same as an owner, plus the admin tools in Account: Members, invites, name corrections, removals, reports, public content and the admin record ([admin.md](./admin.md)). Never adds horses or races | As the owner; admin screens built and saving to our server |
 
-**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself, so `trainer11@example.com` opens as Karl Burke and `khadija@example.com` as an owner. Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). **Next:** likes, comments, notifications and new updates for whoever is signed in (they still act as Karl Burke).
+**Built now:** the roles in the database, the session that remembers who is signed in (`src/lib/session.ts`), the rule that nobody enters this area without signing in, and **real sign-in** (2026-11-09): the role comes from the account itself (test accounts: [local-accounts.md](./local-accounts.md)). Account follows the role (a trainer's profile, or an owner's name and "Al Leith Racing Member"), Horses shows a trainer's own horses or every horse for an owner, and Settings shows who is signed in. **Built since:** the trainer screens, Seen by, and the owner's Trainers row, feed filter and Races (2026-11-12). Likes, comments, notifications and new updates are saved on our server for whoever is signed in.
 
 ## Updates (was Home)
 
@@ -115,4 +115,4 @@ flowchart LR
 
 ## Planned (needs our server)
 
-Reactions and comments that appear live, Report (App Store rule 1.2; it goes to the system admin, members do not block each other, issue #206; the button exists but needs the server), the admin's account tools (members, invites, name corrections, roles, removals and the admin record; trainers add their own races and horses), and saving Edit profile.
+Reactions and comments that appear live (realtime is not built).

@@ -37,7 +37,7 @@ Account (the admin's Settings) › **Admin**, two rows at the top. Nobody else s
 
 Every editor: the two languages sit side by side with a language label; Save shows a spinner and locks the form; a problem shows under its box in the shared save-problem words; "Someone changed this. Reload." on a version conflict; a short toast at the top after saving (decision 0071); Back only, with an ask-first alert when there are unsaved changes. After a save the app asks `GET /content` and the admin's list again, so the admin sees the public screens change at once.
 
-**Checks on every box** are the ones in [content-api.md](../../backend/docs/content-api.md#fields-and-limits): the app checks first for quick feedback, and our server checks again (R34).
+**Checks on every box** are the ones in [content-api.md](../../backend/docs/content-api.md#6-fields-and-limits): the app checks first for quick feedback, and our server checks again (R34).
 
 **Admin record:** each add, edit, hide, bring back and reorder is one line ("{admin} edited the win {name}", "{admin} reordered the team", with Arabic), found under Filter › Show › Content changes. The line names no changed words (R35).
 

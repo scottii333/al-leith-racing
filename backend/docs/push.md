@@ -2,7 +2,7 @@
 
 **In plain words:** when something happens that makes a notification (a comment, a like, a win...), the server can also nudge the person's iPhone, so they see it on the lock screen. The notification saved in the database is always the true record; the push is only a courtesy and can fail without hurting anything. Why and the five steps: [decision 0110](../../mobile/docs/decisions/0110-real-push-in-preview-iphone-first.md).
 
-**State (2026-12-22):** steps 3a and 3b are built: the sender, and the part that sends each saved notification once ([decision 0112](../../mobile/docs/decisions/0112-push-sent-mark-and-visitors-new-wins.md)). The app does not register phones for real yet (step 4), so no push reaches a phone until a new Preview build exists.
+**State (2026-12-23):** the sender and the part that sends each saved notification once are built ([decision 0112](../../mobile/docs/decisions/0112-push-sent-mark-and-visitors-new-wins.md)), and the app now registers phones (`mobile/src/lib/notifications/push-registration.ts`; what went wrong in the first try is in [decision 0110](../../mobile/docs/decisions/0110-real-push-in-preview-iphone-first.md)). This page does not record whether a push has reached a real phone yet.
 
 ## The sender (`src/push/`)
 
@@ -22,8 +22,9 @@
 - **Phone address:** SNS gives one address per phone; asking again for the same phone gives the same one. It is made from the phone's own address and nothing about the person.
 - **Tests:** `sns-push-sender.spec.ts` (with a pretend SNS: the exact commands, the shape of the push, dead and failed answers, the size limit, no token in an error), `push.module.spec.ts` (which copy is picked), and the setting's own checks in `src/config/env.spec.ts`.
 - **What a tap needs:** each push carries the kind and the ids of the page (`updateId`, `horseId`, `winId`, `raceDayId`, `raceEntryId`, `reportId`), and for a win also its link name `slug`, for members and for phones with no account. The app turns these into a page; the server knows no app route.
+- **One kind is never sent today:** there are words for `newPost`, but the server does not create that notification when a trainer posts.
 - **Who gets what:** each notification goes to the iPhones of the person it is for, in that phone's language. Phones with no account get a push only for a new public win (rule R10); a win hidden before it was pushed is never pushed.
-- **Sent once:** `notifications.push_sent_at` and `wins.visitors_pushed_at` are set when a row is claimed. If every send for a row failed, the mark is removed and the next round tries again; news older than 10 minutes is never pushed. The migration marks everything that exists as sent, so turning push on sends no old news.
+- **Sent once:** `notifications.push_sent_at` and `wins.visitors_pushed_at` are set when a row is claimed. If every send for a row failed, the mark is removed and the next round tries again; news older than 10 minutes is never pushed. A round starts only after another saved change (there is no timer), so a failed push is lost if nothing is saved within those 10 minutes. The migration marks everything that exists as sent, so turning push on sends no old news.
 - **Phone addresses:** the SNS address is made the first time a push goes to a phone and kept in `devices.sns_endpoint`. A phone SNS says is gone is deleted.
 - **Tests:** `push-words.spec.ts` (nine kinds, both languages) and `test/push.e2e-spec.ts` (with a pretend sender: once only, language, own action never, Android none, dead phone removed, failed then retried, older than 10 minutes not sent, parallel flushes, new win to members and visitors, hidden win not pushed, no push when not set up, a win's version stays 1).
 - **Only iPhone for now.** Android needs Google's Firebase and its own application ([decision 0102](../../mobile/docs/decisions/0102-real-push-notifications-iphone-first.md)).

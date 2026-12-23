@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's preview approved, 2026-11-09). Updated by [0039](./0039-one-filter-sheet.md): the trainer is chosen in the Filter sheet, the recent chips are gone, and Races start on Karl Burke. Updated by [0043](./0043-owner-races-all-trainers.md): Races now open on every trainer's races in one list. Since 2026-12-15 those races come from our server (issue #156)   **Date:** 2026-11-12
 
+**Update 2026-12-23:** A trainer's Add race reaches our server since 2026-12-15 ([0032](./0032-trainers-add-their-races.md)).
+
 **In plain words:** owners and the admin no longer see the website's race calendar on Races. They choose one trainer and see that trainer's upcoming races, the ones the trainer added. Nobody sees the calendar now, so its screen was removed. Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (owner screens 2b and 3).
 
 ## What we decided

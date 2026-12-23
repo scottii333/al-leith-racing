@@ -2,7 +2,7 @@
 
 **In plain words:** this page says how our server is packed up and started on AWS, and what it needs from the AWS setup around it. The AWS setup itself (`infra/`) is built separately and the owner presses every button in AWS ([decision 0035](../../mobile/docs/decisions/0035-aws-only.md)). Nothing here talks to AWS.
 
-**State (2026-12-20):** the container image, the database link, the migrate task and the two database users are built and tested on this computer. Nothing is pushed or run in AWS yet.
+**State (2026-12-23):** Preview's server has run on AWS since 2026-12-21 and is deployed by `.github/workflows/deploy-backend.yml`; production is not created. What is deployed is listed in [environments.md](../../mobile/docs/environments.md).
 
 ## Settings in each environment
 
@@ -56,7 +56,7 @@ The link between the server and RDS is encrypted and checked (OWASP ASVS 12.3, A
 
 | Setting | Value on AWS | Meaning |
 |---|---|---|
-| `DATABASE_URL` | `postgres://user:password@<rds endpoint>:5432/alr`, kept in Secrets Manager (made by the `api` stack from the generated database password). The password is URL-encoded, and the host must be the real RDS endpoint name, because the certificate is checked against it | Never put `?sslmode=` in it: the pg library would let it beat our setting, so the server refuses it |
+| `DATABASE_URL` | `postgres://user@<rds endpoint>:5432/alr`, a plain setting with no password; the password comes separately, as `DATABASE_PASSWORD`, from Secrets Manager. The host must be the real RDS endpoint name, because the certificate is checked against it | Never put `?sslmode=` in it: the pg library would let it beat our setting, so the server refuses it |
 | `DATABASE_SSL` | `true` | Required for any database that is not on this computer: without it the server does not start |
 
 What "checked" means: the server trusts only the Amazon RDS certificates kept in `backend/certs/rds-global-bundle.pem` (114 public certificates, no key, including `me-central-1` and `eu-north-1`), turns certificate checking on and never off, and needs TLS 1.2 or newer. `DATABASE_SSL_CA_FILE` can name another file, for a test database with its own certificate.
@@ -114,7 +114,7 @@ The order in the one task (`src/database/migrate.command.ts`): (1) as the master
 
 Changing a password: put the new value in its secret and run the release; step 1 sets it on the user. For the master password, change it in RDS and in its secret together (infra README).
 
-Not touched: any table that an earlier setup made under the master user. Nothing is deployed yet, so none exists; if one ever did, the owner would have to hand its tables to the migration user first (`ALTER TABLE ... OWNER TO`).
+Not touched: any table that an earlier setup made under the master user. Preview's first deploy already used these users, so none is expected; if one ever exists, the owner would have to hand its tables to the migration user first (`ALTER TABLE ... OWNER TO`).
 
 On this computer none of this runs: the practice database has one user that does everything, so daily work is unchanged. The tests prove the rule: `test/database-roles.e2e-spec.ts`, and `TEST_AS_APP_ROLE=1 npm run test:e2e` runs the whole suite as the server user.
 

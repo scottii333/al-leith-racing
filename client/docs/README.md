@@ -90,7 +90,7 @@ So this map stays honest about what exists today, not just what's planned:
 - The live site must set `NEXT_PUBLIC_SITE_URL` to its real address, or the sitemap lists the wrong one (see [sitemap-and-robots.md](./sitemap-and-robots.md))
 - No loading skeleton (removed on purpose) and no "something went wrong" screen yet for a page that fails
 - No booking functionality — enquiries go through the contact form and WhatsApp
-- The app page has no app privacy policy or support page yet, and its address must be connected in Vercel and at the domain registrar (see [members-app-page.md](./members-app-page.md))
+- The app has no support page or account-deletion request page yet, and its address must be connected in Vercel and at the domain registrar (see [members-app-page.md](./members-app-page.md))
 
 ## All docs in this folder
 

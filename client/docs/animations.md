@@ -11,7 +11,7 @@ Most of the site's animations are defined in one place, `src/app/globals.css`. O
 | `gate-fade`, `gate-root-end`, `gate-logo`, `gate-panel-left`, `gate-panel-right` | The starting-gate loading screen ([loading-screen.md](./loading-screen.md)) | The logo fading in/out and the two panels sliding apart |
 | Win boxes fade in (a small CSS transition triggered when the knight reaches each win) | The achievements roadmap ([homepage.md](./homepage.md)) | Each win card fades in (its text a beat later) at the moment the knight reaches that win's dot — the same moment the big left-hand photo swaps to that win's picture |
 | About-section fade-in (`src/components/shared/Reveal.tsx`) | The homepage About section ([homepage.md](./homepage.md)) | Each block fades and rises into place the first time it scrolls into view |
-| Number count-up (`src/components/shared/CountUp.tsx`) | The About section's four numbers ([homepage.md](./homepage.md)) | Counts from 0 up to the final number when it scrolls into view |
+| Number count-up (`src/components/shared/CountUp.tsx`) | The About page's numbers ([about-page.md](./about-page.md)) | Counts from 0 up to the final number when it scrolls into view |
 | `whatsapp-pulse` | The floating WhatsApp button ([shared-pieces.md](./shared-pieces.md)) | Two soft green rings swell out from the button and fade, one after the other, like a heartbeat — a gentle "tap me" nudge |
 | Knight marker scroll-tracking (`src/lib/animations/useScrollKnight.ts`, GSAP ScrollTrigger) | The achievements roadmap on the homepage and the [Achievements page](./achievements-page.md) | Moves the chess-knight badge along the winding dotted path in step with how far the visitor has scrolled through the wins list, turning it to face the way the path is heading and leaning it into each bend. The path behind it turns solid (navy, or old-money white in dark mode). On the Achievements page the path sways beside each card and sweeps across to the next, and each card and its photo appear once the knight crosses over to it |
 | Pinned country panel (`src/components/about/AboutCountries.tsx`) | The [About page](./about-page.md) | While the countries scroll past on the right, the panel on the left fades to the country being read and its numbers count up |
@@ -29,7 +29,7 @@ Some people turn on a device/browser setting called "reduce motion" — usually 
 - The scrolling marquee (and the partners strip) stops scrolling and sits still
 - The starting-gate loading screen skips the sliding-panels motion and just fades out gently instead
 - The achievements knight marker stops travelling along the path and sits still at the start of it (on the homepage and the Achievements page), the About page's pinned country panel switches without fading and shows its numbers straight away, the win photo swaps without fading, and the win boxes appear immediately instead of fading in
-- The About section appears immediately instead of fading in, and its numbers show their final values with no counting
+- The About section appears immediately instead of fading in, and counting numbers show their final values with no counting
 - The WhatsApp button's pulsing rings are removed (the button itself stays)
 - Page changes swap instantly instead of fading
 - No confetti after sending the contact form — the thank-you note still appears

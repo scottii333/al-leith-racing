@@ -2,7 +2,7 @@
 
 **In plain words:** this page says who uses which copy of the system, and exactly what to type into App Store Connect and Google Play so the store reviewers can open the members' area. The short version: **people who test the app before it is released use the preview app and the preview system, which has the public content and no made-up data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)). The stores' own reviewers test the real app, because that is the file they approve, so they use the production system with two accounts made only for them.** Nothing from preview ever reaches production.
 
-**State (2026-12-21):** the preview system is deployed and has its first system admin and the public content; its first iOS build is made and goes to TestFlight next ([aws-setup.md](./aws-setup.md)). The production system is not deployed yet, so its review accounts are created on the day it exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
+**State (2026-12-21):** the preview system is deployed and has its first system admin and the public content; its first iOS build reached TestFlight and was opened on the owner's iPhone ([aws-setup.md](./aws-setup.md), step 22). The production system is not deployed yet, so its review accounts are created on the day it exists. Reasons: [decision 0100](./decisions/0100-sample-data-only-in-preview.md) and [0093](./decisions/0093-app-builds-per-environment.md).
 
 ## Who uses what
 

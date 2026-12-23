@@ -1,6 +1,6 @@
 # 0075 — Members report an update, a comment or an account to the system admin
 
-**State:** Accepted (owner's choices, 2026-12-15 and 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server taking reports and telling the system admin, built 2026-12-16. Step 2, the admin's list of reports and closing one, built on our server 2026-12-16 (see "Admin part"); the app's Admin › Reports screen and the Report button in the app come next.   **Date:** 2026-12-16
+**State:** Accepted (owner's choices, 2026-12-15 and 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server taking reports and telling the system admin, built 2026-12-16. Step 2, the admin's list of reports and closing one, built on our server 2026-12-16 (see "Admin part"); the app's Admin › Reports screen and the Report button were built afterwards (see "App part").   **Date:** 2026-12-16
 
 **In plain words:** a member who sees something wrong (a post, a comment, or a person) can report it. They pick a reason, may add a short explanation, and send it. Every system admin gets a notification and later decides what to do: remove the post or comment, remove the person's access, or nothing. Nobody else is told, and the person reported never learns who reported them.
 

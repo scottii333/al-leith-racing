@@ -1,6 +1,8 @@
 # 0088 — Trainer wins: a trainer's own record of a horse's wins
 
-**State:** Accepted (owner's choice, 2026-12-19). Server built; app planned.   **Date:** 2026-12-19
+**State:** Accepted (owner's choice, 2026-12-19). Server and app built 2026-12-19.   **Date:** 2026-12-19
+
+**Update 2026-12-23:** The provider chosen is OpenAI ([0105](./0105-ai-translation-on-the-server.md)), not Amazon Translate. Trainer-written text is still not translated (issue #576).
 
 **In plain words:** on a horse's page, the "Record" list shows the wins of that horse. A trainer adds, edits and removes the wins of the horses they added. Owners and the system admin read them. This record is kept apart from the public Wins page: what a trainer types here never shows on the website or on the app's public screens, because public content comes from the system admin's own screens.
 

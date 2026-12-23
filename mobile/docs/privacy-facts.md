@@ -8,7 +8,7 @@
 
 | Who | What we keep | Why | Source |
 |---|---|---|---|
-| A visitor (no account) | Nothing on our server. The app reads public pages only | Public content (team, horses, wins, race days) | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md) |
+| A visitor (no account) | Nothing about the person. The app reads public pages; if the visitor turns notifications on, the server keeps the phone's push address (see "The phone") | Public content (team, horses, wins, race days) | [decision 0063](./decisions/0063-public-content-and-app-accounts-apart.md) |
 | A member (owner, trainer, system admin) | Email, full name, role, an optional profile photo, the time they agreed to the community rules, and the time they last looked at updates | An account is by invitation only; the system admin invites everyone | `backend/src/database/schema/people.ts`, [admin.md](./admin.md) |
 | A member's sign-in | Password and sign-in codes are held by Amazon Cognito, never by our server or the app | Sign-in | [sign-in.md](./sign-in.md), [security.md](./security.md) |
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | Updates (a trainer's video or photo, with a description and a feeling) | The file in our storage, a poster picture, the length, the time, edits | Trainers and owners as the rules say ([spec.md](./spec.md)) |
 | Comments, replies and likes | The words, the time, "edited" | Same |
-| Who has seen an update | The person and the last time seen | **To be removed** ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); until then the trainer sees the owners' names ([decision 0034](./decisions/0034-seen-by.md)). The policy does not mention it, so remove it before release |
+| Who has seen an update | The person and the last time seen | **To be removed** ([#520](https://github.com/scottii333/al-leith-racing/issues/520)); it is still in the app today, and until it is removed the trainer sees the owners' names ([decision 0034](./decisions/0034-seen-by.md)). The policy does not mention it, so remove it before release |
 | Horses and race entries | A trainer's own horses and races | Members, and public when marked public |
 | Reports | The reason, who reported, the state, the action taken | The system admin only |
 | Notifications | A line for each event, and whether it was read | The person it is for |
@@ -27,9 +27,9 @@
 
 | What | Why | Note |
 |---|---|---|
-| Push address (the phone's notification code, the platform and the language) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 and on in the next Preview build only ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
+| Push address (the phone's notification code, the platform and the language) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 for iPhone, in the Preview app only; arrival on a phone not yet confirmed ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
 | Face ID or fingerprint | Opens the app without the password | Stays on the phone. We never receive it. Permission text: "Used only to open the app without your password." |
-| Photos | Only when the person picks a profile photo or a video to post | Permission text in `app.json`. No camera, no location, no microphone, no contacts |
+| Photos and videos | Only what the person picks: a profile photo, a horse's photo, or photos and videos for an update (the admin also picks public content photos) | Permission text in `app.json`. No camera, no location, no microphone, no contacts |
 | Random install ID, crash and speed numbers (`expo-updates`, `expo-observe`) | Quick fixes and finding crashes | Not linked to the person, not used for tracking ([releasing.md](./releasing.md), "Privacy answers") |
 
 We use no advertising, no tracking across other apps and no analytics tool that names a person.
@@ -38,8 +38,8 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 
 | Thing | Where | How long |
 |---|---|---|
-| Account details, posts, comments, likes | Our database (Amazon RDS) on AWS, production in the UAE region | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
-| Photos and videos | Our storage (Amazon S3) behind CloudFront | Until deleted. A removed or replaced file's old copy is dropped after **30 days** ([decision 0096](./decisions/0096-media-bucket-as-code.md)) |
+| Account details, posts, comments, likes | Our database (Amazon RDS) on AWS. Today: Preview in Stockholm; production (not set up yet) is planned for the UAE region | Until the person deletes the account ([decision 0066](./decisions/0066-account-deletion.md), [0097](./decisions/0097-how-an-account-is-deleted.md)) |
+| Photos and videos | Our private storage (Amazon S3), reached by short-lived links (no CloudFront) | Until deleted. A removed or replaced file's old copy is dropped after **30 days** ([decision 0096](./decisions/0096-media-bucket-as-code.md)) |
 | Database backups | AWS automatic backups | **14 days** in production (`infra/lib/config/environments.ts`). Never restored for one person |
 | Server logs | CloudWatch | **90 days** in production (same file) |
 | Admin record | Our database | Kept. It holds no name or email, only which account ([decision 0066](./decisions/0066-account-deletion.md)) |
@@ -54,9 +54,10 @@ We use no advertising, no tracking across other apps and no analytics tool that 
 
 | Company | For what |
 |---|---|
-| Amazon Web Services | Sign-in (Cognito), database, storage, servers, logs, push (SNS, planned), email |
+| Amazon Web Services | Sign-in (Cognito), database, storage, servers, logs, push to iPhones (SNS), email |
 | Expo | App updates and speed numbers (random install ID only) |
-| Apple and Google | Delivering notifications to their phones; store accounts |
+| OpenAI | Writing the Arabic of public content: when the admin saves a trainer or a win, the server sends the English words (which include people's names) to OpenAI. No member account data is sent. Used only when the server has an OpenAI key |
+| Apple and Google | Apple delivers notifications to iPhones (Android push is not built); store accounts |
 
 **Still to confirm before the policy is final:** the AWS region of each part in production (email cannot be sent from the UAE region, see [aws-setup.md](./aws-setup.md)); whether real push is in the first release ([releasing.md](./releasing.md) says it is not; the policy's "only if you say yes" line is removed if so); a lawyer's reading of the Privacy Policy and the Terms, and a native Arabic speaker's reading of the Arabic.
 

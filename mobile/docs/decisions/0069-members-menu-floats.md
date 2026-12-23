@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choice, 2026-12-15, [issue #230](https://github.com/scottii333/al-leith-racing/issues/230)). Step 2 built 2026-12-16: the menu floats on both phones. Step 3 built the same day: it shrinks while the main pages scroll. Updates [0061](./0061-public-menu-shrinks-on-scroll.md) ("the members' menus look and behave as before") and [0053](./0053-android-floating-capsule.md).   **Date:** 2026-12-16
 
+**Update 2026-12-23:** The app is for phones only since [0082](./0082-phones-only.md), so the iPad points below no longer apply.
+
 **In plain words:** before signing in, the bottom menu floats over the page and gets smaller while scrolling. After signing in it was a different menu: the phone's own fixed bar on iPhone (at the top on iPad), and a capsule below the page on Android. Now the trainer, the owner and the system admin get the same floating menu as the public pages, on iPhone, Android and iPad. Each role keeps its own tabs.
 
 ## What we decided

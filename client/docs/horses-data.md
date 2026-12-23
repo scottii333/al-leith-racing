@@ -6,7 +6,7 @@
 
 ## What it is
 
-The list of Al Leith Racing's horses, grouped under the trainer who has them — one group for the UAE and one for Europe (France and the UK; the Europe list is the France Galop trainer & horses list). It was copied from the owner's own lists. **Nothing on the website shows it yet**; it is saved so a horses section or page can be built from it later.
+The list of Al Leith Racing's horses, grouped under the trainer who has them — one group for the UAE and one for Europe (France and the UK; the Europe list is the France Galop trainer & horses list). It was copied from the owner's own lists. The Team page's scrolling line shows every horse name, and the Home, About and Team pages count their numbers from it; the Team page's list of horses under each stable is hidden for now.
 
 Right now it counts 29 horses in the UAE (Cintra & Olascoaga 13, Doug Watson 8, Ahmad Bin Harmash 3, Tahnon Helal Alalawi 2, Ibrahim Al Hadhrami 2, Ahmed Al Mehairbi 1) and 21 in Europe (Karl Burke 4, Fourcy 4, Thomas-Demeaulte 4, Reynier 3, Bietolini 2, Monfort 2, Watrigant 2) — 50 horses at 13 stables in all. For Cintra & Olascoaga, Watson, Al Hadhrami, Thomas-Demeaulte and Bietolini the count is the owner's figure (December 2026, the optional `count` of the entry) and differs from the names listed under them, which are not complete; the site shows the count.
 

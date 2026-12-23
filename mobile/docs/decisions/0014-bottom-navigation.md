@@ -2,6 +2,8 @@
 
 **State:** Accepted (built 2026-11-05, owner asked for a Liquid Glass bar). **Partly updated by [0040](./0040-icon-menus-and-trainer-plus.md)** (2026-11-14): icons only, a trainer's +, an Android horse icon. **Icons replaced by [0048](./0048-phosphor-icons.md)** (2026-12-05): Phosphor on both phones. **Public tabs updated by [0059](./0059-public-menu-sign-in-and-search.md)** (2026-12-15): Home, Team, Wins, Sign in; Search moves to Home. **The public menu's system bar is replaced by [0061](./0061-public-menu-shrinks-on-scroll.md)** (2026-12-15): an app-drawn glass capsule that shrinks while scrolling.   **Date:** 2026-11-05
 
+**Update 2026-12-23:** The members' menu is now the same floating menu as the public one ([0069](./0069-members-menu-floats.md)).
+
 **In plain words:** the main places of the app (Home, Team, Achievements and Search) sit in a bar at the bottom of the screen, within thumb reach. On new iPhones the bar is drawn by the phone itself as a floating "Liquid Glass" pill, so it looks and behaves like the apps people already know.
 
 ## What we decided
