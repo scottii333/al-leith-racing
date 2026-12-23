@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { readForwardedHeader } from './common/client-address.js';
 import { requireOriginSecret } from './common/origin-secret.js';
 import type { Env } from './config/env.js';
 
@@ -22,6 +23,7 @@ export function setUpApp(app: NestExpressApplication) {
   // Behind AWS the visitor's address comes from the forwarded header; trusting more hops than exist would let anyone fake it.
   const proxies = config.get('TRUSTED_PROXIES', { infer: true }) ?? 0;
   app.getHttpAdapter().getInstance().set('trust proxy', proxies);
+  if (proxies === 1) app.use(readForwardedHeader);
 
   // The phone app needs no CORS; only the websites listed in CORS_ORIGINS may call from a browser.
   const origins = config.get('CORS_ORIGINS', { infer: true });

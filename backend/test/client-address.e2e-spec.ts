@@ -46,4 +46,21 @@ describe('Visitor address behind a proxy (e2e)', () => {
       await app.close();
     }
   });
+
+  it('tells visitors apart by the Forwarded header API Gateway sends, not by what a caller adds to it', async () => {
+    const app = await startWith('1');
+    const from = (forwarded: string) =>
+      request(app.getHttpServer())
+        .post('/devices')
+        .set('Forwarded', forwarded)
+        .send(phone);
+    try {
+      for (let i = 0; i < 20; i++)
+        await from(`for=9.9.9.${i}, for=7.7.7.7;proto=https`).expect(204);
+      await from('for=7.7.7.7').expect(429);
+      await from('for=6.6.6.6').expect(204);
+    } finally {
+      await app.close();
+    }
+  });
 });
