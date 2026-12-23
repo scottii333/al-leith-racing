@@ -37,6 +37,6 @@ export class DevicesController {
     @CurrentUser() member: Member | null,
     @Body({ schema: unregisterDeviceSchema }) body: UnregisterDevice,
   ) {
-    return this.devices.unregister(member, body.pushToken);
+    return this.devices.unregister(member, body);
   }
 }

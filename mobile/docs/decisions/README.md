@@ -117,6 +117,7 @@
 | [0111](./0111-openai-key-in-secrets-manager.md) | The OpenAI key lives in one Secrets Manager secret per place (`alr/<place>/api/openai-key`); the code makes it with a throwaway value, the owner puts the real key in by hand | Accepted |
 | [0112](./0112-push-sent-mark-and-visitors-new-wins.md) | A push is sent once, tracked by a "push sent" mark on each notification and on each new public win; all nine kinds go to members, visitors get new wins only | Accepted |
 | [0113](./0113-browse-as-visitor-from-unlock.md) | The unlock screen has an X that opens the public pages without signing out; the members' area stays locked | Accepted |
+| [0114](./0114-phone-install-key.md) | Each install proves itself with its own key before its push address can be changed or forgotten | Accepted |
 
 ## Template for a new decision
 

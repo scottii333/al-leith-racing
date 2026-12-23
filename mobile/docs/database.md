@@ -340,6 +340,7 @@ erDiagram
     text platform "ios, android"
     text push_token UK
     text sns_endpoint
+    text install_key_hash
     text language "en, ar"
     timestamptz last_seen_at
   }

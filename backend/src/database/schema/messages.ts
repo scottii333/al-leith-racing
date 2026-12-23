@@ -210,6 +210,7 @@ export const devices = app.table(
     platform: text('platform').notNull(),
     pushToken: text('push_token').notNull().unique(),
     snsEndpoint: text('sns_endpoint'),
+    installKeyHash: text('install_key_hash'),
     language: text('language').notNull().default('en'),
     createdAt: createdAt(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true })
@@ -218,6 +219,10 @@ export const devices = app.table(
   },
   (t) => [
     check('devices_platform', sql`${t.platform} in ('ios', 'android')`),
+    check(
+      'devices_install_key_hash_length',
+      sql`char_length(${t.installKeyHash}) = 64`,
+    ),
     check(
       'devices_push_token_length',
       sql`char_length(${t.pushToken}) between 1 and 4096`,
