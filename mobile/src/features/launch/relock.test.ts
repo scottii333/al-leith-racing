@@ -5,14 +5,18 @@ function setup({ faceId = true, session = true, locked = false } = {}) {
   let clock = 1_000_000;
   const cover = jest.fn();
   const faceIdIsOn = jest.fn(() => Promise.resolve(faceId));
-  const onChange = createRelockWatcher({
+  const release = jest.fn();
+  const { onChange, isDue } = createRelockWatcher({
     now: () => clock,
     faceIdIsOn,
     hasSession: () => session,
     isLocked: () => locked,
     cover,
+    release,
   });
   return {
+    release,
+    isDue,
     cover,
     faceIdIsOn,
     onChange,
@@ -93,5 +97,35 @@ describe('the lock after a while away', () => {
     run.wait(RELOCK_AFTER_MS);
     await run.onChange('active');
     expect(run.cover).not.toHaveBeenCalled();
+  });
+});
+
+describe('a link that arrives before the lock is drawn', () => {
+  it('waits from the moment the app has been away long enough', async () => {
+    const run = setup();
+    await run.onChange('background');
+    run.wait(RELOCK_AFTER_MS - 1);
+    expect(run.isDue()).toBe(false);
+    run.wait(1);
+    expect(run.isDue()).toBe(true);
+  });
+
+  it('keeps waiting while Face ID is still being checked', async () => {
+    const run = setup();
+    await run.onChange('background');
+    run.wait(RELOCK_AFTER_MS);
+    const checking = run.onChange('active');
+    expect(run.isDue()).toBe(true);
+    await checking;
+    expect(run.isDue()).toBe(false);
+    expect(run.release).not.toHaveBeenCalled();
+  });
+
+  it('is let go when no lock is needed after all', async () => {
+    const run = setup({ faceId: false });
+    await run.onChange('background');
+    run.wait(RELOCK_AFTER_MS);
+    await run.onChange('active');
+    expect(run.release).toHaveBeenCalledTimes(1);
   });
 });
