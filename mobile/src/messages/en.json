@@ -631,6 +631,7 @@
   "unlock": {
     "button": "Unlock with {type}",
     "otherAccount": "Use another account",
+    "browse": "Browse as visitor",
     "prompt": "Open Al Leith Racing",
     "changed": "Faces or fingerprints changed. Sign in, then turn unlock back on in Settings.",
     "ok": "OK",
