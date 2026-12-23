@@ -1,6 +1,8 @@
 # 0087 — Horse details: breed, colour, sire and dam
 
-**State:** Accepted (owner's choice, 2026-12-19). Server built; app planned.   **Date:** 2026-12-19
+**State:** Accepted (owner's choice, 2026-12-19). Server and app built 2026-12-19.   **Date:** 2026-12-19
+
+**Update 2026-12-23:** The translation provider chosen later is OpenAI ([0105](./0105-ai-translation-on-the-server.md)); these horse details are not translated.
 
 **In plain words:** when a trainer adds or edits a horse, they can also say its breed, its colour, its sire (father) and its dam (mother). All four are optional. The breed is picked from a short list; the other three are short free text. Everyone who sees the horse sees these details.
 

@@ -19,7 +19,7 @@ flowchart TB
     secure[("Secure storage")]
   end
 
-  subgraph aws["AWS, UAE region (planned, decision 0035)"]
+  subgraph aws["AWS: Preview deployed in Stockholm, production planned in the UAE (decision 0035)"]
     cognito["Cognito<br/>sign-in"]
     api["Our NestJS API<br/>backend/, ECS Fargate"]
     db[("RDS PostgreSQL")]
@@ -37,27 +37,27 @@ flowchart TB
   features --> lib
   lib --> secure
   lib -->|"sign in only (development AWS account)"| cognito
-  lib -->|"HTTPS + sign-in pass (GET /me and the invite today)"| api
+  lib -->|"HTTPS + sign-in pass"| api
   lib -.->|"listens while open"| live
   visitor -.-> api
   api -->|"checks the pass; invites members (borrowed role, decision 0060)"| cognito
-  api -.-> db
-  api -.-> files
+  api --> db
+  api --> files
   api -.-> live
-  api -.-> sns
+  api --> sns
   api -.-> ses
-  sns -.-> push
+  sns --> push
   cognito -.->|"invite and reset emails (Cognito's own sender in development)"| ses
 ```
 
-The apps never read the database directly. Our API checks the sign-in pass, decides what each person may do, and is the only part that reaches the database, the files and the push service. Only `src/lib` knows how to reach the API. Since 2026-12-15 the app signs in with Cognito in the development AWS account and asks our API (on this computer) who the person is; the Races (a trainer's own, with Add a race, or every trainer's for owners and the admin) a trainer's Horses (list, Add a horse, and since 2026-12-19 Edit horse and Remove horse) and, since 2026-12-16, every trainer's horses for owners and the admin (Horses tab and horse page), and members' Notifications also come from our API, and since 2026-12-16 the Updates, the trainer accounts, likes and Seen by too; the rest of the members' data (comments, posting) still stays on the phone until each screen is connected (issue #156). See [architecture](./architecture), [decision 0012](./decisions/0012-nestjs-api-on-aws) and [decision 0035](./decisions/0035-aws-only).
+The apps never read the database directly. Our API checks the sign-in pass, decides what each person may do, and is the only part that reaches the database, the files and the push service. Only `src/lib` knows how to reach the API. Since 2026-12-15 the app signs in with Cognito in the development AWS account and asks our API (on this computer in development, on AWS in the Preview app) who the person is; the Races (a trainer's own, with Add a race, or every trainer's for owners and the admin) a trainer's Horses (list, Add a horse, and since 2026-12-19 Edit horse and Remove horse) and, since 2026-12-16, every trainer's horses for owners and the admin (Horses tab and horse page), and members' Notifications also come from our API, and since 2026-12-16 the Updates, the trainer accounts, likes and Seen by too; comments (since 2026-12-17) and posting (since 2026-12-19) are connected too. See [architecture](./architecture), [decision 0012](./decisions/0012-nestjs-api-on-aws) and [decision 0035](./decisions/0035-aws-only).
 
 ## Environments
 
 ```mermaid
 flowchart LR
-  dev["Development<br/>app on a simulator"] -.-> devapi["Our API<br/>on this computer"] -.-> local[("Postgres in Docker<br/>+ development AWS account<br/>fake data")]
-  prev["Preview build<br/>testers"] -.-> prevapi["Our API<br/>AWS preview account"] -.-> stage[("RDS PostgreSQL<br/>preview, fake data")]
+  dev["Development<br/>app on a simulator"] --> devapi["Our API<br/>on this computer"] --> local[("Postgres in Docker<br/>+ development AWS account<br/>fake data")]
+  prev["Preview build<br/>testers"] --> prevapi["Our API<br/>AWS preview account"] --> stage[("RDS PostgreSQL<br/>preview, no sample data")]
   prod["Production build<br/>the stores"] -.-> prodapi["Our API<br/>AWS production account"] -.-> live[("RDS PostgreSQL<br/>live, real data")]
 ```
 
@@ -70,13 +70,13 @@ Development never touches live data. See [environments](./environments).
 | Screens, navigation, styling, English and Arabic words | Built |
 | Sign-in screen with real sign-in (email and password with Cognito, role from our API) | Built (2026-11-09; Cognito and `GET /me` since 2026-12-15) |
 | Phone layout, light and dark, phones locked upright | Built (rotation lock only logic-tested) |
-| Boundary layer `src/lib`: auth, config and the API client built; data and realtime planned | Partly built |
-| NestJS API (`backend/`) on ECS Fargate | Built on this computer (2026-12-08): the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except reading wins and the team ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app uses it since 2026-12-15 for `GET /me`, the Races (`GET /race-entries`, one race's page with `GET /race-entries/<id>` since 2026-12-16, and a trainer's `POST /race-entries`) the Horses (`GET /horses` for every member, and a trainer's `POST /horses`, `PATCH /horses/<id>` and `DELETE /horses/<id>`, since 2026-12-19), Notifications (`GET /notifications`, `POST /notifications/read-all`) and, since 2026-12-16, the Updates feed, an update's page and a trainer account's profile (`GET /updates`, `GET /updates/<id>`, `GET /updates?trainerId=`) and the Trainers row, tab and profiles (`GET /trainer-accounts`, owners and the admin), likes (`PUT` and `DELETE /updates/<id>/like`, since 2026-12-16) and "Seen by" (`POST /updates/<id>/views` when an owner or the admin presses Play, `GET /updates/<id>/views` for the trainer who posted, since 2026-12-16). Posting an update is connected since 2026-12-19: `POST /updates/uploads` gives a short link for each file, the phone sends it to the private S3 bucket, and `POST /updates` makes the update ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)) |
-| AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Partly built: the CDK app in `infra/` is a scaffold with empty stacks and checks (2026-12-20, no AWS resources yet); Cognito and the private S3 bucket for update photos and videos exist in the development account (S3 since 2026-12-19, [aws-setup.md](./aws-setup.md)); the rest is planned (approved 2026-11-12, [decision 0035](./decisions/0035-aws-only.md)) |
+| Boundary layer `src/lib`: auth, config, API client and data built; realtime not built | Partly built |
+| NestJS API (`backend/`) on ECS Fargate | Deployed to Preview (2026-12-21); first built 2026-12-08: the members' tables and their addresses (horses, race entries, updates, wins, race calendar, notifications, phones, the team, accounts and the admin tools), each needing a Cognito sign-in pass, checked by the server since 2026-12-15, except the open addresses (health, ready, `GET /content`, `/devices`) ([decisions 0049](./decisions/0049-nestjs-api-setup.md), [0050](./decisions/0050-api-sign-in-and-permissions.md)). The app uses it since 2026-12-15 for `GET /me`, the Races (`GET /race-entries`, one race's page with `GET /race-entries/<id>` since 2026-12-16, and a trainer's `POST /race-entries`) the Horses (`GET /horses` for every member, and a trainer's `POST /horses`, `PATCH /horses/<id>` and `DELETE /horses/<id>`, since 2026-12-19), Notifications (`GET /notifications`, `POST /notifications/read-all`) and, since 2026-12-16, the Updates feed, an update's page and a trainer account's profile (`GET /updates`, `GET /updates/<id>`, `GET /updates?trainerId=`) and the Trainers row, tab and profiles (`GET /trainer-accounts`, owners and the admin), likes (`PUT` and `DELETE /updates/<id>/like`, since 2026-12-16) and "Seen by" (`POST /updates/<id>/views` when an owner or the admin presses Play, `GET /updates/<id>/views` for the trainer who posted, since 2026-12-16). Posting an update is connected since 2026-12-19: `POST /updates/uploads` gives a short link for each file, the phone sends it to the private S3 bucket, and `POST /updates` makes the update ([decision 0085](./decisions/0085-updates-with-photos-videos-and-a-feeling.md)) |
+| AWS: Cognito, RDS PostgreSQL, S3 + CloudFront, AppSync Events, SNS, SES, set up with the CDK (`infra/`) | Partly built: network, database, sign-in, files, server and GitHub deploy role are code in `infra/` and deployed to Preview (2026-12-21). CloudFront, the web firewall, AppSync Events and SES are not built. Production is not set up ([deploy-flow.md](./deploy-flow.md)) |
 | The old sign-in practice copy on this computer | Removed (2026-12-16, issue #128); development signs in with Cognito test accounts for every role ([local-accounts.md](./local-accounts.md)) |
 | Biometric unlock (Face ID or fingerprint) | Built (2026-12-05), when the app opens |
-| Push notifications (SNS to Apple and Google) | Planned |
-| Environments, AWS hosting, EAS build profiles | Planned |
+| Push notifications (SNS to Apple and Google) | Built for iPhone in the Preview app; arrival on a phone not yet confirmed. Android not built ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)) |
+| Environments, AWS hosting, EAS build profiles | Development and Preview set up, EAS build profiles in `eas.json`; production not set up |
 | Maestro screen tests | Built: sign-in flow passed on an iPhone simulator |
 
 ## Decided product choices (2026-11-05)

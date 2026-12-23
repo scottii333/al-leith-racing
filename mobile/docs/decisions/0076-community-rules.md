@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choices, 2026-12-16, issue [#206](https://github.com/scottii333/al-leith-racing/issues/206)). Step 1, our server keeping each member's agreement, step 2, the app's Community rules screen, and step 3, our server refusing comments, races and horses from members who have not agreed, built 2026-12-16.   **Date:** 2026-12-16
 
+**Update 2026-12-23:** The addresses for posting and editing an update now exist and ask for the rules agreement.
+
 **In plain words:** every member agrees to the 6 community rules once, right after their first sign-in, before they reach the members' area. Our server remembers when they agreed and to which version of the rules. When the rules change, everyone is asked again.
 
 ## Why we need it

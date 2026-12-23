@@ -21,7 +21,7 @@ A stable run by two people (Antonio Cintra and Julio Olascoaga) shows both photo
 
 The horses come from the owner's list ([horses-data.md](./horses-data.md)); the notes and roles are the same ones the homepage team row uses. Each person has their own spot on the page (`/en/team#watson`, `/en/team#cintra`, …); clicking a name in the homepage's team row opens the Team page at that person.
 
-**Photo size:** the portraits are kept small on purpose — some original photos are only about 280 px wide (Doug Watson's, Julio Olascoaga's), and showing them larger makes them blurry. A larger copy of the same photo can replace the file in `public/member/` with the same name.
+**Photo size:** the portraits are kept small on purpose — some original photos are only about 280 px wide (Doug Watson's, Julio Olascoaga's), and showing them larger makes them blurry. A larger copy of the same photo can replace the file in `public/images/team/` with the same name.
 
 ## For search engines and AI answers
 

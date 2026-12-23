@@ -7,20 +7,20 @@
 | Layer | What it catches | Command | State |
 |---|---|---|---|
 | Type, rule and style checks | Wrong types, broken structure rules, hard-coded colours or words, long or tangled functions, comments over 2 sentences, stale diagrams | `npm run check` (includes the next row) | Built |
-| Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, the full-screen video rotation, later sign-in checks and data handling | `npm test` | Built: 52 tests |
+| Logic tests (Jest) | Wrong answers in logic: translations, colour readability, sizes, the full-screen video rotation, later sign-in checks and data handling | `npm test` | Built: 256 test files (2026-12-23) |
 | Automatic check on GitHub | The same as the first row, on every push to `main` and every pull request, so nobody can forget. Skipped when only `.md` files change | Runs by itself (`.github/workflows/mobile-check.yml`) | Built ([decision 0018](./decisions/0018-automatic-checks-on-github.md)) |
 | Package health | Wrong versions, bad settings | `npx expo-doctor`, `npm run deps:check` | Built |
 | Screen flows (Maestro) | What a person sees and does, in both languages | `maestro --device <simulator-id> test .maestro/` (development build installed, `npx expo start` running) | Installed (v2.12.1). Sign-in flow **passed on the iPhone 18 Pro simulator, 2026-11-05**. English only so far. A second flow, `.maestro/tabs.yaml`, checks the welcome screen, the three tabs, Sign in and Back, and passed the same day. A third, `.maestro/search.yaml`, checks the Search hint, finding a horse and the "no results" message, and **passed on 2026-11-06**. On 2026-11-06 all three flows passed again on the development build (`com.alleithracing.app`), and `.maestro/race-report.yaml` (Home's latest result opens its report, Back returns) was added and passes, then `.maestro/team.yaml` (Team's lists, a trainer's sheet, the Group 1 mark) and `.maestro/wins.yaml` (figures, filters, a win's report). |
 | Live check by the coding assistant (agent-device) | Whether a change looks and works right on the running app while it is being built: what is on screen, one tap through, logs, speed | `agent-device snapshot -i --platform ios --device "iPhone 17 Pro Max"` (reads the screen already open, launches nothing), or the `agent-device` tools in `.mcp.json` | Installed (0.22.4, pinned), first read of the screen **passed on the iPhone 17 Pro Max simulator, 2026-12-15**. It does not replace a Maestro flow ([decision 0019](./decisions/0019-ai-tools.md)) |
 | Look on devices | Layout on the smallest and the largest phone, light/dark, Arabic | Simulators and emulators. See [responsive.md](./responsive.md). | Manual |
 
-## What the logic tests check today
+## Some of what the logic tests check
 
 - **Translations:** English and Arabic words come back right, and a missing word shows its name instead of a blank.
 - **Colours:** every text and background pair in light **and** dark meets the accessibility contrast level (WCAG AA, at least 4.5 to 1; box edges at least 3 to 1).
 - **Sizes:** buttons and fields are at least 44 points tall, and the form stops at 480 wide.
 
-## Testing realtime and push notifications while developing (planned)
+## Testing realtime and push notifications while developing
 
 | What | How we test it in development | Needs |
 |---|---|---|
@@ -28,7 +28,7 @@
 | **Push: the app's reaction** (permission asked, token saved, tapping opens the right screen) | On the iOS simulator, a test message dropped in with `xcrun simctl push` | Development build, no Apple account |
 | **Push: the full trip** server to phone (our API → Amazon SNS → Apple or Google) | **Android emulator with Google Play** plus a free Firebase project (FCM, which SNS sends through) works end to end. **iOS needs a real iPhone and a paid Apple Developer account**, or Expo's docs list the iOS Simulator (Xcode 14+) as a test target: we will check which parts work when we build it. | `expo-dev-client`, `expo-notifications`, and Firebase for Android |
 
-Both are planned, not built. Maestro can check what appears on screen after the event arrives.
+Realtime is planned, not built. Push is built for iPhone, with logic tests in the app and server; arrival on a real iPhone is not yet confirmed, and Android push is not built. Maestro can check what appears on screen after the event arrives.
 
 ## When each check runs
 

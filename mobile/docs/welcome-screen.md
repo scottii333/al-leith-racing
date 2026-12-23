@@ -1,6 +1,6 @@
 # Welcome screen
 
-**In plain words:** the first screen people see after the app opens. Full-screen photos of Al Leith Racing change by themselves, with a small label, a short headline and one button, "Explore Al Leith Racing", that opens the app. It uses the same three photos and headlines as the website's front page; the longer sentence under each headline is not shown (owner's choice, 2026-12-21). Why it is built this way, with pros and cons: [decisions/0015-welcome-screen.md](./decisions/0015-welcome-screen.md).
+**In plain words:** the first screen people see after the app opens. Full-screen photos of Al Leith Racing change by themselves, with a small label, a short headline and a slide to start, "Explore Al Leith Racing", that opens the app. It uses the same three photos and headlines as the website's front page; the longer sentence under each headline is not shown (owner's choice, 2026-12-21). Why it is built this way, with pros and cons: [decisions/0015-welcome-screen.md](./decisions/0015-welcome-screen.md).
 
 ## Before it: the launch (about 2 seconds)
 

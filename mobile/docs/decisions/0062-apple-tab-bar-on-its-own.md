@@ -2,6 +2,8 @@
 
 **State:** Accepted, built (owner's choice, 2026-12-15: "go step 4"; seen on the owner's iPhone: "ok na"). Updates [0061](./0061-public-menu-shrinks-on-scroll.md) on iPhone with iOS 26 or newer.   **Date:** 2026-12-15
 
+**Update 2026-12-23:** The members' menu now uses the trainers' + ([0069](./0069-members-menu-floats.md)).
+
 **In plain words:** the shrinking menu from 0061 was drawn by the app, so on iPhone it did not feel like Apple's own: no glass lens following the finger. Apple's own menu can shrink, but then it keeps only one icon. So the app now uses Apple's real tab bar on its own, outside the part of iOS that shrinks it, and shrinks it the same way as before. Every icon stays, and the glass, the lens and the screen-reader tabs are Apple's.
 
 ## What we decided

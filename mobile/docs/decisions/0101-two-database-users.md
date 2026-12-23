@@ -2,6 +2,8 @@
 
 **State:** Accepted (lead's choice under the owner's standing instruction, 2026-12-20; from security review finding M1 and L6)   **Date:** 2026-12-20
 
+**Update 2026-12-23:** The infrastructure part mentioned as the next pull request is built (#509), and Preview is now deployed.
+
 **Built in:** the backend part (users, rights, tests) first; the `infra/` part (secrets, the migrate task definition, the deploy workflow) in the next pull request.
 
 **In plain words:** until now the server and the one-off database task both connected to the database as its master user. The admin record ("who did what") was protected only by two database triggers, and the master user can remove a trigger in one line. So a stolen server password or a bug could have rewritten or emptied the record and read every table. Now there are three database users with three jobs: the **master** (AWS made it; used only for a few seconds at each release to make the other two), the **owner** (runs the change files and owns every table) and the **server user** (what the running server uses: it can read, add, change and remove rows, and nothing else). On the admin record the server user can only read and add. The server user cannot remove the triggers, because only an owner can.

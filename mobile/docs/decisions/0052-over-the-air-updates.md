@@ -1,6 +1,6 @@
 # 0052 — Quick fixes over the air: expo-updates
 
-**State:** Accepted (owner's request, 2026-12-10). Ready in the code; switched on once the app is linked to Expo (`eas init`).   **Date:** 2026-12-10
+**State:** Accepted (owner's request, 2026-12-10). Ready in the code; linked to Expo on 2026-12-11 (`app.json` has the project number and update address).   **Date:** 2026-12-10
 
 **In plain words:** once the app is in the stores, a small fix (a word, a picture, screen code) can reach people's phones in minutes, without a new store download and without waiting for Apple or Google to review it again. The app checks for a fix when it starts and uses it the next time it opens. This needs Expo's `expo-updates` package.
 

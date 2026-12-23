@@ -6,7 +6,7 @@
 
 | How often | What | How |
 |---|---|---|
-| **Every week** | Review the update proposals the robot (Dependabot) opens for tools Expo does not manage | Merge only after `npm run check` passes |
+| **Every week** | Review the update proposals the robot (Dependabot) opens: the app and its docs (tools Expo does not manage), the server, the AWS code, the server's base image and the GitHub Actions | Merge only when the checks are green |
 | **Every month** | Full health check | `npm run deps:check`, then read `npm audit`. Update the known-issues note in [security.md](./security.md). |
 | **Every Expo release (a few times a year)** | Move to the new Expo version, which also moves React Native and its partners together | Use the Expo upgrade guide and `npx expo install --fix`. Do not fall more than one version behind: the app stores require recent versions. |
 | **Before every store release** | Last check | `npm audit`, `npm run deps:check`, and read [security.md](./security.md) "Before any release" |
@@ -22,23 +22,11 @@
 - Check `npx expo-doctor` after every update.
 - **GitHub security alerts stay open until a real fix arrives.** We do not dismiss them, so the list always shows what is still waiting. Each one is checked: does it reach the app on people's phones or a server, and is there a safe fix?
 
-## Open GitHub security alerts (checked 2026-12-07)
+## Open GitHub security alerts
 
-**In plain words:** GitHub lists 6 moderate alerts. None of them reaches the app on people's phones or any server. They sit in tools that run only on our computers and in the automatic checks, and they need someone to feed the tool a crafted file pattern; ours come only from our own settings. The full note on these findings is in [security.md](./security.md) ("Known issues").
+The current list is on GitHub (repository → Security → Dependabot), visible to the maintainers. It is not copied here because this repository can be public.
 
-| Alert | Package | Pulled in by | Where it runs | The flaw |
-|---|---|---|---|---|
-| 17, 28 | `minimatch` | Expo's build fingerprint tool (`@expo/fingerprint`), Jest, ESLint | Our computers and the automatic checks | A crafted pattern can slow it down, or match the wrong file names |
-| 20, 27, 29 | `glob` | Jest and its test-coverage helper | Our computers and the automatic checks | An "ignore" pattern can be skipped, or a cancelled search can keep going |
-| 24 | `glob` | The website's development tools (`client/`) | Our computers and the automatic checks | Same as above |
-
-**Why they are not fixed yet:**
-
-- The fixes exist only in new major versions (`minimatch` 11, `glob` 14). The older versions that Jest and Expo use have no fixed release.
-- Forcing the new versions with npm "overrides" could break the tests and the build, because the old callers expect the old behaviour.
-- The automatic fix (`npm audit fix --force`) would downgrade Expo from 58 to 52, which would break the app.
-
-**What happens next:** when Expo or Jest move to the fixed versions, Dependabot opens a pull request and the alerts close when it is merged. Until then, recheck at the monthly `npm run deps:check` and at each Expo upgrade.
+**Checked 2026-12-07:** the alerts open then sat in Jest, ESLint and Expo's build fingerprint tool, which run only on our computers and in the automatic checks. The full note is in [security.md](./security.md) ("Known issues"). Newer alerts have **not** been checked yet: check each one, then merge the fix or record why not.
 
 ## What the tools are for
 
@@ -53,6 +41,6 @@
 | VitePress and Mermaid | The documentation website | No. Separate small package in `docs/`, never in the app. |
 | Dependabot | Weekly update proposals, for packages and for the GitHub Actions | No (repository robot) |
 | GitHub Actions | Runs `npm run check` on every push to `main` and every pull request, except changes to `.md` files only ([0018](./decisions/0018-automatic-checks-on-github.md)) | No (repository robot) |
-| Docker, Maestro | Our API's practice database and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. The AWS CLI joins this list when it is installed. The CDK is an npm tool inside `infra/` (Dependabot, weekly). |
+| Docker, Maestro | Our API's practice database and screen tests on this computer | No. Installed with Homebrew, **not** by npm: update with `brew upgrade` monthly. The AWS CLI is updated the same way. The CDK is an npm tool inside `infra/` (Dependabot, weekly). |
 
 See the full why behind each tool in [decisions/](./decisions/README.md). Exact versions are always in `package.json`.

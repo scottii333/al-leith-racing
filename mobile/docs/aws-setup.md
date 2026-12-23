@@ -2,7 +2,7 @@
 
 **In plain words:** this is the written record of every setting the owner made by hand in the AWS console for the development account. With it, the next person can check the setup or repeat it, and the preview and production setup (written as code with the AWS CDK later) copies these settings instead of guessing.
 
-**State (2026-12-20):** the preview account exists with its monthly budget and sign-in profile (section "The preview account"); nothing is deployed in it yet. The development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events), push messages (SNS) and email through SES are not set up. The sections about preview and production describe code that is written but not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
+**State (2026-12-23):** preview's server side is deployed (all six stacks, since 2026-12-21), with its push application for iPhone and one for Android (2026-12-22); production has nothing. The development account holds three hand-made parts: sign-in (Cognito, set up and checked 2026-12-14, with the system admin invited), our server's permission to manage member accounts (a policy and a role in IAM, 2026-12-15), and the private photo and video bucket (S3, 2026-12-19) with its policy, last changed 2026-12-20. Live updates (AppSync Events) and email through SES are not set up anywhere. The sections "as code" below describe the code; for production it is not deployed yet. Who does what: the owner clicks each change, and Claude guides and checks read-only ([decision 0035](./decisions/0035-aws-only.md), "Who sets it up").
 
 ## The development account
 
@@ -315,7 +315,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - Built on the owner's Mac for x86 with `docker build --platform linux/amd64 --provenance=false --sbom=false -t <RepositoryUri>:bootstrap backend`, after `aws ecr get-login-password` gave Docker a login that lasts 12 hours (no Docker account is involved). `--provenance=false` keeps the image a single plain entry: Docker Desktop adds an extra "papers" entry by default, and since tags cannot be reused, `bootstrap` can never be replaced once pushed. Before the push `docker image inspect` showed `amd64 linux`.
 - `bootstrap` is only the starting image. The **Deploy backend** workflow puts the real images, tagged with the commit, on top.
 - Checked read-only: one image, tag `bootstrap`, about 105 MB packed.
-- **Scan result:** 2 critical, 5 high, 6 medium. Every critical and high finding is in the base Debian packages `perl` and `util-linux`, none is in our code, and AWS lists no fixed version yet. The server uses neither package and runs as the `node` user. The monthly base-image check ([maintenance.md](./maintenance.md)) raises the base image when a fixed one exists. Whether each finding can be abused in our setup was not analysed.
+- **Scan result:** 2 critical, 5 high, 6 medium. Every critical and high finding is in the base Debian packages `perl` and `util-linux`, none is in our code, and AWS lists no fixed version yet. The server uses neither package and runs as the `node` user. Dependabot proposes a newer base image every week ([maintenance.md](./maintenance.md)). Whether each finding can be abused in our setup was not analysed.
 
 ### Step 12: the migration, by hand (2026-12-21)
 
@@ -329,7 +329,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Rule for Claude:** the origin secret is written into the gateway's settings, where anyone with `apigateway:GET` can read it. So Claude runs no `aws apigatewayv2` or `apigateway` command with the owner's login. The gateway is tested with `curl`; everything else is read through ECS, EC2, CloudFormation and the logs. A read-only login for Claude that lacks that action is still to be made.
 - Cost from now on: about 17 USD a month in preview (the estimate in the decision, not yet seen on the bill).
 
-**Next:** steps 14 to 19 below. What remains for preview is the app: the preview pool and address in the app's settings, then the first preview build.
+**Then:** steps 14 onwards below.
 
 ### Step 14: the own address and the alarm email (deployed 2026-12-21)
 
@@ -378,7 +378,7 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **The build command** (from `mobile/`, with the five Apple variables set in front: `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`, `EXPO_APPLE_TEAM_ID`, `EXPO_APPLE_TEAM_TYPE`):
   `npx eas-cli@latest env:exec preview "APP_VARIANT=preview npx eas-cli@latest build --profile preview --platform ios"`
   The wrapper is needed because the build guard in `app.config.ts` also runs on the owner's computer before the cloud build. Without it the computer has neither the Expo variables nor the profile's `APP_VARIANT`, and the guard stops the build ("expo config exited with an error", then "a development build must not use the preview server"). That is the guard working, not a bug.
-- **What EAS made on the Apple side:** the app ID `com.alleithracing.app.preview`, a new Apple Distribution certificate (valid to 2027-12-21; EAS found none it could use, and nothing was revoked, so the shared certificate rule in [releasing.md](./releasing.md) still holds) and a provisioning profile. Push notifications were declined (push is not in the first release).
+- **What EAS made on the Apple side:** the app ID `com.alleithracing.app.preview`, a new Apple Distribution certificate (valid to 2027-12-21; EAS found none it could use, and nothing was revoked, so the shared certificate rule in [releasing.md](./releasing.md) still holds) and a provisioning profile. Push notifications were declined at that build (push was added later, step 23).
 - **Result:** the iOS preview build finished the same day in about 7 minutes (version 1.0.0, build number 4). The first sign-in test on a phone comes after TestFlight.
 
 ### Step 22: the App Store Connect record and TestFlight (2026-12-21)
@@ -400,23 +400,33 @@ The values a deploy prints can be read again any time, read-only: `aws cloudform
 - **Apple side (owner, 2026-12-21):** the key "Midline Push" (type APNs, both Sandbox and Production) was made at developer.apple.com, Keys, and Push Notifications was turned on in the Apple record of the Preview app (`com.alleithracing.app.preview`). The key file is downloaded once only; it is kept outside the repository, and the owner decides where.
 - **AWS side (owner, 2026-12-22, console, Stockholm, preview account):** SNS, Mobile, Push notifications, Create platform application: name `alr-preview-ios`, platform Apple iOS/VoIP/MacOS, push service iOS, sandbox box **not** ticked (a TestFlight build uses Apple's production server; to be proven on the owner's iPhone), authentication **Token**, the key file, its key ID, the team ID and the bundle ID. The platform shows **Apple iOS (production)**, status Enabled.
 - **Checked read-only (Claude, 2026-12-22):** `aws sns list-platform-applications` and `get-platform-application-attributes` show it enabled with the right team and bundle ID. The address of the application holds the account number, so it is kept out of the repository and passed to the deploy.
-- **Deploy (owner, after the pull request that adds the flag):** `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<certificate> -c alarmEmail=<mailbox> -c pushApnsApplicationArn=<the application's address>`. Read `cdk diff` first: the only changes must be the server's role (five SNS actions) and the new setting `PUSH_APNS_APPLICATION_ARN` in the task definition (so a new revision). After it, run the **Deploy backend** workflow once so the server runs the real image again (a stack deploy puts the first image back, as on 2026-12-21).
+- **Deploy (done by 2026-12-22: the server's task has `PUSH_APNS_APPLICATION_ARN`; the command, to repeat on later deploys):** `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<certificate> -c alarmEmail=<mailbox> -c pushApnsApplicationArn=<the application's address>`. Read `cdk diff` first: the only changes must be the server's role (five SNS actions) and the new setting `PUSH_APNS_APPLICATION_ARN` in the task definition (so a new revision). After it, run the **Deploy backend** workflow once so the server runs the real image again (a stack deploy puts the first image back, as on 2026-12-21).
 - **If the phone later gets "access denied" from SNS:** the AWS page of allowed actions lists no resource type for the endpoint actions, so the narrow addresses may be refused. Then the server's logs say so, and the owner is asked before the permission is widened.
 
-## The network as code (written 2026-12-20, decision 0094, not deployed yet)
+- **Not yet proven:** no push has reached a real phone. SNS shows no phone addresses until the first push, which is normal.
+- **Build 5 (2026-12-22):** it crashed about 30 seconds after opening once push was allowed (a loop asking for the push address). Fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone the same day.
 
-The preview and production accounts do not exist yet, so nothing is clicked for this. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
+### Step 24: preparing Android push (2026-12-22, owner)
 
-**What the owner does later** (after the account exists and `cdk bootstrap` was run by the owner, see `infra/README.md`):
+- Firebase project `al-leith-racing-preview` (free Spark plan; Google Analytics is on for the project, but the app has no Analytics library) with the Android app `com.alleithracing.app.preview`.
+- SNS platform application `alr-preview-android` (Google FCM, token sign-in) in Stockholm, checked read-only: enabled. The Google service account key went into SNS only, and is never in the repository.
+- EAS file variable `GOOGLE_SERVICES_JSON` (environment `preview`, visibility secret) holds `google-services.json`.
+- **Still to do:** the app code, the server's sending, the permission in `infra/`, and the first Android build.
+
+## The network as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
+
+Preview was deployed in step 6; the production account does not exist yet. The code in `infra/lib/stacks/network-stack.ts` describes the network the database and the server will use: two zones, an isolated room for the database, no NAT Gateway, a free S3 shortcut, and two doors (server and database).
+
+**What the owner does for production** (after the account exists and `cdk bootstrap` was run by the owner, see `infra/README.md`):
 
 1. Read the plan: `ALR_ACCOUNT_ID=<account number> npx cdk diff -c env=preview alr-preview-network` in `infra/`.
 2. Deploy it from your own terminal: `npx cdk deploy -c env=preview alr-preview-network`.
 3. Tell Claude "done". Claude then checks read-only (`aws ec2 describe-vpcs`, `describe-subnets`, `describe-nat-gateways`) that there are four rooms, no NAT Gateway and one S3 shortcut.
 
 Cost: about 0 (the refused-traffic log is under 1 US dollar a month).
-## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095, not deployed yet)
+## Preview and production: the sign-in pool as code (written 2026-12-20, decision 0095; preview deployed 2026-12-21, production not yet)
 
-**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. Nothing in AWS changed: this is only code, checked by tests and by AWS's security rules on every build. The owner will deploy it later, once per place, after the new accounts exist and "Activate advanced features" is pressed (decision 0054).
+**In plain words:** the Cognito pool the owner made by hand is now also written in `infra/` (the `auth` stack), with the same settings. The private S3 bucket follows in its own pull request. It is checked by tests and by AWS's security rules on every build. Preview has it (step 8); production waits for its account and "Activate advanced features" (decision 0054).
 
 What it will make, per place (`preview`, `production`; `development` stays hand-made):
 
@@ -435,9 +445,9 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 **Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/` (the tests and the AWS Solutions rules pass in all three places). A read-only `describe-user-pool` and `describe-user-pool-client` of the development pool on 2026-12-20 were compared with the code, field by field; the only differences are the five listed in decision 0095.
 
-## Preview and production: the media bucket as code (written 2026-12-20, decision 0097, not deployed yet)
+## Preview and production: the media bucket as code (written 2026-12-20, decision 0096; preview deployed 2026-12-21, production not yet)
 
-**In plain words:** the private photo and video bucket the owner made by hand is now also written in `infra/` (the `media` stack), with the same locks, plus old-copy keeping in production and access logs. Nothing in AWS changed. Our server keeps handing the phone short-lived S3 links, so no CloudFront is made.
+**In plain words:** the private photo and video bucket the owner made by hand is now also written in `infra/` (the `media` stack), with the same locks, plus old-copy keeping in production and access logs. Our server keeps handing the phone short-lived S3 links, so no CloudFront is made.
 
 | Part | Name | Notes |
 |---|---|---|
@@ -448,21 +458,21 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 1. `npx cdk diff` then `npx cdk deploy alr-<place>-media` from `infra/` with `ALR_ACCOUNT_ID` set. Claude never runs these.
 2. Read the output `MediaBucketName`: it goes into the server's `MEDIA_BUCKET` setting for that place (a public value, not a secret).
-3. The server's permission for the bucket (the same two statements as the hand-made policy `alr-dev-api-media`: `updates/*`, `horses/*`, `profiles/*`) belongs to the later `api` stack.
+3. The server's permission for the bucket (the same two statements as the hand-made policy `alr-dev-api-media`: `updates/*`, `horses/*`, `profiles/*`, and since 2026-12-20 three `content/` folders without delete) is given by the `api` stack.
 4. Emptying a preview bucket before deleting its stack is the owner's step too: a bucket with files is never deleted by accident.
 
 **Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/`, which includes tests of every lock in all three places.
 
-### The database as code (written 2026-12-20, decision 0094, not deployed yet)
+### The database as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
 
-The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 database per place: private, encrypted with our own key, TLS only, backups (development 1 day, preview 7, production 14), and for production a second copy, deletion protection and kept on delete. AWS makes the master password into Secrets Manager (`alr/<place>/database/master`); nobody reads or prints it.
+The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 database per place: private, encrypted with our own key, TLS only, backups (development 1 day, preview 1, production 14), and for production a second copy, deletion protection and kept on delete. AWS makes the master password into Secrets Manager (`alr/<place>/database/master`); nobody reads or prints it.
 
 **What the owner does later**, after the network is deployed:
 
 1. Read the plan: `npx cdk diff -c env=preview alr-preview-data`.
 2. Deploy: `npx cdk deploy -c env=preview alr-preview-data` (the database takes about 10 minutes to start).
 3. Tell Claude "done". Claude checks read-only: `aws rds describe-db-instances` (version 18, not public, encrypted, backup days, Multi-AZ), `aws secretsmanager describe-secret` (only the description, never the value) and `aws ec2 describe-security-groups` (one rule in, port 5432, from the server's door).
-4. Apply the migrations from the server's migration step (a later pull request), never by hand.
+4. Apply the migrations from the server's migration step (step 12), never by hand.
 
 Cost per month: preview about 18, production about 70 with db.t4g.small and a second copy (the lead's choice of 2026-12-20, decision 0098; db.t4g.medium would be about 126). The size is one word in `lib/config/environments.ts`.
 
@@ -480,29 +490,29 @@ Cost per month: preview about 18, production about 70 with db.t4g.small and a se
 
 Cost: 0. Each account has its own role and each Environment its own variables, so nothing crosses from preview to production.
 
-## Preview and production: the server as code (written 2026-12-20, decision 0098, not deployed yet)
+## Preview and production: the server as code (written 2026-12-20, decision 0098; preview deployed 2026-12-21, production not yet)
 
-**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, and a separate one-off task for database changes (decision 0101). Nothing in AWS changed. API Gateway in front of it and the alarms are in the same stack.
+**In plain words:** the server (our NestJS API) is written in `infra/` (the `api` stack): an image store, a small always-on container on Fargate, its logs, its secrets and the exact permissions it needs, and a separate one-off task for database changes (decision 0101). API Gateway in front of it and the alarms are in the same stack.
 
 | Part | Name | Notes |
 |---|---|---|
 | Image store | `alr-<place>-api` | Tags cannot be reused, scanned on every push, last 30 kept |
 | Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; preview 1 to 2 copies, production 2 to 4; a bad version rolls back by itself |
 | Migration task | `alr-<place>-migrate`, container `migrate` | A separate definition for database changes: it alone has the owner's and the master's database passwords. The running server never does (decision 0101) |
-| Roles | `alr-<place>-api-task`, `alr-<place>-api-execution`; `alr-<place>-api-migrate-task`, `alr-<place>-api-migrate-execution` | The server's task role: six media folders (delete only in three) and four Cognito steps. Its execution role: pull the image, write logs, read its two secrets and open the database key for one of them. The migration's task role has no permission; its execution role reads the three database passwords and opens the key for them |
-| Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
+| Roles | `alr-<place>-api-task`, `alr-<place>-api-execution`; `alr-<place>-api-migrate-task`, `alr-<place>-api-migrate-execution` | The server's task role: six media folders (delete only in three) and four Cognito steps. Its execution role: pull the image, write logs, read its three secrets (origin, OpenAI key, database password) and open the database key for the last. The migration's task role has no permission; its execution role reads the three database passwords and opens the key for them |
+| Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
 | Logs | `/alr/<place>/api`, `/alr/<place>/migrate`, `/alr/<place>/api-gateway` | Kept 14, 30 or 90 days |
 | Alarms | Topic `alr-<place>-alarms`, ten alarms named `alr-<place>-...` | Mail goes to the address given at deploy time; about 1 a month |
 | Front door | HTTP API `alr-<place>-api` with a private connection (VPC link) | Created with the service (step 5 below). Adds the origin secret header; cap 20 calls a second in preview, 100 in production, and a smaller cap on each of the four open addresses (`/health`, `/ready`, `/content`, `POST /devices`) |
 
 **What the owner will do later** (after `network`, `data`, `auth` and `media` are deployed; Claude guides each step and checks read-only; Claude never runs these):
 
-1. `npx cdk diff -c env=preview alr-preview-api`, read it, then `npx cdk deploy -c env=preview alr-preview-api -c withServer=false`. The `-c withServer=false` makes the image store, roles, secrets and the task definition, but no service yet, because no image exists to start from. Cost until the server runs: about 1.20 a month (three secrets here, 0.40 each).
+1. `npx cdk diff -c env=preview alr-preview-api`, read it, then `npx cdk deploy -c env=preview alr-preview-api -c withServer=false`. The `-c withServer=false` makes the image store, roles, secrets and the task definition, but no service yet, because no image exists to start from. Cost until the server runs: about 1.60 a month (four secrets here, 0.40 each).
 2. Tell Claude "done". Claude checks read-only: `aws ecr describe-repositories`, `aws iam get-role` for the four roles, `aws ecs describe-task-definition` for `alr-preview-api` and `alr-preview-migrate` (x86, 256 CPU, 512 MB; the second names the owner and master secrets, the first only the server's), `aws secretsmanager describe-secret` (the description only, never the value).
 3. **First image, by hand, once.** From the repository folder, with your own AWS login: log in to the image store (`aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account>.dkr.ecr.<region>.amazonaws.com`, with `<region>` `eu-north-1` for preview and `me-central-1` for production), then `docker build --platform linux/amd64 -t <RepositoryUri output>:bootstrap backend` and `docker push` the same name. The tag `bootstrap` is the one the task definition names.
 4. **Migrate once, by hand (this also makes the two database users; the server cannot start before it):** `aws ecs run-task --cluster alr-preview-api --launch-type FARGATE --task-definition alr-preview-migrate --network-configuration "awsvpcConfiguration={subnets=[<PublicSubnetIds output>],securityGroups=[<ServerSecurityGroupId output>],assignPublicIp=ENABLED}"`, then read the task's log in CloudWatch (`/alr/preview/migrate`, stream `migrate/...`): `The database is up to date.` means done. The task's own command is the migration, so no override is needed. Claude then checks read-only that nothing failed (`aws ecs describe-tasks`, exit code 0).
 5. `npx cdk deploy -c env=preview alr-preview-api` (without the switch): the service and its copies start (cost about 17 a month in preview). Claude checks `aws ecs describe-services` read-only: running 1, steady.
-6. Set the GitHub settings of `mobile/docs/deploy-flow.md` and run the **Deploy backend** workflow by hand. From then on it puts each new image on, runs the migration first, and the `bootstrap` image is never used again. After a `cdk deploy` that changes the server's definition (size, a setting), run the workflow once more for the same commit.
+6. Set the GitHub settings of `mobile/docs/deploy-flow.md` and run the **Deploy backend** workflow by hand. From then on it puts each new image on, runs the migration first, and the `bootstrap` image is never used again. After a `cdk deploy` that changes the server's definition (size, a setting), run the workflow once more for the same commit (until then the server runs the old `bootstrap` image).
    After step 5 the output `ApiUrl` is the AWS-made address; test it with `curl <ApiUrl output>health` (the gateway adds the secret, so it answers 200). Claude checks read-only with `curl` and `aws ec2 describe-security-groups` (the server's door has one rule in, from the connection's door), never with `aws apigatewayv2` or any other call that needs `apigateway:GET` (see the rule in step 13 of the preview account).
 7. **Our own address (when the domain is ready, deploy plan A5; the domain's DNS records are at Namecheap, seen from public DNS on 2026-12-20: its name servers are `dns1` and `dns2.namecheaphosting.com`, the website points to Vercel and the email to Namecheap's email hosting, so a new `api-preview` record does not touch them):** in ACM (same region) request a certificate for `api-preview.al-leithracing.com` (production: `api.al-leithracing.com`), validate it with the DNS record ACM shows, then `npx cdk deploy -c env=preview alr-preview-api -c apiCertificateArn=<the certificate's ARN>`. Add a DNS record for the name pointing at the output `ApiDomainTarget`. From then on the AWS-made address answers nothing, and the app's `EXPO_PUBLIC_API_URL` and the GitHub variable `API_HEALTH_URL` use our own address. Always pass the same `apiCertificateArn` in later deploys of this stack.
 8. **Alarm mail:** deploy with `-c alarmEmail=<the mailbox>` (always pass it again in later deploys of this stack). AWS sends a mail to confirm the subscription: open it and press the link. Test once: in CloudWatch, Alarms, pick `alr-preview-NoServerRunning` or set an alarm to the state ALARM by hand and see the mail arrive (deploy plan A13). The budget alarm of this account (plan A4) is made in the console before anything else; it is not in the code.

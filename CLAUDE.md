@@ -22,9 +22,9 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 |---|---|---|---|
 | `mobile/` | The phone app (Expo, React Native) | `mobile/CLAUDE.md`, `mobile/AGENTS.md` | **Current focus** |
 | `client/` | The website (Next.js) | `client/CLAUDE.md`, `client/AGENTS.md` | Reference only for now |
-| `infra/` | The AWS setup written as code (AWS CDK) | `infra/CLAUDE.md` | Scaffold built (2026-12-20): empty stacks per place, tags, security checks, tests, CI; the resources come stack by stack |
-| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and their addresses built (horses, races, updates, wins, race days, notifications, phones, team, accounts, admin tools); sign-in waits for Cognito (decisions 0049, 0050) |
-| `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile, backend and infra checks built |
+| `infra/` | The AWS setup written as code (AWS CDK) | `infra/CLAUDE.md` | Stacks written as code, with tags, security checks, tests and CI; Preview deployed 2026-12-21, production not created |
+| `backend/` | Our NestJS API on AWS (ECS Fargate), with its database migrations | `backend/CLAUDE.md`, `backend/AGENTS.md` | Members' tables and their addresses built (horses, races, updates, wins, race days, notifications, phones, team, accounts, admin tools); Cognito sign-in built; runs on this computer and on AWS Preview (decisions 0049, 0050) |
+| `.github/` | Automatic checks (CI) and Dependabot | This file, DevOps section | Mobile, backend and infra checks built; `deploy-backend.yml` deploys the server to Preview |
 
 - All new work goes in `mobile/` unless the owner asks for the website.
 - `client/` is the reference for brand and facts only: its tokens (`client/src/app/globals.css`), data (`client/src/lib/`) and copy (`client/messages/`). Do not edit it unless asked. Its tools (Next.js, Playwright, Lighthouse, GSAP, shadcn) do not apply to the app.
@@ -58,13 +58,13 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Cost:** estimate in the AWS Pricing Calculator and set a budget alarm before creating anything. No NAT Gateway by default.
 - **The owner makes every AWS change (owner's choice, 2026-12-14).** The owner clicks each change in the AWS console, to learn how AWS works. Claude guides one small step at a time (what the part is, why we need it, what each setting means, what it costs), waits for "done", then checks with read-only commands (describe, list, get) and reports what matches. Claude never creates, changes or deletes anything in AWS, even with the tools connected. Each step is written down in `mobile/docs/aws-setup.md`. Details: decision 0035.
 - Sign-in is email and password first, then optional Face ID or fingerprint (`mobile/docs/decisions/0013-sign-in-and-biometrics.md`).
-- `backend/` has its skeleton (NestJS 12, Drizzle, PostgreSQL 18 in Docker, `mobile/docs/decisions/0049-nestjs-api-setup.md`); `infra/` is a scaffold with no AWS resources yet (`infra/CLAUDE.md`). Ask the owner before adding a new package or service to either, and before creating anything in an AWS account.
+- `backend/` is built (NestJS 12, Drizzle, PostgreSQL 18 in Docker, `mobile/docs/decisions/0049-nestjs-api-setup.md`); `infra/` holds the AWS setup as code, deployed to Preview but not to production (`infra/CLAUDE.md`). Ask the owner before adding a new package or service to either, and before creating anything in an AWS account.
 
 ## DevOps
 
 - **Environments:** development (this computer plus a development AWS account, fake data), preview (optional, for testers), production (live). Each has its own AWS account, keys and database. Settings come from environment variables per build type, never written in code. `mobile/docs/environments.md`.
 - **Database changes:** only as migration files (Drizzle files in `backend/drizzle/` for every new table), applied locally first, then to deployed. Never edit deployed data or tables by hand.
-- **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/`, `.github/workflows/backend-check.yml` runs `npm run check`, the build and the full-server tests for `backend/`, and `.github/workflows/infra-check.yml` runs `npm run check` and `cdk synth` (made-up account number, no AWS login) for `infra/`, on every push to `main` and every pull request. A change to `.md` files only skips them, to save GitHub's free minutes. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
+- **Automatic checks (CI):** `.github/workflows/mobile-check.yml` runs `npm run check` for `mobile/`, `.github/workflows/backend-check.yml` runs `npm run check`, the build and the full-server tests for `backend/`, and `.github/workflows/infra-check.yml` runs `npm run check` and `cdk synth` (made-up account number, no AWS login) for `infra/`, on pushes to `main` and pull requests that touch their folder (or the workflow itself). `.github/workflows/deploy-backend.yml` deploys the server to Preview after a server change reaches `main`. A change to `.md` files only skips them, to save GitHub's free minutes. `main` must always be green. Each new project gets its own workflow when it starts. `mobile/docs/decisions/0018-automatic-checks-on-github.md`.
 - **Commits:** one topic per commit. The message starts with the area and says what changed in plain words: `Mobile: add the Search tab`, `Database: add profiles with roles`, `CI: run mobile checks on GitHub`.
 - **Branch and pull request flow (owner's choice, 2026-11-06).** `main` is live: a push to it that changes the website (`client/`) deploys the website on Vercel. So changes never go straight to `main`:
   1. **Branch** from an up-to-date `main`, named by kind and topic: `feature/sign-in`, `fix/search-warning`, `docs/…`, `ci/…`.
@@ -79,7 +79,7 @@ Act as the **lead** of each discipline below, all at once. Foresee what the prod
 - **Releases:** the app through EAS Build, Submit and Update (`mobile/docs/releasing.md`). Every release is tagged in git and can be rolled back. Over-the-air updates only for screen code, words and images.
 - **Updates:** Dependabot weekly, `npm run deps:check` monthly (`mobile/docs/maintenance.md`).
 - **AWS access from CI:** GitHub Actions reaches AWS with OIDC (short-lived access), never with stored AWS keys.
-- **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring (CloudWatch), database backups and restore tests (RDS backups), AWS setup as code (CDK). Ask the owner before adding any of them.
+- **Planned, decided when the backend is built:** crash and error reporting, uptime monitoring (CloudWatch), database backups and restore tests (RDS backups), AWS setup as code (CDK). Ask the owner before adding any of them. (Already built since: the CDK code in `infra/`, and RDS backups and CloudWatch alarms for Preview.)
 
 ## AI tools (shared with the team in `.claude/settings.json` and `.mcp.json`)
 

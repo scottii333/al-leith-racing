@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner asked for it with a reference picture)   **Date:** 2026-11-05
 
+**Update 2026-12-23:** The wide versions of the photos were removed on 2026-12-20 with the tablet code (phones only, [0082](./0082-phones-only.md)).
+
 **In plain words:** after the app opens, the first screen is a full-screen photo with a headline and one button, like the example the owner showed. The photos and words are the same three as the website's front page and they change by themselves.
 
 ## What we decided

@@ -19,4 +19,4 @@ Both files build their web addresses from the site's real address, which is set 
 
 ## Tests
 
-`tests/e2e/seo-files.spec.ts` checks that robots.txt allows the site, hides `/api/` and links the sitemap, and that the sitemap lists the seven pages in each language with their translations, and leaves out the legal pages. `tests/e2e/win-seo.spec.ts` checks that Achievements and News (in both languages) carry the newest win's date and that other pages carry none.
+`tests/e2e/seo-files.spec.ts` checks that robots.txt allows the site, hides `/api/` and links the sitemap, and that the sitemap lists every built page in each language with its translations, the legal pages included. `tests/e2e/win-seo.spec.ts` checks that Achievements and News (in both languages) carry the newest win's date and that other pages carry none.

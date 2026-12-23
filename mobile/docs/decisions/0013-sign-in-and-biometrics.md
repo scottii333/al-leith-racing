@@ -2,6 +2,8 @@
 
 **State:** Accepted (approved by the project owner, 2026-11-05). Face ID and fingerprint unlock built 2026-12-05   **Date:** 2026-11-05
 
+**Update 2026-12-23:** The unlock question now appears only after a tap: see [0109](./0109-unlock-asks-only-on-tap.md).
+
 **In plain words:** people sign in once with email and password. After that, they can choose to open the app with Face ID or their fingerprint instead of typing the password again. The fingerprint or face only unlocks the sign-in pass stored safely on the phone. The server still decides everything.
 
 ## What we decided

@@ -1,6 +1,6 @@
 # 0089 — One photo for a horse and one for each member
 
-**State:** Accepted (owner's choice, 2026-12-19). Server built; app planned.   **Date:** 2026-12-19
+**State:** Accepted (owner's choice, 2026-12-19). Server and app built 2026-12-19.   **Date:** 2026-12-19
 
 **In plain words:** a horse gets one photo, set by the trainer who added the horse. Every signed-in member (trainer, owner, system admin) gets one photo of their own, which they change themselves. The photo is not sent through our server: the phone asks our server for a short-lived upload link, sends the picture straight to the private file storage (S3), then tells our server "keep this one". Our server first checks that the file really is there, is a photo and is not too big. This is the same way an update's photos already travel (decision 0085), so there is one way to do it, not two.
 

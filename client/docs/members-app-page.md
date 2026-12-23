@@ -103,6 +103,6 @@ The page is ready, but the address has to be connected before anyone can open it
 
 ## Not here yet
 
-- **The app's own privacy policy and support page.** Apple and Google ask for both before they accept the app. The website's privacy policy covers the website, not the app, so the app needs its own text from the owner before these pages can be added.
+- **The app's support page and account-deletion request page.** The website's Privacy Policy and Terms have covered the app since 20 December 2026 ([legal-pages.md](./legal-pages.md)); the two pages are still missing (issue #205).
 - **Real store links.** The badges say "Coming soon" and are not links. When the app is in the stores, they become links to its App Store and Google Play pages.
 - **Search engine page list for the app address.** The website's `sitemap.xml` lists only the website. The app page is one page, so search engines find it through links and its structured data.

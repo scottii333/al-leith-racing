@@ -2,19 +2,19 @@
 
 **In plain words:** we keep a safe practice copy of everything, so we can use and test the whole app (sign in, add, change) without ever touching real people's data. The live app and the practice setup never share keys or data.
 
-**State (2026-12-21):** the app can be built as development, preview or production, each with its own name, ID and settings (below), and a production build refuses to start with development settings. Development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. **Preview's server runs on AWS** at its own address, deploys itself from GitHub, has its first system admin and the public content; the preview app is not built yet. Production is planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
+**State (2026-12-23):** the app can be built as development, preview or production, each with its own name, ID and settings (below), and a production build refuses to start with development settings. Development is set up: the app signs in with Amazon Cognito in the development AWS account and gets its data from our API, which runs on this computer with its PostgreSQL database in Docker. **Preview's server runs on AWS** at its own address, deploys itself from GitHub, has its first system admin and the public content; the preview iPhone app is on TestFlight (build 5 with an over-the-air fix), and there is no Android build yet. Production is planned. The backend is AWS only ([decision 0035](./decisions/0035-aws-only.md)). Standard followed: Twelve-Factor App, "config" (see [standards.md](./standards.md)).
 
 ## The three environments
 
 | Environment | Used for | Data | Built with |
 |---|---|---|---|
-| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in, S3, AppSync Events and SNS, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`, EAS `development` profile) |
+| **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in and S3, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`, EAS `development` profile) |
 | **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)) | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
 | **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
 
 ## What each environment holds today
 
-**In plain words:** one table to compare the three places, with the reason for each difference. Kept up to date when a part is deployed. Sources: development from [aws-setup.md](./aws-setup.md) (2026-12-20); preview checked read-only in the account on 2026-12-21 and updated on 2026-12-22; production is only code and plans.
+**In plain words:** one table to compare the three places, with the reason for each difference. Kept up to date when a part is deployed. Sources: development from [aws-setup.md](./aws-setup.md) (2026-12-20); preview checked read-only in the account on 2026-12-21 and updated on 2026-12-22 and 2026-12-23; production is only code and plans.
 
 Legend: **done** = exists and works, **code** = written in `infra/` but not deployed, **no** = does not exist and has no code, **n/a** = not needed there.
 
@@ -26,19 +26,19 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Domain and certificate | n/a | done: `api-preview.al-leithracing.com` works, with its certificate (2026-12-21) | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
 | Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
-| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, three accounts: the system admin (signed in) and an owner and a trainer, invited and not yet signed in | code | A pool per place so an account of one never works in another |
+| Sign-in (Cognito) | done: pool `eu-north-1_iZByxbCxz`, three accounts | done: deployed 2026-12-21, pool `eu-north-1_bQJeWzA9g`, four accounts, all confirmed (checked 2026-12-22) | code | A pool per place so an account of one never works in another |
 | Photos and videos (S3) | done: private bucket, hand-made | done: deployed 2026-12-21, private bucket and log bucket | code | Files stay apart per place |
-| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200); GitHub put the current image on it, the last deploy (2026-12-21) passed | code: ECS Fargate | A deployed place needs a server that runs all day |
+| API server | done: runs on this computer | done: runs on ECS Fargate since 2026-12-21 (1 copy; `/health` and `/ready` answer 200); GitHub puts each new image on it, the last deploy (2026-12-22) passed | code: ECS Fargate | A deployed place needs a server that runs all day |
 | Gateway in front of the server | n/a | done: API Gateway with an origin secret, on our own address (the address AWS made is off) | code | Protects the server; in development nothing is public |
 | Arabic written by the server (OpenAI, [0105](./decisions/0105-ai-translation-on-the-server.md)) | done: the key is in `backend/.env`, works | done: the key is in the secret `alr/preview/api/openai-key` and the server has it ([0111](./decisions/0111-openai-key-in-secrets-manager.md), 2026-12-21); **not tried yet**, it needs the new app build | no | The key is never in the code; each place has its own secret. Development and preview use the same OpenAI key for now, with no monthly limit confirmed |
 | Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
-| Push messages (SNS) | no | in progress, in five steps ([0110](./decisions/0110-real-push-in-preview-iphone-first.md)): the Apple key is made and Push is on in the preview app's Apple record (2026-12-21); the SNS platform application `alr-preview-ios` exists and is enabled (2026-12-22); the server's permission is written (deploy by the owner next), then the server sends, then the app registers | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); preview is tried first because it is a copy of production |
+| Push messages (SNS) | no | built, not yet proven on a real phone ([0110](./decisions/0110-real-push-in-preview-iphone-first.md), [0112](./decisions/0112-push-sent-mark-and-visitors-new-wins.md)): the Apple key, the SNS platform application `alr-preview-ios`, the server's permission, the sending and the app's registration are in place (2026-12-22). Android: Firebase project and SNS application `alr-preview-android` made, the app and server code do not send Android pushes yet | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); preview is tried first because it is a copy of production |
 | Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
 | Data inside | done: fake sample data | done: none, only the public content (14 trainers, 55 horses, 22 wins) and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
-| App build | done: `com.alleithracing.app`, development build | done: `com.alleithracing.app.preview`, build 1.0.0 (4) is on TestFlight, made before the fixes of 2026-12-21, so it is out of date | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
-| Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: needs the owner's approval each time | Only production needs a reviewer |
+| App build | done: `com.alleithracing.app`, development build | done: `com.alleithracing.app.preview`. iPhone build 1.0.0 (5) is on TestFlight; it crashed on a push address loop, fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone on 2026-12-22. A `preview-simulator` build also exists. No Android build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
+| Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: a manual run; the owner's approval step still has to be set in GitHub | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
-| Monthly cost (estimate) | about 0 | about 36 USD, on the free credits | about 104 USD | A bigger database and a second copy in production |
+| Monthly cost (estimate) | about 0 | about 35 USD, on the free credits | about 103 USD plus API Gateway and the firewall | A bigger database and a second copy in production |
 
 **Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). RDS is accepted (the database deployed). Fargate is accepted too: the migration task and the server ran on 2026-12-21.
 
@@ -74,7 +74,7 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 
 ### How the servers get deployed
 
-The server is put on preview and production by GitHub Actions through a short-lived AWS role (no stored keys), as explained in [deploy-flow.md](./deploy-flow.md) and [decision 0099](./decisions/0099-deploy-pipeline.md). Preview deploys after a change to `backend/` reaches `main`, and since 2026-12-21 the owner's `PREVIEW_DEPLOY_ENABLED` is set. Production only by a manual run that waits for the owner's approval. The AWS setup itself (`cdk deploy`) and every app build stay with the owner.
+The server is put on preview and production by GitHub Actions through a short-lived AWS role (no stored keys), as explained in [deploy-flow.md](./deploy-flow.md) and [decision 0099](./decisions/0099-deploy-pipeline.md). Preview deploys after a change to `backend/` reaches `main`, and since 2026-12-21 the owner's `PREVIEW_DEPLOY_ENABLED` is set. Production only by a manual run; the owner's approval step (a required reviewer on the GitHub Environment) is not set up yet. The AWS setup itself (`cdk deploy`) and every app build stay with the owner.
 
 ## Development: what runs where
 
@@ -86,8 +86,8 @@ The server is put on preview and production by GitHub Actions through a short-li
 | Who may do what (the rules) | **Our NestJS server**, run with `npm run start:dev` in `backend/` | This computer | Free | Built |
 | Sign-in | **Amazon Cognito** (no official local copy exists) | Development AWS account | Free up to 10,000 active people a month | Built by hand in development; written as code for preview and production ([0095](./decisions/0095-sign-in-pool-as-code.md)) |
 | Photos and videos | **Amazon S3** | Development AWS account | Charged per stored gigabyte and request, cents with practice files | Built by hand in development; written as code for preview and production ([0096](./decisions/0096-media-bucket-as-code.md)) |
-| Live updates | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use | Planned |
-| Push notifications | **Amazon SNS** (iPhone first, decision [0102](./decisions/0102-real-push-notifications-iphone-first.md)) | Development AWS account | Free up to one million notifications a month | Planned |
+| Live updates | **AWS AppSync Events** | Development AWS account | Charged per message and connection time, cents with practice use | Planned, not set up anywhere |
+| Push notifications | **Amazon SNS** (iPhone first, decision [0102](./decisions/0102-real-push-notifications-iphone-first.md)) | Preview, not development ([0110](./decisions/0110-real-push-in-preview-iphone-first.md)) | Free up to one million notifications a month | Not used in daily work |
 | Emails (invites, password reset) | **Cognito's own emails** today; **Amazon SES** later (sandbox: sends only to checked addresses) | Development AWS account | Charged per email, cents with practice use | Cognito emails built, SES planned |
 | Looking at the data | Drizzle Studio (`npm run db:studio` in `backend/`) | This computer | Free | Built |
 
@@ -96,11 +96,11 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 **Good to know for daily work:**
 
 - Signing in during development **needs the internet**, because Cognito lives in the development AWS account.
-- The full AWS setup (API Gateway front door, Fargate server, RDS PostgreSQL database; the network and database are already written as code in `infra/`, decision 0094) is **switched on in the development account only when we test the whole setup on AWS**, for example before a release. The AWS CDK builds it in minutes and takes it down again; the data is fake, so nothing of value is lost.
+- The full AWS setup (API Gateway, Fargate server, RDS PostgreSQL) is **not** run in the development account: nothing from `infra/` is deployed there. It is tried in preview.
 
 ## Keeping development almost free
 
-**Cost estimate:** worked out from AWS's own price list for the UAE region on 2026-12-07, for 20 to 50 people: [the AWS cost page](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#costs) in "Al Leith Racing: how the system works" (a private page for the owner and developers).
+**Cost estimate:** worked out from AWS's own price list for the UAE region on 2026-12-07, for 20 to 50 people: [the AWS cost page](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#costs) in "Al Leith Racing: how the system works" (a private page for the owner and developers). The rows marked "as written in `infra/`" are newer than the other planning figures.
 
 | Setup | Cost (USD) |
 |---|---|
@@ -114,14 +114,14 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 | Production, with a load balancer (later, only if traffic needs it) | About 70 a month |
 
 - **Daily work costs almost nothing:** the server and database run on this computer, and the per-use AWS parts cost cents with practice accounts and fake data.
-- **The full AWS setup costs money every hour it is on**, mostly the server, the database and the public internet address. It is switched off after each test.
+- **The full AWS setup costs money every hour it is on**, mostly the server, the database and the public internet address. Preview stays on and is paid from credits.
 - **No NAT Gateway** (an hourly charge that is easy to miss), as decided in [0035](./decisions/0035-aws-only.md).
 - **A budget alarm is set before anything is created**, with emails at several amounts so a part left on by mistake is caught early.
 - **New-account credits:** AWS gives a new customer $100 in credits, and up to $100 more for finishing set-up activities (AWS Free Tier page, checked 2026-12-07). Development needs about $9 a month, so the credits cover it.
 - **The development account uses the AWS Free plan (owner's choice, 2026-12-07).** Nothing is charged to the card. The account closes after 6 months or when the credits run out, whichever comes first, and AWS keeps its content for 90 days. That risk is small here: the data is fake and the setup is code that rebuilds it. Guards:
   - A reminder one month before the 6 months end, to decide whether to upgrade to the Paid plan.
   - No AWS Organization while on the Free plan: joining one moves the account to the Paid plan and ends the credits at once ([0035](./decisions/0035-aws-only.md)).
-  - AWS Fargate is not named on the Free plan's service list, so the first full test confirms it works. If it does not, Fargate is tested after upgrading, or in the production account. Production uses Fargate either way.
+  - AWS Fargate is not named on the Free plan's service list, but the preview deploy showed it works on 2026-12-21.
   - IAM Identity Center is not offered on the Free plan. Daily work uses an IAM user with MFA instead of the root account.
   - Features that span more than one region are not offered on the Free plan. Development uses one region only (Stockholm for now), so nothing is lost.
 - **Production is separate and paid from day one:** it runs day and night with real data and gets its own estimate and budget alarm before launch.

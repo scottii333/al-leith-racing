@@ -2,7 +2,7 @@
 
 **In plain words:** this page shows the database the AWS backend will have: every table, how the tables link, who may read or change each one, and where data travels between the phone and AWS. It is the plan to agree on **before** anything is built.
 
-**State:** Plan agreed (owner's decisions 2026-12-08, section 8). **All 17 tables built on 2026-12-08** in `backend/` as Drizzle migration files, with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Addresses built for every table the app uses: horses, race entries, updates, wins, the race calendar, notifications, phones, the team, accounts with the admin's tools, and the admin record (inviting through Cognito since 2026-12-15); sending push is built (2026-12-22, decision 0112); live notifications come with AWS. The public facts still live in the app's code until they are copied into the database. AWS comes later ([decision 0035](./decisions/0035-aws-only.md)). Once `backend/` is deployed, the table diagrams are **generated from its migration files** and replace the hand-written ones below ([spec.md](./spec.md), section 1).
+**State:** Plan agreed (owner's decisions 2026-12-08, section 8). **The first 17 tables were built on 2026-12-08** (22 today) in `backend/` as Drizzle migration files, with a test for each rule ([decision 0049](./decisions/0049-nestjs-api-setup.md), [backend architecture](../../backend/docs/architecture.md)). Addresses built for every table the app uses: horses, race entries, updates, wins, the race calendar, notifications, phones, the team, accounts with the admin's tools, and the admin record (inviting through Cognito since 2026-12-15); sending push is built (2026-12-22, decision 0112); live updates (AppSync Events) are not built. The public facts are in the database and served by `GET /content` (2026-12-20). Deployed to Preview on AWS; production is not set up yet ([decision 0035](./decisions/0035-aws-only.md)). Generating the table diagrams **from the migration files**, to replace the hand-written ones below, is still to do ([spec.md](./spec.md), section 1).
 
 **As pages to view** (in "Al Leith Racing: how the system works", for the owner and developers only): [the database as built, with its data flows](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database) and [this first plan](https://claude.ai/artifact/4XnfXRuhFEHPHY5BU2nFPy#database-plan).
 
@@ -20,7 +20,7 @@ There are three separate copies of the database: development (fake data), previe
 
 ## 2. The tables
 
-18 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the public-content tables (`trainers`, `horses`, `trainer_horses`, `wins`, `win_trainers`, `stable_facts`, `race_days`, `race_day_races`) live in the `content` schema since 2026-12-20 (decisions 0063 and 0092; section 8 below). In the table below a table named `horses` is the app's own unless it says public. The two horse tables are different tables: `app.horses` (a trainer's horse) and `content.horses` (a horse in a public win or on the Team page).
+22 tables in four groups. "One row is" says what a single line in the table means. The 14 tables of the app's people (accounts and everything they do in the app) live in the `app` schema; the public-content tables (`trainers`, `horses`, `trainer_horses`, `wins`, `win_trainers`, `stable_facts`, `race_days`, `race_day_races`) live in the `content` schema since 2026-12-20 (decisions 0063 and 0092; section 8 below). In the table below a table named `horses` is the app's own unless it says public. The two horse tables are different tables: `app.horses` (a trainer's horse) and `content.horses` (a horse in a public win or on the Team page).
 
 | Group | Table | One row is | Rules it holds |
 |---|---|---|---|
@@ -361,13 +361,13 @@ erDiagram
 
 | Table | Visitor | Trainer | Owner | System admin | Server |
 |---|---|---|---|---|---|
-| `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, role, status; own agreement to the community rules), D (remove) | — |
-| `trainers` | R | R | R | R; C U if decision 1 is yes | — |
+| `profiles` | — | R own and names of people in likes and comments; U own photo, own agreement to the community rules (R23) | Same as trainer | C (invite), R, U (name, status; own agreement to the community rules), D (remove) | — |
+| `trainers` | R | R | R | R; C U (hide, never erase) | — |
 | `horses`, `horse_trainers` | — | C, R own; U D the horses they added, D being a hide the admin can undo ([decision 0077](./decisions/0077-trainer-edits-and-removes-a-horse.md)) | R all | R all; brings a removed horse back (in `audit_log`) | — |
-| `wins`, `win_trainers` | R | R | R | C U D if decision 1 is yes | — |
+| `wins`, `win_trainers` | R | R | R | C U D | — |
 | `race_entries` | — | C R U D own | R all | R all | — |
 | `horse_wins` | — | C R U D (a hide the admin can undo) on the horses they added; R on the horses they train | R all | R all; brings a removed win back (in `audit_log`) | — |
-| `race_days`, `race_day_races` | — | R | R | C U D if decision 1 is yes | — |
+| `race_days`, `race_day_races` | — | R | R | C U D | — |
 | `updates`, `update_media` | — | C, R own; D own ? | R all | R all; D ? | U (video ready) |
 | `update_likes` | — | C D own, R on updates they see | Same | Same | — |
 | `update_comments` | — | C (also a reply, to a comment of the same update), R on updates they see; U, D own | Same | Same; D any | — |
@@ -401,6 +401,8 @@ flowchart LR
 ```
 
 ### 5.2 Level 1: the parts inside, with trust boundaries
+
+This diagram is the plan. CloudFront, WAF and AppSync Events in it are **not built**: files are reached by short-lived S3 links today, and nothing is live.
 
 ```mermaid
 flowchart LR
@@ -439,7 +441,7 @@ flowchart LR
   P2 -- "who to notify" --> P3
   P3 --> X
   X -- "notification" --> U
-  P2 -- "invite, change role" --> D3
+  P2 -- "invite, disable, delete account" --> D3
 
 ```
 
@@ -453,7 +455,7 @@ STRIDE is the standard list of six things that can go wrong on each arrow that c
 | **T**ampering: changing data on the way or sending bad data | A trainer edits a request to add a race for someone else's horse | Our API checks every input and that the horse is theirs (R7); the database repeats the limits as checks |
 | **R**epudiation: denying an action | "I never changed that role" | `audit_log`, written by our API, never changed |
 | **I**nformation disclosure: seeing what you should not | A trainer opens another trainer's update by its link | Our API checks the role on every read (R3); ids cannot be guessed; files only through short-lived signed links; the database is not on the internet |
-| **D**enial of service: flooding | Thousands of requests a second | AWS WAF on production, rate limits inside our API |
+| **D**enial of service: flooding | Thousands of requests a second | Rate limits at API Gateway and inside our API; AWS WAF on production is planned, not built |
 | **E**levation of privilege: getting more rights | An owner tries to make themselves admin | Roles and names change only through the admin's screens, checked by our API and recorded in `audit_log`; the app cannot set a role |
 
 ## 7. How it is built (the standard way)

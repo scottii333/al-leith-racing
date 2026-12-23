@@ -174,7 +174,7 @@ Home, Trainers, Horses and Account each keep their own history, so a horse or a 
 
 The admin entering a horse's details, paging a profile's updates past the newest 50.
 
-## Photos (rule R29, built 2026-12-19, not yet tried against our server)
+## Photos (rule R29, built 2026-12-19, tried with our server on the simulator)
 
 **In plain words:** a trainer can give the horses they added one photo each, and everyone can have their own profile photo. Where there is a photo the app shows it; where there is none it shows the logo or the swirl, as before. On a horse's card, tile or picker the photo sits in the swirl's circle.
 

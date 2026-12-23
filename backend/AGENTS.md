@@ -25,7 +25,7 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app (JSON logs, shutdown hooks) and listens on `PORT`; `src/app.module.ts` joins the settings (`src/config/env.ts`, checked with Zod), the database (`src/database/`, Drizzle on PostgreSQL 18) and the health checks (`src/health/`). Unit tests sit beside the code as `*.spec.ts`; full-server tests are in `test/` and need `npm run db:up`. Project rules: `CLAUDE.md`.
+In this project, `src/main.ts` creates the app (JSON logs, shutdown hooks) and listens on `PORT`; `src/app.module.ts` joins the settings (`src/config/env.ts`, checked with Zod), the database (`src/database/`, Drizzle on PostgreSQL 18) and the health checks (`src/health/`), plus one folder per feature (`docs/architecture.md`). Unit tests sit beside the code as `*.spec.ts`; full-server tests are in `test/` and need `npm run db:up`. Project rules: `CLAUDE.md`.
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 

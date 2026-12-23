@@ -6,7 +6,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 
 > **In plain words:** this folder explains the phone app so that anyone, including non-technical readers, can understand it. New to a word? See the [glossary](./glossary.md).
 >
-> **Where things stand (2026-12-16):** the app's screens, navigation, both languages and both themes are built. Sign-in (and Face ID or fingerprint) uses Amazon Cognito in the development AWS account. Our own API in `backend/` ([decision 0049](./decisions/0049-nestjs-api-setup.md)) runs on this computer, and the app already gets accounts, races, horses, notifications and the admin's member list from it; the rest moves to it next, then everything moves to AWS ([decision 0035](./decisions/0035-aws-only.md)). Status per part: [system-overview.md](./system-overview.md).
+> **Where things stand (2026-12-23):** the app's screens, navigation, both languages and both themes are built. Sign-in (and Face ID or fingerprint) uses Amazon Cognito in the development AWS account. Our own API in `backend/` ([decision 0049](./decisions/0049-nestjs-api-setup.md)) serves the members' area and the public content. It runs on this computer for development and on AWS for Preview; production is not set up yet ([decision 0035](./decisions/0035-aws-only.md)). Status per part: [system-overview.md](./system-overview.md).
 
 ## Start here (rules and decisions)
 
@@ -16,7 +16,7 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [spec.md](./spec.md) | The single source of truth: what the app does, who may do what, the numbered business rules and their tests, and where every other part of the specification lives |
 | [system-overview.md](./system-overview.md) | To see the whole system: parts, backend, environments, what is built vs planned |
 | [data-flow.md](./data-flow.md) | To see what happens after a tap and where the data goes |
-| [database.md](./database.md) | To see the planned database: every table, who may change it, and where data crosses a trust boundary |
+| [database.md](./database.md) | To see the database: every table, who may change it, and where data crosses a trust boundary |
 | [architecture.md](./architecture.md) | Before adding a file or a feature: layers, folders, boundaries |
 | [responsive.md](./responsive.md) | Before designing any screen: the phone rules (phones only, no tablets) |
 | [design-system.md](./design-system.md) | Before styling a screen: tokens and the "modern, not generic" design review |
@@ -57,7 +57,7 @@ Two kinds of diagrams, both kept current by rule:
 | The trainers by country, and a trainer's sheet with a short bio and horses | `src/features/team/` | [team-screen.md](./team-screen.md) |
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The public wins, Team trainers, horses and stable numbers as one answer from our server (reader, loader, bundled snapshot) | `src/lib/content/`, `src/lib/api/client.ts` (`createPublicClient`), `scripts/content-snapshot.mjs` | [data-flow.md](./data-flow.md#9-reading-the-public-wins-team-and-horses-reading-and-the-public-screens-built-2026-12-20), [decision 0092](./decisions/0092-cms-for-public-content.md) |
-| The first screen with the photos and the Explore button | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
+| The first screen with the photos and the slide to start | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
 | The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
 | Search: quick picks (horses, trainers, places) before typing; wins and trainers as photo cards, with All / Wins / Team chips | `src/app/search.tsx`, `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
@@ -67,7 +67,7 @@ Two kinds of diagrams, both kept current by rule:
 | Members' Horses tab, a horse's page, profiles (Account), Edit profile, the Trainers row and page | `src/features/horses/`, `src/features/horse-wins/` (a horse's Record), `src/features/profile/`, `src/features/community/` | [horses-and-profiles.md](./horses-and-profiles.md) |
 | A post's own page, comments and likes, Notifications, New post, Settings (password, Face ID, language, contact, sign out, delete account) | `src/features/post/`, `src/features/notifications/`, `src/features/new-post/`, `src/features/settings/` | [posts-notifications-settings.md](./posts-notifications-settings.md) |
 | The system admin's tools: Members, a member's page, Invite, Correct name, Remove access, Admin record | `src/features/admin/`, `src/app/members/(home,races,trainers,horses,account)/admin-*` | [admin.md](./admin.md) |
-| Opening a tapped notification (the Test notifications page was removed 2026-12-20), and telling our server about this iPhone for push (not on a screen yet) | `src/lib/notifications/`, `src/lib/api/devices.ts` | [posts-notifications-settings.md](./posts-notifications-settings.md), [decision 0102](./decisions/0102-real-push-notifications-iphone-first.md) |
+| Opening a tapped notification (the Test notifications page was removed 2026-12-20), and telling our server about this iPhone for push | `src/lib/notifications/`, `src/lib/api/devices.ts` | [posts-notifications-settings.md](./posts-notifications-settings.md), [decision 0102](./decisions/0102-real-push-notifications-iphone-first.md) |
 | The development test accounts (admin, owner, trainer) and the roles | The development Cognito pool; roles in our API's database (`backend/`) | [local-accounts.md](./local-accounts.md) |
 | Colours, spacing, text sizes | One JSON file | [design-system.md](./design-system.md) |
 | The button and text box | `src/components/ui/` | [shared-pieces.md](./shared-pieces.md) |
@@ -83,18 +83,18 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | Folder | What lives there | Exists now? |
 |---|---|---|
 | `src/app/` | Screens. One file = one address. `_layout.tsx` is the frame. | Yes |
-| `src/features/<name>/` | Everything for one feature | Yes: `sign-in/`, `home/` |
+| `src/features/<name>/` | Everything for one feature | Yes, one folder per feature |
 | `src/components/ui/` | Small blocks used by several features | Yes: button, text field |
 | `src/components/navigation/` | The bottom menu (`FloatingTabBar`), its shrink while scrolling, the sliding highlight and hold-and-slide, with their tested rules | Yes ([decisions 0053](./decisions/0053-android-floating-capsule.md), [0061](./decisions/0061-public-menu-shrinks-on-scroll.md), [0062](./decisions/0062-apple-tab-bar-on-its-own.md) and [0069](./decisions/0069-members-menu-floats.md)) |
 | `modules/` | Our own small native modules, in Swift. Only `glass-tab-bar/`: Apple's tab bar for both bottom menus. A change here needs a new build (`npx expo run:ios`) | Yes ([decision 0062](./decisions/0062-apple-tab-bar-on-its-own.md)) |
 | `src/components/shared/` | Larger shared pieces | Not yet |
 | `src/hooks/` | Shared helpers that read the phone's settings | Yes |
-| `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Not yet |
+| `src/lib/` | Facts and types, sign-in, storage, data access, config. The only place that knows the cloud provider. | Yes |
 | `src/constants/` | `tokens.json` (every design value) and `theme.ts` | Yes |
 | `src/i18n/`, `src/messages/` | The words, English and Arabic | Yes |
 | `assets/images/` | App icon, launch picture (photos later) | Yes (icons only) |
 | `src/assets/` | Pictures used on screens: logo, photos, the profile cover (`profile/cover.jpg`), and our own menu icons (`icons/`, the Android horse). The win and team photos have small copies in `thumbs/`: after adding or changing one of those photos, run `node scripts/make-thumbnails.mjs` and add its `thumb` next to its `photo` in `src/lib/data/` | Yes |
-| `.maestro/` | Automatic checks that tap through the app | Yes: sign-in |
+| `.maestro/` | Automatic checks that tap through the app | Yes, one flow file per feature |
 | `docs/` | This guide | Yes |
 
 ## Common updates — what to edit

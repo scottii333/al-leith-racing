@@ -20,8 +20,8 @@ To use them on this computer, our API must be running (`npm run db:up`, then `np
 |---|---|
 | `user` | The default for a new profile. No access to the members' area. |
 | `owner` | Shown as "Al Leith Racing Member". Sees every trainer's updates, races and horses. |
-| `trainer` | Posts video updates and adds their own races and horses. Sees only their own. |
-| `system_admin` | Manages accounts with the admin tools ([admin.md](./admin.md)) and adds wins and race days. Otherwise sees what an owner sees. |
+| `trainer` | Posts updates (photos and videos) and adds their own races and horses. Sees only their own. |
+| `system_admin` | Manages accounts with the admin tools ([admin.md](./admin.md)) and manages the public content, including wins ([admin.md](./admin.md)); race days have server addresses but no screen. Otherwise sees what an owner sees. |
 
 The role lives in our database (`backend/`), not in Cognito, and our server reads it on every request. Nobody changes a role after the invite ([decision 0079](./decisions/0079-role-is-fixed-at-the-invite.md)), and nobody can make anyone an admin ([backend security](../../backend/docs/security.md), API3).
 

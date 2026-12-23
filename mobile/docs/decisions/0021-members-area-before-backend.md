@@ -1,6 +1,6 @@
 # 0021 — Build the members' area before real sign-in, open only in the development build
 
-**State:** Accepted (asked for by the owner, 2026-11-07)   **Date:** 2026-11-07
+**State:** Replaced by [0028](./0028-real-sign-in.md) (2026-11-09). First accepted (asked for by the owner, 2026-11-07)   **Date:** 2026-11-07
 
 **In plain words:** the screens for signed-in members and owners are built now, before our server exists, so the owner can see and judge them on a phone. Until real sign-in works, the Sign in button opens this area **only in our development build** (the test version on our own phones). In an app released to the stores, the button does nothing and the members' area sends anyone back to the public app.
 

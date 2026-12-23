@@ -1,6 +1,6 @@
 # 0086 — Replies to comments: one level only
 
-**State:** Accepted (owner's choice, 2026-12-19). Server built; app planned.   **Date:** 2026-12-19
+**State:** Accepted (owner's choice, 2026-12-19). Server and app built 2026-12-19.   **Date:** 2026-12-19
 
 **In plain words:** a member can reply to a comment on an update. A reply is a comment under a comment, and that is as deep as it goes: nobody replies to a reply. Removing a comment removes its replies with it, and bringing it back brings them back. The person whose comment was answered gets a notification.
 

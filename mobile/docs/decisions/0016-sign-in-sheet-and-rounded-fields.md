@@ -1,6 +1,6 @@
 # 0016 — Sign in as a bottom sheet, with rounded fields
 
-**State:** Accepted (owner's request)   **Date:** 2026-11-05
+**State:** Partly replaced: Sign in is full screen since 2026-11-07, and the field shape is in [0070](./0070-filled-input-fields.md). First accepted (owner's request)   **Date:** 2026-11-05
 
 **In plain words:** tapping "Sign in" on Home now slides a panel up from the bottom instead of opening a whole new page. The boxes and buttons in it have fully rounded ends.
 

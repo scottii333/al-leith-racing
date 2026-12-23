@@ -11,13 +11,13 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 | Risk | What we do | State |
 |---|---|---|
 | A secret is read from the app file | No secrets in the app. Only public values. | Rule in place |
-| Someone steals a sign-in pass from the phone | Keep it only in the phone's locked box (secure storage) | Planned |
-| Someone reads or changes other people's data | Our API (NestJS) checks the sign-in pass on every request, reads the person's role from our database and decides what they may do. The apps never reach the database. The database itself also refuses some wrong changes, such as a trainer's race entry for someone else's horse ([backend security](../../backend/docs/security.md)). | Built on this computer; on AWS planned |
-| Bad input breaks or attacks the system | Check every input in the app and again on the server | Planned |
-| Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server side Planned |
+| Someone steals a sign-in pass from the phone | Keep it only in the phone's locked box (secure storage) | Built (`src/lib/auth/secure-storage.ts`) |
+| Someone reads or changes other people's data | Our API (NestJS) checks the sign-in pass on every request, reads the person's role from our database and decides what they may do. The apps never reach the database. The database itself also refuses some wrong changes, such as a trainer's race entry for someone else's horse ([backend security](../../backend/docs/security.md)). | Built: on this computer and in Preview on AWS; production not set up yet |
+| Bad input breaks or attacks the system | Check every input in the app and again on the server | Built (app forms and server schemas) |
+| Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server reached over HTTPS (API Gateway, Preview); production not set up yet |
 | A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
-| Development mistakes touch real data | Separate development and live data, different keys | Planned |
-| Personal data is collected carelessly | Collect only what a feature needs, say so first | Nothing collected yet |
+| Development mistakes touch real data | Separate development and live data, different keys | Partly: development and Preview are separate; production not set up yet |
+| Personal data is collected carelessly | Collect only what a feature needs, say so first | Personal data is collected: see [privacy-facts.md](./privacy-facts.md) |
 
 ## Rules
 
@@ -53,7 +53,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - Every secret (the database password, signing keys) lives only in AWS secret storage (SSM Parameter Store or Secrets Manager), never in files in the repository and never in an app. **No AWS access key ever ships in an app.**
 - Give the API and every AWS part the smallest permissions they need (least privilege, IAM roles, no shared users).
 - The database is in a private network: only our API can reach it. Photos and videos sit in a private S3 bucket and are reached only through short-lived signed links.
-- Production sits behind AWS WAF (request limits, known attacks). Cognito open sign-up is off: the system admin invites every account.
+- **Planned, not built:** a web firewall (AWS WAF, request limits and known attacks) on production. It needs CloudFront in front of the API first and must be done before real traffic ([infra README](../../infra/README.md), "Not built yet"). Cognito open sign-up is off: the system admin invites every account.
 - GitHub Actions reaches AWS with OIDC (short-lived access), never with stored keys.
 - Log what happened, never passwords, tokens or personal data.
 - The API's own packages are audited and updated on the same schedule as the app's ([maintenance.md](./maintenance.md)).
@@ -74,10 +74,11 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 - **Known issues, checked 2026-12-05.** Before this check `npm audit` for the app listed 31 findings, including **1 critical** (`cross-spawn`) and **1 high** (`ws`), all in build and test tools. `npm audit fix` and Expo's own update (`npx expo install --fix`, Expo 58.0 → 58.1) cleared those and every other one they could. **22 moderate remain, none high.** All are the `glob` and `minimatch` helpers inside Jest (tests) and Expo's build fingerprint tool, which never ship inside the app file. Clearing them needs Jest's next major version, which Expo does not support yet, and the automatic fix (`npm audit fix --force`) would downgrade Expo, so we do **not** run it. Recheck at each Expo upgrade. The website (`client/`) went from 17 findings to 4 moderate, all inside Lighthouse CI, its speed-test tool, which is already on its newest version.
 
 ### Notifications
-- **No push tokens are collected yet** (2026-11-14). The app does not ask Apple for the push permission; the development-only test page was removed on 2026-12-20 ([decision 0102](./decisions/0102-real-push-notifications-iphone-first.md)).
-- The phone's push address is Apple's own address for this phone, sent only to our API (`POST /devices`), never to a third party, and checked to be Apple-shaped before it is sent. A phone with no account is sent with no pass at all, so no pass can leak through it (`src/lib/api/visitor-client.ts`). Nothing in the address or the push is logged.
+- **Push is built for iPhone, in the Preview app** (2026-12-22, [decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)). Arrival on a real phone is not yet confirmed. Android phones are not registered.
+- The app asks before the phone's own permission question: a signed-in member after sign-in, a visitor from the bell. Only after a yes does it send the phone's push address and language to our API (`POST /devices`), which keeps them in its database. A phone with no account is sent with no pass at all (`src/lib/api/visitor-client.ts`).
+- Our server gives the address to Amazon SNS, which passes the push to Apple. At sign-out the app first asks our server to forget the phone; deleting the account removes it too.
+- A push is one short, general sentence with no names and never a comment's words, because a lock screen can be seen by anyone (`backend/src/push/push-words.ts`).
 - A tapped notification carries only a kind and ids; the app builds the page itself (`src/lib/notifications/push-path.ts`, ids escaped) and `in-app-path.ts` checks it is a plain page of this app (never a website), else the Notifications page opens. Members' pages still need sign-in.
-- When real push comes: the phone's push token goes only to our API after sign-in, is deleted on sign-out, and a notification never carries private details beyond what the lock screen may show.
 
 ### Privacy
 - Collect only what a feature truly needs, and say plainly what and why before collecting it.
@@ -90,12 +91,12 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 |---|---|---|
 | STORAGE | Sensitive data kept safely on the phone | Built: the sign-in pass is kept only in the phone's secure storage (Keychain / Keystore), and a damaged pass counts as signed out (rule R12) |
 | CRYPTO | Use proven encryption, never invent our own | Rule: use the phone's and provider's, never write our own |
-| AUTH | Sign-in is done correctly, server decides | Built in development: Amazon Cognito does sign-in, our API checks the pass on every request and takes the role from our database, never from the pass (since 2026-12-15, [0050](./decisions/0050-api-sign-in-and-permissions.md)), and the optional Face ID or fingerprint unlock is built (rule R11). Preview and production planned ([0035](./decisions/0035-aws-only.md)) |
-| NETWORK | Secure connections only | Planned |
+| AUTH | Sign-in is done correctly, server decides | Built in development: Amazon Cognito does sign-in, our API checks the pass on every request and takes the role from our database, never from the pass (since 2026-12-15, [0050](./decisions/0050-api-sign-in-and-permissions.md)), and the optional Face ID or fingerprint unlock is built (rule R11). Also set up for Preview; production not set up yet ([0035](./decisions/0035-aws-only.md)) |
+| NETWORK | Secure connections only | Built: a store build refuses plain http; the Preview server is reached over HTTPS |
 | PLATFORM | Safe use of phone features, links and inputs | Partly (link rules written) |
 | CODE | Safe, up-to-date code and tools | Built (locked versions, audits, lint) |
 | RESILIENCE | Hard to reverse-engineer or tamper with | Not targeted yet. Needs a decision: usually only for apps that hold money or very sensitive data. |
-| PRIVACY | Respect people's data | Rule written, nothing collected yet |
+| PRIVACY | Respect people's data | Partly: personal data is listed in [privacy-facts.md](./privacy-facts.md) and the website policy is written; a lawyer still has to read it |
 
 ## Before any release
 

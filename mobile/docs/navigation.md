@@ -98,7 +98,7 @@ flowchart LR
   bar -->|"Sign in (does not switch)"| signin["Sign in<br/>(full screen, slides up)"]
   home -->|"Search button"| search["Search<br/>(over Home, keyboard ready)"]
   search -->|"Back"| home
-  signin -->|"Sign in (development build only)"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
+  signin -->|"Sign in"| members["Members' area: Updates, Races, Horses, Account (+ for trainers)"]
   members -->|"+ (trainers, built)"| newpost["New update"]
   signin -->|"Back"| home
   link["A link or notification"] -->|"+native-intent names the tab"| page["The page, with its tab's first page under it"]

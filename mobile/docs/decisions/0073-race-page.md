@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choice, 2026-12-16). Built the same day: the page, tappable race cards, and race notifications that open it. Remove race on the page is the next step.   **Date:** 2026-12-16
 
+**Update 2026-12-23:** Remove race, called the next step above, is built ([0074](./0074-trainer-edits-and-removes-a-race.md)).
+
 **In plain words:** until now a race was only a card in the Races list, and tapping it did nothing. Now a card, or the notification about a new race, opens that race on its own page. The race is drawn as a navy ticket: racecourse, race name and date at the top, then time, distance and class under a torn edge. Under the ticket are the horse (it opens the horse's page) and, for owners and the system admin, the trainer. The owner compared three choices on the design canvas on 16 December ([Race page](https://claude.ai/artifact/T9q72H8x9QbG1yrc373ubE#page-racepage)) and chose A, the race ticket.
 
 ## What we decided

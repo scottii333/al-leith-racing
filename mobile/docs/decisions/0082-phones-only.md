@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choice, 2026-12-18)   **Date:** 2026-12-18
 
+**Update 2026-12-23:** The tablet code was removed on 2026-12-20 (issue #360, now closed).
+
 **In plain words:** the app is made for phones and will only be released for phones. We stop designing, building and testing for tablets (iPad and Android tablets). The app is always upright. This replaces [0010](./0010-tablet-rotation.md), which let tablets turn sideways.
 
 ## What we decided

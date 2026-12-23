@@ -31,7 +31,7 @@ To add an icon, find it on [phosphoricons.com](https://phosphoricons.com) and ad
 
 ## GlassPill — `src/components/ui/glass-pill.tsx`
 
-A pill-shaped button used on the [welcome screen](./welcome-screen.md) (the Explore button) and on the top of Home (Notifications and Search).
+A pill-shaped button used on the top of Home (Notifications and Search), page headers and sheets.
 
 | Option | What it does |
 |---|---|

@@ -1,6 +1,6 @@
 # The deploy flow: how a change reaches testers and the stores
 
-**In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Nothing here is switched on yet: the accounts, the servers and the GitHub settings below do not exist until the owner makes them, one small step at a time.
+**In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Each step is made by the owner, one small step at a time.
 
 **State (2026-12-21):** preview is switched on and has deployed once by GitHub (image, migration, service, health check all passed; the three tries are in [aws-setup.md](./aws-setup.md), step 17). Production is not set up yet. The AWS setup (`infra/`) has the network, database, sign-in, files, server and the GitHub sign-in role as code. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
 
@@ -9,7 +9,7 @@
 | Place | AWS account | Who uses it | Data |
 |---|---|---|---|
 | Development | "Al Leith Racing Development" (hand-made) | The owner and Claude, daily | Fake data. The server and database run on this computer. |
-| Preview | Its own project, Stockholm for now ([decision 0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Testers on TestFlight and Google Play testing | Fake and demo data only |
+| Preview | Its own project, Stockholm for now ([decision 0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Testers on TestFlight and Google Play testing | The public content only, no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)) |
 | Production | Its own account, UAE | Everyone, from the stores | Real data |
 
 Each place has its own AWS account, so its own keys, database, sign-in pool, photo bucket and bill. A tester signs in to the preview pool; the production server only accepts passes from the production pool, so a tester pass is refused there. The preview app is a separate app on the phone (`com.alleithracing.app.preview`, named "Al Leith Preview") that only knows the preview server ([decision 0093](./decisions/0093-app-builds-per-environment.md)).
@@ -53,6 +53,8 @@ The deploy role can run any code a deploy workflow run tells it to, with the pro
 
 State checked read-only on 2026-12-20: environments `Preview` and `Production` exist with **no reviewers and no branch limit** (they look like the ones Vercel made, and the case of the names differs from the workflow's `preview` and `production`); `main` has **no protection**; workflow default permission is read-only and Actions cannot approve pull requests (good); secret scanning and push protection are on (good); "require actions pinned to a commit" is off.
 
+**State checked read-only on 2026-12-23:** the repository is public; `Preview` and `Production` still have no reviewers and `main` is still not protected. If the repository is made private again on the free plan, GitHub does not offer required reviewers or branch protection. The workflow uses the name `production` today, so another name (below) needs code changes: owner to decide before the first production deploy.
+
 **1. The Environment `production` (Settings, Environments)**
 - [ ] A name Vercel does not use, for example `production-server`: Vercel's `Production` already exists with no rules, and GitHub ignores letter case in Environment names. The AWS trust rule compares the name letter for letter, so the workflow, the trust and GitHub must all use the same one.
 - [ ] "Required reviewers": the owner. While the owner is the only developer, leave "Prevent self-review" off (otherwise nobody could approve); turn it on and add the second person when one joins.
@@ -81,7 +83,7 @@ State checked read-only on 2026-12-20: environments `Preview` and `Production` e
 
 ## What the workflow does, in plain words
 
-1. Checks the settings exist and that the commit is already on `main` (so only reviewed code can be deployed).
+1. Checks the settings exist and that the commit is already on `main` (`main` is not protected today, so this does not yet prove the code was reviewed).
 2. Gets a pass from AWS that lasts at most one hour. GitHub proves who it is with a short-lived token; AWS accepts it only for this repository, this workflow, the `main` branch and this place's GitHub Environment.
 3. Builds the server image from `backend/` and sends it to the place's image store, tagged with the commit id. A repeat run for the same commit reuses the image.
 4. Makes a new version of the server's definition that differs only in the image (the owner's own settings stay).
@@ -95,7 +97,7 @@ Rolling back: deploy the previous good commit the same way. A database change is
 
 | Who | Gets | Environment | Why |
 |---|---|---|---|
-| Internal and external testers (TestFlight, Google Play internal and closed testing) | The **preview** app | Preview | A separate app, server and database with demo data: nothing they do touches live data. Their invitations come from the preview admin. |
+| Internal and external testers (TestFlight, Google Play internal and closed testing) | The **preview** app | Preview | A separate app, server and database with no sample data: nothing they do touches live data. Their invitations come from the preview admin. |
 | Apple App Review and Google Play review of the store app | The **store** app with two review accounts (an owner and a trainer, never an admin) | **Production** | Both stores test the exact app that ships, and it talks to the production server. Switching servers only for reviewers is not allowed. So the review accounts live in the production pool. |
 | The owner and Claude | The development build | Development | Fake data on this computer |
 
@@ -107,4 +109,4 @@ EAS builds are started by hand, after the owner's yes, and this stays so: no wor
 
 ## Checks that run before any of this
 
-`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request. The deploy workflow adds no tests of its own: it only deploys what is already on a green `main`. A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:latest`).
+`Infra check` (the AWS setup code and its security rules), `Backend check` (the server and its tests) and `Mobile check` run on every pull request. The deploy workflow adds no tests of its own: it only deploys what is on `main`, and it runs at the same time as `Backend check`, not after it. A workflow file itself is checked with `actionlint` (run locally with `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12`).

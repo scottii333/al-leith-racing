@@ -1,6 +1,6 @@
 # 0026 — Videos in posts
 
-**State:** Accepted (asked for by the owner, 2026-11-08)   **Date:** 2026-11-08
+**State:** Partly replaced: playback by [0030](./0030-tap-to-play-videos.md), post contents updated by [0085](./0085-updates-with-photos-videos-and-a-feeling.md). First accepted (asked for by the owner, 2026-11-08)   **Date:** 2026-11-08
 
 **In plain words:** a post can hold photos and videos together, and you swipe sideways between them. A video plays silently and on repeat while it is the one on screen, as on Instagram. We use Expo's own video player, `expo-video`.
 

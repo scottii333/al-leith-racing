@@ -208,4 +208,4 @@ The full flow (check, send, store the pass, ask our API for the profile, open th
 
 ## Not built yet (on purpose)
 
-"Create account" (the system admin invites every account), the "Use Face ID next time?" question after signing in (Face ID is turned on in Settings for now), and sign in with Apple or Google.
+"Create account" (the system admin invites every account), and sign in with Apple or Google.

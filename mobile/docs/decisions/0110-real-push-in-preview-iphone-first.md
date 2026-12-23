@@ -1,6 +1,8 @@
 # 0110 — Real push in Preview: iPhone first, in small steps, from the code that already saves the notifications
 
-**State:** Proposed (the owner said yes on 2026-12-21 to building it in Preview; step 1 waits for the owner's go)   **Date:** 2026-12-21   **Updates:** [0102](./0102-real-push-notifications-iphone-first.md) (the first try moves from development to Preview)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0104](./0104-preview-in-stockholm-on-the-credits.md), [0108](./0108-preview-has-no-sample-data.md)
+**State:** Accepted (the owner said yes on 2026-12-21 to building it in Preview). Steps 1 to 4 built 2026-12-22; step 5, the check on the owner's iPhone, is still open   **Date:** 2026-12-21   **Updates:** [0102](./0102-real-push-notifications-iphone-first.md) (the first try moves from development to Preview)   **Related:** [0008](./0008-realtime.md), [0035](./0035-aws-only.md), [0104](./0104-preview-in-stockholm-on-the-credits.md), [0108](./0108-preview-has-no-sample-data.md)
+
+**Update 2026-12-23:** The sections "What already exists" and "What is missing" describe 2026-12-21, before the steps were built. Real push is not proven until step 5 passes.
 
 **In plain words:** when someone comments, replies, or a win is added, the person's phone should light up on the lock screen, even with the app closed. The Preview app is a copy of the live one, so we build and try it there, on the owner's own iPhone, with the two test accounts (a trainer posts, the owner's phone buzzes). Android comes after the iPhone works.
 

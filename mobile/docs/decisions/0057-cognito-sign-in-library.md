@@ -1,6 +1,8 @@
 # 0057 — The app signs in to Cognito with amazon-cognito-identity-js version 10
 
-**State:** Accepted (owner's choice, 2026-12-14). Installed and proven on both phones on 2026-12-14; the app's sign-in is not switched yet (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
+**State:** Accepted (owner's choice, 2026-12-14). Installed and proven on both phones on 2026-12-14; the app's sign-in was switched on 2026-12-15 (issue #128). Corrected the same day: it first chose AWS Amplify, before we saw that AWS had released a version 10 rewrite of this library on 2026-12-10.   **Date:** 2026-12-14
+
+**Update 2026-12-23:** `mobile/package.json` now pins version 10.0.3 (a Dependabot update, 2026-12-21), not 10.0.2.
 
 **In plain words:** Cognito is the AWS service that keeps the members' accounts. The app needs a ready-made piece of code (a library) to talk to it: it checks the password without sending it, handles "set a new password" after an invite and "forgot password", and renews the sign-in pass (every 15 minutes since 2026-12-15). We use AWS's own `amazon-cognito-identity-js`, version 10. It is free and open source, and it lives only inside `src/lib/auth`, so no screen knows about it.
 

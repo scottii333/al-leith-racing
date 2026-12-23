@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's preview approved, 2026-11-09); updated 2026-12-15: our server keeps the races, and one Add per screen   **Date:** 2026-11-10
 
+**Update 2026-12-23:** Trainers can now edit and remove their races ([0074](./0074-trainer-edits-and-removes-a-race.md)).
+
 **In plain words:** a trainer's Races tab shows only the races they add for their own horses, soonest first. There is no calendar and no website race days for trainers. A race leaves the list after its day. Owners keep the website's race days until the owner screens are built; then they pick a trainer and see that trainer's races. Preview: https://claude.ai/artifact/LQPjd43qYSqJbwNg57neay (screens 4, 5 and 5b).
 
 ## What we decided

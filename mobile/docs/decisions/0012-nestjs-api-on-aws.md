@@ -2,6 +2,8 @@
 
 **State:** Accepted (approved by the project owner, 2026-11-05). **Partly replaced by [0035](./0035-aws-only.md)** (2026-11-12): our NestJS API on AWS stays, now on ECS Fargate; Supabase behind it is replaced by AWS services. Not built yet.   **Date:** 2026-11-05
 
+**Update 2026-12-23:** The server is now built and runs in Preview on AWS ([0035](./0035-aws-only.md)); "Not built yet" above is old.
+
 **In plain words:** the phone app and the website do not talk to the database directly. They talk to our own server, built with NestJS and hosted on AWS. Our server talks to Supabase, which keeps the database, the sign-in accounts and the files. Supabase does the sign-in itself (the risky part to build by hand); our server only checks that every request carries a valid sign-in pass.
 
 ## What we decided (option "A")
