@@ -22,6 +22,15 @@ Android draws the app edge to edge, under the status bar and under the keyboard,
 - **Sheets keep clear of the tab bar.** On Android the tab bar stays over a sheet opened from a tab, so the comment box and the last rows of Likes and Seen by sit above it (`src/hooks/use-tab-bar-space.ts`, 80dp, Material 3), except while the keyboard covers it. Before the fix the comment box was hidden and nobody on Android could comment.
 - **The clock follows the page.** Dark clock and battery on light pages, white on dark mode, photos and the navy profile top, on both phones. Every screen sets it with the `StatusBar` component (`FocusedStatusBar` for a screen that can sit hidden behind another), never with the navigator's `statusBarStyle` option: Android kept that white clock after Sign in closed, so the members' pages had a nearly invisible clock (fixed 2026-11-14).
 - **Close a sheet with the Back button** on Android; swiping down is the iPhone way.
+- **Added after the full Android check (2026-12-23):**
+  - **Words never pass under the clock.** Every page that scrolls and has no photo at its top ends with `AndroidStatusBarStrip` (`src/components/ui/status-bar-strip.tsx`), a strip in the page's colour behind the clock. iPhone shows its pull-down spinner in that space, so there the strip is only on Home, Team and Wins, which have no pull-down.
+  - **Forms end above the menu.** The last box or button of a form leaves room for the floating menu with `useSheetBottom()` (`src/hooks/use-sheet-bottom.ts`).
+  - **A box people type in is a view with the text inside.** Android drops a `TextInput`'s own padding when its edge or shadow changes, so the edge belongs to the view around it. Its colours come from `useInputColors()`, or the cursor is teal.
+  - **A save closes only its own page.** Someone can press Back while a save runs, so a page closes itself through `use-close-page.ts`, never with a plain "go back" after waiting.
+  - **An alert's title is one short line.** Android cuts it after two; what to do next goes in the message under it. An alert with a Cancel also closes with Back.
+  - **Titles are not cut.** Fraunces reaches below its line, and Android cuts what leaves it, so `font-display` lets it show (`tailwind.config.js`).
+  - **A photo's size is read from the saved copy.** Android makes the chosen photo smaller but reports the first one's size, and our storage refuses a file whose size does not match (`src/lib/pick-photo.ts`).
+  - **Not in our hands:** the calendar dialog's own words ("Select date", the month) follow the phone's language, not the app's; its two buttons follow the app. The buttons of a system alert are still teal: that needs a new build.
 - **See-through headers are for iOS 26 or newer only.** On older iPhones and on Android the Search header is solid and the page starts below it. Before the fix the result chips sat over the search box.
 - **Search opens its search box at once** on both phones (on Android it is otherwise folded into a header icon; iPhone focuses it when the page has slid in).
 - **Name things the way each phone does:** "Face ID" on iPhone, "fingerprint or face" on Android.
