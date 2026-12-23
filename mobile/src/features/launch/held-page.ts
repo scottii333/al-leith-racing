@@ -11,6 +11,10 @@ export function holdPage(page: Href) {
   held = page;
 }
 
+export function dropHeldPage() {
+  held = undefined;
+}
+
 /** Opens the held page once nothing is locking the app; a person who signed out never gets it. */
 export function releaseHeldPage() {
   // Still covered, for example after a short look at another app: the page keeps waiting.

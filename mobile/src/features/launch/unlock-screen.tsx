@@ -1,8 +1,10 @@
+import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { Button } from '@/components/ui/button';
+import { GlassPill } from '@/components/ui/glass-pill';
 import { FocusedStatusBar } from '@/components/ui/focused-status-bar';
 import { spacing } from '@/constants/theme';
 import { BrandMark } from '@/features/home/brand-mark';
@@ -18,7 +20,8 @@ import { useTranslation } from '@/i18n';
 import { signOut, unlockHere } from '@/lib/auth';
 import { useSession } from '@/lib/session';
 
-import { setAppLocked, setSwitchingAccount } from './app-lock';
+import { setAppCovered, setAppLocked, setSwitchingAccount } from './app-lock';
+import { dropHeldPage } from './held-page';
 import { unlockName } from './unlock-name';
 
 /** How long the Sign in page takes to slide over the unlock screen. */
@@ -32,6 +35,18 @@ export function UnlockScreen() {
   const win = usePublicContent().wins[0];
   // With no win to show, the screen still has its button, so nobody is left on a blank layer (issue 586).
   return win ? <UnlockOverPhoto win={win} /> : <UnlockLayout />;
+}
+
+/** To the public Home without signing out: the members' area stays locked (decision 0113). */
+function browseAsVisitor() {
+  // A link waiting behind the lock would only bring this screen back.
+  dropHeldPage();
+  setAppLocked(true);
+  // Sheets left open over the members' pages go too, so none stays above the public Home.
+  if (router.canDismiss()) router.dismissAll();
+  // eslint-disable-next-line no-restricted-syntax
+  router.replace('/home');
+  setAppCovered(false);
 }
 
 /** Face ID (or fingerprint) asked when the button is pressed, and the password way in, each safe from double taps. */
@@ -143,10 +158,11 @@ function UnlockLayout({ win, caption }: UnlockLayoutProps) {
       </ScrollView>
       <View
         pointerEvents="box-none"
-        className="absolute flex-row items-center"
+        className="absolute flex-row items-center justify-between"
         style={[{ top: 0, left: 0, right: 0 }, topBar]}
       >
         <BrandMark />
+        <GlassPill onPhoto label={t('unlock.browse')} icon="close" onPress={browseAsVisitor} />
       </View>
     </View>
   );
