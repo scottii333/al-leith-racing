@@ -1,5 +1,5 @@
 import { setAppCovered, setAppLocked } from './app-lock';
-import { guardButtons } from './guard-alerts';
+import { closableOptions, guardButtons } from './guard-alerts';
 
 jest.mock('react-native', () => ({ Alert: { alert: jest.fn() } }));
 
@@ -33,5 +33,24 @@ describe('buttons of an alert', () => {
     const usePassword = jest.fn();
     press(guardButtons([{ text: 'Use password', onPress: usePassword }]));
     expect(usePassword).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Back or a tap outside an alert on Android', () => {
+  it('counts as Cancel, and runs what Cancel runs', () => {
+    const cancelled = jest.fn();
+    const options = closableOptions(
+      [{ text: 'Cancel', style: 'cancel', onPress: cancelled }, { text: 'Remove' }],
+      undefined,
+    );
+    expect(options?.cancelable).toBe(true);
+    options?.onDismiss?.();
+    expect(cancelled).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing on an alert without Cancel, and keeps an alert's own choice", () => {
+    expect(closableOptions([{ text: 'OK' }], undefined)).toBeUndefined();
+    const own = { cancelable: false };
+    expect(closableOptions([{ text: 'Cancel', style: 'cancel' }], own)).toBe(own);
   });
 });

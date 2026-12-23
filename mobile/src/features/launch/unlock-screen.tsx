@@ -80,7 +80,8 @@ function useUnlock() {
     // Only a good unlock or a change opens the screen; after a change the person is already signed out.
     if (result === 'unlocked' || result === 'changed') setAppLocked(false);
     if (result === 'changed') {
-      Alert.alert(t('unlock.changed'), undefined, [
+      // Android cuts an alert's title after two lines, so what to do next goes under it.
+      Alert.alert(t('unlock.changed'), t('unlock.changedNext'), [
         { text: t('unlock.ok'), onPress: () => openScreen('/sign-in') },
       ]);
     } else if (result === 'locked-out') {
