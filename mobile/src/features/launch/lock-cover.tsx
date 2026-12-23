@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { Keyboard, Modal, Platform, StyleSheet, View } from 'react-native';
+import { FullWindowOverlay } from 'react-native-screens';
 
 import { useSession } from '@/lib/session';
 
@@ -20,20 +21,39 @@ export function LockCover() {
   }, [covered, session, switching]);
 
   const showing = showsCover({ covered, hasSession: !!session, switching });
-  // Back must not reach the page under the cover, and must not leave the app from the unlock screen.
+  // The keyboard has its own window, so it would stay above the cover.
   useEffect(() => {
-    if (!showing) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => true);
-    return () => back.remove();
+    if (showing) Keyboard.dismiss();
   }, [showing]);
 
   if (!showing) return null;
   return (
-    <View style={StyleSheet.absoluteFill} className="bg-surface" accessibilityViewIsModal>
-      <UnlockScreen />
-    </View>
+    <AboveEverything>
+      <View style={StyleSheet.absoluteFill} className="bg-surface" accessibilityViewIsModal>
+        <UnlockScreen />
+      </View>
+    </AboveEverything>
   );
 }
+
+/** A plain view would sit under the sheets and popups the phone opens over the app, so the lock uses its own layer. */
+function AboveEverything({ children }: { children: ReactNode }) {
+  if (Platform.OS === 'ios') return <FullWindowOverlay>{children}</FullWindowOverlay>;
+  // Android's Back asks a Modal to close; the lock ignores it.
+  return (
+    <Modal
+      visible
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={ignore}
+    >
+      {children}
+    </Modal>
+  );
+}
+
+const ignore = () => undefined;
 
 /**
  * The app's pages, hidden from screen readers while the cover is up. `accessibilityViewIsModal`
