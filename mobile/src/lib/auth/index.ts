@@ -26,7 +26,7 @@ import {
 import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
 import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-account';
 import { sessionFromProfile } from '@/lib/auth/profile';
-import { runBeforeSignOut } from '@/lib/auth/sign-out-steps';
+import { runAfterSignOut, runBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   endSession,
   getSession,
@@ -61,7 +61,6 @@ let signedInAs: string | undefined;
 /** True from a password sign-in until the Face ID question was looked at once (decision 0084). */
 let faceIdQuestionDue = false;
 
-/** Ends the session on this phone and forgets who it belonged to. */
 // Known at once after a sign-out, while Cognito may still be cancelling the pass.
 let leftOnPurpose = false;
 
@@ -71,11 +70,13 @@ export async function nobodyIsSignedIn(): Promise<boolean> {
   return leftOnPurpose || (await keptSignIn()).kind === 'signed-out';
 }
 
+/** Ends the session on this phone and forgets who it belonged to. */
 function forgetSession() {
   leftOnPurpose = true;
   signedInAs = undefined;
   faceIdQuestionDue = false;
   endSession();
+  runAfterSignOut();
 }
 
 /** Face ID opens the app only for the person who turned it on; anyone else's session turns it off. */
@@ -136,6 +137,8 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
  */
 export async function finishSignIn(): Promise<SessionProblem | undefined> {
   round += 1;
+  // Someone is coming in, so they must not be told to our server as a visitor meanwhile.
+  leftOnPurpose = false;
   // Set before the session starts, so the members' area can never open first and miss the question.
   faceIdQuestionDue = true;
   const problem = await loadSession().catch(() => 'network' as const);

@@ -46,4 +46,17 @@ describe('nobodyIsSignedIn', () => {
     await signOut();
     await expect(nobodyIsSignedIn()).resolves.toBe(true);
   });
+
+  it('says no while the next person is still being signed in', async () => {
+    await signOut();
+    mockCognito.keptSignIn.mockResolvedValue({ kind: 'signed-in', userId: 'sub' });
+    let answer: (value: ApiAnswer) => void = () => undefined;
+    mockGet.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const signingIn = signIn('a@example.com', 'x');
+    await Promise.resolve();
+
+    await expect(nobodyIsSignedIn()).resolves.toBe(false);
+    answer({ ok: true, data: admin });
+    await signingIn;
+  });
 });
