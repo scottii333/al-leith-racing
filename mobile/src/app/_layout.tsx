@@ -13,6 +13,8 @@ import { RefreshingPill } from '@/components/ui/refreshing-pill';
 import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
+import { holdPage } from '@/features/launch/held-page';
+import { mustWaitForUnlock } from '@/features/launch/relock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
 import { linkInTab } from '@/features/launch/link-tab';
@@ -43,6 +45,7 @@ export const unstable_settings = { anchor: 'index' };
 function openTappedPage(path: string) {
   // The same tab as a link from outside the app, so Back stays in that tab.
   const page = linkInTab(path) as Href;
+  if (mustWaitForUnlock()) return holdPage(page);
   // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
   if (isAppLocked() && getSession()) openWhenSignedIn(page);
   // A tap on a phone notification happens outside the app, so the in-app tap lock must not drop it.

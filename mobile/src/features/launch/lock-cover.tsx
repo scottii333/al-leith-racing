@@ -5,6 +5,7 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { useSession } from '@/lib/session';
 
 import { setAppCovered, showsCover, useAppCovered, useSwitchingAccount } from './app-lock';
+import { releaseHeldPage } from './held-page';
 import { UnlockScreen } from './unlock-screen';
 
 /**
@@ -19,6 +20,11 @@ export function LockCover() {
   useEffect(() => {
     if (covered && !session && !switching) setAppCovered(false);
   }, [covered, session, switching]);
+
+  // A page asked for behind the lock opens once the lock lifts.
+  useEffect(() => {
+    if (!covered) releaseHeldPage();
+  }, [covered]);
 
   const showing = showsCover({ covered, hasSession: !!session, switching });
   // The keyboard has its own window, so it would stay above the cover.
