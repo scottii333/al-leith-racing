@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **Development** | Daily work | Our API and Postgres (Docker) on this computer, plus the **development AWS account** (the "Al Leith Racing Development" project, Stockholm `eu-north-1` for now, [0054](./decisions/0054-aws-development-in-stockholm.md)) for Cognito sign-in and S3, with fake sample data | The Expo dev server and our development build (`com.alleithracing.app`, EAS `development` profile) |
 | **Preview** (optional) | Testing with other people | The **preview AWS account**: our API on ECS Fargate, RDS PostgreSQL, no sample data ([decision 0108](./decisions/0108-preview-has-no-sample-data.md)) | EAS `preview` profile, a separate app (`com.alleithracing.app.preview`) |
-| **Production** | The real app | The **production AWS account**, UAE region: our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
+| **Production** | The real app | The **production AWS project**, Stockholm ([0115](./decisions/0115-production-in-stockholm.md)): our API on ECS Fargate, RDS PostgreSQL, real data | EAS `production` profile, the store app (`com.alleithracing.app`) |
 
 ## What each environment holds today
 
@@ -18,11 +18,11 @@
 
 Legend: **done** = exists and works, **code** = written in `infra/` but not deployed, **no** = does not exist and has no code, **n/a** = not needed there.
 
-| Part | Development | Preview (Stockholm, `eu-north-1`) | Production (UAE, `me-central-1`) | Why they differ |
+| Part | Development | Preview (Stockholm, `eu-north-1`) | Production (Stockholm, `eu-north-1`) | Why they differ |
 |---|---|---|---|---|
-| AWS account | done: "Al Leith Racing Development" | done: "Al Leith Racing Preview", account number kept out of the repository | no account yet | One account per place, so one cannot reach another's data. Production waits for "Activate advanced features", which cannot be undone and ends the Free plan |
+| AWS account | done: "Al Leith Racing Development" | done: "Al Leith Racing Preview", account number kept out of the repository | no account yet | One account per place, so one cannot reach another's data. Production is a new project; it does not need "Activate advanced features" ([0115](./decisions/0115-production-in-stockholm.md)) |
 | How it was made | done, by hand in the console | code (CDK), the owner deploys | code (CDK), same files | Hand-made in development so the owner learns AWS; CDK in the other two so they are made the same way every time |
-| Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no | Development costs nothing; preview will hold a database and a server |
+| Budget alarm | done: zero-spend | done: 35 USD a month, four alerts | no; planned: budget emails and a spend limit of 100 USD a month, which stops the app when reached | Development costs nothing; preview will hold a database and a server |
 | Domain and certificate | n/a | done: `api-preview.al-leithracing.com` works, with its certificate (2026-12-21) | no (`api.al-leithracing.com`) | The app cannot use an address made by AWS ([0035](./decisions/0035-aws-only.md)); in development the API is on this computer |
 | Network (VPC) | n/a | done: deployed 2026-12-21 (stack `alr-preview-network`) | code | In development the API and database run in Docker on the Mac |
 | Database | done: PostgreSQL in Docker, fake data | done: deployed 2026-12-21, PostgreSQL 18.3 on `db.t4g.micro`, 1 day of backups (the Free plan's limit) | code: RDS `db.t4g.small`, second copy, deletion protection, 14 days of backups | Real data needs backups and a second copy |
@@ -33,12 +33,12 @@ Legend: **done** = exists and works, **code** = written in `infra/` but not depl
 | Arabic written by the server (OpenAI, [0105](./decisions/0105-ai-translation-on-the-server.md)) | done: the key is in `backend/.env`, works | done: the key is in the secret `alr/preview/api/openai-key` and the server has it ([0111](./decisions/0111-openai-key-in-secrets-manager.md), 2026-12-21); **not tried yet**, it needs the new app build | no | The key is never in the code; each place has its own secret. Development and preview use the same OpenAI key for now, with no monthly limit confirmed |
 | Live updates (AppSync Events) | no | no | no | Not set up anywhere yet |
 | Push messages (SNS) | no | built, not yet proven on a real phone ([0110](./decisions/0110-real-push-in-preview-iphone-first.md), [0112](./decisions/0112-push-sent-mark-and-visitors-new-wins.md)): the Apple key, the SNS platform application `alr-preview-ios`, the server's permission, the sending and the app's registration are in place (2026-12-22). Android: Firebase project and SNS application `alr-preview-android` made, the app and server code do not send Android pushes yet | no | In version 1 ([0102](./decisions/0102-real-push-notifications-iphone-first.md)); preview is tried first because it is a copy of production |
-| Email (SES) | no | no | no | Not verified yet; SES is not offered in the UAE, so Frankfurt is planned |
+| Email (SES) | no | no | no | Not set up yet; planned in Stockholm, the same region as the sign-in pool ([0115](./decisions/0115-production-in-stockholm.md)) |
 | Data inside | done: fake sample data | done: none, only the public content (14 trainers, 55 horses, 22 wins) and the first admin ([0108](./decisions/0108-preview-has-no-sample-data.md)) | the same as preview, then real members | Fake data never goes into production; preview behaves like production |
 | App build | done: `com.alleithracing.app`, development build | done: `com.alleithracing.app.preview`. iPhone build 1.0.0 (5) is on TestFlight; it crashed on a push address loop, fixed by an over-the-air update ([#615](https://github.com/scottii333/al-leith-racing/pull/615)), confirmed on the owner's iPhone on 2026-12-22. A `preview-simulator` build also exists. No Android build yet | code: `com.alleithracing.app`, the store app | Preview is its own app so both can sit on one phone |
 | Deploy from GitHub | n/a | done: deploy role and workflow, switched on, first deploy passed (2026-12-21) | code: a manual run; the owner's approval step still has to be set in GitHub | Only production needs a reviewer |
 | CloudFront and WAF | n/a | no | no, code not written yet | Production only, before going live |
-| Monthly cost (estimate) | about 0 | about 35 USD, on the free credits | about 103 USD plus API Gateway and the firewall | A bigger database and a second copy in production |
+| Monthly cost (estimate) | about 0 | about 35 USD, on the free credits | about 91 USD plus API Gateway and the firewall | A bigger database and a second copy in production |
 
 **Free plan (preview account, read-only check 2026-12-21):** plan `FREE`, active, about 120 USD of credits left, ending 2027-05-09; when the credits or the six months run out the account closes. AWS does not publish which services the Free plan refuses (its pages only say "select services"). Found at the first `data` deploy on 2026-12-21: the Free plan refuses a database backup longer than one day, so preview keeps 1 day (decision 0094). RDS is accepted (the database deployed). Fargate is accepted too: the migration task and the server ran on 2026-12-21.
 
@@ -58,13 +58,13 @@ What is set up in the development account, setting by setting: [aws-setup.md](./
 | iPhone ID and Android package | `com.alleithracing.app` | `com.alleithracing.app.preview` | `com.alleithracing.app` |
 | Link start (Maestro, sign-in links) | `alleithracing://` | `alleithracing-preview://` | `alleithracing://` |
 | EAS profile, environment, update channel | `development` | `preview` | `production` |
-| Server and sign-in pool | Computer's API and the development pool | Preview AWS project (Stockholm for now, [0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Production AWS account (UAE) |
+| Server and sign-in pool | Computer's API and the development pool | Preview AWS project (Stockholm for now, [0104](./decisions/0104-preview-in-stockholm-on-the-credits.md)) | Production AWS project (Stockholm, [0115](./decisions/0115-production-in-stockholm.md)) |
 | Android permissions removed | none (the developer menu needs the overlay one) | overlay and storage ones | overlay and storage ones |
 
 - **Preview sits beside the store app on one phone** because its ID is different. It also gives Apple and Google a separate app record for testers, so a preview build can never be released as the store app.
 - **Development keeps today's ID** (decision 0093): it is never sent to a store, and a new ID would change all 19 Maestro flows and the folder names Expo generates. The cost: the development build and the store app cannot be installed on the same phone.
-- **The guard** (`app.config.ts`, tested in `config/app-config.test.ts`) runs whenever Expo reads the app's settings, including every EAS build and update. A **production** build stops, listing every problem, when its API address is missing, not https, a computer or private address, or names `dev`, `preview`, `staging` or `test`; when its sign-in pool is not in the UAE region or is the development pool; or when either belongs to another environment. A **preview** build stops when its address has no `preview` in its name (a dot or a dash both count, so `api-preview.al-leithracing.com` passes), when its sign-in pool is not in Stockholm or is the development pool, or when it belongs to production. A **development** build stops if it is given a preview or production address or pool. A cloud build with no `APP_VARIANT` stops too.
-- **Known addresses:** the list `KNOWN` in `app.config.ts` holds the public pool IDs and server addresses of each environment (development's pool and the preview pool and address are already there since 2026-12-21). Add the production ones the day its stack exists: from then on that build accepts only its own.
+- **The guard** (`app.config.ts`, tested in `config/app-config.test.ts`) runs whenever Expo reads the app's settings, including every EAS build and update. A **production** build stops, listing every problem, when its API address is missing, not https, a computer or private address, or names `dev`, `preview`, `staging` or `test`; when its address is not `api.al-leithracing.com`; when its sign-in pool is not in Stockholm; or when either belongs to another environment. A **preview** build stops when its address has no `preview` in its name (a dot or a dash both count, so `api-preview.al-leithracing.com` passes), when its sign-in pool is not in Stockholm or is the development pool, or when it belongs to production. A **development** build stops if it is given a preview or production address or pool. A cloud build with no `APP_VARIANT` stops too.
+- **Known addresses:** the list `KNOWN` in `app.config.ts` holds the public pool IDs and server addresses of each environment (development's pool, the preview pool and address, and the production address are there). Add the production pool the day its stack exists: all pools are in Stockholm, so until then the guard cannot spot a wrong one that it does not know.
 
 ### Owner steps in Expo (once per environment)
 
@@ -109,7 +109,7 @@ Free limits as stated on the AWS pricing pages, checked 2026-11-12 ([0035](./dec
 | Development, full setup left on all month by mistake | About 16 a month if the database pauses when idle, about 68 if it never pauses |
 | Production, lean setup (chosen 2026-12-08, [0035](./decisions/0035-aws-only.md)) | About 42 a month |
 | Production, lean setup plus a standby database copy (Multi-AZ) | About 58 a month (planning figure of 2026-12-07) |
-| Production as written in `infra/` (server 2 copies about 33, database db.t4g.small with a second copy about 70, [0098](./decisions/0098-server-as-code.md)) | About 103 a month before API Gateway (cents) and the firewall |
+| Production as written in `infra/` (server 2 copies about 27, database db.t4g.small with a second copy about 59, the rest about 5; Stockholm prices of 2026-12-23, [0115](./decisions/0115-production-in-stockholm.md)) | About 91 a month before API Gateway (cents) and the firewall |
 | Preview as written in `infra/` (server 1 copy about 17, database db.t4g.micro about 18) | About 35 a month |
 | Production, with a load balancer (later, only if traffic needs it) | About 70 a month |
 

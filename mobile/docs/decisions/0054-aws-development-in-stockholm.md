@@ -2,6 +2,8 @@
 
 **State:** Accepted (owner's choice, 2026-12-12).   **Date:** 2026-12-12
 
+**Update 2026-12-23, region:** production now runs in Stockholm, not in the UAE ([0115](./0115-production-in-stockholm.md)). Where this page says the UAE for production, 0115 wins.
+
 **In plain words:** our AWS for practice (development) lives in the "Al Leith Racing Development" project, which AWS placed in Stockholm, Sweden. The live app will run in the UAE as planned. We move to the UAE when we prepare the live setup, not before.
 
 ## What we found

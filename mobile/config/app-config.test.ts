@@ -10,7 +10,7 @@ import {
 
 const live: BuildSettings = {
   apiUrl: 'https://api.al-leithracing.com',
-  userPoolId: 'me-central-1_AbC123xyz',
+  userPoolId: 'eu-north-1_AbC123xyz',
   clientId: 'abc123def456',
 };
 const preview: BuildSettings = {
@@ -20,7 +20,7 @@ const preview: BuildSettings = {
 };
 
 describe('buildProblems', () => {
-  it('accepts a production build with a public https address and a UAE pool', () => {
+  it('accepts a production build with the live address and a Stockholm pool', () => {
     expect(buildProblems('production', live)).toEqual([]);
   });
 
@@ -49,15 +49,26 @@ describe('buildProblems', () => {
     expect(problems.join(' ')).toContain('belongs to development');
   });
 
-  it('stops a production build whose pool is in Stockholm', () => {
+  it('stops a production build that points at the preview pool', () => {
     const problems = buildProblems('production', { ...live, userPoolId: 'eu-north-1_bQJeWzA9g' });
-    expect(problems.join(' ')).toContain('runs in me-central-1');
+    expect(problems.join(' ')).toContain('belongs to preview');
+  });
+
+  it('stops a production build whose pool is not in Stockholm', () => {
+    const problems = buildProblems('production', { ...live, userPoolId: 'me-central-1_AbC123xyz' });
+    expect(problems.join(' ')).toContain('runs in eu-north-1');
+  });
+
+  it('stops a production build whose address is not the live one', () => {
+    const problems = buildProblems('production', { ...live, apiUrl: 'https://api.example.com' });
+    expect(problems).toEqual([
+      'api.example.com is not a known production address (KNOWN in app.config.ts).',
+    ]);
   });
 
   it('stops a production build that points at the development pool', () => {
     const problems = buildProblems('production', { ...live, userPoolId: 'eu-north-1_iZByxbCxz' });
     expect(problems.join(' ')).toContain('belongs to development');
-    expect(problems.join(' ')).toContain('runs in me-central-1');
   });
 
   it('stops a production build that points at this computer or a plain http address', () => {
@@ -130,6 +141,11 @@ describe('buildProblems', () => {
       'A development build must not use the preview server.',
       'A development build must not use the preview sign-in pool.',
     ]);
+  });
+
+  it('stops a development build that uses the live server', () => {
+    const problems = buildProblems('development', { ...live, userPoolId: undefined });
+    expect(problems).toEqual(['A development build must not use the production server.']);
   });
 });
 

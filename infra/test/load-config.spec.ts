@@ -58,11 +58,11 @@ describe('loadConfig', () => {
     }
   });
 
-  it('puts production in the UAE and development and preview in Stockholm', () => {
+  it('puts all three places in Stockholm', () => {
     const region = (env: string) =>
       loadConfig(sources({ env, account: DUMMY_ACCOUNT })).region;
 
-    expect(region('production')).toBe('me-central-1');
+    expect(region('production')).toBe('eu-north-1');
     expect(region('preview')).toBe('eu-north-1');
     expect(region('development')).toBe('eu-north-1');
   });

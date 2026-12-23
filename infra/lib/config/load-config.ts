@@ -56,7 +56,7 @@ export function loadConfig(sources: ConfigSources): EnvironmentConfig {
     pick(sources, 'region', 'ALR_REGION') ?? settings.defaultRegion;
   if (!REGION_PATTERN.test(region)) {
     throw new Error(
-      `The region "${region}" does not look like an AWS region such as me-central-1.`,
+      `The region "${region}" does not look like an AWS region such as eu-north-1.`,
     );
   }
 

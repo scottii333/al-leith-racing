@@ -19,7 +19,7 @@ flowchart TB
     secure[("Secure storage")]
   end
 
-  subgraph aws["AWS: Preview deployed in Stockholm, production planned in the UAE (decision 0035)"]
+  subgraph aws["AWS: Preview deployed in Stockholm, production planned there too (decision 0115)"]
     cognito["Cognito<br/>sign-in"]
     api["Our NestJS API<br/>backend/, ECS Fargate"]
     db[("RDS PostgreSQL")]
@@ -90,7 +90,7 @@ Development never touches live data. See [environments](./environments).
 
 ## Open questions
 
-- **AWS accounts:** Midline Investment creates the development and production accounts (or gives access). Decided: ECS Fargate, UAE region (each service to be checked there) ([decision 0035](./decisions/0035-aws-only.md)).
+- **AWS accounts:** Midline Investment creates the development and production accounts (or gives access). Decided: ECS Fargate ([decision 0035](./decisions/0035-aws-only.md)), Stockholm ([decision 0115](./decisions/0115-production-in-stockholm.md)).
 - **Where the facts live** (horses, wins, race days): they will be served by our API from the database so the app and website share one source. **The owner will say how the website and the app differ.**
 - **Realtime details:** which exact events are live. Decided: our API publishes to AppSync Events channels and the app listens, read only.
 - **Store accounts (Apple and Google):** owned by Midline Investment as organization accounts, so the stores show Midline Investment as the seller. Both are paid (2026-12-10): the Apple Developer Program (yearly) and the Google Play Console (one-time). Google is still checking the organization before an app can be created there. An organization account on Google Play also skips the closed test with testers that new personal accounts must run before publishing. Now possible: TestFlight, Google Play testing (once Google's checks pass), push on iPhones and links from the website into the app. The store releases also wait for the backend on AWS, because reviewers need a working sign-in.

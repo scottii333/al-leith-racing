@@ -1,10 +1,10 @@
 # Infra (the AWS setup as code) — Rules
 
-Rules for `infra/`. The root `CLAUDE.md` applies too; security rules only ever get stricter here. Why AWS and why this shape: `mobile/docs/decisions/0035-aws-only.md` and `0054`. What gets built next is tracked in issue #324.
+Rules for `infra/`. The root `CLAUDE.md` applies too; security rules only ever get stricter here. Why AWS and why this shape: `mobile/docs/decisions/0035-aws-only.md`, `0054` and `0115` (all three places in Stockholm). What gets built next is tracked in issue #324.
 
 ## What this is
 
-The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it for the later move to the UAE (decision 0054); nothing is deployed to it from here. **Today:** the network, data, auth, media and pipeline stacks are built; the api stack has the server's container, secrets, permissions and API Gateway and alarms. Nothing costs money yet. Each stack gets its resources in its own small pull request.
+The AWS CDK app that describes everything we run on AWS (network, database, sign-in, files, the server) as TypeScript, one set per place: `development`, `preview` and `production`. The development account is made by hand (root `CLAUDE.md`), so its set exists only so the config and tests cover it; nothing is deployed to it from here. **Today:** the network, data, auth, media and pipeline stacks are built; the api stack has the server's container, secrets, permissions and API Gateway and alarms. Nothing costs money yet. Each stack gets its resources in its own small pull request.
 
 ## Who changes AWS
 
