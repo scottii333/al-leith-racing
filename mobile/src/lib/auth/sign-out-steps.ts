@@ -4,6 +4,16 @@ type Step = () => Promise<unknown>;
 const LIMIT_MS = 3000;
 
 let before: Step | undefined;
+let after: (() => void) | undefined;
+
+/** One thing to do once the phone has no member, even one whose sign-in was never restored. */
+export function setAfterSignOut(step: (() => void) | undefined): void {
+  after = step;
+}
+
+export function runAfterSignOut(): void {
+  after?.();
+}
 
 /** One thing to do while the person is still signed in, such as telling our server to forget their phone. */
 export function setBeforeSignOut(step: Step | undefined): void {

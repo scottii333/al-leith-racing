@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { resolveLanguage } from '@/i18n';
 import { registerPhone, unregisterPhone } from '@/lib/api/devices';
+import { nobodyIsSignedIn } from '@/lib/auth';
 import { getLanguageChoice } from '@/lib/language-choice';
 import { getSession } from '@/lib/session';
 
@@ -24,6 +25,7 @@ function stateOf(status: Notifications.NotificationPermissionsStatus): Permissio
 /** The real phone and our real server behind `push-registration.ts`. */
 const livePushParts: PushParts = {
   isIphone: Platform.OS === 'ios',
+  nobodySignedIn: nobodyIsSignedIn,
   permission: async () => stateOf(await Notifications.getPermissionsAsync()),
   ask: async () => stateOf(await Notifications.requestPermissionsAsync()),
   address: async () => {

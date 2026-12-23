@@ -1,5 +1,7 @@
 import { type DeviceCalls, registerPhone, unregisterPhone } from './devices';
 
+jest.mock('react-native-get-random-values', () => ({}));
+
 const TOKEN = 'ab'.repeat(32);
 
 function calls() {
@@ -13,6 +15,7 @@ function calls() {
       seen.push({ who: 'visitor', path, body });
       return { ok: true };
     },
+    installKey: async () => undefined,
   };
   return { seen, parts };
 }
@@ -39,6 +42,19 @@ describe('registerPhone', () => {
     expect(seen[0]!.who).toBe('visitor');
   });
 
+  it('sends the install key with both messages when the phone has one', async () => {
+    const { seen, parts } = calls();
+    const keyed = { ...parts, installKey: async () => 'ef'.repeat(32) };
+
+    await registerPhone({ pushToken: TOKEN, language: 'en' }, false, keyed);
+    await unregisterPhone(TOKEN, true, keyed);
+
+    expect(seen.map((call) => (call.body as { installKey?: string }).installKey)).toEqual([
+      'ef'.repeat(32),
+      'ef'.repeat(32),
+    ]);
+  });
+
   it('never sends an address that is not Apple-shaped', async () => {
     const { seen, parts } = calls();
 
@@ -53,6 +69,7 @@ describe('registerPhone', () => {
     const refusing: DeviceCalls = {
       member: async () => ({ ok: false, problem: 'refused' }),
       visitor: async () => ({ ok: false, problem: 'network' }),
+      installKey: async () => undefined,
     };
 
     expect(await registerPhone({ pushToken: TOKEN, language: 'en' }, true, refusing)).toBe(false);

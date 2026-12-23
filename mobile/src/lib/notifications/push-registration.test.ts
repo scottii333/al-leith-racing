@@ -11,6 +11,7 @@ function phone(state: PermissionState, over: Partial<PushParts> = {}) {
   let current = state;
   const parts: PushParts = {
     isIphone: true,
+    nobodySignedIn: async () => true,
     permission: async () => current,
     ask: async () => {
       log.asked += 1;
@@ -33,6 +34,15 @@ function phone(state: PermissionState, over: Partial<PushParts> = {}) {
 }
 
 describe('register', () => {
+  it('says nothing as a visitor while a member may still be signed in', async () => {
+    const { parts, log } = phone('granted', { nobodySignedIn: async () => false });
+    const registrar = createPhoneRegistrar(parts);
+
+    expect(await registrar.register(false, 'visitor', false)).toBe('failed');
+    expect(await registrar.register(true, 'me', false)).toBe('registered');
+    expect(log.registered.map((sent) => sent.signedIn)).toEqual([true]);
+  });
+
   it('registers a phone that already said yes, in the app language', async () => {
     const { parts, log } = phone('granted');
 

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { useTranslation } from '@/i18n';
-import { setBeforeSignOut } from '@/lib/auth/sign-out-steps';
+import { setAfterSignOut, setBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   forgetPhoneForPush,
   onPushAddressChange,
@@ -21,8 +22,20 @@ export function usePushRegistration(ready: boolean) {
   const signedIn = userId !== undefined;
 
   useEffect(() => {
-    if (ready) void registerPhoneForPush(signedIn, false);
+    if (!ready) return;
+    void registerPhoneForPush(signedIn, false);
+    // Also on each return, so a message that failed offline (such as after a sign-out) gets through.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void registerPhoneForPush(signedIn, false);
+    });
+    return () => subscription.remove();
   }, [ready, signedIn, userId, language]);
+
+  // A sign-out with no session on screen changes nothing above, so it is told here.
+  useEffect(() => {
+    setAfterSignOut(() => void registerPhoneForPush(false, false));
+    return () => setAfterSignOut(undefined);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;

@@ -26,7 +26,7 @@ import {
 import { changePasswordWithCognito, type ChangePasswordAnswer } from '@/lib/auth/cognito-password';
 import { deleteOwnAccount, type DeleteAccountAnswer } from '@/lib/auth/delete-account';
 import { sessionFromProfile } from '@/lib/auth/profile';
-import { runBeforeSignOut } from '@/lib/auth/sign-out-steps';
+import { runAfterSignOut, runBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   endSession,
   getSession,
@@ -61,11 +61,22 @@ let signedInAs: string | undefined;
 /** True from a password sign-in until the Face ID question was looked at once (decision 0084). */
 let faceIdQuestionDue = false;
 
+// Known at once after a sign-out, while Cognito may still be cancelling the pass.
+let leftOnPurpose = false;
+
+/** True when this phone surely has no member: false while a kept sign-in is restored or unreachable. */
+export async function nobodyIsSignedIn(): Promise<boolean> {
+  if (getSession()) return false;
+  return leftOnPurpose || (await keptSignIn()).kind === 'signed-out';
+}
+
 /** Ends the session on this phone and forgets who it belonged to. */
 function forgetSession() {
+  leftOnPurpose = true;
   signedInAs = undefined;
   faceIdQuestionDue = false;
   endSession();
+  runAfterSignOut();
 }
 
 /** Face ID opens the app only for the person who turned it on; anyone else's session turns it off. */
@@ -115,6 +126,7 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   await keepFaceIdOnlyFor(result.profileId);
   if (started !== round) return 'stale';
   takeIfNewest(ask, result.session);
+  leftOnPurpose = false;
   signedInAs = result.profileId;
   return undefined;
 }
@@ -125,6 +137,8 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
  */
 export async function finishSignIn(): Promise<SessionProblem | undefined> {
   round += 1;
+  // Someone is coming in, so they must not be told to our server as a visitor meanwhile.
+  leftOnPurpose = false;
   // Set before the session starts, so the members' area can never open first and miss the question.
   faceIdQuestionDue = true;
   const problem = await loadSession().catch(() => 'network' as const);
@@ -258,6 +272,8 @@ export async function restoreSignIn(): Promise<void> {
     await signInFromPhone();
   } catch {
     forgetSession();
+    // A fault here says nothing about the kept pass, so it is asked again.
+    leftOnPurpose = false;
   }
 }
 

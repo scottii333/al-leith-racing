@@ -1,4 +1,9 @@
-import { runBeforeSignOut, setBeforeSignOut } from './sign-out-steps';
+import {
+  runAfterSignOut,
+  runBeforeSignOut,
+  setAfterSignOut,
+  setBeforeSignOut,
+} from './sign-out-steps';
 
 afterEach(() => setBeforeSignOut(undefined));
 
@@ -31,5 +36,17 @@ describe('runBeforeSignOut', () => {
     setBeforeSignOut(() => new Promise(() => undefined));
 
     await expect(runBeforeSignOut(20)).resolves.toBeUndefined();
+  });
+});
+
+describe('runAfterSignOut', () => {
+  it('runs the step that is set, and nothing once it is taken away', () => {
+    const step = jest.fn();
+    setAfterSignOut(step);
+    runAfterSignOut();
+    setAfterSignOut(undefined);
+    runAfterSignOut();
+
+    expect(step).toHaveBeenCalledTimes(1);
   });
 });

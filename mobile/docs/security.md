@@ -75,7 +75,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 
 ### Notifications
 - **Push is built for iPhone, in the Preview app** (2026-12-22, [decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)). Arrival on a real phone is not yet confirmed. Android phones are not registered.
-- The app asks before the phone's own permission question: a signed-in member after sign-in, a visitor from the bell. Only after a yes does it send the phone's push address and language to our API (`POST /devices`), which keeps them in its database. A phone with no account is sent with no pass at all (`src/lib/api/visitor-client.ts`).
+- The app asks before the phone's own permission question: a signed-in member after sign-in, a visitor from the bell. Only after a yes does it send the phone's push address, language and this install's own random key to our API (`POST /devices`), which keeps them in its database (the key only as a hash, [decision 0114](./decisions/0114-phone-install-key.md)). A phone with no account is sent with no pass at all (`src/lib/api/visitor-client.ts`).
 - Our server gives the address to Amazon SNS, which passes the push to Apple. At sign-out the app first asks our server to forget the phone; deleting the account removes it too.
 - A push is one short, general sentence with no names and never a comment's words, because a lock screen can be seen by anyone (`backend/src/push/push-words.ts`).
 - A tapped notification carries only a kind and ids; the app builds the page itself (`src/lib/notifications/push-path.ts`, ids escaped) and `in-app-path.ts` checks it is a plain page of this app (never a website), else the Notifications page opens. Members' pages still need sign-in.
