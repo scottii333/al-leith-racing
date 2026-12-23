@@ -13,6 +13,7 @@ import { RefreshingPill } from '@/components/ui/refreshing-pill';
 import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
+import { guardAlerts } from '@/features/launch/guard-alerts';
 import { holdPage } from '@/features/launch/held-page';
 import { mustWaitForUnlock } from '@/features/launch/relock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
@@ -34,6 +35,9 @@ import { getSession } from '@/lib/session';
 
 // Keep the launch picture up until the title font is ready and sign-in is restored, so nothing flashes.
 void SplashScreen.preventAutoHideAsync();
+
+// An alert left open must not act once the app has locked.
+guardAlerts();
 
 // A push that arrives while the app is open still shows.
 showPushWhileOpen();
