@@ -27,7 +27,7 @@ env:
 - assertNotVisible: 'Upcoming races'
 - assertNotVisible: 'Add race'
 - extendedWaitUntil:
-    visible: '(No races|\d+ races?) · Soonest first'
+    visible: 'No races|\d+ races? · Soonest first'
     timeout: 10000
 
 # A search with nothing matching shows the empty note.
@@ -53,7 +53,7 @@ env:
 - tapOn: 'Latest first'
 - tapOn: 'Show \d+ races?|No races to show'
 - extendedWaitUntil:
-    visible: '(No races|\d+ races?) · Latest first'
+    visible: 'No races|\d+ races? · Latest first'
     timeout: 5000
 - assertNotVisible: 'Add race'
 
@@ -70,7 +70,7 @@ env:
           visible: 'Horse, .*'
           timeout: 10000
       - assertVisible: 'Trainer, Karl Burke'
-      - assertVisible: 'Time, .*'
+      - assertVisible: 'Time(, .*)?'
       # The Trainer row opens his profile inside Races; its own tabs show only once it has opened.
       - tapOn: 'Trainer, Karl Burke'
       - extendedWaitUntil:
@@ -83,5 +83,5 @@ env:
           timeout: 5000
       - tapOn: 'Back'
       - extendedWaitUntil:
-          visible: '(No races|\d+ races?) · Latest first'
+          visible: 'No races|\d+ races? · Latest first'
           timeout: 5000

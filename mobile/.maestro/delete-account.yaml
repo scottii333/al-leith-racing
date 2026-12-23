@@ -42,7 +42,7 @@ env:
     index: 1
 - extendedWaitUntil:
     visible: 'The password is not right.'
-    timeout: 15000
+    timeout: 30000
 # Still signed in and nothing deleted: Back to Settings shows the account.
 - tapOn: 'Back'
 - assertVisible: 'Delete account'

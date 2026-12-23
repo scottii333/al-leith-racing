@@ -86,7 +86,12 @@ env:
 - tapOn: 'United Arab Emirates'
 # The first tap on the date fills in today, which a win may have, and opens the card.
 - tapOn: 'Date: Choose a date'
-# On iPhone the calendar card stays open under the box; a tap outside closes it. Android's dialog is not handled here.
+# Android opens its own date window, which OK closes. On iPhone the calendar card stays open under the box; a tap outside closes it.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: 'OK'
 - runFlow: shared/close-popup.yaml
 - tapOn:
     id: 'win-level'

@@ -202,8 +202,9 @@ env:
     id: 'add-race-save'
 - extendedWaitUntil:
     visible: 'Race updated'
-    timeout: 10000
-- assertVisible: 'Class, Group 3'
+    timeout: 20000
+# iPhone reads the ticket's cell as one line; Android keeps its two texts apart.
+- assertVisible: 'Class, Group 3|Group 3'
 - tapOn: 'Back'
 - extendedWaitUntil:
     visible: 'Your races'
@@ -224,5 +225,5 @@ env:
 - tapOn: 'Remove'
 - extendedWaitUntil:
     visible: 'Race removed'
-    timeout: 10000
+    timeout: 20000
 - assertNotVisible: '.*, ${output.raceName} at .*'

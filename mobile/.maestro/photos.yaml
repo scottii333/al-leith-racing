@@ -114,6 +114,11 @@ env:
 - inputText: ${output.horseName}
 - tapOn:
     id: 'add-horse-save'
+# The form closes by itself once our server answers. A finger still on it at that moment costs the next tap on Android.
+- extendedWaitUntil:
+    notVisible:
+      id: 'add-horse-save'
+    timeout: 90000
 - scrollUntilVisible:
     element: 'Open ${output.horseName}'
     direction: DOWN
@@ -122,7 +127,7 @@ env:
 - assertNotVisible: 'Saved, but the photo did not arrive\.'
 - tapOn: 'Open ${output.horseName}'
 - extendedWaitUntil:
-    visible: 'Trainer'
+    visible: 'Overview'
     timeout: 8000
 
 # Edit horse shows the kept photo with Change photo and Remove photo; remove it and Save.

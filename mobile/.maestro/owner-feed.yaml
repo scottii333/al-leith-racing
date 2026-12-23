@@ -91,7 +91,7 @@ env:
 - inputText: 'Burke'
 - extendedWaitUntil:
     visible:
-      text: "Open Karl Burke's profile"
+      text: "Open Karl Burke's profile.*"
       index: 0
     timeout: 5000
 - eraseText: 10
@@ -99,4 +99,4 @@ env:
 - extendedWaitUntil:
     visible: 'No updates match your choice.'
     timeout: 5000
-- assertNotVisible: "Open Karl Burke's profile"
+- assertNotVisible: "Open Karl Burke's profile.*"

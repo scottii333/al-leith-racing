@@ -21,7 +21,7 @@ env:
 # His test updates (`npm run db:seed:dev`). iPhone reads the "Trainer · day and time" line inside this button's label.
 - extendedWaitUntil:
     visible:
-      text: "Open Karl Burke's profile"
+      text: "Open Karl Burke's profile.*"
       index: 0
     timeout: 10000
 - assertNotVisible: 'Next race'
@@ -49,7 +49,7 @@ env:
     timeout: 5000
 # The country shows only when the trainer's profile on our server has one.
 - assertVisible: 'Trainer|Trainer · .*'
-- assertVisible: 'No updates|1 update|\d+ updates'
+- assertVisible: 'No updates|1 update|\d+\+? updates'
 - assertVisible: 'No horses|1 horse|\d+ horses'
 # The Team page's bio is not on his account profile.
 - assertNotVisible: 'Trains Miss Yechance.*'
