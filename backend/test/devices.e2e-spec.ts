@@ -109,4 +109,57 @@ describe('Devices (e2e)', () => {
       .expect(204);
     expect(await row()).toBeUndefined();
   });
+
+  describe('with the install key', () => {
+    const installKey = '1a'.repeat(32);
+    const keyed = { ...phone, pushToken: 'cd'.repeat(32), installKey };
+    const owned = async () =>
+      (
+        await db
+          .select()
+          .from(devices)
+          .where(eq(devices.pushToken, keyed.pushToken))
+      )[0];
+    const signIn = (token: string, body: object) =>
+      request(server()).post('/devices').set(as(token)).send(body).expect(204);
+    const forget = (body: object) =>
+      request(server()).post('/devices/unregister').send(body).expect(204);
+
+    beforeEach(async () => {
+      await db.delete(devices).where(eq(devices.pushToken, keyed.pushToken));
+      await signIn(s.token.owner, keyed);
+    });
+
+    it('stores only a hash of the key', async () => {
+      const row = await owned();
+      expect(row?.installKeyHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(row?.installKeyHash).not.toBe(installKey);
+    });
+
+    it('never lets another member take over a phone by knowing its push address', async () => {
+      await signIn(s.token.one, { ...keyed, installKey: '2b'.repeat(32) });
+      await signIn(s.token.one, { ...keyed, installKey: undefined });
+      expect(await owned()).toMatchObject({ profileId: s.accounts.owner.id });
+    });
+
+    it('hands the phone to the next member who signs in on it', async () => {
+      await signIn(s.token.one, keyed);
+      expect(await owned()).toMatchObject({ profileId: s.accounts.one.id });
+    });
+
+    it('unlinks a member from their own phone after sign-out, with no pass', async () => {
+      await request(server()).post('/devices').send(keyed).expect(204);
+      expect(await owned()).toMatchObject({ profileId: null });
+    });
+
+    it('forgets the phone with the key alone, and not with another', async () => {
+      await forget({
+        pushToken: keyed.pushToken,
+        installKey: '2b'.repeat(32),
+      });
+      expect(await owned()).toBeDefined();
+      await forget({ pushToken: keyed.pushToken, installKey });
+      expect(await owned()).toBeUndefined();
+    });
+  });
 });

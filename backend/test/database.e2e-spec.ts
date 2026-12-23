@@ -1377,6 +1377,15 @@ describe('Database rules (e2e)', () => {
           .values({ platform: 'ios', pushToken: 'third', language: 'fr' }),
       ),
     ).toBe(CHECK);
+    expect(
+      await refusal(() =>
+        db.insert(devices).values({
+          platform: 'ios',
+          pushToken: 'fourth',
+          installKeyHash: 'the key itself',
+        }),
+      ),
+    ).toBe(CHECK);
   });
 
   // Spaces around words, hidden control characters and signs that are not letters get past a bug in our API, so the database refuses them too.

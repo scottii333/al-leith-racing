@@ -1,0 +1,2 @@
+ALTER TABLE "app"."devices" ADD COLUMN "install_key_hash" text;--> statement-breakpoint
+ALTER TABLE "app"."devices" ADD CONSTRAINT "devices_install_key_hash_length" CHECK (char_length("install_key_hash") = 64);

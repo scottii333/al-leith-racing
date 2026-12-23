@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "25cb9538-0ad4-4f00-9864-cc94c2953359",
+  "prevIds": [
+    "688c62cc-0856-45b0-aa00-8d59503ce68f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "app",
+        "devices",
+        "install_key_hash"
+      ],
+      "writes": [
+        "s|col|app.devices.install_key_hash",
+        "n|col|app.devices.install_key_hash",
+        "e|col|app.devices.install_key_hash"
+      ],
+      "reads": [
+        "n|tbl|app.devices",
+        "n|sch|app"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "app",
+        "devices"
+      ],
+      "writes": [
+        "s|ck|app.devices.devices_install_key_hash_length",
+        "n|ck|app.devices.devices_install_key_hash_length",
+        "e|ck|app.devices.devices_install_key_hash_length",
+        "n|con|app.devices.devices_install_key_hash_length"
+      ],
+      "reads": [
+        "n|tbl|app.devices",
+        "n|sch|app",
+        "n|col|app.devices.install_key_hash"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "devices",
+        "name": "install_key_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "app",
+        "table": "devices",
+        "name": "devices_install_key_hash_length",
+        "value": "char_length(\"install_key_hash\") = 64",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

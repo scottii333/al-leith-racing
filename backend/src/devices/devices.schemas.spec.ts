@@ -28,6 +28,17 @@ describe('registerDeviceSchema', () => {
     expect(bad('android', `${google} <script>`)).toBe(false);
   });
 
+  it('keeps one spelling of an Apple address and leaves a Google one alone', () => {
+    const spelled = (platform: string, pushToken: string) =>
+      registerDeviceSchema.parse({ platform, pushToken }).pushToken;
+    expect(spelled('ios', apple.toUpperCase())).toBe(apple);
+    expect(spelled('android', google)).toBe(google);
+    expect(
+      unregisterDeviceSchema.parse({ pushToken: apple.toUpperCase() })
+        .pushToken,
+    ).toBe(apple);
+  });
+
   it('defaults the language to English', () => {
     const device = registerDeviceSchema.parse({
       platform: 'ios',
