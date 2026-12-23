@@ -50,7 +50,7 @@ export function NameSheet({ accountId }: { accountId: unknown }) {
 function NameForm({ member }: { member: Account }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const close = useClosePage();
+  const close = useClosePage('admin-members');
   const [name, setName] = useState(member.fullName);
   const [problem, setProblem] = useState<NameProblem>();
   const [saveProblem, setSaveProblem] = useState<Exclude<RenameResult, 'saved'>>();

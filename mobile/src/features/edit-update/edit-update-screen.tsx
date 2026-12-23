@@ -57,7 +57,7 @@ function EditUpdateForm({ post }: { post: FeedPost }) {
   // An update keeps at least one photo or video (rule R4), so Save waits while none is left.
   const ready = media.length > 0;
   const save = useSaveEdit(post.key);
-  const submit = useHeldSave((leave) =>
+  const submit = useHeldSave('home', (leave) =>
     save({ media, horseId: horse, feeling, description: description.trim() || undefined }, leave),
   );
 

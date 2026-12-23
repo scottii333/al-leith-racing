@@ -11,6 +11,9 @@ import { useTranslation } from '@/i18n';
 /** The longest description, as on Instagram. Our server checks the same limit. */
 const DESCRIPTION_MAX = 2200;
 
+/** The canvas height, less the box's thin edge above and below. */
+const MIN_HEIGHT = size.thumbLarge + spacing.lg - 2 * spacing.hair;
+
 export function DescriptionField({
   value,
   onChange,
@@ -40,8 +43,9 @@ export function DescriptionField({
           multiline
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className="py-compact text-body text-foreground"
-          style={[multilineInputText, { minHeight: size.thumbLarge + spacing.lg }]}
+          // Reaches the box's edges, so a tap anywhere in it opens the keyboard.
+          className="-mx-md px-md py-compact text-body text-foreground"
+          style={[multilineInputText, { minHeight: MIN_HEIGHT }]}
         />
       </View>
       <View className="flex-row items-center gap-xs">

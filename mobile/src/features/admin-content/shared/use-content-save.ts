@@ -30,7 +30,7 @@ type UseContentSave = {
 export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
   const { t } = useTranslation();
   const router = useRouter();
-  const close = useClosePage();
+  const close = useClosePage('admin-content');
   const [problem, setProblem] = useState<ContentProblem>();
   const [leaving, setLeaving] = useState(false);
   const allowLeaving = usePreventRemove(dirty && !leaving, ({ repeat }) =>

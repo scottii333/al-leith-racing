@@ -44,7 +44,7 @@ function askToAdd(t: Translate): Promise<boolean> {
         { text: t('admin.cancel'), style: 'cancel', onPress: () => resolve(false) },
         { text: t('adminContent.wins.addAsk.confirm'), onPress: () => resolve(true) },
       ],
-      { onDismiss: () => resolve(false) },
+      { cancelable: true, onDismiss: () => resolve(false) },
     );
   });
 }

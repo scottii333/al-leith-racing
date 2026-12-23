@@ -22,7 +22,7 @@ import { SheetFrame } from './sheet-frame';
 export function InviteSheet() {
   const { t } = useTranslation();
   const router = useRouter();
-  const close = useClosePage();
+  const close = useClosePage('admin-members');
   const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
   const [problems, setProblems] = useState<InviteProblem[]>([]);
   const field = useNextField(2);

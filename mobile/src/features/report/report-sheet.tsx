@@ -7,7 +7,7 @@ import { TextField } from '@/components/ui/text-field';
 import { LockNote, SheetFrame } from '@/features/admin/sheet-frame';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useBack } from '@/hooks/use-back';
-import { usePageOpen } from '@/hooks/use-close-page';
+import { useClosePage } from '@/hooks/use-close-page';
 import { type MessageKey, useTranslation } from '@/i18n';
 import {
   isReportReady,
@@ -53,7 +53,7 @@ function titleKey(thing: ReportedThing): MessageKey {
 function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
   const { t } = useTranslation();
   const back = useBack('/members/home');
-  const stillOpen = usePageOpen();
+  const close = useClosePage('home');
   const send = useReport();
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState('');
@@ -67,8 +67,7 @@ function ReportForm({ thing, name }: { thing: ReportedThing; name?: string }) {
     }
     const outcome = reportOutcome(await send.mutateAsync(draft));
     if ('problem' in outcome) return setProblem(outcome.problem);
-    // Back during the sending already closed the sheet; closing again would take the page under it.
-    if (stillOpen()) back();
+    close();
     // A comment is reported from the comments sheet, which covers a toast, so it says so in an alert.
     if (thing.kind === 'comment')
       Alert.alert(t(outcome.toast), undefined, [{ text: t('reportSheet.ok') }]);

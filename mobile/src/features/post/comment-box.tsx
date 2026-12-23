@@ -153,7 +153,7 @@ function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
   return (
     // Android drops a text input's own padding when its edge changes on focus, so the box is a view around it.
     <View
-      className={`flex-1 rounded-pill border bg-field px-md ${edge}`}
+      className={`flex-1 rounded-pill border bg-field ${edge}`}
       style={fieldBoxStyle({ focused }, theme)}
     >
       <TextInput
@@ -168,7 +168,7 @@ function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="py-compact text-body text-foreground"
+        className="px-md py-compact text-body text-foreground"
         style={multilineInputText}
       />
     </View>

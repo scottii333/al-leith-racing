@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 
 import { FormScroll } from '@/components/ui/form-scroll';
@@ -26,7 +26,6 @@ import { usePostUpdate } from './use-post-update';
  */
 export function NewPostScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const bottom = useSheetBottom();
   const [media, setMedia] = useState<EditMedia[]>([]);
   const [horse, setHorse] = useState<string>();
@@ -35,7 +34,8 @@ export function NewPostScreen() {
   // An update holds photos or videos (rule R4), so words alone are not enough to post.
   const ready = media.length > 0;
   const session = useSession();
-  const posting = usePostUpdate(useClosePage());
+  const close = useClosePage('home');
+  const posting = usePostUpdate(close);
   const post = usePressOnce(() =>
     posting.post({
       media: media.filter((item): item is PickedMedia => !isKept(item)),
@@ -56,7 +56,7 @@ export function NewPostScreen() {
         submitId="new-post-submit"
         ready={ready}
         busy={post.busy}
-        onCancel={() => router.back()}
+        onCancel={close}
         onSubmit={post.press}
       />
       <FormScroll

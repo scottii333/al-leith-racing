@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
 /** The Races list, named with its tab, so Back from a race opened by a link lands in Races, not Updates. */
-export const RACES_TAB = '/members/(races)/races';
+const RACES_TAB = '/members/(races)/races';
 
 const ARROW = 18;
 // The canvas pill's soft shadow (Android draws it from elevation).

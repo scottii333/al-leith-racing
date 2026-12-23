@@ -110,6 +110,7 @@
     "close": "Close",
     "hour": "Hour",
     "minute": "Minute",
+    "leaveSaving": "Leave while saving?",
     "ok": "OK",
     "cancel": "Cancel"
   },

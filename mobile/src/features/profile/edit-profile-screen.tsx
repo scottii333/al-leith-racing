@@ -47,7 +47,7 @@ export function EditProfileScreen() {
     Alert.alert(result === 'upload-failed' ? t('photo.notSent') : t(SAVE_PROBLEM_WORDS[result]));
   };
   const pickPhoto = usePhotoPicker((photo) => setChoice({ kind: 'set', photo }));
-  const { busy, press: pressSave } = useHeldSave(save);
+  const { busy, press: pressSave } = useHeldSave('account', save);
 
   return (
     <View className="flex-1 bg-background">

@@ -4,7 +4,7 @@ import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { withAlpha } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
-import { useBack } from '@/hooks/use-back';
+import { useClosePage } from '@/hooks/use-close-page';
 import { useTheme } from '@/hooks/use-theme';
 import { type MessageKey, useTranslation } from '@/i18n';
 import { useCloseReport } from '@/lib/api/admin-reports';
@@ -27,7 +27,7 @@ type T = ReturnType<typeof useTranslation>['t'];
 function useDecide(report: AdminReport) {
   const { t } = useTranslation();
   const close = useCloseReport();
-  const back = useBack('/members/(account)/admin-reports');
+  const leave = useClosePage('admin-reports');
   const [busy, setBusy] = useState<ReportAction>();
   const decide = async (action: ReportAction) => {
     setBusy(action);
@@ -35,7 +35,7 @@ function useDecide(report: AdminReport) {
     // The buttons stay off while the screen leaves, so a quick second tap sends nothing.
     if (outcome.back) {
       if (outcome.toast) showToast(t(doneKey(report.target, action)));
-      back();
+      leave();
       return;
     }
     setBusy(undefined);
