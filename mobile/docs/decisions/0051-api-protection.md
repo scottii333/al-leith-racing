@@ -20,7 +20,7 @@
 ## Cons and risks
 - The rate limit counts in each server's memory. With several servers on AWS each counts on its own; the WAF on production adds a shared limit per internet address (planned with `infra/`). A shared store (Redis) only if that is not enough.
 - The address list's viewer (`swagger-ui-dist`) ships a small analytics package (`@scarf/scarf`) whose install script asks to send a ping. npm blocks install scripts by default and we leave it blocked.
-- Behind API Gateway the server must trust its forwarded internet address so visitors are told apart. This is the setting `TRUSTED_PROXIES` (how many servers sit in front: 0 on this computer, 1 behind API Gateway alone). It is never "trust everything", or anyone could fake an address to dodge the limits. `infra/` must set it (`backend/docs/architecture.md`, Settings).
+- Behind API Gateway the server must trust its forwarded internet address so visitors are told apart. API Gateway sends it in the `Forwarded` header; until 2026-12-23 the server read only `X-Forwarded-For`, so all visitors on Preview shared one limit. Only the last entry of `Forwarded` is read (`backend/src/common/client-address.ts`). This is the setting `TRUSTED_PROXIES` (how many servers sit in front: 0 on this computer, 1 behind API Gateway alone). It is never "trust everything", or anyone could fake an address to dodge the limits. `infra/` must set it (`backend/docs/architecture.md`, Settings).
 
 ## Other options we turned down
 - **The `helmet` package:** the same headers, but one more package now that NestJS has them built in.
