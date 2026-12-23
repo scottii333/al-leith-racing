@@ -1,4 +1,5 @@
 import type { ApiAnswer, ApiRequest } from '@/lib/api/client';
+import { installKey } from '@/lib/api/install-key';
 import { callApi } from '@/lib/api/our-api';
 import { callVisitor } from '@/lib/api/public-api';
 import type { VisitorAnswer } from '@/lib/api/visitor-client';
@@ -12,9 +13,13 @@ type MemberCall = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 type VisitorCall = (path: string, body: unknown) => Promise<VisitorAnswer>;
 
 /** How a call reaches our server: with the member's pass, or with none for a phone with no account. */
-export type DeviceCalls = { member: MemberCall; visitor: VisitorCall };
+export type DeviceCalls = {
+  member: MemberCall;
+  visitor: VisitorCall;
+  installKey: () => Promise<string | undefined>;
+};
 
-const LIVE_CALLS: DeviceCalls = { member: callApi, visitor: callVisitor };
+const LIVE_CALLS: DeviceCalls = { member: callApi, visitor: callVisitor, installKey };
 
 /** True when our server accepted the message. A junk address is never sent. */
 async function send(
@@ -23,9 +28,11 @@ async function send(
   signedIn: boolean,
   calls: DeviceCalls,
 ): Promise<boolean> {
+  const key = await calls.installKey();
+  const sent = key ? { ...body, installKey: key } : body;
   const answer = signedIn
-    ? await calls.member(path, { post: body })
-    : await calls.visitor(path, body);
+    ? await calls.member(path, { post: sent })
+    : await calls.visitor(path, sent);
   return answer.ok;
 }
 

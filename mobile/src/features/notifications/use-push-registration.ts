@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { useTranslation } from '@/i18n';
 import { setBeforeSignOut } from '@/lib/auth/sign-out-steps';
@@ -21,7 +22,13 @@ export function usePushRegistration(ready: boolean) {
   const signedIn = userId !== undefined;
 
   useEffect(() => {
-    if (ready) void registerPhoneForPush(signedIn, false);
+    if (!ready) return;
+    void registerPhoneForPush(signedIn, false);
+    // Also on each return, so a message that failed offline (such as after a sign-out) gets through.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void registerPhoneForPush(signedIn, false);
+    });
+    return () => subscription.remove();
   }, [ready, signedIn, userId, language]);
 
   useEffect(() => {

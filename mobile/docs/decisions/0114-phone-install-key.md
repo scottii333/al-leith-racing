@@ -1,6 +1,6 @@
 # 0114: Each install proves itself with its own key for push messages
 
-- **Status:** Accepted (server part built 2026-12-23; the app part comes next).
+- **Status:** Accepted (server and app built 2026-12-23).
 - **Date:** 2026-12-23
 
 ## Context
@@ -18,6 +18,8 @@ Each install of the app makes a random 64-character key, keeps it on the phone a
 - With the key, the app can unlink itself without a sign-in pass.
 - A phone with no key yet keeps the old rule, so the app already installed keeps working. It gets a key the first time a newer app registers it.
 - A wrong key changes nothing and gets the same answer as a right one, so the address list cannot be probed.
+
+In the app (`src/lib/api/install-key.ts`) the key is kept in the phone's secure storage and is not copied by a backup. The app registers as a visitor only when it is sure nobody is signed in, so a member whose sign-in is still loading is never unlinked. It tries again each time it comes back on screen, which is how a sign-out made with no internet reaches the server.
 
 ## Good and bad
 

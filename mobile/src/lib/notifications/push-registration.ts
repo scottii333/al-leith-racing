@@ -5,6 +5,8 @@ export type PermissionState = 'granted' | 'denied' | 'undetermined';
 /** What registering needs from the phone and from our server; the real ones are in `push.ts`. */
 export type PushParts = {
   isIphone: boolean;
+  /** True only when sure: a member whose sign-in is still being restored must not be told as a visitor. */
+  nobodySignedIn: () => Promise<boolean>;
   permission: () => Promise<PermissionState>;
   /** Shows the phone's own question once; a person who already answered is not asked again. */
   ask: () => Promise<PermissionState>;
@@ -53,6 +55,8 @@ async function send(ctx: Ctx, who: Who, mayAsk: boolean, known?: string): Promis
   const { parts, memory } = ctx;
   if (!parts.isIphone) return 'unsupported';
   try {
+    // Our server would take a visitor message with this phone's key as a sign-out.
+    if (!who.signedIn && !(await parts.nobodySignedIn())) return 'failed';
     if (!(await permitted(parts, mayAsk))) return 'no-permission';
     memory.address = known ?? memory.address ?? (await parts.address());
     if (!memory.address) return 'failed';

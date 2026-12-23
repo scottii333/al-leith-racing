@@ -27,7 +27,7 @@
 
 | What | Why | Note |
 |---|---|---|
-| Push address (the phone's notification code, the platform and the language) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 for iPhone, in the Preview app only; arrival on a phone not yet confirmed ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
+| Push address (the phone's notification code, the platform, the language and a random key made by this install) | To send a notification when the person turned them on | Saved only after the person says yes. Removed on sign-out and with the account. Built in the code on 2026-12-22 for iPhone, in the Preview app only; arrival on a phone not yet confirmed ([decision 0110](./decisions/0110-real-push-in-preview-iphone-first.md)); not in any store build yet. A phone with no account is saved too, with no person attached, to get new wins only |
 | Face ID or fingerprint | Opens the app without the password | Stays on the phone. We never receive it. Permission text: "Used only to open the app without your password." |
 | Photos and videos | Only what the person picks: a profile photo, a horse's photo, or photos and videos for an update (the admin also picks public content photos) | Permission text in `app.json`. No camera, no location, no microphone, no contacts |
 | Random install ID, crash and speed numbers (`expo-updates`, `expo-observe`) | Quick fixes and finding crashes | Not linked to the person, not used for tracking ([releasing.md](./releasing.md), "Privacy answers") |

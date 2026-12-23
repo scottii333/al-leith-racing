@@ -62,7 +62,17 @@ let signedInAs: string | undefined;
 let faceIdQuestionDue = false;
 
 /** Ends the session on this phone and forgets who it belonged to. */
+// Known at once after a sign-out, while Cognito may still be cancelling the pass.
+let leftOnPurpose = false;
+
+/** True when this phone surely has no member: false while a kept sign-in is restored or unreachable. */
+export async function nobodyIsSignedIn(): Promise<boolean> {
+  if (getSession()) return false;
+  return leftOnPurpose || (await keptSignIn()).kind === 'signed-out';
+}
+
 function forgetSession() {
+  leftOnPurpose = true;
   signedInAs = undefined;
   faceIdQuestionDue = false;
   endSession();
@@ -115,6 +125,7 @@ async function loadSession(started = round): Promise<SessionProblem | 'stale' | 
   await keepFaceIdOnlyFor(result.profileId);
   if (started !== round) return 'stale';
   takeIfNewest(ask, result.session);
+  leftOnPurpose = false;
   signedInAs = result.profileId;
   return undefined;
 }
@@ -258,6 +269,8 @@ export async function restoreSignIn(): Promise<void> {
     await signInFromPhone();
   } catch {
     forgetSession();
+    // A fault here says nothing about the kept pass, so it is asked again.
+    leftOnPurpose = false;
   }
 }
 
