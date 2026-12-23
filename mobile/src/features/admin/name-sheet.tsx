@@ -5,6 +5,7 @@ import { ErrorText } from '@/components/ui/error-text';
 import { SaveProblemText } from '@/components/ui/save-problem-text';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
 import { TextField } from '@/components/ui/text-field';
+import { useClosePage } from '@/hooks/use-close-page';
 import { useTranslation } from '@/i18n';
 import type { Account } from '@/lib/api/members';
 import { type RenameResult, useRenameMember } from '@/lib/api/rename-member';
@@ -49,6 +50,7 @@ export function NameSheet({ accountId }: { accountId: unknown }) {
 function NameForm({ member }: { member: Account }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const close = useClosePage();
   const [name, setName] = useState(member.fullName);
   const [problem, setProblem] = useState<NameProblem>();
   const [saveProblem, setSaveProblem] = useState<Exclude<RenameResult, 'saved'>>();
@@ -66,7 +68,7 @@ function NameForm({ member }: { member: Account }) {
     if (found) return;
     const result = await saveName({ member, name }, rename);
     if (result !== 'saved' && result !== 'unchanged') return setSaveProblem(result);
-    router.back();
+    close();
     if (result === 'saved') showToast(t('admin.nameSheet.saved'));
   };
   return (

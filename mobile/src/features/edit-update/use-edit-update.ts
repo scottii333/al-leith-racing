@@ -9,11 +9,11 @@ import { showToast } from '@/lib/toast';
  * Saves the edit and, once it is kept, closes the page with a toast. A failure says so in an
  * alert and keeps everything the trainer chose, so Save can simply be tried again.
  */
-export function useSaveEdit(id: string, onSaved: () => void) {
+export function useSaveEdit(id: string) {
   const send = useEditUpdateAndRefresh();
   const { t } = useTranslation();
 
-  return async (draft: EditDraft) => {
+  return async (draft: EditDraft, onSaved: () => void) => {
     const result = await send(id, draft);
     if (result === 'saved') {
       showToast(t('editUpdate.saved'));

@@ -33,6 +33,8 @@ export function TrainerSheet({ memberKey }: { memberKey: string | undefined }) {
     // The ScrollView is the sheet's root (as in Sign in): a wrapping flex view would collapse in a sheet.
     <ScrollView
       className="bg-background"
+      // Without this, dragging down on Android closes the sheet instead of scrolling back up.
+      nestedScrollEnabled
       contentContainerClassName="items-center pt-md"
       contentContainerStyle={padding}
     >

@@ -111,6 +111,7 @@ function RowMenu({
 
   const confirmDelete = () =>
     Alert.alert(t('comments.deleteTitle'), t('comments.deleteText'), [
+      { text: t('comments.cancel'), style: 'cancel' },
       {
         text: t('comments.delete'),
         style: 'destructive',
@@ -120,7 +121,6 @@ function RowMenu({
             Alert.alert(t('comments.cantDelete'), t(SAVE_PROBLEM_WORDS[result]));
         },
       },
-      { text: t('comments.cancel'), style: 'cancel' },
     ]);
   const choices = [
     mayEdit && { text: t('comments.edit'), onPress: () => onEdit(comment) },

@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { TextField } from '@/components/ui/text-field';
+import { useClosePage } from '@/hooks/use-close-page';
 import { useNextField } from '@/hooks/use-next-field';
 import { useTranslation } from '@/i18n';
 import { useInviteMember } from '@/lib/api/invite-member';
@@ -21,6 +22,7 @@ import { SheetFrame } from './sheet-frame';
 export function InviteSheet() {
   const { t } = useTranslation();
   const router = useRouter();
+  const close = useClosePage();
   const [form, setForm] = useState<InviteForm>({ name: '', email: '', role: 'trainer' });
   const [problems, setProblems] = useState<InviteProblem[]>([]);
   const field = useNextField(2);
@@ -34,7 +36,7 @@ export function InviteSheet() {
   const send = () => {
     const found = checkInvite(form);
     setProblems(found);
-    return found.length === 0 ? sendInvite(t, form, () => router.back(), invite) : undefined;
+    return found.length === 0 ? sendInvite(t, form, close, invite) : undefined;
   };
   return (
     <SheetFrame

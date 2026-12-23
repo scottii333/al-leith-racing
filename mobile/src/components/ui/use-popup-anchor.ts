@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import type { ViewInstance } from 'react-native';
+import { Platform, type ViewInstance } from 'react-native';
+import { KeyboardController } from 'react-native-keyboard-controller';
 
 import { usePopupHost } from '@/components/ui/popup-host';
 import { hostRelative, type WheelAnchor } from '@/components/ui/wheel-placement';
@@ -13,7 +14,7 @@ export function usePopupAnchor() {
   const host = usePopupHost();
   const [anchor, setAnchor] = useState<WheelAnchor>();
 
-  const open = useCallback(() => {
+  const measureNow = useCallback(() => {
     const box = boxRef.current;
     const hostView = host?.ref.current;
     const measure = (corner: { x: number; y: number }) =>
@@ -23,6 +24,11 @@ export function usePopupAnchor() {
     if (hostView) hostView.measureInWindow((x, y) => measure({ x, y }));
     else measure({ x: 0, y: 0 });
   }, [host]);
+  const open = useCallback(() => {
+    if (Platform.OS !== 'android' || !KeyboardController.isVisible()) return measureNow();
+    // The popup closes Android's keyboard and the form then slides back, so the box is measured after that.
+    void KeyboardController.dismiss().then(() => requestAnimationFrame(measureNow));
+  }, [measureNow]);
   const close = useCallback(() => setAnchor(undefined), []);
 
   return { boxRef, anchor, open, close };

@@ -149,21 +149,27 @@ function CommentField({ value, onChange, autoFocus }: CommentFieldProps) {
   const [focused, setFocused] = useState(false);
   const edge = focused ? 'border-primary' : 'border-field-edge';
   return (
-    <TextInput
-      testID="comment-input"
-      accessibilityLabel={t('comments.placeholder')}
-      placeholder={t('comments.placeholder')}
-      placeholderTextColor={theme.muted}
-      value={value}
-      onChangeText={onChange}
-      maxLength={COMMENT_MAX}
-      multiline
-      autoFocus={autoFocus}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      className={`flex-1 rounded-pill border bg-field px-md py-compact text-body text-foreground ${edge}`}
-      style={[multilineInputText, fieldBoxStyle({ focused }, theme)]}
-    />
+    // Android drops a text input's own padding when its edge changes on focus, so the box is a view around it.
+    <View
+      className={`flex-1 rounded-pill border bg-field px-md ${edge}`}
+      style={fieldBoxStyle({ focused }, theme)}
+    >
+      <TextInput
+        testID="comment-input"
+        accessibilityLabel={t('comments.placeholder')}
+        placeholder={t('comments.placeholder')}
+        placeholderTextColor={theme.muted}
+        value={value}
+        onChangeText={onChange}
+        maxLength={COMMENT_MAX}
+        multiline
+        autoFocus={autoFocus}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="py-compact text-body text-foreground"
+        style={multilineInputText}
+      />
+    </View>
   );
 }
 

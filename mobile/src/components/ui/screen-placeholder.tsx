@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { size, spacing } from '@/constants/theme';
 import { useBack } from '@/hooks/use-back';
 import { useSafePadding } from '@/hooks/use-safe-padding';
+import { useSheetTop } from '@/hooks/use-sheet-top';
 
 type PlaceholderBack = {
   /** What a screen reader says for Back (a page) or Close (a sheet), already translated. */
@@ -77,11 +78,14 @@ function PagePlaceholder({ title, message, back, icon, children }: ScreenPlaceho
 function SheetPlaceholder({ title, message, back, children }: ScreenPlaceholderProps) {
   const close = useBack(back.fallback);
   const padding = useSafePadding({ bottom: spacing.xl, side: spacing.md });
+  const top = useSheetTop(spacing.md);
   return (
     <ScrollView
       className="bg-background"
+      // Android's sheet takes the drag for itself unless its list says it scrolls inside another one.
+      nestedScrollEnabled
       contentContainerClassName="flex-grow pt-md"
-      contentContainerStyle={padding}
+      contentContainerStyle={[padding, top]}
     >
       <View className="items-end">
         <GlassPill label={back.label} icon="close" onPress={close} />

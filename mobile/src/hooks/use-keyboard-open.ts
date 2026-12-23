@@ -8,9 +8,12 @@ export function useKeyboardOpen(): boolean {
     // The "will" events come as the keyboard starts to move, on both phones, so the menu leaves with it.
     const shown = KeyboardEvents.addListener('keyboardWillShow', () => setOpen(true));
     const hidden = KeyboardEvents.addListener('keyboardWillHide', () => setOpen(false));
+    // A popup or the lock opening over the keyboard skips the "will hide" event on Android, which left the menu hidden.
+    const gone = KeyboardEvents.addListener('keyboardDidHide', () => setOpen(false));
     return () => {
       shown.remove();
       hidden.remove();
+      gone.remove();
     };
   }, []);
   return open;

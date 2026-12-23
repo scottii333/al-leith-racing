@@ -1,6 +1,6 @@
 import { type NativeStackNavigationProp, Stack, useNavigation } from 'expo-router';
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, Platform, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Platform, Text, useWindowDimensions, View } from 'react-native';
 import type { SearchBarCommands } from 'react-native-screens';
 
 import { spacing } from '@/constants/theme';
@@ -46,7 +46,12 @@ export function SearchScreen() {
     [query, wins, team],
   );
   const shown = filterResults(results, filter);
-  const open = useOpenResult();
+  const openResult = useOpenResult();
+  const open = (result: SearchResult) => {
+    // Otherwise the phone brings the keyboard back over the results when people come Back.
+    searchBar.current?.blur();
+    openResult(result);
+  };
   const typed = query.trim().length > 0;
 
   const onType = (text: string) => {
@@ -126,8 +131,6 @@ function useOpenResult() {
   const openWin = useOpenWin();
   return useCallback(
     (result: SearchResult) => {
-      // Otherwise the phone brings the keyboard back over the results when people come Back.
-      Keyboard.dismiss();
       if (result.kind === 'win') openWin(result.win.key);
       else openScreen({ pathname: '/trainer/[key]', params: { key: result.member.key } });
     },

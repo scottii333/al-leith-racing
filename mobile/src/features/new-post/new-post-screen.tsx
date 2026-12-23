@@ -1,12 +1,13 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormScroll } from '@/components/ui/form-scroll';
 import { PopupHost } from '@/components/ui/popup-host';
 import { size, spacing } from '@/constants/theme';
 import { useTranslation } from '@/i18n';
+import { useClosePage } from '@/hooks/use-close-page';
 import { usePressOnce } from '@/hooks/use-press-once';
+import { useSheetBottom } from '@/hooks/use-sheet-bottom';
 import type { Feeling } from '@/lib/data/update-feelings';
 import { type EditMedia, isKept } from '@/lib/edit-update';
 import type { PickedMedia } from '@/lib/pick-photo';
@@ -26,7 +27,7 @@ import { usePostUpdate } from './use-post-update';
 export function NewPostScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const bottom = useSheetBottom();
   const [media, setMedia] = useState<EditMedia[]>([]);
   const [horse, setHorse] = useState<string>();
   const [feeling, setFeeling] = useState<Feeling>();
@@ -34,7 +35,7 @@ export function NewPostScreen() {
   // An update holds photos or videos (rule R4), so words alone are not enough to post.
   const ready = media.length > 0;
   const session = useSession();
-  const posting = usePostUpdate(() => router.back());
+  const posting = usePostUpdate(useClosePage());
   const post = usePressOnce(() =>
     posting.post({
       media: media.filter((item): item is PickedMedia => !isKept(item)),
@@ -61,7 +62,7 @@ export function NewPostScreen() {
       <FormScroll
         contentContainerClassName={`gap-lg self-center px-md pt-sm ${post.busy ? 'opacity-70' : ''}`}
         pointerEvents={post.busy ? 'none' : 'auto'}
-        contentContainerStyle={{ width: '100%', paddingBottom: insets.bottom + spacing.xl }}
+        contentContainerStyle={{ width: '100%', paddingBottom: bottom }}
       >
         <MediaPicker
           media={media}

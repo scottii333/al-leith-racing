@@ -9,6 +9,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { inputText, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 import type { Loadable } from '@/lib/api/load-state';
@@ -37,6 +38,7 @@ type HorsePickerProps = {
 export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: HorsePickerProps) {
   const { t, language } = useTranslation();
   const insets = useSafeAreaInsets();
+  const top = useSheetTop(spacing.md);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState(value);
   const shown = useMemo(() => {
@@ -47,7 +49,7 @@ export function HorsePicker({ horses, load, value, onPick, onClose, onAdd }: Hor
   const none = load.state === 'ready' && horses.length === 0;
 
   return (
-    <View className="flex-1 gap-md bg-background px-md pt-md">
+    <View className="flex-1 gap-md bg-background px-md pt-md" style={top}>
       <View className="flex-row items-start gap-sm">
         <View className="flex-1 gap-xs">
           <Text accessibilityRole="header" className="font-display text-title text-foreground">

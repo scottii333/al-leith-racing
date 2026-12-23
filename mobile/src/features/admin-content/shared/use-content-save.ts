@@ -1,6 +1,7 @@
 import { usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { useClosePage } from '@/hooks/use-close-page';
 import { type MessageKey, useTranslation } from '@/i18n';
 import type { ContentProblem, ContentWrite } from '@/lib/api/admin-content-write';
 import { showToast } from '@/lib/toast';
@@ -29,6 +30,7 @@ type UseContentSave = {
 export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
   const { t } = useTranslation();
   const router = useRouter();
+  const close = useClosePage();
   const [problem, setProblem] = useState<ContentProblem>();
   const [leaving, setLeaving] = useState(false);
   const allowLeaving = usePreventRemove(dirty && !leaving, ({ repeat }) =>
@@ -42,7 +44,7 @@ export function useContentSave({ kind, dirty, save, saved }: UseContentSave) {
   const finish = (words: MessageKey) => {
     setLeaving(true);
     allowLeaving();
-    router.back();
+    close();
     showToast(t(words));
   };
 
