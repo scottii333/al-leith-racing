@@ -4,6 +4,9 @@ import { z } from 'zod';
 const APPLE_TOKEN = /^[0-9a-fA-F]{64,200}$/;
 const GOOGLE_TOKEN = /^[A-Za-z0-9_:.-]{20,512}$/;
 
+// Apple reads its address in either letter case, so one spelling is kept or a second row would dodge the phone's key.
+const oneSpelling = (token: string) =>
+  APPLE_TOKEN.test(token) ? token.toLowerCase() : token;
 const pushToken = z.string().trim().min(1).max(512);
 const tokenOf = {
   ios: APPLE_TOKEN,
@@ -26,15 +29,21 @@ export const registerDeviceSchema = z
   .refine((device) => tokenOf[device.platform].test(device.pushToken), {
     path: ['pushToken'],
     message: 'Not a push address for this phone',
-  });
+  })
+  .transform((device) => ({
+    ...device,
+    pushToken: oneSpelling(device.pushToken),
+  }));
 export type RegisterDevice = z.infer<typeof registerDeviceSchema>;
 
 // Signing out sends no platform, so the address may be either kind.
 export const unregisterDeviceSchema = z.object({
   installKey,
-  pushToken: pushToken.refine(
-    (token) => APPLE_TOKEN.test(token) || GOOGLE_TOKEN.test(token),
-    'Not a push address',
-  ),
+  pushToken: pushToken
+    .refine(
+      (token) => APPLE_TOKEN.test(token) || GOOGLE_TOKEN.test(token),
+      'Not a push address',
+    )
+    .transform(oneSpelling),
 });
 export type UnregisterDevice = z.infer<typeof unregisterDeviceSchema>;

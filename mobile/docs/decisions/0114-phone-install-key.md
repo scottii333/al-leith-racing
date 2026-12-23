@@ -24,6 +24,8 @@ Each install of the app makes a random 64-character key, keeps it on the phone a
 - Good: no new sign-in step and nothing for people to do.
 - Bad: if an install loses its key but keeps the same push address, only the member already linked can take it back; anyone else on that phone gets no push messages until the address changes.
 
+- Bad, until the old rule is removed: a phone with no key yet can still be taken by a signed-in member who knows its push address, and the key they send then keeps the real phone out. Only test phones have no key today.
+
 ## Other options we turned down, and why
 
 - Require a sign-in to forget a phone: the phone that needs it has just lost its sign-in.
@@ -32,4 +34,4 @@ Each install of the app makes a random 64-character key, keeps it on the phone a
 
 ## Reconsider when
 
-Every installed app sends a key: then the old rule can be removed.
+Before the public release: once the test phones run an app that sends a key, delete the rows without one and make the key required, so no phone in production is ever without one.
