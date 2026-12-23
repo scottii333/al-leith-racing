@@ -1,4 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
+import { Platform } from 'react-native';
+
+import { sizeOfFile } from '@/lib/upload-file';
 
 /** The largest photo a member may choose: 10 MB, the same limit our server will check. */
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -47,6 +50,16 @@ export function checkPhoto(asset: PickerAsset): PhotoCheck {
 }
 
 /**
+ * Android saves a smaller copy but still reports the original's size and type, and storage refuses
+ * any other size. The copy is a PNG when the original was one, and a JPEG for every other photo.
+ */
+function asSaved<T extends PickerAsset>(photo: T): T {
+  if (Platform.OS !== 'android') return photo;
+  const mimeType = photo.uri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  return { ...photo, mimeType, fileSize: sizeOfFile(photo.uri) };
+}
+
+/**
  * Opens the phone's own photo picker and gives nothing when they cancel; the app sees only the
  * chosen photo. There is no crop step because it would open the slow old picker on iPhone.
  */
@@ -58,7 +71,7 @@ export async function pickPhoto(): Promise<PhotoCheck | undefined> {
     exif: false,
   });
   const asset = result.canceled ? undefined : result.assets[0];
-  return asset ? checkPhoto(asset) : undefined;
+  return asset ? checkPhoto(asSaved(asset)) : undefined;
 }
 
 /** The largest video a member may choose for now: 100 MB. The server will set the final limit. */
@@ -120,7 +133,8 @@ export async function pickMedia(limit: number): Promise<MediaCheck[] | undefined
     quality: 0.8,
     videoExportPreset: ImagePicker.VideoExportPreset.H264_1920x1080,
   });
-  return result.canceled ? undefined : result.assets.map(checkMedia);
+  if (result.canceled) return undefined;
+  return result.assets.map((asset) => checkMedia(asset.type === 'video' ? asset : asSaved(asset)));
 }
 
 /** Adds new choices to the update's media: the same file twice is kept once, and no more than `max`. */
