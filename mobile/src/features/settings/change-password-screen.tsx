@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { FormScroll } from '@/components/ui/form-scroll';
 import { PageHeader } from '@/components/ui/page-header';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
 import { useNextField } from '@/hooks/use-next-field';
@@ -49,6 +50,7 @@ export function ChangePasswordScreen() {
         <Text className="text-caption text-muted">{t('password.rule', { min })}</Text>
         <Button title={t('password.save')} onPress={form.save} loading={form.saving} />
       </FormScroll>
+      <AndroidStatusBarStrip />
     </View>
   );
 }

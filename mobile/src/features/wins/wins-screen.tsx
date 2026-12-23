@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { StatusBarStrip } from '@/components/ui/status-bar-strip';
 import { useOpenWin } from '@/components/wins/open-win';
 import { useTabPageScroll } from '@/components/navigation/tab-bar-shrink';
 import { size, spacing } from '@/constants/theme';
@@ -88,11 +89,7 @@ export function WinsScreen() {
           </View>
         </View>
       </Animated.ScrollView>
-      <View
-        pointerEvents="none"
-        className="absolute inset-x-0 top-0 bg-background"
-        style={{ height: insets.top }}
-      />
+      <StatusBarStrip />
     </View>
   );
 }

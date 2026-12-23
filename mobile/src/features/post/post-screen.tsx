@@ -5,6 +5,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
 import { ScreenPlaceholder } from '@/components/ui/screen-placeholder';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { PostCard } from '@/features/members/post-card';
 import { PostCardPlaceholders } from '@/features/members/post-card-placeholder';
@@ -47,42 +48,45 @@ export function PostScreen({ postKey }: { postKey: string | undefined }) {
     );
 
   return (
-    <ScrollView
-      className="bg-background"
-      refreshControl={pullDownControl(pull)}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-md"
-      contentContainerStyle={{
-        paddingTop: insets.top + spacing.sm,
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    >
-      <View className="self-center" style={{ width: postWidth, paddingHorizontal: paddingLeft }}>
-        <PageHeader
-          title={t('members.post.title')}
-          backLabel={t('members.post.back')}
-          fallback="/members/home"
-        />
-        <PullDownNote pull={pull} />
-      </View>
-      <View className="self-center" style={{ width: postWidth }}>
-        {post && state === 'ready' ? (
-          <PostCard
-            post={post}
-            width={postWidth}
-            photoHeight={Math.round(postWidth * 0.92)}
-            edge={paddingLeft}
+    <>
+      <ScrollView
+        className="bg-background"
+        refreshControl={pullDownControl(pull)}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-md"
+        contentContainerStyle={{
+          paddingTop: insets.top + spacing.sm,
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      >
+        <View className="self-center" style={{ width: postWidth, paddingHorizontal: paddingLeft }}>
+          <PageHeader
+            title={t('members.post.title')}
+            backLabel={t('members.post.back')}
+            fallback="/members/home"
           />
-        ) : null}
-        {state === 'shimmer' ? (
-          <PostCardPlaceholders width={postWidth} edge={paddingLeft} cards={1} />
-        ) : null}
-        {state === 'problem' ? (
-          <View style={{ paddingHorizontal: paddingLeft }}>
-            <LoadProblem title={t('members.post.cantLoad')} onRetry={server.reload} />
-          </View>
-        ) : null}
-      </View>
-    </ScrollView>
+          <PullDownNote pull={pull} />
+        </View>
+        <View className="self-center" style={{ width: postWidth }}>
+          {post && state === 'ready' ? (
+            <PostCard
+              post={post}
+              width={postWidth}
+              photoHeight={Math.round(postWidth * 0.92)}
+              edge={paddingLeft}
+            />
+          ) : null}
+          {state === 'shimmer' ? (
+            <PostCardPlaceholders width={postWidth} edge={paddingLeft} cards={1} />
+          ) : null}
+          {state === 'problem' ? (
+            <View style={{ paddingHorizontal: paddingLeft }}>
+              <LoadProblem title={t('members.post.cantLoad')} onRetry={server.reload} />
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }

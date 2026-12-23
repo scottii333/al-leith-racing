@@ -3,6 +3,7 @@ import { Alert, I18nManager, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PageHeader } from '@/components/ui/page-header';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { needsReload, switchLanguage } from '@/hooks/use-language-direction';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -43,40 +44,43 @@ export function LanguageScreen() {
     choice === 'phone' ? t('language.phone') : t(`language.${choice}`);
 
   return (
-    <ScrollView
-      className="bg-background"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    >
-      <PageHeader
-        title={t('language.title')}
-        backLabel={t('language.back')}
-        backTo={settingsHref(session)}
-      />
-      <SettingsGroup>
-        {CHOICES.map((choice) => (
-          <SettingsRow
-            key={choice}
-            tall
-            label={label(choice)}
-            sub={
-              choice === 'phone'
-                ? t('language.phoneSub', {
-                    language: t(`language.${resolveLanguage('phone', phoneLanguage)}`),
-                  })
-                : undefined
-            }
-            kind="action"
-            selected={choice === current}
-            onPress={() => choose(choice)}
-          />
-        ))}
-      </SettingsGroup>
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      >
+        <PageHeader
+          title={t('language.title')}
+          backLabel={t('language.back')}
+          backTo={settingsHref(session)}
+        />
+        <SettingsGroup>
+          {CHOICES.map((choice) => (
+            <SettingsRow
+              key={choice}
+              tall
+              label={label(choice)}
+              sub={
+                choice === 'phone'
+                  ? t('language.phoneSub', {
+                      language: t(`language.${resolveLanguage('phone', phoneLanguage)}`),
+                    })
+                  : undefined
+              }
+              kind="action"
+              selected={choice === current}
+              onPress={() => choose(choice)}
+            />
+          ))}
+        </SettingsGroup>
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }

@@ -1,11 +1,12 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { I18nManager, Pressable, Switch, Text, View } from 'react-native';
+import { I18nManager, Platform, Pressable, Switch, Text, View } from 'react-native';
 
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { arrowForward } from '@/components/ui/arrow-icons';
 import { CountBadge } from '@/components/ui/count-badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
+import type { Palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { rowAccess } from './row-access';
@@ -178,9 +179,23 @@ export function SettingsSwitchRow({ label, icon, sub, value, onChange }: SwitchR
         <Text className="text-body text-foreground">{label}</Text>
         {sub ? <Text className="text-caption text-muted">{sub}</Text> : null}
       </View>
-      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} />
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onChange}
+        {...androidSwitchColors(value, theme)}
+      />
     </View>
   );
+}
+
+/** Android paints its switch teal unless told otherwise; iPhone keeps its own green. */
+function androidSwitchColors(on: boolean, theme: Palette) {
+  if (Platform.OS !== 'android') return undefined;
+  return {
+    thumbColor: on ? theme.primary : theme.surface,
+    trackColor: { true: theme['field-edge'], false: theme['locked-edge'] },
+  };
 }
 
 function RowIcon({ icon, color }: { icon: IconName; color: string }) {

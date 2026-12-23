@@ -7,6 +7,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -42,50 +43,53 @@ export function MembersScreen() {
   const shown = filterMembers(server.members ?? NONE, filter, query);
 
   return (
-    <ScrollView
-      className="bg-background"
-      keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    >
-      <PageHeader
-        title={t('admin.members')}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/account"
-      />
-      {state === 'problem' ? (
-        <LoadProblem title={t('admin.cantLoad')} onRetry={server.reload} />
-      ) : (
-        <>
-          <SearchBar placeholder={t('admin.search')} value={query} onChangeText={setQuery} />
-          <ChoiceChips
-            label={t('admin.filters.label')}
-            choices={MEMBER_FILTERS}
-            value={filter}
-            wordOf={(choice) => t(`admin.filters.${choice}`)}
-            onChange={setFilter}
-          />
-          <CountRow count={state === 'ready' ? shown.length : undefined} />
-          {state === 'ready' && server.failed ? (
-            <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
-          ) : null}
-          {state === 'ready' ? (
-            <MemberSections
-              members={shown}
-              onOpen={(member) => openScreen(`/members/admin-member/${member.id}`)}
+    <>
+      <ScrollView
+        className="bg-background"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      >
+        <PageHeader
+          title={t('admin.members')}
+          backLabel={t('admin.back')}
+          fallback="/members/(account)/account"
+        />
+        {state === 'problem' ? (
+          <LoadProblem title={t('admin.cantLoad')} onRetry={server.reload} />
+        ) : (
+          <>
+            <SearchBar placeholder={t('admin.search')} value={query} onChangeText={setQuery} />
+            <ChoiceChips
+              label={t('admin.filters.label')}
+              choices={MEMBER_FILTERS}
+              value={filter}
+              wordOf={(choice) => t(`admin.filters.${choice}`)}
+              onChange={setFilter}
             />
-          ) : (
-            <NotLoaded state={state} />
-          )}
-        </>
-      )}
-    </ScrollView>
+            <CountRow count={state === 'ready' ? shown.length : undefined} />
+            {state === 'ready' && server.failed ? (
+              <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+            ) : null}
+            {state === 'ready' ? (
+              <MemberSections
+                members={shown}
+                onOpen={(member) => openScreen(`/members/admin-member/${member.id}`)}
+              />
+            ) : (
+              <NotLoaded state={state} />
+            )}
+          </>
+        )}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { SettingsGroup, SettingsRow } from '@/features/settings/settings-rows';
 import { useOpenScreen } from '@/hooks/use-open-screen';
@@ -33,44 +34,47 @@ export function ContentHomeScreen() {
   const pull = usePullRefresh(server.reload, false);
 
   return (
-    <ScrollView
-      className="bg-background"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    >
-      <PageHeader
-        title={t('adminContent.title')}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/account"
-      />
-      {state === 'problem' ? (
-        <LoadProblem title={t('adminContent.cantLoad')} onRetry={server.reload} />
-      ) : (
-        <>
-          {state === 'ready' && server.failed ? (
-            <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
-          ) : null}
-          <SettingsGroup>
-            {contentHomeRows(server.counts).map((row) => (
-              <SettingsRow
-                key={row.key}
-                label={t(row.label)}
-                icon={row.icon}
-                value={row.count}
-                valueShape={state === 'shimmer'}
-                // The four screens come with the next slices, so their routes are not typed yet. Drop the cast then.
-                onPress={() => openScreen(row.href as Href)}
-              />
-            ))}
-          </SettingsGroup>
-        </>
-      )}
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      >
+        <PageHeader
+          title={t('adminContent.title')}
+          backLabel={t('admin.back')}
+          fallback="/members/(account)/account"
+        />
+        {state === 'problem' ? (
+          <LoadProblem title={t('adminContent.cantLoad')} onRetry={server.reload} />
+        ) : (
+          <>
+            {state === 'ready' && server.failed ? (
+              <Text className="px-xs text-caption text-muted">{t('loadProblem.savedNote')}</Text>
+            ) : null}
+            <SettingsGroup>
+              {contentHomeRows(server.counts).map((row) => (
+                <SettingsRow
+                  key={row.key}
+                  label={t(row.label)}
+                  icon={row.icon}
+                  value={row.count}
+                  valueShape={state === 'shimmer'}
+                  // The four screens come with the next slices, so their routes are not typed yet. Drop the cast then.
+                  onPress={() => openScreen(row.href as Href)}
+                />
+              ))}
+            </SettingsGroup>
+          </>
+        )}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }

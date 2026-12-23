@@ -109,7 +109,9 @@
     "loading": "Loading",
     "close": "Close",
     "hour": "Hour",
-    "minute": "Minute"
+    "minute": "Minute",
+    "ok": "OK",
+    "cancel": "Cancel"
   },
   "loadProblem": {
     "note": "Check your connection, then try again.",

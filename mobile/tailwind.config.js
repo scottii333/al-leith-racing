@@ -1,3 +1,5 @@
+const plugin = require('tailwindcss/plugin');
+
 const tokens = require('./src/constants/tokens.json');
 
 // All design values come from tokens.json. Ordinary Tailwind values such as `p-4`
@@ -45,4 +47,8 @@ module.exports = {
     maxWidth: { form: px(tokens.size.form) },
     extend: {},
   },
+  plugins: [
+    // Fraunces reaches below its line, and Android cuts what leaves the line: the bottom of a "g" was gone.
+    plugin(({ addUtilities }) => addUtilities({ '.font-display': { overflow: 'visible' } })),
+  ],
 };

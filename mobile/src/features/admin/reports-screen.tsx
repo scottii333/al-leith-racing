@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -38,25 +39,28 @@ export function ReportsScreen() {
   const [now] = useState(() => Date.now());
 
   return (
-    <FlatList
-      className="bg-background"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      data={state === 'ready' ? reportListItems(server.reports ?? []) : []}
-      keyExtractor={itemKey}
-      renderItem={({ item }) => <ListItem item={item} now={now} />}
-      ListHeaderComponent={<ListTop note={state === 'ready' && server.failed} />}
-      ListEmptyComponent={<NotShown state={state} onRetry={server.reload} />}
-      ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
-      onEndReached={server.loadMore}
-      onEndReachedThreshold={0.5}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    />
+    <>
+      <FlatList
+        className="bg-background"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        data={state === 'ready' ? reportListItems(server.reports ?? []) : []}
+        keyExtractor={itemKey}
+        renderItem={({ item }) => <ListItem item={item} now={now} />}
+        ListHeaderComponent={<ListTop note={state === 'ready' && server.failed} />}
+        ListEmptyComponent={<NotShown state={state} onRetry={server.reload} />}
+        ListFooterComponent={server.loadingMore ? <MoreLoading /> : undefined}
+        onEndReached={server.loadMore}
+        onEndReachedThreshold={0.5}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      />
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

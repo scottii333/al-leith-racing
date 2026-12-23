@@ -7,6 +7,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
 import { SearchBar } from '@/components/ui/search-bar';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { useOpenScreen } from '@/hooks/use-open-screen';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
@@ -37,46 +38,49 @@ export function TrainersScreen() {
   const shown = matchTrainers(server.trainers ?? [], query);
 
   return (
-    <ScrollView
-      className="bg-background"
-      keyboardShouldPersistTaps="handled"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerClassName="grow gap-lg self-center"
-      contentContainerStyle={{
-        ...edges,
-        width: '100%',
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-      refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
-    >
-      <PageHeader
-        title={t('adminContent.rows.trainers')}
-        backLabel={t('admin.back')}
-        fallback="/members/(account)/admin-content"
-      />
-      {state === 'problem' ? (
-        <LoadProblem title={t('community.cantLoad')} onRetry={server.reload} />
-      ) : (
-        <>
-          <SearchBar
-            placeholder={t('adminContent.trainers.search')}
-            value={query}
-            onChangeText={setQuery}
-          />
-          <CountRow
-            count={state === 'ready' ? shown.length : undefined}
-            canReorder={(server.trainers?.length ?? 0) > 1}
-          />
-          {state === 'ready' && server.failed ? <SavedNote /> : null}
-          <TrainerListBody
-            state={state}
-            shown={shown}
-            searching={query.trim() !== ''}
-            onOpen={(trainer) => openScreen(`/members/admin-content-trainer/${trainer.id}`)}
-          />
-        </>
-      )}
-    </ScrollView>
+    <>
+      <ScrollView
+        className="bg-background"
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerClassName="grow gap-lg self-center"
+        contentContainerStyle={{
+          ...edges,
+          width: '100%',
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+        refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
+      >
+        <PageHeader
+          title={t('adminContent.rows.trainers')}
+          backLabel={t('admin.back')}
+          fallback="/members/(account)/admin-content"
+        />
+        {state === 'problem' ? (
+          <LoadProblem title={t('community.cantLoad')} onRetry={server.reload} />
+        ) : (
+          <>
+            <SearchBar
+              placeholder={t('adminContent.trainers.search')}
+              value={query}
+              onChangeText={setQuery}
+            />
+            <CountRow
+              count={state === 'ready' ? shown.length : undefined}
+              canReorder={(server.trainers?.length ?? 0) > 1}
+            />
+            {state === 'ready' && server.failed ? <SavedNote /> : null}
+            <TrainerListBody
+              state={state}
+              shown={shown}
+              searching={query.trim() !== ''}
+              onOpen={(trainer) => openScreen(`/members/admin-content-trainer/${trainer.id}`)}
+            />
+          </>
+        )}
+      </ScrollView>
+      <AndroidStatusBarStrip />
+    </>
   );
 }
 

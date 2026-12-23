@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon';
 import { LoadProblem } from '@/components/ui/load-problem';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -72,6 +73,7 @@ export function RecordScreen() {
         onEndReachedThreshold={0.5}
         refreshControl={pullDownControl(state === 'ready' ? pull : undefined)}
       />
+      <AndroidStatusBarStrip />
       <RecordFilterSheet
         visible={picking}
         applied={filter}

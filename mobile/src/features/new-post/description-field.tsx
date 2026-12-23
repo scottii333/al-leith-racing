@@ -4,6 +4,7 @@ import { Text, TextInput, View } from 'react-native';
 import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { Icon } from '@/components/ui/icon';
 import { multilineInputText, size, spacing } from '@/constants/theme';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
 
@@ -19,6 +20,7 @@ export function DescriptionField({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   // The canvas draws this tall box rounder than the one-line boxes.
   const box = { focused, radius: 'card' as const };
@@ -31,7 +33,7 @@ export function DescriptionField({
           testID="new-post-description"
           accessibilityLabel={t('newPost.description')}
           placeholder={t('newPost.placeholder')}
-          placeholderTextColor={theme.muted}
+          {...inputColors}
           value={value}
           onChangeText={onChange}
           maxLength={DESCRIPTION_MAX}

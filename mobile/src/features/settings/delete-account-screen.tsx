@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { FormScroll } from '@/components/ui/form-scroll';
 import { PageHeader } from '@/components/ui/page-header';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { TextField } from '@/components/ui/text-field';
 import { size, spacing } from '@/constants/theme';
 import { useSafePadding } from '@/hooks/use-safe-padding';
@@ -71,6 +72,7 @@ export function DeleteAccountScreen() {
           loading={form.deleting}
         />
       </FormScroll>
+      <AndroidStatusBarStrip />
     </View>
   );
 }

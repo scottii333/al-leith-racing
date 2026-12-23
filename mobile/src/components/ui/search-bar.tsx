@@ -5,6 +5,7 @@ import { fieldBoxClass, fieldBoxStyle } from '@/components/ui/field-box';
 import { filterButtonLook } from '@/components/ui/filter-button-look';
 import { Icon } from '@/components/ui/icon';
 import { inputText, size, spacing } from '@/constants/theme';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useTheme } from '@/hooks/use-theme';
 
 type FilterButton = { label: string; count: number; onPress: () => void };
@@ -29,6 +30,7 @@ const BADGE = spacing.md + spacing.thin;
  */
 export function SearchBar({ placeholder, value, onChangeText, filter }: SearchBarProps) {
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   const box = { focused, slim: true };
   return (
@@ -41,7 +43,7 @@ export function SearchBar({ placeholder, value, onChangeText, filter }: SearchBa
         <TextInput
           accessibilityLabel={placeholder}
           placeholder={placeholder}
-          placeholderTextColor={theme.muted}
+          {...inputColors}
           value={value}
           onChangeText={onChangeText}
           autoCorrect={false}

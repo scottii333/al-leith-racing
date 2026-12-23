@@ -9,6 +9,7 @@ import { LoadProblem } from '@/components/ui/load-problem';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { inputText, spacing } from '@/constants/theme';
 import { pluralForm } from '@/features/races/race-text';
+import { useInputColors } from '@/hooks/use-input-colors';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
@@ -120,6 +121,7 @@ const SEARCH_HEIGHT = 46;
 function SearchBox({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const inputColors = useInputColors();
   const [focused, setFocused] = useState(false);
   const box = { focused };
   return (
@@ -130,7 +132,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (text: string
       <TextInput
         accessibilityLabel={t('horsePicker.search')}
         placeholder={t('horsePicker.search')}
-        placeholderTextColor={theme.muted}
+        {...inputColors}
         value={value}
         onChangeText={onChange}
         autoCorrect={false}

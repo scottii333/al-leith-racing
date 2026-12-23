@@ -7,6 +7,7 @@ import { Eyebrow } from '@/components/ui/eyebrow';
 import { EmptyBlock } from '@/components/ui/empty-block';
 import { PageHeader } from '@/components/ui/page-header';
 import { pullDownControl, PullDownNote } from '@/components/ui/pull-down';
+import { AndroidStatusBarStrip } from '@/components/ui/status-bar-strip';
 import { size, spacing } from '@/constants/theme';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { useTranslation } from '@/i18n';
@@ -35,45 +36,48 @@ export function NoticeList({ lines, fallback, onOpen, pull, children, header }: 
   ].filter((section) => section.data.length > 0);
 
   return (
-    <SectionList
-      className="bg-background"
-      sections={sections}
-      keyExtractor={(line) => line.key}
-      renderItem={({ item }) => <NoticeRow line={item} onOpen={() => onOpen?.(item)} />}
-      renderSectionHeader={({ section }) => (
-        <Eyebrow
-          accessibilityRole="header"
-          className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow text-muted`}
-          style={column}
-        >
-          {section.title}
-        </Eyebrow>
-      )}
-      refreshControl={pullDownControl(pull)}
-      ListHeaderComponent={
-        <View className={COLUMN} style={column}>
-          <PageHeader
-            title={t('notifications.title')}
-            backLabel={t('notifications.back')}
-            fallback={fallback}
-          />
-          <PullDownNote pull={pull} />
-          {header}
-        </View>
-      }
-      ListEmptyComponent={
-        <View className={`${COLUMN} grow`} style={column}>
-          {children ?? <EmptyBlock icon="bell" text={t('notifications.empty')} />}
-        </View>
-      }
-      stickySectionHeadersEnabled={false}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{
-        // Lets the empty block fill the free space and sit in its middle.
-        flexGrow: 1,
-        paddingTop: insets.top + spacing.sm,
-        paddingBottom: insets.bottom + size.tabBar + spacing.xl,
-      }}
-    />
+    <>
+      <SectionList
+        className="bg-background"
+        sections={sections}
+        keyExtractor={(line) => line.key}
+        renderItem={({ item }) => <NoticeRow line={item} onOpen={() => onOpen?.(item)} />}
+        renderSectionHeader={({ section }) => (
+          <Eyebrow
+            accessibilityRole="header"
+            className={`${COLUMN} bg-background pb-xs pt-md text-eyebrow text-muted`}
+            style={column}
+          >
+            {section.title}
+          </Eyebrow>
+        )}
+        refreshControl={pullDownControl(pull)}
+        ListHeaderComponent={
+          <View className={COLUMN} style={column}>
+            <PageHeader
+              title={t('notifications.title')}
+              backLabel={t('notifications.back')}
+              fallback={fallback}
+            />
+            <PullDownNote pull={pull} />
+            {header}
+          </View>
+        }
+        ListEmptyComponent={
+          <View className={`${COLUMN} grow`} style={column}>
+            {children ?? <EmptyBlock icon="bell" text={t('notifications.empty')} />}
+          </View>
+        }
+        stickySectionHeadersEnabled={false}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{
+          // Lets the empty block fill the free space and sit in its middle.
+          flexGrow: 1,
+          paddingTop: insets.top + spacing.sm,
+          paddingBottom: insets.bottom + size.tabBar + spacing.xl,
+        }}
+      />
+      <AndroidStatusBarStrip />
+    </>
   );
 }

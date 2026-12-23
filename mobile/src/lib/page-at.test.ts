@@ -1,4 +1,22 @@
-import { pageAt } from './page-at';
+import { pageAt, scrolledFromStart } from './page-at';
+
+describe('scrolledFromStart', () => {
+  const at = (x: number) => ({
+    contentOffset: { x },
+    contentSize: { width: 1170 },
+    layoutMeasurement: { width: 390 },
+  });
+
+  it('is the distance from the left in English', () => {
+    expect(scrolledFromStart(at(0), false)).toBe(0);
+    expect(scrolledFromStart(at(390), false)).toBe(390);
+  });
+
+  it('is the distance from the right in Arabic, where the first page is', () => {
+    expect(scrolledFromStart(at(780), true)).toBe(0);
+    expect(scrolledFromStart(at(0), true)).toBe(780);
+  });
+});
 
 describe('pageAt', () => {
   it('rounds to the nearest page, so it changes as soon as a swipe passes halfway', () => {
