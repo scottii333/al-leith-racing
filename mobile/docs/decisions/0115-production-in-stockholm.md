@@ -51,7 +51,7 @@ Calls to the server (1.06 per million), photos, email and the firewall come on t
 ## Still open
 
 - **The web firewall.** CloudFront with the firewall needs "Activate advanced features", and that removes the spend limit. Before real members, choose: activate and rely on budget emails, or a front door that takes the firewall without CloudFront (costs more a month, not checked yet). Issue [#559](https://github.com/scottii333/al-leith-racing/issues/559).
-- Whether production starts without the second database copy, to leave more room under the limit.
+- ~~Whether production starts without the second database copy, to leave more room under the limit.~~ Answered in [0121](./0121-production-starts-small.md): it starts without, and with one server, for about 35 a month.
 
 ## Other options we turned down, and why
 

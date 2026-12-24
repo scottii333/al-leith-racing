@@ -4,17 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTranslation } from '@/i18n';
-import { useRefreshing } from '@/lib/refreshing';
+import { useRefreshingPill } from '@/lib/refreshing';
 
 /**
- * "Refreshing…" under the status bar while a page asks our server again after a pull-down, because
- * the phone's own spinner sits under the Dynamic Island and is hard to see. Put once at the root.
+ * On an iPhone, "Refreshing…" under the status bar while a page asks our server again after a pull-down,
+ * because the phone's own spinner sits under the Dynamic Island and is hard to see. Put once at the root.
  */
 export function RefreshingPill() {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  if (!useRefreshing()) return null;
+  if (!useRefreshingPill()) return null;
   return (
     <View
       pointerEvents="none"

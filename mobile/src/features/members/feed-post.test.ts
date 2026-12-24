@@ -50,26 +50,37 @@ describe('toFeedPost', () => {
       editedAt: '2026-12-17T10:00:00.000Z',
       author: KARL,
       horse: 'Miss Yechance',
-      horseId: 'h-1',
       description: 'Morning gallop',
       feeling: 'proud',
       media: [
         {
-          id: 'm-1',
           kind: 'video',
           uri: 'https://example.com/a.mp4',
           poster: undefined,
           seconds: 20,
         },
-        { id: 'm-2', kind: 'photo', uri: 'https://example.com/b.jpg' },
+        { kind: 'photo', uri: 'https://example.com/b.jpg' },
       ],
       likes: { count: 2, mine: true },
       comments: 3,
     });
   });
 
+  it('leaves out a photo or video with no link, which cannot be shown', () => {
+    const media: ServerUpdate['media'] = [
+      { id: 'm-1', kind: 'video', seconds: 20 },
+      { id: 'm-2', kind: 'photo', url: 'https://example.com/b.jpg' },
+      { id: 'm-3', kind: 'photo' },
+    ];
+    expect(toFeedPost({ ...update, media }).media).toEqual([
+      { kind: 'photo', uri: 'https://example.com/b.jpg' },
+    ]);
+  });
+
   it('has no media while no file can be shown yet', () => {
     expect(toFeedPost({ ...update, media: [] }).media).toEqual([]);
+    const media: ServerUpdate['media'] = [{ id: 'm-1', kind: 'photo' }];
+    expect(toFeedPost({ ...update, media }).media).toEqual([]);
   });
 
   it('has no horse, feeling or words when the update has none', () => {

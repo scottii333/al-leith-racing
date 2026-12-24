@@ -7,11 +7,20 @@ import {
   UserUnAuthenticatedException,
 } from 'amazon-cognito-identity-js';
 
-const mockCognito = { fetchAuthSession: jest.fn(), updatePassword: jest.fn(), signOut: jest.fn() };
+const mockCognito = {
+  fetchAuthSession: jest.fn(),
+  updatePassword: jest.fn(),
+  getCurrentUser: jest.fn(),
+  signOut: jest.fn(),
+};
+const mockOnlyHere = jest.fn();
 
 jest.mock('@/lib/auth/cognito', () => ({
   ...jest.requireActual<object>('./cognito'),
   getAuth: () => mockCognito,
+}));
+jest.mock('@/lib/auth/only-this-phone', () => ({
+  signInOnlyHere: (...args: unknown[]) => mockOnlyHere(...args),
 }));
 jest.mock('react-native-get-random-values', () => ({}));
 jest.mock('expo-secure-store', () => ({}));
@@ -28,6 +37,11 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockCognito.fetchAuthSession.mockResolvedValue({ tokens: { accessToken: 'pass' } });
   mockCognito.updatePassword.mockResolvedValue(undefined);
+  mockCognito.getCurrentUser.mockResolvedValue({
+    username: 'cognito-id',
+    signInDetails: { loginId: 'a@example.com' },
+  });
+  mockOnlyHere.mockResolvedValue('signed-in');
 });
 
 describe('changePasswordWithCognito', () => {
@@ -40,6 +54,29 @@ describe('changePasswordWithCognito', () => {
       newPassword: 'new-pass-word',
     });
     expect(mockCognito.signOut).not.toHaveBeenCalled();
+  });
+
+  it('then leaves only this phone signed in, with the email that was typed', async () => {
+    await changePasswordWithCognito('old-pass-word', 'new-pass-word');
+    expect(mockOnlyHere).toHaveBeenCalledWith('a@example.com', 'new-pass-word');
+    mockCognito.getCurrentUser.mockResolvedValue({ username: 'cognito-id' });
+    await changePasswordWithCognito('old-pass-word', 'new-pass-word');
+    expect(mockOnlyHere).toHaveBeenLastCalledWith('cognito-id', 'new-pass-word');
+  });
+
+  it('never says a changed password was not changed, whatever comes after it', async () => {
+    mockOnlyHere.mockResolvedValue('others-stay');
+    await expect(changePasswordWithCognito('a', 'b')).resolves.toBe('others-stay');
+    mockOnlyHere.mockResolvedValue('signed-out');
+    await expect(changePasswordWithCognito('a', 'b')).resolves.toBe('sign-in-again');
+    mockCognito.getCurrentUser.mockRejectedValueOnce(new Error('storage busy'));
+    await expect(changePasswordWithCognito('a', 'b')).resolves.toBe('others-stay');
+  });
+
+  it('signs nobody out when the password was not changed', async () => {
+    mockCognito.updatePassword.mockRejectedValueOnce(offline);
+    await expect(changePasswordWithCognito('a', 'b')).resolves.toBe('network');
+    expect(mockOnlyHere).not.toHaveBeenCalled();
   });
 
   it('says "signed-out" when there is no pass, without sending any password', async () => {

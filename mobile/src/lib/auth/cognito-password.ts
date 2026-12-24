@@ -1,13 +1,19 @@
 import { cognitoErrorName, getAuth, isOffline } from '@/lib/auth/cognito';
+import { signInOnlyHere } from '@/lib/auth/only-this-phone';
 
 /**
  * "Change password" for a member who is signed in (decision 0090): the current password and a new
  * one go to Cognito, which checks the current one. Neither password is ever stored, logged or kept.
  */
 
-/** What happened after the current and the new password were sent. */
+/**
+ * What happened after the current and the new password were sent. The password is new for the first
+ * three: all done, other phones may still be signed in, or this phone must sign in again.
+ */
 export type ChangePasswordAnswer =
   | 'changed'
+  | 'others-stay'
+  | 'sign-in-again'
   | 'wrong-current'
   | 'weak'
   | 'refused'
@@ -50,7 +56,7 @@ export function changePasswordRefusal(error: unknown): ChangePasswordAnswer {
  */
 async function passStatus(
   cognito: NonNullable<ReturnType<typeof getAuth>>,
-): Promise<'good' | Exclude<ChangePasswordAnswer, 'changed'>> {
+): Promise<'good' | 'signed-out' | 'network' | 'unavailable'> {
   try {
     const { tokens } = await cognito.fetchAuthSession();
     return tokens ? 'good' : 'signed-out';
@@ -60,7 +66,19 @@ async function passStatus(
   }
 }
 
-/** Changes the signed-in member's password. The pass kept on the phone stays good, so nobody signs in again. */
+/** Leaves only this phone signed in, with a new pass; the password is already changed here. */
+async function leaveOtherPhones(
+  cognito: NonNullable<ReturnType<typeof getAuth>>,
+  newPassword: string,
+): Promise<ChangePasswordAnswer> {
+  const person = await cognito.getCurrentUser().catch(() => undefined);
+  if (!person) return 'others-stay';
+  const here = await signInOnlyHere(person.signInDetails?.loginId ?? person.username, newPassword);
+  if (here === 'signed-out') return 'sign-in-again';
+  return here === 'signed-in' ? 'changed' : 'others-stay';
+}
+
+/** Changes the signed-in member's password and signs their other phones out; this one stays in. */
 export async function changePasswordWithCognito(
   currentPassword: string,
   newPassword: string,
@@ -71,8 +89,8 @@ export async function changePasswordWithCognito(
   if (pass !== 'good') return pass;
   try {
     await cognito.updatePassword({ oldPassword: currentPassword, newPassword });
-    return 'changed';
   } catch (error) {
     return changePasswordRefusal(error);
   }
+  return leaveOtherPhones(cognito, newPassword);
 }

@@ -11,7 +11,7 @@ import { buildPlace, templateOf } from './helpers.js';
 const TASKS = {
   development: { min: 1, max: 2 },
   preview: { min: 1, max: 2 },
-  production: { min: 2, max: 4 },
+  production: { min: 1, max: 2 },
 };
 
 type Statement = {

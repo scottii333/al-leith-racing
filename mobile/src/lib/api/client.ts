@@ -32,6 +32,8 @@ export type ApiClientParts = {
   timeoutMs?: number;
   /** Runs when our server refuses a call until the rules are agreed; it never fails (decision 0076). */
   onRulesNotAgreed?: () => Promise<void>;
+  /** Runs when there is no pass to send; the call does not wait for it. */
+  onNoPass?: () => Promise<void>;
 };
 
 /** Long enough for a slow phone network, short enough that a stuck call does not spin forever. */
@@ -143,7 +145,10 @@ export function createApiClient(parts: ApiClientParts) {
     if (!parts.baseUrl || !staysOnApi(path)) return { ok: false, problem: 'unavailable' };
     const pass = await parts.getPass();
     // Kept apart from a 401: a pass that could not be renewed offline is not a refusal by our API.
-    if (!pass) return { ok: false, problem: 'no-pass' };
+    if (!pass) {
+      void parts.onNoPass?.();
+      return { ok: false, problem: 'no-pass' };
+    }
     return exchange<ApiAnswer>(
       { send, timeoutMs },
       `${parts.baseUrl}${path}`,

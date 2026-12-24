@@ -4,6 +4,8 @@
 
 **Update 2026-12-23:** Preview was deployed on 2026-12-21, so "Nothing is deployed" is old. The server has since been given two more permissions: sending push through Amazon SNS ([0110](./0110-real-push-in-preview-iphone-first.md)) and reading the OpenAI key ([0111](./0111-openai-key-in-secrets-manager.md)).
 
+**Updated 2026-12-24 by [0121](./0121-production-starts-small.md):** production starts with 1 to 2 server copies, one `db.t4g.micro` database and half the calls a second at the front door, so the sizes, limits and costs of production below are the old plan.
+
 **Updated 2026-12-20 by [0101](./0101-two-database-users.md):** the database address secret (`database-url`) is gone: the server gets its own database user's address as a plain setting (no password) and its password as a secret, and the migration has its own task definition `alr-<place>-migrate` with its own roles. Where a row below says otherwise, 0101 wins.
 
 **In plain words:** the server (our NestJS API) now has its place in `infra/` (the `api` stack): an image store, a small always-on container on AWS Fargate, its logs, the two secrets it needs, and the exact permissions it may use. The owner deploys it with `cdk deploy`; GitHub only puts new versions of the server image on it ([0099](./0099-deploy-pipeline.md)). The server runs in the network's public rooms with a public address so it can reach AWS without a NAT Gateway; its door lets in nobody but API Gateway's connection , and the server also checks a secret header.

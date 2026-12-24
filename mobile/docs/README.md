@@ -26,13 +26,17 @@ A map of how the phone app is built. Every doc here says what a piece is, where 
 | [glossary.md](./glossary.md) | Any word you don't know |
 | [conventions.md](./conventions.md) | Before writing code: comments, functions, names, styling |
 | [security.md](./security.md) | Before touching sign-in, data, keys or packages |
+| [how-we-protect.md](./how-we-protect.md) | To see, in plain words, what someone could try against the app and what stops it. No technical background needed |
 | [testing.md](./testing.md) | Before calling anything done |
+| [test-status.md](./test-status.md) | What was tested, on which phone and when (made by `node scripts/what-to-test.mjs`) |
 | [environments.md](./environments.md) | Before using a database or keys (development vs live) |
 | [aws-setup.md](./aws-setup.md) | Before changing or checking anything in AWS: every setting made by hand, and why |
 | [../../backend/docs/](../../backend/docs/architecture.md) | Before working on our API: how it is built, its security list and its tests |
 | [deploy-flow.md](./deploy-flow.md) | To see who presses what from this computer to the stores, and how testers and reviewers are kept on the right data |
+| [go-live.md](./go-live.md) | The road from today to both stores on one page: every step, who does it, how long others need, done or not |
 | [releasing.md](./releasing.md) | Before building for the stores |
 | [store-review-access.md](./store-review-access.md) | Which system testers and store reviewers use, the sign-in texts to paste in both stores, and how the systems are kept apart |
+| [store-listing.md](./store-listing.md) | The texts, form answers and screenshot list to paste in the App Store and Google Play, in English and Arabic, and what still waits for the owner |
 | [privacy-facts.md](./privacy-facts.md) | What the app collects, why, where and for how long: the facts behind the Privacy page and the store privacy forms |
 | [decisions/](./decisions/README.md) | Before proposing a different tool or structure |
 
@@ -58,7 +62,8 @@ Two kinds of diagrams, both kept current by rule:
 | Wins: results at a glance, filters, every win by season | `src/features/wins/` | [wins-screen.md](./wins-screen.md) |
 | The public wins, Team trainers, horses and stable numbers as one answer from our server (reader, loader, bundled snapshot) | `src/lib/content/`, `src/lib/api/client.ts` (`createPublicClient`), `scripts/content-snapshot.mjs` | [data-flow.md](./data-flow.md#9-reading-the-public-wins-team-and-horses-reading-and-the-public-screens-built-2026-12-20), [decision 0092](./decisions/0092-cms-for-public-content.md) |
 | The first screen with the photos and the slide to start | `src/features/home/` | [welcome-screen.md](./welcome-screen.md) |
-| The public bottom menu (Home, Team, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
+| The public bottom menu (Home, Team, Game, Wins, Sign in) and the top of Home | `src/app/(tabs)/` | [navigation.md](./navigation.md) |
+| The horse game: the Game tab, and the race itself (made in the top folder `game/`) | `src/features/game/`, `src/app/(tabs)/game-tab.tsx`, `src/app/game.tsx` | [decision 0118](./decisions/0118-horse-game-in-the-app.md), `game/README.md` |
 | Search: quick picks (horses, trainers, places) before typing; wins and trainers as photo cards, with All / Wins / Team chips | `src/app/search.tsx`, `src/features/search/` | [search-screen.md](./search-screen.md) |
 | The sign-in screen, and real sign-in (role from the pass, pass kept in secure storage) | `/sign-in`, `src/features/sign-in/`, `src/lib/auth/`, `src/lib/config.ts` | [sign-in.md](./sign-in.md), [decision 0028](./decisions/0028-real-sign-in.md) |
 | The Community rules screen before the members' area, and the rules' version | `src/features/community-rules/`, `src/app/members/_layout.tsx`, `src/messages/*.json` (`communityRules.*`) | [sign-in.md](./sign-in.md#community-rules-before-the-members-area), [decision 0076](./decisions/0076-community-rules.md) |
@@ -117,6 +122,7 @@ All paths are inside `mobile/`. Full rules in [architecture.md](./architecture.m
 | `npm run check` | Types, lint rules, formatting, comment length (`npm run comments:check`), short words said once (`npm run words:check`), the automatic tests and "is the generated map current". Run before saying "done". |
 | `npm run words:review` | Manual only, needs the OpenAI key: asks an AI whether the Arabic words match the English and writes a report to `.words-review/` ([words-review.md](./words-review.md)). Never part of `npm run check` |
 | `npm test` | Only the automatic logic tests |
+| `node scripts/what-to-test.mjs` | What to test again on a phone, and what is still good ([testing.md](./testing.md#before-you-test)) |
 | `npm run deps:check` | Are the packages the right versions, and any serious security findings? |
 | `npm run docs` | Open the documentation website with diagrams |
 | `npm run docs:generate` | Rebuild the generated screen and layer maps from the code |

@@ -38,8 +38,8 @@ export function createRelockWatcher(parts: Parts) {
     if (state === 'background') leftAt ??= parts.now();
     if (state !== 'active' || leftAt === undefined) return;
     const since = leftAt;
-    // Asked fresh each time: the switch may have been turned off since the app opened.
-    const due = isDue() && (await parts.faceIdIsOn().catch(() => false));
+    // Asked fresh each time: the switch may have been turned off since the app opened. A fault locks.
+    const due = isDue() && (await parts.faceIdIsOn().catch(() => true));
     // Cleared only now, so a link arriving while Face ID is checked still waits.
     if (leftAt === since) leftAt = undefined;
     if (due && mayCover()) parts.cover();

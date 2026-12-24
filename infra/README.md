@@ -10,7 +10,7 @@
 |---|---|---|---|
 | `development` | "Al Leith Racing Development" (exists, set up by hand) | Stockholm (`eu-north-1`) | Daily work with fake data. The server and database run on the Mac. It stays hand-made: its set of stacks exists only so the tests cover it and is not deployed. |
 | `preview` | its own new project | Stockholm (`eu-north-1`) on the credits, [decision 0104](../mobile/docs/decisions/0104-preview-in-stockholm-on-the-credits.md) | Testers on TestFlight and Google Play testing. No sample data ([decision 0108](../mobile/docs/decisions/0108-preview-has-no-sample-data.md)). |
-| `production` | its own new project | Stockholm (`eu-north-1`), [decision 0115](../mobile/docs/decisions/0115-production-in-stockholm.md) | The live app. A second database copy and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
+| `production` | its own new project | Stockholm (`eu-north-1`), [decision 0115](../mobile/docs/decisions/0115-production-in-stockholm.md) | The live app. It starts as small as preview ([decision 0121](../mobile/docs/decisions/0121-production-starts-small.md)), with 14 days of backups and deletion protection. CloudFront and a web firewall are planned, not built yet (see "Not built yet"). |
 
 Three accounts means three separate keys, databases, sign-in pools and bills: a tester can never touch live data. Account numbers are never written in the repository: they are given when the command runs.
 
@@ -52,15 +52,15 @@ A private network with two zones. Each zone has a public room (for the server) a
 
 ## The data stack (`alr-<place>-data`)
 
-One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 1 (the Free plan refuses more, see decision 0094), production 14. Production only: a second copy in the other zone, deletion protection and kept on delete.
+One PostgreSQL 18 database on Amazon RDS, in the isolated rooms of the network, with no public address and only the server's door allowed in (port 5432). The disk is encrypted with our own key, TLS is required, and the password is made by AWS into Secrets Manager (`alr/<place>/database/master`) and never read or printed by us. Backups: development 1 day, preview 1 (the Free plan refuses more, see decision 0094), production 14. Production only: deletion protection and kept on delete. No place pays for a second copy yet (decision 0121).
 
 | Place | Server size | Cost a month (Stockholm prices, 2026-12-23) |
 |---|---|---|
 | development (not deployed) | db.t4g.micro, 20 GB | about 14 |
 | preview | db.t4g.micro, 20 GB | about 14 |
-| production | db.t4g.small with a second copy, 50 GB | about 59 |
+| production | db.t4g.micro, 20 GB | about 14 |
 
-Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice of 2026-12-20; one word moves it to medium (about 126 at UAE prices). Reasoning: decisions 0094 and 0098. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
+Production starts with the same size as preview; when to grow, and what each step costs, is in decision 0121. Older reasoning: decisions 0094 and 0098. Server size, disk, backup days and the second copy are the lines `databaseSize`, `databaseStorageGb`, `databaseBackupDays` and `databaseMultiZone` in `lib/config/environments.ts`.
 
 ## The pipeline stack (`alr-<place>-pipeline`)
 
@@ -76,7 +76,7 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 **In plain words:** the server as a small always-on container on AWS Fargate, with its image store, logs, its secrets and the exact permissions it needs, plus a separate one-off task that changes the database (decision 0101). API Gateway in front of it is part 2 and the alarms are part 3 (both below). Why, the cost, and the choice to run in the public rooms with no NAT Gateway: `mobile/docs/decisions/0098-server-as-code.md`.
 
 - **What it makes:** the image store (`alr-<place>-api`, tags cannot be reused, scanned on push, last 30 kept); an ECS cluster and service of the same name; two task definitions (x86, 0.25 core, 512 MB each, the first image `bootstrap`): the server (`alr-<place>-api`, one container called `api`, with its own health check) and the one-off migration (`alr-<place>-migrate`, one container called `migrate`, command `node dist/database/migrate.command.js`); log groups `/alr/<place>/api` and `/alr/<place>/migrate`; a private name (Cloud Map) the gateway will find the server by; four secrets, all made by Secrets Manager itself: `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key` (made with a throwaway value; the owner puts the real OpenAI key in by hand, decision 0111), and the two database passwords `alr/<place>/database/server` (the user the running server connects as) and `alr/<place>/database/owner` (the user that owns the tables and runs the changes), the last two encrypted with the database's own key; and four roles: `alr-<place>-api-task` and `alr-<place>-api-execution` for the server, `alr-<place>-api-migrate-task` (no permission at all) and `alr-<place>-api-migrate-execution` for the migration.
-- **Copies:** preview and development 1 to 2, production 2 to 4, one more when the CPU stays above 60 percent (`serverTasks` in `lib/config/environments.ts`). A failed new version rolls back by itself.
+- **Copies:** 1 to 2 in all three places, one more when the CPU stays above 60 percent (`serverTasks` in `lib/config/environments.ts`). A failed new version rolls back by itself.
 - **What the server may do (the task role):** read, write and delete files in `updates/`, `horses/` and `profiles/` of the media bucket, read and write (never delete) the public team and wins photos in `content/trainers/`, `content/wins/` and `content/wins-news/`, and list those six prefixes; create, delete, disable and sign out a member in its own Cognito pool. **Only when the owner passes `-c pushApnsApplicationArn=<the application's address>`** (decision 0110): create an endpoint on that one Apple push application, and read, change, delete and publish to the endpoints under it; the server also gets the setting `PUSH_APNS_APPLICATION_ARN`. The address holds the account number, so it is never written in the repository; a wrong account, region or kind of address stops the build. Without the flag the server has no push permission at all. No database, key or secret permission. The start-up role may only pull this image, write to this log group, read the origin secret, the OpenAI key and the server user's password, and open the database key for the latter (`kms:Decrypt`, only for that secret and only through Secrets Manager). The migration's start-up role may read the three database passwords (master, owner, server) and open the key for those three, and nothing in S3 or Cognito.
 - **Settings it gets:** `NODE_ENV=production`, `APP_ENV` (the place's own name, decision 0100), `DATABASE_SSL=true`, `TRUSTED_PROXIES=1`, the region, the pool and client ids, the bucket name (public values); `DATABASE_URL` is the address of the server's own database user with no password in it (a plain setting); `DATABASE_PASSWORD` (the server user's secret) and `ORIGIN_SECRET` come from Secrets Manager, never from plain settings. The migration gets the owner's address, the master user's name and the server user's name as plain settings, and `DATABASE_PASSWORD` (owner), `DATABASE_APP_PASSWORD` (server user) and `DATABASE_ADMIN_PASSWORD` (the `password` field of the secret RDS made, read when the task starts, so no copy can go stale) as secrets. The running server never has the owner's or the master's password.
 - **Where it runs:** the public rooms with a public address, because there is no NAT Gateway; its door has no inbound rule from the internet, only from API Gateway's connection.
@@ -91,11 +91,11 @@ Production is db.t4g.small (2 GB memory) with a second copy, the lead's choice o
 |---|---|
 | development (not deployed) | about 17 |
 | preview, 1 copy | about 17 |
-| production, 2 copies | about 31 |
+| production, 1 copy | about 17 |
 
 API Gateway adds 1.06 per million calls and a log group (cents); the ten alarms at most 1 a month.
 
-With the database: preview about 32, production about 91 before API Gateway (cents) and the production firewall (later).
+With the database, alarms, photos and logs: preview about 34, production about 35, before the production firewall (later).
 
 ## Not built yet: CloudFront and the web firewall
 

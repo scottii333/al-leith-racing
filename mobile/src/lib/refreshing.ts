@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 
 let active = 0;
 const listeners = new Set<() => void>();
@@ -28,7 +29,12 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** True while any page is asking our server again after a pull-down. */
-export function useRefreshing(): boolean {
-  return useSyncExternalStore(subscribe, isRefreshing);
+/** Only an iPhone needs the pill: Android's own round spinner is easy to see, and both would be two loading signs. */
+export function showsRefreshingPill(): boolean {
+  return Platform.OS === 'ios' && isRefreshing();
+}
+
+/** True while the pill must show: a page is asking our server again after a pull-down. */
+export function useRefreshingPill(): boolean {
+  return useSyncExternalStore(subscribe, showsRefreshingPill);
 }
