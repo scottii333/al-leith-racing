@@ -1,3 +1,5 @@
+import { checkFullName, NAME_PROBLEM_WORDS, type NameProblem } from '@/features/admin/member-input';
+import type { MessageKey } from '@/i18n';
 import { toAsciiDigits } from '@/lib/ascii-digits';
 import type { AdminWin } from '@/lib/api/admin-content-wins';
 import { WIN_COUNTRIES, type WinCountry } from '@/lib/content/types';
@@ -109,8 +111,15 @@ export function winBody(form: WinForm): Record<string, unknown> {
   return body;
 }
 
-export type WinError = 'required' | 'english' | 'time' | 'number' | 'trainerOrOther';
+type BoxError = 'required' | 'english' | 'time' | 'number' | 'trainerOrOther';
+export type WinError = BoxError | NameProblem;
 export type WinErrors = Partial<Record<WinTextField, WinError>>;
+
+const isNameProblem = (error: WinError): error is NameProblem => error in NAME_PROBLEM_WORDS;
+
+/** The words under a box. A name has the same words here as in an invite. */
+export const winErrorWords = (error: WinError): MessageKey =>
+  isNameProblem(error) ? NAME_PROBLEM_WORDS[error] : `adminContent.wins.errors.${error}`;
 
 const REQUIRED: readonly WinTextField[] = [
   'horseId',
@@ -167,8 +176,9 @@ function singleProblems(form: WinForm): WinErrors {
     errors.winningTime = 'time';
   if (numberBad(form.fieldSize, 2, 40)) errors.fieldSize = 'number';
   if (numberBad(form.prizeAed, 0, 2_000_000_000)) errors.prizeAed = 'number';
-  if (filled(form, 'otherTrainerEn') && form.trainerIds.length > 0) {
-    errors.otherTrainerEn = 'trainerOrOther';
+  if (filled(form, 'otherTrainerEn')) {
+    errors.otherTrainerEn =
+      form.trainerIds.length > 0 ? 'trainerOrOther' : checkFullName(form.otherTrainerEn);
   }
   return errors;
 }
