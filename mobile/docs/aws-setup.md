@@ -465,7 +465,7 @@ What it will make, per place (`preview`, `production`; `development` stays hand-
 
 ### The database as code (written 2026-12-20, decision 0094; preview deployed 2026-12-21, production not yet)
 
-The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 database per place: private, encrypted with our own key, TLS only, backups (development 1 day, preview 1, production 14), and for production a second copy, deletion protection and kept on delete. AWS makes the master password into Secrets Manager (`alr/<place>/database/master`); nobody reads or prints it.
+The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 database per place: private, encrypted with our own key, TLS only, backups (development 1 day, preview 1, production 14), and for production deletion protection and kept on delete. No place pays for a second copy yet ([decision 0121](./decisions/0121-production-starts-small.md)). AWS makes the master password into Secrets Manager (`alr/<place>/database/master`); nobody reads or prints it.
 
 **What the owner does later**, after the network is deployed:
 
@@ -474,7 +474,7 @@ The code in `infra/lib/stacks/data-stack.ts` describes one PostgreSQL 18 databas
 3. Tell Claude "done". Claude checks read-only: `aws rds describe-db-instances` (version 18, not public, encrypted, backup days, Multi-AZ), `aws secretsmanager describe-secret` (only the description, never the value) and `aws ec2 describe-security-groups` (one rule in, port 5432, from the server's door).
 4. Apply the migrations from the server's migration step (step 12), never by hand.
 
-Cost per month: preview about 18, production about 70 with db.t4g.small and a second copy (the lead's choice of 2026-12-20, decision 0098; db.t4g.medium would be about 126). The size is one word in `lib/config/environments.ts`.
+Cost per month in Stockholm: about 14 in preview and in production, which starts with the same size (decision 0121). The size is one word in `lib/config/environments.ts`.
 
 ## Preview and production: how GitHub deploys the server (written 2026-12-20, decision 0099, preview deployed 2026-12-21)
 
@@ -497,7 +497,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 | Part | Name | Notes |
 |---|---|---|
 | Image store | `alr-<place>-api` | Tags cannot be reused, scanned on every push, last 30 kept |
-| Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; preview 1 to 2 copies, production 2 to 4; a bad version rolls back by itself |
+| Cluster and service | `alr-<place>-api` | 0.25 core, 512 MB, x86; 1 to 2 copies; a bad version rolls back by itself |
 | Migration task | `alr-<place>-migrate`, container `migrate` | A separate definition for database changes: it alone has the owner's and the master's database passwords. The running server never does (decision 0101) |
 | Roles | `alr-<place>-api-task`, `alr-<place>-api-execution`; `alr-<place>-api-migrate-task`, `alr-<place>-api-migrate-execution` | The server's task role: six media folders (delete only in three) and four Cognito steps. Its execution role: pull the image, write logs, read its three secrets (origin, OpenAI key, database password) and open the database key for the last. The migration's task role has no permission; its execution role reads the three database passwords and opens the key for them |
 | Secrets | `alr/<place>/api/origin-secret`, `alr/<place>/api/openai-key`, `alr/<place>/database/server`, `alr/<place>/database/owner` | All made by Secrets Manager. The two database ones are encrypted with the database's own key. Nobody types or reads them (the master one, `alr/<place>/database/master`, is made by RDS in the data stack) |
@@ -522,7 +522,7 @@ Cost: 0. Each account has its own role and each Environment its own variables, s
 
 **The origin secret can be read with `apigateway:GET`.** CloudFormation writes the secret's value into the gateway's connection settings, so any login or tool allowed `apigateway:GET` (also inside `ReadOnlyAccess`, `ViewOnlyAccess` or an admin policy) can read it without `secretsmanager:GetSecretValue`. Keep that action away from the read-only logins you give to tools, Claude and helpers: give them a custom read-only policy without it, or deny it. The owner's own login may have it. How to change the secret (owner steps) is in `infra/README.md`, section "The origin secret".
 
-**Cost per month (UAE prices, 2026-12-20):** this stack about 17 in preview and about 33 in production (the two database passwords and the migration's log group add about 1); with the database about 35 and about 103. In Stockholm, where both run, production is about 91 ([decision 0115](./decisions/0115-production-in-stockholm.md)). The choice to run in the public rooms (80 a month cheaper than private rooms with endpoints) is in decision 0098.
+**Cost per month (UAE prices, 2026-12-20):** this stack about 17 in preview and about 33 in production (the two database passwords and the migration's log group add about 1); with the database about 35 and about 103. In Stockholm, where both run, preview is about 34 and production starts at about 35 ([decision 0121](./decisions/0121-production-starts-small.md)). The choice to run in the public rooms (80 a month cheaper than private rooms with endpoints) is in decision 0098.
 
 **Checked without AWS:** `npm run check` and `ALR_ACCOUNT_ID=123456789012 npm run synth:all` in `infra/`: tests for names, secrets, permissions, the door and scaling in all three places.
 

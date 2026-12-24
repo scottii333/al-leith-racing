@@ -124,6 +124,7 @@
 | [0118](./0118-horse-game-in-the-app.md) | The horse game: a card on the public Home, one packed file in Expo's own web view, no account and no internet | Accepted |
 | [0119](./0119-one-check-before-a-merge.md) | One line, "All checks", decides if a pull request may merge, and the server deploys only after its check is green | Accepted |
 | [0120](./0120-the-app-is-tested-on-the-servers-own-answers.md) | The server's tests save its real answers in `backend/samples/`, and the app's readers are tested on those files, so a change on one side only fails | Accepted |
+| [0121](./0121-production-starts-small.md) | Production starts small: one server and one small database, about 35 US dollars a month instead of about 94, with every protection of the data unchanged | Proposed |
 
 ## Template for a new decision
 
