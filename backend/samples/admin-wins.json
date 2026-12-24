@@ -1,0 +1,324 @@
+{
+  "add a win": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000111",
+        "trainerIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "raceDate": "2026-03-01",
+        "country": "france",
+        "grade": "G1",
+        "surface": "all_weather",
+        "winningTime": "1:12.90",
+        "odds": "11/4",
+        "fieldSize": 9,
+        "prizeAed": 80000,
+        "raceNameEn": "The Sample Trophy",
+        "racecourseEn": "Chantilly",
+        "categoryEn": "Group 1",
+        "distanceEn": "1,200m",
+        "goingEn": "Standard",
+        "jockeyEn": "Jo Jockey",
+        "marginEn": "a head",
+        "otherTrainerEn": null,
+        "reportEn": "A brave finish.",
+        "photoAltEn": "Public Star wins again",
+        "newsPhotoAltEn": "The trophy",
+        "photoFocusX": 55
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "slug": "public-star-the-sample-trophy-2026",
+      "hidden": false,
+      "version": 1,
+      "updatedAt": "2026-06-15T08:00:00.000Z",
+      "raceDate": "2026-03-01",
+      "country": "france",
+      "grade": "G1",
+      "surface": "all_weather",
+      "goingEn": "Standard",
+      "goingAr": "بببببببب",
+      "winningTime": "1:12.90",
+      "odds": "11/4",
+      "horseId": "00000000-0000-4000-8000-000000000111",
+      "trainerIds": [
+        "00000000-0000-4000-8000-000000000101"
+      ],
+      "otherTrainerEn": null,
+      "otherTrainerAr": null,
+      "raceNameEn": "The Sample Trophy",
+      "raceNameAr": "ببب بببببب بببببب",
+      "racecourseEn": "Chantilly",
+      "racecourseAr": "ببببببببب",
+      "categoryEn": "Group 1",
+      "categoryAr": "ببببب 1",
+      "distanceEn": "1,200m",
+      "distanceAr": "1,200ب",
+      "jockeyEn": "Jo Jockey",
+      "jockeyAr": "بب بببببب",
+      "marginEn": "a head",
+      "marginAr": "ب بببب",
+      "fieldSize": 9,
+      "prizeAed": 80000,
+      "reportEn": "A brave finish.",
+      "reportAr": "ب ببببب بببببب.",
+      "photoUrl": null,
+      "photoAltEn": "Public Star wins again",
+      "photoAltAr": "بببببب بببب بببب ببببب",
+      "photoFocusX": 55,
+      "newsPhotoUrl": null,
+      "newsPhotoAltEn": "The trophy",
+      "newsPhotoAltAr": "ببب بببببب"
+    }
+  },
+  "edit a win": {
+    "request": {
+      "method": "PATCH",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000112",
+        "trainerIds": [],
+        "raceDate": "2026-03-01",
+        "country": "morocco",
+        "grade": null,
+        "surface": null,
+        "winningTime": null,
+        "odds": null,
+        "fieldSize": null,
+        "prizeAed": null,
+        "raceNameEn": "The Sample Trophy",
+        "racecourseEn": "Chantilly",
+        "categoryEn": "Group 1",
+        "distanceEn": null,
+        "goingEn": null,
+        "jockeyEn": null,
+        "marginEn": null,
+        "otherTrainerEn": "Oscar Other",
+        "reportEn": "A first win.",
+        "photoAltEn": "Plain Moon at the post",
+        "newsPhotoAltEn": "Plain Moon at home",
+        "photoFocusX": null,
+        "expectedVersion": 1
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000122",
+      "slug": "plain-moon-2025-07-01",
+      "hidden": false,
+      "version": 2,
+      "updatedAt": "2026-06-15T08:00:00.000Z",
+      "raceDate": "2026-03-01",
+      "country": "morocco",
+      "grade": null,
+      "surface": null,
+      "goingEn": null,
+      "goingAr": null,
+      "winningTime": null,
+      "odds": null,
+      "horseId": "00000000-0000-4000-8000-000000000112",
+      "trainerIds": [],
+      "otherTrainerEn": "Oscar Other",
+      "otherTrainerAr": "أوسكار",
+      "raceNameEn": "The Sample Trophy",
+      "raceNameAr": "ببب بببببب بببببب",
+      "racecourseEn": "Chantilly",
+      "racecourseAr": "ببببببببب",
+      "categoryEn": "Group 1",
+      "categoryAr": "ببببب 1",
+      "distanceEn": null,
+      "distanceAr": null,
+      "jockeyEn": null,
+      "jockeyAr": null,
+      "marginEn": null,
+      "marginAr": null,
+      "fieldSize": null,
+      "prizeAed": null,
+      "reportEn": "A first win.",
+      "reportAr": "ب ببببب ببب.",
+      "photoUrl": null,
+      "photoAltEn": "Plain Moon at the post",
+      "photoAltAr": "ببببب بببب بب ببب بببب",
+      "photoFocusX": null,
+      "newsPhotoUrl": null,
+      "newsPhotoAltEn": "Plain Moon at home",
+      "newsPhotoAltAr": "ببببب بببب بب بببب"
+    }
+  },
+  "ask where to send a win's photo": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/photo/upload",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "content/wins/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000902.jpg",
+      "uploadUrl": "https://storage.test/content/wins/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000902.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "set a win's photo": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/photo",
+      "body": {
+        "key": "content/wins/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000902.jpg"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000122",
+      "slug": "plain-moon-2025-07-01",
+      "hidden": false,
+      "version": 3,
+      "updatedAt": "2026-06-15T08:00:00.000Z",
+      "raceDate": "2026-03-01",
+      "country": "morocco",
+      "grade": null,
+      "surface": null,
+      "goingEn": null,
+      "goingAr": null,
+      "winningTime": null,
+      "odds": null,
+      "horseId": "00000000-0000-4000-8000-000000000112",
+      "trainerIds": [],
+      "otherTrainerEn": "Oscar Other",
+      "otherTrainerAr": "أوسكار",
+      "raceNameEn": "The Sample Trophy",
+      "raceNameAr": "ببب بببببب بببببب",
+      "racecourseEn": "Chantilly",
+      "racecourseAr": "ببببببببب",
+      "categoryEn": "Group 1",
+      "categoryAr": "ببببب 1",
+      "distanceEn": null,
+      "distanceAr": null,
+      "jockeyEn": null,
+      "jockeyAr": null,
+      "marginEn": null,
+      "marginAr": null,
+      "fieldSize": null,
+      "prizeAed": null,
+      "reportEn": "A first win.",
+      "reportAr": "ب ببببب ببب.",
+      "photoUrl": "https://storage.test/content/wins/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000902.jpg?view",
+      "photoAltEn": "Plain Moon at the post",
+      "photoAltAr": "ببببب بببب بب ببب بببب",
+      "photoFocusX": null,
+      "newsPhotoUrl": null,
+      "newsPhotoAltEn": "Plain Moon at home",
+      "newsPhotoAltAr": "ببببب بببب بب بببب"
+    }
+  },
+  "remove a win's photo": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/photo"
+    },
+    "status": 204
+  },
+  "ask where to send a win's second photo": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/news-photo/upload",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "content/wins-news/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000903.jpg",
+      "uploadUrl": "https://storage.test/content/wins-news/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000903.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "set a win's second photo": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/news-photo",
+      "body": {
+        "key": "content/wins-news/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000903.jpg"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000122",
+      "slug": "plain-moon-2025-07-01",
+      "hidden": false,
+      "version": 5,
+      "updatedAt": "2026-06-15T08:00:00.000Z",
+      "raceDate": "2026-03-01",
+      "country": "morocco",
+      "grade": null,
+      "surface": null,
+      "goingEn": null,
+      "goingAr": null,
+      "winningTime": null,
+      "odds": null,
+      "horseId": "00000000-0000-4000-8000-000000000112",
+      "trainerIds": [],
+      "otherTrainerEn": "Oscar Other",
+      "otherTrainerAr": "أوسكار",
+      "raceNameEn": "The Sample Trophy",
+      "raceNameAr": "ببب بببببب بببببب",
+      "racecourseEn": "Chantilly",
+      "racecourseAr": "ببببببببب",
+      "categoryEn": "Group 1",
+      "categoryAr": "ببببب 1",
+      "distanceEn": null,
+      "distanceAr": null,
+      "jockeyEn": null,
+      "jockeyAr": null,
+      "marginEn": null,
+      "marginAr": null,
+      "fieldSize": null,
+      "prizeAed": null,
+      "reportEn": "A first win.",
+      "reportAr": "ب ببببب ببب.",
+      "photoUrl": null,
+      "photoAltEn": "Plain Moon at the post",
+      "photoAltAr": "ببببب بببب بب ببب بببب",
+      "photoFocusX": null,
+      "newsPhotoUrl": "https://storage.test/content/wins-news/00000000-0000-4000-8000-000000000122/00000000-0000-4000-8000-000000000903.jpg?view",
+      "newsPhotoAltEn": "Plain Moon at home",
+      "newsPhotoAltAr": "ببببب بببب بب بببب"
+    }
+  },
+  "remove a win's second photo": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/news-photo"
+    },
+    "status": 204
+  },
+  "hide a win": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122"
+    },
+    "status": 204
+  },
+  "bring a win back": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/restore",
+      "body": {}
+    },
+    "status": 204
+  }
+}

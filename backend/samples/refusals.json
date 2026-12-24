@@ -1,0 +1,242 @@
+{
+  "version_conflict": {
+    "request": {
+      "method": "PATCH",
+      "path": "/admin/content/horses/00000000-0000-4000-8000-000000000113",
+      "body": {
+        "name": "Spare Sun",
+        "bredIn": null,
+        "expectedVersion": 7
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "Someone changed this",
+      "error": "Conflict",
+      "statusCode": 409,
+      "errorCode": "version_conflict"
+    }
+  },
+  "name_taken": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/horses",
+      "body": {
+        "name": "Public Star",
+        "bredIn": null
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "A horse with this name is already shown",
+      "error": "Conflict",
+      "statusCode": 409,
+      "errorCode": "name_taken"
+    }
+  },
+  "horse_in_use": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/horses/00000000-0000-4000-8000-000000000111"
+    },
+    "status": 409,
+    "answer": {
+      "message": "A shown win uses this horse",
+      "error": "Conflict",
+      "statusCode": 409,
+      "errorCode": "horse_in_use"
+    }
+  },
+  "win_exists": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000111",
+        "trainerIds": [],
+        "raceDate": "2026-02-14",
+        "country": "uae",
+        "raceNameEn": "The Sample Cup",
+        "racecourseEn": "Meydan",
+        "categoryEn": "Group 2",
+        "reportEn": "The same win again."
+      }
+    },
+    "status": 409,
+    "answer": {
+      "statusCode": 409,
+      "error": "Conflict",
+      "message": "This win is already there",
+      "errorCode": "win_exists"
+    }
+  },
+  "reference_not_found": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins",
+      "body": {
+        "horseId": "00000000-0000-4000-8000-000000000119",
+        "trainerIds": [],
+        "raceDate": "2026-02-14",
+        "country": "uae",
+        "raceNameEn": "The Sample Cup",
+        "racecourseEn": "Meydan",
+        "categoryEn": "Group 2",
+        "reportEn": "The same win again."
+      }
+    },
+    "status": 400,
+    "answer": {
+      "statusCode": 400,
+      "error": "Bad Request",
+      "message": "Unknown horse or trainer",
+      "errorCode": "reference_not_found"
+    }
+  },
+  "order_mismatch": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/trainers/order",
+      "body": {
+        "country": "uae",
+        "ids": []
+      }
+    },
+    "status": 409,
+    "answer": {
+      "statusCode": 409,
+      "error": "Conflict",
+      "message": "The team changed. Reload the list.",
+      "errorCode": "order_mismatch"
+    }
+  },
+  "alt_required": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/photo",
+      "body": {
+        "key": "content/trainers/00000000-0000-4000-8000-000000000102/00000000-0000-4000-8000-000000000851.jpg"
+      }
+    },
+    "status": 409,
+    "answer": {
+      "statusCode": 409,
+      "error": "Conflict",
+      "message": "Describe the photo first, in both languages",
+      "errorCode": "alt_required"
+    }
+  },
+  "translation_not_configured": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/trainers",
+      "body": {
+        "fullName": "Nora New",
+        "country": "uk"
+      }
+    },
+    "status": 503,
+    "answer": {
+      "statusCode": 503,
+      "error": "Service Unavailable",
+      "message": "Translation is not set up yet",
+      "errorCode": "translation_not_configured"
+    }
+  },
+  "translation_failed": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/trainers",
+      "body": {
+        "fullName": "Nora New",
+        "country": "uk"
+      }
+    },
+    "status": 503,
+    "answer": {
+      "statusCode": 503,
+      "error": "Service Unavailable",
+      "message": "Could not translate. Try again.",
+      "errorCode": "translation_failed"
+    }
+  },
+  "last_system_admin": {
+    "request": {
+      "method": "DELETE",
+      "path": "/me"
+    },
+    "status": 409,
+    "answer": {
+      "message": "Hand over to another system admin before deleting this account",
+      "error": "Conflict",
+      "statusCode": 409,
+      "errorCode": "last_system_admin"
+    }
+  },
+  "community_rules_not_agreed": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments",
+      "body": {
+        "body": "Looks well."
+      }
+    },
+    "status": 403,
+    "answer": {
+      "message": "Agree to the community rules first",
+      "error": "Forbidden",
+      "statusCode": 403,
+      "errorCode": "community_rules_not_agreed"
+    }
+  },
+  "words_not_allowed": {
+    "request": {
+      "method": "POST",
+      "path": "/updates/00000000-0000-4000-8000-000000000021/comments",
+      "body": {
+        "body": "What bullshit"
+      }
+    },
+    "status": 400,
+    "answer": {
+      "statusCode": 400,
+      "error": "Bad Request",
+      "message": "Some words are not allowed. Change them and try again.",
+      "errorCode": "words_not_allowed",
+      "fields": [
+        "body"
+      ]
+    }
+  },
+  "horse_hidden": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/wins/00000000-0000-4000-8000-000000000122/restore",
+      "body": {}
+    },
+    "status": 409,
+    "answer": {
+      "statusCode": 409,
+      "error": "Conflict",
+      "message": "The horse of this win is hidden",
+      "errorCode": "horse_hidden"
+    }
+  },
+  "limit_reached": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/horses",
+      "body": {
+        "name": "One Too Many",
+        "bredIn": null
+      }
+    },
+    "status": 409,
+    "answer": {
+      "message": "There are too many horses",
+      "error": "Conflict",
+      "statusCode": 409,
+      "errorCode": "limit_reached"
+    }
+  }
+}

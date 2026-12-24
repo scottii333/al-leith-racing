@@ -1,0 +1,220 @@
+{
+  "the notifications": {
+    "request": {
+      "method": "GET",
+      "path": "/notifications?limit=50"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000209",
+          "kind": "newReport",
+          "createdAt": "2026-06-03T08:00:00.000Z",
+          "readAt": null,
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "update": null,
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": {
+            "id": "00000000-0000-4000-8000-000000000091",
+            "kind": "update"
+          }
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000208",
+          "kind": "raceAdded",
+          "createdAt": "2026-06-02T08:00:00.000Z",
+          "readAt": null,
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "update": null,
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": {
+            "id": "00000000-0000-4000-8000-000000000061",
+            "raceName": "The Sample Cup",
+            "racecourse": "Meydan",
+            "raceDate": "2026-06-20",
+            "horse": {
+              "slug": "full-star",
+              "name": "Full Star"
+            }
+          },
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000207",
+          "kind": "raceDay",
+          "createdAt": "2026-06-01T08:00:00.000Z",
+          "readAt": null,
+          "actor": null,
+          "update": null,
+          "horse": null,
+          "win": null,
+          "raceDay": {
+            "id": "00000000-0000-4000-8000-000000000081",
+            "raceDate": "2026-06-19",
+            "venue": "jebelali"
+          },
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000206",
+          "kind": "newWin",
+          "createdAt": "2026-05-31T08:00:00.000Z",
+          "readAt": null,
+          "actor": null,
+          "update": null,
+          "horse": null,
+          "win": {
+            "slug": "public-star-2026-02-14",
+            "raceNameEn": "The Sample Cup",
+            "raceNameAr": "كأس العينة",
+            "racecourseEn": "Meydan",
+            "racecourseAr": "ميدان",
+            "horseName": "Public Star"
+          },
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000205",
+          "kind": "horseAdded",
+          "createdAt": "2026-05-30T08:00:00.000Z",
+          "readAt": null,
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "update": null,
+          "horse": {
+            "slug": "full-star",
+            "name": "Full Star"
+          },
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000204",
+          "kind": "newReply",
+          "createdAt": "2026-05-29T08:00:00.000Z",
+          "readAt": null,
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "fullName": "Tara Trainer"
+          },
+          "update": {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "horse": {
+              "slug": "full-star",
+              "name": "Full Star"
+            }
+          },
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000203",
+          "kind": "newComment",
+          "createdAt": "2026-05-28T08:00:00.000Z",
+          "readAt": null,
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "update": {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "horse": {
+              "slug": "full-star",
+              "name": "Full Star"
+            }
+          },
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000202",
+          "kind": "postLiked",
+          "createdAt": "2026-05-27T08:00:00.000Z",
+          "readAt": "2026-06-14T08:00:00.000Z",
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner"
+          },
+          "update": {
+            "id": "00000000-0000-4000-8000-000000000022",
+            "horse": {
+              "slug": null,
+              "name": null
+            }
+          },
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000201",
+          "kind": "newPost",
+          "createdAt": "2026-05-26T08:00:00.000Z",
+          "readAt": "2026-06-14T08:00:00.000Z",
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "fullName": "Thomas Trainer"
+          },
+          "update": {
+            "id": "00000000-0000-4000-8000-000000000021",
+            "horse": {
+              "slug": "full-star",
+              "name": "Full Star"
+            }
+          },
+          "horse": null,
+          "win": null,
+          "raceDay": null,
+          "raceEntry": null,
+          "report": null
+        }
+      ],
+      "next": null
+    }
+  },
+  "how many are unread": {
+    "request": {
+      "method": "GET",
+      "path": "/notifications/unread-count"
+    },
+    "status": 200,
+    "answer": {
+      "count": 7
+    }
+  },
+  "read all": {
+    "request": {
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "body": {}
+    },
+    "status": 204
+  }
+}

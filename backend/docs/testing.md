@@ -33,7 +33,7 @@
 - Unit tests sit beside the code they check: `src/health/health.controller.spec.ts` checks `health.controller.ts`. The database is replaced by a stand-in, so they run in under a second. Where a rule is a condition inside a query (a removed horse is hidden), `test/support/recording-database.ts` is a stand-in that keeps each statement a repository sends and answers what the test says, so the test reads the SQL; the whole-server tests then run the same queries on a real database.
 - Whole-server tests live in `test/` and end in `.e2e-spec.ts`. Each run makes its own empty database (`alr_e2e`) from the migration files, runs the files one after another, and removes it at the end (`test/support/global-setup.ts`), so the practice data is never touched. Two runs at the same time (two agents or two terminals) must pick different names: `TEST_DATABASE=alr_e2e_two npm run test:e2e`.
 - The three database users (`test/database-roles.e2e-spec.ts`, 10 tests, `src/database/roles.spec.ts`): builds a database like AWS's (a master that can make users but is not a superuser, then the owner and the server user) and checks that the users have no extra powers, the owner owns every table and the server user none, the server user can read and add to the admin record but not change, delete or empty it or drop its triggers, cannot create tables or schemas or read the applied-files list, gets a table added later at once, a second run changes nothing and a new password replaces the old one, then runs the real server as the server user (a hidden update brought back writes the admin record). It makes its own users named after `TEST_DATABASE`.
-- `TEST_AS_APP_ROLE=1 npm run test:e2e` builds the test database as AWS does and runs every file as the server user (all but the two that make databases are run; both say so and skip). Run it before a change that touches the database or the order of the change files; it is not in the automatic checks, to spare GitHub's minutes. Checked 2026-12-20: all tests pass.
+- `TEST_AS_APP_ROLE=1 npm run test:e2e` builds the test database as AWS does and runs every file as the server user (all but the ones that make databases are run: the two for the database users and the migrate task, and the samples for the app; each says so and skips). Run it before a change that touches the database or the order of the change files; it is not in the automatic checks, to spare GitHub's minutes. Checked 2026-12-20: all tests pass.
 - The migrate task (`test/migrate.e2e-spec.ts`, 3 tests): builds every table on an empty database, a second run changes nothing, two tasks started together apply each file once, and an unreachable database fails. It makes its own database (the shared name plus `_migrate`) beside the shared one, so a different `TEST_DATABASE` works too.
 - Sign-in in tests: a stand-in for Cognito takes the account id as the pass (`test/support/test-app.ts`). Everything after it (loading the member, roles, permissions) is the real code, and one test checks that the real server refuses a pass Cognito did not sign. The Cognito pass check itself is tested in `src/auth/token-verifier.spec.ts` with keys made in the test (wrong pool, other app, ID pass, run out, changed, forged, unsigned, Cognito down), so no test calls AWS.
 - Inviting in tests: a stand-in for Cognito's account list (`test/support/fake-member-accounts.ts`) replaces the real one in every whole-server test, and can be told to fail sending the email. The real Cognito calls are checked in `src/profiles/member-accounts.spec.ts` with a stand-in client, so no test makes an AWS account or sends an email.
@@ -41,6 +41,23 @@
 - Database rule tests run each case inside a transaction that is undone at the end, so they never leave data behind. A new limit in `src/database/schema/` gets its test there in the same change. `test/support/seed.ts` also makes one public horse (`publicHorse`) for tests of wins, and gives each file's team trainers the next free place in their country.
 - The public horses' admin addresses (`test/content-horses.e2e-spec.ts`, `src/content/horses/content-horses.schemas.spec.ts`): every address per role (admin 2xx, owner and trainer 403, signed out 401), every limit and refused character, the version conflict, name and cap conflicts, hide refused while a win uses the horse, the admin record's lines without any words, and the 20-a-minute limit. A write is limited per account, so the file rotates across several seeded admin accounts.
 - Tests never use deployed data or deployed keys.
+
+## Samples for the app
+
+The app reads our answers with its own code, so a changed answer can break it. `test/samples/` starts the real server on a database of its own (the shared name plus `_samples`), sends what the app sends, and compares each answer with the files in `backend/samples/`. The app's tests read those same files. Why: [decision 0120](../../mobile/docs/decisions/0120-the-app-is-tested-on-the-servers-own-answers.md).
+
+**"matches the saved samples" fails:** an answer, or something the server takes, changed. If you did not mean it, fix the server. If you did:
+
+1. Run `npm run test:e2e -- test/samples -u`. It writes the new files.
+2. Read the difference with git. Only what you changed may be in it.
+3. In `mobile/`, run `npx jest samples` and change the app's reader or sender until it passes.
+4. Commit the server, the samples and the app together. Phones in use still have the older app: add a new box rather than rename or remove one.
+
+**"has a sample, or a reason not to have one" fails:** there is a new address. Add a `take(...)` line for it to the file of its area, or its reason to the list in `covered.e2e-spec.ts`. Then do steps 1 to 4.
+
+- `take('name', 'POST /horses', { by, body, status })` asks as one of the fixed people (`sample-stable.ts`) and keeps the exchange. The body is what the app sends, box for box.
+- Give new rows a fixed id with `testId(n)` and a day with `daysBefore(n)`. Never use a real name, email or link: the files are public.
+- On GitHub nothing is ever written: a different or a missing file always fails.
 
 ## Sample data for preview
 

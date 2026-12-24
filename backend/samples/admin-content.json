@@ -1,0 +1,504 @@
+{
+  "the trainers": {
+    "request": {
+      "method": "GET",
+      "path": "/admin/content/trainers"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "slug": "paula-public",
+          "fullName": "Paula Public",
+          "fullNameAr": "باولا العامة",
+          "country": "uae",
+          "knownFor": "Public Star",
+          "bioEn": "Trains Public Star.",
+          "bioAr": "تدرب ببليك ستار.",
+          "photoAltEn": "Paula Public beside a horse",
+          "photoAltAr": "باولا بجانب حصان",
+          "position": 1,
+          "version": 1,
+          "photoUrl": "https://storage.test/content/trainers/00000000-0000-4000-8000-000000000101/00000000-0000-4000-8000-000000000821.jpg?view",
+          "horseIds": [
+            "00000000-0000-4000-8000-000000000111"
+          ],
+          "hidden": false,
+          "updatedAt": "2026-06-15T08:00:00.000Z"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "slug": "peter-plain",
+          "fullName": "Peter Plain",
+          "fullNameAr": "بيتر",
+          "country": "uk",
+          "knownFor": null,
+          "bioEn": null,
+          "bioAr": null,
+          "photoAltEn": null,
+          "photoAltAr": null,
+          "position": 1,
+          "version": 1,
+          "photoUrl": null,
+          "horseIds": [],
+          "hidden": false,
+          "updatedAt": "2026-06-15T08:00:00.000Z"
+        }
+      ],
+      "total": 2
+    }
+  },
+  "the horses": {
+    "request": {
+      "method": "GET",
+      "path": "/admin/content/horses"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000112",
+          "slug": "plain-moon",
+          "name": "Plain Moon",
+          "bredIn": null,
+          "hidden": false,
+          "version": 1,
+          "updatedAt": "2026-06-15T08:00:00.000Z"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000111",
+          "slug": "public-star",
+          "name": "Public Star",
+          "bredIn": "IRE",
+          "hidden": false,
+          "version": 1,
+          "updatedAt": "2026-06-15T08:00:00.000Z"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000113",
+          "slug": "spare-sun",
+          "name": "Spare Sun",
+          "bredIn": null,
+          "hidden": false,
+          "version": 1,
+          "updatedAt": "2026-06-15T08:00:00.000Z"
+        }
+      ],
+      "total": 3
+    }
+  },
+  "the wins": {
+    "request": {
+      "method": "GET",
+      "path": "/admin/content/wins"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000121",
+          "slug": "public-star-2026-02-14",
+          "hidden": false,
+          "version": 1,
+          "updatedAt": "2026-06-15T08:00:00.000Z",
+          "raceDate": "2026-02-14",
+          "country": "uae",
+          "grade": "G2",
+          "surface": "turf",
+          "goingEn": "Good",
+          "goingAr": "جيدة",
+          "winningTime": "1:36.20",
+          "odds": "5/1",
+          "horseId": "00000000-0000-4000-8000-000000000111",
+          "trainerIds": [
+            "00000000-0000-4000-8000-000000000101"
+          ],
+          "otherTrainerEn": null,
+          "otherTrainerAr": null,
+          "raceNameEn": "The Sample Cup",
+          "raceNameAr": "كأس العينة",
+          "racecourseEn": "Meydan",
+          "racecourseAr": "ميدان",
+          "categoryEn": "Group 2",
+          "categoryAr": "الفئة الثانية",
+          "distanceEn": "1,600m",
+          "distanceAr": "1600 متر",
+          "jockeyEn": "Jo Jockey",
+          "jockeyAr": "جو",
+          "marginEn": "2 lengths",
+          "marginAr": "طولان",
+          "fieldSize": 12,
+          "prizeAed": 500000,
+          "reportEn": "She led all the way.",
+          "reportAr": "تصدرت السباق.",
+          "photoUrl": "https://storage.test/content/wins/00000000-0000-4000-8000-000000000121/00000000-0000-4000-8000-000000000831.jpg?view",
+          "photoAltEn": "Public Star at the post",
+          "photoAltAr": "الفرس عند خط النهاية",
+          "photoFocusX": 40,
+          "newsPhotoUrl": "https://storage.test/content/wins-news/00000000-0000-4000-8000-000000000121/00000000-0000-4000-8000-000000000832.jpg?view",
+          "newsPhotoAltEn": "The team with the cup",
+          "newsPhotoAltAr": "الفريق مع الكأس"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000122",
+          "slug": "plain-moon-2025-07-01",
+          "hidden": false,
+          "version": 1,
+          "updatedAt": "2026-06-15T08:00:00.000Z",
+          "raceDate": "2025-07-01",
+          "country": "morocco",
+          "grade": null,
+          "surface": null,
+          "goingEn": null,
+          "goingAr": null,
+          "winningTime": null,
+          "odds": null,
+          "horseId": "00000000-0000-4000-8000-000000000112",
+          "trainerIds": [],
+          "otherTrainerEn": "Oscar Other",
+          "otherTrainerAr": "أوسكار",
+          "raceNameEn": "The Plain Race",
+          "raceNameAr": "السباق",
+          "racecourseEn": "Casablanca",
+          "racecourseAr": "الدار البيضاء",
+          "categoryEn": "Handicap",
+          "categoryAr": "هانديكاب",
+          "distanceEn": null,
+          "distanceAr": null,
+          "jockeyEn": null,
+          "jockeyAr": null,
+          "marginEn": null,
+          "marginAr": null,
+          "fieldSize": null,
+          "prizeAed": null,
+          "reportEn": null,
+          "reportAr": null,
+          "photoUrl": null,
+          "photoAltEn": null,
+          "photoAltAr": null,
+          "photoFocusX": null,
+          "newsPhotoUrl": null,
+          "newsPhotoAltEn": null,
+          "newsPhotoAltAr": null
+        }
+      ],
+      "total": 2
+    }
+  },
+  "the stable numbers": {
+    "request": {
+      "method": "GET",
+      "path": "/admin/content/stable-facts"
+    },
+    "status": 200,
+    "answer": {
+      "horsesTotal": 101,
+      "stables": 11,
+      "countries": 3,
+      "winsTotal": 202,
+      "uae": {
+        "wins": 21,
+        "runs": 122,
+        "placings": 43,
+        "prizeAed": 5000000
+      },
+      "europe": {
+        "franceWins": 14,
+        "ukWins": 25,
+        "placings": 36
+      },
+      "asOf": "2026-05-31",
+      "version": 1,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "add a horse": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/horses",
+      "body": {
+        "name": "New Dawn",
+        "bredIn": "AE"
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "slug": "new-dawn",
+      "name": "New Dawn",
+      "bredIn": "AE",
+      "hidden": false,
+      "version": 1,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "edit a horse": {
+    "request": {
+      "method": "PATCH",
+      "path": "/admin/content/horses/00000000-0000-4000-8000-000000000113",
+      "body": {
+        "name": "Spare Sunrise",
+        "bredIn": null,
+        "expectedVersion": 1
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000113",
+      "slug": "spare-sun",
+      "name": "Spare Sunrise",
+      "bredIn": null,
+      "hidden": false,
+      "version": 2,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "hide a horse": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/horses/00000000-0000-4000-8000-000000000113"
+    },
+    "status": 204
+  },
+  "bring a horse back": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/horses/00000000-0000-4000-8000-000000000113/restore",
+      "body": {}
+    },
+    "status": 204
+  },
+  "add a trainer": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/trainers",
+      "body": {
+        "fullName": "Nora New",
+        "country": "uk",
+        "knownFor": null,
+        "bioEn": null,
+        "photoAltEn": null
+      }
+    },
+    "status": 201,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "slug": "nora-new",
+      "fullName": "Nora New",
+      "fullNameAr": "بببب ببب",
+      "country": "uk",
+      "knownFor": null,
+      "bioEn": null,
+      "bioAr": null,
+      "photoAltEn": null,
+      "photoAltAr": null,
+      "position": 2,
+      "version": 1,
+      "photoUrl": null,
+      "horseIds": [],
+      "hidden": false,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "edit a trainer": {
+    "request": {
+      "method": "PATCH",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102",
+      "body": {
+        "fullName": "Peter Plainer",
+        "country": "uk",
+        "knownFor": "Plain Moon",
+        "bioEn": "Trains Plain Moon.",
+        "photoAltEn": "Peter Plainer at the yard",
+        "expectedVersion": 1
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "slug": "peter-plain",
+      "fullName": "Peter Plainer",
+      "fullNameAr": "ببببب ببببببب",
+      "country": "uk",
+      "knownFor": "Plain Moon",
+      "bioEn": "Trains Plain Moon.",
+      "bioAr": "بببببب ببببب بببب.",
+      "photoAltEn": "Peter Plainer at the yard",
+      "photoAltAr": "ببببب ببببببب بب ببب بببب",
+      "position": 1,
+      "version": 2,
+      "photoUrl": null,
+      "horseIds": [],
+      "hidden": false,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "set a trainer's horses": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/horses",
+      "body": {
+        "horseIds": [
+          "00000000-0000-4000-8000-000000000113",
+          "00000000-0000-4000-8000-000000000112"
+        ],
+        "expectedVersion": 2
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "slug": "peter-plain",
+      "fullName": "Peter Plainer",
+      "fullNameAr": "ببببب ببببببب",
+      "country": "uk",
+      "knownFor": "Plain Moon",
+      "bioEn": "Trains Plain Moon.",
+      "bioAr": "بببببب ببببب بببب.",
+      "photoAltEn": "Peter Plainer at the yard",
+      "photoAltAr": "ببببب ببببببب بب ببب بببب",
+      "position": 1,
+      "version": 3,
+      "photoUrl": null,
+      "horseIds": [
+        "00000000-0000-4000-8000-000000000113",
+        "00000000-0000-4000-8000-000000000112"
+      ],
+      "hidden": false,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "change the order": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/trainers/order",
+      "body": {
+        "country": "uk",
+        "ids": [
+          "00000000-0000-4000-8000-000000000902",
+          "00000000-0000-4000-8000-000000000102"
+        ]
+      }
+    },
+    "status": 204
+  },
+  "ask where to send a trainer's photo": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/photo/upload",
+      "body": {
+        "contentType": "image/jpeg",
+        "bytes": 1000
+      }
+    },
+    "status": 201,
+    "answer": {
+      "key": "content/trainers/00000000-0000-4000-8000-000000000102/00000000-0000-4000-8000-000000000903.jpg",
+      "uploadUrl": "https://storage.test/content/trainers/00000000-0000-4000-8000-000000000102/00000000-0000-4000-8000-000000000903.jpg?signed",
+      "headers": {
+        "Content-Type": "image/jpeg"
+      },
+      "expiresInSeconds": 900
+    }
+  },
+  "set a trainer's photo": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/photo",
+      "body": {
+        "key": "content/trainers/00000000-0000-4000-8000-000000000102/00000000-0000-4000-8000-000000000903.jpg"
+      }
+    },
+    "status": 200,
+    "answer": {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "slug": "peter-plain",
+      "fullName": "Peter Plainer",
+      "fullNameAr": "ببببب ببببببب",
+      "country": "uk",
+      "knownFor": "Plain Moon",
+      "bioEn": "Trains Plain Moon.",
+      "bioAr": "بببببب ببببب بببب.",
+      "photoAltEn": "Peter Plainer at the yard",
+      "photoAltAr": "ببببب ببببببب بب ببب بببب",
+      "position": 2,
+      "version": 6,
+      "photoUrl": "https://storage.test/content/trainers/00000000-0000-4000-8000-000000000102/00000000-0000-4000-8000-000000000903.jpg?view",
+      "horseIds": [
+        "00000000-0000-4000-8000-000000000113",
+        "00000000-0000-4000-8000-000000000112"
+      ],
+      "hidden": false,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  },
+  "remove a trainer's photo": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/photo"
+    },
+    "status": 204
+  },
+  "hide a trainer": {
+    "request": {
+      "method": "DELETE",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102"
+    },
+    "status": 204
+  },
+  "bring a trainer back": {
+    "request": {
+      "method": "POST",
+      "path": "/admin/content/trainers/00000000-0000-4000-8000-000000000102/restore",
+      "body": {}
+    },
+    "status": 204
+  },
+  "save the stable numbers": {
+    "request": {
+      "method": "PUT",
+      "path": "/admin/content/stable-facts",
+      "body": {
+        "horsesTotal": 102,
+        "stables": 12,
+        "countries": 4,
+        "winsTotal": 203,
+        "uae": {
+          "wins": 22,
+          "runs": 123,
+          "placings": 44,
+          "prizeAed": 5100000
+        },
+        "europe": {
+          "franceWins": 15,
+          "ukWins": 26,
+          "placings": 37
+        },
+        "asOf": "2026-06-14",
+        "expectedVersion": 1
+      }
+    },
+    "status": 200,
+    "answer": {
+      "horsesTotal": 102,
+      "stables": 12,
+      "countries": 4,
+      "winsTotal": 203,
+      "uae": {
+        "wins": 22,
+        "runs": 123,
+        "placings": 44,
+        "prizeAed": 5100000
+      },
+      "europe": {
+        "franceWins": 15,
+        "ukWins": 26,
+        "placings": 37
+      },
+      "asOf": "2026-06-14",
+      "version": 2,
+      "updatedAt": "2026-06-15T08:00:00.000Z"
+    }
+  }
+}

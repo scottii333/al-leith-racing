@@ -1,0 +1,862 @@
+{
+  "the record": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=20"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 15,
+          "action": "update",
+          "targetTable": "stable_facts",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 14,
+          "action": "reorder",
+          "targetTable": "trainers",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-08T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 13,
+          "action": "hide",
+          "targetTable": "horses",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-07T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 12,
+          "action": "create",
+          "targetTable": "wins",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-06T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 11,
+          "action": "remove",
+          "targetTable": "race_days",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-05T08:00:00.000Z",
+          "details": {
+            "raceDate": "2026-06-19",
+            "venue": "meydan"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 10,
+          "action": "hide",
+          "targetTable": "horse_wins",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-04T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 9,
+          "action": "hide",
+          "targetTable": "race_entries",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-03T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 8,
+          "action": "restore",
+          "targetTable": "update_comments",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-02T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 7,
+          "action": "hide",
+          "targetTable": "updates",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-01T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 6,
+          "action": "close_report",
+          "targetTable": "reports",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-05-31T08:00:00.000Z",
+          "details": {
+            "kind": "comment",
+            "action": "remove_content"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 5,
+          "action": "delete_account",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-30T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 4,
+          "action": "remove",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-29T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 3,
+          "action": "change_role",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-28T08:00:00.000Z",
+          "details": {
+            "role": "owner"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 2,
+          "action": "rename",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-27T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 1,
+          "action": "invite",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-26T08:00:00.000Z",
+          "details": {
+            "role": "owner"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        }
+      ],
+      "next": null,
+      "count": 15
+    }
+  },
+  "the record, a page with more": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 15,
+          "action": "update",
+          "targetTable": "stable_facts",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": "15",
+      "count": 15
+    }
+  },
+  "the record, the next page": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=20&after=15"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 14,
+          "action": "reorder",
+          "targetTable": "trainers",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-08T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 13,
+          "action": "hide",
+          "targetTable": "horses",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-07T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 12,
+          "action": "create",
+          "targetTable": "wins",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-06T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 11,
+          "action": "remove",
+          "targetTable": "race_days",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-05T08:00:00.000Z",
+          "details": {
+            "raceDate": "2026-06-19",
+            "venue": "meydan"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 10,
+          "action": "hide",
+          "targetTable": "horse_wins",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-04T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 9,
+          "action": "hide",
+          "targetTable": "race_entries",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-03T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 8,
+          "action": "restore",
+          "targetTable": "update_comments",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-02T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 7,
+          "action": "hide",
+          "targetTable": "updates",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-01T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 6,
+          "action": "close_report",
+          "targetTable": "reports",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-05-31T08:00:00.000Z",
+          "details": {
+            "kind": "comment",
+            "action": "remove_content"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        },
+        {
+          "id": 5,
+          "action": "delete_account",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-30T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 4,
+          "action": "remove",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-29T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 3,
+          "action": "change_role",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-28T08:00:00.000Z",
+          "details": {
+            "role": "owner"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 2,
+          "action": "rename",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-27T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        },
+        {
+          "id": 1,
+          "action": "invite",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-26T08:00:00.000Z",
+          "details": {
+            "role": "owner"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        }
+      ],
+      "next": null,
+      "count": 15
+    }
+  },
+  "count show=invites": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=invites"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 1,
+          "action": "invite",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-26T08:00:00.000Z",
+          "details": {
+            "role": "owner"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=name_corrections": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=name_corrections"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 2,
+          "action": "rename",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-27T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=access_removed": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=access_removed"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 4,
+          "action": "remove",
+          "targetTable": "profiles",
+          "targetId": "00000000-0000-4000-8000-000000000001",
+          "createdAt": "2026-05-29T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "fullName": "Olivia Owner",
+            "email": "owner@example.test"
+          }
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=reports_closed": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=reports_closed"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 6,
+          "action": "close_report",
+          "targetTable": "reports",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-05-31T08:00:00.000Z",
+          "details": {
+            "kind": "comment",
+            "action": "remove_content"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=reports_closed&reported=update": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=reports_closed&reported=update"
+    },
+    "status": 200,
+    "answer": {
+      "items": [],
+      "next": null,
+      "count": 0
+    }
+  },
+  "count show=reports_closed&reported=comment": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=reports_closed&reported=comment"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 6,
+          "action": "close_report",
+          "targetTable": "reports",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-05-31T08:00:00.000Z",
+          "details": {
+            "kind": "comment",
+            "action": "remove_content"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=reports_closed&reported=member": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=reports_closed&reported=member"
+    },
+    "status": 200,
+    "answer": {
+      "items": [],
+      "next": null,
+      "count": 0
+    }
+  },
+  "count show=hidden_or_restored": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=hidden_or_restored"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 13,
+          "action": "hide",
+          "targetTable": "horses",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-07T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": "13",
+      "count": 5
+    }
+  },
+  "count show=race_days_removed": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=race_days_removed"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 11,
+          "action": "remove",
+          "targetTable": "race_days",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-05T08:00:00.000Z",
+          "details": {
+            "raceDate": "2026-06-19",
+            "venue": "meydan"
+          },
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=content_changes": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=content_changes"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 15,
+          "action": "update",
+          "targetTable": "stable_facts",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": "15",
+      "count": 3
+    }
+  },
+  "count show=content_changes&content=wins": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=content_changes&content=wins"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 12,
+          "action": "create",
+          "targetTable": "wins",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-06T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=content_changes&content=team": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=content_changes&content=team"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 14,
+          "action": "reorder",
+          "targetTable": "trainers",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-08T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count show=content_changes&content=horses": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=content_changes&content=horses"
+    },
+    "status": 200,
+    "answer": {
+      "items": [],
+      "next": null,
+      "count": 0
+    }
+  },
+  "count show=content_changes&content=stable_numbers": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&show=content_changes&content=stable_numbers"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 15,
+          "action": "update",
+          "targetTable": "stable_facts",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": null,
+      "count": 1
+    }
+  },
+  "count year=2026&month=6&timeZone=Asia%2FDubai": {
+    "request": {
+      "method": "GET",
+      "path": "/audit-log?limit=1&year=2026&month=6&timeZone=Asia%2FDubai"
+    },
+    "status": 200,
+    "answer": {
+      "items": [
+        {
+          "id": 15,
+          "action": "update",
+          "targetTable": "stable_facts",
+          "targetId": "00000000-0000-4000-8000-000000000300",
+          "createdAt": "2026-06-09T08:00:00.000Z",
+          "details": {},
+          "actor": {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "fullName": "Adam Admin"
+          },
+          "target": null
+        }
+      ],
+      "next": "15",
+      "count": 9
+    }
+  }
+}
