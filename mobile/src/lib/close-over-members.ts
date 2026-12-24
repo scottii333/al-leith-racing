@@ -1,4 +1,4 @@
-type ScreenStack = {
+export type ScreenStack = {
   key?: string;
   index?: number;
   routes: readonly { name: string; state?: ScreenStack }[];
@@ -13,8 +13,8 @@ function stackWithMembers(root: ScreenStack | undefined): ScreenStack | undefine
 }
 
 /**
- * For a tapped notification: what closes everything over the open members' area, such as the public
- * pages, so a members' page opens in it and not in a second one. Nothing when nothing must close.
+ * For a page asked for from outside the app: what closes everything over the open members' area, such
+ * as the public pages, so its page opens there and not in a second one. Undefined if nothing must close.
  */
 export function closeOverMembers(path: string, root: ScreenStack | undefined) {
   const stack = path.startsWith('/members/') ? stackWithMembers(root) : undefined;

@@ -2,9 +2,9 @@ import '../../global.css';
 
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { useFonts } from '@expo-google-fonts/fraunces/useFonts';
-import { type Href, router, Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
+import { type Href, Stack, ThemeProvider, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -14,13 +14,12 @@ import { ToastHost } from '@/components/ui/toast';
 import { themeVariables } from '@/constants/theme';
 import { isAppLocked } from '@/features/launch/app-lock';
 import { guardAlerts } from '@/features/launch/guard-alerts';
-import { holdPage } from '@/features/launch/held-page';
+import { holdPage, openFromOutside, setAppScreens } from '@/features/launch/held-page';
 import { mustWaitForUnlock } from '@/features/launch/relock';
 import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
 import { linkInTab } from '@/features/launch/link-tab';
 import { openWhenSignedIn, startUp } from '@/features/launch/start-up';
-import { closeOverMembers } from '@/features/members/close-over-members';
 import { LoadPublicContent } from '@/features/public-content/load-public-content';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
@@ -46,20 +45,14 @@ showPushWhileOpen();
 // Screens opened by a link (such as /sign-in) still have the welcome screen underneath.
 export const unstable_settings = { anchor: 'index' };
 
-type AppScreens = ReturnType<typeof useNavigationContainerRef>;
-
 /** The page is already checked to be one of the app's own (src/lib/notifications). */
-function openTappedPage(path: string, screens: AppScreens) {
+function openTappedPage(path: string) {
   // The same tab as a link from outside the app, so Back stays in that tab.
   const page = linkInTab(path) as Href;
   if (mustWaitForUnlock()) return holdPage(page);
   // The lock only waits for Face ID when someone is signed in; otherwise the page opens (and asks to sign in).
-  if (isAppLocked() && getSession()) return openWhenSignedIn(page);
-  const close = closeOverMembers(path, screens.current?.getRootState());
-  if (close) screens.dispatch(close);
-  // A tap on a phone notification happens outside the app, so the in-app tap lock must not drop it.
-  // eslint-disable-next-line no-restricted-syntax
-  router.push(page);
+  if (isAppLocked() && getSession()) openWhenSignedIn(page);
+  else openFromOutside(page);
 }
 
 /** Every screen above the tabs, and how each one opens. */
@@ -135,10 +128,10 @@ function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  // Tapping a notification opens its page (members' pages still check sign-in themselves).
   const screens = useNavigationContainerRef();
-  const openTapped = useCallback((path: string) => openTappedPage(path, screens), [screens]);
-  useNotificationTaps(openTapped, ready);
+  useEffect(() => setAppScreens(screens), [screens]);
+  // Tapping a notification opens its page (members' pages still check sign-in themselves).
+  useNotificationTaps(openTappedPage, ready);
   // Keeps our server's copy of this iPhone right once the person said yes to push.
   usePushRegistration(ready);
 
