@@ -1,6 +1,5 @@
 # The admin's Trainers in Content (docs/admin.md): search, an edit with its checks, Reorder, and
 # hiding then bringing back Karl Burke. It ends with the data as it began, so it can run again.
-# Written with the screens, not run on a phone yet: a person checks it on a simulator first.
 #
 # Run (Maestro installed, our API running with `npm run start:dev` in backend/, the app open in a
 # simulator, `npx expo start` running), typing the development password unseen:
