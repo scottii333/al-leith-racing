@@ -30,7 +30,10 @@ import {
   updates,
 } from '../database/schema/index.js';
 import { notifyAdmins } from '../notifications/notifications.repository.js';
-import { removeAccess } from '../profiles/profiles.repository.js';
+import {
+  removeAccess,
+  type RemovedAccess,
+} from '../profiles/profiles.repository.js';
 import { hideComment } from '../updates/update-comments.repository.js';
 import { updateVisibleTo } from '../updates/update-visibility.js';
 import { hideUpdate } from '../updates/updates.repository.js';
@@ -63,7 +66,7 @@ const author = alias(profiles, 'author');
 const authorId = sql<string>`coalesce(${updates.trainerId}, ${updateComments.profileId}, ${reports.profileId})`;
 
 // The Cognito id is set only when this close removed the account, so the caller ends it there after the commit.
-export type CloseResult = { ids: string[]; removedCognitoId: string | null };
+export type CloseResult = { ids: string[]; removed: RemovedAccess | null };
 
 export type ReportToClose = NonNullable<
   Awaited<ReturnType<ReportsRepository['findToClose']>>
@@ -292,7 +295,7 @@ export class ReportsRepository {
         await hideUpdate(tx, adminId, report.updateId!);
       if (action === 'remove_content' && report.kind === 'comment')
         await hideComment(tx, adminId, report.commentId!);
-      const removedCognitoId =
+      const removed =
         action === 'remove_access'
           ? await removeAccess(tx, adminId, report.authorId)
           : null;
@@ -320,7 +323,7 @@ export class ReportsRepository {
           targetId: row.id,
           details: { kind: report.kind, action },
         });
-      return { ids: closed.map((row) => row.id).sort(), removedCognitoId };
+      return { ids: closed.map((row) => row.id).sort(), removed };
     });
   }
 }

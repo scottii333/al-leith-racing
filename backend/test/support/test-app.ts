@@ -5,7 +5,7 @@ import { AppModule } from '../../src/app.module.js';
 import { setUpApp } from '../../src/app.setup.js';
 import { TokenVerifier } from '../../src/auth/token-verifier.js';
 import type { Database } from '../../src/database/database.js';
-import { PushSender } from '../../src/push/push-sender.js';
+import { PushSender } from '../../src/push-sender/push-sender.js';
 import { MemberAccounts } from '../../src/profiles/member-accounts.js';
 import { PushService } from '../../src/push/push.service.js';
 import { Translator } from '../../src/translation/translator.js';

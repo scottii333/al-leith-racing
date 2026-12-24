@@ -137,7 +137,9 @@
       }
     },
     {
-      "files": ["src/{config,database,storage,translation}/**/*.ts"],
+      "files": [
+        "src/{config,database,push-sender,storage,translation}/**/*.ts"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
