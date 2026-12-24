@@ -114,7 +114,8 @@ export class CleanUpTask extends Construct {
     );
   }
 
-  // The second lock beside the setting: a place that only reports has no permission to delete.
+  // A second lock for files and phones: a place that only reports has no permission to delete them.
+  // Rows in the database have one lock, the setting: the task signs in with the server's own database user.
   private allowDeleting({ memberFiles, pushEndpoints }: CleanUpTaskProps) {
     const { taskRole } = this.definition;
     taskRole.addToPrincipalPolicy(

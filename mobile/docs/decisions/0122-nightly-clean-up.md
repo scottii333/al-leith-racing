@@ -12,7 +12,7 @@
 - **After its files are gone,** an update cannot be brought back: the server says so. A horse can, without its photo.
 - **An open report keeps the files:** while a member's report about an update is open, the photos and videos of that update stay, also when the trainer took one out or removed the update, so the system admin still sees what was reported. A photo taken out has no link to its update any more, so every file of that trainer that nothing uses waits too. When the report is closed, the normal days apply again, counted from the removal.
 - **What can never go:** a file something still uses, a file younger than 2 days, a file with a name we did not make, and the public team and win photos (only counted). At most 100 files a night; the rest wait for the next.
-- **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is off, and while it is off the task has no permission to delete a file either.
+- **Two locks on deleting:** the setting `cleanUpDeletes` in `infra/lib/config/environments.ts` is off, and while it is off the task has no permission to delete a file or to forget a phone at SNS either. For rows in the database (read notifications, phones) only the setting counts.
 - **One line in the log** for each run, with numbers and never a name. An alarm mails when no run finished for two days.
 
 ## Cost
