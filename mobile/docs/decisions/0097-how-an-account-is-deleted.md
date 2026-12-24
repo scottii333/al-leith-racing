@@ -46,4 +46,4 @@
 
 - Members delete their accounts by accident (add a waiting period).
 - A storage failure leaves files behind often (move erasing to the clean-up job).
-- The clean-up job (#376) exists: it can take over the files step.
+- The nightly clean-up ([0122](./0122-nightly-clean-up.md)) has deleted for a month without surprises: it can take over the files step.

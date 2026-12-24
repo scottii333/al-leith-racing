@@ -1,6 +1,6 @@
 import { Alert } from 'react-native';
 
-import { problemWords } from '@/features/new-post/problem-words';
+import { problemAlert } from '@/features/new-post/problem-words';
 import { useTranslation } from '@/i18n';
 import { type EditDraft, useEditUpdateAndRefresh } from '@/lib/edit-update';
 import { showToast } from '@/lib/toast';
@@ -20,9 +20,7 @@ export function useSaveEdit(id: string) {
       onSaved();
       return;
     }
-    const words = problemWords(result);
-    Alert.alert(t('editUpdate.saveFailed'), words ? t(words) : undefined, [
-      { text: t('newPost.ok') },
-    ]);
+    const { title, text } = problemAlert('editUpdate.saveFailed', result);
+    Alert.alert(t(title), text && t(text), [{ text: t('newPost.ok') }]);
   };
 }

@@ -4,6 +4,7 @@ import { Share } from 'react-native';
 import { type Language, translate, useTranslation } from '@/i18n';
 import type { PublicWin } from '@/features/public-content/public-views';
 import { formatDate } from '@/lib/format-date';
+import { duringSystemPrompt } from '@/lib/system-prompt';
 
 /** The sentence shared for a win, in the phone's language. Kept apart so it can be tested. */
 export function shareText(win: PublicWin, language: Language): string {
@@ -21,7 +22,9 @@ export function useShareWin() {
   return useCallback(
     (win: PublicWin) => {
       // A closed menu or a refused share is not an error the person needs to see.
-      Share.share({ message: shareText(win, language) }).catch(() => undefined);
+      duringSystemPrompt(() => Share.share({ message: shareText(win, language) })).catch(
+        () => undefined,
+      );
     },
     [language],
   );

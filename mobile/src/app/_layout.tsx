@@ -20,6 +20,7 @@ import { LaunchOverlay } from '@/features/launch/launch-overlay';
 import { HiddenWhenCovered, LockCover } from '@/features/launch/lock-cover';
 import { linkInTab } from '@/features/launch/link-tab';
 import { openWhenSignedIn, startUp } from '@/features/launch/start-up';
+import { SwitcherCover } from '@/features/launch/switcher-cover';
 import { LoadPublicContent } from '@/features/public-content/load-public-content';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
@@ -163,6 +164,7 @@ function RootLayout() {
               <RefreshingPill />
               {/* The crest glides from the launch screen into the Welcome screen (decision 0024). */}
               <LockCover />
+              <SwitcherCover />
               <LaunchOverlay />
             </View>
           </ThemeProvider>

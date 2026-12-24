@@ -12,7 +12,7 @@ import type { PhotoChange } from '@/lib/change-photo';
 export type PhotoState =
   | { status: 'idle' }
   | { status: 'sending' | 'removing' }
-  | { status: 'failed'; words: MessageKey; again: () => void };
+  | { status: 'failed'; words: MessageKey; button: { title: MessageKey; press: () => void } };
 
 type Parts = {
   trainer: ContentTrainer;
@@ -47,8 +47,12 @@ export function useTrainerPhoto({ trainer, keepText, onKept, reload, onConflict 
     setState({ status });
     const result = await changePhoto(trainer.id, change);
     if (typeof result === 'string' && result !== 'removed') {
-      const again = () => void start(change);
-      return setState({ status: 'failed', words: failedWords(result), again });
+      // On a full day the same photo fails again, so the row only offers to go back.
+      const button =
+        result === 'daily-files'
+          ? ({ title: 'common.ok', press: () => setState({ status: 'idle' }) } as const)
+          : ({ title: 'loadProblem.retry', press: () => void start(change) } as const);
+      return setState({ status: 'failed', words: failedWords(result), button });
     }
     const kept = trainerAfterPhoto(result);
     if (kept) onKept(kept);

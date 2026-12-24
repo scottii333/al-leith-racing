@@ -102,8 +102,10 @@ export const SEED_TRAINERS: SeedTrainer[] = [
     country: 'uae',
     position: 1,
     knownFor: 'Vercors',
-    bioEn: 'Co-trains with Julio Olascoaga.',
-    bioAr: 'يشارك خوليو أولاسكواغا في التدريب.',
+    bioEn:
+      'Co-trains Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026, with Julio Olascoaga.',
+    bioAr:
+      'يشارك خوليو أولاسكواغا في تدريب Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.',
     photoAltEn:
       'Antonio Cintra in a green cap and navy jacket, smiling in front of a racecourse grandstand',
     photoAltAr:
@@ -133,8 +135,10 @@ export const SEED_TRAINERS: SeedTrainer[] = [
     country: 'uae',
     position: 2,
     knownFor: 'Vercors',
-    bioEn: 'Co-trains with Antonio Cintra.',
-    bioAr: 'يشارك أنطونيو سينترا في التدريب.',
+    bioEn:
+      'Co-trains Vercors, winner of the Emaar Velocity Handicap at Meydan in March 2026, with Antonio Cintra.',
+    bioAr:
+      'يشارك أنطونيو سينترا في تدريب Vercors، الفائز بسباق Emaar Velocity Handicap في ميدان في مارس 2026.',
     photoAltEn:
       'Julio Olascoaga in glasses and a navy cap, wearing a green polo and speaking into a microphone at the races',
     photoAltAr:
@@ -220,8 +224,8 @@ export const SEED_TRAINERS: SeedTrainer[] = [
     position: 6,
     knownFor: 'Al Laith',
     bioEn:
-      "Trains Al Laith (AE), winner of the UAE Breeders' Cup in December 2025.",
-    bioAr: 'يدرّب Al Laith (AE)، الفائز بكأس بريدرز الإمارات في ديسمبر 2025.',
+      "Trains Al Laith (AE), winner of the UAE Breeders' Cup in 2025 and 2026.",
+    bioAr: 'يدرّب Al Laith (AE)، الفائز بكأس بريدرز الإمارات عامي 2025 و2026.',
     photoAltEn: null,
     photoAltAr: null,
     horseSlugs: ['al-laith'],
@@ -1247,13 +1251,13 @@ export const SEED_STABLE_FACTS: SeedStableFacts = {
   horsesTotal: 103,
   stables: 14,
   countries: 4,
-  winsTotal: 29,
+  winsTotal: 30,
   uaeWins: 16,
   uaeRuns: 82,
   uaePlacings: 19,
   uaePrizeAed: 2280470,
   franceWins: 8,
-  ukWins: 5,
+  ukWins: 6,
   europePlacings: 28,
   asOf: '2026-12-12',
 };

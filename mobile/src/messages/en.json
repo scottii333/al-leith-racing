@@ -150,6 +150,7 @@
     "signedOut": "Your sign-in has ended. Sign in again, then try again.",
     "refused": "Our server did not accept this. Nothing was saved.",
     "words": "Some words are not allowed. Change them, then try again.",
+    "dailyFiles": "Today's limit for photos and videos is reached. Try again tomorrow.",
     "unavailable": "Saving is not available right now. Try again in a few minutes."
   },
   "welcome": {
@@ -1267,7 +1268,8 @@
     "wrongType": "Choose a JPEG, PNG or HEIC photo.",
     "pickFailed": "Could not open the photo. Try again.",
     "notSent": "The photo did not arrive. Try again.",
-    "keptNotSent": "Saved, but the photo did not arrive."
+    "keptNotSent": "Saved, but the photo did not arrive.",
+    "keptDailyFiles": "Saved without the photo. Today's limit is reached, try again tomorrow."
   },
   "adminContent": {
     "title": "Content",

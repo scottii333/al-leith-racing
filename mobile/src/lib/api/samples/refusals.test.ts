@@ -58,6 +58,10 @@ describe('the refusals the app looks for by code', () => {
   it('hears that some words are not allowed', async () => {
     expect(saveProblemFor((await refusalOf('words_not_allowed')).answer)).toBe('words');
   });
+
+  it('hears that the files of today are used up', async () => {
+    expect(saveProblemFor((await refusalOf('daily_upload_limit')).answer)).toBe('daily-files');
+  });
 });
 
 it('reads every sample', () => expect(unread()).toEqual([]));

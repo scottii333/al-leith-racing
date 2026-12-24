@@ -27,6 +27,8 @@ export interface ApiAlarmsProps {
   config: EnvironmentConfig;
   database: DatabaseInstance;
   serverLogs: ILogGroup;
+  /** Missing only on the first deploy, before the clean-up is scheduled. */
+  cleanUpLogs?: ILogGroup;
   /** Missing only on the first deploy, before the service exists. */
   service?: FargateService;
   gateway?: ApiGateway;
@@ -75,6 +77,7 @@ export class ApiAlarms extends Construct {
     this.databaseAlarms(props);
     this.cognitoAlarm(props);
     this.storageAlarm(props);
+    if (props.cleanUpLogs) this.cleanUpAlarm(props.cleanUpLogs);
     if (props.service) this.serverAlarms(props.service);
     if (props.gateway) this.gatewayAlarms(props.gateway);
   }
@@ -167,6 +170,28 @@ export class ApiAlarms extends Construct {
       filter.metric({ period: Duration.minutes(5), statistic: 'Sum' }),
       1,
       { periods: 1 },
+    );
+  }
+
+  // The clean-up ends every good run with this line (backend/src/cleanup/cleanup.rules.ts), so silence means it did not run or stopped halfway.
+  private cleanUpAlarm(logGroup: ILogGroup) {
+    const filter = new MetricFilter(this, 'CleanUpFinishedFilter', {
+      logGroup,
+      filterPattern: FilterPattern.literal('"Clean-up finished"'),
+      metricNamespace: 'AlrApi',
+      metricName: 'CleanUpFinished',
+      metricValue: '1',
+    });
+    this.alarm(
+      'CleanUpMissed',
+      'The nightly clean-up has not finished for two days: read its log. Removed photos must be deleted within the promised 30 days.',
+      filter.metric({ period: Duration.days(1), statistic: 'Sum' }),
+      1,
+      {
+        periods: 2,
+        comparison: ComparisonOperator.LESS_THAN_THRESHOLD,
+        missing: TreatMissingData.BREACHING,
+      },
     );
   }
 
