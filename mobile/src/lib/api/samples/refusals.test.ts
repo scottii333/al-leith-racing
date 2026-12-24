@@ -1,5 +1,6 @@
 import { CONTENT_REFUSALS, contentProblemFor } from '@/lib/api/admin-content-write';
 import { type ApiAnswer, type ApiRequest, createApiClient } from '@/lib/api/client';
+import { saveProblemFor } from '@/lib/api/save-problem';
 import { deleteAnswerFor } from '@/lib/auth/delete-account';
 
 import file from '../../../../../backend/samples/refusals.json';
@@ -55,11 +56,7 @@ describe('the refusals the app looks for by code', () => {
   });
 
   it('hears that some words are not allowed', async () => {
-    expect((await refusalOf('words_not_allowed')).answer).toEqual({
-      ok: false,
-      problem: 'refused',
-      code: 'words_not_allowed',
-    });
+    expect(saveProblemFor((await refusalOf('words_not_allowed')).answer)).toBe('words');
   });
 });
 
