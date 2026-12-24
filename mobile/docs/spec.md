@@ -164,7 +164,7 @@ Nobody can sign up by themselves: open sign-up stays off (root `CLAUDE.md`, Secu
 | Quality | Target | Details |
 |---|---|---|
 | Speed | Opens in under 2 seconds, 60 frames a second, tap feedback within 100 ms | [performance.md](./performance.md) |
-| Fresh data | Every page that shows data from our server can be pulled down to ask again, with the phone's own spinner plus a "Refreshing…" pill under the status bar, and, when asking fails, the saved copy plus "Could not update, pull down to try again." Sheets and forms are the exception | [shared-pieces.md](./shared-pieces.md) (pull-down) |
+| Fresh data | Every page that shows data from our server can be pulled down to ask again, with the phone's own spinner (on an iPhone plus a "Refreshing…" pill under the status bar, because the Dynamic Island hides the spinner), and, when asking fails, the saved copy plus "Could not update, pull down to try again." Sheets and forms are the exception | [shared-pieces.md](./shared-pieces.md) (pull-down) |
 | Security | OWASP MASVS 2.0 (app), API Security Top 10 (API); no secrets in the app | [security.md](./security.md) |
 | Accessibility | WCAG 2.2 AA: contrast, 44 px touch targets, screen reader labels, larger text | [standards.md](./standards.md), [responsive.md](./responsive.md) |
 | Devices | Phones only, from 320 to about 440 wide, always upright (portrait), iPhone and Android. No tablets ([decision 0082](./decisions/0082-phones-only.md)) | [responsive.md](./responsive.md) |
