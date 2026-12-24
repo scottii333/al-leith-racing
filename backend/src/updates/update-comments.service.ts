@@ -109,7 +109,10 @@ export class UpdateCommentsService {
     // A client id is for one post only, so using it for another update is a mistake, not a retry.
     if (saved.updateId !== updateId)
       throw new ConflictException('This post was already sent elsewhere');
-    return this.toView((await this.comments.find(updateId, saved.id))!);
+    const comment = await this.comments.find(updateId, saved.id);
+    // Sent again after it was removed: it stays removed.
+    if (!comment) throw new NotFoundException('Comment not found');
+    return this.toView(comment);
   }
 
   async edit(member: Member, updateId: string, id: string, body: string) {

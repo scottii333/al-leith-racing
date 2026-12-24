@@ -388,6 +388,21 @@ describe('Updates (e2e)', () => {
     }
   });
 
+  it('keeps a removed comment removed when the phone sends it again', async () => {
+    const comments = `/updates/${updateId}/comments`;
+    const send = () =>
+      request(server()).post(comments).set(as(s.token.owner)).send({
+        body: 'Sent and removed',
+        clientId: '0193b6a2-7c1e-7d3a-9f00-cccccccccccc',
+      });
+    const { body: comment } = await send().expect(201);
+    await request(server())
+      .delete(`${comments}/${comment.id}`)
+      .set(as(s.token.owner))
+      .expect(204);
+    await send().expect(404);
+  });
+
   it('refuses a comment with a NUL character instead of failing in the database', async () => {
     await request(server())
       .post(`/updates/${updateId}/comments`)
