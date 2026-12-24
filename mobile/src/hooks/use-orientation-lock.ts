@@ -1,5 +1,7 @@
+import type { NativeStackNavigationOptions } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 const UPRIGHT = ScreenOrientation.OrientationLock.PORTRAIT_UP;
 
@@ -21,12 +23,22 @@ export function allowRotationForVideo(allow: boolean) {
   change.catch((error) => console.warn('Could not change the screen rotation', error));
 }
 
-/** The game is played sideways, either way up (decision 0118). It is still playable when the phone refuses to turn. */
-export async function turnSideways(sideways: boolean): Promise<void> {
-  const lock = sideways ? ScreenOrientation.OrientationLock.LANDSCAPE : UPRIGHT;
-  try {
-    await ScreenOrientation.lockAsync(lock);
-  } catch (error) {
-    console.warn('Could not turn the screen', error);
+type TurningScreen = {
+  setOptions: (options: Pick<NativeStackNavigationOptions, 'orientation'>) => void;
+};
+
+/**
+ * The game is played sideways, either way up (decision 0118). The iPhone asks through the screen's
+ * own setting, because one lock request turns an iPhone with iOS 27 three times.
+ */
+export function turnSideways(sideways: boolean, screen: TurningScreen) {
+  if (Platform.OS === 'ios') {
+    screen.setOptions({ orientation: sideways ? 'landscape' : 'portrait_up' });
+    return;
   }
+  const lock = sideways ? ScreenOrientation.OrientationLock.LANDSCAPE : UPRIGHT;
+  // The game is still playable when the phone refuses to turn.
+  ScreenOrientation.lockAsync(lock).catch((error) => {
+    console.warn('Could not turn the screen', error);
+  });
 }
