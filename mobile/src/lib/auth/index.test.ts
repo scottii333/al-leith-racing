@@ -16,6 +16,7 @@ jest.mock('@/lib/api/client', () => ({ createApiClient: () => mockGet }));
 const mockChange = jest.fn();
 
 jest.mock('@/lib/auth/cognito', () => mockCognito);
+jest.mock('@/lib/auth/new-install', () => ({ withoutEarlierInstall: (kept: unknown) => kept }));
 jest.mock('@/lib/auth/cognito-password', () => ({
   changePasswordWithCognito: (...args: unknown[]) => mockChange(...args),
 }));

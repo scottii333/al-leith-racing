@@ -10,6 +10,7 @@ const mockCognito = {
 const mockFetch = jest.fn<Promise<Response>, [string, RequestInit?]>();
 
 jest.mock('@/lib/auth/cognito', () => mockCognito);
+jest.mock('@/lib/auth/new-install', () => ({ withoutEarlierInstall: (kept: unknown) => kept }));
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(() => Promise.resolve(null)),
   deleteItemAsync: jest.fn(() => Promise.resolve()),
