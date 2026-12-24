@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { check, smallint, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  check,
+  date,
+  integer,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { app } from './app-schema.js';
 import { createdAt, deletedAt, id } from './columns.js';
 
@@ -59,6 +68,33 @@ export const profiles = app.table(
     check(
       'profiles_photo_key',
       sql`starts_with(${t.photoKey}, 'profiles/' || ${t.id}::text || '/') and ${t.photoKey} ~ '\\.(jpg|png|heic)$' and char_length(${t.photoKey}) <= 200`,
+    ),
+  ],
+);
+
+// How many files, and how much, one member may ask to send in one day (issue #557): far above real use, low enough to keep the storage bill small.
+export const DAILY_UPLOAD_FILES = 200;
+export const DAILY_UPLOAD_BYTES = 5 * 1024 ** 3;
+
+// One row for each member, started again each day, so the table never grows and needs no clean-up.
+export const dailyUploads = app.table(
+  'daily_uploads',
+  {
+    profileId: uuid('profile_id')
+      .primaryKey()
+      .references(() => profiles.id),
+    day: date('day').notNull(),
+    files: integer('files').notNull(),
+    bytes: bigint('bytes', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    check(
+      'daily_uploads_files',
+      sql`${t.files} between 1 and ${sql.raw(String(DAILY_UPLOAD_FILES))}`,
+    ),
+    check(
+      'daily_uploads_bytes',
+      sql`${t.bytes} between 1 and ${sql.raw(String(DAILY_UPLOAD_BYTES))}`,
     ),
   ],
 );

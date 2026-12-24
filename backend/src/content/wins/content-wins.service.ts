@@ -71,9 +71,14 @@ export class ContentWinsService {
   }
 
   // The photo's name is made here, in this win's own folder, so the app never chooses where a file goes.
-  async requestPhotoUpload(id: string, field: PhotoField, input: PhotoUpload) {
+  async requestPhotoUpload(
+    member: Member,
+    id: string,
+    field: PhotoField,
+    input: PhotoUpload,
+  ) {
     await this.existing(id);
-    return this.photos.uploadLink(FOLDER[field], id, input);
+    return this.photos.uploadLink(member, FOLDER[field], id, input);
   }
 
   // The photo is kept only when it really is in storage, in this win's folder, with its type and size (decision 0089).

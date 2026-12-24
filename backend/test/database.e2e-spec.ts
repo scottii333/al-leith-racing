@@ -5,6 +5,9 @@ import { Client } from 'pg';
 import {
   auditLog,
   contentHorses,
+  DAILY_UPLOAD_BYTES,
+  DAILY_UPLOAD_FILES,
+  dailyUploads,
   devices,
   horses,
   horseTrainers,
@@ -460,6 +463,23 @@ describe('Database rules (e2e)', () => {
         db.insert(updateMedia).values({ ...video, mediaKey: 'test/two.mp4' }),
       ),
     ).toBe(UNIQUE);
+  });
+
+  it('never holds more than one day of uploads for a member, nor more than the day allows (issue #557)', async () => {
+    const day = (files: number, bytes: number) =>
+      db.insert(dailyUploads).values({
+        profileId: s.owner.id,
+        day: '2026-01-01',
+        files,
+        bytes,
+      });
+    expect(await refusal(() => day(DAILY_UPLOAD_FILES + 1, 1))).toBe(CHECK);
+    expect(await refusal(() => day(1, DAILY_UPLOAD_BYTES + 1))).toBe(CHECK);
+    expect(await refusal(() => day(0, 1))).toBe(CHECK);
+    expect(
+      await refusal(() => day(DAILY_UPLOAD_FILES, DAILY_UPLOAD_BYTES)),
+    ).toBeUndefined();
+    expect(await refusal(() => day(1, 1))).toBe(UNIQUE);
   });
 
   it('counts one like and one view per person (R5, R6)', async () => {
@@ -985,6 +1005,7 @@ describe('Database rules (e2e)', () => {
         .sort();
     expect(namesOf('table', 'app')).toEqual([
       'audit_log',
+      'daily_uploads',
       'devices',
       'horse_trainers',
       'horse_wins',

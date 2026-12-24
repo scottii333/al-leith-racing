@@ -119,10 +119,11 @@ export class ContentTrainersController {
   @Post(':id/photo/upload')
   @Can(AdminPolicy, 'manage')
   requestPhotoUpload(
+    @CurrentUser() member: Member,
     @Param('id', { schema: id }) trainerId: string,
     @Body({ schema: photoUploadSchema }) body: PhotoUpload,
   ) {
-    return this.trainers.requestPhotoUpload(trainerId, body);
+    return this.trainers.requestPhotoUpload(member, trainerId, body);
   }
 
   @Throttle(POSTING_LIMIT)
