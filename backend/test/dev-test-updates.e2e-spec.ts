@@ -12,7 +12,7 @@ import {
   updateMedia,
   updateViews,
 } from '../src/database/schema/index.js';
-import { seedDevTestUpdates } from '../src/updates/dev-test-updates.repository.js';
+import { seedDevTestUpdates } from '../src/seed/dev-test-updates.repository.js';
 import { SAMPLE_CLIPS, sampleVideoKey } from '../src/updates/sample-clips.js';
 import { UpdatesRepository } from '../src/updates/updates.repository.js';
 import { createTestApp } from './support/test-app.js';

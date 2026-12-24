@@ -15,7 +15,7 @@ import {
   SAMPLE_CLIPS,
   samplePosterKey,
   sampleVideoKey,
-} from './sample-clips.js';
+} from '../updates/sample-clips.js';
 
 export const DEV_TRAINER_NAME = 'Karl Burke';
 export const TEST_HORSE_NAME = 'Test Horse';

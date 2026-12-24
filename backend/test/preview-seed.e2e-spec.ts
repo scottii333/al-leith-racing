@@ -3,13 +3,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 import type { Transaction } from '../src/database/database.js';
 import { seedContent } from '../src/database/content-seed/content-seed.repository.js';
-import { runPreviewSeed } from '../src/database/preview-seed/preview-seed.run.js';
+import { runPreviewSeed } from '../src/seed/preview-seed.run.js';
 import {
   SAMPLE_EMAIL_DOMAIN,
   SAMPLE_HORSES,
   SAMPLE_MEMBERS,
-} from '../src/database/preview-seed/preview-seed.data.js';
-import { seedPreview } from '../src/database/preview-seed/preview-seed.repository.js';
+} from '../src/seed/preview-seed.data.js';
+import { seedPreview } from '../src/seed/preview-seed.repository.js';
 import {
   horses,
   horseWins,

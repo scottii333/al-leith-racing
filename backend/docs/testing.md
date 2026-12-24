@@ -46,7 +46,7 @@
 
 **In plain words:** `npm run seed:preview` fills the preview environment with made-up members, horses, races and updates, and must never run anywhere else. The tests prove that, and that it can be repeated.
 
-- **The place check** (`src/database/preview-seed/preview-seed.safety.spec.ts`, `src/config/env.spec.ts`, `src/config/app-env.spec.ts`): only the exact word `preview` passes; missing, `production`, `development`, a capital letter, spaces or a longer word are refused, and the answer never repeats the database address or password. A deployed server without `APP_ENV` does not start, and a computer cannot say `preview` or `production`. Test clips play in development and preview only.
+- **The place check** (`src/seed/preview-seed.safety.spec.ts`, `src/config/env.spec.ts`, `src/config/app-env.spec.ts`): only the exact word `preview` passes; missing, `production`, `development`, a capital letter, spaces or a longer word are refused, and the answer never repeats the database address or password. A deployed server without `APP_ENV` does not start, and a computer cannot say `preview` or `production`. Test clips play in development and preview only.
 - **The data** (`test/preview-seed.e2e-spec.ts`, run with `TEST_DATABASE=alr_e2e_pvseed npm run test:e2e` to keep it apart from another run): members of both roles, all on `example.test` with account ids that are not real ones; nothing the first time is missing the second time; a real owner already in the database gets no reaction; sample races in the past move forward; the first real system admin can still be created afterwards. The command itself, run with each place's settings, writes nothing when refused and the right rows when allowed. The public content seed and the migration add no member, so they are safe in production.
 
 ## Test updates for development
@@ -63,4 +63,4 @@ The videos are stored as `sample:<clip>.mp4` and `sample:<clip>.jpg`, not real f
 - **Fake data only.** No real horse, race or result is invented; updates have no text, only a video (R4).
 - **Safe to run again.** Each clip is used once, so a second run adds nothing (it says "Nothing added").
 - **Never on a deployed database.** It refuses before connecting unless `NODE_ENV` is `development` and the database address is this computer (`localhost`, `127.0.0.1` or `::1`). The refusal never shows the address or its password.
-- Checked in `src/updates/dev-test-updates.safety.spec.ts` (the refusals) and `test/dev-test-updates.e2e-spec.ts` (what it adds, nothing twice, the test horse).
+- Checked in `src/seed/dev-test-updates.safety.spec.ts` (the refusals) and `test/dev-test-updates.e2e-spec.ts` (what it adds, nothing twice, the test horse).

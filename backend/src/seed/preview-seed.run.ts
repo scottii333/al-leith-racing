@@ -1,5 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { databaseConnectionFromProcess } from '../connection.js';
+import { databaseConnectionFromProcess } from '../database/connection.js';
 import { seedPreview } from './preview-seed.repository.js';
 import { previewSeedRefusal } from './preview-seed.safety.js';
 
