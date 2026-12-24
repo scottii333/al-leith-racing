@@ -31,9 +31,8 @@ const REGIONS = DIAL_CODES.map((entry) => entry.region) as [
 ];
 
 /**
- * The rules for the contact form. Checked in the browser for now; the same
- * schema is meant to be re-checked on the server once messages are actually
- * sent. Error messages are short codes that the form translates.
+ * The rules for each field, checked in the browser and again by /api/contact.
+ * Mistakes are short codes that the forms translate.
  */
 const contactFields = z.object({
   fullName: z
@@ -90,8 +89,23 @@ export const contactSchema = contactFields
         ?.number ?? "",
   }));
 
+/** The account deletion request: who asks, the account's email, and a note that may stay empty. */
+export const accountDeletionSchema = contactFields
+  .pick({ fullName: true, email: true })
+  .extend({
+    message: z.string().trim().max(MESSAGE_MAX, "tooLong").default(""),
+  });
+
+/** Every form the site sends to /api/contact, by the `kind` it carries. */
+export const FORM_SCHEMAS = {
+  contact: contactSchema,
+  "account-deletion": accountDeletionSchema,
+};
+export type FormKind = keyof typeof FORM_SCHEMAS;
+
 export type ContactInput = z.input<typeof contactSchema>;
 export type ContactData = z.output<typeof contactSchema>;
+export type AccountDeletionData = z.output<typeof accountDeletionSchema>;
 
 export function toFieldErrors(error: z.ZodError): FieldErrors {
   const errors: FieldErrors = {};

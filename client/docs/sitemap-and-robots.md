@@ -11,7 +11,7 @@
 
 ## Included
 
-Every page in the menu, and the Terms, Privacy and Cookies pages, in both languages.
+Every page in the menu, and the Terms, Privacy, Cookies and "Delete your account" pages, in both languages.
 
 ## One thing to set when going live
 

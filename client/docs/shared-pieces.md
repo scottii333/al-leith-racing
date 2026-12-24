@@ -78,6 +78,16 @@ The "Chat on WhatsApp?" confirmation pop-up, now shared: the floating green butt
 
 The WhatsApp and Instagram cards, used both in the homepage Contact section and on the Contact page so they always match.
 
+## Forms that email the stable
+
+**Files:** `src/components/shared/FormParts.tsx`, `src/components/shared/useStableForm.ts`, `src/components/shared/RecaptchaCheckbox.tsx`
+
+What the Contact form and the [account deletion form](./delete-account-page.md) have in common, written once so they always look and behave the same:
+
+- **`FormParts.tsx`** — the look of a text box, its label, the red message under it, the "couldn't send" note, the Send button, and the two guards against robots (Google's box, or the hidden box when there is no Google key).
+- **`useStableForm.ts`** — checks what was typed, sends it, shows "Sending…", and puts a mistake the server finds on its field. Each form only brings its own fields and words.
+- **`RecaptchaCheckbox.tsx`** — draws Google's "I'm not a robot" box, shrunk on very narrow phones.
+
 ## "Talk to the stable"
 
 **File:** `src/components/shared/ContactCta.tsx` (words in the translation files under `contactCta`)

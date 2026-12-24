@@ -1,23 +1,25 @@
 "use client";
 
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-} from "lucide-react";
+import { CheckIcon, CircleCheckIcon, InfoIcon } from "lucide-react";
 import {
   AsYouType,
   parsePhoneNumberFromString,
   type CountryCode,
 } from "libphonenumber-js/min";
 import { useLocale } from "next-intl";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-
-import { RecaptchaCheckbox } from "./RecaptchaCheckbox";
+import { useEffect, useRef, useState } from "react";
 
 import { CountryCodePicker } from "@/components/contact/CountryCodePicker";
+import {
+  BotTrap,
+  CaptchaField,
+  FIELD,
+  FieldError,
+  FieldLabel,
+  SendFailed,
+  SubmitButton,
+} from "@/components/shared/FormParts";
+import { useStableForm } from "@/components/shared/useStableForm";
 import { celebrate } from "@/lib/animations/celebrate";
 import {
   Select,
@@ -68,9 +70,6 @@ export type ContactFormLabels = {
   captchaRequired: string;
 };
 
-const FIELD =
-  "w-full border border-navy-700 bg-background px-3 text-base text-foreground transition-colors outline-none placeholder:text-muted-foreground hover:border-navy-950 focus-visible:border-navy-950 focus-visible:ring-[3px] focus-visible:ring-navy-900/20";
-
 const INITIAL = {
   fullName: "",
   email: "",
@@ -80,8 +79,6 @@ const INITIAL = {
   concern: "" as Concern | "",
   message: "",
 };
-
-type Status = "idle" | "sending" | "sent" | "failed";
 
 function PhoneCheck({
   phone,
@@ -132,25 +129,16 @@ export function ContactForm({
   recaptchaSiteKey?: string;
 }) {
   const locale = useLocale();
-  const id = useId();
+  const { id, status, errors, clearError, submit, restart, guard } =
+    useStableForm("contact", recaptchaSiteKey);
   const [values, setValues] = useState(INITIAL);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<Status>("idle");
-  // A box real visitors never see; automated senders fill it in and are ignored.
-  const [trap, setTrap] = useState("");
   const thanksRef = useRef<HTMLDivElement>(null);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const [captchaReset, setCaptchaReset] = useState(0);
-  const [captchaMissing, setCaptchaMissing] = useState(false);
-  const onCaptchaToken = useCallback((token: string | null) => {
-    setCaptchaToken(token);
-    if (token) setCaptchaMissing(false);
-  }, []);
 
   // "/contact?topic=partnership" (from the About page) opens the form with that subject chosen.
   useEffect(() => {
     const topic = new URLSearchParams(window.location.search).get("topic");
     const concern = CONCERNS.find((key) => key === topic);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the page is built ahead of time, so the address can only be read once it is open in the browser.
     if (concern) setValues((current) => ({ ...current, concern }));
   }, []);
 
@@ -172,9 +160,7 @@ export function ContactForm({
     value: (typeof INITIAL)[K],
   ) => {
     setValues((current) => ({ ...current, [key]: value }));
-    if (errors[key as keyof FieldErrors]) {
-      setErrors((current) => ({ ...current, [key]: undefined }));
-    }
+    clearError(key);
   };
 
   const errorText = (field: keyof FieldErrors) => {
@@ -182,60 +168,9 @@ export function ContactForm({
     return code ? labels.errors[code] : undefined;
   };
 
-  // Checked here for the visitor's convenience, then sent to /api/contact,
-  // which checks again and emails the stable.
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (status === "sending") return;
-    // The validation rules load only now, so the page itself stays light.
-    const { contactSchema, toFieldErrors } =
-      await import("@/lib/contact-schema");
-    const parsed = contactSchema.safeParse(values);
-    if (!parsed.success) {
-      const next = toFieldErrors(parsed.error);
-      setErrors(next);
-      document.getElementById(`${id}-${Object.keys(next)[0]}`)?.focus();
-      return;
-    }
-    if (recaptchaSiteKey && !captchaToken) {
-      setCaptchaMissing(true);
-      return;
-    }
-    setStatus("sending");
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          website: trap,
-          captcha: captchaToken,
-        }),
-      });
-      if (response.ok) {
-        setStatus("sent");
-        void celebrate();
-        return;
-      }
-      // The server found a mistake the browser didn't: show it on the field.
-      const failure = await response.json().catch(() => null);
-      if (response.status === 400 && failure?.error === "captcha") {
-        setCaptchaMissing(true);
-        setCaptchaToken(null);
-        setCaptchaReset((n) => n + 1);
-        setStatus("idle");
-        return;
-      }
-      if (response.status === 400 && failure?.fields) {
-        setErrors(failure.fields as FieldErrors);
-        setStatus("idle");
-        return;
-      }
-    } catch {}
-    // A tick works once, so ask for a new one before the next try.
-    setCaptchaToken(null);
-    setCaptchaReset((n) => n + 1);
-    setStatus("failed");
+    if (await submit(values)) void celebrate();
   }
 
   if (status === "sent") {
@@ -259,8 +194,7 @@ export function ContactForm({
           type="button"
           onClick={() => {
             setValues(INITIAL);
-            setErrors({});
-            setStatus("idle");
+            restart();
           }}
           className="mt-2 inline-flex h-11 cursor-pointer items-center justify-center border border-primary px-6 text-sm font-semibold text-primary keep-light transition-colors hover:bg-primary hover:text-primary-foreground"
         >
@@ -271,30 +205,13 @@ export function ContactForm({
   }
 
   const label = (field: string, text: string, extra?: React.ReactNode) => (
-    <div className="flex items-baseline justify-between gap-3">
-      <label
-        htmlFor={`${id}-${field}`}
-        className="font-serif text-sm font-semibold text-foreground"
-      >
-        {text}
-      </label>
-      {extra}
-    </div>
+    <FieldLabel htmlFor={`${id}-${field}`} extra={extra}>
+      {text}
+    </FieldLabel>
   );
-  const message = (field: keyof FieldErrors) => {
-    const text = errorText(field);
-    if (!text) return null;
-    return (
-      <p
-        id={`${id}-${field}-error`}
-        role="alert"
-        className="mt-1 flex items-center gap-1.5 text-sm text-error font-medium"
-      >
-        <CircleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
-        {text}
-      </p>
-    );
-  };
+  const message = (field: keyof FieldErrors) => (
+    <FieldError id={`${id}-${field}-error`} text={errorText(field)} />
+  );
   const describe = (field: keyof FieldErrors) => ({
     "aria-invalid": errors[field] ? true : undefined,
     "aria-describedby": errors[field] ? `${id}-${field}-error` : undefined,
@@ -302,28 +219,7 @@ export function ContactForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3.5">
-      {/* The "bots only" box guards the form only when there is no "I'm not a
-          robot" box: with it, a hidden field could be filled by a visitor's
-          autofill and silently lose a real message. */}
-      {!recaptchaSiteKey && (
-        <div
-          aria-hidden="true"
-          className="absolute -start-[9999px] size-px overflow-hidden"
-        >
-          <input
-            type="text"
-            name="alr_hp_field"
-            tabIndex={-1}
-            autoComplete="off"
-            data-1p-ignore=""
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            value={trap}
-            onChange={(e) => setTrap(e.target.value)}
-          />
-        </div>
-      )}
+      <BotTrap guard={guard} />
       <p className="font-mono text-xs tracking-wide text-muted-foreground">
         {labels.required}
       </p>
@@ -377,7 +273,7 @@ export function ContactForm({
                     current.phone.replace(/\D/g, ""),
                   ),
                 }));
-                setErrors((current) => ({ ...current, phone: undefined }));
+                clearError("phone");
               }}
               labels={{
                 trigger: labels.countryCode,
@@ -513,51 +409,13 @@ export function ContactForm({
         {message("message")}
       </div>
 
-      {recaptchaSiteKey && (
-        <div>
-          <RecaptchaCheckbox
-            siteKey={recaptchaSiteKey}
-            locale={locale}
-            resetKey={captchaReset}
-            onToken={onCaptchaToken}
-          />
-          {captchaMissing && (
-            <p
-              role="alert"
-              className="mt-1 flex items-center gap-1.5 text-sm font-medium text-error"
-            >
-              <CircleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
-              {labels.captchaRequired}
-            </p>
-          )}
-        </div>
-      )}
+      <CaptchaField guard={guard} missingText={labels.captchaRequired} />
 
-      {status === "failed" && (
-        <p
-          role="alert"
-          className="border border-destructive/50 bg-destructive/5 px-3 py-2 text-sm text-destructive"
-        >
-          {labels.sendError}
-        </p>
-      )}
+      {status === "failed" && <SendFailed>{labels.sendError}</SendFailed>}
 
-      <div className="mt-1 flex justify-end">
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          aria-busy={status === "sending"}
-          className="group inline-flex h-11 cursor-pointer items-center gap-4 bg-primary ps-6 pe-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-progress disabled:opacity-70"
-        >
-          {status === "sending" ? labels.sending : labels.submit}
-          <span className="flex size-8 items-center justify-center bg-primary-foreground text-primary transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-            <ArrowRightIcon
-              className="size-4 rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-          </span>
-        </button>
-      </div>
+      <SubmitButton sending={status === "sending"}>
+        {status === "sending" ? labels.sending : labels.submit}
+      </SubmitButton>
     </form>
   );
 }

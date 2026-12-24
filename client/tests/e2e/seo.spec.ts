@@ -10,7 +10,7 @@ const PAGES = [
   "/leith-jumping",
   "/contact",
 ];
-const LEGAL = ["/terms", "/privacy", "/cookies"];
+const LEGAL = ["/terms", "/privacy", "/cookies", "/delete-account"];
 
 /** A page's address: the English homepage is the bare "/". */
 const address = (locale: string, path: string) =>
@@ -232,6 +232,7 @@ test("every page has its own description, in both languages", async ({
       "/terms",
       "/privacy",
       "/cookies",
+      "/delete-account",
     ]) {
       await page.goto(`/${locale}${path}`);
       const description =

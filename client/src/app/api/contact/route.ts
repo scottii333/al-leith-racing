@@ -1,10 +1,21 @@
 import { INQUIRY_EMAIL } from "@/lib/contact";
-import { buildEnquiryEmail, LOGO_CONTENT_ID } from "@/lib/contact-email";
-import { contactSchema, toFieldErrors } from "@/lib/contact-schema";
+import {
+  buildDeletionEmail,
+  buildEnquiryEmail,
+  LOGO_CONTENT_ID,
+  type EmailOptions,
+} from "@/lib/contact-email";
+import {
+  accountDeletionSchema,
+  contactSchema,
+  toFieldErrors,
+} from "@/lib/contact-schema";
 import { SITE_URL } from "@/lib/seo";
 
 /**
- * Receives the Contact form and emails it to the stable through Resend.
+ * Receives the Contact form and the account deletion request, and emails them
+ * to the stable through Resend. A deletion request is only an email: nothing is
+ * looked up or deleted here, so the answer never says whether an account exists.
  *
  * Checked again here on the server — the browser's checks are only for the
  * visitor's convenience. Settings (see docs/contact-page.md):
@@ -81,6 +92,30 @@ const oneLine = (text: string) => text.replace(/[\r\n]+/g, " ").trim();
 const json = (body: Record<string, unknown>, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+/** Checks what a form sent, and says which email it becomes. */
+function readForm(input: Record<string, unknown>) {
+  if (input.kind === "account-deletion") {
+    const parsed = accountDeletionSchema.safeParse(input);
+    if (!parsed.success) return { fields: toFieldErrors(parsed.error) };
+    const { data } = parsed;
+    return {
+      data,
+      topic: "Account deletion request",
+      build: (options: EmailOptions) => buildDeletionEmail(data, options),
+    };
+  }
+  const parsed = contactSchema.safeParse(input);
+  if (!parsed.success) return { fields: toFieldErrors(parsed.error) };
+  const { data } = parsed;
+  const concern = CONCERN_LABELS[data.concern] ?? data.concern;
+  return {
+    data,
+    topic: concern,
+    build: (options: EmailOptions) =>
+      buildEnquiryEmail({ ...data, concern }, options),
+  };
+}
+
 export async function POST(request: Request) {
   if (Number(request.headers.get("content-length") ?? 0) > 20_000) {
     return json({ ok: false, error: "too_large" }, 413);
@@ -108,12 +143,9 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "rejected" }, 400);
   }
 
-  const parsed = contactSchema.safeParse(input);
-  if (!parsed.success) {
-    return json(
-      { ok: false, error: "invalid", fields: toFieldErrors(parsed.error) },
-      400,
-    );
+  const form = readForm(input);
+  if (form.fields) {
+    return json({ ok: false, error: "invalid", fields: form.fields }, 400);
   }
 
   const ip =
@@ -132,14 +164,13 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "captcha" }, 400);
   }
 
-  const data = parsed.data;
-  const concern = CONCERN_LABELS[data.concern] ?? data.concern;
+  const { data, topic, build } = form;
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
     if (process.env.CONTACT_DRY_RUN === "1") {
       console.info(
-        `[contact] dry run: ${concern} from ${oneLine(data.fullName)}`,
+        `[contact] dry run: ${topic} from ${oneLine(data.fullName)}`,
       );
       return json({ ok: true });
     }
@@ -149,18 +180,9 @@ export async function POST(request: Request) {
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
-  const details = {
-    fullName: data.fullName,
-    email: data.email,
-    phone: data.phone,
-    e164: data.e164,
-    whatsapp: data.whatsapp,
-    concern,
-    message: data.message,
-  };
   const siteUrl = SITE_URL.toString();
 
-  const send = (email: ReturnType<typeof buildEnquiryEmail>, logo?: string) =>
+  const send = (email: ReturnType<typeof build>, logo?: string) =>
     fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -194,10 +216,7 @@ export async function POST(request: Request) {
   // same message is sent once more with the logo as a normal web address.
   const logo = await inlineLogoData(siteUrl);
   let response = logo
-    ? await send(
-        buildEnquiryEmail(details, { siteUrl, inlineLogo: true }),
-        logo,
-      )
+    ? await send(build({ siteUrl, inlineLogo: true }), logo)
     : null;
   if (!response?.ok) {
     if (response) {
@@ -205,7 +224,7 @@ export async function POST(request: Request) {
         `[contact] Resend refused the email with the logo inside (${response.status}); sending without it`,
       );
     }
-    response = await send(buildEnquiryEmail(details, { siteUrl }));
+    response = await send(build({ siteUrl }));
   }
 
   if (!response?.ok) {

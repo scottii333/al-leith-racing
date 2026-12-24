@@ -3,7 +3,7 @@
 [← back to the guide](./README.md)
 
 **Address:** `/en/contact` (and `/ar/contact`)
-**Files:** `src/app/[locale]/contact/page.tsx` (the page), `src/components/contact/` (the form and its pieces), `src/lib/contact-fields.ts` (the subjects, the message limit and the error codes), `src/lib/contact-schema.ts` (the rules for each field — loaded only when the visitor presses Send, so the page itself stays light; the server checks the same rules again)
+**Files:** `src/app/[locale]/contact/page.tsx` (the page), `src/components/contact/` (the form and its pieces), the parts it shares with the account deletion form ([shared-pieces.md](./shared-pieces.md#forms-that-email-the-stable)), `src/lib/contact-fields.ts` (the subjects, the message limit and the error codes), `src/lib/contact-schema.ts` (the rules for each field — loaded only when the visitor presses Send, so the page itself stays light; the server checks the same rules again)
 
 ## What a visitor sees
 
@@ -37,7 +37,7 @@ While it sends, the button reads "Sending…" and can't be pressed twice. If sen
 
 **The email the stable receives** (`src/lib/contact-email.ts`): a clean email in the site's colours (navy, old-money white, burgundy). At the top: the sender's name, their concern and when it arrived (Dubai time). Then one-tap buttons — **Reply** (opens an email back to them), **Open WhatsApp** (only when they said their number is on WhatsApp) and **Call** — their message, and their email, mobile and WhatsApp answer. A plain-text copy goes with it for email apps that don't show designs. Anything the visitor typed is shown as plain text only, so a message can never add links or pictures of its own. To change the look or wording, edit that one file; `tests/e2e/contact-email.spec.ts` checks it.
 
-**"I'm not a robot" box (Google reCAPTCHA v2):** shown above the Send button when the site has a reCAPTCHA key. The visitor must tick it before sending, and the server asks Google to confirm the tick before any email is sent (`src/components/contact/RecaptchaCheckbox.tsx` and `src/app/api/contact/route.ts`). Google's script loads only on this page, never elsewhere. The Privacy and Cookies policies say so. Without a key the box is simply not shown. Its test is separate, because the box needs a key to exist: run `npm run test:e2e:captcha`.
+**"I'm not a robot" box (Google reCAPTCHA v2):** shown above the Send button when the site has a reCAPTCHA key. The visitor must tick it before sending, and the server asks Google to confirm the tick before any email is sent (`src/components/shared/RecaptchaCheckbox.tsx` and `src/app/api/contact/route.ts`). Google's script loads only on this page and the ["Delete your account" page](./delete-account-page.md), never elsewhere. The Privacy and Cookies policies say so. Without a key the box is simply not shown. Its test is separate, because the box needs a key to exist: run `npm run test:e2e:captcha`.
 
 ### What you must set to make it work
 

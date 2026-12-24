@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/shared/Reveal";
+import { SiteLink } from "@/components/shared/SiteLink";
 
 import { LegalContents } from "./LegalContents";
 
@@ -7,6 +8,8 @@ export type LegalSection = {
   title: string;
   paragraphs: string[];
   items?: string[];
+  /** A page of this site where the reader can do what the section describes. */
+  link?: { href: string; label: string };
 };
 
 export type LegalTable = {
@@ -91,6 +94,14 @@ export function LegalDocument({
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
+                  )}
+                  {section.link && (
+                    <SiteLink
+                      href={section.link.href}
+                      className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-accent"
+                    >
+                      {section.link.label}
+                    </SiteLink>
                   )}
                 </div>
 

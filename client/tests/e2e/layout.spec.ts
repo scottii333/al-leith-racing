@@ -15,6 +15,7 @@ const PAGES = [
   "/terms",
   "/privacy",
   "/cookies",
+  "/delete-account",
 ];
 
 const WIDTHS = [

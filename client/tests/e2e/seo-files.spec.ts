@@ -34,6 +34,7 @@ test("sitemap.xml lists every built page in both languages with its translation"
       "/terms",
       "/privacy",
       "/cookies",
+      "/delete-account",
     ].map((path) => (path ? `/en${path}` : "/")),
     ...[
       "",
@@ -47,10 +48,11 @@ test("sitemap.xml lists every built page in both languages with its translation"
       "/terms",
       "/privacy",
       "/cookies",
+      "/delete-account",
     ].map((path) => `/ar${path}`),
   ]);
   expect(xml).toContain('hreflang="ar" href="http');
   expect(xml).toContain('hreflang="x-default"');
   // The legal pages are real now, so they are listed too.
-  expect(xml).toMatch(/\/en\/(terms|privacy|cookies)</);
+  expect(xml).toMatch(/\/en\/(terms|privacy|cookies|delete-account)</);
 });
