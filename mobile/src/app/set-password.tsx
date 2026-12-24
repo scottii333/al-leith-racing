@@ -6,6 +6,7 @@ import { setAppLocked } from '@/features/launch/app-lock';
 import { PASSWORD_MIN } from '@/features/settings/password-check';
 import { SetPasswordForm, SetPasswordTimeUp } from '@/features/sign-in/set-password-form';
 import { SignInScreen } from '@/features/sign-in/sign-in-screen';
+import { claimAppOpen } from '@/hooks/use-open-screen';
 import { useTranslation, type MessageKey } from '@/i18n';
 import { setNewPassword, type NewPasswordResult } from '@/lib/auth';
 
@@ -58,7 +59,7 @@ export default function SetPasswordRoute() {
       subtitle={t('setPassword.subtitle')}
     >
       {answer === 'time-up' ? (
-        <SetPasswordTimeUp onSignInAgain={() => router.replace('/sign-in')} />
+        <SetPasswordTimeUp onSignInAgain={() => claimAppOpen() && router.replace('/sign-in')} />
       ) : (
         <SetPasswordForm
           onSubmit={(password) => void onSubmit(password)}
