@@ -62,7 +62,7 @@ export async function sendReport(report: ReadyReport, call: Call = callApi): Pro
   if (answer.ok) return 'sent';
   if (answer.problem === 'conflict') return 'already-reported';
   if (answer.problem === 'not-found') return 'not-found';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /**

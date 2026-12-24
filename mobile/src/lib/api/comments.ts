@@ -119,7 +119,7 @@ export async function sendComment(
   if (!body || !uuid(updateId) || bad) return 'refused';
   const answer = await call(commentsPath(updateId), { post: { body, ...ids } });
   if (answer.ok) return 'sent';
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 const commentPath = (updateId: string, id: string) => `${commentsPath(updateId)}/${id}`;
@@ -143,7 +143,7 @@ export async function editComment(
   if (!body || !uuid(updateId) || !uuid(id)) return 'refused';
   const answer = await call(commentPath(updateId, id), { patch: { body } });
   if (answer.ok) return 'sent';
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 /** How removing ended. Gone counts as done: someone removed it first, and it is off the list either way. */
@@ -158,7 +158,7 @@ export async function removeComment(
   if (!uuid(updateId) || !uuid(id)) return 'refused';
   const answer = await call(commentPath(updateId, id), { remove: true });
   if (answer.ok || answer.problem === 'not-found') return 'removed';
-  return saveProblemFor(answer.problem);
+  return saveProblemFor(answer);
 }
 
 /** The label every saved comments list of one person starts with, so a send can renew them. */

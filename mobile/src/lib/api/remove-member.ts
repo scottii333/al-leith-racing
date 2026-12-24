@@ -19,7 +19,7 @@ type Call = (path: string, request?: ApiRequest) => Promise<ApiAnswer>;
 export async function removeMember(id: string, call: Call = callApi): Promise<RemoveMemberResult> {
   const answer = await call(`/members/${encodeURIComponent(id)}`, { remove: true });
   if (answer.ok) return 'removed';
-  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer.problem);
+  return answer.problem === 'not-found' ? 'not-found' : saveProblemFor(answer);
 }
 
 /**

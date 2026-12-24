@@ -107,7 +107,7 @@ describe('listsToRefresh', () => {
     expect(listsToRefresh('horse-not-found')).toEqual(['horses']);
   });
 
-  it.each(['signed-out', 'refused'] as const)(
+  it.each(['signed-out', 'refused', 'words'] as const)(
     'leaves the lists alone when our server refused the save with %s',
     (problem) => {
       expect(listsToRefresh(problem)).toEqual([]);
