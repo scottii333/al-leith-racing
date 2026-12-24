@@ -17,7 +17,7 @@ We follow the public standard **OWASP MASVS 2.0** (see [standards.md](./standard
 | Data is read while travelling over the internet | Secure connections (HTTPS) only | Built in the app: a store build refuses a plain http address (`src/lib/config.ts`). Server reached over HTTPS (API Gateway, Preview); production not set up yet |
 | A library we use has a known flaw | Locked versions, weekly update proposals, audits | Built |
 | Development mistakes touch real data | Separate development and live data, different keys | Partly: development and Preview are separate; production not set up yet |
-| Personal data is collected carelessly | Collect only what a feature needs, say so first | Personal data is collected: see [privacy-facts.md](./privacy-facts.md) |
+| Personal data is collected carelessly | Collect only what a feature needs, say so first | Personal data is collected: see [privacy-facts.md](./privacy-facts.md). The place where a photo or video was taken is taken out on the phone, before it is sent (`src/lib/place/`, [decision 0123](./decisions/0123-photos-leave-without-their-place.md)) |
 
 ## Rules
 

@@ -718,7 +718,8 @@
         "backend/src/updates/update-visibility.ts",
         "backend/src/updates/video-links.ts",
         "backend/src/updates/media-*",
-        "backend/src/storage"
+        "backend/src/storage",
+        "mobile/src/lib/place"
       ],
       "results": {
         "ios26": {
@@ -784,7 +785,8 @@
         "mobile/src/lib/upload-file.ts",
         "mobile/src/lib/api/photo.ts",
         "backend/src/photos",
-        "backend/src/storage"
+        "backend/src/storage",
+        "mobile/src/lib/place"
       ],
       "results": {
         "ios26": {
@@ -1307,7 +1309,8 @@
         "mobile/src/lib/upload-file.ts",
         "mobile/src/lib/change-photo.ts",
         "mobile/src/lib/post-update.ts",
-        "mobile/src/hooks/use-photo-picker.ts"
+        "mobile/src/hooks/use-photo-picker.ts",
+        "mobile/src/lib/place"
       ],
       "results": {
         "ios26": {},

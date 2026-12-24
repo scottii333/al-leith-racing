@@ -1,5 +1,16 @@
-import { editUpdate, isKept, type EditMedia, type KeptMedia } from '@/lib/edit-update';
+import { sampleBook, sampleId } from '@/lib/api/samples/sample-book';
+import { loadUpdate } from '@/lib/api/updates';
+import {
+  editUpdate,
+  heldMedia,
+  isKept,
+  someNotLoaded,
+  type EditMedia,
+  type KeptMedia,
+} from '@/lib/edit-update';
 import type { PickedMedia } from '@/lib/pick-photo';
+
+import samples from '../../../backend/samples/updates.json';
 
 const kept = (id: string, kind: 'photo' | 'video' = 'photo'): KeptMedia => ({
   id,
@@ -113,5 +124,57 @@ describe('editUpdate', () => {
     expect(await editUpdate('u1', { media: [kept('m-1')] }, parts({ save }) as never)).toBe(
       expected,
     );
+  });
+});
+
+describe('someNotLoaded', () => {
+  const unloaded: KeptMedia = { id: 'm-9', kind: 'photo' };
+
+  it('is true only while a file with no link is in the row, so the note comes and goes with it', () => {
+    expect(someNotLoaded([kept('m-1'), unloaded, photo])).toBe(true);
+    expect(someNotLoaded([kept('m-1'), photo])).toBe(false);
+    expect(someNotLoaded([])).toBe(false);
+  });
+});
+
+describe('an edit of an update with a file our server could give no link for', () => {
+  const seen = samples['one update'];
+  const [clip, picture] = seen.answer.media;
+  const words = 'Full Star worked well.';
+  const saved = (media: { id: string }[]) => ({
+    request: {
+      method: 'PATCH',
+      path: seen.request.path,
+      body: { horseId: sampleId(11), feeling: 'proud', description: words, media },
+    },
+    status: 200,
+    answer: seen.answer,
+  });
+  const { ask } = sampleBook({
+    'the update': {
+      ...seen,
+      answer: { ...seen.answer, media: [{ ...clip, url: null, posterUrl: null }, picture] },
+    },
+    'new words': saved([{ id: sampleId(31) }, { id: sampleId(32) }]),
+    'new words, and that file taken off': saved([{ id: sampleId(32) }]),
+  });
+
+  /** Loads the update as the app does, changes its words and its files, and saves it. */
+  const edit = (name: string, change: (media: KeptMedia[]) => KeptMedia[]) =>
+    ask(['the update', name], async ({ call }) => {
+      const update = await loadUpdate(sampleId(21), call);
+      if (!update) throw new Error('The update was not found');
+      const { id, horseId, feeling } = update;
+      const draft = { media: change(heldMedia(update)), horseId, feeling, description: words };
+      return editUpdate(id, draft, { call, upload: jest.fn(), sizeOf: jest.fn() });
+    });
+
+  it('keeps that file, in its place, when only the words change', async () => {
+    await expect(edit('new words', (media) => media)).resolves.toBe('saved');
+  });
+
+  it('takes that file off when the trainer removes it', async () => {
+    const withoutIt = (media: KeptMedia[]) => media.filter((file) => file.uri);
+    await expect(edit('new words, and that file taken off', withoutIt)).resolves.toBe('saved');
   });
 });

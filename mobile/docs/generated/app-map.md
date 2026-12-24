@@ -285,7 +285,6 @@ flowchart TD
   nfeatures_community_rules["features/community-rules"] --> nmessages["messages"]
   nfeatures_edit_update["features/edit-update"] --> ncomponents_ui["components/ui"]
   nfeatures_edit_update["features/edit-update"] --> nconstants["constants"]
-  nfeatures_edit_update["features/edit-update"] --> nfeatures_members["features/members"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_new_post["features/new-post"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_post["features/post"]
   nfeatures_edit_update["features/edit-update"] --> nhooks["hooks"]
