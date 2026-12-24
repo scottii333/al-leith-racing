@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { useTranslation } from '@/i18n';
-import { setAfterSignOut, setBeforeSignOut } from '@/lib/auth/sign-out-steps';
+import { afterSignOut, setBeforeSignOut } from '@/lib/auth/sign-out-steps';
 import {
   forgetPhoneForPush,
   onPushAddressChange,
@@ -32,10 +32,7 @@ export function usePushRegistration(ready: boolean) {
   }, [ready, signedIn, userId, language]);
 
   // A sign-out with no session on screen changes nothing above, so it is told here.
-  useEffect(() => {
-    setAfterSignOut(() => void registerPhoneForPush(false, false));
-    return () => setAfterSignOut(undefined);
-  }, []);
+  useEffect(() => afterSignOut(() => void registerPhoneForPush(false, false)), []);
 
   useEffect(() => {
     if (!ready) return;

@@ -20,6 +20,7 @@ import { startUp } from '@/features/launch/start-up';
 import { SwitcherCover } from '@/features/launch/switcher-cover';
 import { openTappedPage } from '@/features/launch/tapped-page';
 import { LoadPublicContent } from '@/features/public-content/load-public-content';
+import { useForgetMember } from '@/hooks/use-forget-member';
 import { useLanguageDirection } from '@/hooks/use-language-direction';
 import { useNavigationTheme } from '@/hooks/use-navigation-theme';
 import { useOrientationLock } from '@/hooks/use-orientation-lock';
@@ -122,6 +123,7 @@ function RootLayout() {
   useNotificationTaps(openTappedPage, ready);
   // Keeps our server's copy of this iPhone right once the person said yes to push.
   usePushRegistration(ready);
+  useForgetMember(ready);
 
   // Sign-in is restored before the first screen, so a signed-in person never sees Welcome first.
   useEffect(() => {
