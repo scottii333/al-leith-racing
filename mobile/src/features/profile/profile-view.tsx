@@ -10,7 +10,7 @@ import { pullDownControl } from '@/components/ui/pull-down';
 import { ScrollHeader, useScrollHeaderHeight } from '@/components/ui/scroll-header';
 import { size, spacing } from '@/constants/theme';
 import type { FeedPost } from '@/features/members/feed-post';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import type { PullDown } from '@/hooks/use-pull-refresh';
 import { mayReportMember } from '@/features/report/report-target';
@@ -175,7 +175,11 @@ function TopButtons({ passed, own, opened, owner }: TopButtonsProps) {
     <ScrollHeader
       passed={passed}
       title={name}
-      start={opened ? { label: t('profile.back'), icon: arrowBack(), onPress: back } : undefined}
+      start={
+        opened
+          ? { label: t('profile.back'), icon: arrowBack(), onPress: backOnce(back) }
+          : undefined
+      }
       end={end}
       scrim
     />

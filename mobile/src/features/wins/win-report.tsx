@@ -13,7 +13,7 @@ import { findWin } from '@/features/public-content/select-public';
 import { usePublicContent } from '@/features/public-content/use-public-content';
 import { FactsGrid } from '@/features/wins/facts-grid';
 import { reportFacts } from '@/features/wins/report-facts';
-import { useBack } from '@/hooks/use-back';
+import { backOnce, useBack } from '@/hooks/use-back';
 import { useCoverPassed } from '@/hooks/use-cover-passed';
 import { useSafePadding } from '@/hooks/use-safe-padding';
 import { useShareWin } from '@/features/public-content/use-share-win';
@@ -36,7 +36,7 @@ function ReportButtons({ win, passed }: { win: PublicWin; passed: boolean }) {
     <ScrollHeader
       passed={passed}
       title={win.horse}
-      start={{ label: t('report.back'), icon: arrowBack(), onPress: back }}
+      start={{ label: t('report.back'), icon: arrowBack(), onPress: backOnce(back) }}
       end={{
         label: t('report.share'),
         icon: 'share' as const,

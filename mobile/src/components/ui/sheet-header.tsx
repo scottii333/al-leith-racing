@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 
 import { spacing } from '@/constants/theme';
+import { backOnce } from '@/hooks/use-back';
 import { usePressOnce } from '@/hooks/use-press-once';
 import { useSheetTop } from '@/hooks/use-sheet-top';
 import { useTheme } from '@/hooks/use-theme';
@@ -46,7 +47,7 @@ export function SheetHeader({
       <View className="items-start" style={{ minWidth: sideWidth }}>
         <Pressable
           accessibilityRole="button"
-          onPress={onCancel}
+          onPress={backOnce(onCancel)}
           onLayout={measure('cancel')}
           className="min-h-touch min-w-touch justify-center px-sm active:opacity-70"
         >

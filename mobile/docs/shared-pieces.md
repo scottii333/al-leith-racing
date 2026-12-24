@@ -289,7 +289,7 @@ When a screen could not load: a tinted card with a short title (each screen give
 - **use-sheet-bottom.ts** — `useSheetBottom()`, the room a form leaves at its end so the floating menu never covers its last box.
 - **use-input-colors.ts** — `useInputColors()`, the hint, cursor and marking colours of every box people type in. Android would paint them teal.
 - **use-cover-passed.ts** — follows a page's scroll and says when its top photo has gone behind `ScrollHeader`'s bar. The rule is in `src/lib/cover-passed.ts`, with tests.
-- **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. Tested; see [where Back goes](./navigation.md#where-back-goes).
+- **use-back.ts** — `useBack(parent)`, the Back of every page: goes back to the page under it in the same stack, otherwise puts `parent` in its place, so Back never jumps to another tab or to Welcome. Used by `PageHeader` too. `backOnce(go)` wraps what every Back, Close or Cancel button does, so a double tap goes back once ([decision 0078](./decisions/0078-open-a-page-once.md)). Tested; see [where Back goes](./navigation.md#where-back-goes).
 - **use-navigation-theme.ts** — makes the title bar and back button use the brand colors too. Without it the title stays black on the dark page. It is used once, in `src/app/_layout.tsx`.
 
 ## Adding a new piece
