@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -70,8 +71,13 @@ export class UpdatesService {
       throw new NotFoundException('Update not found');
   }
   async restore(member: Member, id: string) {
-    if (!(await this.updates.restore(member, id)))
+    const result = await this.updates.restore(member, id);
+    if (result === 'not-found')
       throw new NotFoundException('Hidden update not found');
+    if (result === 'files-gone')
+      throw new ConflictException(
+        'The photos and videos of this update were deleted, so it cannot be brought back',
+      );
   }
 
   async like(member: Member, id: string) {

@@ -34,6 +34,8 @@ export interface EnvironmentSettings {
     publicPerSecond: number;
     publicBurst: number;
   };
+  /** True: the nightly clean-up deletes what nobody needs any more. False: it only reports (decision 0122). */
+  cleanUpDeletes: boolean;
   /** Days the server logs are kept. */
   logRetentionDays: number;
   /** The address the phone app calls. Our own domain, never an AWS-made one. */
@@ -60,6 +62,7 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 5,
       publicBurst: 10,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 14,
     apiDomain: 'api-dev.al-leithracing.com',
   },
@@ -79,6 +82,7 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 5,
       publicBurst: 10,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 30,
     apiDomain: 'api-preview.al-leithracing.com',
   },
@@ -99,6 +103,7 @@ export const ENVIRONMENT_SETTINGS: Record<
       publicPerSecond: 20,
       publicBurst: 40,
     },
+    cleanUpDeletes: false,
     logRetentionDays: 90,
     apiDomain: 'api.al-leithracing.com',
   },

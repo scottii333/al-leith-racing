@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { Match } from 'aws-cdk-lib/assertions';
+import { OLD_COPY_DAYS } from '../lib/stacks/media-stack.js';
 import { templateOf } from './helpers.js';
 
 const template = (place: string) => templateOf(place, 'media');
@@ -68,6 +70,31 @@ describe('media stack: the private photo and video bucket', () => {
     const preview = bucketNamed('preview', 'alr-preview-media-123456789012');
     expect(preview.Properties.VersioningConfiguration).toBeUndefined();
     expect(preview.DeletionPolicy).toBe('Delete');
+  });
+
+  it('drops the old copy of a deleted file after 14 days, inside the promised 30', () => {
+    template('production').hasResourceProperties('AWS::S3::Bucket', {
+      BucketName: 'alr-production-media-123456789012',
+      LifecycleConfiguration: {
+        Rules: Match.arrayWith([
+          Match.objectLike({
+            Id: 'expire-old-versions',
+            NoncurrentVersionExpiration: { NoncurrentDays: 14 },
+          }),
+          Match.objectLike({
+            Id: 'expire-empty-names',
+            ExpiredObjectDeleteMarker: true,
+          }),
+        ]),
+      },
+    });
+    // The days a removed thing can be brought back, plus the days of the old copy.
+    const rules = readFileSync(
+      new URL('../../backend/src/cleanup/cleanup.rules.ts', import.meta.url),
+      'utf8',
+    );
+    const bringBack = Number(/BRING_BACK_DAYS = (\d+)/.exec(rules)?.[1]);
+    expect(bringBack + OLD_COPY_DAYS).toBeLessThan(30);
   });
 
   it('writes access logs to its own log bucket that expires after 90 days', () => {
