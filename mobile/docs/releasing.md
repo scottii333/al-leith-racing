@@ -209,6 +209,7 @@ Add what the rest of the app collects (the members' account details, photos and 
 
 **In plain words:** the store page is the app's front door, the way search results are for the website. It must be found and must make people want it.
 
+- The texts, form answers and screenshot list to paste in both stores: [store-listing.md](./store-listing.md).
 - Name and subtitle say plainly what the app is (horse racing, Al Leith) in English and Arabic. The brand name is never translated.
 - Keywords, description and screenshots in both languages, made from the real app, in light and dark. Facts only.
 - The privacy answers match what the app really collects.
