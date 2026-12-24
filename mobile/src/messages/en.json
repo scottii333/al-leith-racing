@@ -6,11 +6,6 @@
     "readReport": "Read the report",
     "share": "Share",
     "resultOf": "Result {current} of {total}",
-    "game": {
-      "label": "Game",
-      "title": "Ride Miss Yechance",
-      "play": "Play"
-    },
     "latestWins": "Latest wins",
     "seeAll": "See all",
     "numbers": {
@@ -32,6 +27,28 @@
     }
   },
   "game": {
+    "title": "Ride Miss Yechance",
+    "imageAlt": "Miss Yechance and her rider jump a hedge in the game",
+    "play": "Play",
+    "best": "Best time {time}",
+    "distance": "600 m",
+    "surface": "Turf",
+    "runners": "5 runners",
+    "how": "How to play",
+    "steps": {
+      "lane": {
+        "title": "Change lane",
+        "note": "Arrows, or swipe left and right"
+      },
+      "jump": {
+        "title": "Jump",
+        "note": "Over hedges and hay, or swipe up"
+      },
+      "boost": {
+        "title": "Boost",
+        "note": "8 horseshoes fill it"
+      }
+    },
     "problem": "Could not open the game"
   },
   "signIn": {
@@ -109,6 +126,7 @@
   "tabs": {
     "home": "Home",
     "team": "Team",
+    "game": "Game",
     "achievements": "Wins",
     "search": "Search",
     "signIn": "Sign in"
@@ -614,6 +632,7 @@
     "photoTooLarge": "A photo must be under 10 MB.",
     "count": "{count} of {max}",
     "photo": "Photo",
+    "notLoaded": "Could not load",
     "postFailed": "Could not post. Try again.",
     "posted": "Update posted",
     "leaveTitle": "Leave while posting?",
@@ -631,7 +650,8 @@
     "remove": "Remove",
     "removed": "Update removed",
     "cantRemove": "Could not remove this update",
-    "edited": "edited"
+    "edited": "edited",
+    "notLoadedNote": "Media that could not load stays in the update."
   },
   "biometric": {
     "faceId": "Face ID",
@@ -714,6 +734,7 @@
     "missing": "Enter your current password.",
     "wrongCurrent": "The current password is not right.",
     "changed": "Password changed",
+    "othersStay": "Your other phones may still be signed in. Change it again to sign them out.",
     "cantChange": "Password not changed",
     "rule": "At least {min} characters.",
     "show": "Show",

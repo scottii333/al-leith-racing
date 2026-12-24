@@ -90,13 +90,13 @@ describe('the lock after a while away', () => {
     expect(run.cover).not.toHaveBeenCalled();
   });
 
-  it('does not cover the app when the switch cannot be read, so nobody is locked out by a fault', async () => {
+  it('covers the app when the switch cannot be read, so a fault never opens it', async () => {
     const run = setup();
     run.faceIdIsOn.mockRejectedValue(new Error('storage busy'));
     await run.onChange('background');
     run.wait(RELOCK_AFTER_MS);
     await run.onChange('active');
-    expect(run.cover).not.toHaveBeenCalled();
+    expect(run.cover).toHaveBeenCalledTimes(1);
   });
 });
 

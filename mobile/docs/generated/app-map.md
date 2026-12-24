@@ -9,10 +9,11 @@ An arrow means the screen has a link or navigation call to the other screen.
 ```mermaid
 flowchart LR
   n_achievements["/achievements"]
+  n_game_tab["/game-tab"]
+  n_game_tab --> n_game
   n_home["/home"]
   n_home --> n_achievements
   n_home --> n_team
-  n_home --> n_game
   n_home --> n_notifications
   n_home --> n_search
   n_sign_in_tab["/sign-in-tab"]
@@ -152,7 +153,8 @@ flowchart LR
 | Address | File | Opens |
 |---|---|---|
 | `/achievements` | `src/app/(tabs)/achievements.tsx` | — |
-| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/game`, `/notifications`, `/search` |
+| `/game-tab` | `src/app/(tabs)/game-tab.tsx` | `/game` |
+| `/home` | `src/app/(tabs)/home.tsx` | `/achievements`, `/team`, `/notifications`, `/search` |
 | `/sign-in-tab` | `src/app/(tabs)/sign-in-tab.tsx` | — |
 | `/team` | `src/app/(tabs)/team.tsx` | — |
 | `/forgot-password` | `src/app/forgot-password.tsx` | `/`, `/members/home`, `/sign-in` |
@@ -285,13 +287,13 @@ flowchart TD
   nfeatures_community_rules["features/community-rules"] --> nmessages["messages"]
   nfeatures_edit_update["features/edit-update"] --> ncomponents_ui["components/ui"]
   nfeatures_edit_update["features/edit-update"] --> nconstants["constants"]
-  nfeatures_edit_update["features/edit-update"] --> nfeatures_members["features/members"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_new_post["features/new-post"]
   nfeatures_edit_update["features/edit-update"] --> nfeatures_post["features/post"]
   nfeatures_edit_update["features/edit-update"] --> nhooks["hooks"]
   nfeatures_edit_update["features/edit-update"] --> ni18n["i18n"]
   nfeatures_edit_update["features/edit-update"] --> nlib["lib"]
   nfeatures_game["features/game"] --> nassets["assets"]
+  nfeatures_game["features/game"] --> ncomponents_navigation["components/navigation"]
   nfeatures_game["features/game"] --> ncomponents_ui["components/ui"]
   nfeatures_game["features/game"] --> nconstants["constants"]
   nfeatures_game["features/game"] --> nfeatures_launch["features/launch"]

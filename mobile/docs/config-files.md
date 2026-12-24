@@ -26,7 +26,8 @@
 | **docs/package.json**, **docs/.vitepress/** | The documentation website (VitePress with diagrams). Its own small package, never part of the app. It opens only at `http://localhost:5173`. The sidebar builds itself from the files. |
 | **jest settings (in package.json)**, `*.test.ts` files (and `scripts/*.test.js`) | The automatic logic tests. See [testing.md](./testing.md). |
 | **../.github/dependabot.yml** | The weekly robot that proposes tool updates. See [maintenance.md](./maintenance.md). |
-| **.maestro/** | The automatic end-to-end checks (see [testing.md](./testing.md)). |
+| **.maestro/** | The automatic end-to-end checks (see [testing.md](./testing.md)), and `test-log.json`: what was tested on which phone, and when. |
+| **scripts/what-to-test.mjs**, **scripts/what-to-test-rules.js** | Reads that log and says what to test again, writes new results and `docs/test-status.md` ([decision 0124](./decisions/0124-a-log-of-what-was-tested.md)). Run by hand; not a command in `package.json`, because a change there counts as a new build. |
 | **LICENSE**, **README.md** | Starter license; the short project intro. |
 
 ## Two switches in app.json worth knowing

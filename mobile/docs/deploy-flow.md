@@ -2,7 +2,7 @@
 
 **In plain words:** this page says, in order, how the server and the app get from this computer to real phones, who presses which button, and how testers and the store reviewers are kept away from live data. Each step is made by the owner, one small step at a time.
 
-**State (2026-12-21):** preview is switched on and has deployed once by GitHub (image, migration, service, health check all passed; the three tries are in [aws-setup.md](./aws-setup.md), step 17). Production is not set up yet. The AWS setup (`infra/`) has the network, database, sign-in, files, server and the GitHub sign-in role as code. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
+**State (2026-12-24):** preview is switched on, and GitHub deploys it after every server change that reaches `main` (first on 2026-12-21; the three tries are in [aws-setup.md](./aws-setup.md), step 17). Production is not set up yet. The AWS setup (`infra/`) has the network, database, sign-in, files, server and the GitHub sign-in role as code. Why it is built this way: [decision 0099](./decisions/0099-deploy-pipeline.md). The three places: [environments.md](./environments.md). The AWS clicks: [aws-setup.md](./aws-setup.md).
 
 ## The three places, and why they never mix
 
@@ -19,15 +19,15 @@ Each place has its own AWS account, so its own keys, database, sign-in pool, pho
 | What | Who | How |
 |---|---|---|
 | Make or change anything in AWS (`cdk bootstrap`, `cdk deploy`, console clicks) | The owner, from their own terminal or the AWS console | Claude explains each step and then checks with read-only commands |
-| Put a new version of the server on AWS | GitHub Actions, the workflow `deploy-backend.yml` | Preview: by itself after a change to `backend/` reaches `main`, once switched on. Production: only by hand, and only after the owner approves it in GitHub |
+| Put a new version of the server on AWS | GitHub Actions, the workflow `deploy-backend.yml` | Preview: by itself after a change to `backend/` reaches `main`, once switched on. Production: only by hand, and with the owner's approval in GitHub, which is part of setting production up (step 10) |
 | Build the app and send it to TestFlight, Google Play or the stores | The owner says yes to each one, then `eas build` and `eas submit` run | Never automatic. No workflow starts an app build ([releasing.md](./releasing.md)) |
 | Quick fixes to words, images and screens | `eas update` after the owner's yes | Same rule |
 
-**Why the deploy workflow cannot change AWS itself:** the role GitHub gets can send the server image, run the database migration and move the server to the new image. It cannot create or delete anything else (no network, no database, no sign-in pool, no keys, no CloudFormation). If the GitHub account were ever taken over, the worst it could do is put another version of our server on, and for production that still waits for the owner's approval. `cdk deploy` stays with the owner for that reason.
+**Why the deploy workflow cannot change AWS itself:** the role GitHub gets can send the server image, run the database migration and move the server to the new image. It cannot create or delete anything else (no network, no database, no sign-in pool, no keys, no CloudFormation). If the GitHub account were ever taken over, it could put another version of our server on, but not change the AWS setup itself. `cdk deploy` stays with the owner for that reason.
 
 ## The order, from nothing to live
 
-Each step is small, and the owner says "done" before the next one.
+Each step is small, and the owner says "done" before the next one. What is done and what is not, with the store steps next to it: [go-live.md](./go-live.md).
 
 0. **Make the preview project first, on the credits (decision 0104).** In AWS Settings: Project, Create project, "Al Leith Racing Preview" (it lands in Stockholm), then a monthly cost budget with several alarms. Done 2026-12-20. Steps 3 to 8 below then run for preview.
 1. **Make the production project** the same way ([decision 0115](./decisions/0115-production-in-stockholm.md)): "Al Leith Racing Production", check that its Region is Stockholm, then a monthly cost budget with email alerts. Do **not** press "Activate advanced features": it cannot be undone and removes every spend limit.
@@ -41,10 +41,10 @@ Each step is small, and the owner says "done" before the next one.
    - In Settings, Secrets and variables, Actions, Variables (the repository ones), add `PREVIEW_DEPLOY_ENABLED` = `true`. This is the switch: delete it or set it to anything else and preview deploys stop.
 7. **Run the first preview deploy by hand** (Actions, Deploy backend, Run workflow, preview) and watch it. From then on, every change to `backend/` that reaches `main` deploys to preview by itself.
 8. **Build the preview app** (`eas build --profile preview`, after the owner's yes) and send it to TestFlight and the Google Play internal testing track for testers.
-9. **Repeat steps 3 to 5 for production** once preview has passed the full phone check. Before the first production deploy choose the database size and Multi-AZ ([decision 0094](./decisions/0094-network-and-database-as-code.md)).
-10. **Protect production in GitHub.** Create the Environment `production`: "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
+9. **Repeat steps 3 to 5 for production** once preview has passed the full phone check. Production starts small, with one server and one small database ([decision 0121](./decisions/0121-production-starts-small.md)); practise bringing the database back from a backup once before real members join.
+10. **Protect production in GitHub.** Create the Environment for production (its name is still to be chosen, see the checklist below): "Required reviewers" = the owner, deployment branches = `main` only, same three variables (production values). Add the repository variable `PRODUCTION_DEPLOY_ENABLED` = `true` only when ready to go live.
 11. **Deploy production by hand** (Run workflow, production, and, to ship exactly what was tested in preview, that commit's full id). The run waits for the owner's approval in GitHub, copies the live database first (a snapshot named `alr-production-predeploy-...`), runs the migration, then moves the server. If the migration fails, the server is not touched.
-12. **Reset the development data** ([issue #377](./decisions/0054-aws-development-in-stockholm.md)) and confirm no development address is in the preview or production Expo settings.
+12. **Reset the development data** ([issue #377](https://github.com/scottii333/al-leith-racing/issues/377)) and confirm no development address is in the preview or production Expo settings.
 13. **Build and submit the store app** (`eas build --profile production`, `eas submit`), each after the owner's yes.
 
 ## GitHub settings that guard the deploy (owner checklist)

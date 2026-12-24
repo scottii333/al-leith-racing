@@ -5,6 +5,17 @@ describe('changeOutcome', () => {
     expect(changeOutcome('changed')).toEqual({ kind: 'changed' });
   });
 
+  it('says so when other phones may still be signed in, though the password is new', () => {
+    expect(changeOutcome('others-stay')).toEqual({
+      kind: 'changed',
+      note: 'password.othersStay',
+    });
+  });
+
+  it('asks to sign in again when the password is new but this phone lost its sign-in', () => {
+    expect(changeOutcome('sign-in-again')).toEqual({ kind: 'sign-in-again' });
+  });
+
   it('puts a wrong current password under the current box', () => {
     expect(changeOutcome('wrong-current')).toEqual({ kind: 'field', problem: 'wrongCurrent' });
   });

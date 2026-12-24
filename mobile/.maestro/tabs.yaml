@@ -1,4 +1,4 @@
-# Welcome screen (signed out), then the menu (Home, Team, Wins, Sign in), and Search beside
+# Welcome screen (signed out), then the menu (Home, Team, Game, Wins, Sign in), and Search beside
 # Notifications at the top of Home.
 #
 # Run (Maestro installed, the app open in a simulator):
@@ -100,6 +100,8 @@ env:
 
 - tapOn: 'Team'
 - assertVisible: 'Trainer of our Group 1 winner.*'
+- tapOn: 'Game'
+- assertVisible: 'Ride Miss Yechance'
 - tapOn: 'Wins'
 - assertVisible: 'Results at a glance'
 

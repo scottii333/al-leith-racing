@@ -94,7 +94,19 @@ describe('signInWithCognito', () => {
 describe('keptSignIn', () => {
   it('finds the person from the pass kept on the phone', async () => {
     mockCognito.fetchAuthSession.mockResolvedValue({
-      tokens: { accessToken: {} },
+      tokens: { accessToken: { payload: { auth_time: 1797000000 } } },
+      userSub: 'id-1',
+    });
+    await expect(keptSignIn()).resolves.toEqual({
+      kind: 'signed-in',
+      userId: 'id-1',
+      passwordTypedAt: 1797000000000,
+    });
+  });
+
+  it('says nothing about the password when the pass does not tell when it was typed', async () => {
+    mockCognito.fetchAuthSession.mockResolvedValue({
+      tokens: { accessToken: { payload: { auth_time: 'today' } } },
       userSub: 'id-1',
     });
     await expect(keptSignIn()).resolves.toEqual({ kind: 'signed-in', userId: 'id-1' });
